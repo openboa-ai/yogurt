@@ -85,3 +85,20 @@ Stack independent rows with the stack gap and group neighboring controls with th
 Use Rethink Sans variable font for interface text (`heading: 520`, `ui: 500`, `body: 420`, `value: 540`, `wordmark: 700`) and `--boa-font-mono` for indices, identifiers, and telemetry. Apply display and heading roles to titles, the action role to control labels and the body role to reading text. Use help and metadata roles for supporting information. Use the assigned `--yg-tracking-*` and line height tokens to preserve hierarchy and readability in dense controls.
 
 Use the [desktop composition guide](screen-composition.md) for shell, layout, spatial placement grammar and action defaults, and the [component selection index](component-composition.md) to choose parts and editable recipes by purpose.
+
+## Engineering boundaries, proportionality, and exceptions
+
+Yogurt enforces strict boundaries proportional to a shared design system and UI component library:
+
+| Boundary | Normative Rule in Yogurt | Verification / Enforcement |
+| --- | --- | --- |
+| **Single authoritative source** | Colors, typography, geometry, and motion roles originate strictly in `design/tokens/{brand,ui}.json` and shared controls in `packages/web/src`. Generated CSS, guide pages, and previews are derived artifacts, never independent sources of truth. | `npm run check:tokens` · `node --test checks/design-sources.mjs` |
+| **Public contract stability vs. local deletability** | Stable component IDs, public package exports, CSS token names, and catalog schemas are durable consumer contracts requiring compatibility entries on change. One-off guide demos, prototypes, and product-local compositions remain local and freely deletable until shared reuse is proven. | `npm run check:ui` · `checks/web-*.cjs` |
+| **Pure imports & host authority separation** | JS/TS library modules MUST remain free of import-time side effects (`package.json` `sideEffects` permits CSS and guide assets only). Controls present state and invoke host callbacks; authorization, data ownership, and side-effect commitment stay strictly with the consuming product host. | Package build + consumer boundary checks |
+| **Boundary-first UI verification** | Verify controls at their public React/CSS entry in real browsers and WebViews—covering keyboard navigation, focus management, WCAG contrast, accessibility trees, interruption reversals, and reduced motion—rather than brittle unit mocks of internal DOM structure. | `npm run check:ui` · `npm run check:web` · `npm run check:agents` |
+
+### Deliberately omitted ceremony
+Because Yogurt is a stateless presentation, token, and interaction SDK without backend storage or concurrent worker leases, it deliberately omits distributed fencing tokens, outbox reconciliation, crash-only process supervision, and multi-cell partitioning. Those mechanisms enter scope only if a future package owns persistent networked state.
+
+### Scoped exceptions
+Any temporary deviation from a token, contrast, side-effect, or API-compatibility rule (such as a staged deprecation bridge) MUST be recorded alongside the owning spec or check with: (1) exact bounded file/export scope, (2) technical rationale, (3) compensating compatibility or accessibility verification, and (4) a concrete removal trigger or target release. Undocumented bypasses are prohibited.
