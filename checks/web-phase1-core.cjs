@@ -476,8 +476,8 @@ createRoot(document.getElementById("root")).render(<AuditApp />);
         };
       });
       if (appearance === "light") {
-        assert.equal(surfaces.canvas, "rgb(250, 250, 250)", "Light canvas must be calibrated #FAFAFA");
-        assert.equal(surfaces.card, "rgb(241, 241, 244)", "Light raised card must be borderless tonal pad #F1F1F4");
+        assert.equal(surfaces.canvas, "rgb(250, 250, 251)", "Light canvas must be calibrated #FAFAFB");
+        assert.equal(surfaces.card, "rgb(244, 244, 246)", "Light raised card must be borderless tonal pad #F4F4F6");
       } else {
         assert.notEqual(surfaces.canvas, "rgb(255, 255, 255)", "Dark canvas must not be pure #FFFFFF");
         assert.notEqual(surfaces.card, "rgb(255, 255, 255)", "Dark raised card must not be pure #FFFFFF");

@@ -658,8 +658,6 @@ export function AgentMesh({
                   e.stopPropagation();
                   if (node.isBoard) {
                     setSelected(isSelected ? null : node.id);
-                  } else if (isSelected && onOpenNode) {
-                    onOpenNode(node.id);
                   } else {
                     setSelected(node.id);
                   }
@@ -806,7 +804,15 @@ export function TrajectoryGraph({
                     onClick={() => onSelectNode?.(isSelected ? null : node.id)}
                     onDoubleClick={() => onOpenNode?.(node.id)}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter") onOpenNode?.(node.id);
+                      if (e.target !== e.currentTarget) return;
+                      if (e.key === " " || e.key === "Enter") {
+                        e.preventDefault();
+                        if (onSelectNode) {
+                          onSelectNode(isSelected ? null : node.id);
+                        } else {
+                          onOpenNode?.(node.id);
+                        }
+                      }
                     }}
                   >
                     {node.ownerAgent && (
@@ -898,7 +904,15 @@ export function TrajectoryGraph({
               onClick={() => onSelectNode?.(isSelected ? null : node.id)}
               onDoubleClick={() => onOpenNode?.(node.id)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") onOpenNode?.(node.id);
+                if (e.target !== e.currentTarget) return;
+                if (e.key === " " || e.key === "Enter") {
+                  e.preventDefault();
+                  if (onSelectNode) {
+                    onSelectNode(isSelected ? null : node.id);
+                  } else {
+                    onOpenNode?.(node.id);
+                  }
+                }
               }}
             >
               {node.ownerAgent && (

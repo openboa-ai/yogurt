@@ -1392,8 +1392,8 @@
     cursor: default;
   }
   .yg-segment button[data-state="on"] {
-    background: var(--yg-inverse);
-    color: var(--yg-on-inverse);
+    background: var(--yg-z-thumb);
+    color: var(--yg-text);
     border: 0;
   }
   @media (hover: hover) {

@@ -73,7 +73,7 @@
     --yg-selection-y: var(--segmented-control-indicator-top, 0px);
     --yg-selection-width: var(--segmented-control-indicator-width, 0px);
     --yg-selection-height: var(--segmented-control-indicator-height, 0px);
-    background: var(--yg-elevated);
+    background: var(--yg-z-thumb);
     border: 0;
     border-radius: var(--yg-segment-option-radius);
   }
