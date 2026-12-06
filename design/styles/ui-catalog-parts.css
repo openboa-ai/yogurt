@@ -315,7 +315,7 @@
   .yg-quantity > div,
   .yg-context-target {
     background: var(--yg-field);
-    border: 1px solid var(--yg-border-subtle);
+    border: 0;
     border-radius: var(--yg-radius-control);
   }
   .yg-attachment {
@@ -437,7 +437,7 @@
     gap: 0;
     border-radius: var(--yg-radius-card);
     background: var(--yg-surface);
-    border: 1px solid var(--yg-border-subtle);
+    border: 0;
     box-shadow: none;
     overflow: hidden;
   }
@@ -892,7 +892,7 @@
     gap: var(--yg-gap-row);
     min-block-size: var(--yg-size-comfort);
     padding-inline: var(--yg-inset-regular);
-    border: 1px solid var(--yg-border-control);
+    border: 0;
     border-radius: var(--yg-radius-control);
     background: var(--yg-input-surface);
     color: var(--yg-muted);

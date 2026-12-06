@@ -1,0 +1,787 @@
+@layer yg.patterns {
+  /* ------------------------------------------------------------------------
+   * 1. AgentGlyph — Crown-Jewel Naked <AgentAvatar /> + Working Orbital Arc
+   * --------------------------------------------------------------------- */
+  .yg-agent-glyph {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    overflow: visible;
+    color: var(--yg-text);
+  }
+  .yg-agent-glyph-figure {
+    display: inline-grid;
+    place-items: center;
+    overflow: visible;
+    line-height: 0;
+  }
+  .yg-agent-glyph-orbit {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: var(--yg-text);
+    opacity: 0.56;
+  }
+  .yg-agent-glyph-board {
+    color: var(--yg-muted);
+  }
+  .yg-agent-glyph-dot {
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-end: 0;
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: var(--boa-radius-round);
+    background: var(--yg-text-subtle);
+    box-shadow: 0 0 0 2px var(--yg-canvas);
+  }
+  .yg-agent-glyph-dot[data-tone="brand"] { background: var(--yg-inverse); }
+  .yg-agent-glyph-dot[data-tone="warning"] { background: var(--yg-warning); }
+  .yg-agent-glyph-dot[data-tone="danger"] { background: var(--yg-danger); }
+  .yg-agent-glyph-dot[data-tone="success"] { background: var(--yg-success); }
+
+  @keyframes yg-glyph-orbit-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .yg-agent-glyph[data-orbit="true"] .yg-agent-glyph-orbit {
+      animation: yg-glyph-orbit-spin 8.5s linear infinite;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+   * 2. AgentRelay — Inline Borderless Daisy-Chain Handoff Filaments
+   * --------------------------------------------------------------------- */
+  .yg-agent-relay {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--boa-space-6) var(--boa-space-4);
+    min-inline-size: 0;
+  }
+  .yg-relay-segment {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--boa-space-4);
+    min-inline-size: 0;
+  }
+  .yg-relay-node {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--boa-space-8);
+    padding: var(--boa-space-2) var(--boa-space-6) var(--boa-space-2) var(--boa-space-2);
+    border: 0;
+    border-radius: var(--yg-radius-control);
+    background: transparent;
+    color: var(--yg-text);
+    text-align: start;
+  }
+  .yg-relay-node-btn {
+    cursor: pointer;
+    transition: background-color var(--yg-press) var(--yg-settle);
+  }
+  @media (hover: hover) {
+    .yg-relay-node-btn:hover {
+      background: var(--yg-hover);
+    }
+  }
+  .yg-relay-node-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-inline-size: 0;
+  }
+  .yg-relay-node-name {
+    font: var(--yg-font-action);
+    font-weight: 560;
+    color: var(--yg-text);
+    white-space: nowrap;
+  }
+  .yg-relay-node-cap {
+    font-family: var(--boa-font-mono);
+    font-size: 10px;
+    line-height: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--yg-text-subtle);
+    white-space: nowrap;
+  }
+  .yg-relay-link {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    min-inline-size: 68px;
+    max-inline-size: 128px;
+    flex: 0 1 auto;
+    color: var(--yg-text);
+  }
+  .yg-relay-edge-cap {
+    font-family: var(--boa-font-family);
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: -0.005em;
+    color: var(--yg-text-subtle);
+    white-space: nowrap;
+    padding-inline: var(--boa-space-4);
+  }
+  .yg-relay-link[data-active="true"] .yg-relay-edge-cap {
+    color: var(--yg-muted);
+  }
+  .yg-relay-svg {
+    inline-size: 100%;
+    block-size: 16px;
+    overflow: visible;
+  }
+  .yg-relay-filament {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.15;
+    stroke-opacity: 0.22;
+    stroke-dasharray: 3 3;
+  }
+  .yg-relay-filament[data-active="true"] {
+    stroke-opacity: 0.56;
+    stroke-dasharray: none;
+  }
+  .yg-relay-arrow {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-opacity: 0.42;
+  }
+  .yg-relay-link[data-active="true"] .yg-relay-arrow {
+    stroke-opacity: 0.72;
+  }
+  .yg-relay-bead {
+    fill: var(--yg-inverse);
+    opacity: 0;
+  }
+  @keyframes yg-relay-travel {
+    0% { transform: translateX(0px); opacity: 0; }
+    14% { opacity: 0.92; }
+    84% { opacity: 0.92; }
+    100% { transform: translateX(78px); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .yg-relay-bead {
+      animation: yg-relay-travel 2.4s cubic-bezier(0.32, 0, 0.2, 1) infinite;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+   * 3. AgentMesh — Dual-Scale Ensemble (Desk) & Full Spatial Constellation (Flow)
+   * --------------------------------------------------------------------- */
+  .yg-agent-ensemble {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    inline-size: 100%;
+  }
+  .yg-ensemble-arcs {
+    display: block;
+    inline-size: 100%;
+    block-size: 46px;
+    margin-block-end: -8px;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .yg-ensemble-row {
+    display: grid;
+    gap: var(--boa-space-12);
+    align-items: start;
+    inline-size: 100%;
+  }
+  .yg-ensemble-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--boa-space-4);
+    padding: var(--boa-space-12) var(--boa-space-8);
+    border: 0;
+    border-radius: var(--yg-radius-card);
+    background: transparent;
+    color: var(--yg-text);
+    text-align: center;
+    cursor: pointer;
+    transition: background-color var(--yg-press) var(--yg-settle),
+      opacity var(--yg-motion-settle),
+      transform var(--yg-motion-settle);
+  }
+  @media (hover: hover) {
+    .yg-ensemble-node:hover {
+      background: var(--yg-surface);
+      transform: translateY(-2px);
+    }
+  }
+  .yg-ensemble-node[data-dimmed="true"] {
+    opacity: 0.36;
+  }
+  .yg-ensemble-name {
+    font: var(--yg-font-action);
+    font-weight: 560;
+    color: var(--yg-text);
+    margin-block-start: var(--boa-space-4);
+  }
+  .yg-ensemble-role {
+    font: var(--yg-font-help);
+    color: var(--yg-muted);
+    max-inline-size: 16ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .yg-ensemble-status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--boa-space-6);
+    font-family: var(--boa-font-mono);
+    font-size: 10px;
+    line-height: 14px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--yg-text-subtle);
+  }
+  .yg-ensemble-dot {
+    inline-size: 5px;
+    block-size: 5px;
+    border-radius: var(--boa-radius-round);
+    background: var(--yg-text-subtle);
+    flex: none;
+  }
+  .yg-ensemble-dot[data-tone="success"] { background: var(--yg-success); }
+  .yg-ensemble-dot[data-tone="warning"] { background: var(--yg-warning); }
+  .yg-ensemble-dot[data-tone="danger"] { background: var(--yg-danger); }
+  .yg-ensemble-dot[data-tone="brand"] { background: var(--yg-inverse); }
+  .yg-ensemble-status[data-tone="danger"] { color: var(--yg-danger); }
+  .yg-ensemble-status[data-tone="warning"] { color: var(--yg-warning); }
+
+  /* Living Minimal Company Floor */
+  .yg-agent-mesh {
+    display: flex;
+    flex-direction: column;
+    gap: var(--boa-space-10);
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+  .yg-mesh-canvas {
+    position: relative;
+    overflow: auto;
+    display: grid;
+    place-items: center;
+    min-block-size: 448px;
+    padding: var(--boa-space-12) var(--boa-space-16);
+    border-radius: var(--yg-radius-panel);
+    background: var(--yg-canvas);
+  }
+  .yg-agent-mesh[data-density="compact"] .yg-mesh-canvas {
+    min-block-size: 356px;
+    padding: var(--boa-space-6) var(--boa-space-10);
+  }
+
+  .yg-mesh-stage {
+    position: relative;
+    flex: none;
+  }
+  .yg-mesh-svg {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .yg-mesh-field-ring {
+    fill: none;
+    stroke: var(--yg-text);
+    stroke-width: 1;
+    stroke-opacity: 0.045;
+  }
+  .yg-mesh-field-axis {
+    stroke: var(--yg-text);
+    stroke-width: 1;
+    stroke-opacity: 0.04;
+  }
+  .yg-mesh-edge {
+    fill: none;
+    stroke: var(--yg-text);
+    stroke-width: 1.15;
+    stroke-opacity: 0.14;
+    stroke-linecap: round;
+    transition: stroke-opacity var(--yg-motion-settle), stroke-width var(--yg-motion-settle);
+  }
+  .yg-mesh-edge[data-kind="authority"] {
+    stroke-opacity: 0.11;
+  }
+  .yg-mesh-edge[data-kind="blocker"] {
+    stroke-dasharray: 4 4;
+    stroke: var(--yg-danger);
+    stroke-opacity: 0.56;
+  }
+  .yg-mesh-edge[data-kind="delegation"] {
+    stroke-opacity: 0.18;
+  }
+  .yg-mesh-edge[data-kind="peer_review"],
+  .yg-mesh-edge[data-kind="escalation"] {
+    stroke-width: 1.25;
+    stroke-opacity: 0.34;
+  }
+  .yg-mesh-edge[data-active="true"] {
+    stroke-width: 1.35;
+    stroke-opacity: 0.48;
+  }
+  .yg-mesh-edge[data-dimmed="true"] {
+    stroke-opacity: 0.04;
+  }
+  .yg-mesh-photon {
+    fill: none;
+    stroke: var(--yg-text);
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-dasharray: 3 260;
+    opacity: 0.88;
+  }
+  .yg-mesh-photon[data-kind="blocker"] {
+    stroke: var(--yg-danger);
+  }
+  @keyframes yg-mesh-photon-glide {
+    from { stroke-dashoffset: 263; }
+    to { stroke-dashoffset: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .yg-mesh-photon {
+      animation: yg-mesh-photon-glide 3.4s linear infinite;
+    }
+  }
+
+  .yg-mesh-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: var(--yg-radius-panel);
+    background: transparent;
+    color: var(--yg-text);
+    cursor: pointer;
+    text-align: center;
+    transition: opacity var(--yg-motion-settle), transform var(--yg-motion-settle);
+  }
+  .yg-mesh-node:hover {
+    transform: translate(-50%, calc(-50% - 2px));
+  }
+  .yg-mesh-node[data-dimmed="true"] {
+    opacity: 0.24;
+  }
+  .yg-mesh-halo {
+    display: inline-grid;
+    place-items: center;
+    padding: 8px;
+    border-radius: var(--boa-radius-round);
+    border: 0;
+    background: transparent;
+    transition: background-color var(--yg-motion-settle);
+  }
+  .yg-mesh-halo[data-board="true"] {
+    border-radius: var(--yg-radius-panel);
+    border: 0;
+    background: var(--yg-surface);
+    padding: 9px;
+  }
+  .yg-mesh-node:hover .yg-mesh-halo:not([data-board="true"]) {
+    background: var(--yg-surface);
+  }
+  .yg-mesh-node[data-selected="true"] .yg-mesh-halo {
+    background: var(--yg-hover);
+  }
+  .yg-mesh-whisper {
+    position: absolute;
+    inset-block-end: calc(100% + 2px);
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    padding: 3px 8px;
+    border-radius: var(--yg-radius-small);
+    border: 0;
+    background: var(--yg-surface);
+    color: var(--yg-muted);
+    font-family: var(--boa-font-family);
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 420;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .yg-mesh-node[data-selected="true"] .yg-mesh-whisper,
+  .yg-mesh-node:hover .yg-mesh-whisper {
+    background: var(--yg-hover);
+    color: var(--yg-text);
+  }
+  .yg-mesh-node-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+  }
+  .yg-mesh-node-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--boa-font-family);
+    font-size: 13px;
+    line-height: 17px;
+    font-weight: 560;
+    letter-spacing: -0.01em;
+    color: var(--yg-text);
+    white-space: nowrap;
+  }
+  .yg-mesh-node-role {
+    font-family: var(--boa-font-family);
+    font-size: 11px;
+    line-height: 14px;
+    color: var(--yg-text-subtle);
+    white-space: nowrap;
+  }
+  .yg-mesh-node-model {
+    margin-block-start: 2px;
+    padding: 1px 6px;
+    border-radius: var(--yg-radius-inset);
+    background: var(--yg-surface);
+    font-family: var(--boa-font-mono);
+    font-size: 10px;
+    line-height: 14px;
+    color: var(--yg-muted);
+    white-space: nowrap;
+  }
+  .yg-mesh-node[data-selected="true"] .yg-mesh-node-model {
+    background: var(--yg-hover);
+    color: var(--yg-text);
+  }
+  .yg-mesh-peek {
+    padding: var(--boa-space-12) var(--boa-space-16);
+    border-radius: var(--yg-radius-panel);
+    border: 0;
+    background: var(--yg-surface);
+    color: var(--yg-text);
+  }
+
+  /* ------------------------------------------------------------------------
+   * 4. TrajectoryGraph — Borderless Unbounded Causal DAG & Spine
+   * --------------------------------------------------------------------- */
+  .yg-trajectory-shell {
+    overflow: auto;
+    padding: var(--boa-space-8);
+    border-radius: var(--yg-radius-card);
+    background: var(--yg-canvas);
+  }
+  .yg-trajectory-stage {
+    position: relative;
+  }
+  .yg-trajectory-svg {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .yg-trajectory-edge {
+    fill: none;
+    stroke: var(--yg-text);
+    stroke-width: 1.2;
+    stroke-opacity: 0.2;
+    transition: stroke-opacity var(--yg-motion-settle), stroke-width var(--yg-motion-settle);
+  }
+  .yg-trajectory-edge[data-kind="blocks"] {
+    stroke-dasharray: 5 4;
+    stroke-opacity: 0.34;
+  }
+  .yg-trajectory-edge[data-kind="follows_up"] {
+    stroke-dasharray: 2 4;
+    stroke-opacity: 0.28;
+  }
+  .yg-trajectory-edge[data-kind="relates_to"] {
+    stroke-dasharray: 1 5;
+    stroke-opacity: 0.16;
+  }
+  .yg-trajectory-edge[data-highlighted="true"] {
+    stroke-width: 1.75;
+    stroke-opacity: 0.85;
+  }
+  .yg-trajectory-edge[data-dimmed="true"] {
+    stroke-opacity: 0.05;
+  }
+
+  .yg-trajectory-node {
+    position: absolute;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--boa-space-12);
+    padding: var(--boa-space-12) var(--boa-space-12);
+    border: 0;
+    border-radius: var(--yg-radius-panel);
+    background: transparent;
+    color: var(--yg-text);
+    cursor: pointer;
+    transition: background-color var(--yg-press) var(--yg-settle),
+      opacity var(--yg-motion-settle);
+  }
+  .yg-trajectory-node:hover,
+  .yg-trajectory-node[data-selected="true"] {
+    background: var(--yg-surface);
+  }
+  .yg-trajectory-node[data-dimmed="true"] {
+    opacity: 0.24;
+  }
+  .yg-trajectory-glyph-col {
+    flex: none;
+    padding-block-start: 2px;
+  }
+  .yg-trajectory-node-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--boa-space-4);
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .yg-trajectory-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--boa-space-8);
+  }
+  .yg-trajectory-eyebrow {
+    font-family: var(--boa-font-mono);
+    font-size: 10px;
+    line-height: 14px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--yg-text-subtle);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .yg-trajectory-title {
+    font: var(--yg-font-action);
+    font-weight: 560;
+    color: var(--yg-text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .yg-trajectory-foot {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--boa-space-8);
+    margin-block-start: 2px;
+  }
+  .yg-trajectory-owner {
+    font: var(--yg-font-help);
+    color: var(--yg-muted);
+  }
+  .yg-trajectory-unblocks {
+    font-family: var(--boa-font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    color: var(--yg-muted);
+    background: var(--yg-surface);
+    padding: 1px 6px;
+    border-radius: var(--yg-radius-inset);
+  }
+  .yg-trajectory-node:hover .yg-trajectory-unblocks,
+  .yg-trajectory-node[data-selected="true"] .yg-trajectory-unblocks {
+    background: var(--yg-hover);
+  }
+  .yg-trajectory-open {
+    border: 0;
+    padding: 2px 6px;
+    border-radius: var(--yg-radius-small);
+    background: transparent;
+    color: var(--yg-muted);
+    font: var(--yg-font-compact);
+    cursor: pointer;
+    flex: none;
+    transition: color var(--yg-press) var(--yg-settle), background-color var(--yg-press) var(--yg-settle);
+  }
+  .yg-trajectory-open:hover {
+    color: var(--yg-text);
+    background: var(--yg-hover);
+  }
+
+  /* Compact Causal Spine Mode */
+  .yg-trajectory-spine {
+    display: flex;
+    flex-direction: column;
+    gap: var(--boa-space-20);
+  }
+  .yg-spine-stage {
+    display: flex;
+    flex-direction: column;
+    gap: var(--boa-space-8);
+  }
+  .yg-spine-stage-cap {
+    font-family: var(--boa-font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--yg-text-subtle);
+  }
+  .yg-spine-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--boa-space-4);
+  }
+  .yg-trajectory-node-spine {
+    position: static;
+    align-items: center;
+    padding: var(--boa-space-10) var(--boa-space-12);
+    border-radius: var(--yg-radius-panel);
+  }
+
+  /* ------------------------------------------------------------------------
+   * 5. CommandBar — Concentric 12px Bottom-Anchored Executive Bar
+   * --------------------------------------------------------------------- */
+  .yg-command-bar-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--boa-space-6);
+    inline-size: 100%;
+    max-inline-size: 760px;
+    margin-inline: auto;
+  }
+  .yg-command-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--boa-space-6);
+    inline-size: 100%;
+    min-block-size: 42px;
+    padding: 4px;
+    border: 0;
+    border-radius: var(--yg-radius-panel);
+    background: var(--yg-surface);
+    color: var(--yg-text);
+    transition: background-color var(--yg-motion-settle),
+      box-shadow var(--yg-motion-settle);
+  }
+  .yg-command-bar:focus-within {
+    background: var(--yg-elevated);
+    box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
+  }
+  .yg-command-bar-leading {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    padding-inline-start: var(--boa-space-4);
+  }
+  .yg-command-bar-input {
+    flex: 1;
+    min-inline-size: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--yg-text);
+    font-family: var(--boa-font-family);
+    font-size: 13px;
+    line-height: 18px;
+    padding-inline: var(--boa-space-6);
+  }
+  .yg-command-bar-input::placeholder {
+    color: var(--yg-text-subtle);
+  }
+  .yg-command-bar-input:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .yg-command-bar-modes {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--boa-space-2);
+    flex: none;
+  }
+  .yg-command-bar-mode {
+    border: 0;
+    height: 30px;
+    padding: 0 var(--boa-space-10);
+    border-radius: var(--yg-radius-control);
+    background: transparent;
+    color: var(--yg-muted);
+    font: var(--yg-font-compact);
+    cursor: pointer;
+    transition: background-color var(--yg-press) var(--yg-settle), color var(--yg-press) var(--yg-settle);
+  }
+  .yg-command-bar-mode:hover {
+    color: var(--yg-text);
+    background: var(--yg-surface);
+  }
+  .yg-command-bar-mode[data-active="true"] {
+    background: var(--yg-inverse);
+    color: var(--yg-on-inverse);
+  }
+  .yg-command-bar-mode[data-active="true"][data-danger="true"] {
+    background: var(--yg-danger);
+    color: var(--yg-on-danger);
+  }
+  .yg-command-bar-submit {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    flex: none;
+    border: 0;
+    border-radius: var(--yg-radius-control);
+    background: var(--yg-inverse);
+    color: var(--yg-on-inverse);
+    cursor: pointer;
+    transition: background-color var(--yg-press) var(--yg-settle), opacity var(--yg-press) var(--yg-settle);
+  }
+  .yg-command-bar-submit:disabled {
+    background: var(--yg-surface);
+    color: var(--yg-text-disabled);
+    cursor: default;
+  }
+  .yg-command-bar-shortcut {
+    border: 0;
+    padding: 3px var(--boa-space-6);
+    border-radius: var(--yg-radius-inset);
+    background: var(--yg-canvas);
+    color: var(--yg-text-subtle);
+    font-family: var(--boa-font-mono);
+    font-size: 10.5px;
+    cursor: pointer;
+    flex: none;
+  }
+  .yg-command-bar-shortcut:hover {
+    color: var(--yg-text);
+    background: var(--yg-hover);
+  }
+  .yg-command-bar-receipt {
+    font-family: var(--boa-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--yg-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .yg-agent-glyph-orbit,
+    .yg-relay-bead,
+    .yg-mesh-photon {
+      animation: none;
+    }
+    .yg-relay-bead,
+    .yg-mesh-photon {
+      display: none;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .yg-command-bar,
+    .yg-mesh-peek {
+      border: 1px solid var(--yg-border-chrome);
+    }
+  }
+}

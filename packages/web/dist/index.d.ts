@@ -16,5 +16,6 @@ export * from "./patterns/project-workspace.js";
 export * from "./patterns/operations.js";
 export * from "./patterns/composer.js";
 export * from "./patterns/sidebar.js";
+export * from "./patterns/agent-orchestration.js";
 export { words } from "./foundation/words.js";
 export { CopyButton } from "./patterns/motion-status.js";

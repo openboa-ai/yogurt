@@ -239,7 +239,7 @@ export function SidebarItem({
         <span className="yg-sidebar-label">{label}</span>
         <span className="yg-sidebar-item-description" id={descriptionId}>{description}</span>
       </span>{badge}</>
-    : <><Label icon={icon} rail={rail}>{label}</Label>{!rail && badge}</>;
+    : <><Label icon={icon} rail={rail}>{label}</Label>{!rail && badge}{rail && badge != null && <span className="yg-sidebar-rail-dot" aria-hidden="true" />}</>;
   return (
     <div className="yg-sidebar-item-row">
       {href && !disabled ? (

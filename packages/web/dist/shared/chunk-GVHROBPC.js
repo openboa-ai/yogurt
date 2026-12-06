@@ -231,7 +231,8 @@ function SidebarItem({
     badge
   ] }) : /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsx(Label, { icon, rail, children: label }),
-    !rail && badge
+    !rail && badge,
+    rail && badge != null && /* @__PURE__ */ jsx("span", { className: "yg-sidebar-rail-dot", "aria-hidden": "true" })
   ] });
   return /* @__PURE__ */ jsxs("div", { className: "yg-sidebar-item-row", children: [
     href && !disabled ? /* @__PURE__ */ jsx("a", { ...attrs, href, onClick: (event) => {

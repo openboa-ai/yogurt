@@ -226,7 +226,7 @@ export function Catalog({ inlinePreview = false, guideAppearance, guideMaterial,
   }
   const appearance = guideAppearance ?? (dark ? "dark" : "light");
   const tokenLabel = {
-    button: `Regular action · ${brandTokens.control.height} px high · pill corners`,
+    button: `Regular action · ${brandTokens.control.height} px high · ${brandTokens.radius.control} px soft-square`,
     "motion-spring-dropdown": `Featured picker · ${brandTokens.control.comfort} px high · ${brandTokens.radius.panel} px corners`,
   }[id];
   return (

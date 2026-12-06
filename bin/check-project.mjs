@@ -101,9 +101,9 @@ export function checkProject(directory, kit) {
             report("palette", "Use the shared palette or a surface role.");
           if (
             /\bfont-family\s*:/i.test(line) &&
-            !/--boa-font-family|--yg-font-|Rethink Sans/.test(line)
+            !/--boa-font-(?:family|mono)|--yg-font-|Rethink Sans/.test(line)
           )
-            report("typeface", "Use Rethink Sans.");
+            report("typeface", "Use Rethink Sans or Yogurt font tokens.");
           for (const m of line.matchAll(/--boa-color-([a-z-]+)-(\d+)\b/g))
             if (!palette[m[1]]?.[m[2]]) report("palette-reference", m[0]);
           for (const m of line.matchAll(

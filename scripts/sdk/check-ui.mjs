@@ -105,17 +105,17 @@ for (const family of Object.keys(base.color)) {
   }
 }
 
-// 2. Fixed OpenBoa Logo Primary (#175174) & Terracotta Secondary Guards
-assert.equal(base.color.slate["700"], "#175174", "OpenBoa logo primary #175174 must live at slate.700");
+// 2. Palette Primary (#175174 preserved in brand.json) & Monochrome Control Ink Discipline (Yogurt 0.3.0)
+assert.equal(base.color.slate["700"], "#175174", "OpenBoa palette primary #175174 must live at slate.700");
 assert.equal(base.color.terracotta["600"], "#A64F3C", "canonical Light terracotta.600");
 assert.equal(base.color.terracotta["300"], "#D88F7D", "canonical Dark terracotta.300");
-assert.deepEqual(ui.roles.brand, ["slate.700", "slate.700"], "--yg-brand must lock to slate.700 (#175174) in Light and Dark");
-assert.deepEqual(ui.roles.action, ["slate.700", "slate.700"], "--yg-action must lock to slate.700 (#175174) in Light and Dark");
-assert.deepEqual(ui.roles["on-brand"], ["neutral.50", "neutral.50"], "--yg-on-brand must be neutral.50 (#FFFFFF) in Light and Dark");
-assert.deepEqual(ui.roles["on-action"], ["neutral.50", "neutral.50"], "--yg-on-action must be neutral.50 (#FFFFFF) in Light and Dark");
-assert.deepEqual(ui.roles["brand-ink"], ["slate.700", "slate.300"], "--yg-brand-ink must adapt slate.700 / slate.300");
-assert.deepEqual(ui.roles["action-ink"], ["slate.700", "slate.300"], "--yg-action-ink must adapt slate.700 / slate.300");
-assert.deepEqual(ui.roles["focus-ring"], ["slate.700", "slate.300"], "--yg-focus-ring must adapt slate.700 / slate.300");
+assert.deepEqual(ui.roles.brand, ["neutral.950", "neutral.100"], "--yg-brand must use monochrome studio ink in Light and Dark");
+assert.deepEqual(ui.roles.action, ["neutral.950", "neutral.100"], "--yg-action must use monochrome studio ink in Light and Dark");
+assert.deepEqual(ui.roles["on-brand"], ["neutral.50", "neutral.950"], "--yg-on-brand must invert cleanly on monochrome ink");
+assert.deepEqual(ui.roles["on-action"], ["neutral.50", "neutral.950"], "--yg-on-action must invert cleanly on monochrome ink");
+assert.deepEqual(ui.roles["brand-ink"], ["neutral.950", "neutral.100"], "--yg-brand-ink must adapt monochrome Light / Dark");
+assert.deepEqual(ui.roles["action-ink"], ["neutral.950", "neutral.100"], "--yg-action-ink must adapt monochrome Light / Dark");
+assert.deepEqual(ui.roles["focus-ring"], ["neutral.950", "neutral.100"], "--yg-focus-ring must adapt monochrome Light / Dark");
 assert.deepEqual(ui.roles.accent, ["terracotta.600", "terracotta.300"], "canonical Light/Dark terracotta accent");
 
 // 3. Strict Luminance Monotonicity across ALL 21 families
@@ -159,28 +159,28 @@ let pairs = 0;
 for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materials)]) {
   const roles = { ...ui.roles, ...over };
   for (const pair of Object.values(roles)) pair.forEach(resolveColorSpec);
-  // Light surface polarity: backdrop < surface <= surface-inspector <= surface-list < canvas == raised == input-surface
+  // Light tonal polarity (0.3.0): hover/backdrop < tonal folio (surface/raised/field/input-surface) < calibrated stage (canvas/elevated/popover)
   assert(
     luma(roles.backdrop[0]) < luma(roles.surface[0]) &&
-      luma(roles.surface[0]) <= luma(roles["surface-inspector"][0]) &&
-      luma(roles["surface-inspector"][0]) <= luma(roles["surface-list"][0]) &&
-      luma(roles["surface-list"][0]) < luma(roles.canvas[0]) &&
-      luma(roles.canvas[0]) === luma(roles.raised[0]) &&
-      luma(roles.canvas[0]) === luma(roles["input-surface"][0]) &&
+      luma(roles.surface[0]) === luma(roles.raised[0]) &&
+      luma(roles.surface[0]) === luma(roles["input-surface"][0]) &&
+      luma(roles.surface[0]) === luma(roles.field[0]) &&
+      luma(roles.surface[0]) < luma(roles.canvas[0]) &&
+      luma(roles.canvas[0]) === luma(roles.elevated[0]) &&
+      luma(roles.canvas[0]) === luma(roles.popover[0]) &&
       luma(roles.hover[0]) < luma(roles.field[0]),
     `light surface polarity failed for ${materialName}`,
   );
-  // Dark surface polarity: backdrop <= surface <= input-surface <= surface-list <= surface-inspector < raised <= canvas < popover <= field < hover
+  // Dark tonal polarity (0.3.0): obsidian stage (canvas/backdrop) < tonal folio (surface/raised/field/input-surface) < elevated/popover < hover
   assert(
-    luma(roles.backdrop[1]) <= luma(roles.surface[1]) &&
-      luma(roles.surface[1]) <= luma(roles["input-surface"][1]) &&
-      luma(roles["input-surface"][1]) <= luma(roles["surface-list"][1]) &&
-      luma(roles["surface-list"][1]) <= luma(roles["surface-inspector"][1]) &&
-      luma(roles["surface-inspector"][1]) < luma(roles.raised[1]) &&
-      luma(roles.raised[1]) <= luma(roles.canvas[1]) &&
-      luma(roles.canvas[1]) < luma(roles.popover[1]) &&
-      luma(roles.popover[1]) <= luma(roles.field[1]) &&
-      luma(roles.field[1]) < luma(roles.hover[1]),
+    luma(roles.backdrop[1]) === luma(roles.canvas[1]) &&
+      luma(roles.canvas[1]) < luma(roles.surface[1]) &&
+      luma(roles.surface[1]) === luma(roles.raised[1]) &&
+      luma(roles.surface[1]) === luma(roles["input-surface"][1]) &&
+      luma(roles.surface[1]) === luma(roles.field[1]) &&
+      luma(roles.surface[1]) < luma(roles.elevated[1]) &&
+      luma(roles.elevated[1]) === luma(roles.popover[1]) &&
+      luma(roles.popover[1]) < luma(roles.hover[1]),
     `dark surface polarity failed for ${materialName}`,
   );
   for (const [fg, bg] of [

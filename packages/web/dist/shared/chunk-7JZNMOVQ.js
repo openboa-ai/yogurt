@@ -2,7 +2,7 @@
 import {
   Badge,
   Toast
-} from "./chunk-BG4OQ2LF.js";
+} from "./chunk-BQVKDJXU.js";
 import {
   CopyButton
 } from "./chunk-YOJGXJ4X.js";

@@ -7,17 +7,15 @@
     inline-size: min(100%, var(--yg-composer-measure));
     margin-inline: auto;
     padding: 12px 14px 10px 16px;
-    border: 1px solid var(--yg-border-chrome);
+    border: 0;
     border-radius: var(--yg-composer-corner);
-    background: light-dark(var(--yg-canvas), var(--yg-field));
+    background: var(--yg-input-surface);
     box-shadow: none;
     transition: background-color var(--yg-motion-settle),
-      border-color var(--yg-motion-settle),
       box-shadow var(--yg-motion-settle);
   }
   .yg-composer:focus-within {
-    background: light-dark(var(--yg-canvas), var(--yg-field));
-    border-color: var(--yg-focus-ring);
+    background: var(--yg-elevated);
     box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
   }
   .yg-composer-header {
@@ -171,7 +169,7 @@
   }
   .yg-voice {
     padding: var(--boa-space-8);
-    border: 1px solid var(--yg-border-subtle);
+    border: 0;
     border-radius: var(--yg-radius-control);
     background: var(--yg-raised);
   }
@@ -193,7 +191,7 @@
   }
   .yg-conversation-panel {
     padding: var(--boa-space-16);
-    border: 1px solid var(--yg-border-subtle);
+    border: 0;
     border-radius: var(--yg-radius-card);
     background: var(--yg-canvas);
   }

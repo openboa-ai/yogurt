@@ -1029,6 +1029,76 @@ export function Example({
       );
     case "agent-avatar":
       return <AgentMotionExample variation={variation} />;
+    case "agent-glyph":
+      return (
+        <Y.Inline gap={20} align="center">
+          <Y.AgentGlyph agent="Kai" state="working" size={48} label="Kai working" />
+          <Y.AgentGlyph agent="Sol" state="thinking" size={48} label="Sol thinking" />
+          <Y.AgentGlyph isBoard size={40} label="Board Chairman" />
+        </Y.Inline>
+      );
+    case "agent-relay":
+      return (
+        <Y.AgentRelay
+          steps={[
+            { id: "sol", name: "Sol", caption: "Research", agent: "Sol", state: "ready" },
+            { id: "kai", name: "Kai", caption: "Reviewing", agent: "Kai", state: "working", edgeLabel: "14.2K TOK", edgeActive: true },
+            { id: "board", name: "Board", caption: "Sign-off", isBoard: true, edgeLabel: "AWAITING BOARD", edgeActive: true },
+          ]}
+        />
+      );
+    case "agent-mesh":
+      return (
+        <Y.AgentMesh
+          variant={variation ? "ensemble" : "canvas"}
+          nodes={[
+            { id: "board", name: "Board Chairman", tier: "board", isBoard: true },
+            { id: "ceo", name: "Kai", role: "Executive Lead", agent: "Kai", state: "working", tier: "executive", statusLabel: "Working", statusTone: "brand" },
+            { id: "fin", name: "Sol", role: "Finance", agent: "Sol", state: "ready", tier: "specialist", statusLabel: "Ready", statusTone: "success" },
+          ]}
+          edges={[
+            { id: "e1", from: "ceo", to: "fin", kind: "authority", label: "MANDATE" },
+            { id: "e2", from: "fin", to: "ceo", kind: "peer_review", active: true, label: "PEER REVIEW" },
+            { id: "e3", from: "ceo", to: "board", kind: "escalation", active: true, label: "SIGN-OFF" },
+          ]}
+        />
+      );
+    case "trajectory-graph":
+      return (
+        <Y.TrajectoryGraph
+          viewMode={variation ? "spine" : "graph"}
+          width={680}
+          height={180}
+          nodes={[
+            { id: "w1", title: "Publish Q4 operating brief", eyebrow: "P1 · INITIATIVE", statusLabel: "In progress", statusTone: "brand", ownerName: "Kai", ownerAgent: "Kai", ownerState: "working", unblocksCount: 1, col: 0, row: 0, x: 24, y: 36 },
+            { id: "w2", title: "Reconcile AI usage ledger", eyebrow: "P2 · 18.4K TOK", statusLabel: "Needs approval", statusTone: "warning", ownerName: "Sol", ownerAgent: "Sol", ownerState: "waiting", col: 1, row: 0, x: 372, y: 36 },
+          ]}
+          edges={[
+            { id: "w1->w2", from: "w1", to: "w2", kind: "child", ax: 296, ay: 82, bx: 372, by: 82 },
+          ]}
+        />
+      );
+    case "command-bar":
+      return (
+        <Y.CommandBar
+          leading={<Y.AgentGlyph agent="Kai" state="working" size={28} showOrbit={false} />}
+          value={query}
+          onChange={setQuery}
+          onSubmit={() => { setNote("Directive queued."); setQuery(""); }}
+          placeholder="Direct Kai or delegate an initiative…"
+          inputLabel="Executive command"
+          canSubmit={query.trim().length > 0}
+          modes={[
+            { id: "directive", label: "Directive" },
+            { id: "initiative", label: "Initiative" },
+          ]}
+          activeMode="directive"
+          onModeChange={() => {}}
+          shortcutLabel="⌘K"
+          onShortcutClick={() => setNote("Command palette opened.")}
+          receipt={note || null}
+        />
+      );
     case "message":
       return (
         <Y.Message

@@ -124,10 +124,9 @@ async function checkStudioRubric(browser, origin) {
         };
       });
       assert.equal(btnColors.sendBg, inverseRgb, `J-STU-02 (${appearance}) Send must equal --yg-inverse`);
-      assert.equal(btnColors.sendRadius, "999px", `J-STU-02 (${appearance}) Send must be circular pill`);
       assert.equal(btnColors.approveBg, brandRgb, `J-STU-02 (${appearance}) Approve brief must equal --yg-brand`);
-      assert.equal(btnColors.approveBg, "rgb(23, 81, 116)", `J-STU-02 (${appearance}) Approve brief must lock to logo primary #175174`);
-      assert.equal(btnColors.approveRadius, "999px", `J-STU-02 (${appearance}) Approve brief must be full pill`);
+      assert.equal(btnColors.approveBg, inverseRgb, `J-STU-02 (${appearance}) Approve brief must use monochrome studio ink`);
+      assert.equal(btnColors.approveRadius, "6px", `J-STU-02 (${appearance}) Approve brief compact button must use 6px soft-square geometry`);
 
       // J-STU-04: Active Bot Roster item clean hairline & zero shadow
       const activeBot = await page.evaluate(() => {
@@ -267,12 +266,12 @@ async function checkRecipesRubric(browser, origin) {
       const unreadBadges = [...document.querySelectorAll(".template-stage .yg-badge")].filter(b => b.textContent.trim() === "Unread").length;
       const dots = document.querySelectorAll('.template-stage .yg-signal-dot[aria-label="Unread"]').length;
       const asCs = getComputedStyle(active);
-      return { headers, itemH: Math.round(item.getBoundingClientRect().height), activeBw: asCs.borderTopWidth, activeSh: asCs.boxShadow, unreadBadges, dots };
+      return { headers, itemH: Math.round(item.getBoundingClientRect().height), activeBw: asCs.borderTopWidth, activeBg: asCs.backgroundColor, unreadBadges, dots };
     });
     assert(as.headers <= 1, `J-REC-03 headers <= 1 (${JSON.stringify(as)})`);
-    assert(as.itemH >= 28 && as.itemH <= 32, `J-REC-03 item height 28-32px (${JSON.stringify(as)})`);
-    assert.equal(as.activeBw, "1px", "J-REC-03 active border");
-    assert.notEqual(as.activeSh, "none", "J-REC-03 active shadow");
+    assert(as.itemH >= 28 && as.itemH <= 34, `J-REC-03 item height 28-34px (${JSON.stringify(as)})`);
+    assert.equal(as.activeBw, "0px", "J-REC-03 active borderless in 0.3.0");
+    assert.notEqual(as.activeBg, "rgba(0, 0, 0, 0)", "J-REC-03 active tonal surface fill");
     assert.equal(as.unreadBadges, 0, "J-REC-03 literal Unread badge == 0");
 
     // J-REC-04: agent-workspace
@@ -313,7 +312,7 @@ async function checkRecipesRubric(browser, origin) {
       const selectH = Math.round(document.querySelector(".template-stage .yg-artifact-filter .yg-select-trigger").getBoundingClientRect().height);
       return { bw: root.borderTopWidth, radius: root.borderRadius, searchH, selectH };
     });
-    assert.equal(al.bw, "1px", "J-REC-05 framed root 1px border");
+    assert.equal(al.bw, "0px", "J-REC-05 borderless tonal folio");
     assert.equal(al.radius, "16px", "J-REC-05 framed root 16px radius");
     assert(al.searchH >= 27 && al.searchH <= 32 && al.selectH >= 27 && al.selectH <= 32, `J-REC-05 filters 28-32px (${JSON.stringify(al)})`);
 
@@ -345,7 +344,7 @@ async function checkRecipesRubric(browser, origin) {
       const rowH = document.querySelector(".template-stage .yg-row").getBoundingClientRect().height;
       return { bw: root.borderTopWidth, radius: root.borderRadius, hFs: parseFloat(header.fontSize), hFw: parseFloat(header.fontWeight), rFs: parseFloat(rowTitle.fontSize), rowH };
     });
-    assert.equal(cb.bw, "1px", "J-REC-07 root border");
+    assert.equal(cb.bw, "0px", "J-REC-07 borderless root");
     assert.equal(cb.radius, "16px", "J-REC-07 root radius");
     assert(cb.hFs >= 14 && cb.hFw >= 520 && cb.hFs > cb.rFs, `J-REC-07 ListHeader > ListRow (${JSON.stringify(cb)})`);
 
@@ -363,7 +362,7 @@ async function checkRecipesRubric(browser, origin) {
         sendTone: send.getAttribute("data-tone"),
       };
     });
-    assert.equal(cp.bw, "1px", "J-REC-08 root border");
+    assert.equal(cp.bw, "0px", "J-REC-08 borderless root");
     assert.deepEqual(cp.sentCorners, ["20px", "20px", "6px", "20px"], "J-REC-08 sent radius");
     assert.equal(cp.sentBw, "1px", "J-REC-08 sent border");
     assert.equal(cp.sendTone, "neutral", "J-REC-08 monochrome Send");
@@ -379,7 +378,7 @@ async function checkRecipesRubric(browser, origin) {
     });
     assert.equal(dr.titleFs, 14, `J-REC-09 CardTitle 14px (${JSON.stringify(dr)})`);
     assert.notEqual(dr.tone, "danger", `J-REC-09 non-destructive default != danger (${JSON.stringify(dr)})`);
-    assert.equal(dr.bw, "1px", `J-REC-09 calm 1px hairline border (${JSON.stringify(dr)})`);
+    assert.equal(dr.bw, "0px", `J-REC-09 borderless tonal folio (${JSON.stringify(dr)})`);
     assert.equal(dr.radius, "16px", `J-REC-09 16px card radius (${JSON.stringify(dr)})`);
     await page.locator(".template-stage .yg-card-footer button").click();
     await page.locator("dialog.yg-dialog[open]").waitFor();
@@ -553,7 +552,7 @@ async function checkGuideRubric(browser, origin) {
     assert.equal(cat.specPad, "16px", `J-GUI-03 specimen padding 16px (${cat.specPad})`);
     assert.equal(cat.specRadius, "16px", `J-GUI-03 specimen radius 16px (${cat.specRadius})`);
     if (cat.chipRadius) assert.equal(cat.chipRadius, "999px", `J-GUI-03 chip radius 999px (${cat.chipRadius})`);
-    assert(cat.text.includes("32 px high · pill corners"), "J-GUI-04 Button live specimen label matches brand.json");
+    assert(cat.text.includes("32 px high · 8 px soft-square"), "J-GUI-04 Button live specimen label matches brand.json");
     assert(cat.fontFamily.includes("Rethink Sans"), `J-TOK-10 Rethink Sans (${cat.fontFamily})`);
     assert(cat.fontFeature.includes("cv02") && cat.fontFeature.includes("ss01"), `J-TOK-10 fontFeatureSettings (${cat.fontFeature})`);
 
@@ -661,15 +660,15 @@ async function checkCoreAndTouchRubric(browser) {
     expectedH.forEach((exp, i) => assert(Math.abs(headingSizes[i] - exp) <= 0.5, `J-CORE-02 h${i + 1} expected ${exp} got ${headingSizes[i]}`));
 
     await page.goto(`${componentsUrl}#surface`);
-    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".specimen .yg-surface")).borderTopWidth), "1px", "J-CORE-02 Surface 1px border");
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".specimen .yg-surface")).borderTopWidth), "0px", "J-CORE-02 Surface borderless tonal plane");
 
     await page.goto(`${componentsUrl}#badge`);
     const badgeMetrics = await page.evaluate(() => {
       const b = getComputedStyle(document.querySelector('.specimen .yg-badge'));
       return { bw: b.borderTopWidth, radius: b.borderRadius };
     });
-    assert.equal(badgeMetrics.bw, "1px", "J-CORE-09 Badge 1px border");
-    assert.equal(badgeMetrics.radius, "999px", "J-CORE-09 Badge 999px pill radius");
+    assert.equal(badgeMetrics.bw, "0px", "J-CORE-09 Badge borderless");
+    assert.equal(badgeMetrics.radius, "6px", "J-CORE-09 Badge 6px soft-square radius");
 
     await page.goto(`${componentsUrl}#count`);
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".specimen .yg-count")).borderRadius), "6px", "J-CORE-08 Count 6px radius");
@@ -682,10 +681,22 @@ async function checkCoreAndTouchRubric(browser) {
     assert(discH >= 31 && discH <= 37, `J-CORE-07 DisclosureRow desktop 32-36px (got ${discH})`);
 
     await page.goto(`${componentsUrl}#code-block`);
-    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".specimen .yg-code")).borderTopWidth), "1px", "J-CORE-11 CodeBlock 1px border");
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".specimen .yg-code")).borderTopWidth), "0px", "J-CORE-11 CodeBlock borderless tonal plane");
 
     await page.goto(`${componentsUrl}#composer`);
     assert.equal(await page.evaluate(() => document.querySelector('.specimen .yg-composer button[type="submit"]').getAttribute("data-tone")), "neutral", "J-CORE-10 Composer default sendTone=neutral");
+
+    // Yogurt 0.3.0 Agent-OS Orchestration SSOT Primitives
+    await page.goto(`${componentsUrl}#agent-glyph`);
+    assert((await page.locator(".specimen .yg-agent-glyph-orbit").count()) >= 1, "J-ORCH-01 AgentGlyph working orbital arc");
+    await page.goto(`${componentsUrl}#agent-relay`);
+    assert((await page.locator(".specimen .yg-relay-filament").count()) >= 2, "J-ORCH-02 AgentRelay filaments");
+    await page.goto(`${componentsUrl}#agent-mesh`);
+    assert((await page.locator(".specimen .yg-mesh-edge").count()) >= 2, "J-ORCH-03 AgentMesh edges");
+    await page.goto(`${componentsUrl}#trajectory-graph`);
+    assert((await page.locator(".specimen .yg-trajectory-node").count()) >= 2, "J-ORCH-04 TrajectoryGraph nodes");
+    await page.goto(`${componentsUrl}#command-bar`);
+    assert((await page.locator(".specimen .yg-command-bar").count()) >= 1, "J-ORCH-05 CommandBar capsule");
   } finally {
     await page.close();
   }

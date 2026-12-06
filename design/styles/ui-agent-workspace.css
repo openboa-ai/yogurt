@@ -152,7 +152,7 @@
   .yg-agent-workspace {
     container-name: yogurt-agent-workspace;
     background: var(--yg-canvas);
-    border: 1px solid var(--yg-border-subtle);
+    border: 0;
     border-radius: var(--yg-radius-card);
     overflow: hidden;
   }
@@ -295,7 +295,7 @@
   .yg-runtime-panel {
     padding: var(--yg-inset-regular);
     background: var(--yg-raised);
-    border: 1px solid var(--yg-border-subtle);
+    border: 0;
     border-radius: var(--yg-radius-card);
     overflow-wrap: anywhere;
   }
@@ -309,7 +309,7 @@
     max-inline-size: 100%;
     overflow: auto;
     background: var(--yg-surface);
-    border: 1px solid var(--yg-border-subtle);
+    border: 0;
     border-radius: var(--yg-radius-control);
   }
 
