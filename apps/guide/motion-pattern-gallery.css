@@ -446,7 +446,7 @@
 .motion-bottom-bar .yg-selection-marker { background: var(--yg-hover); border: 0; border-radius: var(--yg-radius-pill); }
 @media (hover: hover) {
   .motion-bottom-bar .yg-tabs [role="tab"][aria-selected="false"]:hover {
-    background: var(--yg-field);
+    background: var(--yg-hover);
     color: var(--yg-text);
   }
 }

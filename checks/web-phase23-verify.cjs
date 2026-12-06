@@ -612,12 +612,12 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
           hasNumericCell: Boolean(document.querySelector('#probe-phase2-controls td[data-kind="numeric"][data-align="end"]')),
         };
       });
-      assert.equal(controlChecks.toggleBorderStyle, "solid", "Toggle must have visible resting border");
-      assert.notEqual(controlChecks.toggleBg, "rgba(0, 0, 0, 0)", "Toggle must have visible resting surface");
+      assert.equal(controlChecks.toggleBorderStyle, "none", "Toggle must stay borderless by default in 0.3.0");
+      assert.notEqual(controlChecks.toggleBg, "rgba(0, 0, 0, 0)", "Toggle must have visible resting tonal surface");
       assert.equal(controlChecks.selAllChecked, "mixed", "SelectionList master checkbox must start indeterminate");
       assert.equal(controlChecks.composerResize, "none", "Composer textarea must have resize: none");
       assert.equal(controlChecks.composerSendTone, "neutral", "Composer Send button must use monochrome tone=neutral");
-      assert.equal(controlChecks.tableBorderStyle, "solid", "DataTable must have bordered card container");
+      assert.equal(controlChecks.tableBorderStyle, "none", "DataTable must use borderless tonal container in 0.3.0");
       assert.equal(controlChecks.hasNumericCell, true, "DataTable must apply data-kind=numeric and data-align=end");
 
       // Check E: ProjectSettings & AgentProfile unified right-aligned footer [Discard (quiet)] [Save (filled brand)]
@@ -706,7 +706,7 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
         };
       });
       assert.equal(wsCheck.nested, false, "SidebarItem must keep link and action as separate focus stops");
-      assert.equal(wsCheck.wsBorder, "solid", "AgentWorkspace must render as framed 2-pane surface");
+      assert.equal(wsCheck.wsBorder, "none", "AgentWorkspace must render as borderless tonal 2-pane surface in 0.3.0");
       assert.equal(wsCheck.compEmphasis, "soft", "AgentWorkspace Computer button must be soft");
       assert.equal(wsCheck.compSize, "compact", "AgentWorkspace Computer button must be compact");
 

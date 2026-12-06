@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "agent-mesh",
+  "type": "registry:ui",
+  "title": "AgentMesh",
+  "description": "Spatial borderless constellation connecting live agents across authority, peer review, delegation, blocker, and escalation filaments.",
+  "files": [
+    {
+      "path": "ui/agent-mesh.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { AgentMesh } from \"@openboa/yogurt/agent-mesh\";\n"
+    }
+  ]
+}

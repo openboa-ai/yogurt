@@ -21,7 +21,11 @@
     "transcript",
     "navbar",
     "runtime-panel",
-    "composer"
+    "composer",
+    "agent-relay",
+    "agent-mesh",
+    "trajectory-graph",
+    "command-bar"
   ],
   "wideFamilies": [
     "Blocks"

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "trajectory-graph",
+  "type": "registry:ui",
+  "title": "TrajectoryGraph",
+  "description": "Borderless unbounded causal dependency DAG and compact spine showing work lineage with live owner avatars.",
+  "files": [
+    {
+      "path": "ui/trajectory-graph.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { TrajectoryGraph } from \"@openboa/yogurt/trajectory-graph\";\n"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "command-bar",
+  "type": "registry:ui",
+  "title": "CommandBar",
+  "description": "Bottom-anchored non-overlapping monochrome executive command capsule with mode switching and shortcut trigger.",
+  "files": [
+    {
+      "path": "ui/command-bar.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { CommandBar } from \"@openboa/yogurt/command-bar\";\n"
+    }
+  ]
+}

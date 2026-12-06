@@ -3,15 +3,15 @@
   "roles": {
     "overlay-ink": ["neutral.950", "neutral.950"],
     "backdrop": ["neutral.200", "neutral.950"],
-    "surface": ["neutral.100", "neutral.950"],
-    "surface-inspector": ["neutral.100", "neutral.950"],
-    "surface-list": ["neutral.100", "neutral.950"],
-    "canvas": ["neutral.50", "neutral.900"],
-    "raised": ["neutral.50", "neutral.900"],
-    "input-surface": ["neutral.50", "neutral.950"],
+    "surface": ["neutral.100", "neutral.900"],
+    "surface-inspector": ["neutral.100", "neutral.900"],
+    "surface-list": ["neutral.100", "neutral.900"],
+    "canvas": ["neutral.50", "neutral.950"],
+    "raised": ["neutral.100", "neutral.900"],
+    "input-surface": ["neutral.100", "neutral.900"],
     "elevated": ["neutral.50", "neutral.800"],
     "popover": ["neutral.50", "neutral.800"],
-    "field": ["neutral.100", "neutral.800"],
+    "field": ["neutral.100", "neutral.900"],
     "hover": ["neutral.200", "neutral.700"],
     "text": ["neutral.950", "neutral.100"],
     "muted": ["neutral.600", "neutral.300"],
@@ -23,16 +23,16 @@
     "inverse-hover": ["neutral.800", "neutral.200"],
     "inverse-press": ["neutral.700", "neutral.300"],
     "border-subtle": [
-      { "token": "neutral.950", "alpha": 0.085 },
-      { "token": "neutral.50", "alpha": 0.08 }
+      { "token": "neutral.950", "alpha": 0.06 },
+      { "token": "neutral.50", "alpha": 0.06 }
     ],
     "border-chrome": [
-      { "token": "neutral.950", "alpha": 0.15 },
+      { "token": "neutral.950", "alpha": 0.14 },
       { "token": "neutral.50", "alpha": 0.14 }
     ],
     "border-control": [
       { "token": "neutral.950", "alpha": 0.46 },
-      { "token": "neutral.50", "alpha": 0.36 }
+      { "token": "neutral.50", "alpha": 0.38 }
     ],
     "border-strong": [
       { "token": "neutral.950", "alpha": 0.48 },
@@ -42,32 +42,32 @@
       { "token": "neutral.950", "alpha": 0.48 },
       { "token": "neutral.50", "alpha": 0.48 }
     ],
-    "focus-ring": ["slate.700", "slate.300"],
+    "focus-ring": ["neutral.950", "neutral.100"],
     "focus-halo": [
-      { "token": "slate.700", "alpha": 0.16 },
-      { "token": "slate.300", "alpha": 0.2 }
+      { "token": "neutral.950", "alpha": 0.14 },
+      { "token": "neutral.50", "alpha": 0.18 }
     ],
-    "brand": ["slate.700", "slate.700"],
-    "brand-hover": ["slate.800", "slate.600"],
-    "brand-press": ["slate.900", "slate.800"],
-    "on-brand": ["neutral.50", "neutral.50"],
-    "brand-ink": ["slate.700", "slate.300"],
-    "brand-soft": ["slate.50", "slate.900"],
-    "brand-soft-hover": ["slate.100", "slate.800"],
+    "brand": ["neutral.950", "neutral.100"],
+    "brand-hover": ["neutral.800", "neutral.200"],
+    "brand-press": ["neutral.700", "neutral.300"],
+    "on-brand": ["neutral.50", "neutral.950"],
+    "brand-ink": ["neutral.950", "neutral.100"],
+    "brand-soft": ["neutral.100", "neutral.800"],
+    "brand-soft-hover": ["neutral.200", "neutral.700"],
     "brand-border": [
-      { "token": "slate.700", "alpha": 0.26 },
-      { "token": "slate.300", "alpha": 0.34 }
+      { "token": "neutral.950", "alpha": 0.14 },
+      { "token": "neutral.50", "alpha": 0.16 }
     ],
-    "action": ["slate.700", "slate.700"],
-    "action-hover": ["slate.800", "slate.600"],
-    "action-press": ["slate.900", "slate.800"],
-    "on-action": ["neutral.50", "neutral.50"],
-    "action-ink": ["slate.700", "slate.300"],
-    "action-soft": ["slate.50", "slate.900"],
-    "action-soft-hover": ["slate.100", "slate.800"],
+    "action": ["neutral.950", "neutral.100"],
+    "action-hover": ["neutral.800", "neutral.200"],
+    "action-press": ["neutral.700", "neutral.300"],
+    "on-action": ["neutral.50", "neutral.950"],
+    "action-ink": ["neutral.950", "neutral.100"],
+    "action-soft": ["neutral.100", "neutral.800"],
+    "action-soft-hover": ["neutral.200", "neutral.700"],
     "action-border": [
-      { "token": "slate.700", "alpha": 0.26 },
-      { "token": "slate.300", "alpha": 0.34 }
+      { "token": "neutral.950", "alpha": 0.14 },
+      { "token": "neutral.50", "alpha": 0.16 }
     ],
     "accent": ["terracotta.600", "terracotta.300"],
     "accent-hover": ["terracotta.700", "terracotta.200"],
@@ -113,15 +113,15 @@
   "materials": {
     "paper": {
       "backdrop": ["paper.200", "paper.950"],
-      "surface": ["paper.100", "paper.950"],
-      "surface-inspector": ["paper.100", "paper.950"],
-      "surface-list": ["paper.100", "paper.950"],
-      "canvas": ["paper.50", "paper.900"],
-      "raised": ["paper.50", "paper.900"],
-      "input-surface": ["paper.50", "paper.950"],
+      "surface": ["paper.100", "paper.900"],
+      "surface-inspector": ["paper.100", "paper.900"],
+      "surface-list": ["paper.100", "paper.900"],
+      "canvas": ["paper.50", "paper.950"],
+      "raised": ["paper.100", "paper.900"],
+      "input-surface": ["paper.100", "paper.900"],
       "elevated": ["paper.50", "paper.800"],
       "popover": ["paper.50", "paper.800"],
-      "field": ["paper.100", "paper.800"],
+      "field": ["paper.100", "paper.900"],
       "hover": ["paper.200", "paper.700"],
       "text": ["paper.950", "paper.100"],
       "muted": ["paper.600", "paper.300"],
@@ -135,16 +135,16 @@
       "thumb": ["paper.50", "paper.100"],
       "off": ["paper.500", "paper.500"],
       "border-subtle": [
-        { "token": "paper.950", "alpha": 0.09 },
-        { "token": "paper.50", "alpha": 0.08 }
+        { "token": "paper.950", "alpha": 0.06 },
+        { "token": "paper.50", "alpha": 0.06 }
       ],
       "border-chrome": [
-        { "token": "paper.950", "alpha": 0.16 },
+        { "token": "paper.950", "alpha": 0.14 },
         { "token": "paper.50", "alpha": 0.14 }
       ],
       "border-control": [
         { "token": "paper.950", "alpha": 0.46 },
-        { "token": "paper.50", "alpha": 0.36 }
+        { "token": "paper.50", "alpha": 0.38 }
       ],
       "border-strong": [
         { "token": "paper.950", "alpha": 0.48 },
@@ -157,15 +157,15 @@
     },
     "mist": {
       "backdrop": ["mist.200", "mist.950"],
-      "surface": ["mist.100", "mist.950"],
-      "surface-inspector": ["mist.100", "mist.950"],
-      "surface-list": ["mist.100", "mist.950"],
-      "canvas": ["mist.50", "mist.900"],
-      "raised": ["mist.50", "mist.900"],
-      "input-surface": ["mist.50", "mist.950"],
+      "surface": ["mist.100", "mist.900"],
+      "surface-inspector": ["mist.100", "mist.900"],
+      "surface-list": ["mist.100", "mist.900"],
+      "canvas": ["mist.50", "mist.950"],
+      "raised": ["mist.100", "mist.900"],
+      "input-surface": ["mist.100", "mist.900"],
       "elevated": ["mist.50", "mist.800"],
       "popover": ["mist.50", "mist.800"],
-      "field": ["mist.100", "mist.800"],
+      "field": ["mist.100", "mist.900"],
       "hover": ["mist.200", "mist.700"],
       "text": ["mist.950", "mist.100"],
       "muted": ["mist.600", "mist.300"],
@@ -179,16 +179,16 @@
       "thumb": ["mist.50", "mist.100"],
       "off": ["mist.500", "mist.500"],
       "border-subtle": [
-        { "token": "mist.950", "alpha": 0.09 },
-        { "token": "mist.50", "alpha": 0.08 }
+        { "token": "mist.950", "alpha": 0.06 },
+        { "token": "mist.50", "alpha": 0.06 }
       ],
       "border-chrome": [
-        { "token": "mist.950", "alpha": 0.16 },
+        { "token": "mist.950", "alpha": 0.14 },
         { "token": "mist.50", "alpha": 0.14 }
       ],
       "border-control": [
         { "token": "mist.950", "alpha": 0.46 },
-        { "token": "mist.50", "alpha": 0.36 }
+        { "token": "mist.50", "alpha": 0.38 }
       ],
       "border-strong": [
         { "token": "mist.950", "alpha": 0.48 },
@@ -267,8 +267,8 @@
     "segment-option-gap": "space.2",
     "segment-option-inset-inline": "space.12",
     "segment-option-height": 26,
-    "segment-track-radius": "radius.round",
-    "segment-option-radius": "radius.round",
+    "segment-track-radius": "radius.panel",
+    "segment-option-radius": "radius.control",
     "slider-track-height": 4,
     "slider-thumb-size": 16,
     "slider-hit-height": "control.height",
@@ -289,9 +289,9 @@
     "action-glyph-compact": 14,
     "action-glyph-regular": "control.glyph",
     "action-glyph-large": "space.20",
-    "button-radius": "radius.round",
+    "button-radius": "radius.control",
     "button-pill-radius": "radius.round",
-    "button-compact-radius": "radius.round",
+    "button-compact-radius": "radius.small",
     "button-inline-inset": "space.16",
     "button-compact-inset": "space.12",
     "button-touch-inset": "space.20",

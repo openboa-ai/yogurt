@@ -132,7 +132,7 @@ async function run(browser) {
       const style = getComputedStyle(node);
       return {height: style.minBlockSize, corner: style.borderTopLeftRadius, font: style.fontSize, weight: style.fontWeight};
     });
-    assert.deepEqual(primarySize, {height:"32px", corner:"999px", font:"13px", weight:"500"});
+    assert.deepEqual(primarySize, {height:"32px", corner:"8px", font:"13px", weight:"500"});
     const promptBox = (await demo("prompt-box")).locator(".yg-prompt-box");
     assert.deepEqual(await promptBox.evaluate(node => {
       const style = getComputedStyle(node);
