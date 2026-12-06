@@ -1747,5 +1747,110 @@
         "narrow drawer"
       ]
     }
+  },
+  {
+    "id": "agent-glyph",
+    "name": "AgentGlyph",
+    "family": "Agent orchestration",
+    "module": "agent-orchestration",
+    "description": "Stage a naked live animated agent avatar with an optional monochrome working orbital arc.",
+    "guidance": {
+      "useWhen": "Present a live autonomous employee directly on a neutral canvas without decorative framing.",
+      "combineWith": [
+        "agent-avatar",
+        "agent-relay",
+        "agent-mesh"
+      ],
+      "avoid": "Do not encase an agent avatar in rectangular cards, glass boxes, or clip masks.",
+      "verify": [
+        "live motion state",
+        "working orbital arc",
+        "reduced motion"
+      ]
+    }
+  },
+  {
+    "id": "agent-relay",
+    "name": "AgentRelay",
+    "family": "Agent orchestration",
+    "module": "agent-orchestration",
+    "description": "Inline borderless daisy-chain handoff filaments linking collaborating agents and board sign-off.",
+    "guidance": {
+      "useWhen": "Show who handed work to whom and what stage awaits approval inside a briefing, decision folio, or work header.",
+      "combineWith": [
+        "agent-glyph",
+        "card",
+        "button"
+      ],
+      "avoid": "Do not invent synthetic steps; derive every link from authoritative ownership, review, or escalation records.",
+      "verify": [
+        "active filament bead",
+        "step focus",
+        "narrow wrap"
+      ]
+    }
+  },
+  {
+    "id": "agent-mesh",
+    "name": "AgentMesh",
+    "family": "Agent orchestration",
+    "module": "agent-orchestration",
+    "description": "Spatial borderless constellation connecting live agents across authority, peer review, delegation, blocker, and escalation filaments.",
+    "guidance": {
+      "useWhen": "Visualize an autonomous organization as a living ensemble or full-bleed interactive collaboration canvas.",
+      "combineWith": [
+        "agent-glyph",
+        "trajectory-graph",
+        "command-bar"
+      ],
+      "avoid": "Do not wrap agent nodes in bordered boxes; let hover and selection ignite active filaments while dimming unrelated nodes.",
+      "verify": [
+        "ensemble variant",
+        "canvas variant",
+        "hover ignition"
+      ]
+    }
+  },
+  {
+    "id": "trajectory-graph",
+    "name": "TrajectoryGraph",
+    "family": "Agent orchestration",
+    "module": "agent-orchestration",
+    "description": "Borderless unbounded causal dependency DAG and compact spine showing work lineage with live owner avatars.",
+    "guidance": {
+      "useWhen": "Inspect multi-stage work dependencies, blockers, and downstream unblock impact across an initiative.",
+      "combineWith": [
+        "agent-glyph",
+        "agent-mesh",
+        "segmented-control"
+      ],
+      "avoid": "Do not cap topological depth arbitrarily or enclose nodes in static borders.",
+      "verify": [
+        "lineage highlight",
+        "semantic edge styles",
+        "spine view"
+      ]
+    }
+  },
+  {
+    "id": "command-bar",
+    "name": "CommandBar",
+    "family": "Agent orchestration",
+    "module": "agent-orchestration",
+    "description": "Bottom-anchored non-overlapping monochrome executive command capsule with mode switching and shortcut trigger.",
+    "guidance": {
+      "useWhen": "Provide direct executive dispatch or initiative creation in a dedicated footer slot below a calm workspace.",
+      "combineWith": [
+        "agent-glyph",
+        "dialog",
+        "confirm-dialog"
+      ],
+      "avoid": "Do not float over scrollable reading copy; mount in an independent layout footer slot.",
+      "verify": [
+        "mode switch",
+        "submit state",
+        "focus ring"
+      ]
+    }
   }
 ]

@@ -8,11 +8,18 @@ import {
   SidebarLayout,
   SidebarSubmenu,
   SidebarTrigger
-} from "./shared/chunk-FYTW6U5V.js";
+} from "./shared/chunk-GVHROBPC.js";
+import {
+  AgentGlyph,
+  AgentMesh,
+  AgentRelay,
+  CommandBar,
+  TrajectoryGraph
+} from "./shared/chunk-GINLCFBL.js";
 import {
   AgentRow,
   RuntimePanel
-} from "./shared/chunk-OS67PM63.js";
+} from "./shared/chunk-PWKXS7Y4.js";
 import {
   ResourceRow,
   ThreadRow,
@@ -21,7 +28,7 @@ import {
 import {
   RoutineRow,
   WorkEvent
-} from "./shared/chunk-J2NOFGV5.js";
+} from "./shared/chunk-2UGRESN2.js";
 import {
   Composer,
   VoiceControl
@@ -58,7 +65,7 @@ import {
   Spinner,
   ToastStack,
   Trace
-} from "./shared/chunk-MOVDXMSM.js";
+} from "./shared/chunk-7JZNMOVQ.js";
 import {
   Chart,
   DataTable,
@@ -73,7 +80,7 @@ import {
   List,
   ListRow,
   SelectionList
-} from "./shared/chunk-GRG3F2BX.js";
+} from "./shared/chunk-LW6Q6COW.js";
 import {
   Badge,
   Notice,
@@ -82,7 +89,7 @@ import {
   Skeleton,
   Status,
   Toast
-} from "./shared/chunk-BG4OQ2LF.js";
+} from "./shared/chunk-BQVKDJXU.js";
 import "./shared/chunk-LKB52XNS.js";
 import {
   RangeSlider,
@@ -168,6 +175,9 @@ export {
   ActionMenu,
   Activity,
   AgentAvatar,
+  AgentGlyph,
+  AgentMesh,
+  AgentRelay,
   AgentRow,
   Asset,
   Avatar,
@@ -184,6 +194,7 @@ export {
   CodeBlock,
   Combobox,
   Command,
+  CommandBar,
   Composer,
   ConfirmDialog,
   ContextMenu,
@@ -275,6 +286,7 @@ export {
   Tooltip,
   TooltipArrow,
   Trace,
+  TrajectoryGraph,
   Transcript,
   VoiceControl,
   WorkEvent,

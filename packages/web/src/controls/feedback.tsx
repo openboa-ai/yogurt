@@ -65,11 +65,11 @@ export function Notice({
       role={urgent ? "alert" : "note"}
     >
       <Icon name="info" />
-      <div>
+      <div className="yg-notice-body">
         <strong>{title}</strong>
         {children && <div>{children}</div>}
-        {action}
       </div>
+      {action && <div className="yg-notice-action">{action}</div>}
     </div>
   );
 }

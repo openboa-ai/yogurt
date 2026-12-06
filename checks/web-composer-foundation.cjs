@@ -87,11 +87,17 @@ async function assertLayout(form, selectors) {
         assert.equal(await send.isDisabled(), true);
         await assertLayout(form, ["textarea", ".yg-composer-footer", ".yg-composer-footer > .yg-composer-tools:last-child > button"]);
         assert.equal(await input.evaluate(element => getComputedStyle(element).resize), "none");
-        const initialBorder = await form.evaluate(element => getComputedStyle(element).borderColor);
+        const initialFocusVisual = await form.evaluate(element => {
+          const cs = getComputedStyle(element);
+          return `${cs.borderColor}|${cs.boxShadow}|${cs.backgroundColor}`;
+        });
         await input.focus();
         assert.equal(await input.evaluate(element => element === document.activeElement), true);
         assert.equal(await form.evaluate(element => element.matches(":focus-within")), true);
-        await page.waitForFunction(({ color }) => getComputedStyle(document.querySelector('#composer-fixture .yg-composer')).borderColor !== color, { color: initialBorder });
+        await page.waitForFunction(({ visual }) => {
+          const cs = getComputedStyle(document.querySelector('#composer-fixture .yg-composer'));
+          return `${cs.borderColor}|${cs.boxShadow}|${cs.backgroundColor}` !== visual;
+        }, { visual: initialFocusVisual });
         await input.fill("A line of content\n".repeat(20));
         await page.waitForFunction(() => {
           const input = document.querySelector('#composer-fixture textarea');

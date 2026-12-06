@@ -30,12 +30,19 @@
   .yg-toast-stack-slot .yg-toast {
     inline-size: 100%;
     min-block-size: var(--yg-size-row);
-    background: var(--yg-raised-surface);
+    background: var(--yg-elevated);
     color: var(--yg-text);
-    border: 1px solid var(--yg-border-subtle);
+    border: 0;
+    box-shadow: var(--yg-float-shadow);
   }
-  .yg-toast-stack-slot[data-behind] .yg-toast { background: var(--yg-field); }
-  .yg-toast-stack-slot[data-behind]:nth-child(n + 3) .yg-toast { background: var(--yg-hover); }
+  .yg-toast-stack-slot[data-behind] .yg-toast {
+    background: var(--yg-surface);
+    box-shadow: none;
+  }
+  .yg-toast-stack-slot[data-behind]:nth-child(n + 3) .yg-toast {
+    background: var(--yg-hover);
+    box-shadow: none;
+  }
   .yg-toast-stack-slot .yg-toast > span { min-inline-size: 0; overflow-wrap: anywhere; }
   @media (prefers-reduced-motion: no-preference) {
     .yg-toast-stack-stage { transition: height var(--yg-motion-expand); }

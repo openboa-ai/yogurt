@@ -435,6 +435,31 @@
     "role": "Composition"
   },
   {
+    "id": "agent-glyph",
+    "treatment": "Preserve live agent silhouette motion and sweep the monochrome orbital telemetry arc only while working, pausing under reduced motion.",
+    "role": "Presence"
+  },
+  {
+    "id": "agent-relay",
+    "treatment": "Glide a quiet monochrome signal bead along active handoff filaments while keeping step labels stationary and legible.",
+    "role": "Presence"
+  },
+  {
+    "id": "agent-mesh",
+    "treatment": "Ignite incident filaments and connected peers smoothly on hover or selection while dimming unrelated agents without shifting layout.",
+    "role": "Composition"
+  },
+  {
+    "id": "trajectory-graph",
+    "treatment": "Highlight causal ancestors and descendants smoothly on node selection and lift hovered nodes onto a flat tonal plane.",
+    "role": "Selection"
+  },
+  {
+    "id": "command-bar",
+    "treatment": "Transition focus ring and mode selection cleanly at contact without overlapping scrollable content.",
+    "role": "Field"
+  },
+  {
     "id": "project-settings",
     "treatment": "Keep settings stable during save, preserve draft after errors and show host-confirmed success.",
     "role": "Composition"

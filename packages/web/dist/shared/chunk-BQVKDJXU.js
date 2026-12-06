@@ -59,11 +59,11 @@ function Notice({
       role: urgent ? "alert" : "note",
       children: [
         /* @__PURE__ */ jsx(Icon, { name: "info" }),
-        /* @__PURE__ */ jsxs("div", { children: [
+        /* @__PURE__ */ jsxs("div", { className: "yg-notice-body", children: [
           /* @__PURE__ */ jsx("strong", { children: title }),
-          children && /* @__PURE__ */ jsx("div", { children }),
-          action
-        ] })
+          children && /* @__PURE__ */ jsx("div", { children })
+        ] }),
+        action && /* @__PURE__ */ jsx("div", { className: "yg-notice-action", children: action })
       ]
     }
   );

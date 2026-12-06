@@ -1,6 +1,6 @@
 {
   "name": "@openboa/yogurt",
-  "version": "0.2.0-local.1",
+  "version": "0.3.0-local.1",
   "private": true,
   "description": "OpenBoa interface components, design tokens and original artwork.",
   "type": "module",

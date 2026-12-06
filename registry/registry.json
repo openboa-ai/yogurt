@@ -1223,6 +1223,76 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "agent-glyph",
+      "type": "registry:ui",
+      "title": "AgentGlyph",
+      "description": "Stage a naked live animated agent avatar with an optional monochrome working orbital arc.",
+      "files": [
+        {
+          "path": "ui/agent-glyph.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { AgentGlyph } from \"@openboa/yogurt/agent-glyph\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "agent-relay",
+      "type": "registry:ui",
+      "title": "AgentRelay",
+      "description": "Inline borderless daisy-chain handoff filaments linking collaborating agents and board sign-off.",
+      "files": [
+        {
+          "path": "ui/agent-relay.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { AgentRelay } from \"@openboa/yogurt/agent-relay\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "agent-mesh",
+      "type": "registry:ui",
+      "title": "AgentMesh",
+      "description": "Spatial borderless constellation connecting live agents across authority, peer review, delegation, blocker, and escalation filaments.",
+      "files": [
+        {
+          "path": "ui/agent-mesh.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { AgentMesh } from \"@openboa/yogurt/agent-mesh\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "trajectory-graph",
+      "type": "registry:ui",
+      "title": "TrajectoryGraph",
+      "description": "Borderless unbounded causal dependency DAG and compact spine showing work lineage with live owner avatars.",
+      "files": [
+        {
+          "path": "ui/trajectory-graph.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { TrajectoryGraph } from \"@openboa/yogurt/trajectory-graph\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "command-bar",
+      "type": "registry:ui",
+      "title": "CommandBar",
+      "description": "Bottom-anchored non-overlapping monochrome executive command capsule with mode switching and shortcut trigger.",
+      "files": [
+        {
+          "path": "ui/command-bar.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { CommandBar } from \"@openboa/yogurt/command-bar\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "project-settings",
       "type": "registry:block",
       "title": "ProjectSettings",
