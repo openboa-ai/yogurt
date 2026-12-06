@@ -1,7 +1,7 @@
 "use client";
 import {
   AgentRelay
-} from "../shared/chunk-GINLCFBL.js";
+} from "../shared/chunk-2S7SYK2R.js";
 import "../shared/chunk-IKFKYWZT.js";
 import "../shared/chunk-5GJUJT3P.js";
 import "../shared/chunk-XELXU7JZ.js";
