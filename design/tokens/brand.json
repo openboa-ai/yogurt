@@ -1,17 +1,17 @@
 {
   "color": {
     "neutral": {
-      "50": "#FAFAFA",
-      "100": "#F1F1F4",
-      "200": "#E5E5EA",
-      "300": "#CFCFD8",
-      "400": "#9B9BA6",
-      "500": "#676773",
-      "600": "#4B4B56",
-      "700": "#282830",
-      "800": "#1D1D22",
-      "900": "#131317",
-      "950": "#0A0A0D"
+      "50": "#FAFAFB",
+      "100": "#F4F4F6",
+      "200": "#ECECF0",
+      "300": "#D5D5DC",
+      "400": "#9A9AA4",
+      "500": "#666670",
+      "600": "#4A4A54",
+      "700": "#2B2B30",
+      "800": "#212125",
+      "900": "#1A1A1D",
+      "950": "#121215"
     },
     "paper": {
       "50": "#FAF8F4",
@@ -291,11 +291,11 @@
       "body": 14,
       "editor": 14,
       "card-title": 14,
-      "subheading": 16,
-      "section": 18,
-      "title": 24,
-      "value": 28,
-      "headline": 34
+      "subheading": 14,
+      "section": 15,
+      "title": 18,
+      "value": 22,
+      "headline": 22
     },
     "lineHeight": {
       "cap": 14,
@@ -306,11 +306,11 @@
       "body": 20,
       "editor": 20,
       "card-title": 20,
-      "subheading": 22,
-      "section": 24,
-      "title": 30,
-      "value": 34,
-      "headline": 40
+      "subheading": 20,
+      "section": 20,
+      "title": 24,
+      "value": 28,
+      "headline": 28
     },
     "tracking": {
       "body": -0.006,

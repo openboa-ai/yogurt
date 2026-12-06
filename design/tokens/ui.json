@@ -13,6 +13,11 @@
     "popover": ["neutral.50", "neutral.800"],
     "field": ["neutral.100", "neutral.900"],
     "hover": ["neutral.200", "neutral.700"],
+    "z-ground": ["neutral.100", "neutral.900"],
+    "z-raised": ["neutral.50", "neutral.800"],
+    "z-recessed": ["neutral.200", "neutral.950"],
+    "z-thumb": ["neutral.50", "neutral.700"],
+    "z-groove": ["neutral.300", "neutral.950"],
     "text": ["neutral.950", "neutral.100"],
     "muted": ["neutral.600", "neutral.300"],
     "text-subtle": ["neutral.500", "neutral.400"],
@@ -23,12 +28,12 @@
     "inverse-hover": ["neutral.800", "neutral.200"],
     "inverse-press": ["neutral.700", "neutral.300"],
     "border-subtle": [
-      { "token": "neutral.950", "alpha": 0.06 },
-      { "token": "neutral.50", "alpha": 0.06 }
+      { "token": "neutral.950", "alpha": 0.08 },
+      { "token": "neutral.50", "alpha": 0.08 }
     ],
     "border-chrome": [
-      { "token": "neutral.950", "alpha": 0.14 },
-      { "token": "neutral.50", "alpha": 0.14 }
+      { "token": "neutral.950", "alpha": 0.15 },
+      { "token": "neutral.50", "alpha": 0.15 }
     ],
     "border-control": [
       { "token": "neutral.950", "alpha": 0.46 },
@@ -108,7 +113,8 @@
     "signal-warning": ["orange.700", "orange.400"],
     "signal-limit": ["red.700", "red.400"],
     "signal-rating": ["yellow.700", "yellow.300"],
-    "signal-category-secondary": ["magenta.600", "magenta.300"]
+    "signal-category-secondary": ["magenta.600", "magenta.300"],
+    "signal-brand": ["slate.700", "slate.700"]
   },
   "materials": {
     "paper": {
@@ -123,6 +129,11 @@
       "popover": ["paper.50", "paper.800"],
       "field": ["paper.100", "paper.900"],
       "hover": ["paper.200", "paper.700"],
+      "z-ground": ["paper.100", "paper.900"],
+      "z-raised": ["paper.50", "paper.800"],
+      "z-recessed": ["paper.200", "paper.950"],
+      "z-thumb": ["paper.50", "paper.700"],
+      "z-groove": ["paper.300", "paper.950"],
       "text": ["paper.950", "paper.100"],
       "muted": ["paper.600", "paper.300"],
       "text-subtle": ["paper.500", "paper.400"],
@@ -135,12 +146,12 @@
       "thumb": ["paper.50", "paper.100"],
       "off": ["paper.500", "paper.500"],
       "border-subtle": [
-        { "token": "paper.950", "alpha": 0.06 },
-        { "token": "paper.50", "alpha": 0.06 }
+        { "token": "paper.950", "alpha": 0.08 },
+        { "token": "paper.50", "alpha": 0.08 }
       ],
       "border-chrome": [
-        { "token": "paper.950", "alpha": 0.14 },
-        { "token": "paper.50", "alpha": 0.14 }
+        { "token": "paper.950", "alpha": 0.15 },
+        { "token": "paper.50", "alpha": 0.15 }
       ],
       "border-control": [
         { "token": "paper.950", "alpha": 0.46 },
@@ -167,6 +178,11 @@
       "popover": ["mist.50", "mist.800"],
       "field": ["mist.100", "mist.900"],
       "hover": ["mist.200", "mist.700"],
+      "z-ground": ["mist.100", "mist.900"],
+      "z-raised": ["mist.50", "mist.800"],
+      "z-recessed": ["mist.200", "mist.950"],
+      "z-thumb": ["mist.50", "mist.700"],
+      "z-groove": ["mist.300", "mist.950"],
       "text": ["mist.950", "mist.100"],
       "muted": ["mist.600", "mist.300"],
       "text-subtle": ["mist.500", "mist.400"],
@@ -179,12 +195,12 @@
       "thumb": ["mist.50", "mist.100"],
       "off": ["mist.500", "mist.500"],
       "border-subtle": [
-        { "token": "mist.950", "alpha": 0.06 },
-        { "token": "mist.50", "alpha": 0.06 }
+        { "token": "mist.950", "alpha": 0.08 },
+        { "token": "mist.50", "alpha": 0.08 }
       ],
       "border-chrome": [
-        { "token": "mist.950", "alpha": 0.14 },
-        { "token": "mist.50", "alpha": 0.14 }
+        { "token": "mist.950", "alpha": 0.15 },
+        { "token": "mist.50", "alpha": 0.15 }
       ],
       "border-control": [
         { "token": "mist.950", "alpha": 0.46 },

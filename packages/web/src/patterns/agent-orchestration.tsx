@@ -252,6 +252,7 @@ export interface AgentMeshNode {
   statusTone?: AgentSignalTone;
   focusTitle?: string;
   runtimeLabel?: string;
+  modelLabel?: string;
   isBoard?: boolean;
 }
 
@@ -269,6 +270,7 @@ export interface AgentMeshProps {
   nodes: readonly AgentMeshNode[];
   edges: readonly AgentMeshEdge[];
   variant?: "ensemble" | "canvas";
+  density?: "compact" | "spacious";
   label?: string;
   selectedId?: string | null;
   onSelectNode?: (nodeId: string | null) => void;
@@ -281,6 +283,7 @@ export function AgentMesh({
   nodes,
   edges,
   variant = "canvas",
+  density = "spacious",
   label = "Agent collaboration network",
   selectedId: controlledSelectedId,
   onSelectNode,
@@ -410,181 +413,162 @@ export function AgentMesh({
     );
   }
 
-  // Mode B: Full-Bleed Architectural Spatial Constellation (for Flow Workspace)
+  // Mode B: Living Minimal Company Floor — Left-to-Right Architectural Studio Space
+  // Zero clunky boxes, zero circular port dots, zero decorative crosshairs, zero edge-over-text collisions.
+  const isCompact = density === "compact";
   const layout = useMemo(() => {
-    const width = 980;
+    const width = isCompact ? 620 : 940;
+    const height = isCompact ? 344 : 436;
+    const midY = Math.round(height / 2) + 4;
     const boardNode = nodes.find((n) => n.tier === "board" || n.isBoard) ?? null;
     const execNodes = nodes.filter((n) => n.tier === "executive" && !n.isBoard);
     const specNodes = nodes.filter((n) => n.tier === "specialist" && !n.isBoard);
 
-    const pos = new Map<string, { node: AgentMeshNode; x: number; y: number }>();
+    const pos = new Map<string, { node: AgentMeshNode; x: number; y: number; r: number }>();
 
     if (boardNode) {
-      pos.set(boardNode.id, { node: boardNode, x: width / 2, y: 74 });
+      pos.set(boardNode.id, {
+        node: boardNode,
+        x: isCompact ? 68 : 98,
+        y: midY,
+        r: isCompact ? 28 : 32,
+      });
     }
 
-    const execY = boardNode ? 252 : 118;
+    const execX = boardNode ? (isCompact ? 236 : 338) : (isCompact ? 136 : 200);
     execNodes.forEach((n, idx) => {
-      const x =
+      const y =
         execNodes.length === 1
-          ? width / 2
-          : 220 + (idx / Math.max(1, execNodes.length - 1)) * (width - 440);
-      pos.set(n.id, { node: n, x, y: execY });
+          ? midY
+          : midY + (idx - (execNodes.length - 1) / 2) * (isCompact ? 120 : 144);
+      pos.set(n.id, { node: n, x: execX, y, r: isCompact ? 38 : 44 });
     });
 
-    const specBaseY = execNodes.length > 0 ? execY + 196 : 240;
-    const spanW = Math.min(width - 200, Math.max(460, specNodes.length * 235));
-    const startX = (width - spanW) / 2;
-
+    // Arrange specialists along a clean open studio arc on the right floor (generous spacing, zero overlap)
+    const specCount = specNodes.length;
     specNodes.forEach((n, idx) => {
-      const t = specNodes.length === 1 ? 0.5 : idx / (specNodes.length - 1);
-      const x = startX + t * spanW;
-      const arch = specNodes.length >= 3 ? Math.sin(t * Math.PI) * 24 : 0;
-      pos.set(n.id, { node: n, x, y: specBaseY + arch });
+      let x: number;
+      let y: number;
+      if (specCount === 1) {
+        x = isCompact ? 474 : 696;
+        y = midY;
+      } else if (specCount === 2) {
+        x = isCompact ? 474 : 696;
+        y = idx === 0 ? (isCompact ? 96 : 124) : (isCompact ? 248 : 316);
+      } else if (specCount === 3) {
+        // Balanced open studio triad: top-right, far-right focal, bottom-right
+        if (idx === 0) {
+          x = isCompact ? 446 : 648;
+          y = isCompact ? 76 : 96;
+        } else if (idx === 1) {
+          x = isCompact ? 548 : 806;
+          y = midY;
+        } else {
+          x = isCompact ? 446 : 648;
+          y = isCompact ? 268 : 342;
+        }
+      } else {
+        const t = idx / Math.max(1, specCount - 1);
+        const angle = -0.92 + t * 1.84;
+        const rx = isCompact ? 168 : 264;
+        const ry = isCompact ? 116 : 154;
+        const cx = isCompact ? 390 : 566;
+        x = cx + Math.cos(angle) * rx;
+        y = midY + Math.sin(angle) * ry;
+      }
+      pos.set(n.id, { node: n, x: Math.round(x), y: Math.round(y), r: isCompact ? 34 : 38 });
     });
 
-    const height = specNodes.length > 0 ? specBaseY + 148 : execY + 140;
-
-    // Group parallel edges between identical node pairs so they bow cleanly apart
-    const pairGroups = new Map<string, string[]>();
+    // Deduplicate multi-edges between identical node pairs into ONE clean monochrome filament
+    // (preserves highest operational signal kind and eliminates tangled diamond parallel loops)
+    const kindRank: Record<AgentMeshEdgeKind, number> = {
+      blocker: 5,
+      escalation: 4,
+      peer_review: 3,
+      delegation: 2,
+      authority: 1,
+    };
+    const mergedByPair = new Map<string, AgentMeshEdge>();
     for (const e of edges) {
+      if (e.from === e.to) continue;
+      if (!pos.has(e.from) || !pos.has(e.to)) continue;
       const key = e.from < e.to ? `${e.from}|${e.to}` : `${e.to}|${e.from}`;
-      const list = pairGroups.get(key) ?? [];
-      list.push(e.id);
-      pairGroups.set(key, list);
+      const prev = mergedByPair.get(key);
+      if (!prev) {
+        mergedByPair.set(key, { ...e });
+      } else {
+        const pickNew =
+          kindRank[e.kind] > kindRank[prev.kind] ||
+          (kindRank[e.kind] === kindRank[prev.kind] && Boolean(e.active) && !prev.active);
+        mergedByPair.set(key, {
+          ...(pickNew ? e : prev),
+          active: Boolean(prev.active || e.active),
+        });
+      }
     }
 
-    const cubicMid = (
-      x0: number,
-      y0: number,
-      x1: number,
-      y1: number,
-      x2: number,
-      y2: number,
-      x3: number,
-      y3: number,
-    ) => ({
-      x: 0.125 * x0 + 0.375 * x1 + 0.375 * x2 + 0.125 * x3,
-      y: 0.125 * y0 + 0.375 * y1 + 0.375 * y2 + 0.125 * y3,
+    const resolvedEdges = [...mergedByPair.values()].map((e) => {
+      const a = pos.get(e.from)!;
+      const b = pos.get(e.to)!;
+      const aTier = a.node.isBoard ? "board" : a.node.tier;
+      const bTier = b.node.isBoard ? "board" : b.node.tier;
+      const isSkipTier =
+        (aTier === "specialist" && bTier === "board") ||
+        (aTier === "board" && bTier === "specialist");
+
+      let d: string;
+      if (isSkipTier) {
+        // Route specialist <-> Board gracefully along top/bottom studio perimeter so it NEVER crosses Executive
+        const spec = aTier === "specialist" ? a : b;
+        const board = aTier === "board" ? a : b;
+        const goTop = spec.y <= midY;
+        const archY = goTop ? (isCompact ? 20 : 28) : height - (isCompact ? 20 : 28);
+        const sx = board.x + (goTop ? 12 : 12);
+        const sy = board.y + (goTop ? -board.r - 4 : board.r + 4);
+        const tx = spec.x - 16;
+        const ty = spec.y + (goTop ? -spec.r - 4 : spec.r + 4);
+        d = `M ${sx} ${sy} C ${sx + 90} ${archY}, ${tx - 90} ${archY}, ${tx} ${ty}`;
+      } else {
+        // Trim cleanly at avatar halo perimeters (offset y upward slightly to center on avatar, away from nameplate!)
+        const ay = a.y - 10;
+        const by = b.y - 10;
+        const dx = b.x - a.x;
+        const dy = by - ay;
+        const dist = Math.hypot(dx, dy) || 1;
+        const ux = dx / dist;
+        const uy = dy / dist;
+        const sx = a.x + ux * (a.r + 6);
+        const sy = ay + uy * (a.r + 6);
+        const tx = b.x - ux * (b.r + 6);
+        const ty = by - uy * (b.r + 6);
+
+        // Gentle architectural S-curve along horizontal axis for calm poise
+        const spanX = Math.abs(tx - sx);
+        if (spanX > 48) {
+          const pull = spanX * 0.44;
+          const dir = tx >= sx ? 1 : -1;
+          d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${(sx + dir * pull).toFixed(1)} ${sy.toFixed(1)}, ${(tx - dir * pull).toFixed(1)} ${ty.toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}`;
+        } else {
+          // Vertical / peer link curves gently outward to the right clear of labels
+          const bow = isCompact ? 34 : 44;
+          d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${(sx + bow).toFixed(1)} ${(sy + (ty - sy) * 0.3).toFixed(1)}, ${(tx + bow).toFixed(1)} ${(ty - (ty - sy) * 0.3).toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}`;
+        }
+      }
+      return { ...e, d };
     });
 
-    const resolvedEdges = edges
-      .map((e) => {
-        const a = pos.get(e.from);
-        const b = pos.get(e.to);
-        if (!a || !b) return null;
-
-        const key = e.from < e.to ? `${e.from}|${e.to}` : `${e.to}|${e.from}`;
-        const group = pairGroups.get(key) ?? [e.id];
-        const rank = group.indexOf(e.id);
-        const spread = (rank - (group.length - 1) / 2) * 58;
-
-        const aTier = a.node.isBoard ? "board" : a.node.tier;
-        const bTier = b.node.isBoard ? "board" : b.node.tier;
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const sameRow = Math.abs(dy) < 55;
-
-        let d: string;
-        let labelX: number;
-        let labelY: number;
-
-        const isSkipTier =
-          (aTier === "specialist" && bTier === "board") ||
-          (aTier === "board" && bTier === "specialist");
-
-        if (isSkipTier) {
-          // Route specialist <-> board around the open lateral flank so it NEVER crosses executive center
-          const spec = aTier === "specialist" ? a : b;
-          const board = aTier === "board" ? a : b;
-          const flankDir = spec.x < width / 2 - 20 ? -1 : spec.x > width / 2 + 20 ? 1 : -1;
-          const sx = spec.x + flankDir * 34;
-          const sy = spec.y - 24;
-          const tx = board.x + flankDir * 28;
-          const ty = board.y - 16;
-          const laneX =
-            Math.abs(spec.x - width / 2) < 40
-              ? width / 2 + flankDir * (205 + Math.abs(spread))
-              : spec.x + flankDir * (145 + Math.abs(spread));
-          const c1x = laneX;
-          const c1y = sy - 54;
-          const c2x = laneX;
-          const c2y = ty + 48;
-          d = `M ${sx} ${sy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tx} ${ty}`;
-          const mid = cubicMid(sx, sy, c1x, c1y, c2x, c2y, tx, ty);
-          labelX = mid.x;
-          labelY = mid.y;
-        } else if (sameRow) {
-          // Route peer specialist <-> specialist smoothly below both text labels
-          const dir = dx >= 0 ? 1 : -1;
-          const sx = a.x + dir * 24;
-          const sy = a.y + 56;
-          const tx = b.x - dir * 24;
-          const ty = b.y + 56;
-          const drop = 44 + Math.abs(spread) * 0.65;
-          const c1x = sx + dx * 0.28;
-          const c1y = sy + drop;
-          const c2x = tx - dx * 0.28;
-          const c2y = ty + drop;
-          d = `M ${sx} ${sy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tx} ${ty}`;
-          const mid = cubicMid(sx, sy, c1x, c1y, c2x, c2y, tx, ty);
-          labelX = mid.x;
-          labelY = mid.y;
-        } else {
-          // Adjacent tier link (Board <-> Executive OR Executive <-> Specialist)
-          const upper = a.y < b.y ? a : b;
-          const lower = a.y < b.y ? b : a;
-          const udx = lower.x - upper.x;
-          const udy = lower.y - upper.y;
-          const isLateral = Math.abs(udx) > 120;
-
-          // Anchor cleanly outside upper's text/avatar and onto lower's avatar crown
-          const sx = isLateral
-            ? upper.x + Math.sign(udx) * 42
-            : upper.x + spread * 0.22;
-          const sy = isLateral ? upper.y - 16 : upper.y + 52;
-          const tx = isLateral
-            ? lower.x - Math.sign(udx) * 26
-            : lower.x + spread * 0.22;
-          const ty = lower.y - 60;
-
-          // Perpendicular unit vector for clean parallel-edge separation
-          const len = Math.hypot(tx - sx, ty - sy) || 1;
-          const nx = -(ty - sy) / len;
-          const ny = (tx - sx) / len;
-          const curveBias = spread;
-
-          const c1x = sx + (tx - sx) * 0.32 + nx * curveBias;
-          const c1y = sy + udy * 0.34 + ny * curveBias;
-          const c2x = tx - (tx - sx) * 0.32 + nx * curveBias;
-          const c2y = ty - udy * 0.34 + ny * curveBias;
-          d = `M ${sx} ${sy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tx} ${ty}`;
-          const mid = cubicMid(sx, sy, c1x, c1y, c2x, c2y, tx, ty);
-          labelX = mid.x;
-          labelY = mid.y;
-        }
-
-        const pillW = Math.max(54, (e.label?.length ?? 0) * 6.4 + 14);
-        return { ...e, d, labelX, labelY, pillW };
-      })
-      .filter((x): x is NonNullable<typeof x> => x !== null);
-
-    return { width, height, positioned: [...pos.values()], resolvedEdges };
-  }, [edges, nodes]);
+    const focalX = execNodes.length > 0 ? execX : Math.round(width / 2);
+    return { width, height, midY, focalX, positioned: [...pos.values()], resolvedEdges };
+  }, [edges, isCompact, nodes]);
 
   const selectedNode = selectedId ? nodes.find((n) => n.id === selectedId) ?? null : null;
 
   return (
-    <div className={`yg-agent-mesh ${className}`.trim()} aria-label={label}>
+    <div className={`yg-agent-mesh ${className}`.trim()} data-density={density} aria-label={label}>
       <div
         className="yg-mesh-canvas"
         onClick={() => setSelected(null)}
       >
-        <span className="yg-mesh-crosshair" data-pos="tl" aria-hidden="true" />
-        <span className="yg-mesh-crosshair" data-pos="tr" aria-hidden="true" />
-        <span className="yg-mesh-crosshair" data-pos="bl" aria-hidden="true" />
-        <span className="yg-mesh-crosshair" data-pos="br" aria-hidden="true" />
-
         <div
           className="yg-mesh-stage"
           style={{ inlineSize: layout.width, blockSize: layout.height }}
@@ -596,11 +580,31 @@ export function AgentMesh({
             height={layout.height}
             aria-hidden="true"
           >
-            {layout.resolvedEdges.map((e) => {
+            {/* Subtle architectural studio floor geometry (whisper concentric field rings + horizon axis) */}
+            <circle
+              className="yg-mesh-field-ring"
+              cx={layout.focalX}
+              cy={layout.midY - 10}
+              r={isCompact ? 96 : 128}
+            />
+            <circle
+              className="yg-mesh-field-ring"
+              cx={layout.focalX}
+              cy={layout.midY - 10}
+              r={isCompact ? 204 : 268}
+            />
+            <line
+              className="yg-mesh-field-axis"
+              x1={24}
+              y1={layout.midY - 10}
+              x2={layout.width - 24}
+              y2={layout.midY - 10}
+            />
+
+            {layout.resolvedEdges.map((e, idx) => {
               const incident = focusId !== null && (e.from === focusId || e.to === focusId);
               const ignited = focusId !== null ? incident : Boolean(e.active);
               const dimmed = focusId !== null && !incident;
-              const showCaption = Boolean(e.label) && (ignited || e.kind === "peer_review" || e.kind === "blocker" || e.kind === "escalation");
               return (
                 <g key={e.id}>
                   <path
@@ -610,20 +614,13 @@ export function AgentMesh({
                     data-active={ignited ? "true" : "false"}
                     data-dimmed={dimmed ? "true" : "false"}
                   />
-                  {showCaption && !dimmed && (
-                    <g transform={`translate(${e.labelX}, ${e.labelY})`}>
-                      <rect
-                        className="yg-mesh-edge-pill"
-                        x={-e.pillW / 2}
-                        y={-10}
-                        width={e.pillW}
-                        height={20}
-                        rx={6}
-                      />
-                      <text className="yg-mesh-edge-label" textAnchor="middle" dominantBaseline="central">
-                        {e.label}
-                      </text>
-                    </g>
+                  {ignited && !dimmed && (
+                    <path
+                      d={e.d}
+                      className="yg-mesh-photon"
+                      data-kind={e.kind}
+                      style={{ animationDelay: `${-(idx * 0.7).toFixed(1)}s` }}
+                    />
                   )}
                 </g>
               );
@@ -634,7 +631,17 @@ export function AgentMesh({
             const isSelected = selectedId === node.id;
             const isFocused = focusId === node.id;
             const isDimmed = focusId !== null && !connectedSet.has(node.id);
-            const glyphSize = node.isBoard ? 36 : node.tier === "executive" ? 58 : 52;
+            const glyphSize = node.isBoard
+              ? (isCompact ? 28 : 32)
+              : node.tier === "executive"
+                ? (isCompact ? 50 : 56)
+                : (isCompact ? 42 : 48);
+            const whisperText =
+              !node.isBoard && node.focusTitle && node.focusTitle.trim().length > 0
+                ? node.focusTitle.length > 26
+                  ? `${node.focusTitle.slice(0, 25)}…`
+                  : node.focusTitle
+                : null;
 
             return (
               <button
@@ -664,21 +671,34 @@ export function AgentMesh({
                 onMouseEnter={() => setHoveredId(node.id)}
                 onMouseLeave={() => setHoveredId(null)}
               >
-                <AgentGlyph
-                  agent={node.agent}
-                  color={node.color}
-                  state={node.state}
-                  isBoard={node.isBoard}
-                  size={glyphSize}
-                />
+                {whisperText && (
+                  <span className="yg-mesh-whisper" title={node.focusTitle}>
+                    {whisperText}
+                  </span>
+                )}
+                <span className="yg-mesh-halo" data-board={node.isBoard ? "true" : "false"}>
+                  <AgentGlyph
+                    agent={node.agent}
+                    color={node.color}
+                    state={node.state}
+                    isBoard={node.isBoard}
+                    size={glyphSize}
+                  />
+                </span>
                 <span className="yg-mesh-node-copy">
-                  <span className="yg-mesh-node-name">{node.name}</span>
+                  <span className="yg-mesh-node-name">
+                    {!node.isBoard && (
+                      <span
+                        className="yg-ensemble-dot"
+                        data-tone={node.statusTone ?? "neutral"}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>{node.name}</span>
+                  </span>
                   {node.role && <span className="yg-mesh-node-role">{node.role}</span>}
-                  {node.statusLabel && !node.isBoard && (
-                    <span className="yg-mesh-node-status" data-tone={node.statusTone ?? "neutral"}>
-                      <span className="yg-ensemble-dot" data-tone={node.statusTone ?? "neutral"} aria-hidden="true" />
-                      <span>{node.statusLabel}</span>
-                    </span>
+                  {node.modelLabel && !node.isBoard && (
+                    <span className="yg-mesh-node-model">{node.modelLabel}</span>
                   )}
                 </span>
               </button>

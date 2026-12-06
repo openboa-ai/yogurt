@@ -51,6 +51,7 @@ export interface AgentMeshNode {
     statusTone?: AgentSignalTone;
     focusTitle?: string;
     runtimeLabel?: string;
+    modelLabel?: string;
     isBoard?: boolean;
 }
 export interface AgentMeshEdge {
@@ -66,6 +67,7 @@ export interface AgentMeshProps {
     nodes: readonly AgentMeshNode[];
     edges: readonly AgentMeshEdge[];
     variant?: "ensemble" | "canvas";
+    density?: "compact" | "spacious";
     label?: string;
     selectedId?: string | null;
     onSelectNode?: (nodeId: string | null) => void;
@@ -73,7 +75,7 @@ export interface AgentMeshProps {
     renderPeek?: (node: AgentMeshNode) => ReactNode;
     className?: string;
 }
-export declare function AgentMesh({ nodes, edges, variant, label, selectedId: controlledSelectedId, onSelectNode, onOpenNode, renderPeek, className, }: AgentMeshProps): import("react/jsx-runtime").JSX.Element;
+export declare function AgentMesh({ nodes, edges, variant, density, label, selectedId: controlledSelectedId, onSelectNode, onOpenNode, renderPeek, className, }: AgentMeshProps): import("react/jsx-runtime").JSX.Element;
 export type TrajectoryEdgeKind = "child" | "blocks" | "follows_up" | "relates_to";
 export interface TrajectoryNode {
     id: string;
