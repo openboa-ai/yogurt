@@ -1,6 +1,6 @@
 @import url("tokens.css");
 
-@layer yg.tokens {
+@layer theme.yg {
   @font-face {
     font-family: "Rethink Sans";
     src: url("../assets/fonts/rethink-sans/rethink-sans.woff2") format("woff2"),

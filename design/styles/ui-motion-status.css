@@ -1,6 +1,10 @@
-@layer yg.patterns {
+@layer components.yg-patterns {
   .yg-activity-island-trigger {
     display: inline-flex;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    justify-self: start;
+    align-self: flex-start;
     align-items: center;
     gap: var(--boa-space-8);
     min-block-size: var(--yg-size-regular);

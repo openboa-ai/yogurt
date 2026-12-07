@@ -19,9 +19,16 @@ export function checkProject(directory, kit) {
   );
   const motion = JSON.parse(readFileSync(resolve(kit, "catalog/motion-components.json"))).components;
   const entries = new Set([...catalog, ...motion].map(e => e.id));
+  const wildcardPrefixes = [];
   for (const subpath of Object.keys(packageExports)) {
-    if (subpath.startsWith("./") && !subpath.includes("*"))
-      entries.add(subpath.slice(2));
+    if (subpath.startsWith("./")) {
+      if (subpath.includes("*")) {
+        const prefix = subpath.slice(2).split("*")[0];
+        if (prefix) wildcardPrefixes.push(prefix);
+      } else {
+        entries.add(subpath.slice(2));
+      }
+    }
   }
   const problems = [];
   let files = 0;
@@ -141,9 +148,10 @@ export function checkProject(directory, kit) {
                   `Sub-11px or fractional font-size (${m[0]}) violates Yogurt typography grid.`,
                 );
             }
-            for (const m of line.matchAll(/border-radius:\s*([^;]+);/gi)) {
+            for (const m of line.matchAll(/border-radius:\s*([^;}]+)(?:;|}|$)/gi)) {
               const val = m[1].trim();
               if (
+                !val ||
                 val.includes("var(") ||
                 val.includes("calc(") ||
                 val.includes("min(") ||
@@ -162,26 +170,41 @@ export function checkProject(directory, kit) {
               }
             }
           }
-          if (
-            (ext === ".tsx" || ext === ".jsx") &&
-            !allowRawInFile &&
-            !line.includes("yogurt-allow-raw")
-          ) {
-            const rawMatch = line.match(
-              /<(button|input|select|textarea)(?=[\s>])/,
-            );
-            if (rawMatch)
-              report(
-                "raw-control",
-                `Use the Yogurt primitive instead of raw <${rawMatch[1]}>.`,
+          if (ext === ".tsx" || ext === ".jsx") {
+            const strippedLine = line
+              .replace(/\/\*[\s\S]*?\*\//g, "")
+              .replace(/\/\/.*$/, "");
+            for (const m of strippedLine.matchAll(
+              /\bfontSize\s*:\s*(?:["']([0-9.]+)px["']|([0-9.]+)(?=[,\s}]))/g,
+            )) {
+              const px = Number(m[1] ?? m[2]);
+              if (!Number.isInteger(px) || px < 11)
+                report(
+                  "font-floor",
+                  `Sub-11px or fractional inline fontSize (${m[0]}) violates Yogurt typography grid.`,
+                );
+            }
+            if (!allowRawInFile && !line.includes("yogurt-allow-raw") && !/^\s*\*/.test(strippedLine)) {
+              const rawMatch = strippedLine.match(
+                /<(button|input|select|textarea)(?=[\s>])/,
               );
+              if (rawMatch)
+                report(
+                  "raw-control",
+                  `Use the Yogurt primitive instead of raw <${rawMatch[1]}>.`,
+                );
+            }
           }
           for (const m of line.matchAll(/--boa-color-([a-z-]+)-(\d+)\b/g))
             if (!palette[m[1]]?.[m[2]]) report("palette-reference", m[0]);
           for (const m of line.matchAll(
             /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?|\brequire\s*\(\s*)["']@openboa\/yogurt\/([\w./-]+)["']/g,
           ))
-            if (!entries.has(m[1])) report("component-entry", m[1]);
+            if (
+              !entries.has(m[1]) &&
+              !wildcardPrefixes.some((prefix) => m[1].startsWith(prefix))
+            )
+              report("component-entry", m[1]);
         });
       }
     }

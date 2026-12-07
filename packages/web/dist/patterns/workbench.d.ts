@@ -11,6 +11,7 @@ export interface ParsedDiffFile {
     newPath: string;
     displayPath: string;
     status: "modified" | "added" | "deleted" | "renamed";
+    binary?: boolean;
     added: number;
     removed: number;
     lines: ParsedDiffLine[];
@@ -24,7 +25,7 @@ export declare function DiffViewer({ diff, defaultMode, emptyTitle, className, }
 }): import("react/jsx-runtime").JSX.Element;
 export interface TocHeading {
     id: string;
-    level: 1 | 2 | 3 | 4;
+    level: 1 | 2 | 3 | 4 | 5 | 6;
     text: string;
 }
 export declare function extractMarkdownToc(content: string): TocHeading[];

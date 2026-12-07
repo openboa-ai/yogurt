@@ -130,9 +130,9 @@ An `AgentAvatar` uses the host’s `ready`, `thinking`, `working`, `waiting`, `b
 
 Keep all colors on the same numbered palette. Neutral is the approved default. Paper shifts the surroundings warmer and Mist cooler. All three preserve the primary action role and brand master. Shared dimensions are generated from the UI bindings; use the component's documented roles rather than local copies of measurements. A new role needs a real use and a legible light/dark pair. Add it here and regenerate both targets. [Shared token rules](design-system-rules.md#one-source-for-ui)
 
-The web Button, Field, Checkbox, RadioGroup, Switch, TextField, SearchField, Textarea, Select, Combobox, TokenInput, FileDrop, Slider, SegmentedControl, Tabs, Pagination, Toggle, ToggleGroup, Dialog, ConfirmDialog (AlertDialog), Sheet, Popover, ActionMenu, ContextMenu, Command, Tooltip, Accordion, DisclosureRow (Collapsible), ScrollArea, Avatar, Calendar, Tree, Progress, Meter, ToastViewport, InputOTP and Rating use the `@ui-sdk/react` behavior runtime with Yogurt's own presentation and browser Top Layer stacking. An application that explicitly connects an agent must resolve its bridge and these controls to the same installed UI SDK core. Yogurt does not start a bridge or grant actions by rendering a component. The host owns access and effects. The built package retains third-party notices.
+The web Button, Field, Checkbox, RadioGroup, Switch, TextField, SearchField, Textarea, Select, Combobox, TokenInput, FileDrop, Slider, SegmentedControl, Tabs, Pagination, Toggle, ToggleGroup, Dialog, ConfirmDialog (AlertDialog), Sheet, Popover, ActionMenu, ContextMenu, Command, Tooltip, Accordion, DisclosureRow (Collapsible), ScrollArea, Avatar, Calendar, Tree, Progress, Meter, ToastViewport, and InputOTP use the `@ui-sdk/react` behavior runtime with Yogurt's own presentation and browser Top Layer stacking. An application that explicitly connects an agent must resolve its bridge and these controls to the same installed UI SDK core. Yogurt does not start a bridge or grant actions by rendering a component. The host owns access and effects. The built package retains third-party notices.
 
-Web ActionMenu uses shared inline popup and button behaviors with a Yogurt keyboard adapter. Web Tooltip uses shared inline popup state with a Yogurt activation adapter. InputOTP uses the SDK’s OTP input with a secret mark and Yogurt’s slot appearance. NumericSpinner uses shared buttons with the existing Yogurt quantity adapter. InputGroup uses shared input behavior for text-like fields and retains a native adapter for specialized input types. Complete shared menu, tooltip and numeric behaviors and specialized input integration remain in progress.
+Web ActionMenu uses shared inline popup and button behaviors with a Yogurt keyboard adapter. Web Tooltip uses shared inline popup state with a Yogurt activation adapter. InputOTP uses the SDK’s OTP input with a secret mark and Yogurt’s slot appearance. InputGroup uses shared input behavior for text-like fields and retains a native adapter for specialized input types.
 
 ### Connect an agent to web controls
 
@@ -151,7 +151,7 @@ The action policy controls requested changes; it does not filter snapshots or qu
 
 Follow the [design system rules](design-system-rules.md) for mandatory reuse, project composition and promotion of shared patterns.
 
-Commit a `yogurt.config.json` in the project and run `yogurt check` in its CI. A mixed host can declare `{"surfaces":{"site":{"target":"web","root":"apps/site/src"},"app":{"target":"web","root":"apps/app/src"}},"version":"0.2.0-local.1"}`. The command reads only declared presentation directories, checks for the corresponding adapter, known imports and numbered colors, and reports direct vendor imports, literal color declarations and other typefaces with a source location. It leaves the source untouched. Open the actual target to review copy, hierarchy and density at normal and narrow sizes. Operate the primary action and one recovery path by keyboard and pointer where supported. Record the observed result, including focus return and motion that affects the task.
+Commit a `yogurt.config.json` in the project and run `yogurt check` in its CI. A mixed host can declare `{"surfaces":{"site":{"target":"web","root":"apps/site/src"},"app":{"target":"web","root":"apps/app/src"}},"version":"1.0.0"}`. The command reads only declared presentation directories, checks for the corresponding adapter, known imports and numbered colors, and reports direct vendor imports, literal color declarations and other typefaces with a source location. It leaves the source untouched. Open the actual target to review copy, hierarchy and density at normal and narrow sizes. Operate the primary action and one recovery path by keyboard and pointer where supported. Record the observed result, including focus return and motion that affects the task.
 
 
 ## Editable blocks
@@ -179,7 +179,7 @@ Web writes the editable component under `src/components/blocks`. The matching sh
 
 Select uses a real form field. Chrome 157 and macOS WKWebView 27 render its anchored option list with Yogurt’s colors, type and dimensions. Engines without customizable select support use their system picker. Multiple and list-style selects keep platform listbox semantics.
 
-Web Calendar and DatePicker accept local `YYYY-MM-DD` values, including optional minimum and maximum.
+Web Calendar accepts local `YYYY-MM-DD` values, including optional minimum and maximum.
 
 The keypad emits individual actions. Private mode inserts random spacers on opening. A host owns masking, credential handling, confirmation and clearing.
 

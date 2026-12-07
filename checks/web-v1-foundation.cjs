@@ -22,8 +22,8 @@ const bundle = buildSync({
       import React, { useState } from "react";
       import { createRoot } from "react-dom/client";
       import {
-        Yogurt, Button, Card, Dialog, ConfirmDialog, Calendar, Tree,
-        MetricCard, MetricValue, ToastStack,
+        Yogurt, Stack, Button, Card, Dialog, ConfirmDialog, Calendar, Tree,
+        TextField, Slider, TokenInput, MetricCard, MetricValue, ToastStack,
       } from "./packages/web/dist/index.js";
       import {
         ActivityIsland, HoldButton, DiffViewer, MarkdownView,
@@ -37,8 +37,9 @@ const bundle = buildSync({
         const [treeValue, setTreeValue] = useState(null);
         const [holdCount, setHoldCount] = useState(0);
         const [shouldReject, setShouldReject] = useState(false);
-        const [holdResolver, setHoldResolver] = useState(null);
         const [toasts, setToasts] = useState([]);
+        const [sliderVal, setSliderVal] = useState(40);
+        const [tokens, setTokens] = useState([]);
 
         window.__v1 = {
           openDialog: () => setDialogOpen(true),
@@ -51,12 +52,12 @@ const bundle = buildSync({
         return (
           <div>
             {["light", "dark"].map(appearance =>
-              ["neutral", "paper", "mist"].map(surface => (
+              ["neutral", "paper", "mist"].map(material => (
                 <Yogurt
-                  key={appearance + "-" + surface}
+                  key={appearance + "-" + material}
                   appearance={appearance}
-                  surface={surface}
-                  data-probe-matrix={appearance + "-" + surface}
+                  material={material}
+                  data-probe-matrix={appearance + "-" + material}
                 >
                   {["z-groove", "z-recessed", "z-ground", "z-raised", "z-thumb", "z-overlay"].map(z => (
                     <div key={z} data-z={z} style={{ backgroundColor: "var(--yg-" + z + ")", height: 4 }} />
@@ -94,7 +95,28 @@ const bundle = buildSync({
                 <MetricValue value={-142850.5} currency="USD" locale="en-US" />
                 <MetricValue value={-2450000} currency="KRW" locale="ko-KR" />
                 <MetricValue value={-1234.56} currency="EUR" locale="de-DE" />
-                <MetricCard label="일간 손익" value={-2450000} currency="KRW" locale="ko-KR" delta={-0.0135} />
+                <MetricValue value={-0} locale="en-US" data-neg-zero />
+                <MetricCard
+                  label="일간 손익"
+                  value={-2450000}
+                  currency="KRW"
+                  locale="ko-KR"
+                  delta={-0.0135}
+                  sparkline={[10, Number.NaN, 25, 18]}
+                />
+              </div>
+
+              <div data-disabled-card>
+                <Card title="Disabled surface check">
+                  <TextField label="Read-only field" value="Locked" disabled />
+                  <Slider label="Disabled slider" value={sliderVal} onValueChange={setSliderVal} disabled />
+                  <TokenInput label="Tags" values={tokens} onValuesChange={setTokens} />
+                  <output data-token-list>{tokens.join("|")}</output>
+                </Card>
+              </div>
+
+              <div data-tw-check>
+                <Button className="tw-pad-override">Tailwind Utility Test</Button>
               </div>
 
               <div data-hold-area>
@@ -111,9 +133,11 @@ const bundle = buildSync({
                 <output data-hold-count>{holdCount}</output>
               </div>
 
-              <ActivityIsland label="Live agent" summary="1 active" tone="brand" pulse>
-                <p>Working on Yogurt 1.0 verification</p>
-              </ActivityIsland>
+              <Stack data-island-stack>
+                <ActivityIsland label="Live agent" summary="1 active" tone="brand" pulse>
+                  <p>Working on Yogurt 1.0 verification</p>
+                </ActivityIsland>
+              </Stack>
 
               <ToastStack topLayer items={toasts} onDismiss={() => setToasts([])} />
 
@@ -152,18 +176,25 @@ const bundle = buildSync({
               <output data-tree-value>{treeValue ?? ""}</output>
 
               <DiffViewer
-                title="ui.json"
                 diff={[
                   "--- a/ui.json",
                   "+++ b/ui.json",
-                  "@@ -1,2 +1,2 @@",
+                  "@@ -1,1 +1,1 @@",
                   "-old line",
                   "+new line",
+                  "--- a/second.ts",
+                  "+++ b/second.ts",
+                  "@@ -1,1 +1,1 @@",
+                  "-alpha",
+                  "+beta",
+                  "diff --git a/logo.png b/logo.png",
+                  "Binary files a/logo.png and b/logo.png differ",
+                  "",
                 ].join("\\n")}
               />
 
               <MarkdownView
-                content={"## Heading One\\n\\n[safe](https://openboa.ai) and [blocked](javascript:alert(1))"}
+                content={"# \\n## Heading One\\n\\n##### Deep Heading\\n\\n[safe](https://openboa.ai), [rel](/docs/tokens), [hash](#sec), [blocked](javascript:alert(1)) and [obf](java\\tscript:alert(2))"}
               />
             </Yogurt>
           </div>
@@ -201,7 +232,12 @@ function relLuma([r, g, b]) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
-    await page.setContent(`<!doctype html><html><head><style>${css}</style></head><body><div id="root"></div></body></html>`);
+    await page.setContent(`<!doctype html><html><head><style>
+      @layer theme, base, components, utilities;
+      @layer base { button { padding: 0; border: 0; } }
+      ${css}
+      @layer utilities { .tw-pad-override { padding-top: 24px; } }
+    </style></head><body><div id="root"></div></body></html>`);
     await page.addScriptTag({ content: bundle });
     await page.locator("[data-probe-interactive]").waitFor();
 
@@ -247,6 +283,12 @@ function relLuma([r, g, b]) {
       }
     }
 
+    // Distinct computed ground colors across neutral, paper, and mist in both appearances
+    assert.notEqual(matrix["light-neutral"].z["z-ground"], matrix["light-paper"].z["z-ground"], "Light paper must differ from neutral");
+    assert.notEqual(matrix["light-neutral"].z["z-ground"], matrix["light-mist"].z["z-ground"], "Light mist must differ from neutral");
+    assert.notEqual(matrix["dark-neutral"].z["z-ground"], matrix["dark-paper"].z["z-ground"], "Dark paper must differ from neutral");
+    assert.notEqual(matrix["dark-neutral"].z["z-ground"], matrix["dark-mist"].z["z-ground"], "Dark mist must differ from neutral");
+
     // 2. Orthogonal Density axis + 11px integer floor
     const densities = await page.evaluate(() => {
       const out = {};
@@ -282,16 +324,55 @@ function relLuma([r, g, b]) {
     assert.notEqual(markets.westernUp, markets.krUp, "KR delta-up must differ from Western green");
     assert.notEqual(markets.westernDown, markets.krDown, "KR delta-down must differ from Western red");
 
-    // 5. Typography: U+2212 minus sign & tabular-nums across locales
+    // 5. Typography: U+2212 minus sign, zero negative-zero leak, finite sparkline, & tabular-nums
     const metricTexts = await page.locator("[data-metrics] .yg-metric-value").allTextContents();
-    for (const txt of metricTexts) {
+    for (const txt of metricTexts.filter((_, idx) => idx !== 3)) {
       assert(txt.includes("\u2212"), `MetricValue must use U+2212 minus sign: ${txt}`);
       assert(!txt.includes("-"), `MetricValue must not leak ASCII hyphen: ${txt}`);
     }
+    assert.equal(metricTexts[3], "0", `MetricValue(-0) must normalize to "0" (got ${metricTexts[3]})`);
+    const sparkD = await page.locator("[data-metrics] .yg-metric-spark path").getAttribute("d");
+    assert(sparkD && !sparkD.includes("NaN"), `MetricCard sparkline must skip non-finite values (got ${sparkD})`);
     const tabNums = await page.locator("[data-metrics] .yg-metric-value").first().evaluate(
       (el) => getComputedStyle(el).fontVariantNumeric,
     );
     assert(tabNums.includes("tabular-nums"), `MetricValue must enforce tabular-nums (got ${tabNums})`);
+
+    // 5b. Disabled surface visibility, zero opacity haze, and Tailwind v4 layer compatibility
+    const stateCheck = await page.evaluate(() => {
+      const wrap = document.querySelector("[data-disabled-card]");
+      const card = wrap.querySelector(".yg-card");
+      const input = wrap.querySelector(".yg-input");
+      const sliderBody = wrap.querySelector(".yg-value-slider-body");
+      const twBtn = document.querySelector(".tw-pad-override");
+      const island = document.querySelector(".yg-activity-island-trigger");
+      return {
+        cardBg: getComputedStyle(card).backgroundColor,
+        disabledInputBg: getComputedStyle(input).backgroundColor,
+        sliderOpacity: getComputedStyle(sliderBody).opacity,
+        twPaddingTop: getComputedStyle(twBtn).paddingTop,
+        islandWidth: island.getBoundingClientRect().width,
+        islandNestedStatus: island.querySelectorAll('[role="status"]').length,
+      };
+    });
+    assert.notEqual(stateCheck.cardBg, stateCheck.disabledInputBg, `Disabled TextField must remain distinct on Card (${stateCheck.disabledInputBg})`);
+    assert.equal(stateCheck.sliderOpacity, "1", `Disabled Slider must not use opacity haze (got ${stateCheck.sliderOpacity})`);
+    assert.equal(stateCheck.twPaddingTop, "24px", `Tailwind @layer utilities must beat Yogurt @layer components.yg (got ${stateCheck.twPaddingTop})`);
+    assert(stateCheck.islandWidth < 360, `ActivityIsland trigger must stay pill-sized inside Stack (got ${stateCheck.islandWidth}px)`);
+    assert.equal(stateCheck.islandNestedStatus, 0, "ActivityIsland button must not nest role=status live region");
+
+    // 5c. TokenInput deduplication on intra-batch duplicates
+    const tokenEditor = page.locator("[data-disabled-card] .yg-token-editor");
+    await tokenEditor.fill("alpha, alpha, beta,");
+    assert.equal(await page.locator("[data-token-list]").textContent(), "alpha|beta");
+
+    // 5d. OS prefers-contrast: more propagates on paper and mist (not overridden by material specificity)
+    await page.emulateMedia({ contrast: "more" });
+    const paperContrastBorder = await page.evaluate(() =>
+      getComputedStyle(document.querySelector('[data-probe-matrix="light-paper"]')).getPropertyValue("--yg-border-chrome").trim(),
+    );
+    assert(paperContrastBorder.includes("0.42"), `OS prefers-contrast: more must boost paper border-chrome to 0.42 (got ${paperContrastBorder})`);
+    await page.emulateMedia({ contrast: "no-preference" });
 
     // 6. Top Layer stacking: ToastStack(topLayer) + ActivityIsland above an open modal <dialog>
     await page.evaluate(() => {
@@ -364,15 +445,26 @@ function relLuma([r, g, b]) {
     await page.locator(".yg-tree-row", { hasText: "spec.md" }).click();
     assert.equal(await page.locator("[data-tree-value]").textContent(), "spec");
 
-    // 11. DiffViewer mode toggle (Unified -> Split)
+    // 11. DiffViewer multi-file + binary + zero trailing phantom line + Split single full-width hunk
+    assert.equal(await page.locator(".yg-diff-file").count(), 3, "DiffViewer must separate 2 standalone files + 1 binary file");
+    assert.equal(await page.locator(".yg-diff-empty-notice").textContent(), "Binary file changed.");
+    const firstFileLines = await page.locator(".yg-diff-file").first().locator(".yg-diff-line").count();
+    assert.equal(firstFileLines, 3, `Unified diff must not append phantom trailing line (got ${firstFileLines})`);
     await page.getByRole("radio", { name: "Split" }).click();
-    assert.equal(await page.locator(".yg-diff-split-table").isVisible(), true, "DiffViewer must switch to Split mode");
+    assert.equal(await page.locator(".yg-diff-split-table").first().isVisible(), true, "DiffViewer must switch to Split mode");
+    const firstSplitHunks = await page.locator(".yg-diff-file").first().locator(".yg-diff-split-hunk").count();
+    assert.equal(firstSplitHunks, 1, "Split mode must render one full-width hunk header, not duplicated side-by-side");
 
-    // 12. MarkdownView safe link filtering
+    // 12. MarkdownView safe link filtering, H5 support, and zero hang on trailing-space "# "
     const safeHref = await page.locator(".yg-markdown a", { hasText: "safe" }).getAttribute("href");
     assert.equal(safeHref, "https://openboa.ai");
-    const blockedCount = await page.locator('.yg-markdown a[href^="javascript:"]').count();
-    assert.equal(blockedCount, 0, "MarkdownView must never render javascript: hrefs");
+    const relHref = await page.locator(".yg-markdown a", { hasText: "rel" }).getAttribute("href");
+    assert.equal(relHref, "/docs/tokens");
+    const hashHref = await page.locator(".yg-markdown a", { hasText: "hash" }).getAttribute("href");
+    assert.equal(hashHref, "#sec");
+    assert.equal(await page.locator(".yg-markdown h5").textContent(), "Deep Heading");
+    const blockedCount = await page.locator('.yg-markdown a[href*="script:"]').count();
+    assert.equal(blockedCount, 0, "MarkdownView must never render javascript: or control-char obfuscated hrefs");
 
     assert.deepEqual(errors, [], `Unexpected page errors: ${errors.join("; ")}`);
     console.log("Yogurt 1.0 foundation browser verification passed (12/12 real-browser invariants).");

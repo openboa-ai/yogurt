@@ -1,3 +1,16 @@
+function hexToDtcgColor(hex, alpha) {
+  const r = Number((Number.parseInt(hex.slice(1, 3), 16) / 255).toFixed(6));
+  const g = Number((Number.parseInt(hex.slice(3, 5), 16) / 255).toFixed(6));
+  const b = Number((Number.parseInt(hex.slice(5, 7), 16) / 255).toFixed(6));
+  const out = {
+    colorSpace: "srgb",
+    components: [r, g, b],
+    hex: hex.toLowerCase(),
+  };
+  if (alpha !== undefined && alpha < 1) out.alpha = alpha;
+  return out;
+}
+
 function resolveColorHex(brand, token) {
   const [family, step] = token.split(".");
   const hex = brand.color[family]?.[step];
@@ -10,10 +23,7 @@ function formatRoleSpec(brand, spec) {
     return `{color.${spec}}`;
   }
   const hex = resolveColorHex(brand, spec.token);
-  const r = Number.parseInt(hex.slice(1, 3), 16);
-  const g = Number.parseInt(hex.slice(3, 5), 16);
-  const b = Number.parseInt(hex.slice(5, 7), 16);
-  return `rgba(${r}, ${g}, ${b}, ${spec.alpha})`;
+  return hexToDtcgColor(hex, spec.alpha);
 }
 
 export function dtcgTokens(brand, ui) {
@@ -21,7 +31,7 @@ export function dtcgTokens(brand, ui) {
   for (const [family, steps] of Object.entries(brand.color)) {
     color[family] = { $type: "color" };
     for (const [step, hex] of Object.entries(steps)) {
-      color[family][step] = { $value: hex };
+      color[family][step] = { $value: hexToDtcgColor(hex) };
     }
   }
 
@@ -33,17 +43,35 @@ export function dtcgTokens(brand, ui) {
     return out;
   };
 
-  const semantic = { $type: "color" };
-  for (const [role, [light, dark]] of Object.entries(ui.roles)) {
-    semantic[role] = {
-      $value: formatRoleSpec(brand, light),
-      $extensions: {
-        "ai.openboa.modes": {
-          light: formatRoleSpec(brand, light),
-          dark: formatRoleSpec(brand, dark),
+  const buildSemanticMap = (roles) => {
+    const out = { $type: "color" };
+    for (const [role, [light, dark]] of Object.entries(roles)) {
+      out[role] = {
+        $value: formatRoleSpec(brand, light),
+        $extensions: {
+          "ai.openboa.modes": {
+            light: formatRoleSpec(brand, light),
+            dark: formatRoleSpec(brand, dark),
+          },
         },
-      },
-    };
+      };
+    }
+    return out;
+  };
+
+  const semantic = buildSemanticMap(ui.roles);
+  const materials = Object.fromEntries(
+    Object.entries(ui.materials ?? {}).map(([name, overrides]) => [name, buildSemanticMap(overrides)]),
+  );
+
+  const fontWeight = { $type: "fontWeight" };
+  for (const [k, v] of Object.entries({ ...brand.type.weight, ...brand.type.roleWeight })) {
+    fontWeight[k] = { $value: v };
+  }
+
+  const letterSpacing = { $type: "dimension" };
+  for (const [k, v] of Object.entries(brand.type.tracking ?? {})) {
+    letterSpacing[k] = { $value: { value: v, unit: "em" } };
   }
 
   const duration = { $type: "duration" };
@@ -78,14 +106,17 @@ export function dtcgTokens(brand, ui) {
             sans: { $value: [brand.type.family, "Yogurt CJK", "Pretendard Variable", "system-ui", "sans-serif"] },
             mono: { $value: ["JetBrains Mono", "SF Mono", "ui-monospace", "Menlo", "monospace"] },
           },
+          weight: fontWeight,
           size: dimensionGroup(brand.type.size),
           lineHeight: dimensionGroup(brand.type.lineHeight),
+          letterSpacing,
         },
         motion: {
           duration,
           easing,
         },
         semantic,
+        materials,
       },
       null,
       2,

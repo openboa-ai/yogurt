@@ -10,6 +10,23 @@ export interface FormattedCurrencyParts {
   suffix: string;
 }
 
+function normalizeSignedZero(value: number): number {
+  return Object.is(value, -0) || value === 0 ? 0 : value;
+}
+
+function formatPartsWithTrueMinus(formatter: Intl.NumberFormat, value: number): string {
+  const parts = formatter.formatToParts(normalizeSignedZero(value));
+  const hasNonZeroDigit = parts.some(
+    (part) => (part.type === "integer" || part.type === "fraction") && /[1-9]/.test(part.value),
+  );
+  return parts
+    .map((part) => {
+      if (part.type === "minusSign") return hasNonZeroDigit ? MINUS_SIGN : "";
+      return part.value;
+    })
+    .join("");
+}
+
 export function normalizeMinusSign(text: string): string {
   return text.replace(/-/g, MINUS_SIGN);
 }
@@ -20,8 +37,8 @@ export function formatNumber(
 ): string {
   if (!Number.isFinite(value)) return "—";
   const { locale, ...intlOptions } = options ?? {};
-  const formatted = new Intl.NumberFormat(locale, intlOptions).format(value);
-  return normalizeMinusSign(formatted);
+  const formatter = new Intl.NumberFormat(locale, intlOptions);
+  return formatPartsWithTrueMinus(formatter, value);
 }
 
 export function formatCurrencyParts(
@@ -44,7 +61,10 @@ export function formatCurrencyParts(
     maximumFractionDigits: options?.maximumFractionDigits,
     signDisplay: options?.signDisplay,
   });
-  const parts = formatter.formatToParts(value);
+  const parts = formatter.formatToParts(normalizeSignedZero(value));
+  const hasNonZeroDigit = parts.some(
+    (part) => (part.type === "integer" || part.type === "fraction") && /[1-9]/.test(part.value),
+  );
   let sign = "";
   let currencyPart = "";
   let integer = "";
@@ -57,10 +77,10 @@ export function formatCurrencyParts(
   for (const part of parts) {
     switch (part.type) {
       case "minusSign":
-        sign += MINUS_SIGN;
+        if (hasNonZeroDigit) sign += MINUS_SIGN;
         break;
       case "plusSign":
-        sign += "+";
+        if (hasNonZeroDigit) sign += "+";
         break;
       case "currency":
         if (seenNumber) suffix += part.value;
@@ -109,13 +129,14 @@ export function formatDelta(
   },
 ): { text: string; direction: "up" | "down" | "flat" } {
   if (!Number.isFinite(value)) return { text: "—", direction: "flat" };
+  const clean = normalizeSignedZero(value);
   const direction: "up" | "down" | "flat" =
-    value > 0 ? "up" : value < 0 ? "down" : "flat";
-  const formatted = new Intl.NumberFormat(options?.locale, {
+    clean > 0 ? "up" : clean < 0 ? "down" : "flat";
+  const formatter = new Intl.NumberFormat(options?.locale, {
     style: options?.style ?? "percent",
     currency: options?.currency,
     maximumFractionDigits: options?.maximumFractionDigits ?? 2,
-    signDisplay: value === 0 ? "never" : "always",
-  }).format(value);
-  return { text: normalizeMinusSign(formatted), direction };
+    signDisplay: clean === 0 ? "never" : "always",
+  });
+  return { text: formatPartsWithTrueMinus(formatter, clean), direction };
 }

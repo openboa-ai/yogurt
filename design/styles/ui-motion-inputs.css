@@ -1,4 +1,4 @@
-@layer yg.patterns {
+@layer components.yg-patterns {
   .yg-mention {
     display: grid;
     gap: var(--yg-gap-inline);
@@ -56,7 +56,7 @@
   }
   .yg-mention-layer {
     position: absolute;
-    z-index: 5;
+    z-index: var(--yg-layer-inline-overlay);
     inset-block-start: calc(100% + var(--yg-offset-layer));
     inset-inline-start: 0;
     inline-size: min(212px, 100%);
@@ -64,7 +64,7 @@
     block-size: 0;
     overflow: clip;
     border-radius: var(--yg-radius-panel);
-    background: var(--yg-raised-surface);
+    background: var(--yg-popover);
     opacity: 0;
     pointer-events: none;
   }

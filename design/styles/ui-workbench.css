@@ -1,7 +1,8 @@
-@layer yg.patterns {
+@layer components.yg-patterns {
   /* DiffViewer */
   .yg-diff-viewer {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--yg-gap-stack);
     min-inline-size: 0;
   }
@@ -81,16 +82,33 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .yg-diff-split-cell {
+  .yg-diff-split-hunk {
+    grid-column: 1 / -1;
     display: grid;
     grid-template-columns: 3rem 1.25rem minmax(0, 1fr);
     padding-inline: var(--boa-space-8);
     min-block-size: 20px;
     align-items: baseline;
+    background: var(--yg-z-recessed);
+    color: var(--yg-muted);
+  }
+  .yg-diff-split-cell {
+    display: grid;
+    grid-template-columns: 3rem 1.25rem minmax(0, 1fr);
+    padding-inline: var(--boa-space-8);
+    min-block-size: 20px;
+    min-inline-size: 0;
+    overflow-x: auto;
+    align-items: baseline;
     border-inline-end: 1px solid var(--yg-border-subtle);
   }
   .yg-diff-split-cell:last-child {
     border-inline-end: 0;
+  }
+  .yg-diff-empty-notice {
+    padding: var(--boa-space-10) var(--boa-space-12);
+    color: var(--yg-muted);
+    font: var(--yg-font-help);
   }
   :is(.yg-diff-line, .yg-diff-split-cell)[data-kind="add"] {
     background: color-mix(in srgb, var(--yg-success) 10%, transparent);
@@ -130,11 +148,15 @@
   /* MarkdownView */
   .yg-markdown {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--yg-gap-stack);
     font: var(--yg-font-reading);
     color: var(--yg-text);
     word-break: keep-all;
     overflow-wrap: break-word;
+    min-inline-size: 0;
+  }
+  .yg-markdown > * {
     min-inline-size: 0;
   }
   .yg-markdown[data-compact="true"] {

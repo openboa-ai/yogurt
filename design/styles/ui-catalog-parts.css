@@ -1,4 +1,4 @@
-@layer yg.components {
+@layer components.yg {
   /* Extended component anatomy. All color roles follow the nearest Yogurt. */
   .yg-bottom-action[data-fixed] {
     position: fixed;
@@ -550,13 +550,15 @@
   .yg-fieldset > legend { max-inline-size: 100%; overflow-wrap: break-word; }
   @media (forced-colors: none) {
     .yg-input:has(:is(input, textarea):disabled):not(:has([aria-invalid="true"])) {
-      background: var(--yg-surface);
+      background: var(--yg-state-disabled-bg);
+      border-color: var(--yg-state-disabled-border);
+      box-shadow: none;
     }
     .yg-input :is(input, textarea):disabled {
-      color: var(--yg-off);
-      -webkit-text-fill-color: var(--yg-off);
+      color: var(--yg-state-disabled-fg);
+      -webkit-text-fill-color: var(--yg-state-disabled-fg);
     }
-    .yg-input:has(:is(input, textarea):disabled) > .yg-icon { color: var(--yg-off); }
+    .yg-input:has(:is(input, textarea):disabled) > .yg-icon { color: var(--yg-state-disabled-fg); }
     .yg-choice[data-disabled] :is([role="checkbox"], [role="switch"]),
     .yg-radio label[data-disabled] [role="radio"] {
       background: var(--yg-state-disabled-bg);
@@ -830,7 +832,7 @@
     background: var(--yg-popover);
     color: var(--yg-text);
     max-width: min(22rem, 92vi);
-    z-index: 8;
+    z-index: var(--yg-layer-inline-overlay);
   }
   .yg-flyout {
     box-shadow: var(--yg-float-shadow);

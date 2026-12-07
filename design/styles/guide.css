@@ -1,4 +1,4 @@
-@layer yg.patterns {
+@layer components.yg-patterns {
   /* Layout for the handbook. Client components use styles/components.css. */
   #identity.brand-opening,
   .guide-opening {
@@ -84,7 +84,7 @@
   .brand-chips { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--boa-space-12); padding: 0; margin: var(--boa-space-12) 0 var(--boa-space-16); list-style: none; }
   .brand-chips li::before { content: ""; display: block; height: 2.5rem; margin-bottom: var(--boa-space-4); background: var(--chip); border: 1px solid var(--boa-color-neutral-200); border-radius: var(--boa-radius-control); }
   .brand-chips strong, .brand-chips span { display: block; font-size: var(--boa-size-ui); line-height: var(--boa-line-height-ui); }
-  .brand-chips span { color: var(--boa-color-neutral-600); overflow-wrap: anywhere; }
+  .brand-chips span { color: var(--boa-color-neutral-600); overflow-wrap: break-word; }
   .section-intro { margin-bottom: var(--boa-space-24); }
   .system-lede, .guide-opening > p { margin-top: var(--boa-space-16); }
   .guide-opening h1 { font-size: clamp(2.5rem, 6vw, 4rem); line-height: 1.05; font-weight: var(--boa-role-weight-heading); letter-spacing: -.055em; }
@@ -100,9 +100,9 @@
   .guide-detail summary { cursor: pointer; font-weight: var(--boa-role-weight-ui); width: fit-content; padding-block: var(--boa-space-12); }
   .guide-detail ol { max-width: 58ch; margin-top: var(--boa-space-8); }
   .markup, .intent-example { padding: var(--boa-space-16); margin-block: var(--boa-space-16); border: 1px solid var(--boa-color-neutral-200); border-radius: var(--boa-radius-control); }
-  .markup { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--boa-size-ui); line-height: var(--boa-line-height-ui); }
+  .markup { white-space: pre-wrap; overflow-wrap: break-word; font-size: var(--boa-size-ui); line-height: var(--boa-line-height-ui); }
   .markup, .reading code, .system-guide code { font-family: var(--boa-font-family); font-variant-numeric: tabular-nums; }
-  .reading code, .system-guide code { overflow-wrap: anywhere; }
+  .reading code, .system-guide code { overflow-wrap: break-word; }
   .intent-example > .guide-rows { margin-bottom: calc(0px - var(--boa-space-8)); }
   @media (max-width: 35rem) {
     .asset-choices { grid-template-columns: 1fr; }

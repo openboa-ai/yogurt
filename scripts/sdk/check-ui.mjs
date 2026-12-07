@@ -244,6 +244,20 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
     );
   }
 
+  // Disabled surface must stay distinct from both z-ground and z-raised in Light & Dark
+  for (let i = 0; i < 2; i++) {
+    assert.notEqual(
+      roles["state-disabled-bg"][i],
+      roles["z-ground"][i],
+      `${materialName} ${i === 0 ? "Light" : "Dark"} state-disabled-bg must not collide with z-ground`,
+    );
+    assert.notEqual(
+      roles["state-disabled-bg"][i],
+      roles["z-raised"][i],
+      `${materialName} ${i === 0 ? "Light" : "Dark"} state-disabled-bg must not collide with z-raised`,
+    );
+  }
+
   // Unified brand #2B729B contrast invariants
   assert(contrast(roles.brand[0], roles["z-ground"][0]) >= 4.5, `${materialName} Light brand vs z-ground must pass AA >= 4.5`);
   assert(contrast(roles.brand[0], roles["z-raised"][0]) >= 4.5, `${materialName} Light brand vs z-raised must pass AA >= 4.5`);
@@ -395,16 +409,24 @@ for (const [file, css] of styleContents) {
   for (const m of css.matchAll(/var\(\s*(--boa-[a-z0-9-]+)\b/gi)) {
     assert(definedBoaVars.has(m[1]), `design/styles/${file} references undefined token ${m[1]}`);
   }
+  assert(!/overflow-wrap:\s*anywhere/i.test(css), `design/styles/${file} must use overflow-wrap: break-word, not anywhere`);
   if (file.startsWith("ui") || file === "core.css" || file === "agent-kit.css") {
-    assert(!/overflow-wrap:\s*anywhere/i.test(css), `design/styles/${file} must use overflow-wrap: break-word, not anywhere`);
     assert(!/cv0[234]|ss01/i.test(css), `design/styles/${file} must not declare unsupported OpenType feature tags`);
+    assert(!/\.yg-carousel-|\.yg-count\b/.test(css), `design/styles/${file} contains dead CSS from purged Carousel/Count`);
+    for (const m of css.matchAll(/([^{}]*(?::disabled|\[data-disabled\])[^{}]*)\{([^}]*)\}/gi)) {
+      const body = m[2];
+      assert(
+        !/opacity:\s*0?\.[1-9]/i.test(body),
+        `design/styles/${file} uses opacity haze on disabled control: ${m[1].trim()}`,
+      );
+    }
     for (const m of css.matchAll(/font-size:\s*([0-9.]+)px/gi)) {
       const px = Number(m[1]);
       assert(Number.isInteger(px) && px >= 11, `design/styles/${file} has sub-11px or fractional font-size: ${m[0]}`);
     }
-    for (const m of css.matchAll(/border-radius:\s*([^;]+);/gi)) {
+    for (const m of css.matchAll(/border-radius:\s*([^;}]+)(?:;|})/gi)) {
       const val = m[1].trim();
-      if (val.includes("var(") || val.includes("calc(") || val.includes("min(") || val.includes("max(")) continue;
+      if (!val || val.includes("var(") || val.includes("calc(") || val.includes("min(") || val.includes("max(")) continue;
       for (const token of val.split(/\s+/)) {
         if (token === "/") continue;
         assert(ALLOWED_RADII.has(token), `design/styles/${file} contains off-scale border-radius: ${val}`);

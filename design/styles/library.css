@@ -1,4 +1,4 @@
-@layer yg.patterns {
+@layer components.yg-patterns {
   .source-library figure { margin-inline: 0; }
   .source-figure { margin-block: var(--boa-space-16); }
   .source-figure > img { display: block; max-width: 100%; height: auto; border: 1px solid var(--boa-color-neutral-200); }

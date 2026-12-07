@@ -225,6 +225,8 @@ export function Chart({
   source,
   asOf,
   timeLabel,
+  locale,
+  emptyLabel = "No reading",
   presentation = "line",
   className,
 }: Observation & {
@@ -233,6 +235,8 @@ export function Chart({
   seriesList?: readonly ChartSeries[];
   unit: string;
   points: Reading[];
+  locale?: string;
+  emptyLabel?: string;
   presentation?: "line" | "sparkline";
   className?: string;
 }) {
@@ -398,17 +402,49 @@ export function Chart({
         <summary>View readings</summary>
         <Stack>
           <DataTable
-            caption={series}
-            columns={[
-              { id: "time", label: "Time" },
-              { id: "value", label: unit, numeric: true },
-            ]}
-            rows={primaryPoints.map((p) => ({
+            caption={builtSeries.length > 1 ? title : series}
+            locale={locale}
+            emptyLabel={emptyLabel}
+            columns={
+              builtSeries.length > 1
+                ? [
+                    { id: "time", label: "Time" },
+                    ...builtSeries.map((s) => ({
+                      id: s.id,
+                      label: `${s.label} (${unit})`,
+                      numeric: true,
+                    })),
+                  ]
+                : [
+                    { id: "time", label: "Time" },
+                    { id: "value", label: unit, numeric: true },
+                  ]
+            }
+            rows={primaryPoints.map((p, idx) => ({
               id: p.id,
-              cells: {
-                time: p.label,
-                value: p.value !== null && Number.isFinite(p.value) ? formatNumber(p.value) : "No reading",
-              },
+              cells:
+                builtSeries.length > 1
+                  ? {
+                      time: p.label,
+                      ...Object.fromEntries(
+                        builtSeries.map((s) => {
+                          const pt = s.points[idx];
+                          return [
+                            s.id,
+                            pt && pt.value !== null && Number.isFinite(pt.value)
+                              ? formatNumber(pt.value, { locale })
+                              : emptyLabel,
+                          ];
+                        }),
+                      ),
+                    }
+                  : {
+                      time: p.label,
+                      value:
+                        p.value !== null && Number.isFinite(p.value)
+                          ? formatNumber(p.value, { locale })
+                          : emptyLabel,
+                    },
             }))}
           />
         </Stack>
@@ -494,15 +530,16 @@ export function MetricCard({
       ? formatDelta(delta, { locale, style: deltaStyle, currency })
       : null;
 
+  const finiteSpark = sparkline?.filter(Number.isFinite) ?? [];
   const sparkPath =
-    sparkline && sparkline.length > 1
+    finiteSpark.length > 1
       ? (() => {
-          const min = Math.min(...sparkline);
-          const max = Math.max(...sparkline);
+          const min = Math.min(...finiteSpark);
+          const max = Math.max(...finiteSpark);
           const span = max - min || 1;
-          return sparkline
+          return finiteSpark
             .map((v, i) => {
-              const x = (i / (sparkline.length - 1)) * 120;
+              const x = (i / (finiteSpark.length - 1)) * 120;
               const y = 26 - ((v - min) / span) * 22;
               return `${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
             })

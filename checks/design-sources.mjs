@@ -98,9 +98,18 @@ test("multi-target token generation covers tailwind, dtcg and macOS native heade
   assert.throws(() => generateTokens({ root, check: true }), /Stale output: .*YogurtSurfaceTokens\.h/);
   generateTokens({ root });
   generateTokens({ root, check: true });
-  const dtcg = JSON.parse(read(join(root, "design/tokens/tokens.dtcg.json")));
-  assert.equal(dtcg.color.slate["700"].$value, "#175174");
-  assert.equal(dtcg.color.slate["600"].$value, "#2B729B");
+  const dtcgRaw = read(join(root, "design/tokens/tokens.dtcg.json"));
+  assert(!dtcgRaw.includes("rgba("), "DTCG 2025.10 export must use structured color objects, never CSS rgba() strings");
+  const dtcg = JSON.parse(dtcgRaw);
+  assert.equal(dtcg.color.slate["700"].$value.colorSpace, "srgb");
+  assert.equal(dtcg.color.slate["700"].$value.hex, "#175174");
+  assert.equal(dtcg.color.slate["600"].$value.hex, "#2b729b");
+  assert(dtcg.materials.paper && dtcg.materials.mist, "DTCG export must include paper and mist materials");
+  assert.equal(typeof dtcg.semantic["state-hover"].$value.alpha, "number");
+  const header = read(headerPath);
+  for (const z of ["Z_GROOVE", "Z_RECESSED", "Z_GROUND", "Z_RAISED", "Z_THUMB", "Z_OVERLAY"]) {
+    assert(header.includes(`YOGURT_NEUTRAL_${z}_DARK_R`), `YogurtSurfaceTokens.h missing ${z}`);
+  }
   assert(read(join(root, "design/styles/tailwind-theme.css")).includes("@theme inline"));
 });
 
@@ -111,14 +120,22 @@ test("yogurt check catches consumer token fallbacks, font floor, off-scale radii
   writeFileSync(join(consumer, "yogurt.config.json"), JSON.stringify({
     surfaces: { app: { target: "web", root: "src" } },
   }));
-  writeFileSync(join(srcDir, "App.tsx"), 'import { Button } from "@openboa/yogurt/button";\nexport const App = () => <Button>Save</Button>;\n');
+  writeFileSync(
+    join(srcDir, "App.tsx"),
+    [
+      'import { Button } from "@openboa/yogurt/button";',
+      'import mark from "@openboa/yogurt/art/logo/upright-9.svg";',
+      "// Avoid raw <button> elements in consumer screens",
+      "export const App = () => <Button data-mark={mark}>Save</Button>;",
+    ].join("\n") + "\n",
+  );
   writeFileSync(join(srcDir, "app.css"), ".panel { color: var(--yg-text); border-radius: 12px; font-size: 14px; overflow-wrap: break-word; }\n");
   assert.match(checkProject(consumer, kit), /1 declared surfaces/);
 
   writeFileSync(join(srcDir, "bad.css"), [
     ".a { background: var(--yg-canvas, #ffffff); }",
     ".b { font-size: 10px; }",
-    ".c { border-radius: 7px; }",
+    ".c { border-radius: 7px }",
     ".d { overflow-wrap: anywhere; }",
   ].join("\n"));
   assert.throws(() => checkProject(consumer, kit), err => {
@@ -129,6 +146,13 @@ test("yogurt check catches consumer token fallbacks, font floor, off-scale radii
     return true;
   });
   rmSync(join(srcDir, "bad.css"));
+
+  writeFileSync(
+    join(srcDir, "InlineFont.tsx"),
+    'import { Text } from "@openboa/yogurt";\nexport const Tiny = () => <Text style={{ fontSize: 9.5 }}>x</Text>;\n',
+  );
+  assert.throws(() => checkProject(consumer, kit), /font-floor/);
+  rmSync(join(srcDir, "InlineFont.tsx"));
 
   writeFileSync(join(srcDir, "Raw.tsx"), 'import { Button } from "@openboa/yogurt";\nexport const Raw = () => <button>Bypass</button>;\n');
   assert.throws(() => checkProject(consumer, kit), /raw-control/);

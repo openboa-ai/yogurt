@@ -1,6 +1,6 @@
 /* Generated from design/tokens/brand.json and design/tokens/ui.json. */
-@layer yg.tokens {
-  .yg-root {
+@layer theme.yg {
+  :root, .yg-root {
     --yg-overlay-ink: light-dark(var(--boa-color-neutral-950), var(--boa-color-neutral-950));
     --yg-z-groove: light-dark(var(--boa-color-neutral-200), var(--boa-color-neutral-950));
     --yg-z-recessed: light-dark(var(--boa-color-neutral-150), var(--boa-color-neutral-900));
@@ -22,7 +22,7 @@
     --yg-state-hover: light-dark(rgba(14, 14, 17, 0.05), rgba(255, 255, 255, 0.06));
     --yg-state-active: light-dark(rgba(14, 14, 17, 0.1), rgba(255, 255, 255, 0.12));
     --yg-state-selected: light-dark(var(--boa-color-neutral-0), var(--boa-color-neutral-750));
-    --yg-state-disabled-bg: light-dark(var(--boa-color-neutral-200), var(--boa-color-neutral-800));
+    --yg-state-disabled-bg: light-dark(var(--boa-color-neutral-200), var(--boa-color-neutral-950));
     --yg-state-disabled-fg: light-dark(var(--boa-color-neutral-400), var(--boa-color-neutral-500));
     --yg-state-disabled-border: light-dark(rgba(14, 14, 17, 0.08), rgba(255, 255, 255, 0.08));
     --yg-text: light-dark(var(--boa-color-neutral-950), var(--boa-color-neutral-100));
@@ -346,7 +346,7 @@
     --yg-font-mono-lg: 400 var(--yg-type-mono-lg-size)/var(--yg-type-mono-lg-line) var(--boa-font-mono);
   }
   @supports (animation-timing-function: linear(0, 1)) {
-    .yg-root {
+    :root, .yg-root {
       --yg-motion-press: 180ms linear(0, 0.28, 0.66, 0.9, 0.99, 1.01, 1.005, 1);
       --yg-motion-indicator: 200ms linear(0, 0.18, 0.46, 0.72, 0.88, 0.96, 1.006, 1.004, 1);
       --yg-motion-layer: 180ms linear(0, 0.24, 0.54, 0.78, 0.92, 0.98, 1);
@@ -354,7 +354,7 @@
       --yg-motion-settle: 220ms linear(0, 0.2, 0.48, 0.74, 0.89, 0.97, 1.003, 1);
     }
   }
-  .yg-root[data-material="paper"] {
+  :root[data-material="paper"], .yg-root[data-material="paper"] {
     --yg-z-groove: light-dark(var(--boa-color-paper-200), var(--boa-color-paper-950));
     --yg-z-recessed: light-dark(var(--boa-color-paper-150), var(--boa-color-paper-900));
     --yg-z-ground: light-dark(var(--boa-color-paper-100), var(--boa-color-paper-850));
@@ -375,7 +375,7 @@
     --yg-state-hover: light-dark(rgba(15, 13, 11, 0.05), rgba(255, 253, 249, 0.06));
     --yg-state-active: light-dark(rgba(15, 13, 11, 0.1), rgba(255, 253, 249, 0.12));
     --yg-state-selected: light-dark(var(--boa-color-paper-0), var(--boa-color-paper-750));
-    --yg-state-disabled-bg: light-dark(var(--boa-color-paper-200), var(--boa-color-paper-800));
+    --yg-state-disabled-bg: light-dark(var(--boa-color-paper-200), var(--boa-color-paper-950));
     --yg-state-disabled-fg: light-dark(var(--boa-color-paper-400), var(--boa-color-paper-500));
     --yg-state-disabled-border: light-dark(rgba(15, 13, 11, 0.08), rgba(255, 253, 249, 0.08));
     --yg-text: light-dark(var(--boa-color-paper-950), var(--boa-color-paper-100));
@@ -396,7 +396,7 @@
     --yg-border-strong: light-dark(rgba(15, 13, 11, 0.54), rgba(255, 253, 249, 0.52));
     --yg-border-indicator: light-dark(rgba(15, 13, 11, 0.52), rgba(255, 253, 249, 0.48));
   }
-  .yg-root[data-material="mist"] {
+  :root[data-material="mist"], .yg-root[data-material="mist"] {
     --yg-z-groove: light-dark(var(--boa-color-mist-200), var(--boa-color-mist-950));
     --yg-z-recessed: light-dark(var(--boa-color-mist-150), var(--boa-color-mist-900));
     --yg-z-ground: light-dark(var(--boa-color-mist-100), var(--boa-color-mist-850));
@@ -417,7 +417,7 @@
     --yg-state-hover: light-dark(rgba(10, 14, 19, 0.05), rgba(255, 255, 255, 0.06));
     --yg-state-active: light-dark(rgba(10, 14, 19, 0.1), rgba(255, 255, 255, 0.12));
     --yg-state-selected: light-dark(var(--boa-color-mist-0), var(--boa-color-mist-750));
-    --yg-state-disabled-bg: light-dark(var(--boa-color-mist-200), var(--boa-color-mist-800));
+    --yg-state-disabled-bg: light-dark(var(--boa-color-mist-200), var(--boa-color-mist-950));
     --yg-state-disabled-fg: light-dark(var(--boa-color-mist-400), var(--boa-color-mist-500));
     --yg-state-disabled-border: light-dark(rgba(10, 14, 19, 0.08), rgba(255, 255, 255, 0.08));
     --yg-text: light-dark(var(--boa-color-mist-950), var(--boa-color-mist-100));
@@ -438,7 +438,7 @@
     --yg-border-strong: light-dark(rgba(10, 14, 19, 0.54), rgba(255, 255, 255, 0.52));
     --yg-border-indicator: light-dark(rgba(10, 14, 19, 0.52), rgba(255, 255, 255, 0.48));
   }
-  .yg-root[data-density="compact"] {
+  :root[data-density="compact"], .yg-root[data-density="compact"] {
     --yg-size-compact: var(--boa-control-micro);
     --yg-size-regular: var(--boa-control-compact);
     --yg-size-comfort: var(--boa-control-height);
@@ -466,7 +466,7 @@
     --yg-segment-option-height: 22px;
     --yg-segment-option-inset-inline: var(--boa-space-10);
   }
-  .yg-root[data-density="comfortable"], .yg-root[data-density="spacious"] {
+  :root[data-density="comfortable"], .yg-root[data-density="comfortable"], :root[data-density="spacious"], .yg-root[data-density="spacious"] {
     --yg-size-compact: var(--boa-control-height);
     --yg-size-regular: var(--boa-control-comfort);
     --yg-size-comfort: var(--boa-control-touch);
@@ -484,6 +484,7 @@
     --yg-gap-section: var(--boa-space-24);
     --yg-list-row-height: var(--boa-control-touch);
   }
+  :root[data-market-convention="kr"],
   .yg-root[data-market-convention="kr"],
   [data-market-convention="kr"] {
     --yg-delta-up: light-dark(var(--boa-color-red-700), var(--boa-color-red-400));
@@ -491,19 +492,47 @@
     --yg-delta-down: light-dark(var(--boa-color-blue-700), var(--boa-color-blue-400));
     --yg-delta-down-soft: light-dark(var(--boa-color-blue-50), var(--boa-color-blue-900));
   }
-  .yg-root[data-contrast="high"] {
+  :root[data-contrast="high"], .yg-root[data-contrast="high"] {
     --yg-border-subtle: light-dark(rgba(14, 14, 17, 0.28), rgba(255, 255, 255, 0.28));
     --yg-border-chrome: light-dark(rgba(14, 14, 17, 0.42), rgba(255, 255, 255, 0.42));
     --yg-border-control: light-dark(rgba(14, 14, 17, 0.72), rgba(255, 255, 255, 0.68));
     --yg-border-strong: light-dark(rgba(14, 14, 17, 0.85), rgba(255, 255, 255, 0.85));
     --yg-card-border-width: 1px;
   }
+  :root[data-material="paper"][data-contrast="high"], .yg-root[data-material="paper"][data-contrast="high"] {
+    --yg-border-subtle: light-dark(rgba(15, 13, 11, 0.28), rgba(255, 253, 249, 0.28));
+    --yg-border-chrome: light-dark(rgba(15, 13, 11, 0.42), rgba(255, 253, 249, 0.42));
+    --yg-border-control: light-dark(rgba(15, 13, 11, 0.72), rgba(255, 253, 249, 0.68));
+    --yg-border-strong: light-dark(rgba(15, 13, 11, 0.85), rgba(255, 253, 249, 0.85));
+    --yg-card-border-width: 1px;
+  }
+  :root[data-material="mist"][data-contrast="high"], .yg-root[data-material="mist"][data-contrast="high"] {
+    --yg-border-subtle: light-dark(rgba(10, 14, 19, 0.28), rgba(255, 255, 255, 0.28));
+    --yg-border-chrome: light-dark(rgba(10, 14, 19, 0.42), rgba(255, 255, 255, 0.42));
+    --yg-border-control: light-dark(rgba(10, 14, 19, 0.72), rgba(255, 255, 255, 0.68));
+    --yg-border-strong: light-dark(rgba(10, 14, 19, 0.85), rgba(255, 255, 255, 0.85));
+    --yg-card-border-width: 1px;
+  }
   @media (prefers-contrast: more) {
-    .yg-root {
+    :root, .yg-root {
       --yg-border-subtle: light-dark(rgba(14, 14, 17, 0.28), rgba(255, 255, 255, 0.28));
       --yg-border-chrome: light-dark(rgba(14, 14, 17, 0.42), rgba(255, 255, 255, 0.42));
       --yg-border-control: light-dark(rgba(14, 14, 17, 0.72), rgba(255, 255, 255, 0.68));
       --yg-border-strong: light-dark(rgba(14, 14, 17, 0.85), rgba(255, 255, 255, 0.85));
+      --yg-card-border-width: 1px;
+    }
+    :root[data-material="paper"], .yg-root[data-material="paper"] {
+      --yg-border-subtle: light-dark(rgba(15, 13, 11, 0.28), rgba(255, 253, 249, 0.28));
+      --yg-border-chrome: light-dark(rgba(15, 13, 11, 0.42), rgba(255, 253, 249, 0.42));
+      --yg-border-control: light-dark(rgba(15, 13, 11, 0.72), rgba(255, 253, 249, 0.68));
+      --yg-border-strong: light-dark(rgba(15, 13, 11, 0.85), rgba(255, 253, 249, 0.85));
+      --yg-card-border-width: 1px;
+    }
+    :root[data-material="mist"], .yg-root[data-material="mist"] {
+      --yg-border-subtle: light-dark(rgba(10, 14, 19, 0.28), rgba(255, 255, 255, 0.28));
+      --yg-border-chrome: light-dark(rgba(10, 14, 19, 0.42), rgba(255, 255, 255, 0.42));
+      --yg-border-control: light-dark(rgba(10, 14, 19, 0.72), rgba(255, 255, 255, 0.68));
+      --yg-border-strong: light-dark(rgba(10, 14, 19, 0.85), rgba(255, 255, 255, 0.85));
       --yg-card-border-width: 1px;
     }
   }

@@ -28,7 +28,7 @@
       { "token": "neutral.0", "alpha": 0.12 }
     ],
     "state-selected": ["neutral.0", "neutral.750"],
-    "state-disabled-bg": ["neutral.200", "neutral.800"],
+    "state-disabled-bg": ["neutral.200", "neutral.950"],
     "state-disabled-fg": ["neutral.400", "neutral.500"],
     "state-disabled-border": [
       { "token": "neutral.950", "alpha": 0.08 },
@@ -181,7 +181,7 @@
         { "token": "paper.0", "alpha": 0.12 }
       ],
       "state-selected": ["paper.0", "paper.750"],
-      "state-disabled-bg": ["paper.200", "paper.800"],
+      "state-disabled-bg": ["paper.200", "paper.950"],
       "state-disabled-fg": ["paper.400", "paper.500"],
       "state-disabled-border": [
         { "token": "paper.950", "alpha": 0.08 },
@@ -247,7 +247,7 @@
         { "token": "mist.0", "alpha": 0.12 }
       ],
       "state-selected": ["mist.0", "mist.750"],
-      "state-disabled-bg": ["mist.200", "mist.800"],
+      "state-disabled-bg": ["mist.200", "mist.950"],
       "state-disabled-fg": ["mist.400", "mist.500"],
       "state-disabled-border": [
         { "token": "mist.950", "alpha": 0.08 },

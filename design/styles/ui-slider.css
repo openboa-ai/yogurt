@@ -1,4 +1,4 @@
-@layer yg.components {
+@layer components.yg {
   .yg-value-slider {
     display: grid;
     gap: var(--yg-gap-inline);
@@ -74,7 +74,23 @@
     z-index: 2;
   }
   .yg-value-slider-thumb :focus-visible { outline: none; box-shadow: none; }
-  .yg-value-slider[data-disabled] .yg-value-slider-body { opacity: .45; }
+  .yg-value-slider[data-disabled] .yg-value-slider-heading {
+    color: var(--yg-state-disabled-fg);
+  }
+  .yg-value-slider[data-disabled] .yg-value-slider-heading output {
+    color: var(--yg-state-disabled-fg);
+  }
+  .yg-value-slider[data-disabled] .yg-value-slider-track {
+    background: var(--yg-state-disabled-bg);
+  }
+  .yg-value-slider[data-disabled] .yg-value-slider-indicator {
+    background: var(--yg-state-disabled-fg);
+  }
+  .yg-value-slider[data-disabled] .yg-value-slider-thumb {
+    background: var(--yg-state-disabled-bg);
+    border-color: var(--yg-state-disabled-fg);
+    box-shadow: none;
+  }
   .yg-value-slider[data-disabled] :is(.yg-value-slider-control, .yg-value-slider-thumb) { cursor: default; }
 
   .yg-value-slider-tips {

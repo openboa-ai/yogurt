@@ -20,44 +20,70 @@ export interface ParsedDiffFile {
   newPath: string;
   displayPath: string;
   status: "modified" | "added" | "deleted" | "renamed";
+  binary?: boolean;
   added: number;
   removed: number;
   lines: ParsedDiffLine[];
 }
 
+function unquoteGitPath(raw: string): string {
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) {
+    return trimmed.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+  }
+  return trimmed;
+}
+
+function stripDiffPrefix(raw: string, prefix: "a/" | "b/"): string {
+  // Strip optional tab-separated timestamp from standalone unified diff headers
+  const withoutTs = raw.split("\t")[0] ?? raw;
+  const unquoted = unquoteGitPath(withoutTs);
+  return unquoted.startsWith(prefix) ? unquoted.slice(2) : unquoted;
+}
+
 export function parseUnifiedDiff(diff: string): ParsedDiffFile[] {
   if (!diff.trim()) return [];
-  const rawLines = diff.replace(/\r\n/g, "\n").split("\n");
+  const normalized = diff.replace(/\r\n/g, "\n");
+  const rawLines = normalized.endsWith("\n")
+    ? normalized.slice(0, -1).split("\n")
+    : normalized.split("\n");
   const files: ParsedDiffFile[] = [];
   let current: ParsedDiffFile | null = null;
+  let sawGitHeader = false;
+  let sawPlusHeader = false;
   let oldLine = 0;
   let newLine = 0;
   let oldRemaining = 0;
   let newRemaining = 0;
 
-  const ensureFallbackFile = () => {
-    if (!current) {
-      current = {
-        id: `file-${files.length}`,
-        oldPath: "diff",
-        newPath: "diff",
-        displayPath: "Changes",
-        status: "modified",
-        added: 0,
-        removed: 0,
-        lines: [],
-      };
-      files.push(current);
-    }
-    return current;
+  const createFallbackFile = () => {
+    const next: ParsedDiffFile = {
+      id: `file-${files.length}`,
+      oldPath: "diff",
+      newPath: "diff",
+      displayPath: "Changes",
+      status: "modified",
+      added: 0,
+      removed: 0,
+      lines: [],
+    };
+    current = next;
+    sawGitHeader = false;
+    sawPlusHeader = false;
+    files.push(next);
+    return next;
   };
 
+  const ensureFallbackFile = () => current ?? createFallbackFile();
+
   for (const line of rawLines) {
-    const inHunk = oldRemaining > 0 || newRemaining > 0;
-    if (!inHunk && line.startsWith("diff --git ")) {
-      const m = /^diff --git a\/(.+?) b\/(.+)$/.exec(line);
-      const oldPath = m?.[1] ?? "unknown";
-      const newPath = m?.[2] ?? oldPath;
+    if (line.startsWith("diff --git ")) {
+      oldRemaining = 0;
+      newRemaining = 0;
+      const quoted = /^diff --git "a\/(.+?)" "b\/(.+)"$/.exec(line);
+      const plain = /^diff --git a\/(.+?) b\/(.+)$/.exec(line);
+      const oldPath = unquoteGitPath(quoted?.[1] ?? plain?.[1] ?? "unknown");
+      const newPath = unquoteGitPath(quoted?.[2] ?? plain?.[2] ?? oldPath);
       current = {
         id: `file-${files.length}-${newPath}`,
         oldPath,
@@ -68,9 +94,12 @@ export function parseUnifiedDiff(diff: string): ParsedDiffFile[] {
         removed: 0,
         lines: [],
       };
+      sawGitHeader = true;
+      sawPlusHeader = false;
       files.push(current);
       continue;
     }
+    const inHunk = oldRemaining > 0 || newRemaining > 0;
     if (!inHunk && line.startsWith("new file mode")) {
       if (current) current.status = "added";
       continue;
@@ -79,23 +108,46 @@ export function parseUnifiedDiff(diff: string): ParsedDiffFile[] {
       if (current) current.status = "deleted";
       continue;
     }
+    if (!inHunk && line.startsWith("rename from ")) {
+      const target = ensureFallbackFile();
+      target.oldPath = unquoteGitPath(line.slice("rename from ".length));
+      target.status = "renamed";
+      continue;
+    }
+    if (!inHunk && line.startsWith("rename to ")) {
+      const target = ensureFallbackFile();
+      const dest = unquoteGitPath(line.slice("rename to ".length));
+      target.newPath = dest;
+      target.displayPath = dest;
+      target.status = "renamed";
+      continue;
+    }
+    if (!inHunk && (line.startsWith("Binary files ") || line.startsWith("GIT binary patch"))) {
+      const target = ensureFallbackFile();
+      target.binary = true;
+      continue;
+    }
     if (
       !inHunk &&
       (line.startsWith("index ") ||
         line.startsWith("old mode ") ||
         line.startsWith("new mode ") ||
         line.startsWith("similarity index ") ||
-        line.startsWith("rename from ") ||
-        line.startsWith("rename to "))
+        line.startsWith("dissimilarity index ") ||
+        line.startsWith("copy from ") ||
+        line.startsWith("copy to "))
     ) {
       continue;
     }
     if (!inHunk && line.startsWith("--- ")) {
-      const target = ensureFallbackFile();
+      const target =
+        !current || (!sawGitHeader && (sawPlusHeader || current.lines.length > 0))
+          ? createFallbackFile()
+          : current;
       if (line.includes("/dev/null")) {
         target.status = "added";
       } else {
-        const clean = line.slice(4).replace(/^a\//, "").trim();
+        const clean = stripDiffPrefix(line.slice(4), "a/");
         if (clean) {
           target.oldPath = clean;
           if (target.displayPath === "Changes") target.displayPath = clean;
@@ -105,18 +157,20 @@ export function parseUnifiedDiff(diff: string): ParsedDiffFile[] {
     }
     if (!inHunk && line.startsWith("+++ ")) {
       const target = ensureFallbackFile();
+      sawPlusHeader = true;
       if (line.includes("/dev/null")) {
         target.status = "deleted";
       } else {
-        const clean = line.slice(4).replace(/^b\//, "").trim();
+        const clean = stripDiffPrefix(line.slice(4), "b/");
         if (clean) {
           target.newPath = clean;
           target.displayPath = clean;
+          target.id = `file-${files.indexOf(target)}-${clean}`;
         }
       }
       continue;
     }
-    if (!inHunk && line.startsWith("@@")) {
+    if (/^@@ -\d+/.test(line)) {
       const target = ensureFallbackFile();
       const hunkMatch = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$/.exec(line);
       if (hunkMatch) {
@@ -129,7 +183,8 @@ export function parseUnifiedDiff(diff: string): ParsedDiffFile[] {
       continue;
     }
     if (line.startsWith("\\ No newline at end of file")) continue;
-    if (!current && !line.trim()) continue;
+    if (!inHunk && !line.trim()) continue;
+    if (current?.binary && !inHunk) continue;
     const target = ensureFallbackFile();
     if (line.startsWith("+")) {
       target.added += 1;
@@ -151,6 +206,28 @@ export function parseUnifiedDiff(diff: string): ParsedDiffFile[] {
     }
   }
   return files;
+}
+
+function buildUnifiedInlineMap(lines: ParsedDiffLine[]) {
+  const map = new Map<number, ReturnType<typeof highlightInlineChange>>();
+  let i = 0;
+  while (i < lines.length) {
+    if (lines[i].kind === "del") {
+      const delStart = i;
+      while (i < lines.length && lines[i].kind === "del") i += 1;
+      const addStart = i;
+      while (i < lines.length && lines[i].kind === "add") i += 1;
+      const pairCount = Math.min(addStart - delStart, i - addStart);
+      for (let k = 0; k < pairCount; k += 1) {
+        const diffParts = highlightInlineChange(lines[delStart + k].text, lines[addStart + k].text);
+        map.set(delStart + k, diffParts);
+        map.set(addStart + k, diffParts);
+      }
+    } else {
+      i += 1;
+    }
+  }
+  return map;
 }
 
 function highlightInlineChange(a: string, b: string) {
@@ -237,6 +314,7 @@ export function DiffViewer({
       {files.map((file) => {
         const isCollapsed = Boolean(collapsed[file.id]);
         const splitRows = mode === "split" ? pairLinesForSplit(file.lines) : [];
+        const unifiedInline = mode === "unified" ? buildUnifiedInlineMap(file.lines) : null;
         return (
           <section key={file.id} className="yg-diff-file">
             <header className="yg-diff-file-head">
@@ -260,9 +338,28 @@ export function DiffViewer({
 
             {!isCollapsed && (
               <div className="yg-diff-body">
-                {mode === "split" ? (
+                {file.binary ? (
+                  <div className="yg-diff-empty-notice">Binary file changed.</div>
+                ) : file.lines.length === 0 ? (
+                  <div className="yg-diff-empty-notice">
+                    {file.status === "renamed"
+                      ? `Renamed from ${file.oldPath} to ${file.newPath} without content changes.`
+                      : "No textual line changes."}
+                  </div>
+                ) : mode === "split" ? (
                   <div className="yg-diff-split-table">
                     {splitRows.map((pair, idx) => {
+                      if (pair.left?.kind === "hunk") {
+                        return (
+                          <div key={idx} className="yg-diff-split-row">
+                            <div className="yg-diff-split-hunk" data-kind="hunk">
+                              <span className="yg-diff-num" />
+                              <span className="yg-diff-sig" aria-hidden="true">…</span>
+                              <span className="yg-diff-code">{pair.left.text}</span>
+                            </div>
+                          </div>
+                        );
+                      }
                       const inline =
                         pair.left?.kind === "del" && pair.right?.kind === "add"
                           ? highlightInlineChange(pair.left.text, pair.right.text)
@@ -310,14 +407,7 @@ export function DiffViewer({
                 ) : (
                   <div className="yg-diff-unified-table">
                     {file.lines.map((line, idx) => {
-                      const prev = file.lines[idx - 1];
-                      const next = file.lines[idx + 1];
-                      const inline =
-                        line.kind === "del" && next?.kind === "add"
-                          ? highlightInlineChange(line.text, next.text)
-                          : line.kind === "add" && prev?.kind === "del"
-                            ? highlightInlineChange(prev.text, line.text)
-                            : null;
+                      const inline = unifiedInline?.get(idx) ?? null;
                       return (
                         <div key={idx} className="yg-diff-line" data-kind={line.kind}>
                           <span className="yg-diff-num">{line.oldNum ?? ""}</span>
@@ -364,15 +454,17 @@ export function DiffViewer({
 
 export interface TocHeading {
   id: string;
-  level: 1 | 2 | 3 | 4;
+  level: 1 | 2 | 3 | 4 | 5 | 6;
   text: string;
 }
+
+const HEADING_RE = /^(#{1,6})\s+(.+)$/;
 
 function slugifyHeading(text: string, idx: number): string {
   const base = text
     .toLowerCase()
     .replace(/[`*_~]/g, "")
-    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/[^\p{L}\p{N}\s-]/gu, "")
     .trim()
     .replace(/\s+/g, "-");
   return base ? `${base}-${idx}` : `section-${idx}`;
@@ -383,26 +475,38 @@ export function extractMarkdownToc(content: string): TocHeading[] {
   const lines = content.replace(/\r\n/g, "\n").split("\n");
   let inFence = false;
   for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i];
-    if (line.trim().startsWith("```")) {
+    const trimmed = lines[i].trim();
+    if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) {
       inFence = !inFence;
       continue;
     }
     if (inFence) continue;
-    const match = /^(#{1,4})\s+(.+)$/.exec(line);
+    const match = HEADING_RE.exec(trimmed);
     if (match) {
-      const level = Math.min(4, Math.max(1, match[1].length)) as 1 | 2 | 3 | 4;
+      const level = Math.min(6, Math.max(1, match[1].length)) as 1 | 2 | 3 | 4 | 5 | 6;
       const text = match[2].replace(/[`*_~]/g, "").trim();
-      headings.push({ id: slugifyHeading(text, i), level, text });
+      headings.push({ id: slugifyHeading(match[2], i), level, text });
     }
   }
   return headings;
 }
 
-function renderInlineMarkdown(line: string, keyPrefix: string): ReactNode[] {
+function sanitizeMarkdownHref(raw: string): string | null {
+  // Strip ASCII control chars & surrounding whitespace before scheme checks
+  const cleaned = raw.replace(/[\u0000-\u001F\u007F]/g, "").trim();
+  if (!cleaned) return null;
+  if (cleaned.startsWith("#")) return cleaned;
+  if (cleaned.startsWith("/") && !cleaned.startsWith("//")) return cleaned;
+  if (/^https?:\/\/\S+$/i.test(cleaned)) return cleaned;
+  if (/^mailto:[^\s@]+@[^\s@]+$/i.test(cleaned)) return cleaned;
+  return null;
+}
+
+function renderInlineMarkdown(line: string, keyPrefix: string, depth = 0): ReactNode[] {
+  if (depth > 4) return [line];
   const nodes: ReactNode[] = [];
   const regex =
-    /(\*\*[^*]+\*\*|~~[^~]+~~|\*[^*\s][^*]*\*|`[^`]+`|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\))/g;
+    /(\*\*[^*]+\*\*|~~[^~]+~~|\*[^*\s][^*]*\*|`[^`]+`|\[([^\]]+)\]\(([^)\s]+)\))/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
   let idx = 0;
@@ -412,19 +516,19 @@ function renderInlineMarkdown(line: string, keyPrefix: string): ReactNode[] {
     if (token.startsWith("**") && token.endsWith("**")) {
       nodes.push(
         <strong key={`${keyPrefix}-b-${idx}`}>
-          {renderInlineMarkdown(token.slice(2, -2), `${keyPrefix}-b-${idx}`)}
+          {renderInlineMarkdown(token.slice(2, -2), `${keyPrefix}-b-${idx}`, depth + 1)}
         </strong>,
       );
     } else if (token.startsWith("~~") && token.endsWith("~~")) {
       nodes.push(
         <del key={`${keyPrefix}-d-${idx}`}>
-          {renderInlineMarkdown(token.slice(2, -2), `${keyPrefix}-d-${idx}`)}
+          {renderInlineMarkdown(token.slice(2, -2), `${keyPrefix}-d-${idx}`, depth + 1)}
         </del>,
       );
     } else if (token.startsWith("*") && token.endsWith("*") && token.length > 2) {
       nodes.push(
         <em key={`${keyPrefix}-i-${idx}`}>
-          {renderInlineMarkdown(token.slice(1, -1), `${keyPrefix}-i-${idx}`)}
+          {renderInlineMarkdown(token.slice(1, -1), `${keyPrefix}-i-${idx}`, depth + 1)}
         </em>,
       );
     } else if (token.startsWith("`") && token.endsWith("`")) {
@@ -434,17 +538,23 @@ function renderInlineMarkdown(line: string, keyPrefix: string): ReactNode[] {
         </code>,
       );
     } else if (match[2] && match[3]) {
-      nodes.push(
-        <a
-          key={`${keyPrefix}-a-${idx}`}
-          href={match[3]}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="yg-link"
-        >
-          {match[2]}
-        </a>,
-      );
+      const safeHref = sanitizeMarkdownHref(match[3]);
+      if (safeHref) {
+        const isExternal = /^https?:\/\//i.test(safeHref);
+        nodes.push(
+          <a
+            key={`${keyPrefix}-a-${idx}`}
+            href={safeHref}
+            target={isExternal ? "_blank" : undefined}
+            rel={isExternal ? "noopener noreferrer" : undefined}
+            className="yg-link"
+          >
+            {renderInlineMarkdown(match[2], `${keyPrefix}-a-${idx}`, depth + 1)}
+          </a>,
+        );
+      } else {
+        nodes.push(match[2]);
+      }
     }
     lastIndex = regex.lastIndex;
     idx += 1;
@@ -462,6 +572,19 @@ function isTableDivider(line: string): boolean {
   if (!trimmed.includes("|")) return false;
   const cells = splitTableRow(trimmed);
   return cells.length > 0 && cells.every((c) => /^:?-{3,}:?$/.test(c));
+}
+
+function isMarkdownBlockStart(lines: string[], idx: number): boolean {
+  const trimmed = lines[idx].trim();
+  if (!trimmed) return true;
+  if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) return true;
+  if (/^(?:---+|\*\*\*+|___+)$/.test(trimmed)) return true;
+  if (HEADING_RE.test(trimmed)) return true;
+  if (/^>(?:\s|$)/.test(trimmed)) return true;
+  if (/^[-*+]\s+/.test(trimmed)) return true;
+  if (/^\d+\.\s+/.test(trimmed)) return true;
+  if (trimmed.includes("|") && idx + 1 < lines.length && isTableDivider(lines[idx + 1])) return true;
+  return false;
 }
 
 export function MarkdownView({
@@ -485,11 +608,12 @@ export function MarkdownView({
       continue;
     }
 
-    if (trimmed.startsWith("```")) {
+    if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) {
+      const fence = trimmed.startsWith("~~~") ? "~~~" : "```";
       const lang = trimmed.slice(3).trim() || "text";
       const codeLines: string[] = [];
       i += 1;
-      while (i < lines.length && !lines[i].trim().startsWith("```")) {
+      while (i < lines.length && !lines[i].trim().startsWith(fence)) {
         codeLines.push(lines[i]);
         i += 1;
       }
@@ -504,12 +628,12 @@ export function MarkdownView({
       continue;
     }
 
-    const headingMatch = /^(#{1,4})\s+(.+)$/.exec(trimmed);
+    const headingMatch = HEADING_RE.exec(trimmed);
     if (headingMatch) {
-      const level = Math.min(4, Math.max(1, headingMatch[1].length)) as 1 | 2 | 3 | 4;
+      const level = Math.min(6, Math.max(1, headingMatch[1].length)) as 1 | 2 | 3 | 4 | 5 | 6;
       const id = slugifyHeading(headingMatch[2], i);
       const inner = renderInlineMarkdown(headingMatch[2], `h-${i}`);
-      const Tag = `h${level}` as "h1" | "h2" | "h3" | "h4";
+      const Tag = `h${level}` as "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
       blocks.push(
         <Tag key={`h-${i}`} id={id} className="yg-heading" data-level={level}>
           {inner}
@@ -556,15 +680,15 @@ export function MarkdownView({
       continue;
     }
 
-    if (trimmed.startsWith("> ")) {
+    if (/^>(?:\s|$)/.test(trimmed)) {
       const quoteLines: string[] = [];
-      while (i < lines.length && lines[i].trim().startsWith("> ")) {
-        quoteLines.push(lines[i].trim().slice(2));
+      while (i < lines.length && /^>(?:\s|$)/.test(lines[i].trim())) {
+        quoteLines.push(lines[i].trim().replace(/^>\s?/, ""));
         i += 1;
       }
       blocks.push(
         <blockquote key={`q-${i}`} className="yg-md-quote">
-          {renderInlineMarkdown(quoteLines.join(" "), `q-${i}`)}
+          {renderInlineMarkdown(quoteLines.filter(Boolean).join(" "), `q-${i}`)}
         </blockquote>,
       );
       continue;
@@ -623,18 +747,12 @@ export function MarkdownView({
     }
 
     const paraLines: string[] = [];
-    while (
-      i < lines.length &&
-      lines[i].trim() &&
-      !lines[i].trim().startsWith("```") &&
-      !/^#{1,4}\s+/.test(lines[i]) &&
-      !lines[i].trim().startsWith("> ") &&
-      !/^[-*+]\s+/.test(lines[i].trim()) &&
-      !/^\d+\.\s+/.test(lines[i].trim()) &&
-      !/^(?:---+|\*\*\*+|___+)$/.test(lines[i].trim()) &&
-      !(lines[i].trim().includes("|") && i + 1 < lines.length && isTableDivider(lines[i + 1]))
-    ) {
+    while (i < lines.length && !isMarkdownBlockStart(lines, i)) {
       paraLines.push(lines[i].trim());
+      i += 1;
+    }
+    if (paraLines.length === 0) {
+      paraLines.push(trimmed);
       i += 1;
     }
     blocks.push(

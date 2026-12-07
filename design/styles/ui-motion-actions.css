@@ -1,4 +1,4 @@
-@layer yg.components {
+@layer components.yg {
   .yg-button .yg-button-label {
     position: relative;
     display: inline-grid;
@@ -38,7 +38,7 @@
   }
 
   .yg-pagination-value { display: inline-block; font-variant-numeric: tabular-nums; }
-  .yg-root :is(.yg-badge, .yg-count, .yg-status, .yg-legend) {
+  .yg-root :is(.yg-badge, .yg-status, .yg-legend) {
     min-inline-size: 0;
     max-inline-size: 100%;
     overflow-wrap: break-word;
@@ -241,51 +241,12 @@
     }
   }
 
-  .yg-slide.yg-carousel-viewport {
-    padding: 0;
-    overflow: clip;
-    touch-action: pan-y pinch-zoom;
-    user-select: none;
-  }
-  .yg-carousel-strip {
-    --yg-carousel-direction: -1;
-    display: flex;
-    translate: calc(var(--yg-carousel-page) * var(--yg-carousel-direction) * 100% + var(--yg-carousel-drag));
-    transition: translate var(--yg-change) var(--yg-settle);
-  }
-  .yg-carousel-strip:dir(rtl) { --yg-carousel-direction: 1; }
-  .yg-carousel-strip > div {
-    flex: 0 0 100%;
-    min-inline-size: 0;
-    padding: var(--boa-space-16);
-  }
-  .yg-carousel-card {
-    scale: calc(1 - .075 * var(--yg-carousel-distance));
-    translate: 0 calc(var(--boa-space-8) * var(--yg-carousel-distance));
-    transition: scale var(--yg-change) var(--yg-settle), translate var(--yg-change) var(--yg-settle);
-  }
-  .yg-carousel-strip[data-dragging],
-  .yg-carousel-strip[data-dragging] .yg-carousel-card {
-    transition: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .yg-carousel-strip, .yg-carousel-card { transition: none; }
-    .yg-carousel-card { scale: 1; translate: none; }
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     .yg-progress progress[value] + .yg-progress-track > span {
       transition: transform var(--yg-motion-settle);
     }
     .yg-toast {
       animation: yg-toast-arrive var(--yg-change) var(--yg-arrive);
-    }
-    .yg-carousel-strip:not([data-dragging]) {
-      transition: translate var(--yg-travel) var(--yg-settle);
-    }
-    .yg-carousel-strip:not([data-dragging]) .yg-carousel-card {
-      transition: scale var(--yg-travel) var(--yg-settle), translate var(--yg-travel) var(--yg-settle);
     }
     .yg-button[aria-busy="true"] .yg-button-pending, .yg-result {
       animation: yg-result-arrive var(--yg-motion-layer) both;
@@ -303,10 +264,6 @@
         .yg-options [role="option"], .yg-anchored-panel [role="menuitem"]) {
       transition: background-color var(--yg-press) var(--yg-settle),
         border-color var(--yg-press) var(--yg-settle);
-    }
-
-    .yg-disclosure[open] > div {
-      animation: yg-result-arrive var(--yg-travel) var(--yg-settle) both;
     }
 
     .yg-flyout[data-state="open"] {

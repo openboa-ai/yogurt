@@ -1,4 +1,4 @@
-@layer yg.patterns {
+@layer components.yg-patterns {
   .yg-composer {
     display: grid;
     gap: var(--boa-space-8);

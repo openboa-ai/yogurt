@@ -13,7 +13,7 @@ writeFileSync(
 );
 const rules = [
   "/* Generated from design/assets/agents/presence-motion.json. */",
-  "@layer yg.patterns {",
+  "@layer components.yg-patterns {",
   "  .yg-eye { transform-box: fill-box; transform-origin: center; }",
 ];
 function writeTrack(selector, track, {durationMs, repeat, frames}, transform) {

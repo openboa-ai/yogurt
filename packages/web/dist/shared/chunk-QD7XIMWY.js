@@ -7,14 +7,27 @@ import {
 
 // packages/web/src/foundation/format.ts
 var MINUS_SIGN = "\u2212";
+function normalizeSignedZero(value) {
+  return Object.is(value, -0) || value === 0 ? 0 : value;
+}
+function formatPartsWithTrueMinus(formatter, value) {
+  const parts = formatter.formatToParts(normalizeSignedZero(value));
+  const hasNonZeroDigit = parts.some(
+    (part) => (part.type === "integer" || part.type === "fraction") && /[1-9]/.test(part.value)
+  );
+  return parts.map((part) => {
+    if (part.type === "minusSign") return hasNonZeroDigit ? MINUS_SIGN : "";
+    return part.value;
+  }).join("");
+}
 function normalizeMinusSign(text) {
   return text.replace(/-/g, MINUS_SIGN);
 }
 function formatNumber(value, options) {
   if (!Number.isFinite(value)) return "\u2014";
   const { locale, ...intlOptions } = options ?? {};
-  const formatted = new Intl.NumberFormat(locale, intlOptions).format(value);
-  return normalizeMinusSign(formatted);
+  const formatter = new Intl.NumberFormat(locale, intlOptions);
+  return formatPartsWithTrueMinus(formatter, value);
 }
 function formatCurrencyParts(value, currency, options) {
   if (!Number.isFinite(value)) {
@@ -27,7 +40,10 @@ function formatCurrencyParts(value, currency, options) {
     maximumFractionDigits: options?.maximumFractionDigits,
     signDisplay: options?.signDisplay
   });
-  const parts = formatter.formatToParts(value);
+  const parts = formatter.formatToParts(normalizeSignedZero(value));
+  const hasNonZeroDigit = parts.some(
+    (part) => (part.type === "integer" || part.type === "fraction") && /[1-9]/.test(part.value)
+  );
   let sign = "";
   let currencyPart = "";
   let integer = "";
@@ -39,10 +55,10 @@ function formatCurrencyParts(value, currency, options) {
   for (const part of parts) {
     switch (part.type) {
       case "minusSign":
-        sign += MINUS_SIGN;
+        if (hasNonZeroDigit) sign += MINUS_SIGN;
         break;
       case "plusSign":
-        sign += "+";
+        if (hasNonZeroDigit) sign += "+";
         break;
       case "currency":
         if (seenNumber) suffix += part.value;
@@ -81,14 +97,15 @@ function formatCurrencyParts(value, currency, options) {
 }
 function formatDelta(value, options) {
   if (!Number.isFinite(value)) return { text: "\u2014", direction: "flat" };
-  const direction = value > 0 ? "up" : value < 0 ? "down" : "flat";
-  const formatted = new Intl.NumberFormat(options?.locale, {
+  const clean = normalizeSignedZero(value);
+  const direction = clean > 0 ? "up" : clean < 0 ? "down" : "flat";
+  const formatter = new Intl.NumberFormat(options?.locale, {
     style: options?.style ?? "percent",
     currency: options?.currency,
     maximumFractionDigits: options?.maximumFractionDigits ?? 2,
-    signDisplay: value === 0 ? "never" : "always"
-  }).format(value);
-  return { text: normalizeMinusSign(formatted), direction };
+    signDisplay: clean === 0 ? "never" : "always"
+  });
+  return { text: formatPartsWithTrueMinus(formatter, clean), direction };
 }
 
 // packages/web/src/controls/data.tsx
@@ -223,6 +240,8 @@ function Chart({
   source,
   asOf,
   timeLabel,
+  locale,
+  emptyLabel = "No reading",
   presentation = "line",
   className
 }) {
@@ -371,16 +390,36 @@ function Chart({
       /* @__PURE__ */ jsx(Stack, { children: /* @__PURE__ */ jsx(
         DataTable,
         {
-          caption: series,
-          columns: [
+          caption: builtSeries.length > 1 ? title : series,
+          locale,
+          emptyLabel,
+          columns: builtSeries.length > 1 ? [
+            { id: "time", label: "Time" },
+            ...builtSeries.map((s) => ({
+              id: s.id,
+              label: `${s.label} (${unit})`,
+              numeric: true
+            }))
+          ] : [
             { id: "time", label: "Time" },
             { id: "value", label: unit, numeric: true }
           ],
-          rows: primaryPoints.map((p) => ({
+          rows: primaryPoints.map((p, idx) => ({
             id: p.id,
-            cells: {
+            cells: builtSeries.length > 1 ? {
               time: p.label,
-              value: p.value !== null && Number.isFinite(p.value) ? formatNumber(p.value) : "No reading"
+              ...Object.fromEntries(
+                builtSeries.map((s) => {
+                  const pt = s.points[idx];
+                  return [
+                    s.id,
+                    pt && pt.value !== null && Number.isFinite(pt.value) ? formatNumber(pt.value, { locale }) : emptyLabel
+                  ];
+                })
+              )
+            } : {
+              time: p.label,
+              value: p.value !== null && Number.isFinite(p.value) ? formatNumber(p.value, { locale }) : emptyLabel
             }
           }))
         }
@@ -434,12 +473,13 @@ function MetricCard({
   className
 }) {
   const deltaInfo = delta !== void 0 ? formatDelta(delta, { locale, style: deltaStyle, currency }) : null;
-  const sparkPath = sparkline && sparkline.length > 1 ? (() => {
-    const min = Math.min(...sparkline);
-    const max = Math.max(...sparkline);
+  const finiteSpark = sparkline?.filter(Number.isFinite) ?? [];
+  const sparkPath = finiteSpark.length > 1 ? (() => {
+    const min = Math.min(...finiteSpark);
+    const max = Math.max(...finiteSpark);
     const span = max - min || 1;
-    return sparkline.map((v, i) => {
-      const x = i / (sparkline.length - 1) * 120;
+    return finiteSpark.map((v, i) => {
+      const x = i / (finiteSpark.length - 1) * 120;
       const y = 26 - (v - min) / span * 22;
       return `${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
     }).join(" ");

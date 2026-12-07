@@ -1,4 +1,4 @@
-@layer yg.patterns {
+@layer components.yg-patterns {
   .yg-hold-wrap {
     display: inline-flex;
     flex-direction: column;
@@ -17,14 +17,21 @@
     border: 0;
     border-radius: var(--yg-radius-control);
     padding: 0 var(--yg-inset-roomy);
-    background: var(--yg-z-recessed);
+    background: color-mix(in srgb, var(--yg-text) 7%, transparent);
     color: var(--yg-text);
     font: var(--yg-font-action);
     letter-spacing: var(--yg-tracking-action);
     user-select: none;
     cursor: pointer;
     touch-action: none;
-    box-shadow: var(--yg-optical-recess);
+  }
+  @media (hover: hover) {
+    .yg-hold-confirm:not(:disabled, [data-tone], [data-done]):hover {
+      background: color-mix(in srgb, var(--yg-text) 12%, transparent);
+    }
+  }
+  .yg-hold-confirm:not(:disabled, [data-tone], [data-done]):active {
+    background: var(--yg-state-active);
   }
 
   .yg-hold-confirm[data-tone="brand"] {

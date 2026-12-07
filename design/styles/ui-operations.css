@@ -1,4 +1,4 @@
-@layer yg.patterns {
+@layer components.yg-patterns {
   .yg-work-event,
   .yg-routine-row {
     display: flex;

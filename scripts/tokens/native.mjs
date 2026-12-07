@@ -53,7 +53,7 @@ export function nativeSurfaceArtifacts(brand, ui) {
   ];
   for (const [matName, matMap] of Object.entries(payload.materials)) {
     const matUpper = matName.toUpperCase();
-    for (const role of ["z-recessed", "z-ground", "z-raised"]) {
+    for (const role of roles) {
       const roleUpper = role.replace(/-/g, "_").toUpperCase();
       for (const mode of ["light", "dark"]) {
         const c = matMap[role][mode];

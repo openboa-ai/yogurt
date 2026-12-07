@@ -1129,7 +1129,7 @@ export function FileDrop({
               ? `${files.length} ${files.length === 1 ? "file" : "files"} selected.`
               : "",
           );
-          if (files.length) onFiles(files);
+          onFiles(files);
         }}
         onReject={(rejections) => {
           if (!rejections.length) return;
@@ -1221,10 +1221,15 @@ export function TokenInput({
   const [draft, setDraft] = useState("");
 
   function commitTokens(raw: string) {
-    const additions = raw
-      .split(",")
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0 && !values.includes(s));
+    const seen = new Set(values);
+    const additions: string[] = [];
+    for (const part of raw.split(",")) {
+      const cleaned = part.trim();
+      if (cleaned.length > 0 && !seen.has(cleaned)) {
+        seen.add(cleaned);
+        additions.push(cleaned);
+      }
+    }
     if (additions.length) {
       onValuesChange([...values, ...additions]);
     }
@@ -1261,9 +1266,15 @@ export function TokenInput({
               if (joined.includes(",")) {
                 const pieces = joined.split(",");
                 const trailing = pieces.pop() ?? "";
-                const added = pieces
-                  .map((p) => p.trim())
-                  .filter((p) => p.length > 0 && !nextTokens.includes(p));
+                const seen = new Set(nextTokens);
+                const added: string[] = [];
+                for (const p of pieces) {
+                  const cleaned = p.trim();
+                  if (cleaned.length > 0 && !seen.has(cleaned)) {
+                    seen.add(cleaned);
+                    added.push(cleaned);
+                  }
+                }
                 setDraft(trailing);
                 onValuesChange([...nextTokens, ...added]);
               } else {

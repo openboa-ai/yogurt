@@ -1,4 +1,4 @@
-@layer yg.patterns {
+@layer components.yg-patterns {
   .yg-agent-row {
     display: flex;
     align-items: center;

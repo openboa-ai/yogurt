@@ -6,7 +6,6 @@ import {
   PopoverTrigger,
 } from "@ui-sdk/react/popover";
 import { cx, Icon, type Tone } from "../foundation/foundation.js";
-import { Status } from "../controls/feedback.js";
 
 export interface ActivityIslandProps {
   label: string;
@@ -49,7 +48,15 @@ export function ActivityIsland({
         data-tone={tone !== "neutral" ? tone : undefined}
         aria-label={`${label}: ${summary}`}
       >
-        <Status dotOnly tone={tone} pulse={pulse} label={label} />
+        <span
+          className="yg-status"
+          data-tone={tone}
+          data-pulse={pulse ? "true" : undefined}
+          data-dot-only="true"
+          aria-hidden="true"
+        >
+          <span className="yg-status-dot" />
+        </span>
         <span className="yg-island-label">{label}</span>
         <span className="yg-island-summary">{summary}</span>
         <Icon name="down" size={14} className="yg-island-chevron" />
@@ -62,7 +69,15 @@ export function ActivityIsland({
         className="yg-popover yg-activity-island-panel"
         data-compact={compact || undefined}
         aria-label={label}
-        render={(props) => <div {...props} role="dialog" aria-label={label} />}
+        render={(props, state) => (
+          <div
+            {...props}
+            role="dialog"
+            aria-label={label}
+            aria-hidden={!state.open || undefined}
+            inert={!state.open}
+          />
+        )}
       >
         <div className="yg-island-content">{children}</div>
       </PopoverContent>

@@ -380,7 +380,13 @@ function Navbar(props) {
   ] });
 }
 function validIsoDate(value) {
-  return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : void 0;
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return void 0;
+  const [y, m, d] = value.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+    return void 0;
+  }
+  return value;
 }
 function Calendar({ label, value, min, max, onValueChange, className }) {
   const selected = validIsoDate(value) ?? null;

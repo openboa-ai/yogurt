@@ -9,7 +9,7 @@
   initial-value: 0px;
 }
 
-@layer yg.components {
+@layer components.yg {
   /* Navigation remains readable when a host supplies a long label. */
   .yg-breadcrumb ol > li {
     min-inline-size: 0;

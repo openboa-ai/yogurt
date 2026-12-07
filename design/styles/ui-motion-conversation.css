@@ -1,4 +1,4 @@
-@layer yg.patterns {
+@layer components.yg-patterns {
   .yg-message > div:last-child,
   .yg-bubble {
     min-inline-size: 0;

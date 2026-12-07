@@ -55,12 +55,14 @@ export interface ChartSeries {
     label: string;
     points: Reading[];
 }
-export declare function Chart({ title, series, seriesList, unit, points, source, asOf, timeLabel, presentation, className, }: Observation & {
+export declare function Chart({ title, series, seriesList, unit, points, source, asOf, timeLabel, locale, emptyLabel, presentation, className, }: Observation & {
     title: string;
     series: string;
     seriesList?: readonly ChartSeries[];
     unit: string;
     points: Reading[];
+    locale?: string;
+    emptyLabel?: string;
     presentation?: "line" | "sparkline";
     className?: string;
 }): import("react/jsx-runtime").JSX.Element;

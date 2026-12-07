@@ -23,7 +23,7 @@ export function brandCss({ color, type, space, radius, stroke, control, containe
     "  line-gap-override: 0%;",
     "  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF, U+20A9, U+2713;",
     "}",
-    "@layer yg.tokens {",
+    "@layer theme.yg {",
     "  :root {",
     `    --boa-palette-hues: ${Object.keys(color).join(" ")};`,
     `    --boa-spacing-steps: ${Object.keys(space).join(" ")};`,

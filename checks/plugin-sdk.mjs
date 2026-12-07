@@ -39,11 +39,12 @@ try {
 
   const web = join(root, "web");
   cpSync(candidateConsumer, web, { recursive: true });
-  config(web, { version: "0.1.0-local.16" });
+  const candidateVersion = JSON.parse(readFileSync(join(web, "node_modules/@openboa/yogurt/package.json"), "utf8")).version;
+  config(web, { version: candidateVersion });
   const installed = result(web, "web");
   assert.equal(installed.status, 0, installed.stderr);
   const observed = JSON.parse(installed.stdout);
-  assert.equal(observed.version, "0.1.0-local.16");
+  assert.equal(observed.version, candidateVersion);
   assert.equal(observed.formatVersion, 1);
   assert(observed.design.endsWith("/web/node_modules/@openboa/yogurt/DESIGN.md"));
   const ready = inspect(web, "web");

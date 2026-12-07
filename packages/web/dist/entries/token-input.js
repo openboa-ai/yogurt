@@ -1,7 +1,7 @@
 "use client";
 import {
   TokenInput
-} from "../shared/chunk-WPO4DKQG.js";
+} from "../shared/chunk-5VHFIHTK.js";
 import "../shared/chunk-5GJUJT3P.js";
 import "../shared/chunk-SVMJUATF.js";
 import "../shared/chunk-JVQ4C7XV.js";

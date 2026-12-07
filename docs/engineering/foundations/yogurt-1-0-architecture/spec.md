@@ -27,7 +27,7 @@ This specification owns:
   - `design/tokens/native/macos-surfaces.json`
   - `design/tokens/native/YogurtSurfaceTokens.h`
 - **Host Authority Separation**: Yogurt components render state, focus, keyboard navigation, and accessible announcements; consuming hosts own routing, permissions, persistence, command execution, and confirmation truth. Async confirmation controls (such as `HoldButton` and `ConfirmDialog`) MUST NOT display false completion before the host promise resolves.
-- **Pure Imports**: JS/TS modules remain free of import-time side effects. CSS layers (`@layer ui-sdk, yg.tokens, yg.base, yg.components, yg.patterns, yg.utilities;`) isolate Yogurt styles predictably alongside consumer styles and Tailwind v4.
+- **Pure Imports**: JS/TS modules remain free of import-time side effects. CSS layers (`@layer theme, base, components, utilities;` with sublayers `theme.yg, components.ui-sdk, components.yg-base, components.yg, components.yg-patterns, utilities.yg;`) isolate Yogurt styles predictably alongside consumer styles and Tailwind v4 utilities regardless of import order.
 
 ---
 
@@ -42,9 +42,9 @@ Light and Dark obey one identical physical rule: **darker = recessed (`-Z`), lig
 | `--yg-z-groove` (`-2`) | Deep tracks, troughs, code wells | `#E2E2E7` (`90.0`) | `#0E0E11` (`4.0`) | `--yg-backdrop` |
 | `--yg-z-recessed` (`-1`) | Sidebars, inspector rails, recessed input pockets, segmented tracks | `#EBEBF0` (`93.2`) | `#141418` (`6.5`) | `--yg-surface-list`, `--yg-surface-inspector`, `--yg-input-surface`, `--yg-field` |
 | `--yg-z-ground` (`0`) | Primary window/page canvas | `#F3F3F6` (`95.9`) | `#1A1A1F` (`9.5`) | `--yg-canvas` |
-| `--yg-z-raised` (`+1`) | Static cards, folios, panels, modal dialogs | `#FAFAFC` (`98.3`) | `#212127` (`13.0`) | `--yg-surface`, `--yg-raised` |
+| `--yg-z-raised` (`+1`) | Static cards, folios, panels | `#FAFAFC` (`98.3`) | `#212127` (`13.0`) | `--yg-surface`, `--yg-raised` |
 | `--yg-z-thumb` (`+2`) | Active segmented thumbs, switch thumbs, focused inputs | `#FFFFFF` (`100.0`) | `#28282F` (`16.4`) | `--yg-thumb` |
-| `--yg-z-overlay` (`+3`) | Floating transient popovers, menus, tooltips, sheets | `#FFFFFF` (`100.0`) | `#303038` (`20.2`) | `--yg-elevated`, `--yg-popover` |
+| `--yg-z-overlay` (`+3`) | Floating transient popovers, menus, tooltips, dialogs, sheets | `#FFFFFF` (`100.0`) | `#303038` (`20.2`) | `--yg-elevated`, `--yg-popover` |
 
 `paper` (warm mineral neutral) and `mist` (cool mineral neutral) calibrate to the same perceptual `ΔL*` staircase (`1.4..4.5`) with worst-case text contrast `≥ 4.5:1` for `--yg-text`, `--yg-muted`, and `--yg-text-subtle` across every Z-surface including `z-groove` Light and `z-overlay` Dark.
 
@@ -72,7 +72,7 @@ Light and Dark obey one identical physical rule: **darker = recessed (`-Z`), lig
 - `data-material="neutral" | "paper" | "mist"`
 - `data-density="compact" | "default" | "comfortable"`
   - `compact`: high-density desktop operating surfaces (`24 / 28 / 32px` control heights, `10 / 12px` card padding, `12px` card radius, `6px` control radius, strict `11px` integer font floor).
-  - `default`: balanced application density (`28 / 32 / 36px` control heights, `14 / 16px` card padding, `16px` card radius, `8px` control radius).
+  - `default`: balanced application density (`28 / 32 / 36px` control heights, `12 / 16 / 20px` card padding, `16px` card radius, `8px` control radius).
   - `comfortable`: editorial/marketing surfaces (`32 / 36 / 44px` control heights, `16 / 20px` card padding, `16px` card radius, `20px` feature radius).
 - `data-contrast="standard" | "high"` (plus `@media (prefers-contrast: more)` restoring crisp `1px` chrome/card hairlines and boosted borders).
 - `data-market-convention="western" | "kr"` for financial delta polarity (`--yg-delta-up` / `--yg-delta-down`).
@@ -87,7 +87,7 @@ Light and Dark obey one identical physical rule: **darker = recessed (`-Z`), lig
 
 ### 3.5 Iconography, Charts & Financial Deltas
 
-- **Unified Icon System**: `Icon` renders on a crisp `24×24` viewBox with optical `strokeWidth` calibrated by `size` (`14 | 16 | 20 | 24`, defaulting to `16px` with exact `1.5px` rendered stroke via `vectorEffect="non-scaling-stroke"`), `strokeLinecap="round"`, `strokeLinejoin="round"`, and `currentColor` only (zero surface-color hardcoding). Covers 56 operational, navigation, shell, file/diff, finance, and agent-OS glyphs.
+- **Unified Icon System**: `Icon` renders on a crisp `24×24` viewBox with optical `strokeWidth` calibrated by `size` (`14 | 16 | 20 | 24`, defaulting to `16px` with exact `1.5px` rendered stroke via `vectorEffect="non-scaling-stroke"`), `strokeLinecap="round"`, `strokeLinejoin="round"`, and `currentColor` only (zero surface-color hardcoding). Covers 64 operational, navigation, shell, file/diff, finance, and agent-OS glyphs.
 - **CVD-Safe Categorical Chart Palette**: `--yg-chart-1..8` verified for `≥ 4.5:1` contrast against Light and Dark card/ground surfaces.
 - **Financial Delta Tokens**: `--yg-delta-up`, `--yg-delta-down`, `--yg-delta-flat`, `--yg-delta-up-soft`, `--yg-delta-down-soft` supporting `western` (green up / red down) and `kr` (red up / blue down) conventions.
 
@@ -97,8 +97,8 @@ Light and Dark obey one identical physical rule: **darker = recessed (`-Z`), lig
 
 ### 4.1 Package & Stylesheet Separation
 
-- **Tier 2 Core (`@openboa/yogurt` + `@openboa/yogurt/styles.css`)**: Lean core primitives covering Foundations, Actions, Forms, Navigation, Layers, Collections, Feedback, and Data. Built on `@ui-sdk/react` with **zero third-party widget dependencies** (`react-day-picker` and unused `react-resizable-panels` removed).
-- **Tier 3 Agent-OS & Workbench Kit (`@openboa/yogurt/agent-kit` + `@openboa/yogurt/agent-kit.css`)**: Opt-in autonomous multi-agent and workbench primitives (`AgentAvatar`, `AgentGlyph`, `AgentRelay`, `AgentMesh`, `TrajectoryGraph`, `CommandBar`, `Message`, `Transcript`, `Composer`, `VoiceControl`, `StreamingReply`, `ThinkingIndicator`, `Receipt`, `Trace`, `AgentRow`, `RuntimePanel`, `ResourceRow`, `ThreadRow`, `WorkEvent`, `RoutineRow`, `TaskList`, `ActivityIsland`, `HoldButton`, `DiffViewer`, `MarkdownView`).
+- **Tier 2 Core (`@openboa/yogurt` + `@openboa/yogurt/core.css`)**: Lean core primitives (76 components) covering Foundations, Actions, Forms, Navigation, Layers, Collections, Feedback, and Data. Built on `@ui-sdk/react` with **zero third-party widget dependencies** (`react-day-picker` and unused `react-resizable-panels` removed). `@openboa/yogurt/styles.css` bundles both `core.css` and `agent-kit.css`.
+- **Tier 3 Agent-OS & Workbench Kit (`@openboa/yogurt/agent-kit` + `@openboa/yogurt/agent-kit.css`)**: Opt-in autonomous multi-agent and workbench primitives (26 components: `AgentAvatar`, `AgentGlyph`, `AgentRelay`, `AgentMesh`, `TrajectoryGraph`, `CommandBar`, `Message`, `Transcript`, `Composer`, `VoiceControl`, `MentionPicker`, `StreamingReply`, `ThinkingIndicator`, `Receipt`, `Trace`, `AgentRow`, `RuntimePanel`, `ResourceRow`, `ThreadRow`, `WorkEvent`, `RoutineRow`, `TaskList`, `ActivityIsland`, `HoldButton`, `DiffViewer`, `MarkdownView`).
 - **Removed Showcases & Consolidated Duplicates**:
   - Removed standalone showcase toys: `CartButton`, `SlideConfirm`, `DetentDial`, `FanCards`, `ProfileCard`, `PlanSwitch`, `PasswordStrength`, `Carousel`, `Asset`, `Sidebar` (superseded by `SidebarLayout`), `Drawer` (unified into `Sheet` `side="bottom" | "right" | "left"`), `Count` (unified into numeric `Badge`), `Result` (unified into `EmptyResult`/`Notice`), `NavigationList` (unified into `Navbar`/`SidebarLayout`).
   - Absorbed into Core owners: `FocusPicker` (`RadioGroup presentation="cards"`), `LetterLimit` (`Textarea maxLength + showCount`), `MorphTooltip` (`Tooltip`), `SpringDropdown`/`SelectPicker` (`Select`), `CommandButton` (`Command presentation="inline"`), `MorphTooltipBar` (`ButtonGroup`), `LoadingSuccessButton` (`Button status`), `PromptBox` (`Composer`), `ExpandCard` (`Card` + `DisclosureRow`), `RangeSlider` (`Slider range`), `CheckboxList` (`SelectionList`).
@@ -121,7 +121,7 @@ All interactive primitives expose consistent state semantics driven by opaque st
 
 ### 4.4 Consolidated Motion Physics
 
-- **Asymmetric CSS Timing**: `--yg-motion-instant: 0ms`, `--yg-motion-fast: 100ms`, `--yg-motion-press: 120ms`, `--yg-motion-enter: 180ms` (`--yg-ease-enter`), `--yg-motion-exit: 120ms` (`--yg-ease-exit`), `--yg-motion-expand: 240ms`.
+- **Asymmetric CSS Timing**: `--yg-instant: 0ms`, `--yg-fast: 100ms`, `--yg-press: 110ms`, `--yg-layer: 180ms` (`--yg-ease-enter`), `--yg-layer-exit: 120ms` (`--yg-ease-exit`), `--yg-expand: 240ms`, paired with five canonical motion profiles (`--yg-motion-press`, `--yg-motion-indicator`, `--yg-motion-layer`, `--yg-motion-expand`, `--yg-motion-settle`).
 - **Unified JS Spring Presets**: `foundation/spring-motion.ts` exposes exactly three calibrated presets (`snappy`, `smooth`, `gentle`), eliminating scattered ad-hoc stiffness/damping magic numbers.
 - **Reduced Motion**: Every stylesheet defining animations or transitions honors `@media (prefers-reduced-motion: reduce)`.
 

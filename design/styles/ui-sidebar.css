@@ -1,4 +1,4 @@
-@layer yg.patterns {
+@layer components.yg-patterns {
   .yg-sidebar-layout {
     display: grid;
     min-inline-size: 0;
@@ -334,6 +334,6 @@
   }
 }
 
-@layer yg.patterns {
+@layer components.yg-patterns {
   .yg-sidebar-item:active:not(:disabled) { background: var(--yg-state-active); }
 }
