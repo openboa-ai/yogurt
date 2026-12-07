@@ -156,7 +156,7 @@
 }
 .motion-pattern-article[data-wide] .motion-pattern-stage { inline-size: min(100%, 52rem); }
 #otp .motion-pattern-sample > .yg-field { inline-size: min(100%, 320px); }
-#number-stepper .motion-pattern-sample > .yg-quantity { inline-size: min(100%, 320px); }
+#number-stepper .motion-pattern-sample > .motion-stepper { inline-size: min(100%, 320px); }
 #spring-dropdown .motion-pattern-stage { min-block-size: 19rem; align-content: start; padding-block-start: 3.5rem; }
 #spring-dropdown .yg-spring-label {
   position: absolute;

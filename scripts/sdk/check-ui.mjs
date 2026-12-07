@@ -412,7 +412,10 @@ for (const [file, css] of styleContents) {
   assert(!/overflow-wrap:\s*anywhere/i.test(css), `design/styles/${file} must use overflow-wrap: break-word, not anywhere`);
   if (file.startsWith("ui") || file === "core.css" || file === "agent-kit.css") {
     assert(!/cv0[234]|ss01/i.test(css), `design/styles/${file} must not declare unsupported OpenType feature tags`);
-    assert(!/\.yg-carousel-|\.yg-count\b/.test(css), `design/styles/${file} contains dead CSS from purged Carousel/Count`);
+    assert(
+      !/\.yg-carousel-|\.yg-count\b|\.yg-quantity(?:-|\b)|@keyframes\s+yg-quantity-/.test(css),
+      `design/styles/${file} contains dead CSS from purged Carousel/Count/Quantity`,
+    );
     for (const m of css.matchAll(/([^{}]*(?::disabled|\[data-disabled\])[^{}]*)\{([^}]*)\}/gi)) {
       const body = m[2];
       assert(

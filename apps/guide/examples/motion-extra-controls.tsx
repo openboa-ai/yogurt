@@ -92,12 +92,12 @@ function TagInput() {
 }
 function Stepper() {
   const [value, setValue] = useState(3);
-  return <div className="yg-quantity" role="group" aria-label="Guests">
-    <span className="yg-quantity-label">
+  return <div className="motion-stepper" role="group" aria-label="Guests">
+    <span className="motion-stepper-label">
       <span className="yg-label">Guests</span>
       <span className="yg-help">Choose up to 12 guests</span>
     </span>
-    <div>
+    <div className="motion-stepper-controls">
       <Y.Button emphasis="soft" shape="pill" size="comfortable" aria-label="Remove guest" disabled={value <= 0} onClick={() => setValue(v => Math.max(0, v - 1))}>−</Y.Button>
       <output aria-label="Guests" aria-live="polite">{value}</output>
       <Y.IconButton icon="plus" label="Add guest" emphasis="soft" shape="pill" size="comfortable" disabled={value >= 12} onClick={() => setValue(v => Math.min(12, v + 1))} />

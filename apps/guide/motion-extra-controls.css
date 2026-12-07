@@ -116,6 +116,29 @@
 @keyframes motion-undo-label { from { opacity: 0; transform: translateY(8px); } }
 @keyframes motion-undo-time { to { transform: scaleX(0); } }
 
+.motion-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--boa-space-12);
+  min-inline-size: 0;
+  padding: var(--yg-inset-panel);
+  border-radius: var(--yg-radius-panel);
+  background: var(--yg-raised-surface);
+}
+.motion-stepper-label { display: grid; flex: 1 1 auto; gap: var(--yg-gap-tight); min-inline-size: 0; }
+.motion-stepper-label > span { overflow-wrap: break-word; }
+.motion-stepper-controls { display: inline-flex; align-items: center; gap: var(--yg-gap-control); flex: none; }
+.motion-stepper-controls output {
+  display: grid;
+  place-items: center;
+  min-inline-size: 2rem;
+  text-align: center;
+  font: var(--yg-font-section);
+  font-variant-numeric: tabular-nums;
+}
+
 .motion-format-tools { position: relative; display: flex; gap: var(--yg-gap-control); padding: var(--yg-inset-layer); border-radius: var(--yg-radius-card); background: var(--yg-field); }
 .motion-format-tools button { position: relative; flex: 1; min-block-size: var(--yg-size-compact); padding: var(--yg-inset-layer) var(--yg-inset-compact); border: 0; border-radius: var(--yg-radius-control); background: transparent; color: var(--yg-text); font: var(--yg-font-action); cursor: pointer; }
 .motion-format-tools button:not([aria-pressed="true"]):hover { background: var(--yg-surface); }
