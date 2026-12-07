@@ -46,7 +46,7 @@
     position: relative;
     block-size: var(--yg-slider-track-height);
     border-radius: var(--yg-radius-pill);
-    background: light-dark(var(--yg-hover), var(--yg-field));
+    background: light-dark(var(--yg-hover), var(--yg-border-chrome));
   }
   .yg-value-slider-indicator {
     inset-block: 0;

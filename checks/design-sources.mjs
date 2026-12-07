@@ -9,6 +9,7 @@ import { checkProject } from "../bin/check-project.mjs";
 import { validateAgentNames } from "../scripts/agents/agent-names.mjs";
 import { generateTokens } from "../scripts/tokens/generate.mjs";
 import { dimension } from "../scripts/tokens/dimension.mjs";
+import { assertNoPurgedCss } from "../scripts/sdk/dead-css-guard.mjs";
 
 const kit = fileURLToPath(new URL("../", import.meta.url));
 const read = path => readFileSync(path, "utf8");
@@ -184,4 +185,26 @@ test("yogurt check catches consumer token fallbacks, font floor, off-scale radii
     '// yogurt-allow-raw-file\nimport { Button } from "@openboa/yogurt";\nexport const Raw = () => <button>Allowed</button>;\n',
   );
   assert.match(checkProject(consumer, kit), /1 declared surfaces/);
+});
+
+test("dead CSS guard rejects purged Carousel, Count, and Quantity selectors, keyframes, and custom properties", () => {
+  for (const file of readdirSync(join(kit, "design/styles")).filter(
+    f => f.endsWith(".css") && (f.startsWith("ui") || f === "core.css" || f === "agent-kit.css"),
+  )) {
+    assert.doesNotThrow(() => assertNoPurgedCss(file, read(join(kit, "design/styles", file))));
+  }
+  for (const sample of [
+    ".yg-quantity { display: flex; }",
+    ".yg-quantity-label { display: grid; }",
+    "@keyframes yg-quantity-enter { from { opacity: 0; } }",
+    ".yg-button { padding: var(--yg-quantity-card-inset); }",
+    ".yg-carousel-track { display: flex; }",
+    ".yg-count { font-size: 12px; }",
+  ]) {
+    assert.throws(
+      () => assertNoPurgedCss("ui-catalog-parts.css", sample),
+      /contains dead CSS from purged Carousel\/Count\/Quantity/,
+      `Expected purged CSS guard to reject: ${sample}`,
+    );
+  }
 });

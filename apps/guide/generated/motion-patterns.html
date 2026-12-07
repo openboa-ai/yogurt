@@ -1726,16 +1726,24 @@
     border-radius: var(--yg-radius-panel);
   }
   @media (hover: hover) {
-    .yg-switch:not([data-disabled]):hover,
-    .yg-switch:not([data-disabled]):has(label:hover) {
-      background: var(--yg-field);
-    }
     .yg-switch[data-presentation="inset"]:not([data-disabled]):hover,
     .yg-switch[data-presentation="inset"]:not([data-disabled]):has(label:hover) {
       background: var(--yg-hover);
     }
-    .yg-switch:not([data-disabled]):active {
+    .yg-switch[data-presentation="inset"]:not([data-disabled]):active {
       background: var(--yg-state-active);
+    }
+    .yg-switch:not([data-presentation="inset"], [data-disabled]):hover
+      [role="switch"]:not([data-state="checked"], [data-checked], [aria-checked="true"]),
+    .yg-switch:not([data-presentation="inset"], [data-disabled]):has(label:hover)
+      [role="switch"]:not([data-state="checked"], [data-checked], [aria-checked="true"]) {
+      background: var(--yg-border-strong);
+    }
+    .yg-switch:not([data-presentation="inset"], [data-disabled]):hover
+      [role="switch"]:is([data-state="checked"], [data-checked], [aria-checked="true"]),
+    .yg-switch:not([data-presentation="inset"], [data-disabled]):has(label:hover)
+      [role="switch"]:is([data-state="checked"], [data-checked], [aria-checked="true"]) {
+      background: var(--yg-inverse-hover);
     }
   }
   .yg-switch label {
@@ -2881,7 +2889,7 @@
   }
   .yg-skeleton span {
     height: 12px;
-    background: light-dark(var(--yg-hover), var(--yg-field));
+    background: light-dark(var(--yg-hover), var(--yg-border-chrome));
     border-radius: var(--yg-radius-small);
   }
   .yg-skeleton span:last-child { width: 64%; }
@@ -5413,7 +5421,7 @@
     position: relative;
     block-size: var(--yg-slider-track-height);
     border-radius: var(--yg-radius-pill);
-    background: light-dark(var(--yg-hover), var(--yg-field));
+    background: light-dark(var(--yg-hover), var(--yg-border-chrome));
   }
   .yg-value-slider-indicator {
     inset-block: 0;
@@ -5676,7 +5684,7 @@
     block-size: 5px;
     overflow: hidden;
     border-radius: var(--boa-radius-round);
-    background: light-dark(var(--yg-hover), var(--yg-field));
+    background: light-dark(var(--yg-hover), var(--yg-border-chrome));
   }
 
   .yg-progress > .yg-progress-segments {
@@ -5690,7 +5698,7 @@
     display: block;
     block-size: 100%;
     border-radius: var(--boa-radius-round);
-    background: light-dark(var(--yg-hover), var(--yg-field));
+    background: light-dark(var(--yg-hover), var(--yg-border-chrome));
     transition: background-color var(--yg-change) var(--yg-settle);
   }
 

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { generateTokens } from "../tokens/generate.mjs";
+import { assertNoPurgedCss } from "./dead-css-guard.mjs";
 const root = new URL("../..", import.meta.url);
 process.chdir(fileURLToPath(root));
 generateTokens({ check: true });
@@ -412,10 +413,7 @@ for (const [file, css] of styleContents) {
   assert(!/overflow-wrap:\s*anywhere/i.test(css), `design/styles/${file} must use overflow-wrap: break-word, not anywhere`);
   if (file.startsWith("ui") || file === "core.css" || file === "agent-kit.css") {
     assert(!/cv0[234]|ss01/i.test(css), `design/styles/${file} must not declare unsupported OpenType feature tags`);
-    assert(
-      !/\.yg-carousel-|\.yg-count\b|\.yg-quantity(?:-|\b)|@keyframes\s+yg-quantity-/.test(css),
-      `design/styles/${file} contains dead CSS from purged Carousel/Count/Quantity`,
-    );
+    assertNoPurgedCss(file, css);
     for (const m of css.matchAll(/([^{}]*(?::disabled|\[data-disabled\])[^{}]*)\{([^}]*)\}/gi)) {
       const body = m[2];
       assert(
