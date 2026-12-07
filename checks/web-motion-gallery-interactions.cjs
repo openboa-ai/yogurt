@@ -250,6 +250,12 @@ const actions = {
     assert(box.height <= 56, `The storage action expanded to ${box.height}px`);
     assert.equal(await root.getByRole("meter").getAttribute("aria-valuenow"),"64");
   },
+  "spring-dropdown": async (root, page) => {
+    const trigger = root.getByRole("combobox", { name: "Work status" });
+    await trigger.click();
+    await page.getByRole("listbox").getByRole("option", { name: "In review" }).click();
+    await trigger.getByText("In review", { exact: true }).waitFor();
+  },
   "streaming-reply": async root => {await click(root,"Stream a reply");await root.locator(".yg-streaming-reply[aria-busy='true']").waitFor();await byText(root,/next revision/).waitFor();},
   "tab-pill": async root => {
     await select(root, "tab", "Projects", "aria-selected");

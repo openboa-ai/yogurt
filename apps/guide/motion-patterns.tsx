@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "re
 import { createRoot } from "react-dom/client";
 import {
   ActionMenu, Button, Command, Disclosure, Icon, IconButton, InputOTP, Progress,
-  ProjectMark, SearchField, Link, SegmentedControl, SidebarItem, SidebarLayout, Slider, Switch, Tabs, Text, Yogurt,
+  ProjectMark, SearchField, Link, SegmentedControl, Select, SidebarItem, SidebarLayout, Slider, Switch, Tabs, Text, Yogurt,
 } from "@openboa/yogurt";
 import {
   ActivityIsland, CopyButton, FileDrop, HoldButton, MentionPicker,
@@ -518,6 +518,23 @@ function RangeExample() {
   );
 }
 
+function SelectDropdownExample() {
+  const [status, setStatus] = useState("active");
+  return (
+    <Select
+      label="Work status"
+      value={status}
+      onValueChange={setStatus}
+      options={[
+        { id: "queued", label: "Queued" },
+        { id: "active", label: "In progress" },
+        { id: "review", label: "In review" },
+        { id: "complete", label: "Complete" },
+      ]}
+    />
+  );
+}
+
 type Demo = { id: string; title: string; body: ReactNode; detail?: string; wide?: boolean };
 const demos: { title: string; id: string; items: Demo[] }[] = [
   {
@@ -536,6 +553,7 @@ const demos: { title: string; id: string; items: Demo[] }[] = [
         title: "File drop",
         body: <FilesExample />,
       },
+      { id: "spring-dropdown", title: "Select dropdown", body: <SelectDropdownExample /> },
       { id: "range-slider", title: "Range slider", body: <RangeExample /> },
       { id: "otp", title: "OTP", body: <FeedbackExample kind="otp" /> },
       { id: "toggle-switch", title: "Toggle switch", body: <SwitchesExample /> },

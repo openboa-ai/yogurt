@@ -45,7 +45,7 @@ async function run(browser) {
     if (output && width !== 768) await page.screenshot({path: join(output, `yogurt-motion-patterns-${width}.png`)});
     const links = page.locator('[aria-label="Pattern index"] a');
     const ids = await links.evaluateAll(nodes => nodes.map(node => node.hash.slice(1)));
-    assert.equal(ids.length, 58, "The retained Yogurt 1.0 patterns are indexed");
+    assert.equal(ids.length, 59, "The retained Yogurt 1.0 patterns are indexed");
     assert.equal(ids.length, new Set(ids).size, "Gallery IDs are unique");
     for (const id of ["expressive", "rubber-dock", "pull-cord", "magnetic-press", "attention-ring", "cart-button", "slide-confirm", "detent-dial", "fan-cards", "profile-card"])
       assert(!ids.includes(id), `Retired entry remains: ${id}`);

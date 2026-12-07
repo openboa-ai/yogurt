@@ -55,6 +55,7 @@ const checks = [
   "checks/web-motion-patterns.cjs",
   "checks/web-action-menu.cjs",
   "checks/web-otp-motion.cjs",
+  "checks/web-spring-dropdown-motion.cjs",
   "checks/web-copy-action.cjs",
   "checks/web-motion-gallery-interactions.cjs",
   "checks/web-workflows.cjs",

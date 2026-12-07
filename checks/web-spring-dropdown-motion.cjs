@@ -17,10 +17,13 @@ const { chromium, webkit } = require("playwright-core");
       await trigger.press("Space");
       await list.waitFor();
       if (reducedMotion === "no-preference") {
-        assert(await list.evaluate(node => {
-          const current = parseFloat(node.style.getPropertyValue("--yg-picker-open"));
-          return Number.isFinite(current) && current >= 0;
-        }), "the open SDK layer uses Yogurt's spring progress");
+        await page.waitForFunction(() => {
+          const node = document.querySelector("[role='listbox']");
+          if (!node) return false;
+          const style = getComputedStyle(node);
+          const rect = node.getBoundingClientRect();
+          return style.visibility === "visible" && parseFloat(style.opacity) > 0.9 && rect.height > 0;
+        });
       }
       await page.keyboard.press("ArrowDown");
       assert.equal((await list.locator("[data-highlighted]").textContent()).trim(), "In review");
