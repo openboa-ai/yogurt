@@ -2,7 +2,7 @@
 import {
   DiffViewer,
   parseUnifiedDiff
-} from "../shared/chunk-SUUJGE77.js";
+} from "../shared/chunk-QD5V2DWY.js";
 import "../shared/chunk-LZ4N7YOL.js";
 import "../shared/chunk-7T3S7U7M.js";
 import "../shared/chunk-N2ROUMVB.js";

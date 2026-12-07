@@ -307,8 +307,8 @@ function DiffViewer({
         !isCollapsed && /* @__PURE__ */ jsx("div", { className: "yg-diff-body", children: file.binary ? /* @__PURE__ */ jsx("div", { className: "yg-diff-empty-notice", children: "Binary file changed." }) : file.lines.length === 0 ? /* @__PURE__ */ jsx("div", { className: "yg-diff-empty-notice", children: file.status === "renamed" ? `Renamed from ${file.oldPath} to ${file.newPath} without content changes.` : "No textual line changes." }) : mode === "split" ? /* @__PURE__ */ jsx("div", { className: "yg-diff-split-table", children: splitRows.map((pair, idx) => {
           if (pair.left?.kind === "hunk") {
             return /* @__PURE__ */ jsx("div", { className: "yg-diff-split-row", children: /* @__PURE__ */ jsxs("div", { className: "yg-diff-split-hunk", "data-kind": "hunk", children: [
-              /* @__PURE__ */ jsx("span", { className: "yg-diff-num" }),
-              /* @__PURE__ */ jsx("span", { className: "yg-diff-sig", "aria-hidden": "true", children: "\u2026" }),
+              /* @__PURE__ */ jsx("span", { className: "yg-diff-num", "aria-hidden": "true", children: "\u2026" }),
+              /* @__PURE__ */ jsx("span", { className: "yg-diff-sig", "aria-hidden": "true" }),
               /* @__PURE__ */ jsx("span", { className: "yg-diff-code", children: pair.left.text })
             ] }) }, idx);
           }
@@ -336,9 +336,9 @@ function DiffViewer({
         }) }) : /* @__PURE__ */ jsx("div", { className: "yg-diff-unified-table", children: file.lines.map((line, idx) => {
           const inline = unifiedInline?.get(idx) ?? null;
           return /* @__PURE__ */ jsxs("div", { className: "yg-diff-line", "data-kind": line.kind, children: [
-            /* @__PURE__ */ jsx("span", { className: "yg-diff-num", children: line.oldNum ?? "" }),
-            /* @__PURE__ */ jsx("span", { className: "yg-diff-num", children: line.newNum ?? "" }),
-            /* @__PURE__ */ jsx("span", { className: "yg-diff-sig", "aria-hidden": "true", children: line.kind === "add" ? "+" : line.kind === "del" ? "\u2212" : line.kind === "hunk" ? "\u2026" : " " }),
+            /* @__PURE__ */ jsx("span", { className: "yg-diff-num", children: line.kind === "hunk" ? "" : line.oldNum ?? "" }),
+            /* @__PURE__ */ jsx("span", { className: "yg-diff-num", children: line.kind === "hunk" ? "\u2026" : line.newNum ?? "" }),
+            /* @__PURE__ */ jsx("span", { className: "yg-diff-sig", "aria-hidden": "true", children: line.kind === "add" ? "+" : line.kind === "del" ? "\u2212" : " " }),
             /* @__PURE__ */ jsx("span", { className: "yg-diff-code", children: inline && line.kind === "del" ? /* @__PURE__ */ jsxs(Fragment2, { children: [
               inline.aPrefix,
               /* @__PURE__ */ jsx("mark", { className: "yg-diff-mark-del", children: inline.aMid }),

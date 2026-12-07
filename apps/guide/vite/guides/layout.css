@@ -52,6 +52,10 @@
   max-block-size: none;
   overflow: visible;
 }
+.guide-color-group-label {
+  color: var(--yg-muted);
+  font-weight: 500;
+}
 .guide-color-matrix {
   --guide-family-width: 5.5rem;
   inline-size: 100%;

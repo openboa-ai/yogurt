@@ -74,32 +74,48 @@
   .yg-diff-line {
     display: grid;
     grid-template-columns: 3.25rem 3.25rem 1.25rem minmax(0, 1fr);
-    padding-inline: var(--boa-space-8);
+    padding: 1px var(--boa-space-8);
     min-block-size: 20px;
-    align-items: baseline;
+    align-items: start;
+  }
+  .yg-diff-line[data-kind="hunk"] {
+    padding-block: var(--boa-space-4);
+    border-block: 1px solid var(--yg-border-subtle);
+  }
+  .yg-diff-line[data-kind="hunk"]:first-child {
+    border-block-start: 0;
+  }
+  .yg-diff-split-table {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
   }
   .yg-diff-split-row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-inline-size: 0;
   }
   .yg-diff-split-hunk {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: 3rem 1.25rem minmax(0, 1fr);
-    padding-inline: var(--boa-space-8);
-    min-block-size: 20px;
-    align-items: baseline;
+    padding: var(--boa-space-4) var(--boa-space-8);
+    min-block-size: 24px;
+    align-items: center;
     background: var(--yg-z-recessed);
+    border-block: 1px solid var(--yg-border-subtle);
     color: var(--yg-muted);
+  }
+  .yg-diff-split-row:first-child .yg-diff-split-hunk {
+    border-block-start: 0;
   }
   .yg-diff-split-cell {
     display: grid;
     grid-template-columns: 3rem 1.25rem minmax(0, 1fr);
-    padding-inline: var(--boa-space-8);
+    padding: 1px var(--boa-space-8);
     min-block-size: 20px;
     min-inline-size: 0;
-    overflow-x: auto;
-    align-items: baseline;
+    align-items: start;
     border-inline-end: 1px solid var(--yg-border-subtle);
   }
   .yg-diff-split-cell:last-child {
@@ -128,11 +144,23 @@
   }
   .yg-diff-sig {
     color: var(--yg-muted);
+    text-align: center;
     user-select: none;
   }
   .yg-diff-code {
     white-space: pre;
     color: var(--yg-text);
+    min-inline-size: 0;
+  }
+  .yg-diff-split-cell .yg-diff-code {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+  [data-kind="hunk"] .yg-diff-code {
+    color: var(--yg-muted);
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
   }
   .yg-diff-mark-add {
     background: color-mix(in srgb, var(--yg-success) 26%, transparent);

@@ -29,7 +29,7 @@ import {
   MarkdownView,
   extractMarkdownToc,
   parseUnifiedDiff
-} from "./shared/chunk-SUUJGE77.js";
+} from "./shared/chunk-QD5V2DWY.js";
 import {
   RoutineRow,
   WorkEvent

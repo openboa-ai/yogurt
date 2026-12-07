@@ -401,7 +401,22 @@
     --yg-button-text: var(--yg-brand-ink);
   }
   .yg-button[data-tone="brand"]:where([data-emphasis="filled"], :not([data-emphasis])) {
-    border-color: transparent;
+    border-color: light-dark(transparent, color-mix(in srgb, var(--boa-color-slate-300) 56%, transparent));
+  }
+  .yg-button[data-tone="brand"]:where([data-emphasis="filled"], :not([data-emphasis])):focus-visible {
+    box-shadow: 0 0 0 1.5px var(--yg-z-ground), 0 0 0 3.5px var(--yg-focus-ring);
+  }
+  :is(.yg-dialog, .yg-popover, .yg-popup-menu, .yg-anchored-panel, .yg-activity-island-panel) {
+    --yg-focus-ring: light-dark(var(--boa-color-slate-600), var(--boa-color-slate-400));
+    --yg-focus-halo: light-dark(rgba(43, 114, 155, 0.22), rgba(121, 179, 214, 0.34));
+  }
+  :is(.yg-dialog, .yg-popover, .yg-popup-menu, .yg-anchored-panel, .yg-activity-island-panel)
+    .yg-button[data-tone="brand"]:where([data-emphasis="filled"], :not([data-emphasis])) {
+    border-color: light-dark(transparent, color-mix(in srgb, var(--boa-color-slate-300) 68%, transparent));
+  }
+  :is(.yg-dialog, .yg-popover, .yg-popup-menu, .yg-anchored-panel, .yg-activity-island-panel)
+    .yg-button[data-tone="brand"]:where([data-emphasis="filled"], :not([data-emphasis])):focus-visible {
+    box-shadow: 0 0 0 1.5px var(--yg-z-overlay), 0 0 0 3.5px var(--yg-focus-ring);
   }
   .yg-button[data-tone="danger"] {
     --yg-button-fill: var(--yg-danger);

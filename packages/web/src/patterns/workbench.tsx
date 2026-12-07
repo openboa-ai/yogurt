@@ -353,8 +353,8 @@ export function DiffViewer({
                         return (
                           <div key={idx} className="yg-diff-split-row">
                             <div className="yg-diff-split-hunk" data-kind="hunk">
-                              <span className="yg-diff-num" />
-                              <span className="yg-diff-sig" aria-hidden="true">…</span>
+                              <span className="yg-diff-num" aria-hidden="true">…</span>
+                              <span className="yg-diff-sig" aria-hidden="true" />
                               <span className="yg-diff-code">{pair.left.text}</span>
                             </div>
                           </div>
@@ -410,16 +410,14 @@ export function DiffViewer({
                       const inline = unifiedInline?.get(idx) ?? null;
                       return (
                         <div key={idx} className="yg-diff-line" data-kind={line.kind}>
-                          <span className="yg-diff-num">{line.oldNum ?? ""}</span>
-                          <span className="yg-diff-num">{line.newNum ?? ""}</span>
+                          <span className="yg-diff-num">{line.kind === "hunk" ? "" : (line.oldNum ?? "")}</span>
+                          <span className="yg-diff-num">{line.kind === "hunk" ? "…" : (line.newNum ?? "")}</span>
                           <span className="yg-diff-sig" aria-hidden="true">
                             {line.kind === "add"
                               ? "+"
                               : line.kind === "del"
                                 ? "−"
-                                : line.kind === "hunk"
-                                  ? "…"
-                                  : " "}
+                                : " "}
                           </span>
                           <span className="yg-diff-code">
                             {inline && line.kind === "del" ? (
