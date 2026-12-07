@@ -17,7 +17,11 @@
         "dark",
         "material"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-ground",
+    "densitySupport": true
   },
   {
     "id": "text",
@@ -37,7 +41,11 @@
         "contrast",
         "wrapping"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "heading",
@@ -57,7 +65,11 @@
         "wrapping",
         "narrow width"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "icon",
@@ -77,7 +89,11 @@
         "contrast",
         "size"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "stack",
@@ -98,7 +114,11 @@
         "wrapping",
         "narrow width"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "inline",
@@ -118,7 +138,11 @@
         "wrapping",
         "reading order"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "grid",
@@ -138,7 +162,11 @@
         "reading order",
         "narrow width"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "surface",
@@ -159,7 +187,11 @@
         "contrast",
         "narrow width"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
   },
   {
     "id": "divider",
@@ -179,7 +211,11 @@
         "contrast",
         "forced colors"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "scroll-area",
@@ -199,7 +235,11 @@
         "label",
         "narrow height"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "button",
@@ -220,7 +260,11 @@
         "pending",
         "keyboard activation"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
   },
   {
     "id": "icon-button",
@@ -240,7 +284,11 @@
         "keyboard focus",
         "disabled"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
   },
   {
     "id": "button-group",
@@ -260,7 +308,11 @@
         "accessible group label",
         "narrow layout"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "field",
@@ -281,7 +333,11 @@
     "exports": [
       "FieldGroup",
       "FormRow"
-    ]
+    ],
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "label",
@@ -301,7 +357,11 @@
         "long labels",
         "required state"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "help-text",
@@ -321,7 +381,11 @@
         "wrapping",
         "error state"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "field-error",
@@ -341,7 +405,11 @@
         "correction text",
         "screen reader announcement"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "text-field",
@@ -361,7 +429,11 @@
         "invalid",
         "disabled"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
   },
   {
     "id": "search-field",
@@ -381,7 +453,11 @@
         "no matches",
         "clear"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
   },
   {
     "id": "textarea",
@@ -401,7 +477,11 @@
         "invalid",
         "disabled"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
   },
   {
     "id": "select",
@@ -421,7 +501,11 @@
         "disabled option",
         "cancel"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
   },
   {
     "id": "combobox",
@@ -441,7 +525,11 @@
         "keyboard selection",
         "dismissal"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
   },
   {
     "id": "checkbox",
@@ -458,7 +546,11 @@
         "unchecked",
         "indeterminate"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "radio-group",
@@ -475,7 +567,11 @@
         "disabled option",
         "arrow keys"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "switch",
@@ -492,7 +588,11 @@
         "off",
         "disabled"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-groove",
+    "densitySupport": true
   },
   {
     "id": "link",
@@ -504,7 +604,7 @@
       "useWhen": "Navigate to a named destination.",
       "combineWith": [
         "breadcrumb",
-        "navigation-list"
+        "navbar"
       ],
       "avoid": "Use a button for an action that does not navigate.",
       "verify": [
@@ -512,7 +612,11 @@
         "keyboard focus",
         "visible link text"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "breadcrumb",
@@ -532,27 +636,11 @@
         "long hierarchy",
         "narrow layout"
       ]
-    }
-  },
-  {
-    "id": "navigation-list",
-    "name": "NavigationList",
-    "family": "Navigation",
-    "module": "navigation",
-    "description": "Move between product destinations.",
-    "guidance": {
-      "useWhen": "Present destinations with one current location.",
-      "combineWith": [
-        "link",
-        "sidebar"
-      ],
-      "avoid": "Do not use it for actions or settings that change a value in place.",
-      "verify": [
-        "current destination",
-        "accessible label",
-        "keyboard navigation"
-      ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "tabs",
@@ -572,7 +660,11 @@
         "keyboard movement",
         "narrow overflow"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "segmented-control",
@@ -592,7 +684,11 @@
         "disabled option",
         "keyboard movement"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-groove",
+    "densitySupport": true
   },
   {
     "id": "pagination",
@@ -612,7 +708,11 @@
         "empty collection",
         "page-change announcement"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "disclosure-row",
@@ -631,7 +731,11 @@
         "keyboard activation",
         "long content"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "action-menu",
@@ -651,7 +755,11 @@
         "dismissal",
         "disabled command"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-overlay",
+    "densitySupport": true
   },
   {
     "id": "popover",
@@ -671,7 +779,11 @@
         "dismissal",
         "focus return"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-overlay",
+    "densitySupport": true
   },
   {
     "id": "dialog",
@@ -691,7 +803,11 @@
         "focus return",
         "narrow layout"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-overlay",
+    "densitySupport": true
   },
   {
     "id": "sheet",
@@ -711,7 +827,11 @@
         "narrow layout",
         "reduced motion"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-overlay",
+    "densitySupport": true
   },
   {
     "id": "tooltip",
@@ -730,7 +850,11 @@
         "dismissal",
         "accessible name"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-overlay",
+    "densitySupport": true
   },
   {
     "id": "filter-bar",
@@ -742,7 +866,7 @@
       "useWhen": "Search a collection and place related filters nearby.",
       "combineWith": [
         "search-field",
-        "count",
+        "badge",
         "empty-result"
       ],
       "avoid": "Do not treat an empty match as an empty collection.",
@@ -751,27 +875,11 @@
         "no matches",
         "clear search"
       ]
-    }
-  },
-  {
-    "id": "count",
-    "name": "Count",
-    "family": "Collections",
-    "module": "collections",
-    "description": "Report the size of a named set.",
-    "guidance": {
-      "useWhen": "Show the size of a named set alongside the set.",
-      "combineWith": [
-        "list-header",
-        "filter-bar"
-      ],
-      "avoid": "Do not present a count without identifying what it counts.",
-      "verify": [
-        "zero",
-        "accessible label",
-        "changing results"
-      ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "list",
@@ -792,7 +900,11 @@
         "list label",
         "narrow layout"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "list-row",
@@ -813,7 +925,11 @@
         "current item",
         "long text"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "selection-list",
@@ -833,7 +949,11 @@
         "disabled option",
         "keyboard access"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "empty-result",
@@ -853,7 +973,11 @@
         "no matches",
         "recovery"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "badge",
@@ -873,7 +997,11 @@
         "contrast",
         "narrow layout"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "status",
@@ -893,7 +1021,11 @@
         "changed state",
         "screen reader"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "notice",
@@ -912,7 +1044,11 @@
         "urgent",
         "action"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "skeleton",
@@ -932,7 +1068,11 @@
         "reduced motion",
         "loaded content"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-groove",
+    "densitySupport": true
   },
   {
     "id": "progress",
@@ -952,7 +1092,11 @@
         "unknown duration",
         "complete"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-groove",
+    "densitySupport": true
   },
   {
     "id": "toast",
@@ -971,27 +1115,15 @@
         "dismissal",
         "focus"
       ]
-    }
-  },
-  {
-    "id": "result",
-    "name": "Result",
-    "family": "Feedback",
-    "module": "feedback",
-    "description": "Explain what happened and what is available next.",
-    "guidance": {
-      "useWhen": "Explain an observed outcome and a next action.",
-      "combineWith": [
-        "button",
-        "receipt"
-      ],
-      "avoid": "Do not present a pending or unknown operation as confirmed.",
-      "verify": [
-        "success",
-        "failure",
-        "next action"
-      ]
-    }
+    },
+    "exports": [
+      "ToastViewport",
+      "createToaster"
+    ],
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-overlay",
+    "densitySupport": true
   },
   {
     "id": "record-facts",
@@ -1012,7 +1144,11 @@
         "observation time",
         "missing values"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "table",
@@ -1032,7 +1168,11 @@
         "header association",
         "horizontal scrolling"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
   },
   {
     "id": "data-table",
@@ -1052,7 +1192,11 @@
         "missing values",
         "horizontal scroll"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
   },
   {
     "id": "chart",
@@ -1072,7 +1216,11 @@
         "readings table",
         "source and time"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
   },
   {
     "id": "confirm-dialog",
@@ -1092,7 +1240,11 @@
         "changed revision",
         "pending"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-overlay",
+    "densitySupport": true
   },
   {
     "id": "receipt",
@@ -1112,7 +1264,11 @@
         "unknown",
         "confirmed"
       ]
-    }
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "project-mark",
@@ -1132,7 +1288,11 @@
         "alternative text",
         "small size"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "agent-avatar",
@@ -1156,7 +1316,11 @@
         "reduced motion",
         "offscreen playback"
       ]
-    }
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "message",
@@ -1176,7 +1340,11 @@
         "timestamp",
         "long content"
       ]
-    }
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "transcript",
@@ -1196,7 +1364,11 @@
         "jump to latest",
         "keyboard scrolling"
       ]
-    }
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "card",
@@ -1217,26 +1389,11 @@
         "density",
         "narrow width"
       ]
-    }
-  },
-  {
-    "id": "asset",
-    "name": "Asset",
-    "family": "Foundations",
-    "module": "editorial",
-    "description": "Frame an image, glyph, video or moving asset.",
-    "guidance": {
-      "useWhen": "Frame a media asset at the requested size.",
-      "combineWith": [
-        "card"
-      ],
-      "avoid": "Preserve the meaning and accessible name of the supplied content.",
-      "verify": [
-        "size",
-        "crop",
-        "accessible name"
-      ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
   },
   {
     "id": "grid-list",
@@ -1255,7 +1412,11 @@
         "narrow layout",
         "item labels"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "list-header",
@@ -1267,7 +1428,7 @@
       "useWhen": "Introduce a collection with a title, optional detail and action.",
       "combineWith": [
         "list",
-        "count",
+        "badge",
         "button"
       ],
       "avoid": "Do not use an unlabeled icon as the only action.",
@@ -1276,7 +1437,11 @@
         "optional action",
         "narrow layout"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "top",
@@ -1296,7 +1461,11 @@
         "long title",
         "narrow layout"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "spinner",
@@ -1316,7 +1485,11 @@
         "reduced motion",
         "failure recovery"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "avatar",
@@ -1336,7 +1509,11 @@
         "failed image",
         "small size"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "code-block",
@@ -1357,7 +1534,11 @@
         "long lines",
         "keyboard scrolling"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "trace",
@@ -1377,7 +1558,11 @@
         "failed",
         "keyboard disclosure"
       ]
-    }
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "input-otp",
@@ -1397,14 +1582,15 @@
         "partial value",
         "verification"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
   },
   {
     "id": "slider",
     "name": "Slider",
-    "exports": [
-      "RangeSlider"
-    ],
     "family": "Forms",
     "module": "inputs",
     "description": "Choose a bounded value or interval.",
@@ -1417,7 +1603,11 @@
         "maximum",
         "keyboard"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-groove",
+    "densitySupport": true
   },
   {
     "id": "toggle",
@@ -1436,7 +1626,11 @@
         "disabled",
         "keyboard activation"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "toggle-group",
@@ -1453,7 +1647,11 @@
         "disabled option",
         "keyboard navigation"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "accordion",
@@ -1472,7 +1670,11 @@
         "disabled item",
         "keyboard navigation"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "context-menu",
@@ -1492,27 +1694,11 @@
         "disabled item",
         "dismissal"
       ]
-    }
-  },
-  {
-    "id": "sidebar",
-    "name": "Sidebar",
-    "family": "Navigation",
-    "module": "advanced",
-    "description": "Navigate between sections in a persistent or collapsible rail.",
-    "guidance": {
-      "useWhen": "Present a persistent or collapsible group of destinations.",
-      "combineWith": [
-        "project-mark"
-      ],
-      "avoid": "Do not use the navigation rail to hide the current destination. Sidebar renders its own navigation.",
-      "verify": [
-        "collapsed",
-        "current page",
-        "keyboard access",
-        "narrow layout"
-      ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-overlay",
+    "densitySupport": true
   },
   {
     "id": "navbar",
@@ -1532,7 +1718,11 @@
         "long title",
         "narrow layout"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
   },
   {
     "id": "calendar",
@@ -1549,7 +1739,11 @@
         "keyboard navigation",
         "invalid date"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
   },
   {
     "id": "agent-row",
@@ -1569,7 +1763,11 @@
         "long name",
         "selection"
       ]
-    }
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "runtime-panel",
@@ -1591,7 +1789,11 @@
         "controlled",
         "available actions"
       ]
-    }
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
   },
   {
     "id": "resource-row",
@@ -1612,7 +1814,11 @@
         "missing action",
         "resource kind"
       ]
-    }
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "thread-row",
@@ -1633,7 +1839,11 @@
         "missing preview",
         "open action"
       ]
-    }
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "work-event",
@@ -1653,7 +1863,11 @@
         "time",
         "optional open action"
       ]
-    }
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "routine-row",
@@ -1674,7 +1888,11 @@
         "failed",
         "disabled run"
       ]
-    }
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "composer",
@@ -1696,7 +1914,11 @@
         "error",
         "stop"
       ]
-    }
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
   },
   {
     "id": "voice-control",
@@ -1717,7 +1939,11 @@
         "review",
         "unavailable"
       ]
-    }
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "sidebar-layout",
@@ -1746,7 +1972,11 @@
         "collapsed",
         "narrow drawer"
       ]
-    }
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-recessed",
+    "densitySupport": true
   },
   {
     "id": "agent-glyph",
@@ -1767,7 +1997,11 @@
         "working orbital arc",
         "reduced motion"
       ]
-    }
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
   },
   {
     "id": "agent-relay",
@@ -1788,7 +2022,11 @@
         "step focus",
         "narrow wrap"
       ]
-    }
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
   },
   {
     "id": "agent-mesh",
@@ -1809,7 +2047,11 @@
         "canvas variant",
         "hover ignition"
       ]
-    }
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-recessed",
+    "densitySupport": true
   },
   {
     "id": "trajectory-graph",
@@ -1830,7 +2072,11 @@
         "semantic edge styles",
         "spine view"
       ]
-    }
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-recessed",
+    "densitySupport": true
   },
   {
     "id": "command-bar",
@@ -1851,6 +2097,386 @@
         "submit state",
         "focus ring"
       ]
-    }
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
+  },
+  {
+    "id": "copy-button",
+    "name": "CopyButton",
+    "family": "Actions",
+    "module": "actions",
+    "description": "Copy supplied text to the clipboard and report the observed result.",
+    "guidance": {
+      "useWhen": "Offer one-click copy of an identifier, command or snippet with verified feedback.",
+      "combineWith": [
+        "code-block",
+        "button"
+      ],
+      "avoid": "Do not display copied state if clipboard permission fails.",
+      "verify": [
+        "copied",
+        "failure",
+        "keyboard"
+      ]
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
+  },
+  {
+    "id": "file-drop",
+    "name": "FileDrop",
+    "family": "Forms",
+    "module": "forms",
+    "description": "Accessible drag-and-drop or file picker intake zone for host-managed uploads.",
+    "guidance": {
+      "useWhen": "Accept files for a host-managed upload with clear drag and progress states.",
+      "combineWith": [
+        "field",
+        "progress"
+      ],
+      "avoid": "Do not claim a file is uploaded until the host confirms transfer.",
+      "verify": [
+        "dragging",
+        "accepted",
+        "invalid",
+        "keyboard"
+      ]
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-recessed",
+    "densitySupport": true
+  },
+  {
+    "id": "token-input",
+    "name": "TokenInput",
+    "family": "Forms",
+    "module": "forms",
+    "description": "Multi-value chip input built on @ui-sdk/react for tags, filters or recipients.",
+    "guidance": {
+      "useWhen": "Collect multiple discrete text tokens with keyboard add and backspace removal.",
+      "combineWith": [
+        "field",
+        "badge"
+      ],
+      "avoid": "Use Select or RadioGroup when choices are fixed and mutually exclusive.",
+      "verify": [
+        "add token",
+        "remove token",
+        "invalid",
+        "disabled"
+      ]
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
+  },
+  {
+    "id": "meter",
+    "name": "Meter",
+    "family": "Feedback",
+    "module": "feedback",
+    "description": "Semantic quota and capacity gauge with optional expandable category breakdown.",
+    "guidance": {
+      "useWhen": "Display observed consumption against a known capacity such as storage, budget or tokens.",
+      "combineWith": [
+        "card",
+        "metric-card"
+      ],
+      "avoid": "Use Progress for time-bounded tasks; do not show 0% when capacity is unavailable.",
+      "verify": [
+        "categories",
+        "full",
+        "unknown capacity"
+      ]
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-groove",
+    "densitySupport": true
+  },
+  {
+    "id": "metric-card",
+    "name": "MetricCard",
+    "exports": [
+      "MetricValue"
+    ],
+    "family": "Data",
+    "module": "data",
+    "description": "Locale-aware tabular KPI card with currency part splitting and market-convention deltas.",
+    "guidance": {
+      "useWhen": "Present key financial or operational metrics with crisp tabular figures and signed change.",
+      "combineWith": [
+        "chart",
+        "meter",
+        "grid"
+      ],
+      "avoid": "Do not hardcode currency strings or ASCII hyphens for negative figures.",
+      "verify": [
+        "tabular numerals",
+        "market convention",
+        "negative delta"
+      ]
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
+  },
+  {
+    "id": "tree",
+    "name": "Tree",
+    "family": "Navigation",
+    "module": "advanced",
+    "description": "Hierarchical explorer built on @ui-sdk/react with full roving keyboard navigation.",
+    "guidance": {
+      "useWhen": "Navigate nested workspaces, files, repositories or company organization trees.",
+      "combineWith": [
+        "sidebar-layout",
+        "scroll-area"
+      ],
+      "avoid": "Use List or Tabs when items are flat without nested children.",
+      "verify": [
+        "expand",
+        "collapse",
+        "arrow keys",
+        "selected"
+      ]
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-recessed",
+    "densitySupport": true
+  },
+  {
+    "id": "command",
+    "name": "Command",
+    "family": "Layers",
+    "module": "advanced",
+    "description": "Filterable command palette in modal dialog or inline disclosure presentation.",
+    "guidance": {
+      "useWhen": "Provide keyboard-first search and dispatch across workspace commands.",
+      "combineWith": [
+        "dialog",
+        "navbar"
+      ],
+      "avoid": "Do not list actions the current authority boundary forbids.",
+      "verify": [
+        "filter",
+        "keyboard",
+        "empty state"
+      ]
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-overlay",
+    "densitySupport": true
+  },
+  {
+    "id": "diff-viewer",
+    "name": "DiffViewer",
+    "exports": [
+      "parseUnifiedDiff"
+    ],
+    "family": "Workspaces",
+    "module": "workbench",
+    "description": "Unified and split code diff inspector using semantic status tokens and monospace alignment.",
+    "guidance": {
+      "useWhen": "Inspect file patches, review agent edits or compare text revisions.",
+      "combineWith": [
+        "card",
+        "segmented-control",
+        "scroll-area"
+      ],
+      "avoid": "Do not render raw unescaped HTML when displaying source diff lines.",
+      "verify": [
+        "unified view",
+        "split view",
+        "horizontal overflow"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
+  },
+  {
+    "id": "markdown-view",
+    "name": "MarkdownView",
+    "exports": [
+      "extractMarkdownToc"
+    ],
+    "family": "Workspaces",
+    "module": "workbench",
+    "description": "Safe structured Markdown renderer with CJK keep-all typography and automatic heading TOC.",
+    "guidance": {
+      "useWhen": "Render agent briefs, run reports, specifications or company notes safely.",
+      "combineWith": [
+        "card",
+        "scroll-area",
+        "code-block"
+      ],
+      "avoid": "Do not pass untrusted raw HTML; links are scheme-filtered to safe protocols.",
+      "verify": [
+        "headings",
+        "code blocks",
+        "tables",
+        "korean wrapping"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-ground",
+    "densitySupport": true
+  },
+  {
+    "id": "activity-island",
+    "name": "ActivityIsland",
+    "family": "Agent orchestration",
+    "module": "motion-status",
+    "description": "Compact Top-Layer live activity pill that expands into a floating detail panel.",
+    "guidance": {
+      "useWhen": "Surface ambient agent or build progress without blocking the workspace canvas.",
+      "combineWith": [
+        "status",
+        "task-list"
+      ],
+      "avoid": "Do not hide critical errors only inside the collapsed island.",
+      "verify": [
+        "expanded",
+        "top layer",
+        "keyboard"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-overlay",
+    "densitySupport": true
+  },
+  {
+    "id": "hold-button",
+    "name": "HoldButton",
+    "family": "Decisions",
+    "module": "motion-confirm",
+    "description": "Async-safe press-and-hold confirmation button for high-stakes or irreversible actions.",
+    "guidance": {
+      "useWhen": "Require deliberate sustained press before committing a material or irreversible operation.",
+      "combineWith": [
+        "confirm-dialog",
+        "receipt"
+      ],
+      "avoid": "Do not report completion before the host promise resolves.",
+      "verify": [
+        "hold cancel",
+        "pending",
+        "failure recovery",
+        "keyboard"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
+  },
+  {
+    "id": "mention-picker",
+    "name": "MentionPicker",
+    "family": "Identity & conversation",
+    "module": "motion-inputs",
+    "description": "Inline @-mention composer input with spring-anchored participant menu.",
+    "guidance": {
+      "useWhen": "Insert a verified colleague or agent handle while drafting a note.",
+      "combineWith": [
+        "composer",
+        "avatar"
+      ],
+      "avoid": "Do not invent mentions or submit the draft without explicit user confirmation.",
+      "verify": [
+        "keyboard selection",
+        "empty results",
+        "caret"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-overlay",
+    "densitySupport": true
+  },
+  {
+    "id": "streaming-reply",
+    "name": "StreamingReply",
+    "family": "Identity & conversation",
+    "module": "motion-conversation",
+    "description": "Incrementally arriving agent reply container with reduced-motion fallback.",
+    "guidance": {
+      "useWhen": "Present live token output while an agent response is actively streaming.",
+      "combineWith": [
+        "message",
+        "thinking-indicator"
+      ],
+      "avoid": "Do not imply completion while the host still reports streaming active.",
+      "verify": [
+        "streaming",
+        "interruption",
+        "reduced motion"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
+  },
+  {
+    "id": "thinking-indicator",
+    "name": "ThinkingIndicator",
+    "family": "Identity & conversation",
+    "module": "motion-conversation",
+    "description": "Compact three-dot agent reasoning presence indicator.",
+    "guidance": {
+      "useWhen": "Signal active reasoning before streamed reply text begins.",
+      "combineWith": [
+        "streaming-reply",
+        "transcript"
+      ],
+      "avoid": "Do not leave visible after the turn finishes or fails.",
+      "verify": [
+        "active",
+        "reduced motion"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
+  },
+  {
+    "id": "task-list",
+    "name": "TaskList",
+    "family": "Workspaces",
+    "module": "motion-task-list",
+    "description": "Expandable multi-step agent execution checklist with live state transitions.",
+    "guidance": {
+      "useWhen": "Track nested subtasks across an agent run with clear running, done and failed states.",
+      "combineWith": [
+        "runtime-panel",
+        "activity-island"
+      ],
+      "avoid": "Do not mark a step done before the host verifies its result.",
+      "verify": [
+        "nested steps",
+        "active ruler",
+        "failed state"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
   }
 ]

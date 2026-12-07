@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "token-input",
+  "type": "registry:ui",
+  "title": "TokenInput",
+  "description": "Multi-value chip input built on @ui-sdk/react for tags, filters or recipients.",
+  "files": [
+    {
+      "path": "ui/token-input.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { TokenInput } from \"@openboa/yogurt/token-input\";\n"
+    }
+  ]
+}

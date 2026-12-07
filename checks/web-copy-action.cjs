@@ -8,7 +8,7 @@ const fixture = buildSync({
   stdin: { resolveDir: process.cwd(), loader: "jsx", contents: `
     import React, { useState } from 'react';
     import { createRoot } from 'react-dom/client';
-    import { CopyButton } from './packages/web/src/patterns/motion-status.tsx';
+    import { CopyButton } from './packages/web/src/controls/actions.tsx';
     let requests = [];
     window.copyRequests = requests;
     const handlers = [0, 1].map(index => value => new Promise((resolve, reject) => {

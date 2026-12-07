@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import {
-  Count, Heading, IconButton, Inline, ProjectMark, SearchField, SidebarContent,
+  Badge, Heading, IconButton, Inline, ProjectMark, SearchField, SidebarContent,
   SidebarFooter, SidebarGroup, SidebarHeader, SidebarItem, SidebarSubmenu, Stack, Text,
   type Project,
 } from "@openboa/yogurt";
@@ -45,7 +45,7 @@ export function ProjectSidebar({
               {section.items.map((item) => (
                 <SidebarItem key={item.id} label={item.title} href={item.href}
                   active={item.id === currentId} onSelect={onSelect && (() => onSelect(item.id))}
-                  badge={item.unread ? <Count value={item.unread} label="unread" /> : undefined} />
+                  badge={item.unread ? <Badge aria-label={`${item.unread} unread`}>{item.unread}</Badge> : undefined} />
               ))}
             </SidebarSubmenu>
           ))}

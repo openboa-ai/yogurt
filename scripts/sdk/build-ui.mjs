@@ -64,7 +64,7 @@ writeFileSync(
   src + "/index.ts",
   modules.map((m) => 'export * from "./' + m + '";').join("\n") +
     '\nexport { words } from "./foundation/words.js";\n' +
-    'export { CopyButton } from "./patterns/motion-status.js";\n',
+    'export { MINUS_SIGN, normalizeMinusSign, formatNumber, formatCurrencyParts, formatDelta, type FormattedCurrencyParts } from "./foundation/format.js";\n',
 );
 const art = {};
 for (const [key, file] of Object.entries({
@@ -174,6 +174,7 @@ const declarations = execFileSync(
 const entryPoints = Object.fromEntries([
   ["index", src + "/index.ts"],
   ["agent", src + "/agent.ts"],
+  ["agent-kit", src + "/agent-kit.ts"],
   ["motion-patterns", src + "/patterns/motion-patterns.ts"],
   ...[...catalog, ...motionComponents].map((e) => ["entries/" + e.id, src + "/entries/" + e.id + ".ts"]),
 ]);
@@ -225,7 +226,6 @@ for (const input of Object.keys(built.metafile.inputs)) {
     }
   }
 }
-notices.set("Cart button", read("design/notices/cart-button.txt"));
 notices.set("Task list", read("design/notices/task-list.txt"));
 const notice = [...notices]
   .sort(([a], [b]) => a.localeCompare(b))

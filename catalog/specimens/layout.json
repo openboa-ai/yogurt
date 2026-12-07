@@ -13,7 +13,6 @@
     "data-table",
     "chart",
     "grid-list",
-    "sidebar",
     "sidebar-layout",
     "agent-sidebar",
     "project-sidebar",
@@ -25,7 +24,12 @@
     "agent-relay",
     "agent-mesh",
     "trajectory-graph",
-    "command-bar"
+    "command-bar",
+    "diff-viewer",
+    "markdown-view",
+    "tree",
+    "metric-card",
+    "file-drop"
   ],
   "wideFamilies": [
     "Blocks"

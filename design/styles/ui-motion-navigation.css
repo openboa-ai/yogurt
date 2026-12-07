@@ -18,7 +18,7 @@
   }
   .yg-breadcrumb li > :is(a, span), .yg-nav-list a {
     min-inline-size: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .yg-breadcrumb:dir(rtl) .yg-icon,
   .yg-navbar:dir(rtl) > .yg-icon-button:first-child .yg-icon { rotate: 180deg; }
@@ -29,7 +29,7 @@
   .yg-segment > button, .yg-menu-bar > button {
     min-inline-size: 0;
     max-inline-size: 100%;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   :where(.yg-tabs [role="tablist"], .yg-segment) {

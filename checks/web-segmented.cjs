@@ -16,7 +16,7 @@ for(const width of [320,1440]){
  await target.click();
  assert.equal(await target.getAttribute('data-state'),'on');
  const track=await root.evaluate(el=>({shadow:getComputedStyle(el).boxShadow,padding:getComputedStyle(el).padding,outline:getComputedStyle(el).outlineStyle,gap:getComputedStyle(el).columnGap}));
- assert.equal(track.shadow,'none');
+ assert(track.shadow.includes('inset'), 'segmented track carries subtle inset groove cue');
  assert.equal(track.padding,'3px');
  assert.equal(track.gap,'2px');
  assert.equal(await buttons.first().evaluate(el=>getComputedStyle(el).paddingInlineStart),width===320?'9.6px':'12px');

@@ -86,14 +86,14 @@ const fixtureBundle = buildSync({
         "closing while focus is inside must restore focus to its trigger");
 
       await page.goto(gallery + "#disclosure-row");
-      const disclosure = page.locator('.specimen[data-component="disclosure-row"] details');
-      const summary = disclosure.locator("summary");
-      await summary.focus();
+      const disclosure = page.locator('.specimen[data-component="disclosure-row"] .yg-disclosure').first();
+      const trigger = disclosure.locator(".yg-disclosure-trigger");
+      await trigger.focus();
       await page.keyboard.press("Enter");
-      assert.equal(await disclosure.evaluate(node => node.open), true);
-      await disclosure.locator(":scope > div").waitFor({ state: "visible" });
+      assert.equal(await trigger.getAttribute("aria-expanded"), "true");
+      await disclosure.locator(".yg-disclosure-content").waitFor({ state: "visible" });
       await page.keyboard.press("Enter");
-      assert.equal(await disclosure.evaluate(node => node.open), false);
+      assert.equal(await trigger.getAttribute("aria-expanded"), "false");
       await page.goto(gallery + "#skeleton");
       const skeleton = page.locator('.specimen[data-component="skeleton"] .yg-skeleton span').first();
       await skeleton.waitFor({ state: "visible" });

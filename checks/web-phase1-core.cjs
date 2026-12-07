@@ -476,8 +476,8 @@ createRoot(document.getElementById("root")).render(<AuditApp />);
         };
       });
       if (appearance === "light") {
-        assert.equal(surfaces.canvas, "rgb(250, 250, 251)", "Light canvas must be calibrated #FAFAFB");
-        assert.equal(surfaces.card, "rgb(244, 244, 246)", "Light raised card must be borderless tonal pad #F4F4F6");
+        assert.equal(surfaces.canvas, "rgb(243, 243, 246)", "Light ground canvas must be calibrated #F3F3F6");
+        assert.equal(surfaces.card, "rgb(250, 250, 252)", "Light raised card must step brighter to #FAFAFC");
       } else {
         assert.notEqual(surfaces.canvas, "rgb(255, 255, 255)", "Dark canvas must not be pure #FFFFFF");
         assert.notEqual(surfaces.card, "rgb(255, 255, 255)", "Dark raised card must not be pure #FFFFFF");
@@ -533,8 +533,9 @@ createRoot(document.getElementById("root")).render(<AuditApp />);
       assert.equal(btnStates.quietBg, "rgba(0, 0, 0, 0)", "Disabled quiet button must stay transparent");
       assert.notEqual(btnStates.filledBg, btnStates.activeBg, "Disabled filled must step down to neutral disabled surface");
       assert.notEqual(btnStates.filledBg, btnStates.softBg, "Disabled filled and soft must remain visually distinct");
-      assert.equal(btnStates.filledOpacity, 1, "Disabled filled uses opaque neutral surface without washed-out alpha");
-      assert(btnStates.softOpacity < 0.6 && btnStates.softOpacity > 0.3, "Disabled soft retains reduced opacity");
+      assert.notEqual(btnStates.softBg, btnStates.quietBg, "Disabled soft and quiet must remain visually distinct");
+      assert.equal(btnStates.filledOpacity, 1, "Disabled filled uses opaque semantic surface without opacity haze");
+      assert.equal(btnStates.softOpacity, 1, "Disabled soft uses semantic disabled surface/border without opacity haze");
       assert(btnStates.transition.includes("scale"), `Button transition missing scale: ${btnStates.transition}`);
 
       // 4. Switch: Warm Ink ON (no green) & inset hover works

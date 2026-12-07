@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
 import {
+  Badge,
   Card,
-  Count,
   EmptyResult,
   FilterBar,
   List,
@@ -42,7 +42,7 @@ export function CollectionBrowser({
       <Stack gap={10}>
         <ListHeader
           title={title}
-          action={<Count value={shown.length} label="views" />}
+          action={<Badge>{`${shown.length} views`}</Badge>}
         />
         <FilterBar
           label="Find a view"

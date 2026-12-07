@@ -70,7 +70,7 @@
     display: grid;
     gap: var(--boa-space-2);
     min-inline-size: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .yg-workspace-row-title {
@@ -82,7 +82,7 @@
     justify-items: end;
     gap: var(--boa-space-2);
     max-inline-size: 38%;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     color: var(--yg-muted);
     font: var(--yg-font-meta);
     text-align: end;
@@ -121,7 +121,7 @@
     align-items: center;
     gap: var(--boa-space-12);
     min-inline-size: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .yg-project-identity .yg-mark {
@@ -133,7 +133,7 @@
     margin: 0;
     color: var(--yg-muted);
     font: var(--yg-font-body);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .yg-project-instructions {

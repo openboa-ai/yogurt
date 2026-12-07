@@ -3,7 +3,7 @@
   "name": "motion-thinking-indicator",
   "type": "registry:ui",
   "title": "ThinkingIndicator",
-  "description": "Show an active thinking state.",
+  "description": "Signal active reasoning before streamed content appears.",
   "files": [
     {
       "path": "ui/motion-thinking-indicator.tsx",

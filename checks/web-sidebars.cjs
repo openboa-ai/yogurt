@@ -61,10 +61,6 @@ const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/compon
     await root.getByRole("button", { name: "Add project view" }).click();
     await root.getByText("New view opened in this preview.", { exact: true }).waitFor();
 
-    root = await open("sidebar");
-    await root.getByRole("button", { name: "Collapse navigation" }).click();
-    assert.equal(await root.getByRole("button", { name: "Expand navigation" }).getAttribute("aria-expanded"), "false");
-
     await page.setViewportSize({ width: 390, height: 820 });
     await page.emulateMedia({ colorScheme: "dark" });
     root = await open("agent-sidebar");

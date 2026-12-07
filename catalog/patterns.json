@@ -97,15 +97,15 @@
       }
     },
     {
-      "id": "result",
-      "name": "Result message",
+      "id": "empty-result",
+      "name": "Empty result",
       "web": "web-example",
       "source": "patterns/task-states.html",
-      "use": "Explain the result of a read, what remains and an available recovery action.",
+      "use": "Explain an empty collection or outcome, what remains and an available recovery action.",
       "sdk": {
         "web": {
-          "entry": "@openboa/yogurt/result",
-          "registry": "registry/result.json"
+          "entry": "@openboa/yogurt/empty-result",
+          "registry": "registry/empty-result.json"
         }
       }
     },
@@ -259,7 +259,7 @@
         "status",
         "record-facts",
         "disclosure-row",
-        "result",
+        "empty-result",
         "button"
       ],
       "states": [
@@ -342,7 +342,7 @@
       "components": [
         "status",
         "receipt",
-        "result",
+        "empty-result",
         "button"
       ],
       "states": [
@@ -411,7 +411,7 @@
         "select",
         "disclosure-row",
         "status",
-        "result",
+        "empty-result",
         "button"
       ],
       "states": [

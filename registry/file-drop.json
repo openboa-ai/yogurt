@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "file-drop",
+  "type": "registry:ui",
+  "title": "FileDrop",
+  "description": "Accessible drag-and-drop or file picker intake zone for host-managed uploads.",
+  "files": [
+    {
+      "path": "ui/file-drop.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { FileDrop } from \"@openboa/yogurt/file-drop\";\n"
+    }
+  ]
+}

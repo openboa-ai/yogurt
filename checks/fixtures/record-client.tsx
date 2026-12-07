@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { Chart } from "@openboa/yogurt/chart";
 import { Heading } from "@openboa/yogurt/heading";
 import { RecordFacts } from "@openboa/yogurt/record-facts";
-import { Result } from "@openboa/yogurt/result";
+import { EmptyResult } from "@openboa/yogurt/empty-result";
 import { Stack } from "@openboa/yogurt/stack";
 import { Text } from "@openboa/yogurt/text";
 import { Yogurt } from "@openboa/yogurt/yogurt";
@@ -56,7 +56,7 @@ function RecordClient() {
               />
             </Stack>
           ) : (
-            <Result title="Record unavailable">Access to the readings could not be confirmed.</Result>
+            <EmptyResult title="Record unavailable">Access to the readings could not be confirmed.</EmptyResult>
           )}
         </Stack>
       </main>

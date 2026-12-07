@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-meter",
+  "type": "registry:ui",
+  "title": "Meter",
+  "description": "Show observed quota or capacity usage with optional categories.",
+  "files": [
+    {
+      "path": "ui/motion-meter.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { Meter } from \"@openboa/yogurt/motion-meter\";\n"
+    }
+  ]
+}

@@ -72,10 +72,9 @@ try {
   assert.equal(receipt.types, dialog.types);
   assert.equal(receipt.importStatement, 'import { Receipt } from "@openboa/yogurt/receipt";');
   const status = review.components.find(item => item.id === "status");
-  const resultEntry = review.components.find(item => item.id === "result");
-  assert.equal(status.types, resultEntry.types);
+  const resultEntry = review.components.find(item => item.id === "empty-result");
   assert.equal(status.importStatement, 'import { Status } from "@openboa/yogurt/status";');
-  assert.equal(resultEntry.importStatement, 'import { Result } from "@openboa/yogurt/result";');
+  assert.equal(resultEntry.importStatement, 'import { EmptyResult } from "@openboa/yogurt/empty-result";');
   const verifyImports = `for (const item of JSON.parse(process.argv[1])) { const actual = await import(item.entry); for (const name of item.names) if (!(name in actual)) throw Error(item.entry + " does not export " + name); }`;
   const imported = spawnSync(process.execPath, ["--input-type=module", "-e", verifyImports, JSON.stringify(review.components)], { cwd: web, encoding: "utf8" });
   assert.equal(imported.status, 0, imported.stderr);

@@ -34,7 +34,7 @@
     flex-direction: column;
     padding: 0;
     gap: 0;
-    background: var(--yg-surface);
+    background: var(--yg-surface-inspector);
     border-inline-end: 1px solid var(--yg-border-subtle);
     border-start-start-radius: inherit;
     border-end-start-radius: inherit;
@@ -449,7 +449,7 @@
   .studio-inspector {
     display: flex;
     flex-direction: column;
-    background: var(--yg-surface);
+    background: var(--yg-surface-inspector);
     border-inline-start: 1px solid var(--yg-border-subtle);
     min-inline-size: 16rem;
     block-size: 100%;

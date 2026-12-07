@@ -9,7 +9,6 @@ import {
   List,
   ProjectMark,
   ResourceRow,
-  Result,
   SearchField,
   SidebarContent,
   SidebarFooter,
@@ -132,9 +131,9 @@ function ProjectView({
                 ) : threadSearch.trim() ? (
                   <EmptyResult query={threadSearch} onClear={() => setThreadSearch("")} />
                 ) : (
-                  <Result title="No project chats yet" action={newChat}>
+                  <EmptyResult title="No project chats yet" action={newChat}>
                     Start a chat with this project's context.
-                  </Result>
+                  </EmptyResult>
                 )}
               </Stack>
             ),
@@ -164,9 +163,9 @@ function ProjectView({
                 ) : sourceSearch.trim() ? (
                   <EmptyResult query={sourceSearch} onClear={() => setSourceSearch("")} />
                 ) : (
-                  <Result title="No project sources yet" action={addSource}>
+                  <EmptyResult title="No project sources yet" action={addSource}>
                     Add files, links or saved work for this project.
-                  </Result>
+                  </EmptyResult>
                 )}
               </Stack>
             ),
@@ -180,9 +179,9 @@ function ProjectView({
                 {editInstructions && <div>{editInstructions}</div>}
               </Stack>
             ) : (
-              <Result title="No instructions yet" action={editInstructions}>
+              <EmptyResult title="No instructions yet" action={editInstructions}>
                 Set guidelines for conversations in this project.
-              </Result>
+              </EmptyResult>
             ),
           },
         ]}
@@ -231,11 +230,11 @@ export function ProjectWorkspace({
           {project ? (
           <ProjectView key={project.id} project={project} {...view} />
           ) : (
-          <Result title={projects.length ? "Choose a project" : "No projects available"}>
+          <EmptyResult title={projects.length ? "Choose a project" : "No projects available"}>
             {projects.length
               ? "Pick an available project to see its chats and sources."
               : "A project will appear here once it is available to you."}
-          </Result>
+          </EmptyResult>
           )}
         </Stack>
       </SidebarLayout>

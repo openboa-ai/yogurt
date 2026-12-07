@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "streaming-reply",
+  "type": "registry:ui",
+  "title": "StreamingReply",
+  "description": "Incrementally arriving agent reply container with reduced-motion fallback.",
+  "files": [
+    {
+      "path": "ui/streaming-reply.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { StreamingReply } from \"@openboa/yogurt/streaming-reply\";\n"
+    }
+  ]
+}

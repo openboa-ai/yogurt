@@ -334,8 +334,8 @@ async function checkHostedGuide(browser, origin) {
                 hasSemanticTable: !!document.querySelector("#semantic-roles table"),
               };
             });
-            assert.deepEqual(ramp.headerSteps, ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"],
-              `Tokens matrix must use unified 11-step columns (${JSON.stringify(ramp.headerSteps)})`);
+            assert.deepEqual(ramp.headerSteps, ["0", "50", "100", "150", "200", "300", "400", "500", "600", "700", "750", "800", "850", "900", "950"],
+              `Tokens matrix must use calibrated 15-step neutral/Z-axis columns (${JSON.stringify(ramp.headerSteps)})`);
             assert(ramp.stepWidth > 0, `Tokens 950 swatch visible (${JSON.stringify(ramp)})`);
             assert(ramp.stepRight <= ramp.containerRight + 1 && ramp.stepRight <= ramp.viewportRight + 1,
               `Tokens 950 step must not clip at ${width}px (${JSON.stringify(ramp)})`);

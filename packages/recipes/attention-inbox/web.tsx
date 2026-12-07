@@ -5,10 +5,9 @@ import {
   Button,
   Card,
   ConfirmDialog,
-  Count,
+  EmptyResult,
   ListHeader,
   Receipt,
-  Result,
   Skeleton,
   Stack,
   Tabs,
@@ -93,7 +92,7 @@ export function AttentionInbox({
     if (loading) return <Skeleton label="Loading attention items" />;
     if (filtered.length === 0) {
       return (
-        <Result
+        <EmptyResult
           title={
             tabId === "all"
               ? "You're all caught up"
@@ -172,7 +171,7 @@ export function AttentionInbox({
       <Stack gap={12}>
         <ListHeader
           title="Attention"
-          action={!loading && <Count label="items" value={visible.length} />}
+          action={!loading && <Badge>{`${visible.length} items`}</Badge>}
         />
         <Tabs
           label="Filter attention"

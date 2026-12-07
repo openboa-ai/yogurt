@@ -51,18 +51,16 @@ function previewLayout(entry: {id: string; family: string}) {
 }
 const previewName = (id: string) => id[0].toUpperCase() + id.slice(1).replaceAll("-", " ");
 const motionFamily: Record<string, string> = {
-  "motion-cart-button": "Actions", "motion-copy-button": "Actions", "motion-hold-button": "Actions",
-  "motion-slide-confirm": "Actions", "motion-loading-success-button": "Actions",
-  "motion-mention-picker": "Forms", "motion-file-drop": "Forms", "motion-focus-picker": "Forms",
-  "motion-plan-switch": "Forms", "motion-letter-limit": "Forms", "motion-spring-dropdown": "Forms",
-  "motion-range-slider": "Forms", "motion-checkbox-list": "Forms", "motion-detent-dial": "Forms",
-  "motion-password-strength": "Forms", "motion-ghost-suggestion": "Forms",
-  "motion-morph-tooltip": "Layers", "motion-command-button": "Layers",
-  "motion-morph-tooltip-bar": "Layers",
-  "motion-storage-meter": "Data", "motion-stat-card": "Data",
-  "motion-prompt-box": "Workspaces", "motion-streaming-reply": "Identity & conversation",
-  "motion-expand-card": "Foundations", "motion-fan-cards": "Foundations",
-  "motion-profile-card": "Identity & conversation", "motion-task-list": "Collections",
+  "motion-copy-button": "Actions",
+  "motion-hold-button": "Decisions",
+  "motion-mention-picker": "Identity & conversation",
+  "motion-file-drop": "Forms",
+  "motion-meter": "Feedback",
+  "motion-metric-card": "Data",
+  "motion-activity-island": "Agent orchestration",
+  "motion-streaming-reply": "Identity & conversation",
+  "motion-thinking-indicator": "Identity & conversation",
+  "motion-task-list": "Workspaces",
 };
 const motionEntries = motionCatalog.components.filter(component => component.examples.length).map(component => ({
   ...component,
@@ -435,10 +433,10 @@ export function Catalog({ inlinePreview = false, guideAppearance, guideMaterial,
                       ["confirm-dialog", "ConfirmDialog"],
                     ] : [
                       ["motion-copy-button", "Copy"],
-                      ["motion-cart-button", "Quantity"],
                       ["motion-hold-button", "Hold to confirm"],
-                      ["motion-slide-confirm", "Slide to confirm"],
-                      ["motion-loading-success-button", "Loading result"],
+                      ["icon-button", "IconButton"],
+                      ["action-menu", "ActionMenu"],
+                      ["confirm-dialog", "ConfirmDialog"],
                     ]).map(([targetId, label]) => (
                       <Link key={targetId} className="guide-chip-link" href={sectionHref("components", targetId)}>{label}</Link>
                     ))}

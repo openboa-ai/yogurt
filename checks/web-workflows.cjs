@@ -30,7 +30,7 @@ async function verify() {
         await page.getByRole("heading", { name, level: 1 }).waitFor();
       }
       await openWorkflow("Write a request");
-      const prompt = page.getByRole("textbox", { name: "Prompt" });
+      const prompt = page.getByRole("textbox", { name: "Message" });
       await prompt.fill("Review the missing notes.");
       await page.getByRole("button", { name: "Send" }).click();
       await page.getByText("Could not load the supporting notes.").waitFor();
@@ -39,7 +39,7 @@ async function verify() {
       await openWorkflow("Review a decision");
       const review = page.getByRole("button", { name: "Return for revision" });
       await review.click();
-      const dialog = page.getByRole("dialog", { name: "Return the brief for revision?" });
+      const dialog = page.getByRole("alertdialog", { name: "Return the brief for revision?" });
       await dialog.waitFor();
       await page.keyboard.press("Escape");
       await dialog.waitFor({ state: "hidden" });

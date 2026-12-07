@@ -10,10 +10,9 @@ const result = spawnSync(process.execPath, [resolver, project, "web", "--lookup"
 assert.equal(result.status, 0, result.stderr);
 const lookup = JSON.parse(result.stdout);
 const status = lookup.components.find(item => item.id === "status");
-const outcome = lookup.components.find(item => item.id === "result");
-assert.equal(status.types, outcome.types);
+const outcome = lookup.components.find(item => item.id === "empty-result");
 assert.equal(status.importStatement, 'import { Status } from "@openboa/yogurt/status";');
-assert.equal(outcome.importStatement, 'import { Result } from "@openboa/yogurt/result";');
+assert.equal(outcome.importStatement, 'import { EmptyResult } from "@openboa/yogurt/empty-result";');
 for (const item of lookup.components) {
   assert.equal(item.importStatement, `import { ${item.names.join(", ")} } from ${JSON.stringify(item.entry)};`);
 }

@@ -74,3 +74,64 @@ test("the React installer and project check use the public entries", t => {
   writeFileSync(join(consumer, "yogurt.config.json"), JSON.stringify(config));
   assert.throws(() => checkProject(consumer, kit), /Invalid surface desktop/);
 });
+
+test("multi-target token generation covers tailwind, dtcg and macOS native headers", t => {
+  const root = scratch(t);
+  const sources = json("catalog/brand.json").sources;
+  for (const path of [
+    "catalog/brand.json",
+    sources.primitives,
+    sources.roles,
+    "design/styles/tokens.css",
+    "design/styles/ui-tokens.css",
+    "design/styles/tailwind-theme.css",
+    "design/tokens/tokens.dtcg.json",
+    "design/tokens/native/macos-surfaces.json",
+    "design/tokens/native/YogurtSurfaceTokens.h",
+  ]) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    copyFileSync(join(kit, path), join(root, path));
+  }
+  generateTokens({ root, check: true });
+  const headerPath = join(root, "design/tokens/native/YogurtSurfaceTokens.h");
+  writeFileSync(headerPath, read(headerPath) + "\n// drift\n");
+  assert.throws(() => generateTokens({ root, check: true }), /Stale output: .*YogurtSurfaceTokens\.h/);
+  generateTokens({ root });
+  generateTokens({ root, check: true });
+  const dtcg = JSON.parse(read(join(root, "design/tokens/tokens.dtcg.json")));
+  assert.equal(dtcg.color.slate["700"].$value, "#175174");
+  assert.equal(dtcg.color.slate["600"].$value, "#2B729B");
+  assert(read(join(root, "design/styles/tailwind-theme.css")).includes("@theme inline"));
+});
+
+test("yogurt check catches consumer token fallbacks, font floor, off-scale radii, anywhere wrap and raw controls", t => {
+  const consumer = scratch(t);
+  const srcDir = join(consumer, "src");
+  mkdirSync(srcDir, { recursive: true });
+  writeFileSync(join(consumer, "yogurt.config.json"), JSON.stringify({
+    surfaces: { app: { target: "web", root: "src" } },
+  }));
+  writeFileSync(join(srcDir, "App.tsx"), 'import { Button } from "@openboa/yogurt/button";\nexport const App = () => <Button>Save</Button>;\n');
+  writeFileSync(join(srcDir, "app.css"), ".panel { color: var(--yg-text); border-radius: 12px; font-size: 14px; overflow-wrap: break-word; }\n");
+  assert.match(checkProject(consumer, kit), /1 declared surfaces/);
+
+  writeFileSync(join(srcDir, "bad.css"), [
+    ".a { background: var(--yg-canvas, #ffffff); }",
+    ".b { font-size: 10px; }",
+    ".c { border-radius: 7px; }",
+    ".d { overflow-wrap: anywhere; }",
+  ].join("\n"));
+  assert.throws(() => checkProject(consumer, kit), err => {
+    assert.match(err.message, /token-fallback/);
+    assert.match(err.message, /font-floor/);
+    assert.match(err.message, /radius-scale/);
+    assert.match(err.message, /cjk-wrap/);
+    return true;
+  });
+  rmSync(join(srcDir, "bad.css"));
+
+  writeFileSync(join(srcDir, "Raw.tsx"), 'import { Button } from "@openboa/yogurt";\nexport const Raw = () => <button>Bypass</button>;\n');
+  assert.throws(() => checkProject(consumer, kit), /raw-control/);
+  writeFileSync(join(srcDir, "Raw.tsx"), '// yogurt-allow-raw\nimport { Button } from "@openboa/yogurt";\nexport const Raw = () => <button>Allowed</button>;\n');
+  assert.match(checkProject(consumer, kit), /1 declared surfaces/);
+});

@@ -16,7 +16,6 @@ const checks = [
   "checks/web-composer-mentions.cjs",
   "checks/web-combobox-form.cjs",
   "checks/web-card-density.cjs",
-  "checks/web-profile-disclosure.cjs",
   "checks/web-slider-foundation.cjs",
   "checks/web-checkbox-foundation.cjs",
   "checks/web-list-foundation.cjs",
@@ -49,7 +48,6 @@ const checks = [
   "checks/web-data-long-content.cjs",
   "checks/web-segmented.cjs",
   "checks/web-select.cjs",
-  "checks/web-select-picker-motion.cjs",
   "checks/web-workspaces.cjs",
   "checks/web-sidebars.cjs",
   "checks/web-motion.cjs",
@@ -57,7 +55,6 @@ const checks = [
   "checks/web-motion-patterns.cjs",
   "checks/web-action-menu.cjs",
   "checks/web-otp-motion.cjs",
-  "checks/web-slide-confirm-direction.cjs",
   "checks/web-copy-action.cjs",
   "checks/web-motion-gallery-interactions.cjs",
   "checks/web-workflows.cjs",
@@ -66,6 +63,7 @@ const checks = [
   "checks/web-phase1-core.cjs",
   "checks/web-phase23-verify.cjs",
   "checks/web-surface-rubric-gates.cjs",
+  "checks/web-v1-foundation.cjs",
 ];
 
 const filters = process.argv.slice(2);

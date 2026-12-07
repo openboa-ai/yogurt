@@ -4,8 +4,6 @@ import { Heading, Icon, Text, Yogurt } from "../../packages/web/src/foundation/f
 import { Button } from "../../packages/web/src/controls/actions.js";
 import { Select } from "../../packages/web/src/controls/forms.js";
 import { SegmentedControl } from "../../packages/web/src/controls/navigation.js";
-import { Carousel } from "../../packages/web/src/controls/advanced.js";
-import { CarouselMotionReview } from "../../packages/web/src/controls/motion-review-context.js";
 
 const options = [
   {id: "overview", label: "Overview"},
@@ -20,20 +18,6 @@ const workspaces = [
   {id: "workshop", label: "Workshop"},
   {id: "library", label: "Library"},
 ];
-
-const slides = [
-  {id: "brief", label: "Brief", title: "Review the brief", detail: "12 notes", surface: "paper"},
-  {id: "draft", label: "Draft", title: "Open the draft", detail: "4 updates", surface: "mist"},
-  {id: "review", label: "Review", title: "Read the feedback", detail: "3 comments", surface: "neutral"},
-].map(({id, label, title, detail, surface}) => ({
-  id, label,
-  content: (
-    <div className="motion-slide-card" data-surface={surface}>
-      <Heading level={3}>{title}</Heading>
-      <Text variant="help">{detail}</Text>
-    </div>
-  ),
-}));
 
 function Compare({ id, title, instruction, action, children }: {
   id: string;
@@ -150,13 +134,6 @@ export function MotionComparison({ embedded = false, guideAppearance }: { embedd
           instruction="Switch views quickly, or replay the same sequence in both."
           action={<Button emphasis="soft" size="compact" onClick={() => setReplay(count => count + 1)}>Replay a quick reversal</Button>}>
           {() => <SegmentExample replay={replay} />}
-        </Compare>
-        <Compare id="carousel" title="Carousel" instruction="Drag horizontally, change direction, then release. The arrows work with a keyboard.">
-          {candidate => (
-            <CarouselMotionReview.Provider value={candidate}>
-              <Carousel label="Review steps" items={slides} />
-            </CarouselMotionReview.Provider>
-          )}
         </Compare>
       </main>
     </Yogurt>

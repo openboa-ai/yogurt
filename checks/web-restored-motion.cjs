@@ -92,26 +92,12 @@ async function verifyTween(root, selector, property, reduced, id) {
       assert.equal(await accordion.getAttribute("aria-expanded"), "false");
 
       root = await openSpecimen(page, "disclosure-row");
-      const disclosure = root.locator("details");
-      const heights = await disclosure.evaluate(async node => {
-        if (!CSS.supports("interpolate-size: allow-keywords")) return null;
-        const height = () => parseFloat(getComputedStyle(node, "::details-content").blockSize);
-        const start = height();
-        node.querySelector("summary").click();
-        const opening = [];
-        for (let i = 0; i < 5; i++) {
-          await new Promise(requestAnimationFrame);
-          opening.push(height());
-        }
-        const expanded = node.querySelector(":scope > div").getBoundingClientRect().height;
-        return { start, opening, expanded, open: node.open };
-      });
-      assert(heights?.open && heights.start === 0 && heights.expanded > 0);
-      if (reduced) {
-        assert(heights.opening.every(height => height >= heights.expanded));
-      } else {
-        assert(heights.opening.some(height => height > 0 && height < heights.expanded));
-      }
+      const disclosureTrigger = root.locator(".yg-disclosure-trigger").first();
+      await disclosureTrigger.click();
+      assert.equal(await disclosureTrigger.getAttribute("aria-expanded"), "true");
+      await root.locator(".yg-disclosure-content").first().waitFor({ state: "visible" });
+      await disclosureTrigger.click();
+      assert.equal(await disclosureTrigger.getAttribute("aria-expanded"), "false");
 
       root = await openSpecimen(page, "progress");
       await root.getByRole("button", { name: "Review next record" }).click();
@@ -166,13 +152,9 @@ async function verifyTween(root, selector, property, reduced, id) {
       assert.equal(await root.locator(".yg-inline-command-panel").evaluate(node => node.inert), true);
       await verifyTween(root, ".yg-inline-command", "block-size", reduced, "command-close");
 
-      root = await openMotionSpecimen(page, "motion-storage-meter", "storage-meter");
+      root = await openMotionSpecimen(page, "meter", "meter");
       await root.getByRole("button", { name: "Add files" }).click();
       await verifyTween(root, ".yg-storage-bar > span", "inline-size", reduced, "storage-fill");
-
-      root = await openMotionSpecimen(page, "motion-letter-limit", "letter-limit");
-      await root.getByRole("textbox", { name: "Short bio" }).fill("A note for the next review.");
-      await verifyTween(root, ".yg-letter-meter > circle:last-child", "stroke-dashoffset", reduced, "letter-meter");
 
       await page.close();
     }

@@ -34,7 +34,7 @@
     display: grid;
     align-content: start;
     gap: var(--boa-space-2);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .yg-work-event-content > strong,
@@ -184,5 +184,9 @@
   }
   .yg-attention-card > .yg-work-event {
     padding-inline: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none; animation: none; }
   }
 }

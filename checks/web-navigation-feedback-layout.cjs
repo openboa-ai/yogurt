@@ -8,23 +8,22 @@ const bundle = buildSync({
   stdin: { resolveDir: process.cwd(), loader: "jsx", contents: `
     import React from 'react';
     import { createRoot } from 'react-dom/client';
-    import { Breadcrumb, NavigationList, Pagination } from './packages/web/src/controls/navigation.tsx';
+    import { Breadcrumb, Pagination } from './packages/web/src/controls/navigation.tsx';
     import { Navbar } from './packages/web/src/controls/advanced.tsx';
-    import { Badge, Status, Notice, Result, Skeleton, Progress } from './packages/web/src/controls/feedback.tsx';
-    import { Count } from './packages/web/src/patterns/collections.tsx';
+    import { Badge, Status, Notice, Skeleton, Progress, Meter } from './packages/web/src/controls/feedback.tsx';
+    import { EmptyResult } from './packages/web/src/patterns/collections.tsx';
     const long = 'UnbrokenWorkspaceName'.repeat(6);
     const links = [{id:'a',label:long,href:'#a'},{id:'b',label:long,href:'#b'}];
     const wrap = (id, child) => <section data-layout={id}>{child}</section>;
     createRoot(document.getElementById('navigation-feedback-fixture'), { identifierPrefix: 'nfl-' }).render(<>
       {wrap('breadcrumb', <Breadcrumb items={links} />)}
-      {wrap('navigation', <NavigationList label="Navigation" items={links} current="a" />)}
       {wrap('navbar', <Navbar label={long} onBack={() => {}} action={<button type="button">Action</button>} />)}
       {wrap('badge', <Badge>{long}</Badge>)}
-      {wrap('count', <Count label="items" value={1234567890123456} />)}
       {wrap('status', <Status>{long}</Status>)}
       {wrap('progress', <Progress label={long} value={55} />)}
+      {wrap('meter', <Meter label={long} used={42} capacity={100} unit="GB" />)}
       {wrap('notice', <Notice title={long}>{long}</Notice>)}
-      {wrap('result', <Result title={long}>{long}</Result>)}
+      {wrap('empty-result', <EmptyResult title={long}>{long}</EmptyResult>)}
       {wrap('skeleton', <Skeleton />)}
       {wrap('pagination', <Pagination page={2} pages={10} onPageChange={() => {}} />)}
     </>);

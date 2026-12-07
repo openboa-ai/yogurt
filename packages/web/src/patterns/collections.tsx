@@ -2,17 +2,9 @@
 import { words } from "../foundation/words.js";
 import type { ReactNode } from "react";
 import { SearchField, Checkbox } from "../controls/forms.js";
-import { Result } from "../controls/feedback.js";
 import { Button } from "../controls/actions.js";
-import { cx, type ControlSize, type Option } from "../foundation/foundation.js";
+import { cx, Heading, Stack, type ControlSize, type Option } from "../foundation/foundation.js";
 
-export function Count({ value, label }: { value: number; label: string }) {
-  return (
-    <span className="yg-count" aria-label={value + " " + label}>
-      {value}
-    </span>
-  );
-}
 export function FilterBar({
   label = "Search records",
   placeholder,
@@ -44,6 +36,7 @@ export function FilterBar({
     </div>
   );
 }
+
 export function List({
   label,
   divided = false,
@@ -65,6 +58,7 @@ export function List({
     </ul>
   );
 }
+
 export function ListRow({
   title,
   inlineMeta,
@@ -109,13 +103,14 @@ export function ListRow({
       {!hasSiblingEnd && trailing && <span className="yg-trailing">{trailing}</span>}
     </>
   );
-  const endSlots = (hasSiblingEnd || (trailing && hasSiblingEnd)) ? (
-    <span className="yg-row-end">
-      {value && <span className="yg-row-value">{value}</span>}
-      {trailing && <span className="yg-trailing">{trailing}</span>}
-      {actions && <span className="yg-row-actions">{actions}</span>}
-    </span>
-  ) : null;
+  const endSlots =
+    hasSiblingEnd || (trailing && hasSiblingEnd) ? (
+      <span className="yg-row-end">
+        {value && <span className="yg-row-value">{value}</span>}
+        {trailing && <span className="yg-trailing">{trailing}</span>}
+        {actions && <span className="yg-row-actions">{actions}</span>}
+      </span>
+    ) : null;
 
   if ((href || onActivate) && hasSiblingEnd) {
     return (
@@ -165,6 +160,7 @@ export function ListRow({
     </li>
   );
 }
+
 export function SelectionList({
   label,
   options,
@@ -224,29 +220,41 @@ export function SelectionList({
     </fieldset>
   );
 }
+
 export function EmptyResult({
   query,
   onClear,
+  title,
   empty = words["state.empty"],
+  description,
+  children,
+  action,
+  className,
 }: {
   query?: string;
   onClear?: () => void;
+  title?: string;
   empty?: string;
+  description?: ReactNode;
+  children?: ReactNode;
+  action?: ReactNode;
+  className?: string;
 }) {
-  return query ? (
-    <Result
-      title={words["state.no-matches"]}
-      action={
-        onClear && (
-          <Button emphasis="soft" onClick={onClear}>
-            {words["action.clear-search"]}
-          </Button>
-        )
-      }
-    >
-      No records match “{query}”.
-    </Result>
-  ) : (
-    <Result title={empty}>New records will appear here.</Result>
+  const resolvedAction =
+    action ??
+    (query && onClear ? (
+      <Button emphasis="soft" onClick={onClear}>
+        {words["action.clear-search"]}
+      </Button>
+    ) : undefined);
+  const heading = query ? words["state.no-matches"] : (title ?? empty);
+  const body = children ?? description ?? (query ? `No records match “${query}”.` : title ? undefined : "New records will appear here.");
+
+  return (
+    <Stack className={cx("yg-result", className)} gap={8}>
+      <Heading level={3}>{heading}</Heading>
+      {body !== undefined && <div className="yg-help">{body}</div>}
+      {resolvedAction && <div>{resolvedAction}</div>}
+    </Stack>
   );
 }

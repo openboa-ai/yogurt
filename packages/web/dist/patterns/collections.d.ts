@@ -1,9 +1,5 @@
 import type { ReactNode } from "react";
 import { type ControlSize, type Option } from "../foundation/foundation.js";
-export declare function Count({ value, label }: {
-    value: number;
-    label: string;
-}): import("react/jsx-runtime").JSX.Element;
 export declare function FilterBar({ label, placeholder, query, onQueryChange, size, hiddenLabel, children, }: {
     label?: string;
     placeholder?: string;
@@ -40,8 +36,13 @@ export declare function SelectionList({ label, options, selected, onValueChange,
     onValueChange: (ids: string[]) => void;
     selectAllLabel?: string;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function EmptyResult({ query, onClear, empty, }: {
+export declare function EmptyResult({ query, onClear, title, empty, description, children, action, className, }: {
     query?: string;
     onClear?: () => void;
+    title?: string;
     empty?: string;
+    description?: ReactNode;
+    children?: ReactNode;
+    action?: ReactNode;
+    className?: string;
 }): import("react/jsx-runtime").JSX.Element;

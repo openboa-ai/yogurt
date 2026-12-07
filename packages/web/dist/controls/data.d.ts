@@ -10,9 +10,10 @@ export interface Observation {
     asOf: string;
     timeLabel?: string;
 }
-export declare function RecordFacts({ title, facts, source, asOf, timeLabel, }: Observation & {
+export declare function RecordFacts({ title, facts, source, asOf, timeLabel, className, }: Observation & {
     title?: string;
     facts: Fact[];
+    className?: string;
 }): import("react/jsx-runtime").JSX.Element;
 export type DataColumnKind = "identity" | "text" | "numeric" | "role" | "actions";
 export interface DataColumn {
@@ -27,26 +28,61 @@ export interface DataRow {
     id: string;
     cells: Record<string, ReactNode>;
 }
-export declare function Table({ caption, children, }: {
+export declare function Table({ caption, className, children, }: {
     caption: string;
+    className?: string;
     children: ReactNode;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function DataTable({ caption, columns, rows, }: {
+export declare function DataTable({ caption, columns, rows, locale, emptyLabel, className, }: {
     caption: string;
     columns: DataColumn[];
     rows: DataRow[];
+    locale?: string;
+    emptyLabel?: string;
+    className?: string;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function Legend({ label }: {
+export declare function Legend({ label, seriesIndex, }: {
     label: string;
+    seriesIndex?: number;
 }): import("react/jsx-runtime").JSX.Element;
 export interface Reading {
     id: string;
     label: string;
     value: number | null;
 }
-export declare function Chart({ title, series, unit, points, source, asOf, timeLabel, }: Observation & {
+export interface ChartSeries {
+    id: string;
+    label: string;
+    points: Reading[];
+}
+export declare function Chart({ title, series, seriesList, unit, points, source, asOf, timeLabel, presentation, className, }: Observation & {
     title: string;
     series: string;
+    seriesList?: readonly ChartSeries[];
     unit: string;
     points: Reading[];
+    presentation?: "line" | "sparkline";
+    className?: string;
+}): import("react/jsx-runtime").JSX.Element;
+export declare function MetricValue({ value, currency, locale, splitDecimals, minimumFractionDigits, maximumFractionDigits, signDisplay, className, }: {
+    value: number | string;
+    currency?: string;
+    locale?: string;
+    splitDecimals?: boolean;
+    minimumFractionDigits?: number;
+    maximumFractionDigits?: number;
+    signDisplay?: Intl.NumberFormatOptions["signDisplay"];
+    className?: string;
+}): import("react/jsx-runtime").JSX.Element;
+export declare function MetricCard({ label, value, currency, locale, splitDecimals, delta, deltaStyle, detail, sparkline, className, }: {
+    label: string;
+    value: number | string;
+    currency?: string;
+    locale?: string;
+    splitDecimals?: boolean;
+    delta?: number;
+    deltaStyle?: "percent" | "decimal" | "currency";
+    detail?: string;
+    sparkline?: readonly number[];
+    className?: string;
 }): import("react/jsx-runtime").JSX.Element;

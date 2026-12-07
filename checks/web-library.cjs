@@ -126,9 +126,6 @@ const catalog = [
         let toggle = root.getByRole("button", { name: "Meatball" });
         await toggle.click();
         assert.equal(await toggle.getAttribute("aria-pressed"), "true");
-        root = await show("sidebar");
-        await root.getByRole("button", { name: "Collapse navigation" }).click();
-        assert.equal(await root.getByRole("link").count(), 0);
         root = await show("project-settings");
         const frequency = root.getByRole("combobox", { name: "Frequency" });
         await frequency.click();
@@ -152,14 +149,14 @@ const catalog = [
         await root.getByText("October notes opened", { exact: true }).waitFor();
         root = await show("decision-review");
         await root.getByRole("button", { name: "Archive review" }).click();
-        await root
-          .getByRole("dialog")
+        await page
+          .getByRole("alertdialog")
           .getByRole("button", { name: "Cancel" })
           .click();
         assert.equal(await root.getByRole("status").count(), 0);
         await root.getByRole("button", { name: "Archive review" }).click();
-        await root
-          .getByRole("dialog")
+        await page
+          .getByRole("alertdialog")
           .getByRole("button", { name: "Archive review" })
           .click();
         await root.getByText("Review archived", { exact: true }).waitFor();

@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import {
   Badge, Button, Checkbox, CodeBlock, CopyButton, Disclosure, Grid, GridList, Heading, Inline, RadioGroup,
-  Link, Result, ScrollArea, SearchField, Select, SegmentedControl, Stack, Surface, Table, Text, Yogurt,
+  EmptyResult, Link, ScrollArea, SearchField, Select, SegmentedControl, Stack, Surface, Table, Text, Yogurt,
   type Material,
 } from "@openboa/yogurt";
 import tokens from "../../../../design/tokens/brand.json";
@@ -336,7 +336,7 @@ function Roster() {
           {results.map(agent => <Disclosure key={agent.id} label={agent.name + " · " + agent.state}>
             <Text>Agent ID {agent.id}</Text>
           </Disclosure>)}
-          {!results.length && <Result title="No matching agents.">Try another name, ID or status.</Result>}
+          {!results.length && <EmptyResult title="No matching agents.">Try another name, ID or status.</EmptyResult>}
         </Stack>
         <Inline gap={12}>
           <Text role="status">{results.length} {results.length === 1 ? "agent" : "agents"}</Text>
@@ -350,7 +350,7 @@ function Roster() {
 export default function SystemGuide() {
   return <GuidePage title="Tokens" detail="The colors, type and dimensions behind OpenBoa products. See how they come together in the live agent roster." chapters={chapters}>
     <GuideSection id="color" title="Color">
-      <Text>Compare lightness across all 21 color families on one unified 11-step scale (50–950). Each color keeps its value across themes.</Text>
+      <Text>Compare lightness across all 21 color families: 3 calibrated 15-stop neutral material ramps (0–950) and 18 chromatic 11-stop families (50–950). Each color keeps its value across themes.</Text>
       <Palette />
       <Text>Check foreground and background together. Use a readable status word, such as <Badge tone="success">Ready</Badge>, alongside the color.</Text>
       <Link href="/tokens/brand.json" download>Download tokens</Link>

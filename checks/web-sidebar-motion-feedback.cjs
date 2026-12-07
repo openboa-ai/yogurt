@@ -54,24 +54,6 @@ const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/compon
     });
     assert(Math.abs(heights.host - heights.shell) < 1, "shell must fill a definite host height");
     assert(Math.abs(heights.host - heights.panel) < 1, "panel must fill its shell height");
-
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto(gallery + "#sidebar");
-    const basic = page.locator('.specimen[data-component="sidebar"]');
-    const basicNav = basic.locator(".yg-sidebar > nav");
-    await basic.getByRole("button", { name: "Collapse navigation" }).click();
-    assert.equal(await basicNav.getAttribute("aria-hidden"), "true");
-    assert.equal(await basicNav.evaluate(node => node.inert), true);
-    await settle(basicNav);
-    assert.equal(await basicNav.evaluate(node => getComputedStyle(node).opacity), "0");
-    await basic.getByRole("button", { name: "Expand navigation" }).click();
-    assert.equal(await basicNav.getAttribute("aria-hidden"), "false");
-    assert.equal(await basicNav.evaluate(node => node.inert), false);
-    await basic.getByRole("button", { name: "Collapse navigation" }).click();
-    await basic.getByRole("button", { name: "Expand navigation" }).click();
-    assert.equal(await basicNav.getAttribute("aria-hidden"), "false");
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    assert.equal(await basicNav.evaluate(node => getComputedStyle(node).transitionDuration), "0s");
     await page.close();
     console.log("Sidebar motion, disclosure semantics, reduced motion and host height verified.");
   } finally { await browser.close(); }

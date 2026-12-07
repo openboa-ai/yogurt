@@ -3,7 +3,7 @@
   "name": "motion-task-list",
   "type": "registry:ui",
   "title": "TaskList",
-  "description": "Show host-provided task states and details.",
+  "description": "Display multi-step agent execution progress with expandable substeps.",
   "files": [
     {
       "path": "ui/motion-task-list.tsx",

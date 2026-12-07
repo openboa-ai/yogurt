@@ -101,7 +101,7 @@
   }
   .yg-relay-node-cap {
     font-family: var(--boa-font-mono);
-    font-size: 10px;
+    font-size: 11px;
     line-height: 12px;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -241,7 +241,7 @@
     align-items: center;
     gap: var(--boa-space-6);
     font-family: var(--boa-font-mono);
-    font-size: 10px;
+    font-size: 11px;
     line-height: 14px;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -453,7 +453,7 @@
     border-radius: var(--yg-radius-inset);
     background: var(--yg-surface);
     font-family: var(--boa-font-mono);
-    font-size: 10px;
+    font-size: 11px;
     line-height: 14px;
     color: var(--yg-muted);
     white-space: nowrap;
@@ -555,7 +555,7 @@
   }
   .yg-trajectory-eyebrow {
     font-family: var(--boa-font-mono);
-    font-size: 10px;
+    font-size: 11px;
     line-height: 14px;
     letter-spacing: 0.07em;
     text-transform: uppercase;
@@ -586,7 +586,7 @@
   }
   .yg-trajectory-unblocks {
     font-family: var(--boa-font-mono);
-    font-size: 9.5px;
+    font-size: 11px;
     letter-spacing: 0.06em;
     color: var(--yg-muted);
     background: var(--yg-surface);
@@ -626,7 +626,7 @@
   }
   .yg-spine-stage-cap {
     font-family: var(--boa-font-mono);
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 0.08em;
     color: var(--yg-text-subtle);
   }
@@ -751,7 +751,7 @@
     background: var(--yg-canvas);
     color: var(--yg-text-subtle);
     font-family: var(--boa-font-mono);
-    font-size: 10.5px;
+    font-size: 11px;
     cursor: pointer;
     flex: none;
   }

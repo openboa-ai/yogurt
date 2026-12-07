@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Button, Icon, IconButton, ProjectMark, RecordFacts, Select, SidebarContent,
+  Button, Composer, Icon, IconButton, ProjectMark, RecordFacts, Select, SidebarContent,
   SidebarGroup, SidebarItem, SidebarLayout, SidebarTrigger, Status, Yogurt,
 } from "@openboa/yogurt";
-import { PromptBox, StreamingReply, TaskList } from "@openboa/yogurt/motion-patterns";
+import { StreamingReply, TaskList } from "@openboa/yogurt/motion-patterns";
 import { CollectionBrowser } from "../../packages/recipes/collection-browser/web";
 import { DecisionReview } from "../../packages/recipes/decision-review/web";
 import { sectionHref } from "./routing";
 
 const flows = [
-  { id: "records", label: "Find a record", icon: "search", components: [["sidebar", "Sidebar"], ["search-field", "Search field"], ["select", "Select"], ["list-row", "List row"], ["collection-browser", "Collection browser"]] },
-  { id: "request", label: "Write a request", icon: "next", components: [["button", "Button"], ["composer", "Composer"], ["motion-patterns.html#prompt-box", "Prompt box"], ["motion-patterns.html#task-list", "Task list"]] },
+  { id: "records", label: "Find a record", icon: "search", components: [["sidebar-layout", "Sidebar layout"], ["search-field", "Search field"], ["select", "Select"], ["list-row", "List row"], ["collection-browser", "Collection browser"]] },
+  { id: "request", label: "Write a request", icon: "next", components: [["button", "Button"], ["composer", "Composer"], ["motion-patterns.html#streaming-reply", "Streaming reply"], ["motion-patterns.html#task-list", "Task list"]] },
   { id: "decision", label: "Review a decision", icon: "check", components: [["record-facts", "Record facts"], ["confirm-dialog", "Confirm dialog"], ["decision-review", "Decision review"]] },
 ] as const;
 
@@ -106,7 +106,7 @@ function RequestWorkflow() {
         <Button emphasis="soft" size="compact" onClick={() => start(request, true)}>Retry</Button></div>}
       {state === "stopped" && <Status>Request stopped.</Status>}
     </div>
-    <PromptBox value={draft} onChange={setDraft} onSubmit={() => start(draft)} busy={state === "running"} onCancel={() => setState("stopped")} />
+    <Composer value={draft} onValueChange={setDraft} onSend={({ text }) => start(text)} pending={state === "running"} onStop={() => setState("stopped")} />
   </section>;
 }
 

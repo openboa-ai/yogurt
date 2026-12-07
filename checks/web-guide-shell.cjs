@@ -105,8 +105,8 @@ async function checkComponentIndex(browser, width) {
       assert.equal(await toggle.evaluate(button => button === document.activeElement), true);
     } else {
       const previous = await index.evaluate(list => list.scrollTop);
-      await page.getByRole("link", { name: "Elastic slider", exact: true }).click();
-      await page.getByRole("slider", { name: "Intensity" }).waitFor();
+      await page.getByRole("link", { name: "Range slider", exact: true }).click();
+      await page.getByRole("slider", { name: "Minimum price" }).waitFor();
       assert.equal(await index.evaluate(list => list.scrollTop), previous, "variant navigation preserves the index position");
       await page.goBack();
       await page.getByRole("link", { name: "Default", exact: true }).waitFor();
@@ -199,13 +199,13 @@ async function checkGuide(browser, width) {
     await heading("InputOTP").waitFor();
     assert.equal(new URL(page.url()).pathname, "/components/input-otp");
     for (const [legacy, next, title, role, name] of [
-      ["/components/motion-spring-dropdown", "/components/select?preview=spring-dropdown", "Select", "combobox", "Work status"],
+      ["/components/motion-spring-dropdown", "/components/select", "Select", "combobox", "Project"],
       ["/motion/range-slider", "/components/slider?preview=range-slider", "Slider", "slider", "Minimum price"],
     ]) {
       await page.goto(base + legacy);
       await heading(title).waitFor();
       assert.equal(new URL(page.url()).pathname + new URL(page.url()).search, next);
-      await page.locator(".specimen").getByRole(role, { name }).waitFor();
+      await page.locator(".specimen").getByRole(role, { name, exact: true }).waitFor();
     }
     await page.goto(base + "/motion/smooth-tabs");
     await heading("Tabs").waitFor();
@@ -312,7 +312,7 @@ async function checkGuide(browser, width) {
     assert.notEqual(await page.locator("#example-title").textContent(), previous);
     await page.getByRole("button", { name: "Guide options" }).click();
     await page.getByRole("menuitem", { name: "Review checks" }).click();
-    assert.equal(await page.locator("#proof details").getAttribute("open"), "");
+    assert.equal(await page.locator("#proof .yg-disclosure-trigger").getAttribute("aria-expanded"), "true");
 
     await page.goto(base + "/agents");
     await page.getByRole("button", { name: "Play sequence" }).click();

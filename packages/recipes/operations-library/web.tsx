@@ -4,13 +4,11 @@ import {
   Badge,
   Button,
   Card,
-  Count,
   EmptyResult,
   FilterBar,
   List,
   ListHeader,
   ListRow,
-  Result,
   RoutineRow,
   Skeleton,
   Stack,
@@ -108,7 +106,7 @@ export function OperationsLibrary({
     if (term)
       return <EmptyResult query={query.trim()} onClear={() => setQuery("")} />;
     return (
-      <Result
+      <EmptyResult
         title={`No ${group} yet`}
         action={
           onAdd && (
@@ -130,7 +128,7 @@ export function OperationsLibrary({
         <div className="yg-operations-toolbar">
           <ListHeader
             title="Operations"
-            action={!loading && <Count label={tab} value={visible[tab].length} />}
+            action={!loading && <Badge>{`${visible[tab].length} ${tab}`}</Badge>}
           />
           <FilterBar
             label="Search operations"

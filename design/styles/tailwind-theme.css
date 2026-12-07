@@ -1,0 +1,82 @@
+/* Generated from design/tokens/brand.json and design/tokens/ui.json for Tailwind CSS v4 consumers. */
+@layer ui-sdk, yg.tokens, yg.base, yg.components, yg.patterns, yg.utilities;
+@import "./tokens.css";
+@import "./ui-tokens.css";
+
+@theme inline {
+  /* Fonts */
+  --font-sans: var(--boa-font-family);
+  --font-mono: var(--boa-font-mono);
+
+  /* Semantic Z-axis & surface colors */
+  --color-yg-groove: var(--yg-z-groove);
+  --color-yg-recessed: var(--yg-z-recessed);
+  --color-yg-ground: var(--yg-z-ground);
+  --color-yg-raised: var(--yg-z-raised);
+  --color-yg-thumb: var(--yg-z-thumb);
+  --color-yg-overlay: var(--yg-z-overlay);
+  --color-yg-canvas: var(--yg-canvas);
+  --color-yg-surface: var(--yg-surface);
+  --color-yg-field: var(--yg-field);
+  --color-yg-popover: var(--yg-popover);
+
+  /* Text & ink roles */
+  --color-yg-text: var(--yg-text);
+  --color-yg-muted: var(--yg-muted);
+  --color-yg-subtle: var(--yg-text-subtle);
+  --color-yg-disabled: var(--yg-text-disabled);
+  --color-yg-inverse: var(--yg-inverse);
+  --color-yg-on-inverse: var(--yg-on-inverse);
+
+  /* Brand & semantic signals */
+  --color-yg-brand: var(--yg-brand);
+  --color-yg-brand-hover: var(--yg-brand-hover);
+  --color-yg-brand-ink: var(--yg-brand-ink);
+  --color-yg-on-brand: var(--yg-on-brand);
+  --color-yg-brand-soft: var(--yg-brand-soft);
+  --color-yg-accent: var(--yg-accent);
+  --color-yg-success: var(--yg-success);
+  --color-yg-warning: var(--yg-warning);
+  --color-yg-danger: var(--yg-danger);
+  --color-yg-delta-up: var(--yg-delta-up);
+  --color-yg-delta-down: var(--yg-delta-down);
+  --color-yg-delta-flat: var(--yg-delta-flat);
+
+  /* Borders & state layers */
+  --color-yg-border-subtle: var(--yg-border-subtle);
+  --color-yg-border-chrome: var(--yg-border-chrome);
+  --color-yg-border-control: var(--yg-border-control);
+  --color-yg-border-strong: var(--yg-border-strong);
+  --color-yg-focus-ring: var(--yg-focus-ring);
+  --color-yg-state-hover: var(--yg-state-hover);
+  --color-yg-state-active: var(--yg-state-active);
+
+  /* Chart categorical palette */
+  --color-yg-chart-1: var(--yg-chart-1);
+  --color-yg-chart-2: var(--yg-chart-2);
+  --color-yg-chart-3: var(--yg-chart-3);
+  --color-yg-chart-4: var(--yg-chart-4);
+  --color-yg-chart-5: var(--yg-chart-5);
+  --color-yg-chart-6: var(--yg-chart-6);
+  --color-yg-chart-7: var(--yg-chart-7);
+  --color-yg-chart-8: var(--yg-chart-8);
+
+  /* Concentric radii */
+  --radius-yg-inset: var(--boa-radius-inset);
+  --radius-yg-small: var(--boa-radius-small);
+  --radius-yg-control: var(--boa-radius-control);
+  --radius-yg-menu: var(--boa-radius-menu);
+  --radius-yg-panel: var(--boa-radius-panel);
+  --radius-yg-surface: var(--boa-radius-surface);
+  --radius-yg-card: var(--boa-radius-card);
+  --radius-yg-popover: var(--boa-radius-popover);
+  --radius-yg-sheet: var(--boa-radius-sheet);
+  --radius-yg-feature: var(--boa-radius-feature);
+  --radius-yg-round: var(--boa-radius-round);
+
+  /* Elevation shadows */
+  --shadow-yg-active: var(--yg-active-shadow);
+  --shadow-yg-lift: var(--yg-lift-shadow);
+  --shadow-yg-float: var(--yg-float-shadow);
+  --shadow-yg-panel: var(--yg-panel-shadow);
+}
