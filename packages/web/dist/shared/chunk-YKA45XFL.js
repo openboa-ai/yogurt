@@ -2,7 +2,7 @@
 import {
   Badge,
   Toast
-} from "./chunk-SZ3Q4W2J.js";
+} from "./chunk-JG7MPG5J.js";
 import {
   playSprings,
   snap,

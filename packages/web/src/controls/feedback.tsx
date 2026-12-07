@@ -69,6 +69,7 @@ export function Status({
   label?: string;
   className?: string;
 }) {
+  const visibleLabel = children ?? (dotOnly ? null : label);
   return (
     <span
       className={cx("yg-status", className)}
@@ -79,7 +80,7 @@ export function Status({
       aria-label={dotOnly ? label : undefined}
     >
       <span aria-hidden="true" className="yg-status-dot" />
-      {!dotOnly && children != null && <span className="yg-status-label">{children}</span>}
+      {!dotOnly && visibleLabel != null && <span className="yg-status-label">{visibleLabel}</span>}
     </span>
   );
 }

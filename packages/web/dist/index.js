@@ -29,11 +29,11 @@ import {
   MarkdownView,
   extractMarkdownToc,
   parseUnifiedDiff
-} from "./shared/chunk-5XFH4V2R.js";
+} from "./shared/chunk-RXY4GOMO.js";
 import {
   RoutineRow,
   WorkEvent
-} from "./shared/chunk-UKF7TPYV.js";
+} from "./shared/chunk-IL6NVJCR.js";
 import {
   Composer,
   VoiceControl
@@ -48,7 +48,7 @@ import {
 import {
   AgentRow,
   RuntimePanel
-} from "./shared/chunk-GAQVB5M3.js";
+} from "./shared/chunk-YLKWBWOV.js";
 import {
   ResourceRow,
   ThreadRow,
@@ -75,7 +75,7 @@ import {
   Spinner,
   ToastStack,
   Trace
-} from "./shared/chunk-LZ4N7YOL.js";
+} from "./shared/chunk-YKA45XFL.js";
 import {
   ConfirmDialog,
   Receipt
@@ -148,7 +148,7 @@ import {
   ToastViewport,
   createToaster,
   toast
-} from "./shared/chunk-SZ3Q4W2J.js";
+} from "./shared/chunk-JG7MPG5J.js";
 import "./shared/chunk-3WO2DGHS.js";
 import {
   Checkbox,

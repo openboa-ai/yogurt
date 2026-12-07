@@ -4,6 +4,7 @@
     display: inline-grid;
     justify-items: center;
     min-inline-size: 0;
+    max-inline-size: 100%;
   }
 
   .yg-button-content,
@@ -14,6 +15,7 @@
     justify-content: center;
     gap: var(--yg-gap-tight);
     min-inline-size: 0;
+    max-inline-size: 100%;
   }
 
   .yg-button-pending .yg-spinner {

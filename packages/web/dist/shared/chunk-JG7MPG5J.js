@@ -60,6 +60,7 @@ function Status({
   label,
   className
 }) {
+  const visibleLabel = children ?? (dotOnly ? null : label);
   return /* @__PURE__ */ jsxs(
     "span",
     {
@@ -71,7 +72,7 @@ function Status({
       "aria-label": dotOnly ? label : void 0,
       children: [
         /* @__PURE__ */ jsx("span", { "aria-hidden": "true", className: "yg-status-dot" }),
-        !dotOnly && children != null && /* @__PURE__ */ jsx("span", { className: "yg-status-label", children })
+        !dotOnly && visibleLabel != null && /* @__PURE__ */ jsx("span", { className: "yg-status-label", children: visibleLabel })
       ]
     }
   );

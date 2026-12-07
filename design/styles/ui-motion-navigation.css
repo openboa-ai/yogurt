@@ -167,6 +167,10 @@
     background: var(--yg-inverse);
     color: var(--yg-on-inverse);
   }
+  .yg-tabs[data-presentation="pill"] [role="tab"][aria-selected="true"] .yg-segment-count {
+    background: color-mix(in srgb, var(--yg-on-inverse) 18%, transparent);
+    color: var(--yg-on-inverse);
+  }
   .yg-tabs[data-presentation="pill"] .yg-selection-marker {
     border: 0;
     border-radius: var(--yg-radius-pill);
