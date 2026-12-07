@@ -30,7 +30,7 @@ export declare function Tabs({ label, items, value, onValueChange, presentation,
     items: {
         id: string;
         label: string;
-        panel: ReactNode;
+        panel?: ReactNode;
         icon?: IconName;
         count?: number;
         disabled?: boolean;

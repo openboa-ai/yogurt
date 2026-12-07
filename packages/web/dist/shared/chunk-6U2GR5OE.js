@@ -27,7 +27,10 @@ function ConfirmDialog({
   open,
   onOpenChange,
   onConfirm,
-  pending = false
+  pending = false,
+  autoClose = true,
+  confirmAction,
+  children
 }) {
   const sent = useRef(false);
   const opened = useRef(null);
@@ -56,12 +59,13 @@ function ConfirmDialog({
         ),
         children: [
           /* @__PURE__ */ jsx("div", { className: "yg-modal-header", children: /* @__PURE__ */ jsx(AlertDialogTitle, { className: "yg-heading", children: decision.title }) }),
-          /* @__PURE__ */ jsx(AlertDialogDescription, { className: "yg-help", children: decision.consequence }),
+          decision.consequence && /* @__PURE__ */ jsx(AlertDialogDescription, { className: "yg-help", children: decision.consequence }),
           /* @__PURE__ */ jsxs(Stack, { gap: 12, children: [
+            children,
             changed && /* @__PURE__ */ jsx("p", { className: "yg-error", role: "status", children: "This decision changed. Close and review it again." }),
             /* @__PURE__ */ jsxs(ButtonGroup, { label: "Decision", justify: "end", children: [
-              /* @__PURE__ */ jsx(AlertDialogClose, { render: /* @__PURE__ */ jsx(Button, { emphasis: "quiet" }), children: words["action.cancel"] }),
-              /* @__PURE__ */ jsx(
+              /* @__PURE__ */ jsx(AlertDialogClose, { render: /* @__PURE__ */ jsx(Button, { emphasis: "quiet", disabled: pending }), children: words["action.cancel"] }),
+              confirmAction ?? /* @__PURE__ */ jsx(
                 Button,
                 {
                   tone: decision.destructive ? "danger" : "brand",
@@ -72,7 +76,7 @@ function ConfirmDialog({
                       return;
                     }
                     sent.current = true;
-                    onOpenChange(false);
+                    if (autoClose) onOpenChange(false);
                     onConfirm({ ...opened.current });
                   },
                   children: decision.confirmLabel

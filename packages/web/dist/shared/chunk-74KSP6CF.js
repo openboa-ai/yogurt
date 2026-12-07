@@ -271,7 +271,7 @@ function Tabs({
             ]
           }
         ),
-        items.map((o) => /* @__PURE__ */ jsx(TabsPanel, { value: o.id, keepMounted: true, tabIndex: 0, children: o.panel }, o.id))
+        items.some((o) => o.panel !== void 0) && items.map((o) => /* @__PURE__ */ jsx(TabsPanel, { value: o.id, keepMounted: true, tabIndex: 0, children: o.panel }, o.id))
       ]
     }
   );

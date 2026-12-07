@@ -33,12 +33,18 @@ export function ConfirmDialog({
   onOpenChange,
   onConfirm,
   pending = false,
+  autoClose = true,
+  confirmAction,
+  children,
 }: {
   decision: Decision;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: (original: DecisionRef) => void;
   pending?: boolean;
+  autoClose?: boolean;
+  confirmAction?: ReactNode;
+  children?: ReactNode;
 }) {
   const sent = useRef(false);
   const opened = useRef<DecisionRef | null>(null);
@@ -71,38 +77,43 @@ export function ConfirmDialog({
         <div className="yg-modal-header">
           <AlertDialogTitle className="yg-heading">{decision.title}</AlertDialogTitle>
         </div>
-        <AlertDialogDescription className="yg-help">{decision.consequence}</AlertDialogDescription>
+        {decision.consequence && (
+          <AlertDialogDescription className="yg-help">{decision.consequence}</AlertDialogDescription>
+        )}
         <Stack gap={12}>
+          {children}
           {changed && (
             <p className="yg-error" role="status">
               This decision changed. Close and review it again.
             </p>
           )}
           <ButtonGroup label="Decision" justify="end">
-            <AlertDialogClose render={<Button emphasis="quiet" />}>
+            <AlertDialogClose render={<Button emphasis="quiet" disabled={pending} />}>
               {words["action.cancel"]}
             </AlertDialogClose>
-            <Button
-              tone={decision.destructive ? "danger" : "brand"}
-              pending={pending}
-              disabled={!decision.available || !!changed}
-              onClick={() => {
-                if (
-                  sent.current ||
-                  !decision.available ||
-                  !opened.current ||
-                  opened.current.id !== decision.id ||
-                  opened.current.revision !== decision.revision
-                ) {
-                  return;
-                }
-                sent.current = true;
-                onOpenChange(false);
-                onConfirm({ ...opened.current });
-              }}
-            >
-              {decision.confirmLabel}
-            </Button>
+            {confirmAction ?? (
+              <Button
+                tone={decision.destructive ? "danger" : "brand"}
+                pending={pending}
+                disabled={!decision.available || !!changed}
+                onClick={() => {
+                  if (
+                    sent.current ||
+                    !decision.available ||
+                    !opened.current ||
+                    opened.current.id !== decision.id ||
+                    opened.current.revision !== decision.revision
+                  ) {
+                    return;
+                  }
+                  sent.current = true;
+                  if (autoClose) onOpenChange(false);
+                  onConfirm({ ...opened.current });
+                }}
+              >
+                {decision.confirmLabel}
+              </Button>
+            )}
           </ButtonGroup>
         </Stack>
       </AlertDialogContent>

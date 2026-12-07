@@ -12,7 +12,7 @@ import {
 } from "./shared/chunk-GDYMSJST.js";
 import {
   HoldButton
-} from "./shared/chunk-I2MOP6AN.js";
+} from "./shared/chunk-O34FC5WC.js";
 import {
   MentionPicker
 } from "./shared/chunk-2FBP5TE7.js";

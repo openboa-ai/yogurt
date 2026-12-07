@@ -137,7 +137,7 @@ export function Tabs({
   items: {
     id: string;
     label: string;
-    panel: ReactNode;
+    panel?: ReactNode;
     icon?: IconName;
     count?: number;
     disabled?: boolean;
@@ -228,11 +228,12 @@ export function Tabs({
           </TabsTab>
         ))}
       </TabsList>
-      {items.map((o) => (
-        <TabsPanel key={o.id} value={o.id} keepMounted tabIndex={0}>
-          {o.panel}
-        </TabsPanel>
-      ))}
+      {items.some((o) => o.panel !== undefined) &&
+        items.map((o) => (
+          <TabsPanel key={o.id} value={o.id} keepMounted tabIndex={0}>
+            {o.panel}
+          </TabsPanel>
+        ))}
     </SDKTabs>
   );
 }

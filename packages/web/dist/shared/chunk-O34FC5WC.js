@@ -45,8 +45,8 @@ function HoldButton({
     (showEarlyHint = false) => {
       if (active.current === null) return;
       const releasedAt = amount.current;
-      if (releasedAt > 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        drain.current = fill.current?.animate(
+      if (releasedAt > 0 && typeof fill.current?.animate === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        drain.current = fill.current.animate(
           [{ transform: `scaleX(${releasedAt})` }, { transform: "scaleX(0)" }],
           { duration: releasedAt * 260, easing: "cubic-bezier(.23, 1, .32, 1)" }
         );
@@ -98,15 +98,15 @@ function HoldButton({
     }
   }, []);
   const start = (event) => {
-    if (disabled || phase === "pending" || phase === "done" || !event.isPrimary || event.button !== 0 || active.current !== null) {
+    if (disabled || phase === "pending" || phase === "done" || event.isPrimary === false || event.button !== 0 || active.current !== null) {
       return;
     }
     drain.current?.cancel();
     setArmed(false);
     setHint(null);
     setPhase("holding");
-    active.current = event.pointerId;
-    event.currentTarget.setPointerCapture(event.pointerId);
+    active.current = event.pointerId ?? 1;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
     const started = performance.now();
     const tick = (now) => {
       if (active.current === null || !mounted.current) return;

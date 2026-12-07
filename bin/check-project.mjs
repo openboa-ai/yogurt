@@ -186,7 +186,7 @@ export function checkProject(directory, kit) {
             }
             if (!allowRawInFile && !line.includes("yogurt-allow-raw") && !/^\s*\*/.test(strippedLine)) {
               const rawMatch = strippedLine.match(
-                /<(button|input|select|textarea)(?=[\s>])/,
+                /(?<!\/)<(button|input|select|textarea)(?=[\s>]|$)/,
               );
               if (rawMatch)
                 report(
