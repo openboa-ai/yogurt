@@ -99,8 +99,9 @@ export function checkProject(directory, kit) {
         files++;
         if (/["']@openboa\/yogurt(?:\/[^"']*)?["']/.test(source)) seen = true;
         const allowRawInFile =
-          surface.allowRawHtml === true || source.includes("yogurt-allow-raw");
-        source.split(/\r?\n/).forEach((line, i) => {
+          surface.allowRawHtml === true || source.includes("yogurt-allow-raw-file");
+        const lines = source.split(/\r?\n/);
+        lines.forEach((line, i) => {
           const report = (rule, detail) =>
             problems.push(rel + ":" + (i + 1) + " · " + rule + " · " + detail);
           if (
@@ -184,7 +185,11 @@ export function checkProject(directory, kit) {
                   `Sub-11px or fractional inline fontSize (${m[0]}) violates Yogurt typography grid.`,
                 );
             }
-            if (!allowRawInFile && !line.includes("yogurt-allow-raw") && !/^\s*\*/.test(strippedLine)) {
+            const allowRawOnLine =
+              allowRawInFile ||
+              line.includes("yogurt-allow-raw") ||
+              (i > 0 && lines[i - 1].includes("yogurt-allow-raw"));
+            if (!allowRawOnLine && !/^\s*\*/.test(strippedLine)) {
               const rawMatch = strippedLine.match(
                 /(?<!\/)<(button|input|select|textarea)(?=[\s>]|$)/,
               );

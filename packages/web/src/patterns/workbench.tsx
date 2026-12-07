@@ -276,16 +276,27 @@ function pairLinesForSplit(lines: ParsedDiffLine[]) {
 
 export function DiffViewer({
   diff,
+  mode: controlledMode,
+  onModeChange,
   defaultMode = "unified",
+  hideToolbar = false,
   emptyTitle = "No changes",
   className,
 }: {
   diff: string;
+  mode?: "unified" | "split";
+  onModeChange?: (mode: "unified" | "split") => void;
   defaultMode?: "unified" | "split";
+  hideToolbar?: boolean;
   emptyTitle?: string;
   className?: string;
 }) {
-  const [mode, setMode] = useState<"unified" | "split">(defaultMode);
+  const [internalMode, setInternalMode] = useState<"unified" | "split">(defaultMode);
+  const mode = controlledMode ?? internalMode;
+  const setMode = (next: "unified" | "split") => {
+    if (controlledMode === undefined) setInternalMode(next);
+    onModeChange?.(next);
+  };
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const files = useMemo(() => parseUnifiedDiff(diff), [diff]);
 
@@ -295,21 +306,23 @@ export function DiffViewer({
 
   return (
     <div className={cx("yg-diff-viewer", className)}>
-      <div className="yg-diff-toolbar">
-        <span className="yg-meta">
-          {files.length} {files.length === 1 ? "file" : "files"}
-        </span>
-        <SegmentedControl
-          label="Diff layout"
-          size="compact"
-          value={mode}
-          onValueChange={(next) => setMode(next as "unified" | "split")}
-          options={[
-            { id: "unified", label: "Unified" },
-            { id: "split", label: "Split" },
-          ]}
-        />
-      </div>
+      {!hideToolbar && (
+        <div className="yg-diff-toolbar">
+          <span className="yg-meta">
+            {files.length} {files.length === 1 ? "file" : "files"}
+          </span>
+          <SegmentedControl
+            label="Diff layout"
+            size="compact"
+            value={mode}
+            onValueChange={(next) => setMode(next as "unified" | "split")}
+            options={[
+              { id: "unified", label: "Unified" },
+              { id: "split", label: "Split" },
+            ]}
+          />
+        </div>
+      )}
 
       {files.map((file) => {
         const isCollapsed = Boolean(collapsed[file.id]);

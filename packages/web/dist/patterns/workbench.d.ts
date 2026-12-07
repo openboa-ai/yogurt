@@ -17,9 +17,12 @@ export interface ParsedDiffFile {
     lines: ParsedDiffLine[];
 }
 export declare function parseUnifiedDiff(diff: string): ParsedDiffFile[];
-export declare function DiffViewer({ diff, defaultMode, emptyTitle, className, }: {
+export declare function DiffViewer({ diff, mode: controlledMode, onModeChange, defaultMode, hideToolbar, emptyTitle, className, }: {
     diff: string;
+    mode?: "unified" | "split";
+    onModeChange?: (mode: "unified" | "split") => void;
     defaultMode?: "unified" | "split";
+    hideToolbar?: boolean;
     emptyTitle?: string;
     className?: string;
 }): import("react/jsx-runtime").JSX.Element;

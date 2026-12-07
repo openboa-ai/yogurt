@@ -242,18 +242,26 @@ function pairLinesForSplit(lines) {
 }
 function DiffViewer({
   diff,
+  mode: controlledMode,
+  onModeChange,
   defaultMode = "unified",
+  hideToolbar = false,
   emptyTitle = "No changes",
   className
 }) {
-  const [mode, setMode] = useState(defaultMode);
+  const [internalMode, setInternalMode] = useState(defaultMode);
+  const mode = controlledMode ?? internalMode;
+  const setMode = (next) => {
+    if (controlledMode === void 0) setInternalMode(next);
+    onModeChange?.(next);
+  };
   const [collapsed, setCollapsed] = useState({});
   const files = useMemo(() => parseUnifiedDiff(diff), [diff]);
   if (files.length === 0) {
     return /* @__PURE__ */ jsx(EmptyResult, { empty: emptyTitle, description: "No file differences were found." });
   }
   return /* @__PURE__ */ jsxs("div", { className: cx("yg-diff-viewer", className), children: [
-    /* @__PURE__ */ jsxs("div", { className: "yg-diff-toolbar", children: [
+    !hideToolbar && /* @__PURE__ */ jsxs("div", { className: "yg-diff-toolbar", children: [
       /* @__PURE__ */ jsxs("span", { className: "yg-meta", children: [
         files.length,
         " ",

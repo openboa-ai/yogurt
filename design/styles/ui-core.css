@@ -318,7 +318,8 @@
     --yg-button-quiet-hover: var(--yg-hover);
     --yg-button-text: var(--yg-text);
     --yg-glyph: var(--yg-action-glyph-regular);
-    border: 0;
+    box-sizing: border-box;
+    border: 1px solid transparent;
     appearance: none;
     display: inline-flex;
     align-items: center;
@@ -406,15 +407,18 @@
   .yg-button[data-tone="brand"]:where([data-emphasis="filled"], :not([data-emphasis])):focus-visible {
     box-shadow: 0 0 0 1.5px var(--yg-z-ground), 0 0 0 3.5px var(--yg-focus-ring);
   }
-  :is(.yg-dialog, .yg-popover, .yg-popup-menu, .yg-anchored-panel, .yg-activity-island-panel) {
+  :is(.yg-dialog, .yg-sheet, .yg-popover, .yg-popup-menu, .yg-anchored-panel, .yg-activity-island-panel) {
     --yg-focus-ring: light-dark(var(--boa-color-slate-600), var(--boa-color-slate-400));
-    --yg-focus-halo: light-dark(rgba(43, 114, 155, 0.22), rgba(121, 179, 214, 0.34));
+    --yg-focus-halo: light-dark(
+      color-mix(in srgb, var(--boa-color-slate-600) 22%, transparent),
+      color-mix(in srgb, var(--boa-color-slate-300) 34%, transparent)
+    );
   }
-  :is(.yg-dialog, .yg-popover, .yg-popup-menu, .yg-anchored-panel, .yg-activity-island-panel)
+  :is(.yg-dialog, .yg-sheet, .yg-popover, .yg-popup-menu, .yg-anchored-panel, .yg-activity-island-panel)
     .yg-button[data-tone="brand"]:where([data-emphasis="filled"], :not([data-emphasis])) {
     border-color: light-dark(transparent, color-mix(in srgb, var(--boa-color-slate-300) 68%, transparent));
   }
-  :is(.yg-dialog, .yg-popover, .yg-popup-menu, .yg-anchored-panel, .yg-activity-island-panel)
+  :is(.yg-dialog, .yg-sheet, .yg-popover, .yg-popup-menu, .yg-anchored-panel, .yg-activity-island-panel)
     .yg-button[data-tone="brand"]:where([data-emphasis="filled"], :not([data-emphasis])):focus-visible {
     box-shadow: 0 0 0 1.5px var(--yg-z-overlay), 0 0 0 3.5px var(--yg-focus-ring);
   }

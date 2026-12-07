@@ -156,6 +156,32 @@ test("yogurt check catches consumer token fallbacks, font floor, off-scale radii
 
   writeFileSync(join(srcDir, "Raw.tsx"), 'import { Button } from "@openboa/yogurt";\nexport const Raw = () => <button>Bypass</button>;\n');
   assert.throws(() => checkProject(consumer, kit), /raw-control/);
-  writeFileSync(join(srcDir, "Raw.tsx"), '// yogurt-allow-raw\nimport { Button } from "@openboa/yogurt";\nexport const Raw = () => <button>Allowed</button>;\n');
+  writeFileSync(
+    join(srcDir, "Raw.tsx"),
+    [
+      'import { Button } from "@openboa/yogurt";',
+      "/* yogurt-allow-raw: intentional bespoke HUD control */",
+      "export const Allowed = () => <button>Allowed</button>;",
+      "export const Sneaky = () => <button>Unannotated</button>;",
+    ].join("\n") + "\n",
+  );
+  assert.throws(
+    () => checkProject(consumer, kit),
+    /Raw\.tsx:4 · raw-control/,
+    "Line-scoped yogurt-allow-raw must not exempt unannotated raw controls elsewhere in the file",
+  );
+  writeFileSync(
+    join(srcDir, "Raw.tsx"),
+    [
+      'import { Button } from "@openboa/yogurt";',
+      "/* yogurt-allow-raw: intentional bespoke HUD control */",
+      "export const Allowed = () => <button>Allowed</button>;",
+    ].join("\n") + "\n",
+  );
+  assert.match(checkProject(consumer, kit), /1 declared surfaces/);
+  writeFileSync(
+    join(srcDir, "Raw.tsx"),
+    '// yogurt-allow-raw-file\nimport { Button } from "@openboa/yogurt";\nexport const Raw = () => <button>Allowed</button>;\n',
+  );
   assert.match(checkProject(consumer, kit), /1 declared surfaces/);
 });
