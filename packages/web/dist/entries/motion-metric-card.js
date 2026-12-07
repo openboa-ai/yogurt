@@ -2,7 +2,7 @@
 import "../shared/chunk-X54K763M.js";
 import {
   MetricCard
-} from "../shared/chunk-QD7XIMWY.js";
+} from "../shared/chunk-UQMDDCPM.js";
 import "../shared/chunk-7WQOSFQY.js";
 import "../shared/chunk-GDYMSJST.js";
 import "../shared/chunk-O34FC5WC.js";

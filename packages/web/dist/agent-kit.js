@@ -40,7 +40,7 @@ import {
 } from "./shared/chunk-YKA45XFL.js";
 import {
   Receipt
-} from "./shared/chunk-6U2GR5OE.js";
+} from "./shared/chunk-27USONIL.js";
 import "./shared/chunk-7T3S7U7M.js";
 import "./shared/chunk-TLOSHVCJ.js";
 import "./shared/chunk-74KSP6CF.js";

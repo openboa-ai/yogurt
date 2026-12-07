@@ -10,13 +10,48 @@ var MINUS_SIGN = "\u2212";
 function normalizeSignedZero(value) {
   return Object.is(value, -0) || value === 0 ? 0 : value;
 }
-function formatPartsWithTrueMinus(formatter, value) {
-  const parts = formatter.formatToParts(normalizeSignedZero(value));
-  const hasNonZeroDigit = parts.some(
+function hasRoundedNonZeroMagnitude(formatter, value) {
+  const clean = normalizeSignedZero(value);
+  if (clean === 0) return false;
+  const resolved = formatter.resolvedOptions();
+  const probeOptions = {
+    style: resolved.style === "unit" ? "decimal" : resolved.style,
+    useGrouping: false,
+    numberingSystem: "latn"
+  };
+  if (probeOptions.style === "currency" && resolved.currency) {
+    probeOptions.currency = resolved.currency;
+  }
+  if (resolved.minimumSignificantDigits !== void 0 || resolved.maximumSignificantDigits !== void 0) {
+    if (resolved.minimumSignificantDigits !== void 0) {
+      probeOptions.minimumSignificantDigits = resolved.minimumSignificantDigits;
+    }
+    if (resolved.maximumSignificantDigits !== void 0) {
+      probeOptions.maximumSignificantDigits = resolved.maximumSignificantDigits;
+    }
+  } else {
+    if (resolved.minimumIntegerDigits !== void 0) {
+      probeOptions.minimumIntegerDigits = resolved.minimumIntegerDigits;
+    }
+    if (resolved.minimumFractionDigits !== void 0) {
+      probeOptions.minimumFractionDigits = resolved.minimumFractionDigits;
+    }
+    if (resolved.maximumFractionDigits !== void 0) {
+      probeOptions.maximumFractionDigits = resolved.maximumFractionDigits;
+    }
+  }
+  const probe = new Intl.NumberFormat("en-US", probeOptions);
+  return probe.formatToParts(Math.abs(clean)).some(
     (part) => (part.type === "integer" || part.type === "fraction") && /[1-9]/.test(part.value)
   );
+}
+function formatPartsWithTrueMinus(formatter, value) {
+  const clean = normalizeSignedZero(value);
+  const parts = formatter.formatToParts(clean);
+  const hasNonZeroDigit = hasRoundedNonZeroMagnitude(formatter, clean);
   return parts.map((part) => {
     if (part.type === "minusSign") return hasNonZeroDigit ? MINUS_SIGN : "";
+    if (part.type === "plusSign") return hasNonZeroDigit ? "+" : "";
     return part.value;
   }).join("");
 }
@@ -40,10 +75,9 @@ function formatCurrencyParts(value, currency, options) {
     maximumFractionDigits: options?.maximumFractionDigits,
     signDisplay: options?.signDisplay
   });
-  const parts = formatter.formatToParts(normalizeSignedZero(value));
-  const hasNonZeroDigit = parts.some(
-    (part) => (part.type === "integer" || part.type === "fraction") && /[1-9]/.test(part.value)
-  );
+  const clean = normalizeSignedZero(value);
+  const parts = formatter.formatToParts(clean);
+  const hasNonZeroDigit = hasRoundedNonZeroMagnitude(formatter, clean);
   let sign = "";
   let currencyPart = "";
   let integer = "";
@@ -98,13 +132,14 @@ function formatCurrencyParts(value, currency, options) {
 function formatDelta(value, options) {
   if (!Number.isFinite(value)) return { text: "\u2014", direction: "flat" };
   const clean = normalizeSignedZero(value);
-  const direction = clean > 0 ? "up" : clean < 0 ? "down" : "flat";
   const formatter = new Intl.NumberFormat(options?.locale, {
     style: options?.style ?? "percent",
     currency: options?.currency,
     maximumFractionDigits: options?.maximumFractionDigits ?? 2,
     signDisplay: clean === 0 ? "never" : "always"
   });
+  const hasNonZero = hasRoundedNonZeroMagnitude(formatter, clean);
+  const direction = !hasNonZero ? "flat" : clean > 0 ? "up" : "down";
   return { text: formatPartsWithTrueMinus(formatter, clean), direction };
 }
 
@@ -413,13 +448,13 @@ function Chart({
                   const pt = s.points[idx];
                   return [
                     s.id,
-                    pt && pt.value !== null && Number.isFinite(pt.value) ? formatNumber(pt.value, { locale }) : emptyLabel
+                    pt && pt.value !== null && Number.isFinite(pt.value) ? formatNumber(pt.value, { locale, maximumFractionDigits: 20 }) : emptyLabel
                   ];
                 })
               )
             } : {
               time: p.label,
-              value: p.value !== null && Number.isFinite(p.value) ? formatNumber(p.value, { locale }) : emptyLabel
+              value: p.value !== null && Number.isFinite(p.value) ? formatNumber(p.value, { locale, maximumFractionDigits: 20 }) : emptyLabel
             }
           }))
         }

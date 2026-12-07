@@ -1,6 +1,6 @@
 "use client";
 import "../shared/chunk-X54K763M.js";
-import "../shared/chunk-QD7XIMWY.js";
+import "../shared/chunk-UQMDDCPM.js";
 import "../shared/chunk-7WQOSFQY.js";
 import "../shared/chunk-GDYMSJST.js";
 import {

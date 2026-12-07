@@ -432,7 +432,7 @@ export function Chart({
                           return [
                             s.id,
                             pt && pt.value !== null && Number.isFinite(pt.value)
-                              ? formatNumber(pt.value, { locale })
+                              ? formatNumber(pt.value, { locale, maximumFractionDigits: 20 })
                               : emptyLabel,
                           ];
                         }),
@@ -442,7 +442,7 @@ export function Chart({
                       time: p.label,
                       value:
                         p.value !== null && Number.isFinite(p.value)
-                          ? formatNumber(p.value, { locale })
+                          ? formatNumber(p.value, { locale, maximumFractionDigits: 20 })
                           : emptyLabel,
                     },
             }))}

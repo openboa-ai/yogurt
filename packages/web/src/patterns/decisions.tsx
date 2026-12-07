@@ -40,13 +40,14 @@ export function ConfirmDialog({
   decision: Decision;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onConfirm: (original: DecisionRef) => void;
+  onConfirm: (original: DecisionRef) => void | Promise<unknown>;
   pending?: boolean;
   autoClose?: boolean;
   confirmAction?: ReactNode;
   children?: ReactNode;
 }) {
   const sent = useRef(false);
+  const prevPending = useRef(pending);
   const opened = useRef<DecisionRef | null>(null);
   useEffect(() => {
     if (!open) {
@@ -56,6 +57,13 @@ export function ConfirmDialog({
       opened.current = { id: decision.id, revision: decision.revision };
     }
   }, [open, decision.id, decision.revision]);
+
+  useEffect(() => {
+    if (!autoClose && prevPending.current && !pending) {
+      sent.current = false;
+    }
+    prevPending.current = pending;
+  }, [autoClose, pending]);
 
   const changed =
     opened.current &&
@@ -98,6 +106,7 @@ export function ConfirmDialog({
                 disabled={!decision.available || !!changed}
                 onClick={() => {
                   if (
+                    pending ||
                     sent.current ||
                     !decision.available ||
                     !opened.current ||
@@ -108,7 +117,26 @@ export function ConfirmDialog({
                   }
                   sent.current = true;
                   if (autoClose) onOpenChange(false);
-                  onConfirm({ ...opened.current });
+                  try {
+                    const result = onConfirm({ ...opened.current });
+                    if (
+                      !autoClose &&
+                      result &&
+                      typeof (result as PromiseLike<unknown>).then === "function"
+                    ) {
+                      void Promise.resolve(result).then(
+                        () => {
+                          sent.current = false;
+                        },
+                        () => {
+                          sent.current = false;
+                        },
+                      );
+                    }
+                  } catch (error) {
+                    if (!autoClose) sent.current = false;
+                    throw error;
+                  }
                 }}
               >
                 {decision.confirmLabel}

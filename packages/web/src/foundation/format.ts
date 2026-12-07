@@ -14,14 +14,60 @@ function normalizeSignedZero(value: number): number {
   return Object.is(value, -0) || value === 0 ? 0 : value;
 }
 
+function hasRoundedNonZeroMagnitude(
+  formatter: Intl.NumberFormat,
+  value: number,
+): boolean {
+  const clean = normalizeSignedZero(value);
+  if (clean === 0) return false;
+  const resolved = formatter.resolvedOptions();
+  const probeOptions: Intl.NumberFormatOptions = {
+    style: resolved.style === "unit" ? "decimal" : resolved.style,
+    useGrouping: false,
+    numberingSystem: "latn",
+  };
+  if (probeOptions.style === "currency" && resolved.currency) {
+    probeOptions.currency = resolved.currency;
+  }
+  if (
+    resolved.minimumSignificantDigits !== undefined ||
+    resolved.maximumSignificantDigits !== undefined
+  ) {
+    if (resolved.minimumSignificantDigits !== undefined) {
+      probeOptions.minimumSignificantDigits = resolved.minimumSignificantDigits;
+    }
+    if (resolved.maximumSignificantDigits !== undefined) {
+      probeOptions.maximumSignificantDigits = resolved.maximumSignificantDigits;
+    }
+  } else {
+    if (resolved.minimumIntegerDigits !== undefined) {
+      probeOptions.minimumIntegerDigits = resolved.minimumIntegerDigits;
+    }
+    if (resolved.minimumFractionDigits !== undefined) {
+      probeOptions.minimumFractionDigits = resolved.minimumFractionDigits;
+    }
+    if (resolved.maximumFractionDigits !== undefined) {
+      probeOptions.maximumFractionDigits = resolved.maximumFractionDigits;
+    }
+  }
+  const probe = new Intl.NumberFormat("en-US", probeOptions);
+  return probe
+    .formatToParts(Math.abs(clean))
+    .some(
+      (part) =>
+        (part.type === "integer" || part.type === "fraction") &&
+        /[1-9]/.test(part.value),
+    );
+}
+
 function formatPartsWithTrueMinus(formatter: Intl.NumberFormat, value: number): string {
-  const parts = formatter.formatToParts(normalizeSignedZero(value));
-  const hasNonZeroDigit = parts.some(
-    (part) => (part.type === "integer" || part.type === "fraction") && /[1-9]/.test(part.value),
-  );
+  const clean = normalizeSignedZero(value);
+  const parts = formatter.formatToParts(clean);
+  const hasNonZeroDigit = hasRoundedNonZeroMagnitude(formatter, clean);
   return parts
     .map((part) => {
       if (part.type === "minusSign") return hasNonZeroDigit ? MINUS_SIGN : "";
+      if (part.type === "plusSign") return hasNonZeroDigit ? "+" : "";
       return part.value;
     })
     .join("");
@@ -61,10 +107,9 @@ export function formatCurrencyParts(
     maximumFractionDigits: options?.maximumFractionDigits,
     signDisplay: options?.signDisplay,
   });
-  const parts = formatter.formatToParts(normalizeSignedZero(value));
-  const hasNonZeroDigit = parts.some(
-    (part) => (part.type === "integer" || part.type === "fraction") && /[1-9]/.test(part.value),
-  );
+  const clean = normalizeSignedZero(value);
+  const parts = formatter.formatToParts(clean);
+  const hasNonZeroDigit = hasRoundedNonZeroMagnitude(formatter, clean);
   let sign = "";
   let currencyPart = "";
   let integer = "";
@@ -130,13 +175,14 @@ export function formatDelta(
 ): { text: string; direction: "up" | "down" | "flat" } {
   if (!Number.isFinite(value)) return { text: "—", direction: "flat" };
   const clean = normalizeSignedZero(value);
-  const direction: "up" | "down" | "flat" =
-    clean > 0 ? "up" : clean < 0 ? "down" : "flat";
   const formatter = new Intl.NumberFormat(options?.locale, {
     style: options?.style ?? "percent",
     currency: options?.currency,
     maximumFractionDigits: options?.maximumFractionDigits ?? 2,
     signDisplay: clean === 0 ? "never" : "always",
   });
+  const hasNonZero = hasRoundedNonZeroMagnitude(formatter, clean);
+  const direction: "up" | "down" | "flat" =
+    !hasNonZero ? "flat" : clean > 0 ? "up" : "down";
   return { text: formatPartsWithTrueMinus(formatter, clean), direction };
 }

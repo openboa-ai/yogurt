@@ -3,7 +3,7 @@
 import "./shared/chunk-X54K763M.js";
 import {
   MetricCard
-} from "./shared/chunk-QD7XIMWY.js";
+} from "./shared/chunk-UQMDDCPM.js";
 import {
   TaskList
 } from "./shared/chunk-7WQOSFQY.js";

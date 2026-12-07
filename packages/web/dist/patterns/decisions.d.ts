@@ -16,7 +16,7 @@ export declare function ConfirmDialog({ decision, open, onOpenChange, onConfirm,
     decision: Decision;
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    onConfirm: (original: DecisionRef) => void;
+    onConfirm: (original: DecisionRef) => void | Promise<unknown>;
     pending?: boolean;
     autoClose?: boolean;
     confirmAction?: ReactNode;

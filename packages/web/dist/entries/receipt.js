@@ -1,7 +1,7 @@
 "use client";
 import {
   Receipt
-} from "../shared/chunk-6U2GR5OE.js";
+} from "../shared/chunk-27USONIL.js";
 import "../shared/chunk-5GJUJT3P.js";
 import "../shared/chunk-SVMJUATF.js";
 import "../shared/chunk-JVQ4C7XV.js";

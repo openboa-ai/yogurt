@@ -233,7 +233,7 @@ function relLuma([r, g, b]) {
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.setContent(`<!doctype html><html><head><style>
-      @layer theme, base, components, utilities;
+      @layer theme, base, ui-sdk, components, utilities;
       @layer base { button { padding: 0; border: 0; } }
       ${css}
       @layer utilities { .tw-pad-override { padding-top: 24px; } }

@@ -1,7 +1,7 @@
 export function tailwindThemeCss(brand, ui) {
   const lines = [
     "/* Generated from design/tokens/brand.json and design/tokens/ui.json for Tailwind CSS v4 consumers. */",
-    "@layer theme, base, components, utilities;",
+    "@layer theme, base, ui-sdk, components, utilities;",
     "@layer theme.yg, components.ui-sdk, components.yg-base, components.yg, components.yg-patterns, utilities.yg;",
     '@import "./tokens.css";',
     '@import "./ui-tokens.css";',
