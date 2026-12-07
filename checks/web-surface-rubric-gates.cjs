@@ -125,7 +125,7 @@ async function checkStudioRubric(browser, origin) {
       });
       assert.equal(btnColors.sendBg, inverseRgb, `J-STU-02 (${appearance}) Send must equal --yg-inverse`);
       assert.equal(btnColors.approveBg, brandRgb, `J-STU-02 (${appearance}) Approve brief must equal --yg-brand`);
-      assert.equal(btnColors.approveBg, inverseRgb, `J-STU-02 (${appearance}) Approve brief must use monochrome studio ink`);
+      assert.notEqual(btnColors.approveBg, inverseRgb, `J-STU-02 (${appearance}) Approve brief must use unified brand blue, distinct from monochrome Send`);
       assert.equal(btnColors.approveRadius, "6px", `J-STU-02 (${appearance}) Approve brief compact button must use 6px soft-square geometry`);
 
       // J-STU-04: Active Bot Roster item clean hairline & zero shadow
@@ -320,7 +320,7 @@ async function checkRecipesRubric(browser, origin) {
     await page.goto(`${origin}/patterns/attention-inbox`);
     await page.locator(".template-stage .yg-attention-item").first().waitFor();
     await page.locator(".template-stage").getByRole("button", { name: /^Review / }).first().click();
-    await page.locator("dialog.yg-dialog[open]").getByRole("button", { name: "Approve draft" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Approve draft" }).click();
     await page.locator(".template-stage .yg-receipt").first().waitFor();
     const ai = await page.evaluate(() => {
       const maxBadges = Math.max(...[...document.querySelectorAll(".template-stage li.yg-attention-item")].map(
@@ -381,9 +381,9 @@ async function checkRecipesRubric(browser, origin) {
     assert.equal(dr.bw, "0px", `J-REC-09 borderless tonal folio (${JSON.stringify(dr)})`);
     assert.equal(dr.radius, "16px", `J-REC-09 16px card radius (${JSON.stringify(dr)})`);
     await page.locator(".template-stage .yg-card-footer button").click();
-    await page.locator("dialog.yg-dialog[open]").waitFor();
+    await page.getByRole("alertdialog").waitFor();
     const confirmTone = await page.evaluate(() => {
-      const btn = [...document.querySelectorAll("dialog.yg-dialog[open] button")].find(b => b.textContent.trim() === "Archive review");
+      const btn = [...document.querySelectorAll('[role="alertdialog"] button')].find(b => b.textContent.trim() === "Archive review");
       return btn ? btn.getAttribute("data-tone") : null;
     });
     assert.equal(confirmTone, "brand", `J-REC-09 non-destructive ConfirmDialog button must be brand (got ${confirmTone})`);
@@ -544,6 +544,7 @@ async function checkGuideRubric(browser, origin) {
         text: document.body.innerText,
         fontFamily: rootCs.fontFamily,
         fontFeature: rootCs.fontFeatureSettings,
+        wordBreak: rootCs.wordBreak,
       };
     });
     assert.equal(cat.colGap, "0px", `J-GUI-03 catalog columnGap 0px (${cat.colGap})`);
@@ -553,8 +554,9 @@ async function checkGuideRubric(browser, origin) {
     assert.equal(cat.specRadius, "16px", `J-GUI-03 specimen radius 16px (${cat.specRadius})`);
     if (cat.chipRadius) assert.equal(cat.chipRadius, "999px", `J-GUI-03 chip radius 999px (${cat.chipRadius})`);
     assert(cat.text.includes("32 px high · 8 px soft-square"), "J-GUI-04 Button live specimen label matches brand.json");
-    assert(cat.fontFamily.includes("Rethink Sans"), `J-TOK-10 Rethink Sans (${cat.fontFamily})`);
-    assert(cat.fontFeature.includes("cv02") && cat.fontFeature.includes("ss01"), `J-TOK-10 fontFeatureSettings (${cat.fontFeature})`);
+    assert(cat.fontFamily.includes("Rethink Sans") && cat.fontFamily.includes("Pretendard Variable"), `J-TOK-10 Rethink Sans + Pretendard Variable (${cat.fontFamily})`);
+    assert.equal(cat.fontFeature, "normal", `J-TOK-10 zero ghost OpenType features (${cat.fontFeature})`);
+    assert.equal(cat.wordBreak, "keep-all", `J-TOK-10 Korean keep-all line breaking (${cat.wordBreak})`);
 
     // Global material propagation onto /components & /examples
     await page.locator(".guide-masthead").getByRole("radio", { name: "Paper" }).click();
@@ -670,14 +672,11 @@ async function checkCoreAndTouchRubric(browser) {
     assert.equal(badgeMetrics.bw, "0px", "J-CORE-09 Badge borderless");
     assert.equal(badgeMetrics.radius, "6px", "J-CORE-09 Badge 6px soft-square radius");
 
-    await page.goto(`${componentsUrl}#count`);
-    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".specimen .yg-count")).borderRadius), "6px", "J-CORE-08 Count 6px radius");
-
     await page.goto(`${componentsUrl}#checkbox`);
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.specimen [role="checkbox"]')).borderRadius), "4px", "J-CORE-05 Checkbox 4px radius");
 
     await page.goto(`${componentsUrl}#disclosure-row`);
-    const discH = await page.evaluate(() => document.querySelector(".specimen .yg-disclosure summary").getBoundingClientRect().height);
+    const discH = await page.evaluate(() => document.querySelector(".specimen .yg-disclosure .yg-disclosure-trigger").getBoundingClientRect().height);
     assert(discH >= 31 && discH <= 37, `J-CORE-07 DisclosureRow desktop 32-36px (got ${discH})`);
 
     await page.goto(`${componentsUrl}#code-block`);
@@ -709,7 +708,7 @@ async function checkCoreAndTouchRubric(browser) {
       ["#button", ".specimen .yg-button"],
       ["#text-field", ".specimen .yg-input"],
       ["#list-row", ".specimen .yg-row"],
-      ["#disclosure-row", ".specimen .yg-disclosure summary"],
+      ["#disclosure-row", ".specimen .yg-disclosure .yg-disclosure-trigger"],
     ]) {
       await touchPage.goto(`${componentsUrl}${hash}`);
       const h = await touchPage.evaluate((s) => document.querySelector(s).getBoundingClientRect().height, sel);

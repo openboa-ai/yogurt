@@ -426,14 +426,13 @@ export function Example({
             onQueryChange={setQuery}
           >
             {variation && (
-              <Y.Count
-                label="matching views"
-                value={
+              <Y.Badge>
+                {`${
                   records.filter((r) =>
                     r.title.toLowerCase().includes(query.toLowerCase()),
                   ).length
-                }
-              />
+                } matching views`}
+              </Y.Badge>
             )}
           </Y.FilterBar>
           {records.some((r) =>
@@ -569,17 +568,6 @@ export function Example({
             { id: "home", label: "Library", href: sectionHref("components", "button") },
             { id: "records", label: "Records", href: sectionHref("components", "list") },
             { id: "view", label: "Weekly review", href: sectionHref("components", "record-facts") },
-          ]}
-        />
-      );
-    case "navigation-list":
-      return (
-        <Y.NavigationList
-          label="Library destinations"
-          current="records"
-          items={[
-            { id: "records", label: "Records", href: sectionHref("components", "list") },
-            { id: "facts", label: "Facts", href: sectionHref("components", "record-facts") },
           ]}
         />
       );
@@ -742,12 +730,6 @@ export function Example({
           )}
         </Y.Tooltip>
       );
-    case "count":
-      return (
-        <Y.Inline>
-          Saved views <Y.Count label="saved views" value={records.length} />
-        </Y.Inline>
-      );
     case "list-row":
     case "list":
       return (
@@ -867,21 +849,6 @@ export function Example({
           </Y.Inline>
           {open && <Y.Toast message="View saved." onDismiss={() => setOpen(false)} />}
         </Y.Stack>
-      );
-    case "result":
-      return confirmed ? (
-        <Y.Status tone="success">Records loaded</Y.Status>
-      ) : (
-        <Y.Result
-          title="Couldn’t load records"
-          action={
-            <Y.Button emphasis="soft" onClick={() => setConfirmed(true)}>
-              Try again
-            </Y.Button>
-          }
-        >
-          Your saved view is still here.
-        </Y.Result>
       );
     case "record-facts":
       return (

@@ -18,7 +18,7 @@ Write one sentence specifying the person, the object and the action or informati
 
 A desktop shell can have three regions. The leading rail changes the current destination. The main pane carries the task. A trailing inspector describes the current selection. Each product owns its window chrome, destination hierarchy, route state and data.
 
-- **Global destinations.** Use NavigationList or grouped NavigationMenu for addressable destinations. A small site index can use a flat row. Keep the product mark linked to home, the selected destination visible and global controls in a separate trailing slot. Use Navbar for a nested screen's back action. Use Menubar for desktop commands such as File or Edit. See [navigation selection](component-composition.md#navigation-and-window-layout).
+- **Global destinations.** Use `SidebarLayout` or `Navbar` (`variant="sections"`) for addressable destinations. A small site index can use a flat row. Keep the product mark linked to home, the selected destination visible and global controls in a separate trailing slot. Use Navbar for a nested screen's back action. Use Menubar for desktop commands such as File or Edit. See [navigation selection](component-composition.md#navigation-and-window-layout).
 - **Local navigation.** Use Tabs for distinct panels of the same object and SegmentedControl for one mode of the same surface. Use Breadcrumb when ancestors are meaningful routes. Preserve the selection on reload when it represents an addressable destination, and on return from a temporary layer when it represents local state.
 - **Pane behavior.** Keep an independent scroll region only where a user benefits from keeping another pane visible. Keep headers and controls associated with their own scroll region. A resizable split needs meaningful minimum widths and keyboard operation. As width falls, reveal the inspector on demand, then move the directory into a drawer or preceding route when the task pane needs the space. Preserve selection, draft, scroll and focus where they belong.
 - **One reading edge per pane.** Align the label or title, detail, controls and content to the pane's content edge. Align icons and text by their appropriate centerline or baseline. Give repeated rows stable leading, content and trailing slots. Indent child destinations under their parent.
@@ -87,7 +87,7 @@ Exercise send, a pending or interrupted reply and return to an earlier thread. R
 
 ## Spatial placement grammar and visual critique
 
-Apply these six placement criteria to every Yogurt `0.2.0` screen and recipe:
+Apply these six placement criteria to every Yogurt `1.0.0` screen and recipe:
 
 1. **Inline status proximity**: Place status badges (`Owner`, `Scheduled`, `Unread`, `Needs attention`, `Waiting`) inline directly beside the title or identity they qualify — never stranded on the far trailing edge where they compete with controls.
 2. **Trailing action isolation**: Reserve the trailing edge strictly for interactive controls (`Select`, `ActionMenu` `...` overflow triggers, `Button`) or comparable timestamps/values — never mix passive status badges with trailing controls.

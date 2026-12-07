@@ -3,10 +3,13 @@ import { PopoverClose, PopoverDescription, PopoverTitle } from "@ui-sdk/react/po
 import { TooltipArrow } from "@ui-sdk/react/tooltip";
 import { type Option } from "../foundation/foundation.js";
 import { type ButtonProps, type ButtonSize } from "./actions.js";
-export declare function Disclosure({ label, children, initiallyOpen, }: {
+export declare function Disclosure({ label, children, initiallyOpen, open: controlledOpen, onOpenChange, className, }: {
     label: string;
     children: ReactNode;
     initiallyOpen?: boolean;
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    className?: string;
 }): import("react/jsx-runtime").JSX.Element;
 export { Disclosure as DisclosureRow };
 export interface ActionMenuItem extends Option {
@@ -49,8 +52,9 @@ export interface DialogProps {
     description?: string;
 }
 export declare function Dialog(props: DialogProps): import("react/jsx-runtime").JSX.Element;
-export declare function Sheet(props: DialogProps): import("react/jsx-runtime").JSX.Element;
-export declare function Drawer(props: DialogProps): import("react/jsx-runtime").JSX.Element;
+export declare function Sheet({ side, ...props }: DialogProps & {
+    side?: "right" | "bottom" | "left";
+}): import("react/jsx-runtime").JSX.Element;
 export declare function Tooltip({ label, delay, children, }: {
     label: string;
     delay?: number;
@@ -59,7 +63,3 @@ export declare function Tooltip({ label, delay, children, }: {
     }) => ReactNode;
 }): import("react/jsx-runtime").JSX.Element;
 export { TooltipArrow };
-export declare function MorphTooltip({ label, detail }: {
-    label: string;
-    detail: string;
-}): import("react/jsx-runtime").JSX.Element;

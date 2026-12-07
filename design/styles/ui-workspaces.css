@@ -1,4 +1,4 @@
-@layer yg.patterns {
+@layer components.yg-patterns {
   .yg-composer {
     display: grid;
     gap: var(--boa-space-8);
@@ -243,7 +243,7 @@
   }
   .yg-artifact-preview {
     min-width: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .yg-artifact-preview p { margin-bottom: 0; }
   .yg-composer-tools, .yg-composer-footer { min-inline-size: 0; }

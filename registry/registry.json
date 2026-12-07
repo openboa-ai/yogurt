@@ -383,20 +383,6 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "navigation-list",
-      "type": "registry:ui",
-      "title": "NavigationList",
-      "description": "Move between product destinations.",
-      "files": [
-        {
-          "path": "ui/navigation-list.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { NavigationList } from \"@openboa/yogurt/navigation-list\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
@@ -537,20 +523,6 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "count",
-      "type": "registry:ui",
-      "title": "Count",
-      "description": "Report the size of a named set.",
-      "files": [
-        {
-          "path": "ui/count.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { Count } from \"@openboa/yogurt/count\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "list",
       "type": "registry:ui",
       "title": "List",
@@ -685,21 +657,7 @@
         {
           "path": "ui/toast.tsx",
           "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { Toast } from \"@openboa/yogurt/toast\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "result",
-      "type": "registry:ui",
-      "title": "Result",
-      "description": "Explain what happened and what is available next.",
-      "files": [
-        {
-          "path": "ui/result.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { Result } from \"@openboa/yogurt/result\";\n"
+          "content": "\"use client\";\n\nexport { Toast, ToastViewport, createToaster } from \"@openboa/yogurt/toast\";\n"
         }
       ]
     },
@@ -859,20 +817,6 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "asset",
-      "type": "registry:ui",
-      "title": "Asset",
-      "description": "Frame an image, glyph, video or moving asset.",
-      "files": [
-        {
-          "path": "ui/asset.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { Asset } from \"@openboa/yogurt/asset\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "grid-list",
       "type": "registry:ui",
       "title": "GridList",
@@ -993,7 +937,7 @@
         {
           "path": "ui/slider.tsx",
           "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { Slider, RangeSlider } from \"@openboa/yogurt/slider\";\n"
+          "content": "\"use client\";\n\nexport { Slider } from \"@openboa/yogurt/slider\";\n"
         }
       ]
     },
@@ -1050,20 +994,6 @@
           "path": "ui/context-menu.tsx",
           "type": "registry:ui",
           "content": "\"use client\";\n\nexport { ContextMenu } from \"@openboa/yogurt/context-menu\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "sidebar",
-      "type": "registry:ui",
-      "title": "Sidebar",
-      "description": "Navigate between sections in a persistent or collapsible rail.",
-      "files": [
-        {
-          "path": "ui/sidebar.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { Sidebar } from \"@openboa/yogurt/sidebar\";\n"
         }
       ]
     },
@@ -1293,6 +1223,216 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "CopyButton",
+      "description": "Copy supplied text to the clipboard and report the observed result.",
+      "files": [
+        {
+          "path": "ui/copy-button.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { CopyButton } from \"@openboa/yogurt/copy-button\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "file-drop",
+      "type": "registry:ui",
+      "title": "FileDrop",
+      "description": "Accessible drag-and-drop or file picker intake zone for host-managed uploads.",
+      "files": [
+        {
+          "path": "ui/file-drop.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { FileDrop } from \"@openboa/yogurt/file-drop\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "token-input",
+      "type": "registry:ui",
+      "title": "TokenInput",
+      "description": "Multi-value chip input built on @ui-sdk/react for tags, filters or recipients.",
+      "files": [
+        {
+          "path": "ui/token-input.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { TokenInput } from \"@openboa/yogurt/token-input\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "meter",
+      "type": "registry:ui",
+      "title": "Meter",
+      "description": "Semantic quota and capacity gauge with optional expandable category breakdown.",
+      "files": [
+        {
+          "path": "ui/meter.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { Meter } from \"@openboa/yogurt/meter\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "metric-card",
+      "type": "registry:ui",
+      "title": "MetricCard",
+      "description": "Locale-aware tabular KPI card with currency part splitting and market-convention deltas.",
+      "files": [
+        {
+          "path": "ui/metric-card.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { MetricCard, MetricValue } from \"@openboa/yogurt/metric-card\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "tree",
+      "type": "registry:ui",
+      "title": "Tree",
+      "description": "Hierarchical explorer built on @ui-sdk/react with full roving keyboard navigation.",
+      "files": [
+        {
+          "path": "ui/tree.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { Tree } from \"@openboa/yogurt/tree\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "command",
+      "type": "registry:ui",
+      "title": "Command",
+      "description": "Filterable command palette in modal dialog or inline disclosure presentation.",
+      "files": [
+        {
+          "path": "ui/command.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { Command } from \"@openboa/yogurt/command\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "diff-viewer",
+      "type": "registry:ui",
+      "title": "DiffViewer",
+      "description": "Unified and split code diff inspector using semantic status tokens and monospace alignment.",
+      "files": [
+        {
+          "path": "ui/diff-viewer.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { DiffViewer, parseUnifiedDiff } from \"@openboa/yogurt/diff-viewer\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "markdown-view",
+      "type": "registry:ui",
+      "title": "MarkdownView",
+      "description": "Safe structured Markdown renderer with CJK keep-all typography and automatic heading TOC.",
+      "files": [
+        {
+          "path": "ui/markdown-view.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { MarkdownView, extractMarkdownToc } from \"@openboa/yogurt/markdown-view\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "activity-island",
+      "type": "registry:ui",
+      "title": "ActivityIsland",
+      "description": "Compact Top-Layer live activity pill that expands into a floating detail panel.",
+      "files": [
+        {
+          "path": "ui/activity-island.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { ActivityIsland } from \"@openboa/yogurt/activity-island\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "hold-button",
+      "type": "registry:ui",
+      "title": "HoldButton",
+      "description": "Async-safe press-and-hold confirmation button for high-stakes or irreversible actions.",
+      "files": [
+        {
+          "path": "ui/hold-button.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { HoldButton } from \"@openboa/yogurt/hold-button\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "mention-picker",
+      "type": "registry:ui",
+      "title": "MentionPicker",
+      "description": "Inline @-mention composer input with spring-anchored participant menu.",
+      "files": [
+        {
+          "path": "ui/mention-picker.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { MentionPicker } from \"@openboa/yogurt/mention-picker\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "streaming-reply",
+      "type": "registry:ui",
+      "title": "StreamingReply",
+      "description": "Incrementally arriving agent reply container with reduced-motion fallback.",
+      "files": [
+        {
+          "path": "ui/streaming-reply.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { StreamingReply } from \"@openboa/yogurt/streaming-reply\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "thinking-indicator",
+      "type": "registry:ui",
+      "title": "ThinkingIndicator",
+      "description": "Compact three-dot agent reasoning presence indicator.",
+      "files": [
+        {
+          "path": "ui/thinking-indicator.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { ThinkingIndicator } from \"@openboa/yogurt/thinking-indicator\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "task-list",
+      "type": "registry:ui",
+      "title": "TaskList",
+      "description": "Expandable multi-step agent execution checklist with live state transitions.",
+      "files": [
+        {
+          "path": "ui/task-list.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { TaskList } from \"@openboa/yogurt/task-list\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "project-settings",
       "type": "registry:block",
       "title": "ProjectSettings",
@@ -1317,7 +1457,7 @@
           "path": "blocks/collection-browser.tsx",
           "target": "@components/blocks/collection-browser.tsx",
           "type": "registry:component",
-          "content": "\"use client\";\nimport { useState } from \"react\";\nimport {\n  Card,\n  Count,\n  EmptyResult,\n  FilterBar,\n  List,\n  ListHeader,\n  ListRow,\n  Stack,\n  Toggle,\n} from \"@openboa/yogurt\";\nexport interface BrowserRecord {\n  id: string;\n  title: string;\n  detail: string;\n  archived?: boolean;\n}\nexport function CollectionBrowser({\n  title,\n  records,\n  onOpen,\n  selectedId,\n}: {\n  title: string;\n  records: BrowserRecord[];\n  onOpen: (id: string) => void;\n  selectedId?: string;\n}) {\n  const [query, setQuery] = useState(\"\"),\n    [archives, setArchives] = useState(false);\n  const shown = records.filter(\n    (r) =>\n      (archives || !r.archived) &&\n      (r.id + \" \" + r.title + \" \" + r.detail)\n        .toLowerCase()\n        .includes(query.trim().toLowerCase()),\n  );\n  return (\n    <Card className=\"yg-collection-browser\" density=\"regular\">\n      <Stack gap={10}>\n        <ListHeader\n          title={title}\n          action={<Count value={shown.length} label=\"views\" />}\n        />\n        <FilterBar\n          label=\"Find a view\"\n          placeholder=\"Find a view\"\n          hiddenLabel\n          size=\"compact\"\n          query={query}\n          onQueryChange={setQuery}\n        >\n          <Toggle pressed={archives} onPressedChange={setArchives}>\n            Include archived\n          </Toggle>\n        </FilterBar>\n        {shown.length ? (\n          <List label={title} divided>\n            {shown.map((r) => (\n              <ListRow\n                key={r.id}\n                title={r.title}\n                description={r.detail}\n                current={r.id === selectedId}\n                onActivate={() => onOpen(r.id)}\n              />\n            ))}\n          </List>\n        ) : (\n          <EmptyResult\n            query={query}\n            empty=\"No views yet\"\n            onClear={() => setQuery(\"\")}\n          />\n        )}\n      </Stack>\n    </Card>\n  );\n}\n"
+          "content": "\"use client\";\nimport { useState } from \"react\";\nimport {\n  Badge,\n  Card,\n  EmptyResult,\n  FilterBar,\n  List,\n  ListHeader,\n  ListRow,\n  Stack,\n  Toggle,\n} from \"@openboa/yogurt\";\nexport interface BrowserRecord {\n  id: string;\n  title: string;\n  detail: string;\n  archived?: boolean;\n}\nexport function CollectionBrowser({\n  title,\n  records,\n  onOpen,\n  selectedId,\n}: {\n  title: string;\n  records: BrowserRecord[];\n  onOpen: (id: string) => void;\n  selectedId?: string;\n}) {\n  const [query, setQuery] = useState(\"\"),\n    [archives, setArchives] = useState(false);\n  const shown = records.filter(\n    (r) =>\n      (archives || !r.archived) &&\n      (r.id + \" \" + r.title + \" \" + r.detail)\n        .toLowerCase()\n        .includes(query.trim().toLowerCase()),\n  );\n  return (\n    <Card className=\"yg-collection-browser\" density=\"regular\">\n      <Stack gap={10}>\n        <ListHeader\n          title={title}\n          action={<Badge>{`${shown.length} views`}</Badge>}\n        />\n        <FilterBar\n          label=\"Find a view\"\n          placeholder=\"Find a view\"\n          hiddenLabel\n          size=\"compact\"\n          query={query}\n          onQueryChange={setQuery}\n        >\n          <Toggle pressed={archives} onPressedChange={setArchives}>\n            Include archived\n          </Toggle>\n        </FilterBar>\n        {shown.length ? (\n          <List label={title} divided>\n            {shown.map((r) => (\n              <ListRow\n                key={r.id}\n                title={r.title}\n                description={r.detail}\n                current={r.id === selectedId}\n                onActivate={() => onOpen(r.id)}\n              />\n            ))}\n          </List>\n        ) : (\n          <EmptyResult\n            query={query}\n            empty=\"No views yet\"\n            onClear={() => setQuery(\"\")}\n          />\n        )}\n      </Stack>\n    </Card>\n  );\n}\n"
         }
       ]
     },
@@ -1377,7 +1517,7 @@
           "path": "blocks/project-workspace.tsx",
           "target": "@components/blocks/project-workspace.tsx",
           "type": "registry:component",
-          "content": "\"use client\";\n\nimport { useState, type ReactNode } from \"react\";\nimport {\n  Button,\n  EmptyResult,\n  FilterBar,\n  Heading,\n  List,\n  ProjectMark,\n  ResourceRow,\n  Result,\n  SearchField,\n  SidebarContent,\n  SidebarFooter,\n  SidebarHeader,\n  SidebarItem,\n  SidebarLayout,\n  SidebarTrigger,\n  Stack,\n  Tabs,\n  Text,\n  ThreadRow,\n  resourceLabels,\n  type Project,\n  type WorkspaceResource,\n  type WorkspaceThread,\n} from \"@openboa/yogurt\";\n\nexport interface WorkspaceProject {\n  id: string;\n  title: string;\n  description?: string;\n  mark?: Project;\n  threads: readonly WorkspaceThread[];\n  sources: readonly WorkspaceResource[];\n  instructions?: string;\n}\n\nexport interface ProjectWorkspaceProps {\n  projects: readonly WorkspaceProject[];\n  projectId: string | null;\n  onProjectChange: (projectId: string) => void;\n  selection?: { projectId: string; threadId?: string; sourceId?: string };\n  onOpenThread?: (projectId: string, threadId: string) => void;\n  onOpenSource?: (projectId: string, sourceId: string) => void;\n  onPinSource?: (projectId: string, sourceId: string, pinned: boolean) => void;\n  onNewChat?: (projectId: string) => void;\n  onAddSource?: (projectId: string) => void;\n  onEditInstructions?: (projectId: string) => void;\n  onShare?: (projectId: string) => void;\n  onCreateProject?: () => void;\n  composer?: (projectId: string) => ReactNode;\n}\n\nfunction matches(query: string, ...fields: (string | undefined)[]) {\n  return fields.join(\" \").toLowerCase().includes(query.trim().toLowerCase());\n}\n\nfunction ProjectView({\n  project,\n  selection,\n  onOpenThread,\n  onOpenSource,\n  onPinSource,\n  onNewChat,\n  onAddSource,\n  onEditInstructions,\n  onShare,\n  composer,\n}: Omit<ProjectWorkspaceProps, \"projects\" | \"projectId\" | \"onProjectChange\" | \"onCreateProject\"> & {\n  project: WorkspaceProject;\n}) {\n  const [tab, setTab] = useState(\"chats\");\n  const [threadSearch, setThreadSearch] = useState(\"\");\n  const [sourceSearch, setSourceSearch] = useState(\"\");\n  const threads = project.threads.filter((row) => matches(threadSearch, row.title, row.preview));\n  const sources = project.sources.filter((row) => matches(sourceSearch, row.title, resourceLabels[row.kind], row.detail));\n  const current = selection?.projectId === project.id ? selection : undefined;\n  const newChat = onNewChat && (\n    <Button emphasis=\"soft\" size=\"compact\" onClick={() => onNewChat(project.id)}>New chat</Button>\n  );\n  const addSource = onAddSource && (\n    <Button emphasis=\"soft\" size=\"compact\" onClick={() => onAddSource(project.id)}>Add source</Button>\n  );\n  const editInstructions = onEditInstructions && (\n    <Button emphasis=\"soft\" size=\"compact\" onClick={() => onEditInstructions(project.id)}>Edit instructions</Button>\n  );\n\n  return (\n    <Stack gap={16} className=\"yg-project-view\">\n      <header className=\"yg-project-header\">\n        <div className=\"yg-project-identity\">\n          {project.mark && <ProjectMark project={project.mark} label=\"\" />}\n          <div>\n            <Heading level={2}>{project.title}</Heading>\n            {project.description && <Text variant=\"help\" className=\"yg-project-description\">{project.description}</Text>}\n          </div>\n        </div>\n        {onShare && (\n          <Button emphasis=\"quiet\" size=\"compact\" onClick={() => onShare(project.id)}>Share</Button>\n        )}\n      </header>\n      <Tabs\n        label=\"Project content\"\n        presentation=\"underline\"\n        value={tab}\n        onValueChange={setTab}\n        items={[\n          {\n            id: \"chats\",\n            label: \"Chats\",\n            panel: (\n              <Stack gap={12}>\n                {composer?.(project.id)}\n                {project.threads.length > 0 && (\n                  <FilterBar label=\"Find a project chat\" hiddenLabel placeholder=\"Find a project chat...\" query={threadSearch} onQueryChange={setThreadSearch}>\n                    {newChat}\n                  </FilterBar>\n                )}\n                {threads.length > 0 ? (\n                  <List label={project.title + \" chats\"}>\n                    {threads.map((thread) => (\n                      <ThreadRow\n                        key={thread.id}\n                        thread={thread}\n                        selected={thread.id === current?.threadId}\n                        onOpen={onOpenThread && ((id) => onOpenThread(project.id, id))}\n                      />\n                    ))}\n                  </List>\n                ) : threadSearch.trim() ? (\n                  <EmptyResult query={threadSearch} onClear={() => setThreadSearch(\"\")} />\n                ) : (\n                  <Result title=\"No project chats yet\" action={newChat}>\n                    Start a chat with this project's context.\n                  </Result>\n                )}\n              </Stack>\n            ),\n          },\n          {\n            id: \"sources\",\n            label: \"Sources\",\n            panel: (\n              <Stack gap={12}>\n                {project.sources.length > 0 && (\n                  <FilterBar label=\"Find a project source\" hiddenLabel placeholder=\"Find a project source...\" query={sourceSearch} onQueryChange={setSourceSearch}>\n                    {addSource}\n                  </FilterBar>\n                )}\n                {sources.length > 0 ? (\n                  <List label={project.title + \" sources\"}>\n                    {sources.map((resource) => (\n                      <ResourceRow\n                        key={resource.id}\n                        resource={resource}\n                        selected={resource.id === current?.sourceId}\n                        onOpen={onOpenSource && ((id) => onOpenSource(project.id, id))}\n                        onPinChange={onPinSource && ((id, pinned) => onPinSource(project.id, id, pinned))}\n                      />\n                    ))}\n                  </List>\n                ) : sourceSearch.trim() ? (\n                  <EmptyResult query={sourceSearch} onClear={() => setSourceSearch(\"\")} />\n                ) : (\n                  <Result title=\"No project sources yet\" action={addSource}>\n                    Add files, links or saved work for this project.\n                  </Result>\n                )}\n              </Stack>\n            ),\n          },\n          {\n            id: \"instructions\",\n            label: \"Instructions\",\n            panel: project.instructions ? (\n              <Stack gap={12}>\n                <Text className=\"yg-project-instructions\">{project.instructions}</Text>\n                {editInstructions && <div>{editInstructions}</div>}\n              </Stack>\n            ) : (\n              <Result title=\"No instructions yet\" action={editInstructions}>\n                Set guidelines for conversations in this project.\n              </Result>\n            ),\n          },\n        ]}\n      />\n    </Stack>\n  );\n}\n\nexport function ProjectWorkspace({\n  projects,\n  projectId,\n  onProjectChange,\n  onCreateProject,\n  ...view\n}: ProjectWorkspaceProps) {\n  const [query, setQuery] = useState(\"\");\n  const project = projects.find((row) => row.id === projectId);\n  const shown = projects.filter((row) => matches(query, row.title, row.description));\n  return (\n    <section aria-label=\"Project workspace\" className=\"yg-project-workspace\">\n      <SidebarLayout label=\"Project directory\" variant=\"flat\" width=\"12.5rem\" navigation={\n        <>\n          <SidebarHeader>\n            <Stack gap={8}>\n              <Heading level={4}>Projects</Heading>\n              {projects.length > 0 && (\n                <SearchField label=\"Find a project\" placeholder=\"Find a project\" hiddenLabel size=\"compact\" value={query} onValueChange={setQuery} />\n              )}\n            </Stack>\n          </SidebarHeader>\n          <SidebarContent label=\"Available projects\">\n            {shown.map((row) => (\n              <SidebarItem key={row.id} label={row.title} active={row.id === projectId}\n                icon={row.mark && <ProjectMark project={row.mark} label=\"\" size={20} />}\n                onSelect={() => onProjectChange(row.id)} />\n            ))}\n            {!shown.length && query.trim() && <EmptyResult query={query} onClear={() => setQuery(\"\")} />}\n          </SidebarContent>\n          {onCreateProject && (\n            <SidebarFooter><Button emphasis=\"quiet\" size=\"compact\" onClick={onCreateProject}>New project</Button></SidebarFooter>\n          )}\n        </>\n      }>\n        <Stack gap={12} className=\"yg-project-main\">\n          <div><SidebarTrigger label=\"Projects\" showLabel /></div>\n          {project ? (\n          <ProjectView key={project.id} project={project} {...view} />\n          ) : (\n          <Result title={projects.length ? \"Choose a project\" : \"No projects available\"}>\n            {projects.length\n              ? \"Pick an available project to see its chats and sources.\"\n              : \"A project will appear here once it is available to you.\"}\n          </Result>\n          )}\n        </Stack>\n      </SidebarLayout>\n    </section>\n  );\n}\n"
+          "content": "\"use client\";\n\nimport { useState, type ReactNode } from \"react\";\nimport {\n  Button,\n  EmptyResult,\n  FilterBar,\n  Heading,\n  List,\n  ProjectMark,\n  ResourceRow,\n  SearchField,\n  SidebarContent,\n  SidebarFooter,\n  SidebarHeader,\n  SidebarItem,\n  SidebarLayout,\n  SidebarTrigger,\n  Stack,\n  Tabs,\n  Text,\n  ThreadRow,\n  resourceLabels,\n  type Project,\n  type WorkspaceResource,\n  type WorkspaceThread,\n} from \"@openboa/yogurt\";\n\nexport interface WorkspaceProject {\n  id: string;\n  title: string;\n  description?: string;\n  mark?: Project;\n  threads: readonly WorkspaceThread[];\n  sources: readonly WorkspaceResource[];\n  instructions?: string;\n}\n\nexport interface ProjectWorkspaceProps {\n  projects: readonly WorkspaceProject[];\n  projectId: string | null;\n  onProjectChange: (projectId: string) => void;\n  selection?: { projectId: string; threadId?: string; sourceId?: string };\n  onOpenThread?: (projectId: string, threadId: string) => void;\n  onOpenSource?: (projectId: string, sourceId: string) => void;\n  onPinSource?: (projectId: string, sourceId: string, pinned: boolean) => void;\n  onNewChat?: (projectId: string) => void;\n  onAddSource?: (projectId: string) => void;\n  onEditInstructions?: (projectId: string) => void;\n  onShare?: (projectId: string) => void;\n  onCreateProject?: () => void;\n  composer?: (projectId: string) => ReactNode;\n}\n\nfunction matches(query: string, ...fields: (string | undefined)[]) {\n  return fields.join(\" \").toLowerCase().includes(query.trim().toLowerCase());\n}\n\nfunction ProjectView({\n  project,\n  selection,\n  onOpenThread,\n  onOpenSource,\n  onPinSource,\n  onNewChat,\n  onAddSource,\n  onEditInstructions,\n  onShare,\n  composer,\n}: Omit<ProjectWorkspaceProps, \"projects\" | \"projectId\" | \"onProjectChange\" | \"onCreateProject\"> & {\n  project: WorkspaceProject;\n}) {\n  const [tab, setTab] = useState(\"chats\");\n  const [threadSearch, setThreadSearch] = useState(\"\");\n  const [sourceSearch, setSourceSearch] = useState(\"\");\n  const threads = project.threads.filter((row) => matches(threadSearch, row.title, row.preview));\n  const sources = project.sources.filter((row) => matches(sourceSearch, row.title, resourceLabels[row.kind], row.detail));\n  const current = selection?.projectId === project.id ? selection : undefined;\n  const newChat = onNewChat && (\n    <Button emphasis=\"soft\" size=\"compact\" onClick={() => onNewChat(project.id)}>New chat</Button>\n  );\n  const addSource = onAddSource && (\n    <Button emphasis=\"soft\" size=\"compact\" onClick={() => onAddSource(project.id)}>Add source</Button>\n  );\n  const editInstructions = onEditInstructions && (\n    <Button emphasis=\"soft\" size=\"compact\" onClick={() => onEditInstructions(project.id)}>Edit instructions</Button>\n  );\n\n  return (\n    <Stack gap={16} className=\"yg-project-view\">\n      <header className=\"yg-project-header\">\n        <div className=\"yg-project-identity\">\n          {project.mark && <ProjectMark project={project.mark} label=\"\" />}\n          <div>\n            <Heading level={2}>{project.title}</Heading>\n            {project.description && <Text variant=\"help\" className=\"yg-project-description\">{project.description}</Text>}\n          </div>\n        </div>\n        {onShare && (\n          <Button emphasis=\"quiet\" size=\"compact\" onClick={() => onShare(project.id)}>Share</Button>\n        )}\n      </header>\n      <Tabs\n        label=\"Project content\"\n        presentation=\"underline\"\n        value={tab}\n        onValueChange={setTab}\n        items={[\n          {\n            id: \"chats\",\n            label: \"Chats\",\n            panel: (\n              <Stack gap={12}>\n                {composer?.(project.id)}\n                {project.threads.length > 0 && (\n                  <FilterBar label=\"Find a project chat\" hiddenLabel placeholder=\"Find a project chat...\" query={threadSearch} onQueryChange={setThreadSearch}>\n                    {newChat}\n                  </FilterBar>\n                )}\n                {threads.length > 0 ? (\n                  <List label={project.title + \" chats\"}>\n                    {threads.map((thread) => (\n                      <ThreadRow\n                        key={thread.id}\n                        thread={thread}\n                        selected={thread.id === current?.threadId}\n                        onOpen={onOpenThread && ((id) => onOpenThread(project.id, id))}\n                      />\n                    ))}\n                  </List>\n                ) : threadSearch.trim() ? (\n                  <EmptyResult query={threadSearch} onClear={() => setThreadSearch(\"\")} />\n                ) : (\n                  <EmptyResult title=\"No project chats yet\" action={newChat}>\n                    Start a chat with this project's context.\n                  </EmptyResult>\n                )}\n              </Stack>\n            ),\n          },\n          {\n            id: \"sources\",\n            label: \"Sources\",\n            panel: (\n              <Stack gap={12}>\n                {project.sources.length > 0 && (\n                  <FilterBar label=\"Find a project source\" hiddenLabel placeholder=\"Find a project source...\" query={sourceSearch} onQueryChange={setSourceSearch}>\n                    {addSource}\n                  </FilterBar>\n                )}\n                {sources.length > 0 ? (\n                  <List label={project.title + \" sources\"}>\n                    {sources.map((resource) => (\n                      <ResourceRow\n                        key={resource.id}\n                        resource={resource}\n                        selected={resource.id === current?.sourceId}\n                        onOpen={onOpenSource && ((id) => onOpenSource(project.id, id))}\n                        onPinChange={onPinSource && ((id, pinned) => onPinSource(project.id, id, pinned))}\n                      />\n                    ))}\n                  </List>\n                ) : sourceSearch.trim() ? (\n                  <EmptyResult query={sourceSearch} onClear={() => setSourceSearch(\"\")} />\n                ) : (\n                  <EmptyResult title=\"No project sources yet\" action={addSource}>\n                    Add files, links or saved work for this project.\n                  </EmptyResult>\n                )}\n              </Stack>\n            ),\n          },\n          {\n            id: \"instructions\",\n            label: \"Instructions\",\n            panel: project.instructions ? (\n              <Stack gap={12}>\n                <Text className=\"yg-project-instructions\">{project.instructions}</Text>\n                {editInstructions && <div>{editInstructions}</div>}\n              </Stack>\n            ) : (\n              <EmptyResult title=\"No instructions yet\" action={editInstructions}>\n                Set guidelines for conversations in this project.\n              </EmptyResult>\n            ),\n          },\n        ]}\n      />\n    </Stack>\n  );\n}\n\nexport function ProjectWorkspace({\n  projects,\n  projectId,\n  onProjectChange,\n  onCreateProject,\n  ...view\n}: ProjectWorkspaceProps) {\n  const [query, setQuery] = useState(\"\");\n  const project = projects.find((row) => row.id === projectId);\n  const shown = projects.filter((row) => matches(query, row.title, row.description));\n  return (\n    <section aria-label=\"Project workspace\" className=\"yg-project-workspace\">\n      <SidebarLayout label=\"Project directory\" variant=\"flat\" width=\"12.5rem\" navigation={\n        <>\n          <SidebarHeader>\n            <Stack gap={8}>\n              <Heading level={4}>Projects</Heading>\n              {projects.length > 0 && (\n                <SearchField label=\"Find a project\" placeholder=\"Find a project\" hiddenLabel size=\"compact\" value={query} onValueChange={setQuery} />\n              )}\n            </Stack>\n          </SidebarHeader>\n          <SidebarContent label=\"Available projects\">\n            {shown.map((row) => (\n              <SidebarItem key={row.id} label={row.title} active={row.id === projectId}\n                icon={row.mark && <ProjectMark project={row.mark} label=\"\" size={20} />}\n                onSelect={() => onProjectChange(row.id)} />\n            ))}\n            {!shown.length && query.trim() && <EmptyResult query={query} onClear={() => setQuery(\"\")} />}\n          </SidebarContent>\n          {onCreateProject && (\n            <SidebarFooter><Button emphasis=\"quiet\" size=\"compact\" onClick={onCreateProject}>New project</Button></SidebarFooter>\n          )}\n        </>\n      }>\n        <Stack gap={12} className=\"yg-project-main\">\n          <div><SidebarTrigger label=\"Projects\" showLabel /></div>\n          {project ? (\n          <ProjectView key={project.id} project={project} {...view} />\n          ) : (\n          <EmptyResult title={projects.length ? \"Choose a project\" : \"No projects available\"}>\n            {projects.length\n              ? \"Pick an available project to see its chats and sources.\"\n              : \"A project will appear here once it is available to you.\"}\n          </EmptyResult>\n          )}\n        </Stack>\n      </SidebarLayout>\n    </section>\n  );\n}\n"
         }
       ]
     },
@@ -1392,7 +1532,7 @@
           "path": "blocks/operations-library.tsx",
           "target": "@components/blocks/operations-library.tsx",
           "type": "registry:component",
-          "content": "\"use client\";\nimport { useState, type ReactNode } from \"react\";\nimport {\n  Badge,\n  Button,\n  Card,\n  Count,\n  EmptyResult,\n  FilterBar,\n  List,\n  ListHeader,\n  ListRow,\n  Result,\n  RoutineRow,\n  Skeleton,\n  Stack,\n  Tabs,\n  type RoutineRecord,\n  type Tone,\n} from \"@openboa/yogurt\";\n\ntype Category = \"routines\" | \"skills\" | \"connections\";\ntype CapabilityState = \"ready\" | \"restricted\" | \"connected\" | \"disconnected\";\n\nexport interface CapabilityRecord {\n  id: string;\n  title: string;\n  detail: string;\n  state: CapabilityState;\n}\n\nconst states = {\n  ready: { label: \"Ready\", tone: \"success\" },\n  restricted: { label: \"Restricted\", tone: \"warning\" },\n  connected: { label: \"Connected\", tone: \"success\" },\n  disconnected: { label: \"Disconnected\", tone: \"neutral\" },\n} satisfies Record<CapabilityState, { label: string; tone: Tone }>;\n\nfunction CapabilityRows({\n  group,\n  items,\n  onInspect,\n}: {\n  group: \"skills\" | \"connections\";\n  items: readonly CapabilityRecord[];\n  onInspect?: (group: Category, id: string) => void;\n}) {\n  return (\n    <List label={group} divided>\n      {items.map((item) => {\n        const state = states[item.state];\n        return (\n          <ListRow\n            key={item.id}\n            title={item.title}\n            inlineMeta={<Badge tone={state.tone}>{state.label}</Badge>}\n            description={item.detail}\n            actions={\n              onInspect ? (\n                <Button\n                  emphasis=\"quiet\"\n                  size=\"compact\"\n                  aria-label={`Inspect ${item.title}`}\n                  onClick={() => onInspect(group, item.id)}\n                >\n                  Details\n                </Button>\n              ) : undefined\n            }\n          />\n        );\n      })}\n    </List>\n  );\n}\n\nexport function OperationsLibrary({\n  routines,\n  skills,\n  connections,\n  loading,\n  onInspect,\n  onEditRoutine,\n  onRunRoutine,\n  onAdd,\n}: {\n  routines: readonly RoutineRecord[];\n  skills: readonly CapabilityRecord[];\n  connections: readonly CapabilityRecord[];\n  loading?: boolean;\n  onInspect?: (group: Category, id: string) => void;\n  onEditRoutine?: (id: string) => void;\n  onRunRoutine?: (id: string) => void;\n  onAdd?: (group: Category) => void;\n}) {\n  const [query, setQuery] = useState(\"\");\n  const [tab, setTab] = useState<Category>(\"routines\");\n  const term = query.trim().toLowerCase();\n  const matches = (text: string) => text.toLowerCase().includes(term);\n  const visible = {\n    routines: routines.filter((r) => matches(`${r.title} ${r.cadence}`)),\n    skills: skills.filter((s) => matches(`${s.title} ${s.detail}`)),\n    connections: connections.filter((c) => matches(`${c.title} ${c.detail}`)),\n  };\n  function panel(group: Category, contents: ReactNode) {\n    if (loading) return <Skeleton label={`Loading ${group}`} />;\n    if (visible[group].length > 0) return contents;\n    if (term)\n      return <EmptyResult query={query.trim()} onClear={() => setQuery(\"\")} />;\n    return (\n      <Result\n        title={`No ${group} yet`}\n        action={\n          onAdd && (\n            <Button emphasis=\"soft\" onClick={() => onAdd(group)}>\n              {group === \"routines\"\n                ? \"Add a routine\"\n                : group === \"skills\"\n                  ? \"Add a skill\"\n                  : \"Add a connection\"}\n            </Button>\n          )\n        }\n      />\n    );\n  }\n  return (\n    <Card className=\"yg-operations-library\" density=\"compact\">\n      <Stack gap={6}>\n        <div className=\"yg-operations-toolbar\">\n          <ListHeader\n            title=\"Operations\"\n            action={!loading && <Count label={tab} value={visible[tab].length} />}\n          />\n          <FilterBar\n            label=\"Search operations\"\n            placeholder=\"Search routines, skills, or connections...\"\n            hiddenLabel\n            size=\"compact\"\n            query={query}\n            onQueryChange={setQuery}\n          />\n        </div>\n        <div aria-busy={loading || undefined}>\n          <Tabs\n            label=\"Operations type\"\n            presentation=\"underline\"\n            value={tab}\n            onValueChange={(id) => setTab(id as Category)}\n            items={[\n              {\n                id: \"routines\",\n                label: \"Routines\",\n                panel: panel(\n                  \"routines\",\n                  <ul className=\"yg-operations-list\" aria-label=\"Routines\">\n                    {visible.routines.map((routine) => (\n                      <li key={routine.id}>\n                        <RoutineRow\n                          routine={routine}\n                          onInspect={onInspect && ((id) => onInspect(\"routines\", id))}\n                          onEdit={onEditRoutine}\n                          onRun={onRunRoutine}\n                        />\n                      </li>\n                    ))}\n                  </ul>,\n                ),\n              },\n              {\n                id: \"skills\",\n                label: \"Skills\",\n                panel: panel(\n                  \"skills\",\n                  <CapabilityRows group=\"skills\" items={visible.skills} onInspect={onInspect} />,\n                ),\n              },\n              {\n                id: \"connections\",\n                label: \"Connections\",\n                panel: panel(\n                  \"connections\",\n                  <CapabilityRows group=\"connections\" items={visible.connections} onInspect={onInspect} />,\n                ),\n              },\n            ]}\n          />\n        </div>\n      </Stack>\n    </Card>\n  );\n}\n"
+          "content": "\"use client\";\nimport { useState, type ReactNode } from \"react\";\nimport {\n  Badge,\n  Button,\n  Card,\n  EmptyResult,\n  FilterBar,\n  List,\n  ListHeader,\n  ListRow,\n  RoutineRow,\n  Skeleton,\n  Stack,\n  Tabs,\n  type RoutineRecord,\n  type Tone,\n} from \"@openboa/yogurt\";\n\ntype Category = \"routines\" | \"skills\" | \"connections\";\ntype CapabilityState = \"ready\" | \"restricted\" | \"connected\" | \"disconnected\";\n\nexport interface CapabilityRecord {\n  id: string;\n  title: string;\n  detail: string;\n  state: CapabilityState;\n}\n\nconst states = {\n  ready: { label: \"Ready\", tone: \"success\" },\n  restricted: { label: \"Restricted\", tone: \"warning\" },\n  connected: { label: \"Connected\", tone: \"success\" },\n  disconnected: { label: \"Disconnected\", tone: \"neutral\" },\n} satisfies Record<CapabilityState, { label: string; tone: Tone }>;\n\nfunction CapabilityRows({\n  group,\n  items,\n  onInspect,\n}: {\n  group: \"skills\" | \"connections\";\n  items: readonly CapabilityRecord[];\n  onInspect?: (group: Category, id: string) => void;\n}) {\n  return (\n    <List label={group} divided>\n      {items.map((item) => {\n        const state = states[item.state];\n        return (\n          <ListRow\n            key={item.id}\n            title={item.title}\n            inlineMeta={<Badge tone={state.tone}>{state.label}</Badge>}\n            description={item.detail}\n            actions={\n              onInspect ? (\n                <Button\n                  emphasis=\"quiet\"\n                  size=\"compact\"\n                  aria-label={`Inspect ${item.title}`}\n                  onClick={() => onInspect(group, item.id)}\n                >\n                  Details\n                </Button>\n              ) : undefined\n            }\n          />\n        );\n      })}\n    </List>\n  );\n}\n\nexport function OperationsLibrary({\n  routines,\n  skills,\n  connections,\n  loading,\n  onInspect,\n  onEditRoutine,\n  onRunRoutine,\n  onAdd,\n}: {\n  routines: readonly RoutineRecord[];\n  skills: readonly CapabilityRecord[];\n  connections: readonly CapabilityRecord[];\n  loading?: boolean;\n  onInspect?: (group: Category, id: string) => void;\n  onEditRoutine?: (id: string) => void;\n  onRunRoutine?: (id: string) => void;\n  onAdd?: (group: Category) => void;\n}) {\n  const [query, setQuery] = useState(\"\");\n  const [tab, setTab] = useState<Category>(\"routines\");\n  const term = query.trim().toLowerCase();\n  const matches = (text: string) => text.toLowerCase().includes(term);\n  const visible = {\n    routines: routines.filter((r) => matches(`${r.title} ${r.cadence}`)),\n    skills: skills.filter((s) => matches(`${s.title} ${s.detail}`)),\n    connections: connections.filter((c) => matches(`${c.title} ${c.detail}`)),\n  };\n  function panel(group: Category, contents: ReactNode) {\n    if (loading) return <Skeleton label={`Loading ${group}`} />;\n    if (visible[group].length > 0) return contents;\n    if (term)\n      return <EmptyResult query={query.trim()} onClear={() => setQuery(\"\")} />;\n    return (\n      <EmptyResult\n        title={`No ${group} yet`}\n        action={\n          onAdd && (\n            <Button emphasis=\"soft\" onClick={() => onAdd(group)}>\n              {group === \"routines\"\n                ? \"Add a routine\"\n                : group === \"skills\"\n                  ? \"Add a skill\"\n                  : \"Add a connection\"}\n            </Button>\n          )\n        }\n      />\n    );\n  }\n  return (\n    <Card className=\"yg-operations-library\" density=\"compact\">\n      <Stack gap={6}>\n        <div className=\"yg-operations-toolbar\">\n          <ListHeader\n            title=\"Operations\"\n            action={!loading && <Badge>{`${visible[tab].length} ${tab}`}</Badge>}\n          />\n          <FilterBar\n            label=\"Search operations\"\n            placeholder=\"Search routines, skills, or connections...\"\n            hiddenLabel\n            size=\"compact\"\n            query={query}\n            onQueryChange={setQuery}\n          />\n        </div>\n        <div aria-busy={loading || undefined}>\n          <Tabs\n            label=\"Operations type\"\n            presentation=\"underline\"\n            value={tab}\n            onValueChange={(id) => setTab(id as Category)}\n            items={[\n              {\n                id: \"routines\",\n                label: \"Routines\",\n                panel: panel(\n                  \"routines\",\n                  <ul className=\"yg-operations-list\" aria-label=\"Routines\">\n                    {visible.routines.map((routine) => (\n                      <li key={routine.id}>\n                        <RoutineRow\n                          routine={routine}\n                          onInspect={onInspect && ((id) => onInspect(\"routines\", id))}\n                          onEdit={onEditRoutine}\n                          onRun={onRunRoutine}\n                        />\n                      </li>\n                    ))}\n                  </ul>,\n                ),\n              },\n              {\n                id: \"skills\",\n                label: \"Skills\",\n                panel: panel(\n                  \"skills\",\n                  <CapabilityRows group=\"skills\" items={visible.skills} onInspect={onInspect} />,\n                ),\n              },\n              {\n                id: \"connections\",\n                label: \"Connections\",\n                panel: panel(\n                  \"connections\",\n                  <CapabilityRows group=\"connections\" items={visible.connections} onInspect={onInspect} />,\n                ),\n              },\n            ]}\n          />\n        </div>\n      </Stack>\n    </Card>\n  );\n}\n"
         }
       ]
     },
@@ -1407,7 +1547,7 @@
           "path": "blocks/attention-inbox.tsx",
           "target": "@components/blocks/attention-inbox.tsx",
           "type": "registry:component",
-          "content": "\"use client\";\nimport { useEffect, useState } from \"react\";\nimport {\n  Badge,\n  Button,\n  Card,\n  ConfirmDialog,\n  Count,\n  ListHeader,\n  Receipt,\n  Result,\n  Skeleton,\n  Stack,\n  Tabs,\n  WorkEvent,\n  type DecisionRef,\n  type ReceiptRecord,\n  type WorkEventRecord,\n} from \"@openboa/yogurt\";\n\nexport interface AttentionItem extends WorkEventRecord {\n  unread: boolean;\n  attention: boolean;\n  review?: {\n    revision: string;\n    consequence: string;\n    confirmLabel: string;\n    available: boolean;\n  };\n}\n\nexport interface AttentionReceipt extends ReceiptRecord {\n  revision: string;\n}\n\nconst filters = [\n  { id: \"all\", label: \"All\" },\n  { id: \"unread\", label: \"Unread\" },\n  { id: \"attention\", label: \"Needs attention\" },\n];\n\nexport function AttentionInbox({\n  items,\n  loading,\n  onMarkRead,\n  onReview,\n  receipts,\n}: {\n  items: readonly AttentionItem[];\n  loading?: boolean;\n  onMarkRead?: (id: string) => void;\n  onReview?: (decision: DecisionRef) => void;\n  receipts?: Readonly<Record<string, AttentionReceipt | undefined>>;\n}) {\n  const [filter, setFilter] = useState(\"all\");\n  const [preview, setPreview] = useState<DecisionRef | null>(null);\n  const visible = items.filter(\n    (item) =>\n      filter === \"all\" ||\n      (filter === \"unread\" && item.unread) ||\n      (filter === \"attention\" && item.attention),\n  );\n  function receiptFor(item: AttentionItem) {\n    const receipt = receipts?.[item.id];\n    return receipt?.id === item.id && receipt.revision === item.review?.revision\n      ? receipt\n      : undefined;\n  }\n  const reviewed = !loading && items.find((item) => item.id === preview?.id);\n  const decision =\n    reviewed && reviewed.review?.revision === preview?.revision && reviewed.review\n      ? {\n          ...reviewed.review,\n          id: reviewed.id,\n          title: reviewed.title,\n          available:\n            reviewed.review.available &&\n            receiptFor(reviewed)?.state !== \"pending\" &&\n            receiptFor(reviewed)?.state !== \"confirmed\",\n        }\n      : null;\n  const canShowPreview = Boolean(decision && onReview);\n  useEffect(() => {\n    if (preview && !canShowPreview) setPreview(null);\n  }, [canShowPreview, preview]);\n  function renderList(tabId: string) {\n    const filtered = items.filter(\n      (item) =>\n        tabId === \"all\" ||\n        (tabId === \"unread\" && item.unread) ||\n        (tabId === \"attention\" && item.attention),\n    );\n    if (loading) return <Skeleton label=\"Loading attention items\" />;\n    if (filtered.length === 0) {\n      return (\n        <Result\n          title={\n            tabId === \"all\"\n              ? \"You're all caught up\"\n              : tabId === \"unread\"\n                ? \"No unread items\"\n                : \"Nothing needs attention\"\n          }\n          action={\n            tabId !== \"all\" && (\n              <Button emphasis=\"soft\" onClick={() => setFilter(\"all\")}>\n                Show all\n              </Button>\n            )\n          }\n        />\n      );\n    }\n    return (\n      <ul className=\"yg-operations-list\" aria-label=\"Attention items\">\n        {filtered.map((item) => {\n          const current = receiptFor(item);\n          const canReview =\n            item.review &&\n            onReview &&\n            current?.state !== \"pending\" &&\n            current?.state !== \"confirmed\";\n          const inlineStatus = (item.unread || item.attention) ? (\n            <>\n              {item.attention && <Badge tone=\"warning\">Needs attention</Badge>}\n              {item.unread && <span className=\"yg-signal-dot\" role=\"img\" aria-label=\"Unread\" />}\n            </>\n          ) : undefined;\n          const rowActions = (canReview || (item.unread && onMarkRead)) ? (\n            <>\n              {item.unread && onMarkRead && (\n                <Button\n                  emphasis=\"quiet\"\n                  size=\"compact\"\n                  aria-label={`Mark ${item.title} as read`}\n                  onClick={() => onMarkRead(item.id)}\n                >\n                  Mark read\n                </Button>\n              )}\n              {canReview && item.review && (\n                <Button\n                  emphasis=\"soft\"\n                  size=\"compact\"\n                  aria-label={`Review ${item.title}`}\n                  onClick={() => {\n                    if (item.review) setPreview({ id: item.id, revision: item.review.revision });\n                  }}\n                >\n                  Review\n                </Button>\n              )}\n            </>\n          ) : undefined;\n          return (\n            <li className=\"yg-attention-item\" key={item.id}>\n              <WorkEvent\n                event={item}\n                hideStateBadge={item.attention}\n                inlineMeta={inlineStatus}\n                actions={rowActions}\n              />\n              {current && <Receipt record={current} />}\n            </li>\n          );\n        })}\n      </ul>\n    );\n  }\n  return (\n    <Card className=\"yg-attention-inbox\">\n      <Stack gap={12}>\n        <ListHeader\n          title=\"Attention\"\n          action={!loading && <Count label=\"items\" value={visible.length} />}\n        />\n        <Tabs\n          label=\"Filter attention\"\n          presentation=\"underline\"\n          value={filter}\n          onValueChange={setFilter}\n          items={filters.map((entry) => ({\n            id: entry.id,\n            label: entry.label,\n            panel: renderList(entry.id),\n          }))}\n        />\n        {decision && onReview && (\n          <ConfirmDialog\n            decision={decision}\n            open\n            onOpenChange={(open) => {\n              if (!open) setPreview(null);\n            }}\n            onConfirm={onReview}\n          />\n        )}\n      </Stack>\n    </Card>\n  );\n}\n"
+          "content": "\"use client\";\nimport { useEffect, useState } from \"react\";\nimport {\n  Badge,\n  Button,\n  Card,\n  ConfirmDialog,\n  EmptyResult,\n  ListHeader,\n  Receipt,\n  Skeleton,\n  Stack,\n  Tabs,\n  WorkEvent,\n  type DecisionRef,\n  type ReceiptRecord,\n  type WorkEventRecord,\n} from \"@openboa/yogurt\";\n\nexport interface AttentionItem extends WorkEventRecord {\n  unread: boolean;\n  attention: boolean;\n  review?: {\n    revision: string;\n    consequence: string;\n    confirmLabel: string;\n    available: boolean;\n  };\n}\n\nexport interface AttentionReceipt extends ReceiptRecord {\n  revision: string;\n}\n\nconst filters = [\n  { id: \"all\", label: \"All\" },\n  { id: \"unread\", label: \"Unread\" },\n  { id: \"attention\", label: \"Needs attention\" },\n];\n\nexport function AttentionInbox({\n  items,\n  loading,\n  onMarkRead,\n  onReview,\n  receipts,\n}: {\n  items: readonly AttentionItem[];\n  loading?: boolean;\n  onMarkRead?: (id: string) => void;\n  onReview?: (decision: DecisionRef) => void;\n  receipts?: Readonly<Record<string, AttentionReceipt | undefined>>;\n}) {\n  const [filter, setFilter] = useState(\"all\");\n  const [preview, setPreview] = useState<DecisionRef | null>(null);\n  const visible = items.filter(\n    (item) =>\n      filter === \"all\" ||\n      (filter === \"unread\" && item.unread) ||\n      (filter === \"attention\" && item.attention),\n  );\n  function receiptFor(item: AttentionItem) {\n    const receipt = receipts?.[item.id];\n    return receipt?.id === item.id && receipt.revision === item.review?.revision\n      ? receipt\n      : undefined;\n  }\n  const reviewed = !loading && items.find((item) => item.id === preview?.id);\n  const decision =\n    reviewed && reviewed.review?.revision === preview?.revision && reviewed.review\n      ? {\n          ...reviewed.review,\n          id: reviewed.id,\n          title: reviewed.title,\n          available:\n            reviewed.review.available &&\n            receiptFor(reviewed)?.state !== \"pending\" &&\n            receiptFor(reviewed)?.state !== \"confirmed\",\n        }\n      : null;\n  const canShowPreview = Boolean(decision && onReview);\n  useEffect(() => {\n    if (preview && !canShowPreview) setPreview(null);\n  }, [canShowPreview, preview]);\n  function renderList(tabId: string) {\n    const filtered = items.filter(\n      (item) =>\n        tabId === \"all\" ||\n        (tabId === \"unread\" && item.unread) ||\n        (tabId === \"attention\" && item.attention),\n    );\n    if (loading) return <Skeleton label=\"Loading attention items\" />;\n    if (filtered.length === 0) {\n      return (\n        <EmptyResult\n          title={\n            tabId === \"all\"\n              ? \"You're all caught up\"\n              : tabId === \"unread\"\n                ? \"No unread items\"\n                : \"Nothing needs attention\"\n          }\n          action={\n            tabId !== \"all\" && (\n              <Button emphasis=\"soft\" onClick={() => setFilter(\"all\")}>\n                Show all\n              </Button>\n            )\n          }\n        />\n      );\n    }\n    return (\n      <ul className=\"yg-operations-list\" aria-label=\"Attention items\">\n        {filtered.map((item) => {\n          const current = receiptFor(item);\n          const canReview =\n            item.review &&\n            onReview &&\n            current?.state !== \"pending\" &&\n            current?.state !== \"confirmed\";\n          const inlineStatus = (item.unread || item.attention) ? (\n            <>\n              {item.attention && <Badge tone=\"warning\">Needs attention</Badge>}\n              {item.unread && <span className=\"yg-signal-dot\" role=\"img\" aria-label=\"Unread\" />}\n            </>\n          ) : undefined;\n          const rowActions = (canReview || (item.unread && onMarkRead)) ? (\n            <>\n              {item.unread && onMarkRead && (\n                <Button\n                  emphasis=\"quiet\"\n                  size=\"compact\"\n                  aria-label={`Mark ${item.title} as read`}\n                  onClick={() => onMarkRead(item.id)}\n                >\n                  Mark read\n                </Button>\n              )}\n              {canReview && item.review && (\n                <Button\n                  emphasis=\"soft\"\n                  size=\"compact\"\n                  aria-label={`Review ${item.title}`}\n                  onClick={() => {\n                    if (item.review) setPreview({ id: item.id, revision: item.review.revision });\n                  }}\n                >\n                  Review\n                </Button>\n              )}\n            </>\n          ) : undefined;\n          return (\n            <li className=\"yg-attention-item\" key={item.id}>\n              <WorkEvent\n                event={item}\n                hideStateBadge={item.attention}\n                inlineMeta={inlineStatus}\n                actions={rowActions}\n              />\n              {current && <Receipt record={current} />}\n            </li>\n          );\n        })}\n      </ul>\n    );\n  }\n  return (\n    <Card className=\"yg-attention-inbox\">\n      <Stack gap={12}>\n        <ListHeader\n          title=\"Attention\"\n          action={!loading && <Badge>{`${visible.length} items`}</Badge>}\n        />\n        <Tabs\n          label=\"Filter attention\"\n          presentation=\"underline\"\n          value={filter}\n          onValueChange={setFilter}\n          items={filters.map((entry) => ({\n            id: entry.id,\n            label: entry.label,\n            panel: renderList(entry.id),\n          }))}\n        />\n        {decision && onReview && (\n          <ConfirmDialog\n            decision={decision}\n            open\n            onOpenChange={(open) => {\n              if (!open) setPreview(null);\n            }}\n            onConfirm={onReview}\n          />\n        )}\n      </Stack>\n    </Card>\n  );\n}\n"
         }
       ]
     },
@@ -1467,7 +1607,7 @@
           "path": "blocks/run-inspector.tsx",
           "target": "@components/blocks/run-inspector.tsx",
           "type": "registry:component",
-          "content": "\"use client\";\nimport { useId, type ReactNode } from \"react\";\nimport {\n  Badge,\n  Button,\n  ButtonGroup,\n  Card,\n  Heading,\n  List,\n  ListRow,\n  Result,\n  Skeleton,\n  Stack,\n  Status,\n  Text,\n  Trace,\n  type Tone,\n  type TraceEvent,\n} from \"@openboa/yogurt\";\n\nconst states = {\n  queued: { label: \"Queued\", tone: \"neutral\" },\n  running: { label: \"Running\", tone: \"neutral\" },\n  blocked: { label: \"Blocked\", tone: \"warning\" },\n  failed: { label: \"Failed\", tone: \"danger\" },\n  complete: { label: \"Complete\", tone: \"success\" },\n  cancelled: { label: \"Cancelled\", tone: \"neutral\" },\n} satisfies Record<string, { label: string; tone: Tone }>;\n\nexport interface RunRecord {\n  id: string;\n  title: string;\n  time?: string;\n  state: keyof typeof states;\n  summary?: string;\n  steps: readonly TraceEvent[];\n  result?: ReactNode;\n  canRetry?: boolean;\n  canCancel?: boolean;\n  pending?: boolean;\n}\n\nexport function RunInspector({\n  runs,\n  selectedId,\n  onSelect,\n  onRetry,\n  onCancel,\n  renderResult,\n  loading,\n}: {\n  runs: readonly RunRecord[];\n  selectedId?: string;\n  onSelect: (id: string) => void;\n  onRetry?: (id: string) => void;\n  onCancel?: (id: string) => void;\n  renderResult?: (run: RunRecord) => ReactNode;\n  loading?: boolean;\n}) {\n  const detailId = useId();\n  const current = runs.find((run) => run.id === selectedId);\n  const status = current && states[current.state];\n  const canRetry =\n    current?.canRetry && (current.state === \"blocked\" || current.state === \"failed\");\n  const canCancel =\n    current?.canCancel &&\n    (current.state === \"queued\" || current.state === \"running\" || current.state === \"blocked\");\n  return (\n    <div className=\"yg-run-inspector\">\n      <div role=\"region\" aria-label=\"Run history\" className=\"yg-run-inspector-layout\">\n      <Card title=\"Run history\" density=\"compact\">\n        {loading ? (\n          <Skeleton label=\"Loading runs\" />\n        ) : runs.length === 0 ? (\n          <Result title=\"No runs yet\" />\n        ) : (\n          <List label=\"Runs\" divided>\n            {runs.map((run) => (\n              <ListRow\n                key={run.id}\n                title={run.title}\n                inlineMeta={\n                  <Badge tone={states[run.state].tone}>\n                    {states[run.state].label}\n                  </Badge>\n                }\n                description={run.time}\n                current={run.id === selectedId}\n                onActivate={() => onSelect(run.id)}\n              />\n            ))}\n          </List>\n        )}\n      </Card>\n      {!loading && runs.length > 0 && (\n        current && status ? (\n          <Card\n            key={current.id}\n            title={current.title}\n            description={current.summary}\n            headerAction={<Status tone={status.tone}>{status.label}</Status>}\n            action={\n              ((canRetry && onRetry) || (canCancel && onCancel)) ? (\n                <ButtonGroup label=\"Run actions\" justify=\"end\">\n                  {canCancel && onCancel && (\n                    <Button\n                      emphasis=\"quiet\"\n                      size=\"compact\"\n                      pending={current.pending}\n                      onClick={() => onCancel(current.id)}\n                    >\n                      Cancel run\n                    </Button>\n                  )}\n                  {canRetry && onRetry && (\n                    <Button\n                      emphasis=\"filled\"\n                      tone=\"brand\"\n                      pending={current.pending}\n                      onClick={() => onRetry(current.id)}\n                    >\n                      Retry run\n                    </Button>\n                  )}\n                </ButtonGroup>\n              ) : undefined\n            }\n          >\n            <Stack role=\"region\" aria-labelledby={detailId} gap={12}>\n              <span id={detailId} className=\"yg-sr-only\">{current.title}</span>\n              {current.steps.length > 0 && <Trace label=\"Steps\" events={[...current.steps]} />}\n              {(current.result != null || renderResult) && (\n                <Stack gap={4}>\n                  <Heading level={4}>Result</Heading>\n                  {current.result}\n                  {renderResult?.(current)}\n                </Stack>\n              )}\n            </Stack>\n          </Card>\n        ) : (\n          <Card density=\"compact\">\n            <Result title=\"Select a run to see its details\" />\n          </Card>\n        )\n      )}\n      </div>\n    </div>\n  );\n}\n"
+          "content": "\"use client\";\nimport { useId, type ReactNode } from \"react\";\nimport {\n  Badge,\n  Button,\n  ButtonGroup,\n  Card,\n  EmptyResult,\n  Heading,\n  List,\n  ListRow,\n  Skeleton,\n  Stack,\n  Status,\n  Text,\n  Trace,\n  type Tone,\n  type TraceEvent,\n} from \"@openboa/yogurt\";\n\nconst states = {\n  queued: { label: \"Queued\", tone: \"neutral\" },\n  running: { label: \"Running\", tone: \"neutral\" },\n  blocked: { label: \"Blocked\", tone: \"warning\" },\n  failed: { label: \"Failed\", tone: \"danger\" },\n  complete: { label: \"Complete\", tone: \"success\" },\n  cancelled: { label: \"Cancelled\", tone: \"neutral\" },\n} satisfies Record<string, { label: string; tone: Tone }>;\n\nexport interface RunRecord {\n  id: string;\n  title: string;\n  time?: string;\n  state: keyof typeof states;\n  summary?: string;\n  steps: readonly TraceEvent[];\n  result?: ReactNode;\n  canRetry?: boolean;\n  canCancel?: boolean;\n  pending?: boolean;\n}\n\nexport function RunInspector({\n  runs,\n  selectedId,\n  onSelect,\n  onRetry,\n  onCancel,\n  renderResult,\n  loading,\n}: {\n  runs: readonly RunRecord[];\n  selectedId?: string;\n  onSelect: (id: string) => void;\n  onRetry?: (id: string) => void;\n  onCancel?: (id: string) => void;\n  renderResult?: (run: RunRecord) => ReactNode;\n  loading?: boolean;\n}) {\n  const detailId = useId();\n  const current = runs.find((run) => run.id === selectedId);\n  const status = current && states[current.state];\n  const canRetry =\n    current?.canRetry && (current.state === \"blocked\" || current.state === \"failed\");\n  const canCancel =\n    current?.canCancel &&\n    (current.state === \"queued\" || current.state === \"running\" || current.state === \"blocked\");\n  return (\n    <div className=\"yg-run-inspector\">\n      <div role=\"region\" aria-label=\"Run history\" className=\"yg-run-inspector-layout\">\n      <Card title=\"Run history\" density=\"compact\">\n        {loading ? (\n          <Skeleton label=\"Loading runs\" />\n        ) : runs.length === 0 ? (\n          <EmptyResult title=\"No runs yet\" />\n        ) : (\n          <List label=\"Runs\" divided>\n            {runs.map((run) => (\n              <ListRow\n                key={run.id}\n                title={run.title}\n                inlineMeta={\n                  <Badge tone={states[run.state].tone}>\n                    {states[run.state].label}\n                  </Badge>\n                }\n                description={run.time}\n                current={run.id === selectedId}\n                onActivate={() => onSelect(run.id)}\n              />\n            ))}\n          </List>\n        )}\n      </Card>\n      {!loading && runs.length > 0 && (\n        current && status ? (\n          <Card\n            key={current.id}\n            title={current.title}\n            description={current.summary}\n            headerAction={<Status tone={status.tone}>{status.label}</Status>}\n            action={\n              ((canRetry && onRetry) || (canCancel && onCancel)) ? (\n                <ButtonGroup label=\"Run actions\" justify=\"end\">\n                  {canCancel && onCancel && (\n                    <Button\n                      emphasis=\"quiet\"\n                      size=\"compact\"\n                      pending={current.pending}\n                      onClick={() => onCancel(current.id)}\n                    >\n                      Cancel run\n                    </Button>\n                  )}\n                  {canRetry && onRetry && (\n                    <Button\n                      emphasis=\"filled\"\n                      tone=\"brand\"\n                      pending={current.pending}\n                      onClick={() => onRetry(current.id)}\n                    >\n                      Retry run\n                    </Button>\n                  )}\n                </ButtonGroup>\n              ) : undefined\n            }\n          >\n            <Stack role=\"region\" aria-labelledby={detailId} gap={12}>\n              <span id={detailId} className=\"yg-sr-only\">{current.title}</span>\n              {current.steps.length > 0 && <Trace label=\"Steps\" events={[...current.steps]} />}\n              {(current.result != null || renderResult) && (\n                <Stack gap={4}>\n                  <Heading level={4}>Result</Heading>\n                  {current.result}\n                  {renderResult?.(current)}\n                </Stack>\n              )}\n            </Stack>\n          </Card>\n        ) : (\n          <Card density=\"compact\">\n            <EmptyResult title=\"Select a run to see its details\" />\n          </Card>\n        )\n      )}\n      </div>\n    </div>\n  );\n}\n"
         }
       ]
     },
@@ -1497,7 +1637,7 @@
           "path": "blocks/project-sidebar.tsx",
           "target": "@components/blocks/project-sidebar.tsx",
           "type": "registry:component",
-          "content": "\"use client\";\n\nimport { useState, type ReactNode } from \"react\";\nimport {\n  Count, Heading, IconButton, Inline, ProjectMark, SearchField, SidebarContent,\n  SidebarFooter, SidebarGroup, SidebarHeader, SidebarItem, SidebarSubmenu, Stack, Text,\n  type Project,\n} from \"@openboa/yogurt\";\n\ntype Destination = { id: string; title: string; href?: string; unread?: number };\n\nexport function ProjectSidebar({\n  title, mark, sections, currentId, onSelect, onAdd, footer,\n}: {\n  title: string;\n  mark: Project;\n  sections: readonly { id: string; title: string; icon?: ReactNode; items: readonly Destination[] }[];\n  currentId?: string;\n  onSelect?: (id: string) => void;\n  onAdd?: () => void;\n  footer?: ReactNode;\n}) {\n  const [query, setQuery] = useState(\"\");\n  const term = query.trim().toLowerCase();\n  const visible = sections.map((section) => ({\n    ...section,\n    items: section.title.toLowerCase().includes(term) ? section.items :\n      section.items.filter((item) => item.title.toLowerCase().includes(term)),\n  })).filter((section) => section.items.length > 0);\n\n  return (\n    <>\n      <SidebarHeader compact={<ProjectMark project={mark} label=\"\" size={24} />}>\n        <Stack gap={8}>\n          <Inline gap={8}><ProjectMark project={mark} label=\"\" size={20} /><Heading level={4}>{title}</Heading></Inline>\n          <SearchField label=\"Find a view\" placeholder=\"Find a view\" hiddenLabel size=\"compact\" value={query} onValueChange={setQuery} />\n        </Stack>\n      </SidebarHeader>\n      <SidebarContent label={title + \" views\"}>\n        <SidebarGroup label=\"Workspace\" action={onAdd &&\n          <IconButton icon=\"plus\" size=\"compact\" label=\"Add project view\" onClick={onAdd} />}>\n          {visible.map((section) => (\n            <SidebarSubmenu key={section.id} label={section.title} icon={section.icon}\n              containsCurrent={section.items.some((item) => item.id === currentId)} defaultOpen>\n              {section.items.map((item) => (\n                <SidebarItem key={item.id} label={item.title} href={item.href}\n                  active={item.id === currentId} onSelect={onSelect && (() => onSelect(item.id))}\n                  badge={item.unread ? <Count value={item.unread} label=\"unread\" /> : undefined} />\n              ))}\n            </SidebarSubmenu>\n          ))}\n          {!visible.length && <Text variant=\"help\">{term ? \"No matching views.\" : \"No project views yet.\"}</Text>}\n        </SidebarGroup>\n      </SidebarContent>\n      {footer && <SidebarFooter>{footer}</SidebarFooter>}\n    </>\n  );\n}\n"
+          "content": "\"use client\";\n\nimport { useState, type ReactNode } from \"react\";\nimport {\n  Badge, Heading, IconButton, Inline, ProjectMark, SearchField, SidebarContent,\n  SidebarFooter, SidebarGroup, SidebarHeader, SidebarItem, SidebarSubmenu, Stack, Text,\n  type Project,\n} from \"@openboa/yogurt\";\n\ntype Destination = { id: string; title: string; href?: string; unread?: number };\n\nexport function ProjectSidebar({\n  title, mark, sections, currentId, onSelect, onAdd, footer,\n}: {\n  title: string;\n  mark: Project;\n  sections: readonly { id: string; title: string; icon?: ReactNode; items: readonly Destination[] }[];\n  currentId?: string;\n  onSelect?: (id: string) => void;\n  onAdd?: () => void;\n  footer?: ReactNode;\n}) {\n  const [query, setQuery] = useState(\"\");\n  const term = query.trim().toLowerCase();\n  const visible = sections.map((section) => ({\n    ...section,\n    items: section.title.toLowerCase().includes(term) ? section.items :\n      section.items.filter((item) => item.title.toLowerCase().includes(term)),\n  })).filter((section) => section.items.length > 0);\n\n  return (\n    <>\n      <SidebarHeader compact={<ProjectMark project={mark} label=\"\" size={24} />}>\n        <Stack gap={8}>\n          <Inline gap={8}><ProjectMark project={mark} label=\"\" size={20} /><Heading level={4}>{title}</Heading></Inline>\n          <SearchField label=\"Find a view\" placeholder=\"Find a view\" hiddenLabel size=\"compact\" value={query} onValueChange={setQuery} />\n        </Stack>\n      </SidebarHeader>\n      <SidebarContent label={title + \" views\"}>\n        <SidebarGroup label=\"Workspace\" action={onAdd &&\n          <IconButton icon=\"plus\" size=\"compact\" label=\"Add project view\" onClick={onAdd} />}>\n          {visible.map((section) => (\n            <SidebarSubmenu key={section.id} label={section.title} icon={section.icon}\n              containsCurrent={section.items.some((item) => item.id === currentId)} defaultOpen>\n              {section.items.map((item) => (\n                <SidebarItem key={item.id} label={item.title} href={item.href}\n                  active={item.id === currentId} onSelect={onSelect && (() => onSelect(item.id))}\n                  badge={item.unread ? <Badge aria-label={`${item.unread} unread`}>{item.unread}</Badge> : undefined} />\n              ))}\n            </SidebarSubmenu>\n          ))}\n          {!visible.length && <Text variant=\"help\">{term ? \"No matching views.\" : \"No project views yet.\"}</Text>}\n        </SidebarGroup>\n      </SidebarContent>\n      {footer && <SidebarFooter>{footer}</SidebarFooter>}\n    </>\n  );\n}\n"
         }
       ]
     },
@@ -1517,169 +1657,15 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-file-drop",
-      "type": "registry:ui",
-      "title": "FileDrop",
-      "description": "Select or drop files for a host-managed upload.",
-      "files": [
-        {
-          "path": "ui/motion-file-drop.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { FileDrop } from \"@openboa/yogurt/motion-file-drop\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-focus-picker",
-      "type": "registry:ui",
-      "title": "FocusPicker",
-      "description": "Choose one focus preference from named choices.",
-      "files": [
-        {
-          "path": "ui/motion-focus-picker.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { FocusPicker } from \"@openboa/yogurt/motion-focus-picker\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-plan-switch",
-      "type": "registry:ui",
-      "title": "PlanSwitch",
-      "description": "Choose between described plan options.",
-      "files": [
-        {
-          "path": "ui/motion-plan-switch.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { PlanSwitch } from \"@openboa/yogurt/motion-plan-switch\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-letter-limit",
-      "type": "registry:ui",
-      "title": "LetterLimit",
-      "description": "Edit short text with a visible character limit.",
-      "files": [
-        {
-          "path": "ui/motion-letter-limit.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { LetterLimit } from \"@openboa/yogurt/motion-letter-limit\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-morph-tooltip",
-      "type": "registry:ui",
-      "title": "MorphTooltip",
-      "description": "Reveal a short contextual explanation.",
-      "files": [
-        {
-          "path": "ui/motion-morph-tooltip.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { MorphTooltip } from \"@openboa/yogurt/motion-morph-tooltip\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-spring-dropdown",
-      "type": "registry:ui",
-      "title": "SpringDropdown",
-      "description": "Select an option from an animated anchored list.",
-      "files": [
-        {
-          "path": "ui/motion-spring-dropdown.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { SpringDropdown } from \"@openboa/yogurt/motion-spring-dropdown\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-command-button",
-      "type": "registry:ui",
-      "title": "CommandButton",
-      "description": "Open and choose a named command.",
-      "files": [
-        {
-          "path": "ui/motion-command-button.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { CommandButton } from \"@openboa/yogurt/motion-command-button\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-morph-tooltip-bar",
-      "type": "registry:ui",
-      "title": "MorphTooltipBar",
-      "description": "Choose a named tool from a compact bar with animated detail.",
-      "files": [
-        {
-          "path": "ui/motion-morph-tooltip-bar.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { MorphTooltipBar } from \"@openboa/yogurt/motion-morph-tooltip-bar\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-storage-meter",
-      "type": "registry:ui",
-      "title": "StorageMeter",
-      "description": "Show observed storage usage and optional categories.",
-      "files": [
-        {
-          "path": "ui/motion-storage-meter.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { StorageMeter } from \"@openboa/yogurt/motion-storage-meter\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "motion-activity-island",
       "type": "registry:ui",
       "title": "ActivityIsland",
-      "description": "Reveal short activity details from a compact summary.",
+      "description": "Reveal short activity details from a compact Top-Layer pill.",
       "files": [
         {
           "path": "ui/motion-activity-island.tsx",
           "type": "registry:ui",
           "content": "\"use client\";\n\nexport { ActivityIsland } from \"@openboa/yogurt/motion-activity-island\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-loading-success-button",
-      "type": "registry:ui",
-      "title": "LoadingSuccessButton",
-      "description": "Show a host-reported action state.",
-      "files": [
-        {
-          "path": "ui/motion-loading-success-button.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { LoadingSuccessButton } from \"@openboa/yogurt/motion-loading-success-button\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-copy-button",
-      "type": "registry:ui",
-      "title": "CopyButton",
-      "description": "Copy supplied text and report the observed result.",
-      "files": [
-        {
-          "path": "ui/motion-copy-button.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { CopyButton } from \"@openboa/yogurt/motion-copy-button\";\n"
         }
       ]
     },
@@ -1699,38 +1685,10 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-ghost-suggestion",
-      "type": "registry:ui",
-      "title": "GhostSuggestion",
-      "description": "Offer an inline text completion.",
-      "files": [
-        {
-          "path": "ui/motion-ghost-suggestion.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { GhostSuggestion } from \"@openboa/yogurt/motion-ghost-suggestion\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-prompt-box",
-      "type": "registry:ui",
-      "title": "PromptBox",
-      "description": "Prepare and submit a short request.",
-      "files": [
-        {
-          "path": "ui/motion-prompt-box.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { PromptBox } from \"@openboa/yogurt/motion-prompt-box\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "motion-thinking-indicator",
       "type": "registry:ui",
       "title": "ThinkingIndicator",
-      "description": "Show an active thinking state.",
+      "description": "Signal active reasoning before streamed content appears.",
       "files": [
         {
           "path": "ui/motion-thinking-indicator.tsx",
@@ -1741,122 +1699,10 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-expand-card",
-      "type": "registry:ui",
-      "title": "ExpandCard",
-      "description": "Reveal supporting card details.",
-      "files": [
-        {
-          "path": "ui/motion-expand-card.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { ExpandCard } from \"@openboa/yogurt/motion-expand-card\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-fan-cards",
-      "type": "registry:ui",
-      "title": "FanCards",
-      "description": "Browse a small stack of related cards.",
-      "files": [
-        {
-          "path": "ui/motion-fan-cards.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { FanCards } from \"@openboa/yogurt/motion-fan-cards\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-stat-card",
-      "type": "registry:ui",
-      "title": "StatCard",
-      "description": "Present a labeled metric with a small series.",
-      "files": [
-        {
-          "path": "ui/motion-stat-card.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { StatCard } from \"@openboa/yogurt/motion-stat-card\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-profile-card",
-      "type": "registry:ui",
-      "title": "ProfileCard",
-      "description": "Present a named profile and related actions.",
-      "files": [
-        {
-          "path": "ui/motion-profile-card.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { ProfileCard } from \"@openboa/yogurt/motion-profile-card\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-range-slider",
-      "type": "registry:ui",
-      "title": "RangeSlider",
-      "description": "Choose a bounded value or interval.",
-      "files": [
-        {
-          "path": "ui/motion-range-slider.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { RangeSlider } from \"@openboa/yogurt/motion-range-slider\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-password-strength",
-      "type": "registry:ui",
-      "title": "PasswordStrength",
-      "description": "Show password entry and local strength guidance.",
-      "files": [
-        {
-          "path": "ui/motion-password-strength.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { PasswordStrength } from \"@openboa/yogurt/motion-password-strength\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-checkbox-list",
-      "type": "registry:ui",
-      "title": "CheckboxList",
-      "description": "Choose several independent options.",
-      "files": [
-        {
-          "path": "ui/motion-checkbox-list.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { CheckboxList } from \"@openboa/yogurt/motion-checkbox-list\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-detent-dial",
-      "type": "registry:ui",
-      "title": "DetentDial",
-      "description": "Choose one option along a discrete dial.",
-      "files": [
-        {
-          "path": "ui/motion-detent-dial.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { DetentDial } from \"@openboa/yogurt/motion-detent-dial\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "motion-hold-button",
       "type": "registry:ui",
       "title": "HoldButton",
-      "description": "Require a deliberate hold before a host action.",
+      "description": "Require a sustained press-and-hold before committing a high-stakes action.",
       "files": [
         {
           "path": "ui/motion-hold-button.tsx",
@@ -1867,24 +1713,10 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-slide-confirm",
-      "type": "registry:ui",
-      "title": "SlideConfirm",
-      "description": "Request a deliberate slide or accessible equivalent.",
-      "files": [
-        {
-          "path": "ui/motion-slide-confirm.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { SlideConfirm } from \"@openboa/yogurt/motion-slide-confirm\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "motion-task-list",
       "type": "registry:ui",
       "title": "TaskList",
-      "description": "Show host-provided task states and details.",
+      "description": "Display multi-step agent execution progress with expandable substeps.",
       "files": [
         {
           "path": "ui/motion-task-list.tsx",
@@ -1895,15 +1727,57 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-cart-button",
+      "name": "motion-copy-button",
       "type": "registry:ui",
-      "title": "CartButton",
-      "description": "Adjust a host-owned quantity.",
+      "title": "CopyButton",
+      "description": "Copy supplied text and report the observed result.",
       "files": [
         {
-          "path": "ui/motion-cart-button.tsx",
+          "path": "ui/motion-copy-button.tsx",
           "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { CartButton } from \"@openboa/yogurt/motion-cart-button\";\n"
+          "content": "\"use client\";\n\nexport { CopyButton } from \"@openboa/yogurt/motion-copy-button\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "motion-file-drop",
+      "type": "registry:ui",
+      "title": "FileDrop",
+      "description": "Select or drop files for a host-managed upload.",
+      "files": [
+        {
+          "path": "ui/motion-file-drop.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { FileDrop } from \"@openboa/yogurt/motion-file-drop\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "motion-meter",
+      "type": "registry:ui",
+      "title": "Meter",
+      "description": "Show observed quota or capacity usage with optional categories.",
+      "files": [
+        {
+          "path": "ui/motion-meter.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { Meter } from \"@openboa/yogurt/motion-meter\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "motion-metric-card",
+      "type": "registry:ui",
+      "title": "MetricCard",
+      "description": "Display tabular KPI figures with currency splitting and market-aware deltas.",
+      "files": [
+        {
+          "path": "ui/motion-metric-card.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { MetricCard } from \"@openboa/yogurt/motion-metric-card\";\n"
         }
       ]
     }

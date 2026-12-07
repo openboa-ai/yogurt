@@ -3,7 +3,7 @@
   "name": "motion-activity-island",
   "type": "registry:ui",
   "title": "ActivityIsland",
-  "description": "Reveal short activity details from a compact summary.",
+  "description": "Reveal short activity details from a compact Top-Layer pill.",
   "files": [
     {
       "path": "ui/motion-activity-island.tsx",

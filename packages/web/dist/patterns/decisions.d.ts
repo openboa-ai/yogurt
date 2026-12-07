@@ -12,12 +12,15 @@ export interface DecisionRef {
     id: string;
     revision: string;
 }
-export declare function ConfirmDialog({ decision, open, onOpenChange, onConfirm, pending, }: {
+export declare function ConfirmDialog({ decision, open, onOpenChange, onConfirm, pending, autoClose, confirmAction, children, }: {
     decision: Decision;
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    onConfirm: (original: DecisionRef) => void;
+    onConfirm: (original: DecisionRef) => void | Promise<unknown>;
     pending?: boolean;
+    autoClose?: boolean;
+    confirmAction?: ReactNode;
+    children?: ReactNode;
 }): import("react/jsx-runtime").JSX.Element;
 export interface ReceiptRecord {
     id: string;

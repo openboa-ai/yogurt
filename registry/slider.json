@@ -8,7 +8,7 @@
     {
       "path": "ui/slider.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nexport { Slider, RangeSlider } from \"@openboa/yogurt/slider\";\n"
+      "content": "\"use client\";\n\nexport { Slider } from \"@openboa/yogurt/slider\";\n"
     }
   ]
 }

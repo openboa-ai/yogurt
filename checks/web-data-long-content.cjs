@@ -9,12 +9,11 @@ const bundle = buildSync({
     import React from 'react';
     import { createRoot } from 'react-dom/client';
     import { Card } from './packages/web/src/patterns/editorial.tsx';
-    import { Chart } from './packages/web/src/controls/data.tsx';
-    import { StatCard } from './packages/web/src/patterns/motion-cards.tsx';
+    import { Chart, MetricCard } from './packages/web/src/controls/data.tsx';
     const long = 'UnbrokenWorkspaceName'.repeat(6);
     createRoot(document.getElementById('data-long-fixture'), { identifierPrefix: 'dlc-' }).render(<>
       <Card title={long} description={long}><span>{long}</span></Card>
-      <StatCard label={long} value={1234567890123456} detail="Change" />
+      <MetricCard label={long} value={1234567890123456} detail="Change" />
       <Chart title={long} series="Items" points={[{id:'a', label:'Mon', value:125},{id:'b', label:'Tue', value:210}]} unit="items" source={long} asOf="2026-01-01" />
     </>);
   ` }, bundle: true, write: false, platform: "browser", format: "iife",
@@ -34,7 +33,7 @@ const bundle = buildSync({
     await page.addScriptTag({ content: bundle });
     const host = page.locator("#data-long-fixture");
     await host.locator('.yg-chart').waitFor();
-    for (const selector of [".yg-card", ".yg-stat-card", ".yg-chart"]) {
+    for (const selector of [".yg-card", ".yg-metric-card", ".yg-chart"]) {
       const layout = await host.locator(selector).evaluate(node => ({ width: node.clientWidth, scroll: node.scrollWidth }));
       assert(layout.scroll <= layout.width + 1, `${selector} overflows: ${layout.scroll} > ${layout.width}`);
     }

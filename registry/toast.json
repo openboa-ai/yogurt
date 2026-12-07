@@ -8,7 +8,7 @@
     {
       "path": "ui/toast.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nexport { Toast } from \"@openboa/yogurt/toast\";\n"
+      "content": "\"use client\";\n\nexport { Toast, ToastViewport, createToaster } from \"@openboa/yogurt/toast\";\n"
     }
   ]
 }

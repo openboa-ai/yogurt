@@ -1,4 +1,4 @@
-@layer yg.patterns {
+@layer components.yg-patterns {
   .yg-sidebar-layout {
     display: grid;
     min-inline-size: 0;
@@ -50,7 +50,7 @@
     min-inline-size: 0;
     min-block-size: 0;
     padding: var(--yg-inset-regular);
-    background: var(--yg-surface);
+    background: var(--yg-z-recessed);
     color: var(--yg-text);
   }
   .yg-sidebar-panel {
@@ -64,7 +64,7 @@
     border: 0;
   }
   .yg-sidebar-layout[data-variant="flat"] > .yg-sidebar-panel {
-    background: var(--yg-surface);
+    background: var(--yg-z-recessed);
     border: 0;
   }
   .yg-sidebar-layout[data-variant="flat"][data-edge="end"] > .yg-sidebar-panel {
@@ -92,7 +92,7 @@
   .yg-sidebar-footer {
     min-inline-size: 0;
     padding: var(--boa-space-4);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .yg-sidebar-footer {
     margin-block-start: auto;
@@ -125,7 +125,7 @@
     letter-spacing: var(--yg-tracking-cap);
     text-transform: uppercase;
     color: var(--yg-muted);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .yg-sidebar-item-row {
     display: flex;
@@ -168,12 +168,12 @@
     cursor: pointer;
   }
   .yg-sidebar-item:disabled {
-    opacity: 0.6;
+    color: var(--yg-state-disabled-fg);
     cursor: default;
   }
   .yg-sidebar-item[aria-current="page"],
   .yg-sidebar-layout[data-panel="rail"] .yg-sidebar-item[data-contains-current="true"] {
-    background: var(--yg-elevated);
+    background: var(--yg-z-raised);
     color: var(--yg-text);
     font-weight: 560;
     box-shadow: none;
@@ -197,7 +197,7 @@
   .yg-sidebar-label {
     flex: 1 1 auto;
     min-inline-size: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .yg-sidebar-icon {
     display: inline-grid;
@@ -239,17 +239,17 @@
   .yg-navbar > strong,
   .yg-sidebar header > strong {
     min-inline-size: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .yg-sidebar nav a {
     min-inline-size: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .yg-navigation-menu li,
   .yg-navigation-menu li > button {
     min-inline-size: 0;
     max-inline-size: 100%;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .yg-sidebar-drawer {
     inset-block: 0;
@@ -267,7 +267,7 @@
     margin: 0 0 0 auto;
   }
   .yg-sidebar-drawer::backdrop {
-    background: color-mix(in srgb, var(--boa-color-neutral-950) 38%, transparent);
+    background: color-mix(in srgb, var(--yg-border-chrome) 38%, transparent);
   }
   .yg-sidebar-close {
     position: absolute;
@@ -332,4 +332,8 @@
       --yg-enter-x: var(--boa-space-16);
     }
   }
+}
+
+@layer components.yg-patterns {
+  .yg-sidebar-item:active:not(:disabled) { background: var(--yg-state-active); }
 }

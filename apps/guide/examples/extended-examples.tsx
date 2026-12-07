@@ -23,6 +23,8 @@ export function ExtendedExample({
 }) {
   const [text, setText] = useState(""),
     [keys, setKeys] = useState<string[]>(["yogurt"]),
+    [tokens, setTokens] = useState<string[]>(["release", "korean-ui"]),
+    [treeId, setTreeId] = useState<string | null>("spec"),
     [number, setNumber] = useState(3),
     [on, setOn] = useState(false),
     [date, setDate] = useState("2026-11-20");
@@ -78,16 +80,6 @@ export function ExtendedExample({
             </Y.Card>
           </MatrixRow>
         </SpecimenMatrix>
-      );
-    case "asset":
-      return (
-        <Y.Inline>
-          {["yogurt", "meatball", "sourdough"].map((p) => (
-            <Y.Asset key={p} framed size={52}>
-              <Y.ProjectMark project={p as Y.Project} size={36} />
-            </Y.Asset>
-          ))}
-        </Y.Inline>
       );
     case "grid-list":
       return (
@@ -216,6 +208,7 @@ export function ExtendedExample({
             <Y.Slider
               label="Locked limit"
               value={60}
+              onValueChange={() => {}}
               unit="%"
               disabled
             />
@@ -300,8 +293,6 @@ export function ExtendedExample({
           {note}
         </Y.Stack>
       );
-    case "sidebar":
-      return <Y.Sidebar label="Library" current="select" links={links} />;
     case "navbar":
       return (
         <Y.Stack gap={24}>
@@ -320,6 +311,198 @@ export function ExtendedExample({
     case "calendar":
       return (
         <Y.Calendar label="Review date" value={date} onValueChange={setDate} />
+      );
+    case "copy-button":
+      return (
+        <Y.Inline gap={12}>
+          <Y.Text mono>npm install @openboa/yogurt</Y.Text>
+          <Y.CopyButton value="npm install @openboa/yogurt" />
+        </Y.Inline>
+      );
+    case "file-drop":
+      return (
+        <Y.FileDrop
+          label="Release artifacts"
+          accept=".md,.json,.csv"
+          multiple
+          onFiles={(files) => confirm(`Queued ${files.length} file(s)`)}
+        />
+      );
+    case "token-input":
+      return (
+        <Y.TokenInput
+          label="Tags"
+          help="Type a tag and press Enter or comma."
+          values={tokens}
+          onValuesChange={setTokens}
+        />
+      );
+    case "meter":
+      return (
+        <Y.Meter
+          label="Workspace quota"
+          used={64}
+          capacity={100}
+          unit="GB"
+          categories={[
+            { id: "files", label: "Artifacts", amount: 30, detail: <Y.Text variant="meta">Build outputs & briefs</Y.Text> },
+            { id: "exports", label: "Exports", amount: 22, detail: <Y.Text variant="meta">Archived snapshots</Y.Text> },
+            { id: "notes", label: "Notes", amount: 12, detail: <Y.Text variant="meta">Shared company records</Y.Text> },
+          ]}
+        />
+      );
+    case "metric-card":
+      return (
+        <Y.Grid gap={12}>
+          <Y.MetricCard
+            label="Net balance"
+            value={142850.5}
+            currency="USD"
+            delta={0.0482}
+            detail="Settled today · Tabular figures"
+          />
+          <Y.MetricCard
+            label="일간 수익률"
+            value={-2450000}
+            currency="KRW"
+            locale="ko-KR"
+            delta={-0.0135}
+            detail="한국 시장 표기법 지원"
+          />
+        </Y.Grid>
+      );
+    case "tree":
+      return (
+        <Y.Stack gap={8}>
+          <Y.Tree
+            label="Workspace files"
+            value={treeId}
+            onValueChange={setTreeId}
+            defaultExpanded={["docs", "tokens"]}
+            items={[
+              {
+                id: "docs",
+                label: "docs",
+                children: [
+                  { id: "spec", label: "spec.md", badge: <Y.Badge tone="brand">1.0</Y.Badge> },
+                  { id: "rules", label: "design-system-rules.md" },
+                ],
+              },
+              {
+                id: "tokens",
+                label: "tokens",
+                children: [
+                  { id: "brand", label: "brand.json" },
+                  { id: "ui", label: "ui.json" },
+                ],
+              },
+            ]}
+          />
+          {treeId && <Y.Text variant="meta" role="status">Selected: {treeId}</Y.Text>}
+        </Y.Stack>
+      );
+    case "command":
+      return (
+        <Y.Stack gap={8}>
+          <Y.Command
+            label="Run workspace command"
+            items={[
+              { id: "new", label: "New brief", hint: "Create a company draft", icon: "plus" },
+              { id: "review", label: "Open review queue", hint: "3 waiting items", icon: "check" },
+              { id: "search", label: "Search records", hint: "Find across projects", icon: "search" },
+            ]}
+            onSelect={(selectedId) => confirm(`Ran command: ${selectedId}`)}
+          />
+          {note}
+        </Y.Stack>
+      );
+    case "diff-viewer":
+      return (
+        <Y.DiffViewer
+          title="design/tokens/ui.json"
+          diff={[
+            "--- a/design/tokens/ui.json",
+            "+++ b/design/tokens/ui.json",
+            "@@ -10,4 +10,5 @@",
+            '   "z-ground": ["neutral.100", "neutral.850"],',
+            '-  "brand": ["neutral.950", "neutral.100"],',
+            '+  "brand": ["slate.600", "slate.600"],',
+            '+  "brand-ink": ["slate.600", "slate.300"],',
+          ].join("\n")}
+        />
+      );
+    case "markdown-view":
+      return (
+        <Y.MarkdownView
+          content={[
+            "## Release 1.0 summary",
+            "",
+            "한글과 English가 혼합된 문장에서도 단어 단위로 자연스럽게 줄바꿈됩니다.",
+            "",
+            "- Unified brand primary `#2B729B` across Light & Dark",
+            "- Bidirectional overhead-light Z-axis surfaces",
+          ].join("\n")}
+        />
+      );
+    case "activity-island":
+      return (
+        <Y.ActivityIsland
+          label="Live run"
+          summary="2 active"
+          tone="brand"
+          pulse
+        >
+          <Y.Stack gap={6}>
+            <Y.Text variant="help">Kai is preparing the Q4 operating brief.</Y.Text>
+            <Y.Status tone="success">All checks green</Y.Status>
+          </Y.Stack>
+        </Y.ActivityIsland>
+      );
+    case "hold-button":
+      return (
+        <Y.Stack gap={8}>
+          <Y.HoldButton
+            label="Hold to publish release"
+            pendingLabel="Publishing…"
+            tone="danger"
+            onConfirm={async () => {
+              confirm("Release published after hold confirmation.");
+            }}
+          />
+          {note}
+        </Y.Stack>
+      );
+    case "mention-picker":
+      return (
+        <Y.MentionPicker
+          label="Mention a teammate"
+          people={[
+            { id: "kai", label: "Kai" },
+            { id: "sol", label: "Sol" },
+          ]}
+          value={text}
+          onChange={setText}
+        />
+      );
+    case "streaming-reply":
+      return (
+        <Y.StreamingReply
+          value="Reviewed three changes across tokens and core primitives."
+          active
+        />
+      );
+    case "thinking-indicator":
+      return <Y.ThinkingIndicator label="Reviewing token contrast" />;
+    case "task-list":
+      return (
+        <Y.TaskList
+          label="Verification run"
+          tasks={[
+            { id: "tokens", label: "Generate multi-target tokens", state: "done", detail: "6 outputs" },
+            { id: "checks", label: "Verify WCAG contrast matrix", state: "running", detail: "612 pairs" },
+            { id: "publish", label: "Build static guide", state: "queued" },
+          ]}
+        />
       );
     default:
       throw new Error("Missing example for " + id);

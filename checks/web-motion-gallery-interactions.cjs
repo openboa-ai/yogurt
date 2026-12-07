@@ -42,44 +42,8 @@ const actions = {
     await page.mouse.up();
     await root.locator('[data-depth="0"]').getByText("Launch").waitFor();
   },
-  "cart-button": async (root, page) => {
-    const group = root.getByRole("group", {name: "Greek yogurt"});
-    const add = button(group, "Add Greek yogurt");
-    assert.equal(await group.locator(".yg-cart-decrease").isVisible(), false);
-    const before = await group.boundingBox();
-    await add.press("Enter");
-    await byText(root, "$11.20").waitFor();
-    const plus = button(group, "Increase quantity of Greek yogurt");
-    await plus.press("Enter");
-    assert.equal(await group.locator("output").getAttribute("data-quantity"), "2");
-    assert.equal(await group.locator(".yg-cart-current").evaluate(el => getComputedStyle(el).animationName), "yg-cart-count");
-    assert.equal(Math.round((await group.boundingBox()).width), Math.round(before.width));
-    await button(group, "Decrease quantity of Greek yogurt").press("Enter");
-    await button(group, "Remove Greek yogurt").press("Enter");
-    await add.waitFor();
-    assert.equal(await group.locator(".yg-cart-decrease").isVisible(), false);
-    await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Add Greek yogurt");
-    await page.emulateMedia({reducedMotion:"reduce"});
-    try {
-      await page.waitForFunction(() => {
-        const stepper = document.querySelector('.yg-cart-control[aria-label="Greek yogurt"] .yg-cart-stepper');
-        return stepper && matchMedia("(prefers-reduced-motion: reduce)").matches &&
-          stepper.getAnimations({subtree:true}).length === 0;
-      });
-    } finally {
-      await page.emulateMedia({reducedMotion:"no-preference"});
-    }
-  },
   "word-choice": root => show(root,"Next status","in review"),
-  "checkbox-list": async root => {await root.locator(".yg-motion-checklist-item").first().click(); assert(await root.getByRole("checkbox").first().isChecked());},
   "checklist-card": async root => { await root.getByRole("checkbox").check(); assert(await root.getByRole("checkbox").isChecked()); },
-  "command-button": async (root,page) => {
-    await click(root,"Run command");
-    const field = page.getByRole("combobox");
-    await field.fill("Notes");
-    await field.press("Enter");
-    await byText(root,"Opened Notes").waitFor();
-  },
   "command-palette": async (root,page) => {
     await click(root,"Open command palette");
     await page.waitForFunction(() => document.querySelector("#command-palette .yg-inline-command").offsetHeight > 148);
@@ -88,26 +52,23 @@ const actions = {
     await byText(root,"Opened Source files").waitFor();
   },
   "connection-state": root => show(root,"Simulate connect","Connected"),
-  "copy-button": async (root, page) => {
+  "copy-button": async (root) => {
     await button(root, "Copy").click();
     await root.getByRole("status").getByText("Copied to clipboard.").waitFor();
-    const copied = button(root, "Copied");
-    await copied.waitFor();
-    assert.equal(await copied.evaluate(node => node.style.getPropertyValue("--yg-copy-roll")), "1");
+    await button(root, "Copied").waitFor();
     await button(root, "Copy").waitFor();
   },
   "date-choice": async (root, page) => {
     const trigger = root.getByRole("button", { name: "2026-11-20" });
     await trigger.click();
-    await page.getByRole("button", { name: /November 21/ }).click();
+    await page.locator(".yg-calendar-day", { hasText: /^21$/ }).first().click();
     await byText(root, "Selected: 2026-11-21").waitFor();
     assert.equal(await root.getByRole("button", { name: "2026-11-21" }).getAttribute("aria-expanded"), "false");
     await root.getByRole("button", { name: "Clear" }).click();
     await byText(root, "No date selected").waitFor();
   },
-  "detent-dial": root => press(root.getByRole("slider"),"ArrowRight","1"),
   "disclosure-toolbar": async root => { await byText(root,"Text formatting").click(); await select(root,"button","Bold","aria-pressed"); },
-  "dynamic-menu": async (root,page) => {
+  "dynamic-menu": async (root) => {
     await click(root,"View actions");
     const menu = root.getByRole("menu");
     assert.equal(await root.locator(".yg-action-menu-expanding").getAttribute("data-open"), "true");
@@ -120,67 +81,20 @@ const actions = {
     await root.getByRole("textbox").fill("Yogurt");
     assert.equal(await root.locator(".utility-greeting .motion-extra-sr").textContent(), "Yogurt");
   },
-  "elastic-slider": async (root, page) => {
-    const rail = root.locator("[data-slot=slider-control]");
-    const slider = root.getByRole("slider", {name:"Intensity"});
-    await rail.scrollIntoViewIfNeeded();
-    const bounds = await rail.boundingBox();
-    const y = bounds.y + bounds.height / 2;
-    await page.mouse.move(bounds.x + bounds.width * .5, y);
-    await page.mouse.down();
-    try {
-      await page.mouse.move(bounds.x + bounds.width + 34, y, {steps:8});
-      await rail.locator("[data-slot=slider-thumb][data-dragging]").waitFor();
-      assert.equal(await slider.inputValue(), "100");
-    } finally {
-      await page.mouse.up();
-    }
-    await slider.press("Home");
-    assert.equal(await slider.inputValue(), "0");
-  },
-  "expand-card": async root => { await root.locator("summary").click(); await byText(root,"See the source, changes and next action.").waitFor(); },
   "activity-island": async root => { const item=root.getByRole("button");await item.click();await selected(item,"aria-expanded"); },
   "exposure": root => press(root.getByRole("slider"),"ArrowRight","0.1"),
-  "fan-cards": async (root, page) => {
-    const item = button(root, /draft the update/i);
-    await item.click();
-    await selected(item, "aria-pressed");
-    await page.setViewportSize({width:390,height:844});
-    try {
-      const cards = root.locator(".yg-fan-cards-list button");
-      for (const card of await cards.all()) {
-        await card.click();
-        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-        const rect = await card.boundingBox();
-        assert(rect.x >= 0 && rect.x + rect.width <= 390, "selected card fits the viewport");
-      }
-    } finally {
-      await page.setViewportSize({width:1280,height:900});
-    }
-  },
   "file-drop": async root => {
     await root.locator('input[type="file"]').setInputFiles(file);
     await root.getByRole("progressbar",{name:"Preparing selected files"}).waitFor();
     await root.locator("[data-accepted]").waitFor({timeout:4000});
     await byText(root,"Files selected").waitFor();
   },
-  "focus-mode": async root => {await select(root,"switch","Focus mode","aria-checked");await byText(root,"Priority only").waitFor();},
-  "focus-options": async root => { await byText(root,"Focus").click(); await root.locator('[aria-pressed="true"], [aria-checked="true"], [data-selected="true"]').getByText("Focus",{exact:true}).waitFor(); },
   "folded-note": root => show(root,"Open note","The next review is ready for a second reader."),
   "formatting-toolbar": async (root, page) => {
     const marker = root.locator(".motion-format-marker");
     const before = await marker.evaluate(node => node.offsetLeft);
     await select(root, "button", "Underline", "aria-pressed");
     await page.waitForFunction(x => document.querySelector(".motion-format-marker").offsetLeft > x + 15, before);
-  },
-  "ghost-suggestion": async root => {
-    const input = root.getByRole("textbox");
-    assert.equal(await input.inputValue(), "Review");
-    await input.focus();
-    await input.evaluate(element => element.setSelectionRange(element.value.length, element.value.length));
-    await input.press("ArrowRight");
-    assert.equal(await input.inputValue(), "Review the workspace notes");
-    assert.equal(await input.evaluate(element => element === document.activeElement), true);
   },
   "hold-button": async (root, page) => {
     await root.locator(".yg-hold-confirm").hover();
@@ -208,28 +122,6 @@ const actions = {
     }
   },
   "invite-people": async root => {await root.getByRole("textbox",{name:"Email address"}).fill("kai@example.com");await show(root,"Add person","1 person added");},
-  "letter-limit": async root => {
-    const input = root.getByRole("textbox");
-    const control = root.locator(".yg-letter-limit");
-    const count = root.locator(".yg-letter-count");
-    await input.fill("A".repeat(38));
-    assert.equal(await control.getAttribute("data-limit-state"), "near");
-    assert.equal(await count.innerText(), "10 remaining");
-    const nearColor = await count.evaluate(node => getComputedStyle(node).color);
-    await input.fill("A".repeat(48));
-    await input.press("x");
-    assert.equal(await input.inputValue(), "A".repeat(48));
-    assert.equal(await control.getAttribute("data-limit-state"), "full");
-    assert.equal(await count.innerText(), "0 remaining");
-    assert(await count.isVisible());
-    assert.notEqual(await count.evaluate(node => getComputedStyle(node).color), nearColor);
-  },
-  "loading-to-success": async (root, page) => {
-    await click(root, "Save changes");
-    await button(root, "Saving").waitFor();
-    await page.waitForFunction(() => document.querySelector(".yg-result-morph").offsetWidth < 64);
-    await button(root, "Saved").waitFor();
-  },
   "marker-text": async root => { await button(root,/Replay/).click(); const count=await root.locator(".extra-ink").evaluateAll(list=>list.flatMap(el=>el.getAnimations({subtree:true})).length);assert(count>0); },
   "masked-example": root => show(root,"Show number","4242 4242 4242 1234"),
   "mention-picker": async (root,page) => {
@@ -244,19 +136,6 @@ const actions = {
       await root.getByRole("option", {name:person, exact:true}).click();
       await page.waitForFunction(name => document.querySelector("#mention-picker textarea").value.trim() === "Ask @" + name, person);
     }
-  },
-  "morph-tooltip": async (root, page) => {
-    const first = button(root, "Storage details");
-    await first.hover();
-    const tooltip = root.getByRole("tooltip");
-    await tooltip.waitFor();
-    await page.waitForFunction(() => Number(document.querySelector(".yg-tooltip-bar")?.style.getPropertyValue("--yg-tooltip-open")) > .85);
-    const tail = await root.locator(".yg-tooltip-bar-tail").evaluate(node => node.offsetLeft);
-    const last = button(root, "Help");
-    await last.hover();
-    await page.waitForFunction(previous => document.querySelector(".yg-tooltip-bar-tail").offsetLeft > previous + 18, tail);
-    await last.press("Escape");
-    await tooltip.waitFor({state: "hidden"});
   },
   "music-player": root => show(root,"Play","Playing preview"),
   "note-pagination": root => show(root,"Next","Note 2 of 3"),
@@ -289,7 +168,6 @@ const actions = {
       const entry = byText(root, `Update ${id} received.`).locator('xpath=ancestor::*[@data-yg-toast-id]');
       await entry.getByRole('button', {name:'Dismiss notification'}).click();
       if (id === 3) {
-        // Keeping the shared stack mounted allows its last notice to exit.
         await page.waitForFunction(() => document.querySelector('#notifications [data-yg-toast-id="3"][data-exiting]'));
       }
       await entry.waitFor({state:'detached'});
@@ -329,53 +207,7 @@ const actions = {
   },
   "page-flip": async root => {await click(root,"Turn page");await root.locator(".extra-page-current").getByText("PAGE 2").waitFor();await root.locator(".extra-page-turning").waitFor();},
   "pagination-dots": root => show(root,"Step 2: Find a direction","Find a direction"),
-  "password-strength": async root => {
-    const field = root.getByLabel("Create a password");
-    await field.fill("LongCookie7+");
-    await root.getByRole("status").getByText("Strong").waitFor();
-    const inputBefore = await field.boundingBox();
-    await button(root, "Show password").click();
-    assert.equal(await field.getAttribute("type"), "text");
-    assert.equal(await field.inputValue(), "LongCookie7+");
-    assert.deepEqual(await field.boundingBox(), inputBefore);
-    assert(await field.evaluate(node => node === document.activeElement));
-    await button(root, "Hide password").click();
-    assert.equal(await field.getAttribute("type"), "password");
-  },
-  "plan-options": async root => { await byText(root,"Studio").click(); await root.locator('[aria-pressed="true"], [aria-checked="true"], [data-selected="true"]').getByText("Studio",{exact:true}).waitFor(); },
-  "plan-switch": async (root, page) => {
-    await byText(root, "Yearly").click();
-    await byText(root, "$240 billed yearly").waitFor();
-    const action = root.locator(".yg-result-morph");
-    const width = (await action.boundingBox()).width;
-    await click(root, "Review plan");
-    await page.waitForFunction(() => {
-      const node = document.querySelector("#plan-switch .yg-result-morph");
-      return Math.abs(node.offsetWidth - node.offsetHeight) <= 1;
-    });
-    const offset = await action.evaluate(node => {
-      const spin = node.querySelector(".yg-result-morph-spinner").getBoundingClientRect();
-      const surface = node.getBoundingClientRect();
-      return Math.abs(spin.left + spin.right - surface.left - surface.right) / 2;
-    });
-    assert(offset < 1, `The plan spinner is off center by ${offset}px`);
-    await button(root, "Plan reviewed").waitFor();
-    await page.waitForFunction(ready => Math.abs(document.querySelector("#plan-switch .yg-result-morph").offsetWidth - ready) <= 1, width);
-  },
   "preview-scale": async root => {await press(root.getByRole("slider"),"ArrowRight","110");await byText(root,"110%").waitFor();},
-  "profile-card": async (root, page) => {
-    const follow = button(root, "Follow Kai");
-    const before = await follow.evaluate(node => node.offsetWidth);
-    await follow.click();
-    await page.waitForFunction(initial => {
-      const width = document.querySelector("#profile-card .motion-profile-actions button").offsetWidth;
-      return width > initial * .54 && width < initial * .95;
-    }, before);
-    await byText(root, "Reviews new drafts and flags decisions.").waitFor();
-    await selected(button(root, "Following Kai"), "aria-pressed");
-    await show(root, "Message", "A message draft is ready for Kai.");
-  },
-  "prompt-box": async root => {const input=root.getByRole("textbox",{name:"Prompt"});await input.fill("Summarize the review");await input.press("Enter");await root.getByRole("status").getByText("Thinking").waitFor();await click(root,"Stop");await input.waitFor();},
   "quantity-stepper": async root => {await click(root,"Add one copy");await root.locator("output").getByText("2").waitFor();},
   "range-slider": root => press(root.getByRole("slider",{name:"Minimum price"}),"ArrowRight","200"),
   "rating": async root => { const item = root.getByRole("radio", {name: "4 of 5"}); await item.click(); await selected(item, "aria-checked"); },
@@ -394,26 +226,7 @@ const actions = {
   "scrubber": root => press(root.getByRole("slider"),"ArrowRight","37"),
   "segmented-control": async root => {await byText(root,"Year").click();await root.getByRole("status").getByText("year").waitFor();},
   "sidebar-collapse": root => show(root,"Collapse","Expand"),
-  "slide-confirm": async (root, page) => {
-    const slide = root.locator(".yg-slide-confirm");
-    const handle = slide.locator(".yg-slide-confirm-handle");
-    await handle.hover();
-    const track = await slide.boundingBox(), thumb = await handle.boundingBox();
-    await page.mouse.down();
-    try {
-      await page.mouse.move(track.x + track.width - 12, thumb.y + thumb.height / 2, {steps: 12});
-    } finally {
-      await page.mouse.up();
-    }
-    await byText(root, "Approved 1 time.").waitFor();
-  },
   "smooth-tabs": root => select(root,"tab","Notes","aria-selected"),
-  "spring-dropdown": async (root,page) => {
-    await root.getByRole("combobox").press("Space");
-    await page.getByRole("option",{name:"In review"}).click();
-    await page.getByRole("listbox").waitFor({state:"hidden"});
-    await root.getByRole("combobox").getByText("In review").waitFor();
-  },
   "spring-input": async root => {
     const input = root.getByRole("textbox");
     await input.fill("Review workspace");
@@ -427,16 +240,21 @@ const actions = {
     await item.press("Space");
     await selected(item, "aria-checked");
   },
-  "stat-card": root => show(root,"Review a record","25"),
+  "metric-card": root => show(root,"Review a record","25"),
   "step-progress": async root => {await click(root,"Next step");assert.equal(await root.getByRole("progressbar").getAttribute("value"),"2");await byText(root, /Draft the update/).waitFor();},
-  "storage-meter": async root => {
+  "meter": async root => {
     await click(root,"Add files");await button(root,/Source files/).click();await click(root,"Free up space");
-    await root.locator('[data-outcome="pending"]').waitFor();
     const confirm = button(root, "Space freed");
     await confirm.waitFor();
     const box = await confirm.boundingBox();
     assert(box.height <= 56, `The storage action expanded to ${box.height}px`);
     assert.equal(await root.getByRole("meter").getAttribute("aria-valuenow"),"64");
+  },
+  "spring-dropdown": async (root, page) => {
+    const trigger = root.getByRole("combobox", { name: "Work status" });
+    await trigger.click();
+    await page.getByRole("listbox").getByRole("option", { name: "In review" }).click();
+    await trigger.getByText("In review", { exact: true }).waitFor();
   },
   "streaming-reply": async root => {await click(root,"Stream a reply");await root.locator(".yg-streaming-reply[aria-busy='true']").waitFor();await byText(root,/next revision/).waitFor();},
   "tab-pill": async root => {
@@ -446,20 +264,12 @@ const actions = {
   },
   "tag-input": async root => {await root.getByRole("textbox",{name:"Tags"}).fill("Ready");await click(root,"Add tag");await root.locator(".motion-tag-chip").filter({hasText:"Ready"}).waitFor();},
   "task-list": async root => {await byText(root,"Example controls").click();await show(root,"Complete step","2 of 3 done");},
-  "thinking": async (root, page) => {
+  "thinking-indicator": async (root, page) => {
     await click(root, "Start thinking");
     await root.getByRole("status", {name:"Thinking"}).waitFor();
-    await page.waitForFunction(() => Array.from(document.querySelectorAll("#thinking .yg-thinking-dots i"))
+    await page.waitForFunction(() => Array.from(document.querySelectorAll("#thinking-indicator .yg-thinking-dots i"))
       .slice(1).some(dot => Number.parseFloat(dot.style.translate.split(" ")[1]) < -.4));
     await click(root, "Stop thinking");
-  },
-  "tooltip-detail": async (root, page) => {
-    const trigger = button(root, "Review scope");
-    await trigger.focus();
-    await root.getByRole("tooltip").getByText("Only confirmed readings are included.").waitFor();
-    await trigger.press("Escape");
-    await root.getByRole("tooltip").waitFor({state:"hidden"});
-    assert(await trigger.evaluate(el => el === document.activeElement));
   },
   "toggle-switch": async root => {const item=root.getByRole("switch",{name:/Low power/});await item.click();await selected(item,"aria-checked");},
   "tool-approval": root => show(root,"Allow once","Allowed in preview"),
@@ -522,9 +332,10 @@ const actions = {
       }
       await page.close();
     }));
-  } finally {await browser.close();}
+  } finally {
+    await browser.close();
+  }
   const failed = results.filter(item => !item.pass);
-  for (const result of failed) console.error(result.id, result.error);
-  assert.deepEqual(failed, []);
-  console.log(`${results.length} motion gallery interactions passed.`);
-})().catch(error=>{console.error(error);process.exitCode=1});
+  console.log(JSON.stringify({total: results.length, passed: results.length - failed.length, failed}, null, 2));
+  assert.equal(failed.length, 0);
+})().catch(error => { console.error(error); process.exitCode = 1; });

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "meter",
+  "type": "registry:ui",
+  "title": "Meter",
+  "description": "Semantic quota and capacity gauge with optional expandable category breakdown.",
+  "files": [
+    {
+      "path": "ui/meter.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { Meter } from \"@openboa/yogurt/meter\";\n"
+    }
+  ]
+}

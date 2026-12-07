@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "activity-island",
+  "type": "registry:ui",
+  "title": "ActivityIsland",
+  "description": "Compact Top-Layer live activity pill that expands into a floating detail panel.",
+  "files": [
+    {
+      "path": "ui/activity-island.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { ActivityIsland } from \"@openboa/yogurt/activity-island\";\n"
+    }
+  ]
+}

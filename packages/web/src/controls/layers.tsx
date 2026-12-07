@@ -1,10 +1,44 @@
 "use client";
 import { words } from "../foundation/words.js";
-import { Fragment, isValidElement, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
+import {
+  Fragment,
+  isValidElement,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { Dialog as SDKDialog, DialogContent } from "@ui-sdk/react/dialog";
-import { Popover as SDKPopover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@ui-sdk/react/popover";
-import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@ui-sdk/react/menu";
-import { Tooltip as SDKTooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
+import {
+  Popover as SDKPopover,
+  PopoverClose,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@ui-sdk/react/popover";
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "@ui-sdk/react/menu";
+import {
+  Tooltip as SDKTooltip,
+  TooltipArrow,
+  TooltipContent,
+  TooltipTrigger,
+} from "@ui-sdk/react/tooltip";
+import {
+  Collapsible as SDKCollapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from "@ui-sdk/react/collapsible";
 import { Button as SDKButton } from "@ui-sdk/react/button";
 import { cx, Icon, type Option } from "../foundation/foundation.js";
 import { Button, IconButton, type ButtonProps, type ButtonSize } from "./actions.js";
@@ -13,27 +47,37 @@ export function Disclosure({
   label,
   children,
   initiallyOpen = false,
+  open: controlledOpen,
+  onOpenChange,
+  className,
 }: {
   label: string;
   children: ReactNode;
   initiallyOpen?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  className?: string;
 }) {
-  const [open, setOpen] = useState(initiallyOpen);
   return (
-    <details
-      className="yg-disclosure"
-      open={open}
-      onToggle={(e) => setOpen(e.currentTarget.open)}
+    <SDKCollapsible
+      className={cx("yg-disclosure", className)}
+      defaultOpen={initiallyOpen}
+      open={controlledOpen}
+      onOpenChange={(next) => onOpenChange?.(next)}
     >
-      <summary>
-        {label}
-        <Icon name="down" />
-      </summary>
-      <div>{children}</div>
-    </details>
+      <CollapsibleTrigger className="yg-disclosure-trigger">
+        <span>{label}</span>
+        <Icon name="down" size={14} />
+      </CollapsibleTrigger>
+      <CollapsiblePanel className="yg-disclosure-panel yg-disclosure-content">
+        <div className="yg-disclosure-body">{children}</div>
+      </CollapsiblePanel>
+    </SDKCollapsible>
   );
 }
+
 export { Disclosure as DisclosureRow };
+
 function useOutside(
   ref: React.RefObject<HTMLDivElement | null>,
   close: () => void,
@@ -103,15 +147,10 @@ export function ActionMenu({ presentation = "anchored", ...props }: ActionMenuPr
       ) : (
         <MenuTrigger
           aria-label={label}
-          render={
-            <Button
-              emphasis={triggerEmphasis ?? "soft"}
-              size={triggerSize}
-            />
-          }
+          render={<Button emphasis={triggerEmphasis ?? "soft"} size={triggerSize} />}
         >
           {triggerText}
-          <Icon name="down" />
+          <Icon name="down" size={14} />
         </MenuTrigger>
       )}
       <MenuContent
@@ -122,11 +161,7 @@ export function ActionMenu({ presentation = "anchored", ...props }: ActionMenuPr
         sideOffset={6}
         collisionPadding={8}
         render={(contentProps, state) => (
-          <div
-            {...contentProps}
-            aria-hidden={!state.open || undefined}
-            inert={!state.open}
-          />
+          <div {...contentProps} aria-hidden={!state.open || undefined} inert={!state.open} />
         )}
       >
         {items.map((item, index) => {
@@ -134,7 +169,7 @@ export function ActionMenu({ presentation = "anchored", ...props }: ActionMenuPr
             <>
               {hasLeadingRail && (
                 <span className="yg-menu-check-rail" aria-hidden="true">
-                  {item.checked && <Icon name="check" />}
+                  {item.checked && <Icon name="check" size={14} />}
                 </span>
               )}
               <span className="yg-menu-item-label">{item.label}</span>
@@ -142,9 +177,7 @@ export function ActionMenu({ presentation = "anchored", ...props }: ActionMenuPr
           );
           return (
             <Fragment key={item.id}>
-              {item.separatorBefore && index > 0 && (
-                <MenuSeparator className="yg-menu-separator" />
-              )}
+              {item.separatorBefore && index > 0 && <MenuSeparator className="yg-menu-separator" />}
               {item.checked !== undefined ? (
                 <MenuCheckboxItem
                   value={item.id}
@@ -206,25 +239,18 @@ function useMenuRovingKeyDown({
       return;
     }
     if (!enabled.length) return;
-    const move = (
-      {
-        ArrowDown: (index + 1) % enabled.length,
-        ArrowUp: (index - 1 + enabled.length) % enabled.length,
-        Home: 0,
-        End: enabled.length - 1,
-      } as Record<string, number | undefined>
-    )[e.key];
+    const move = ({
+      ArrowDown: (index + 1) % enabled.length,
+      ArrowUp: (index - 1 + enabled.length) % enabled.length,
+      Home: 0,
+      End: enabled.length - 1,
+    } as Record<string, number | undefined>)[e.key];
     if (move !== undefined) {
       e.preventDefault();
       setActive(enabled[move].id);
     } else if (e.key.length === 1) {
-      const ordered = [
-        ...enabled.slice(index + 1),
-        ...enabled.slice(0, index + 1),
-      ];
-      const match = ordered.find((o) =>
-        o.label.toLowerCase().startsWith(e.key.toLowerCase()),
-      );
+      const ordered = [...enabled.slice(index + 1), ...enabled.slice(0, index + 1)];
+      const match = ordered.find((o) => o.label.toLowerCase().startsWith(e.key.toLowerCase()));
       if (match) setActive(match.id);
     }
   };
@@ -257,13 +283,12 @@ function ExpandingActionMenu({ label, items, onSelect, triggerText = label }: Ac
   useEffect(() => {
     if (open) {
       const node =
-        area.current?.querySelector<HTMLElement>(
-          '[role="menuitem"][tabindex="0"]',
-        ) ?? area.current?.querySelector<HTMLElement>('[role="menu"]');
+        area.current?.querySelector<HTMLElement>('[role="menuitem"][tabindex="0"]') ??
+        area.current?.querySelector<HTMLElement>('[role="menu"]');
       node?.focus();
     }
   }, [open, current?.id]);
-  const options = items.map(item => (
+  const options = items.map((item) => (
     <SDKButton
       type="button"
       role="menuitem"
@@ -281,51 +306,67 @@ function ExpandingActionMenu({ label, items, onSelect, triggerText = label }: Ac
   ));
   return (
     <SDKPopover open={open} onOpenChange={setOpen} dismissible={false}>
-    <div
-      ref={area}
-      className="yg-action-menu-expanding"
-      data-open={open}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close();
-      }}
-    >
-      <Button
-        ref={trigger}
-        emphasis="soft"
-        aria-label={label}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={open ? menu : undefined}
-        onClick={() => (open ? close() : show())}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-            e.preventDefault();
-            show(e.key === "ArrowUp");
-          }
+      <div
+        ref={area}
+        className="yg-action-menu-expanding"
+        data-open={open}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close();
         }}
       >
-        {triggerText}
-        <span className="yg-action-menu-glyph" aria-hidden="true"><i /><i /></span>
-      </Button>
-      <PopoverContent inline
-        keepMounted
-        id={menu}
-        role="menu"
-        aria-label={label}
-        tabIndex={-1}
-        inert={!open}
-        className="yg-action-menu-fold"
-        render={(props) => <div {...props} id={menu} role="menu" aria-label={label}
-          tabIndex={-1} hidden={false} aria-hidden={!open || undefined} inert={!open} />}
-        onKeyDownCapture={handleMenuKeyDown}
-      >
-        <div className="yg-action-menu-options">{options}</div>
-      </PopoverContent>
-    </div>
+        <Button
+          ref={trigger}
+          emphasis="soft"
+          aria-label={label}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-controls={open ? menu : undefined}
+          onClick={() => (open ? close() : show())}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+              e.preventDefault();
+              show(e.key === "ArrowUp");
+            }
+          }}
+        >
+          {triggerText}
+          <span className="yg-action-menu-glyph" aria-hidden="true">
+            <i />
+            <i />
+          </span>
+        </Button>
+        <PopoverContent
+          inline
+          keepMounted
+          id={menu}
+          role="menu"
+          aria-label={label}
+          tabIndex={-1}
+          inert={!open}
+          className="yg-action-menu-fold"
+          render={(props) => (
+            <div
+              {...props}
+              id={menu}
+              role="menu"
+              aria-label={label}
+              tabIndex={-1}
+              hidden={false}
+              aria-hidden={!open || undefined}
+              inert={!open}
+            />
+          )}
+          onKeyDownCapture={handleMenuKeyDown}
+        >
+          <div className="yg-action-menu-options">{options}</div>
+        </PopoverContent>
+      </div>
     </SDKPopover>
   );
 }
+
 export { PopoverClose, PopoverDescription, PopoverTitle };
+
 export interface PopoverProps {
   label: string;
   trigger?: ReactNode;
@@ -352,23 +393,15 @@ export function Popover({
   children,
 }: PopoverProps) {
   return (
-    <SDKPopover
-      open={open}
-      defaultOpen={defaultOpen}
-      onOpenChange={(next) => onOpenChange?.(next)}
-    >
+    <SDKPopover open={open} defaultOpen={defaultOpen} onOpenChange={(next) => onOpenChange?.(next)}>
       {trigger !== undefined ? (
         isValidElement(trigger) ? (
           <PopoverTrigger render={trigger as ReactElement<Record<string, unknown>>} />
         ) : (
-          <PopoverTrigger render={<Button emphasis="soft" />}>
-            {trigger}
-          </PopoverTrigger>
+          <PopoverTrigger render={<Button emphasis="soft" />}>{trigger}</PopoverTrigger>
         )
       ) : (
-        <PopoverTrigger render={<Button emphasis="soft" />}>
-          {label}
-        </PopoverTrigger>
+        <PopoverTrigger render={<Button emphasis="soft" />}>{label}</PopoverTrigger>
       )}
       <PopoverContent
         side={side}
@@ -377,19 +410,14 @@ export function Popover({
         collisionPadding={8}
         className={cx("yg-popover", className)}
         aria-label={label}
-        render={(props) => (
-          <div
-            {...props}
-            role="dialog"
-            aria-label={label}
-          />
-        )}
+        render={(props) => <div {...props} role="dialog" aria-label={label} />}
       >
         {children}
       </PopoverContent>
     </SDKPopover>
   );
 }
+
 export interface DialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -397,6 +425,7 @@ export interface DialogProps {
   children: ReactNode;
   description?: string;
 }
+
 function Modal({
   open,
   onOpenChange,
@@ -404,11 +433,13 @@ function Modal({
   description,
   children,
   sheet,
-  drawer,
-}: DialogProps & { sheet?: boolean; drawer?: boolean }) {
+  side,
+}: DialogProps & { sheet?: boolean; side?: "right" | "bottom" | "left" }) {
   const ref = useRef<HTMLDialogElement>(null);
   const drag = useRef<{ id: number; origin: number } | null>(null);
   const id = useId();
+  const bottomSheet = Boolean(sheet && side === "bottom");
+
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog || !open) return;
@@ -420,76 +451,93 @@ function Modal({
       if (dialog.open) dialog.close();
     };
   }, [open]);
+
   return (
     <SDKDialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent keepMounted inline render={<dialog ref={ref}
-      aria-labelledby={id} aria-describedby={description ? id + "-desc" : undefined}
-      aria-hidden={!open || undefined} inert={!open}
-      className={"yg-dialog" + (drawer ? " yg-drawer" : sheet ? " yg-sheet" : "")}
-      onCancel={(e) => { e.preventDefault(); onOpenChange(false); }} />}>
-      {drawer && (
-        <div
-          className="yg-drawer-grip"
-          aria-hidden="true"
-          onPointerDown={(event) => {
-            if (!event.isPrimary || event.button !== 0) return;
-            event.currentTarget.setPointerCapture(event.pointerId);
-            drag.current = { id: event.pointerId, origin: event.clientY };
-            ref.current?.setAttribute("data-dragging", "");
-          }}
-          onPointerMove={(event) => {
-            const start = drag.current;
-            if (start?.id !== event.pointerId) return;
-            ref.current?.style.setProperty(
-              "--yg-drag-distance",
-              Math.max(0, event.clientY - start.origin) + "px",
-            );
-          }}
-          onPointerUp={(event) => {
-            const start = drag.current;
-            if (start?.id !== event.pointerId) return;
-            const drawer = ref.current;
-            if (!drawer) return;
-            const threshold = parseFloat(getComputedStyle(drawer).getPropertyValue("--yg-drawer-dismiss-distance"));
-            if (event.clientY - start.origin >= threshold) onOpenChange(false);
-            event.currentTarget.releasePointerCapture(event.pointerId);
-          }}
-          onLostPointerCapture={() => {
-            drag.current = null;
-            ref.current?.removeAttribute("data-dragging");
-            ref.current?.style.removeProperty("--yg-drag-distance");
-          }}
-        />
-      )}
-      <div className="yg-modal-header">
-        <h2 id={id} className="yg-heading">
-          {title}
-        </h2>
-        <IconButton
-          icon="close"
-          label={words["action.close"]}
-          onClick={() => onOpenChange(false)}
-        />
-      </div>
-      {description && (
-        <p id={id + "-desc"} className="yg-help">
-          {description}
-        </p>
-      )}
-      {children}
-    </DialogContent>
+      <DialogContent
+        keepMounted
+        inline
+        render={
+          <dialog
+            ref={ref}
+            aria-labelledby={id}
+            aria-describedby={description ? id + "-desc" : undefined}
+            aria-hidden={!open || undefined}
+            inert={!open}
+            data-side={sheet ? (side ?? "right") : undefined}
+            className={cx("yg-dialog", sheet && (bottomSheet ? "yg-drawer" : "yg-sheet"))}
+            onCancel={(e) => {
+              e.preventDefault();
+              onOpenChange(false);
+            }}
+          />
+        }
+      >
+        {bottomSheet && (
+          <div
+            className="yg-drawer-grip"
+            aria-hidden="true"
+            onPointerDown={(event) => {
+              if (!event.isPrimary || event.button !== 0) return;
+              event.currentTarget.setPointerCapture(event.pointerId);
+              drag.current = { id: event.pointerId, origin: event.clientY };
+              ref.current?.setAttribute("data-dragging", "");
+            }}
+            onPointerMove={(event) => {
+              const start = drag.current;
+              if (start?.id !== event.pointerId) return;
+              ref.current?.style.setProperty(
+                "--yg-drag-distance",
+                Math.max(0, event.clientY - start.origin) + "px",
+              );
+            }}
+            onPointerUp={(event) => {
+              const start = drag.current;
+              if (start?.id !== event.pointerId) return;
+              const drawer = ref.current;
+              if (!drawer) return;
+              const threshold = parseFloat(
+                getComputedStyle(drawer).getPropertyValue("--yg-drawer-dismiss-distance"),
+              );
+              if (event.clientY - start.origin >= threshold) onOpenChange(false);
+              event.currentTarget.releasePointerCapture(event.pointerId);
+            }}
+            onLostPointerCapture={() => {
+              drag.current = null;
+              ref.current?.removeAttribute("data-dragging");
+              ref.current?.style.removeProperty("--yg-drag-distance");
+            }}
+          />
+        )}
+        <div className="yg-modal-header">
+          <h2 id={id} className="yg-heading">
+            {title}
+          </h2>
+          <IconButton
+            icon="close"
+            label={words["action.close"]}
+            onClick={() => onOpenChange(false)}
+          />
+        </div>
+        {description && (
+          <p id={id + "-desc"} className="yg-help">
+            {description}
+          </p>
+        )}
+        {children}
+      </DialogContent>
     </SDKDialog>
   );
 }
+
 export function Dialog(props: DialogProps) {
   return <Modal {...props} />;
 }
-export function Sheet(props: DialogProps) {
-  return <Modal {...props} sheet />;
+
+export function Sheet({ side = "right", ...props }: DialogProps & { side?: "right" | "bottom" | "left" }) {
+  return <Modal {...props} sheet side={side} />;
 }
-export function Drawer(props: DialogProps) {
-  return <Modal {...props} drawer />;
-}
+
 export function Tooltip({
   label,
   delay = 0,
@@ -519,10 +567,5 @@ export function Tooltip({
     </SDKTooltip>
   );
 }
-export { TooltipArrow };
 
-export function MorphTooltip({ label, detail }: { label: string; detail: string }) {
-  return <Tooltip label={detail}>{props =>
-    <Button emphasis="soft" {...props}>{label}<span className="yg-tooltip-info" aria-hidden="true">i</span></Button>
-  }</Tooltip>;
-}
+export { TooltipArrow };

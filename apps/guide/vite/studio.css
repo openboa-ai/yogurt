@@ -34,7 +34,7 @@
     flex-direction: column;
     padding: 0;
     gap: 0;
-    background: var(--yg-surface);
+    background: var(--yg-surface-inspector);
     border-inline-end: 1px solid var(--yg-border-subtle);
     border-start-start-radius: inherit;
     border-end-start-radius: inherit;
@@ -409,7 +409,7 @@
   .studio-inline-diff-line {
     padding: 4px var(--boa-space-16);
     white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .studio-inline-diff-line[data-kind="del"] {
     background: color-mix(in srgb, var(--yg-danger) 10%, transparent);
@@ -449,7 +449,7 @@
   .studio-inspector {
     display: flex;
     flex-direction: column;
-    background: var(--yg-surface);
+    background: var(--yg-surface-inspector);
     border-inline-start: 1px solid var(--yg-border-subtle);
     min-inline-size: 16rem;
     block-size: 100%;
@@ -662,12 +662,14 @@
     .studio-demo > .yg-sidebar-layout { block-size: auto; }
     .studio-toolbar { block-size: auto; min-block-size: 48px; padding: 8px var(--boa-space-12); }
     .studio-view, .studio-thread { padding-inline: var(--boa-space-12); }
+    .studio-view[data-view="conversations"] { overflow: visible; }
+    .studio-conversation { block-size: auto; }
+    .studio-thread-layout { block-size: auto; }
+    .studio-thread { block-size: auto; }
+    .studio-thread .yg-transcript { flex: none; }
+    .studio-thread .yg-transcript > .yg-scroll { block-size: auto; min-block-size: 0; overflow-y: visible; padding-block: 14px 12px; }
     .studio-settings { grid-template-columns: minmax(0, 1fr); }
     .studio-settings > .yg-surface .yg-list { max-block-size: 10rem; overflow: auto; }
-    .studio-demo > .yg-sidebar-layout:has(.studio-view[data-view="conversations"]:not([hidden])) {
-      block-size: max(32rem, calc(100dvh - 10.5rem));
-    }
-    .studio-thread .yg-transcript > .yg-scroll { block-size: 100%; min-block-size: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     .studio-demo :is(.studio-view, .studio-inspector, .yg-message, .studio-detail) { animation: none; }
@@ -676,6 +678,8 @@
   @media (max-width: 36rem) {
     .studio-page-heading { gap: var(--yg-gap-control) var(--yg-gap-panel); }
     .studio-page-heading > a { margin-inline-start: auto; }
+    .studio-toolbar-lead { align-items: flex-start; }
+    .studio-sidebar-toggle-slot { padding-block-start: 2px; }
     .studio-conversation-head { flex-wrap: wrap; gap: var(--boa-space-8); }
     .studio-conversation-actions { gap: var(--boa-space-6); width: 100%; justify-content: space-between; }
     .studio-topic-crumb,

@@ -1,5 +1,5 @@
 import {
-  ButtonGroup, Disclosure, Grid, Heading, Inline, Link, NavigationList,
+  ButtonGroup, Disclosure, Grid, Heading, Inline, Link,
   ProjectMark, Stack, Surface, Text,
 } from "@openboa/yogurt";
 import tokens from "../../../design/tokens/brand.json";
@@ -62,7 +62,9 @@ export default function BrandPage() {
       </Surface>
     </Grid>
     <Stack gap={36} className="guide-brand-body">
-      <NavigationList label="Brand guide sections" items={chapters} current="" orientation="horizontal" />
+      <nav aria-label="Brand guide sections" className="yg-nav-list" data-orientation="horizontal">
+        {chapters.map((chapter) => <Link key={chapter.id} href={chapter.href}>{chapter.label}</Link>)}
+      </nav>
       <section id="identity" className="guide-company-story" aria-label="OpenBoa company introduction">
         <Grid className="guide-company-layout" gap={32}>
           <img src={signature} alt="OpenBoa" width={184} height={37} />

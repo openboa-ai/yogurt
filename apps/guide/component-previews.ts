@@ -8,8 +8,7 @@ const variants: Readonly<Record<string, Readonly<Record<string, string | null>>>
   "sidebar-layout": { "sidebar-collapse": null },
   "action-menu": { "dynamic-menu": null },
   "text-field": { "spring-input": null },
-  select: { "spring-dropdown": null },
-  slider: { "range-slider": "RangeSlider", "elastic-slider": "RangeSlider" },
+  slider: { "range-slider": "Slider" },
 };
 
 export const componentPreviews = Object.fromEntries(
@@ -23,11 +22,17 @@ export function previewExport(component: string, preview: string) {
 const owners = new Map(Object.entries(componentPreviews)
   .flatMap(([component, previews]) => previews.map(preview => [preview, component] as const)));
 
-export const componentAliases = new Map(motionCatalog.components.flatMap(({ id, examples }) => {
-  const preview = examples.find(example => owners.has(example));
-  const component = preview && owners.get(preview);
-  return component && preview ? [[id, { component, preview }] as const] : [];
-}));
+export const componentAliases = new Map<string, { component: string; preview?: string }>([
+  ...motionCatalog.components.flatMap(({ id, examples }) => {
+    const preview = examples.find(example => owners.has(example));
+    const component = preview && owners.get(preview);
+    return component && preview ? [[id, { component, preview }] as const] : [];
+  }),
+  ["motion-spring-dropdown", { component: "select" }],
+  ["motion-storage-meter", { component: "meter" }],
+  ["motion-activity-island", { component: "activity-island" }],
+  ["result", { component: "empty-result" }],
+]);
 
 export const motionDestinations = new Map(motionCatalog.components.flatMap(({ id, examples }) =>
   examples.map(example => [example, id] as const)));

@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { type Density } from "../foundation/foundation.js";
 type Content = {
     children: ReactNode;
 };
@@ -9,14 +10,10 @@ type NamedSection = Content & {
     action?: ReactNode;
 };
 export declare function Card({ title, description, headerAction, children, action, density, variant, className, "data-state": dataState, }: NamedSection & {
-    density?: "compact" | "regular" | "spacious";
+    density?: Density;
     variant?: "raised" | "outlined" | "subtle";
     className?: string;
     "data-state"?: string;
-}): import("react/jsx-runtime").JSX.Element;
-export declare function Asset({ children, size, framed, }: Content & {
-    size?: number;
-    framed?: boolean;
 }): import("react/jsx-runtime").JSX.Element;
 export declare function GridList({ label, items, minWidth, }: {
     label: string;
@@ -44,7 +41,7 @@ export declare function PageHeader({ title, detail, eyebrow, subtitle, leading, 
 export declare function Spinner({ label }: {
     label?: string;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function ToastStack({ items, onDismiss, label, presentation, defaultExpanded, swipe, }: {
+export declare function ToastStack({ items, onDismiss, label, presentation, defaultExpanded, swipe, topLayer, }: {
     items: {
         id: string;
         message: string;
@@ -54,6 +51,7 @@ export declare function ToastStack({ items, onDismiss, label, presentation, defa
     presentation?: "list" | "stacked";
     defaultExpanded?: boolean;
     swipe?: boolean;
+    topLayer?: boolean;
 }): import("react/jsx-runtime").JSX.Element;
 declare const avatarSizes: {
     readonly compact: 26;

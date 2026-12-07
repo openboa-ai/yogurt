@@ -576,7 +576,7 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
       const accessMenu = page.locator(".yg-popup-menu[data-open]");
       await accessMenu.waitFor({ state: "visible" });
       await accessMenu.getByRole("menuitem", { name: "Remove" }).click();
-      const confirmDlg = page.locator("dialog.yg-dialog[open]");
+      const confirmDlg = page.locator('[role="alertdialog"]');
       await confirmDlg.waitFor({ state: "visible" });
       await confirmDlg.getByRole("button", { name: "Remove access" }).click();
       await page.waitForTimeout(80);
@@ -913,8 +913,8 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
       // Tooltip, DisclosureRow, DataTable sort
       await page.locator("#extra-tip-btn").focus();
       await page.locator(".yg-tip[data-open]").waitFor({ state: "visible" });
-      await page.locator(".yg-disclosure summary").click();
-      assert.notEqual(await page.locator(".yg-disclosure").getAttribute("open"), null);
+      await page.locator(".yg-disclosure-trigger").click();
+      assert.equal(await page.locator(".yg-disclosure-trigger").getAttribute("aria-expanded"), "true");
       await page.locator(".yg-table-sort", { hasText: "Name" }).click();
       assert.equal(await page.locator(".yg-table tbody tr td").first().textContent(), "Alpha");
 
@@ -928,7 +928,7 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
       const rm = await page.evaluate(() => ({
         progBar: getComputedStyle(document.querySelector(".yg-progress-track > span")).transitionDuration,
         progSweep: getComputedStyle(document.querySelector(".yg-progress progress:not([value]) + .yg-progress-track > span")).animationName,
-        discIcon: getComputedStyle(document.querySelector(".yg-disclosure summary svg")).transitionDuration,
+        discIcon: getComputedStyle(document.querySelector(".yg-disclosure-trigger svg")).transitionDuration,
       }));
       assert.equal(rm.progBar, "0s", `Progress transition not reduced: ${JSON.stringify(rm)}`);
       assert.equal(rm.progSweep, "none", `Indeterminate progress animation not reduced: ${JSON.stringify(rm)}`);

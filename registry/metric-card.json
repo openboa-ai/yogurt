@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "metric-card",
+  "type": "registry:ui",
+  "title": "MetricCard",
+  "description": "Locale-aware tabular KPI card with currency part splitting and market-convention deltas.",
+  "files": [
+    {
+      "path": "ui/metric-card.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { MetricCard, MetricValue } from \"@openboa/yogurt/metric-card\";\n"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+@layer theme, base, ui-sdk, components, utilities;
+@layer theme.yg, components.ui-sdk, components.yg-base, components.yg, components.yg-patterns, utilities.yg;
+@import "./tokens.css";
+@import "./ui-tokens.css";
+@import "./ui-core.css";
+@import "./ui-core-feedback.css";
+@import "./ui-catalog-parts.css";
+@import "./ui-slider.css";
+@import "./ui-motion-actions.css";
+@import "./ui-motion-navigation.css";
+@import "./ui-data.css";
+@import "./ui-sidebar.css";

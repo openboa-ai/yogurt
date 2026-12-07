@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Grid, Heading, Inline, NavigationList, PageHeader, Stack } from "@openboa/yogurt";
+import { Grid, Heading, Inline, Link, PageHeader, Stack } from "@openboa/yogurt";
 import "./layout.css";
 
 export function GuidePage({ title, detail, chapters, action, children, id }: {
@@ -16,7 +16,9 @@ export function GuidePage({ title, detail, chapters, action, children, id }: {
       {chapters && <aside className="guide-editorial-rail">
         <Stack gap={8}>
           <Heading level={2}>On this page</Heading>
-          <NavigationList label={title + " sections"} current="" items={chapters.map(([id, label]) => ({ id, label, href: "#" + id }))} />
+          <nav aria-label={title + " sections"} className="yg-nav-list">
+            {chapters.map(([chapterId, label]) => <Link key={chapterId} href={"#" + chapterId}>{label}</Link>)}
+          </nav>
         </Stack>
       </aside>}
       <Stack className="guide-editorial-sections" gap={36}>{children}</Stack>

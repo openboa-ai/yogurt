@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "task-list",
+  "type": "registry:ui",
+  "title": "TaskList",
+  "description": "Expandable multi-step agent execution checklist with live state transitions.",
+  "files": [
+    {
+      "path": "ui/task-list.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { TaskList } from \"@openboa/yogurt/task-list\";\n"
+    }
+  ]
+}

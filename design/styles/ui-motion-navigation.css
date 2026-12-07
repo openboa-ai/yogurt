@@ -9,7 +9,7 @@
   initial-value: 0px;
 }
 
-@layer yg.components {
+@layer components.yg {
   /* Navigation remains readable when a host supplies a long label. */
   .yg-breadcrumb ol > li {
     min-inline-size: 0;
@@ -18,7 +18,7 @@
   }
   .yg-breadcrumb li > :is(a, span), .yg-nav-list a {
     min-inline-size: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .yg-breadcrumb:dir(rtl) .yg-icon,
   .yg-navbar:dir(rtl) > .yg-icon-button:first-child .yg-icon { rotate: 180deg; }
@@ -29,7 +29,7 @@
   .yg-segment > button, .yg-menu-bar > button {
     min-inline-size: 0;
     max-inline-size: 100%;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   :where(.yg-tabs [role="tablist"], .yg-segment) {
@@ -165,6 +165,10 @@
   }
   .yg-tabs[data-presentation="pill"] [role="tab"][aria-selected="true"] {
     background: var(--yg-inverse);
+    color: var(--yg-on-inverse);
+  }
+  .yg-tabs[data-presentation="pill"] [role="tab"][aria-selected="true"] .yg-segment-count {
+    background: color-mix(in srgb, var(--yg-on-inverse) 18%, transparent);
     color: var(--yg-on-inverse);
   }
   .yg-tabs[data-presentation="pill"] .yg-selection-marker {

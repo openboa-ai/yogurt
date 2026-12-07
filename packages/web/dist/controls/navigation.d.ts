@@ -1,7 +1,7 @@
 import { type ComponentProps, type ReactNode } from "react";
 import { type ButtonProps } from "./actions.js";
 import { type Choices } from "./forms.js";
-import { type IconName } from "../foundation/foundation.js";
+import { type IconName, type Option } from "../foundation/foundation.js";
 export declare function Link({ emphasis, tone, size, className, children, ...props }: ComponentProps<"a"> & {
     href: string;
     emphasis?: ButtonProps["emphasis"];
@@ -17,28 +17,28 @@ export declare function Breadcrumb({ items, label, }: {
     items: Destination[];
     label?: string;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function NavigationList({ id, items, current, currentKind, label, orientation, expanded, }: {
-    id?: string;
-    items: Destination[];
-    current: string;
-    currentKind?: "page" | "location";
-    label: string;
-    orientation?: "vertical" | "horizontal";
-    expanded?: boolean;
+export interface SegmentedOption extends Option {
+    count?: number;
+}
+export declare function SegmentedControl({ label, options, value, onValueChange, disabled, size, className, }: Omit<Choices, "options"> & {
+    options: SegmentedOption[];
+    size?: "compact" | "regular";
+    className?: string;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function SegmentedControl({ label, options, value, onValueChange, disabled, }: Choices): import("react/jsx-runtime").JSX.Element;
-export declare function Tabs({ label, items, value, onValueChange, presentation, }: {
+export declare function Tabs({ label, items, value, onValueChange, presentation, className, }: {
     label: string;
     items: {
         id: string;
         label: string;
-        panel: ReactNode;
+        panel?: ReactNode;
         icon?: IconName;
+        count?: number;
         disabled?: boolean;
     }[];
     value: string;
     onValueChange: (id: string) => void;
     presentation?: "underline" | "pill" | "dock";
+    className?: string;
 }): import("react/jsx-runtime").JSX.Element;
 export declare function Pagination({ page, pages, onPageChange, label, }: {
     page: number;

@@ -1,7 +1,10 @@
 {
   "name": "@openboa/yogurt",
-  "version": "0.3.0-local.1",
+  "version": "1.0.0",
   "private": true,
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "description": "OpenBoa interface components, design tokens and original artwork.",
   "type": "module",
   "files": [
@@ -15,7 +18,10 @@
     "design/assets/agents/animation-fits.json",
     "apps/guide/generated/agents.html",
     "design/styles/ui*.css",
+    "design/styles/core.css",
+    "design/styles/agent-kit.css",
     "design/styles/tokens.css",
+    "design/styles/tailwind-theme.css",
     "packages/web/README.md",
     "bin",
     "catalog/components.json",
@@ -62,6 +68,10 @@
       "types": "./packages/web/dist/index.d.ts",
       "import": "./packages/web/dist/index.js"
     },
+    "./agent-kit": {
+      "types": "./packages/web/dist/agent-kit.d.ts",
+      "import": "./packages/web/dist/agent-kit.js"
+    },
     "./*": {
       "types": "./packages/web/dist/entries/*.d.ts",
       "import": "./packages/web/dist/entries/*.js"
@@ -76,6 +86,13 @@
     },
     "./agent-names": "./design/content/agent-names.json",
     "./styles.css": "./design/styles/ui.css",
+    "./core.css": "./design/styles/core.css",
+    "./agent-kit.css": "./design/styles/agent-kit.css",
+    "./tokens.css": "./design/styles/ui-tokens.css",
+    "./tailwind.css": "./design/styles/tailwind-theme.css",
+    "./tokens.dtcg.json": "./design/tokens/tokens.dtcg.json",
+    "./native/macos-surfaces.json": "./design/tokens/native/macos-surfaces.json",
+    "./native/YogurtSurfaceTokens.h": "./design/tokens/native/YogurtSurfaceTokens.h",
     "./tokens": "./design/tokens/ui.json",
     "./palette": "./design/tokens/brand.json",
     "./art/*": "./design/assets/*",
@@ -110,9 +127,7 @@
     "esbuild": "0.28.2",
     "playwright-core": "1.62.1",
     "react": "19.2.0",
-    "react-day-picker": "9.11.1",
     "react-dom": "19.2.0",
-    "react-resizable-panels": "3.0.6",
     "typescript": "5.9.3",
     "vite": "8.3.8"
   },

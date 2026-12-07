@@ -28,11 +28,6 @@ export declare function Command({ label, title, items, onSelect, presentation, t
     presentation?: "dialog" | "inline";
     triggerText?: string;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function Sidebar({ label, links, current, }: {
-    label: string;
-    links: Destination[];
-    current?: string;
-}): import("react/jsx-runtime").JSX.Element;
 type NavbarProps = {
     className?: string;
     action?: ReactNode;
@@ -51,20 +46,32 @@ type NavbarProps = {
     onExpandedChange: (expanded: boolean) => void;
 });
 export declare function Navbar(props: NavbarProps): import("react/jsx-runtime").JSX.Element;
-export declare function Carousel({ label, items, }: {
-    label: string;
-    items: {
-        id: string;
-        label: string;
-        content: ReactNode;
-    }[];
-}): import("react/jsx-runtime").JSX.Element;
 type DateValue = {
     label: string;
     value?: string;
     onValueChange: (date: string) => void;
     min?: string;
     max?: string;
+    className?: string;
 };
-export declare function Calendar({ label, value, min, max, onValueChange }: DateValue): import("react/jsx-runtime").JSX.Element;
+export declare function Calendar({ label, value, min, max, onValueChange, className }: DateValue): import("react/jsx-runtime").JSX.Element;
+export interface TreeNode {
+    id: string;
+    label: string;
+    icon?: IconName;
+    badge?: ReactNode;
+    disabled?: boolean;
+    children?: readonly TreeNode[];
+}
+export declare function Tree({ label, items, value, defaultValue, onValueChange, expanded, defaultExpanded, onExpandedChange, className, }: {
+    label: string;
+    items: readonly TreeNode[];
+    value?: string | null;
+    defaultValue?: string;
+    onValueChange?: (id: string | null) => void;
+    expanded?: string[];
+    defaultExpanded?: string[];
+    onExpandedChange?: (ids: string[]) => void;
+    className?: string;
+}): import("react/jsx-runtime").JSX.Element;
 export {};

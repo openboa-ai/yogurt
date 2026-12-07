@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  AgentAvatar, Asset, ButtonGroup, Card, Inline, Link, ProjectMark,
+  AgentAvatar, ButtonGroup, Card, Inline, Link, ProjectMark,
   SegmentedControl, Select, Stack, Surface, Table, Text, type GazeState,
 } from "@openboa/yogurt";
 import food from "../../../../design/assets/projects/emoji.json";
@@ -74,7 +74,7 @@ export default function DesignSources() {
     <GuideSection id="general-emoji" title="General emoji">
       <Text>Find faces, gestures, animals, places, activities, objects, symbols and flags. Each sequence has an editable drawing and a transparent chat export.</Text>
       <Inline className="guide-emoji-preview-strip" gap={8}>{samples.map(([id, label]) => <Link key={id} href={"/emoji?emoji=" + id} aria-label={label} emphasis="quiet">
-        <Asset size={28}><img src={"/assets/emoji/svg/" + id + ".svg"} width="28" height="28" alt="" /></Asset>
+        <img src={"/assets/emoji/svg/" + id + ".svg"} width="28" height="28" alt="" />
       </Link>)}</Inline>
       <Link href="/emoji">Open the complete emoji catalog</Link>
     </GuideSection>
@@ -92,13 +92,13 @@ export default function DesignSources() {
     <GuideSection id="icons" title="Icons">
       <Text>Use icons to support a clear action. Give an icon-only control a label that describes its effect.</Text>
       <Inline gap={12}>{["search", "expand", "check", "close"].map(id => <Link key={id} href={"/assets/icons/" + id + ".svg"} emphasis="soft" download>
-        <Asset size={16}><img src={"/assets/icons/" + id + ".svg"} width="16" height="16" alt="" /></Asset>{id}
+        <img src={"/assets/icons/" + id + ".svg"} width="16" height="16" alt="" />{id}
       </Link>)}</Inline>
     </GuideSection>
     <GuideSection id="agents" title="Agent shapes">
       <Text>A rounded silhouette and a shallow notch identify an agent at roster and detail sizes. Use the named shape and approved palette together.</Text>
       <Inline gap={16}>{shapes.shapes.map(shape => <Link key={shape.file} href={"/assets/agents/" + shape.file} aria-label={"Download " + shape.name} emphasis="quiet" download>
-        <Asset size={32}><img src={"/assets/agents/" + shape.file} width="32" height="32" alt="" /></Asset>
+        <img src={"/assets/agents/" + shape.file} width="32" height="32" alt="" />
       </Link>)}</Inline>
       <Inline gap={16}><Link href="/agents">Open the agent family</Link><Link href="/assets/agents/silhouettes.json" download>Shape inventory</Link></Inline>
     </GuideSection>

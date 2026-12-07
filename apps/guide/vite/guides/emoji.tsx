@@ -1,7 +1,7 @@
 import { useState, type KeyboardEvent } from "react";
 import {
-  Asset, Button, ButtonGroup, Card, Checkbox, CopyButton, Grid, Heading, Inline,
-  Link, Pagination, Result, SearchField, Select, Stack, Surface, Text,
+  Button, ButtonGroup, Card, Checkbox, CopyButton, EmptyResult, Grid, Heading, Inline,
+  Link, Pagination, SearchField, Select, Stack, Surface, Text,
 } from "@openboa/yogurt";
 import catalog from "../../../../design/assets/emoji/catalog.json";
 import { GuidePage } from "./layout";
@@ -104,9 +104,9 @@ export default function EmojiGallery() {
             {visible.map(item => <Button key={item.id} emphasis="quiet" size="touch" title={item.name}
               aria-pressed={item.id === active.id} tabIndex={item.id === active.id ? 0 : -1}
               aria-label={item.name} onClick={() => setSelected(item.id)}>
-              <Asset size={28}><img src={artwork(item, "svg", color)} width="28" height="28" alt="" /></Asset>
+              <img src={artwork(item, "svg", color)} width="28" height="28" alt="" />
             </Button>)}
-          </Grid> : <Result title="No matching emoji.">Try another name, group or code point.</Result>}
+          </Grid> : <EmptyResult title="No matching emoji.">Try another name, group or code point.</EmptyResult>}
           {results.length > pageSize && <Pagination page={page} pages={Math.ceil(results.length / pageSize)} onPageChange={setPage} label="Result pages" />}
         </Stack>
         {active && <EmojiDetail item={active} color={color} onColorChange={setColor} ink={ink} onInkChange={setInk} />}

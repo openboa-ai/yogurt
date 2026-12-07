@@ -47,7 +47,7 @@ For a Web SDK backed by a local archive, include how to obtain that exact archiv
 Run `npm ci && npm run build && npm pack` at the Yogurt root to produce the archive for the version in `package.json`. Install that file in a consuming project using its relative path. In text-only repositories, add `vendor/*.tgz` to `.gitignore` instead of committing the binary archive and document the exact `npm pack` step in the project's `README.md`. The package has React and React DOM 19.2 peers and includes the pinned UI SDK core and React adapter.
 
 ```sh
-npm install ./vendor/openboa-yogurt-0.2.0-local.1.tgz
+npm install ./vendor/openboa-yogurt-1.0.0.tgz
 npx yogurt list
 npx yogurt add button --target web
 ```
@@ -78,18 +78,31 @@ On a compatible install, `--agent-guide` prints a short section you can add to t
 Load the stylesheet once at the app entry and scope the UI with `Yogurt`. For Vite import it in `src/main.tsx`. For the Next.js App Router import it in `app/layout.tsx` and put providers and interactive views behind a client boundary. In the Pages Router import it in `pages/_app.tsx`. Use individual entry points or the locally installed wrapper under `src/components/ui`. Fonts travel with the package. The host chooses an appearance or follows the OS with `auto`.
 
 ```tsx
-import "@openboa/yogurt/styles.css";
+import "@openboa/yogurt/styles.css"; // or split "@openboa/yogurt/core.css" + "@openboa/yogurt/agent-kit.css"
 import { Yogurt } from "@openboa/yogurt/yogurt";
 import { Button } from "@openboa/yogurt/button";
+import { ActivityIsland, DiffViewer } from "@openboa/yogurt/agent-kit";
 
 export function SaveView({ onSave }: { onSave: () => void }) {
   return (
-    <Yogurt appearance="auto" material="neutral">
+    <Yogurt appearance="auto" material="neutral" density="default" contrast="standard" marketConvention="western">
       <Button onClick={onSave}>Save view</Button>
     </Yogurt>
   );
 }
 ```
+
+### Multi-target exports (Yogurt 1.0)
+
+| Entry | Purpose |
+| --- | --- |
+| `@openboa/yogurt` / `@openboa/yogurt/core.css` | Tier 2 Core components (76 primitives) and Core stylesheet |
+| `@openboa/yogurt/agent-kit` / `@openboa/yogurt/agent-kit.css` | Tier 3 Agent-OS & Workbench Kit (26 components: orchestration, `DiffViewer`, `MarkdownView`, `HoldButton`, `ActivityIsland`) |
+| `@openboa/yogurt/styles.css` | Combined Core + Agent-Kit stylesheet |
+| `@openboa/yogurt/tokens.css` | Semantic UI CSS custom properties only |
+| `@openboa/yogurt/tailwind.css` | Tailwind CSS v4 `@theme inline` bridge |
+| `@openboa/yogurt/tokens.dtcg.json` | W3C Design Tokens Community Group JSON export |
+| `@openboa/yogurt/native/macos-surfaces.json` / `YogurtSurfaceTokens.h` | macOS WebView chrome-sync surface RGB table & C/ObjC header |
 
 For shadcn CLI, supply the local file `registry/button.json` to `shadcn add` after installing the pinned package. The resulting editable entry imports the same library component. `npx yogurt add` is the dependency-light alternative and refuses to replace edited files. Install and pin a new version through the consuming project’s own review.
 
@@ -99,7 +112,7 @@ Reusable Web motion components are listed in the installed `catalog/motion-compo
 
 Web `Button`, `TextField` and `SearchField` accept the same size names: `compact`, `regular`, `comfortable`, `spacious` and `touch`, corresponding to 28, 32, 36, 44 and 44 px. Use `controlSize` for the same visual choices on `Select`; its native `size` attribute retains its HTML meaning. Regular is the default. Choose the size for the context and provide at least a 44 px target for touch. Buttons support `shape="rounded"` and `shape="pill"`; filled, soft and quiet describe emphasis rather than size. The component guide demonstrates each option.
 
-Resolve `motion-copy-button`, `motion-cart-button`, `motion-hold-button`, `motion-slide-confirm` and `motion-loading-success-button` for the reusable Web versions. Their registry entries install import wrappers.
+Resolve `motion-copy-button`, `motion-hold-button`, `motion-file-drop`, `motion-meter`, `motion-metric-card`, `motion-activity-island`, `motion-task-list`, `motion-mention-picker`, `motion-streaming-reply`, and `motion-thinking-indicator` for the reusable Web motion entries. Their registry entries install import wrappers.
 
 Web cards accept `density="compact"`, `"regular"` or `"spacious"`. The insets are 12, 16 and 20 px, with a shared 16 px corner. Choose the inset for the content and surrounding space; a density does not change the card's purpose or action.
 
@@ -117,9 +130,9 @@ An `AgentAvatar` uses the host’s `ready`, `thinking`, `working`, `waiting`, `b
 
 Keep all colors on the same numbered palette. Neutral is the approved default. Paper shifts the surroundings warmer and Mist cooler. All three preserve the primary action role and brand master. Shared dimensions are generated from the UI bindings; use the component's documented roles rather than local copies of measurements. A new role needs a real use and a legible light/dark pair. Add it here and regenerate both targets. [Shared token rules](design-system-rules.md#one-source-for-ui)
 
-The web Button, Checkbox, RadioGroup, Switch, TextField, SearchField, Textarea, SegmentedControl, Tabs, Toggle, ToggleGroup, Dialog, Sheet, Drawer, Popover, Accordion, Progress, SplitTextField and Rating use the UI SDK behavior runtime with Yogurt's own presentation. An application that explicitly connects an agent must resolve its bridge and these controls to the same installed UI SDK core. Yogurt does not start a bridge or grant actions by rendering a component. The host owns access and effects. Other entries continue to use their existing behavior implementations while replacement is in progress. The built package retains third-party notices.
+The web Button, Field, Checkbox, RadioGroup, Switch, TextField, SearchField, Textarea, Select, Combobox, TokenInput, FileDrop, Slider, SegmentedControl, Tabs, Pagination, Toggle, ToggleGroup, Dialog, ConfirmDialog (AlertDialog), Sheet, Popover, ActionMenu, ContextMenu, Command, Tooltip, Accordion, DisclosureRow (Collapsible), ScrollArea, Avatar, Calendar, Tree, Progress, Meter, ToastViewport, and InputOTP use the `@ui-sdk/react` behavior runtime with Yogurt's own presentation and browser Top Layer stacking. An application that explicitly connects an agent must resolve its bridge and these controls to the same installed UI SDK core. Yogurt does not start a bridge or grant actions by rendering a component. The host owns access and effects. The built package retains third-party notices.
 
-Web ActionMenu uses shared inline popup and button behaviors with a Yogurt keyboard adapter. Web Tooltip uses shared inline popup state with a Yogurt activation adapter. InputOTP uses the SDK’s OTP input with a secret mark and Yogurt’s slot appearance. NumericSpinner uses shared buttons with the existing Yogurt quantity adapter. InputGroup uses shared input behavior for text-like fields and retains a native adapter for specialized input types. Complete shared menu, tooltip and numeric behaviors and specialized input integration remain in progress.
+Web ActionMenu uses shared inline popup and button behaviors with a Yogurt keyboard adapter. Web Tooltip uses shared inline popup state with a Yogurt activation adapter. InputOTP uses the SDK’s OTP input with a secret mark and Yogurt’s slot appearance. InputGroup uses shared input behavior for text-like fields and retains a native adapter for specialized input types.
 
 ### Connect an agent to web controls
 
@@ -138,7 +151,7 @@ The action policy controls requested changes; it does not filter snapshots or qu
 
 Follow the [design system rules](design-system-rules.md) for mandatory reuse, project composition and promotion of shared patterns.
 
-Commit a `yogurt.config.json` in the project and run `yogurt check` in its CI. A mixed host can declare `{"surfaces":{"site":{"target":"web","root":"apps/site/src"},"app":{"target":"web","root":"apps/app/src"}},"version":"0.2.0-local.1"}`. The command reads only declared presentation directories, checks for the corresponding adapter, known imports and numbered colors, and reports direct vendor imports, literal color declarations and other typefaces with a source location. It leaves the source untouched. Open the actual target to review copy, hierarchy and density at normal and narrow sizes. Operate the primary action and one recovery path by keyboard and pointer where supported. Record the observed result, including focus return and motion that affects the task.
+Commit a `yogurt.config.json` in the project and run `yogurt check` in its CI. A mixed host can declare `{"surfaces":{"site":{"target":"web","root":"apps/site/src"},"app":{"target":"web","root":"apps/app/src"}},"version":"1.0.0"}`. The command reads only declared presentation directories, checks for the corresponding adapter, known imports and numbered colors, and reports direct vendor imports, literal color declarations and other typefaces with a source location. It leaves the source untouched. Open the actual target to review copy, hierarchy and density at normal and narrow sizes. Operate the primary action and one recovery path by keyboard and pointer where supported. Record the observed result, including focus return and motion that affects the task.
 
 
 ## Editable blocks
@@ -166,7 +179,7 @@ Web writes the editable component under `src/components/blocks`. The matching sh
 
 Select uses a real form field. Chrome 157 and macOS WKWebView 27 render its anchored option list with Yogurt’s colors, type and dimensions. Engines without customizable select support use their system picker. Multiple and list-style selects keep platform listbox semantics.
 
-Web Calendar and DatePicker accept local `YYYY-MM-DD` values, including optional minimum and maximum.
+Web Calendar accepts local `YYYY-MM-DD` values, including optional minimum and maximum.
 
 The keypad emits individual actions. Private mode inserts random spacers on opening. A host owns masking, credential handling, confirmation and clearing.
 

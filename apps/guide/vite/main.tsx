@@ -37,9 +37,11 @@ function hostedUrl(url: URL) {
   if (page?.id === "components") {
     const alias = componentAliases.get(next.pathname.split("/")[2]);
     if (alias) {
-      const preview = next.searchParams.get("preview");
-      if (!preview || !componentPreviews[alias.component]?.includes(preview)) {
-        next.searchParams.set("preview", alias.preview);
+      if (alias.preview) {
+        const preview = next.searchParams.get("preview");
+        if (!preview || !componentPreviews[alias.component]?.includes(preview)) {
+          next.searchParams.set("preview", alias.preview);
+        }
       }
       return "/components/" + alias.component + next.search + next.hash;
     }

@@ -25,8 +25,8 @@ export function StateRecipe({ recipe }: { recipe: Recipe }) {
   const empty = emptyStates[id];
 
   if (empty) return active
-    ? id === "no-members" ? <SampleForm id="invite" /> : <Y.Result title="Next step ready" action={<Y.Button emphasis="quiet" onClick={() => setActive(false)}>Back</Y.Button>}>{empty[2]} in the sample workspace.</Y.Result>
-    : <Y.Result title={empty[0]} action={<Y.Button onClick={() => setActive(true)}>{empty[2]}</Y.Button>}>{empty[1]}</Y.Result>;
+    ? id === "no-members" ? <SampleForm id="invite" /> : <Y.EmptyResult title="Next step ready" action={<Y.Button emphasis="quiet" onClick={() => setActive(false)}>Back</Y.Button>}>{empty[2]} in the sample workspace.</Y.EmptyResult>
+    : <Y.EmptyResult title={empty[0]} action={<Y.Button onClick={() => setActive(true)}>{empty[2]}</Y.Button>}>{empty[1]}</Y.EmptyResult>;
 
   switch (id) {
     case "workspace":

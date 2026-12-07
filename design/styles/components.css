@@ -1,6 +1,6 @@
 @import url("brand.css");
 
-@layer yg.patterns {
+@layer components.yg-patterns {
   .boa-surface {
     color-scheme: light;
     --boa-paper: var(--boa-color-neutral-50);

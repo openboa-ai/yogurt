@@ -1,5 +1,8 @@
 "use client";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { Button as SDKButton } from "@ui-sdk/react/button";
+import { Input as SDKInput } from "@ui-sdk/react/input";
+import { Toggle as SDKToggle } from "@ui-sdk/react/toggle";
 import { Icon } from "../foundation/foundation.js";
 import {
   AgentAvatar,
@@ -798,7 +801,7 @@ export function TrajectoryGraph({
                     key={node.id}
                     role="button"
                     tabIndex={0}
-                    className="yg-trajectory-node yg-trajectory-node-spine sd-flow-node"
+                    className="yg-trajectory-node yg-trajectory-node-spine"
                     data-selected={isSelected ? "true" : "false"}
                     data-dimmed={dimmed ? "true" : "false"}
                     onClick={() => onSelectNode?.(isSelected ? null : node.id)}
@@ -874,7 +877,7 @@ export function TrajectoryGraph({
               <path
                 key={e.id}
                 d={d}
-                className="yg-trajectory-edge sd-flow-edge"
+                className="yg-trajectory-edge"
                 data-kind={e.kind}
                 data-highlighted={highlighted ? "true" : "false"}
                 data-dimmed={dimmed ? "true" : "false"}
@@ -891,7 +894,7 @@ export function TrajectoryGraph({
               key={node.id}
               role="button"
               tabIndex={0}
-              className="yg-trajectory-node sd-flow-node"
+              className="yg-trajectory-node"
               data-selected={isSelected ? "true" : "false"}
               data-dimmed={dimmed ? "true" : "false"}
               data-active={node.active ? "true" : "false"}
@@ -1016,7 +1019,7 @@ export function CommandBar({
       <form className="yg-command-bar" onSubmit={handleFormSubmit} aria-label={inputLabel}>
         {leading && <div className="yg-command-bar-leading">{leading}</div>}
 
-        <input
+        <SDKInput
           type="text"
           className="yg-command-bar-input"
           value={value}
@@ -1029,32 +1032,33 @@ export function CommandBar({
         {modes && modes.length > 0 && onModeChange && (
           <div className="yg-command-bar-modes" role="group" aria-label="Command mode">
             {modes.map((m) => (
-              <button
+              <SDKToggle
                 key={m.id}
-                type="button"
+                pressed={activeMode === m.id}
+                onPressedChange={() => onModeChange(m.id)}
                 className="yg-command-bar-mode"
                 data-active={activeMode === m.id ? "true" : "false"}
                 data-danger={m.danger ? "true" : "false"}
-                onClick={() => onModeChange(m.id)}
+                disabled={disabled}
               >
                 {m.label}
-              </button>
+              </SDKToggle>
             ))}
           </div>
         )}
 
-        <button
+        <SDKButton
           type="submit"
           className="yg-command-bar-submit"
           disabled={disabled || !canSubmit}
           aria-label={submitLabel}
           title={submitLabel}
         >
-          <Icon name="next" />
-        </button>
+          <Icon name="next" size={14} />
+        </SDKButton>
 
         {shortcutLabel && onShortcutClick && (
-          <button
+          <SDKButton
             type="button"
             className="yg-command-bar-shortcut"
             onClick={onShortcutClick}
@@ -1062,7 +1066,7 @@ export function CommandBar({
             title={`Command Palette (${shortcutLabel})`}
           >
             {shortcutLabel}
-          </button>
+          </SDKButton>
         )}
       </form>
 

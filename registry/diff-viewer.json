@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "diff-viewer",
+  "type": "registry:ui",
+  "title": "DiffViewer",
+  "description": "Unified and split code diff inspector using semantic status tokens and monospace alignment.",
+  "files": [
+    {
+      "path": "ui/diff-viewer.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { DiffViewer, parseUnifiedDiff } from \"@openboa/yogurt/diff-viewer\";\n"
+    }
+  ]
+}

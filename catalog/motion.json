@@ -135,11 +135,6 @@
     "role": "Still"
   },
   {
-    "id": "navigation-list",
-    "treatment": "Keep the current highlight attached to the active destination during section changes.",
-    "role": "Selection"
-  },
-  {
     "id": "tabs",
     "treatment": "Activate the tab and panel together. Move only the selected marker and preserve valid keyboard focus.",
     "role": "Selection"
@@ -190,11 +185,6 @@
     "role": "Field"
   },
   {
-    "id": "count",
-    "treatment": "Replace the reported total directly and retain its unit. Keep digits and current results consistent.",
-    "role": "Still"
-  },
-  {
     "id": "list",
     "treatment": "Keep source order, readable text and scroll anchor when rows are inserted or removed.",
     "role": "Still"
@@ -242,11 +232,6 @@
   {
     "id": "toast",
     "treatment": "Acknowledge the actual result once. Keep the message readable through the brief entrance and allow timely dismissal.",
-    "role": "Outcome"
-  },
-  {
-    "id": "result",
-    "treatment": "Reveal the actual outcome with its next action and preserve text through the settled state.",
     "role": "Outcome"
   },
   {
@@ -302,11 +287,6 @@
   {
     "id": "card",
     "treatment": "Limit movement to an explicit disclosure and keep the resting card's reading and action areas stable.",
-    "role": "Still"
-  },
-  {
-    "id": "asset",
-    "treatment": "Reserve the asset frame. Playback belongs to its media controls or explicitly supplied authored state.",
     "role": "Still"
   },
   {
@@ -373,11 +353,6 @@
     "id": "context-menu",
     "treatment": "Anchor to the clicked item or keyboard target and dismiss with immediate focus recovery.",
     "role": "Layer"
-  },
-  {
-    "id": "sidebar",
-    "treatment": "Use the anchored edge to explain collapse and expansion. Keep active navigation, scroll and recoverable focus.",
-    "role": "Selection"
   },
   {
     "id": "navbar",
@@ -458,6 +433,81 @@
     "id": "command-bar",
     "treatment": "Transition focus ring and mode selection cleanly at contact without overlapping scrollable content.",
     "role": "Field"
+  },
+  {
+    "id": "copy-button",
+    "role": "Outcome",
+    "treatment": "Swap clipboard icon to confirmation check only after clipboard write resolves."
+  },
+  {
+    "id": "file-drop",
+    "role": "Direct",
+    "treatment": "Highlight drop surface on dragover and settle smoothly when files enter host queue."
+  },
+  {
+    "id": "token-input",
+    "role": "Field",
+    "treatment": "Insert and remove token chips cleanly while keeping text input caret aligned."
+  },
+  {
+    "id": "meter",
+    "role": "Outcome",
+    "treatment": "Animate bar proportion and category disclosure with snappy spring timing."
+  },
+  {
+    "id": "metric-card",
+    "role": "Outcome",
+    "treatment": "Keep tabular numeric columns locked without horizontal layout shift on value updates."
+  },
+  {
+    "id": "tree",
+    "role": "Selection",
+    "treatment": "Rotate branch chevron crisply on expand and collapse without shifting sibling columns."
+  },
+  {
+    "id": "command",
+    "role": "Layer",
+    "treatment": "Open modal or inline command surface cleanly and track highlighted option immediately."
+  },
+  {
+    "id": "diff-viewer",
+    "role": "Still",
+    "treatment": "Switch between unified and split layouts cleanly while preserving code scroll alignment."
+  },
+  {
+    "id": "markdown-view",
+    "role": "Still",
+    "treatment": "Keep reading cadence and heading anchors stable as document sections update."
+  },
+  {
+    "id": "activity-island",
+    "role": "Layer",
+    "treatment": "Expand the Top-Layer popover from the live pill with subtle spring reveal."
+  },
+  {
+    "id": "hold-button",
+    "role": "Direct",
+    "treatment": "Track continuous press fill and snap back immediately if released before threshold."
+  },
+  {
+    "id": "mention-picker",
+    "role": "Layer",
+    "treatment": "Anchor participant list beside the editing surface and glide selection highlight."
+  },
+  {
+    "id": "streaming-reply",
+    "role": "Presence",
+    "treatment": "Reveal streamed chunks smoothly while honoring reduced-motion instant text."
+  },
+  {
+    "id": "thinking-indicator",
+    "role": "Presence",
+    "treatment": "Pulse three quiet dots during active reasoning and stop cleanly on completion."
+  },
+  {
+    "id": "task-list",
+    "role": "Outcome",
+    "treatment": "Track active step progress and animate verified checkmarks on completion."
   },
   {
     "id": "project-settings",

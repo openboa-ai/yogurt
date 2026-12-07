@@ -1,8 +1,8 @@
-import { advanceSprings, snap, spring } from "../foundation/spring-motion.js";
+import { advanceSprings, snap, springPreset } from "../foundation/spring-motion.js";
 
 export function animateSliderCues(container: HTMLElement) {
   const cues = Array.from(container.querySelectorAll<HTMLElement>("[data-tip]"));
-  const springs = cues.map(() => spring(0, 260, 18));
+  const springs = cues.map(() => springPreset(0, "gentle"));
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let frame = 0;
   let previous = 0;
@@ -15,7 +15,7 @@ export function animateSliderCues(container: HTMLElement) {
       const axis = springs[index];
       const offset = (axis.position - axis.target) * pixelsPerPercent * direction;
       cue.style.setProperty("--yg-tip-current", `${axis.position}%`);
-      cue.style.setProperty("--yg-tip-lean", `${Math.max(-28, Math.min(28, offset * .9))}deg`);
+      cue.style.setProperty("--yg-tip-lean", `${Math.max(-28, Math.min(28, offset * 0.9))}deg`);
     });
   }
   function step(time: number) {
@@ -27,7 +27,7 @@ export function animateSliderCues(container: HTMLElement) {
   function settle() {
     cancelAnimationFrame(frame);
     frame = 0;
-    springs.forEach(axis => snap(axis, axis.target));
+    springs.forEach((axis) => snap(axis, axis.target));
     paint();
   }
   function preferenceChanged() {
@@ -43,7 +43,9 @@ export function animateSliderCues(container: HTMLElement) {
     move(start: number, end: number) {
       const targets = [start, end, (start + end) / 2];
       if (initialized && springs.every((axis, index) => axis.target === targets[index])) return;
-      springs.forEach((axis, index) => { axis.target = targets[index]; });
+      springs.forEach((axis, index) => {
+        axis.target = targets[index];
+      });
       if (!initialized || reduced.matches) settle();
       else if (!frame) {
         previous = performance.now();

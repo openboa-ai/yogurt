@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import {
   Badge, Button, Checkbox, CodeBlock, CopyButton, Disclosure, Grid, GridList, Heading, Inline, RadioGroup,
-  Link, Result, ScrollArea, SearchField, Select, SegmentedControl, Stack, Surface, Table, Text, Yogurt,
+  EmptyResult, Link, ScrollArea, SearchField, Select, SegmentedControl, Stack, Surface, Table, Text, Yogurt,
   type Material,
 } from "@openboa/yogurt";
 import tokens from "../../../../design/tokens/brand.json";
@@ -23,19 +23,28 @@ const roles = [
   ["Supporting text", "help", "body", "body"], ["Caption", "caption", "caption", "meta"],
 ] as const;
 const palette = tokens.color as Record<string, Record<string, string>>;
+const NEUTRAL_MATERIAL_IDS = new Set(["neutral", "paper", "mist"]);
 const colorFamilies = Object.keys(palette).map(id => ({ id, label: id.replaceAll("-", " ") }));
-const shades = [...new Set(Object.values(palette).flatMap(colors => Object.keys(colors)))].sort((a, b) => Number(a) - Number(b));
-const colorRows = colorFamilies.map(({ id: family, label }) => ({
-  family,
-  label,
-  samples: Object.entries(palette[family]).map(([id, hex]) => ({
-    id,
-    label: id,
-    accessibleLabel: family + " " + id + ", " + hex,
-    column: shades.indexOf(id) + 1,
-    color: "var(--boa-color-" + family + "-" + id + ")",
-  })),
-}));
+const neutralFamilies = colorFamilies.filter(({ id }) => NEUTRAL_MATERIAL_IDS.has(id));
+const chromaticFamilies = colorFamilies.filter(({ id }) => !NEUTRAL_MATERIAL_IDS.has(id));
+const neutralShades = [...new Set(neutralFamilies.flatMap(({ id }) => Object.keys(palette[id])))].sort((a, b) => Number(a) - Number(b));
+const chromaticShades = [...new Set(chromaticFamilies.flatMap(({ id }) => Object.keys(palette[id])))].sort((a, b) => Number(a) - Number(b));
+function buildColorRows(families: typeof colorFamilies, shadeOrder: string[]) {
+  return families.map(({ id: family, label }) => ({
+    family,
+    label,
+    samples: Object.entries(palette[family]).map(([id, hex]) => ({
+      id,
+      label: id,
+      accessibleLabel: family + " " + id + ", " + hex,
+      column: shadeOrder.indexOf(id) + 1,
+      color: "var(--boa-color-" + family + "-" + id + ")",
+    })),
+  }));
+}
+const neutralRows = buildColorRows(neutralFamilies, neutralShades);
+const chromaticRows = buildColorRows(chromaticFamilies, chromaticShades);
+const colorRows = [...neutralRows, ...chromaticRows];
 const colorCount = colorRows.reduce((total, row) => total + row.samples.length, 0);
 
 type RoleSpec = string | { readonly token: string; readonly alpha: number };
@@ -101,7 +110,7 @@ const semanticRoleTiers = [
     description: "Monochrome Ink drives ordinary controls; OpenBoa Ink Blue carries primary brand actions and focus; muted Warm Terracotta is strictly secondary.",
     roles: [
       { key: "inverse", label: "Monochrome Ink", token: "--yg-inverse", purpose: "Default buttons, switches, checkboxes and sliders" },
-      { key: "action", label: "Primary Ink Blue (Fixed)", token: "--yg-action", purpose: "Logo-locked #175174 primary brand CTA fills in Light and Dark" },
+      { key: "action", label: "Primary Ink Blue (Unified UI)", token: "--yg-action", purpose: "Unified #2B729B (slate.600) primary brand CTA fill across Light and Dark; logo marks retain #175174" },
       { key: "brand-ink", label: "Ink Blue Text & Icons", token: "--yg-brand-ink", purpose: "Adaptive readable Ink Blue for text, links, badges, icons and charts" },
       { key: "action-soft", label: "Ink Blue soft", token: "--yg-action-soft", purpose: "Tinted brand badges and selected accents" },
       { key: "accent", label: "Secondary Terracotta", token: "--yg-accent", purpose: "Secondary warm clay highlight (never primary CTA)" },
@@ -290,19 +299,39 @@ function Palette() {
       <CopyButton key={name} value={variable} />
     </Grid>
     <ScrollArea className="guide-color-scroll" label="Color matrix">
-      <Stack className="guide-color-matrix" gap={4} style={{ "--guide-shades": shades.length } as CSSProperties}>
-        <Grid className="guide-color-row guide-color-header" gap={8} aria-hidden="true">
-          <Text className="guide-color-family" variant="meta">Family</Text>
-          <Grid className="guide-color-steps" gap={2}>
-            {shades.map(shade => <Text key={shade} variant="meta">{shade}</Text>)}
-          </Grid>
-        </Grid>
-        {colorRows.map(row => <Grid className="guide-color-row" gap={8} key={row.family}>
-          <Text className="guide-color-family" aria-hidden="true" variant="help">{row.label}</Text>
-          <RadioGroup label={row.label + " shades"} presentation="swatches" columns={shades.length}
-            value={row.family === family ? step : ""} options={row.samples}
-            onValueChange={step => select({ family: row.family, step })} />
-        </Grid>)}
+      <Stack className="guide-color-groups" gap={20}>
+        {[
+          {
+            id: "neutral-materials",
+            heading: `Neutral material depth ramps · ${neutralRows.length} families × ${neutralShades.length} stops`,
+            shadeOrder: neutralShades,
+            rows: neutralRows,
+          },
+          {
+            id: "chromatic-palettes",
+            heading: `Chromatic palettes · ${chromaticRows.length} families × ${chromaticShades.length} stops`,
+            shadeOrder: chromaticShades,
+            rows: chromaticRows,
+          },
+        ].map(group => (
+          <Stack key={group.id} className="guide-color-group" gap={6}>
+            <Text className="guide-color-group-label" variant="meta">{group.heading}</Text>
+            <Stack className="guide-color-matrix" gap={4} style={{ "--guide-shades": group.shadeOrder.length } as CSSProperties}>
+              <Grid className="guide-color-row guide-color-header" gap={8} aria-hidden="true">
+                <Text className="guide-color-family" variant="meta">Family</Text>
+                <Grid className="guide-color-steps" gap={2}>
+                  {group.shadeOrder.map(shade => <Text key={shade} variant="meta">{shade}</Text>)}
+                </Grid>
+              </Grid>
+              {group.rows.map(row => <Grid className="guide-color-row" gap={8} key={row.family}>
+                <Text className="guide-color-family" aria-hidden="true" variant="help">{row.label}</Text>
+                <RadioGroup label={row.label + " shades"} presentation="swatches" columns={group.shadeOrder.length}
+                  value={row.family === family ? step : ""} options={row.samples}
+                  onValueChange={step => select({ family: row.family, step })} />
+              </Grid>)}
+            </Stack>
+          </Stack>
+        ))}
       </Stack>
     </ScrollArea>
   </Stack>;
@@ -336,7 +365,7 @@ function Roster() {
           {results.map(agent => <Disclosure key={agent.id} label={agent.name + " · " + agent.state}>
             <Text>Agent ID {agent.id}</Text>
           </Disclosure>)}
-          {!results.length && <Result title="No matching agents.">Try another name, ID or status.</Result>}
+          {!results.length && <EmptyResult title="No matching agents.">Try another name, ID or status.</EmptyResult>}
         </Stack>
         <Inline gap={12}>
           <Text role="status">{results.length} {results.length === 1 ? "agent" : "agents"}</Text>
@@ -350,7 +379,7 @@ function Roster() {
 export default function SystemGuide() {
   return <GuidePage title="Tokens" detail="The colors, type and dimensions behind OpenBoa products. See how they come together in the live agent roster." chapters={chapters}>
     <GuideSection id="color" title="Color">
-      <Text>Compare lightness across all 21 color families on one unified 11-step scale (50–950). Each color keeps its value across themes.</Text>
+      <Text>Compare lightness across all 21 color families: 3 calibrated 15-stop neutral material ramps (0–950) and 18 chromatic 11-stop families (50–950). Each color keeps its value across themes.</Text>
       <Palette />
       <Text>Check foreground and background together. Use a readable status word, such as <Badge tone="success">Ready</Badge>, alongside the color.</Text>
       <Link href="/tokens/brand.json" download>Download tokens</Link>

@@ -22,9 +22,9 @@ const assert = require("node:assert/strict");
       const links = await related.getByRole("link").all();
       assert.equal(links.length, 5);
       const targets = [
-        ["Copy", "motion-copy-button"], ["Quantity", "motion-cart-button"],
-        ["Hold to confirm", "motion-hold-button"], ["Slide to confirm", "motion-slide-confirm"],
-        ["Loading result", "motion-loading-success-button"],
+        ["Copy", "motion-copy-button"], ["Hold to confirm", "motion-hold-button"],
+        ["IconButton", "icon-button"], ["ActionMenu", "action-menu"],
+        ["ConfirmDialog", "confirm-dialog"],
       ];
       for (const [name, id] of targets) {
         await related.getByRole("link", { name, exact: true }).click();

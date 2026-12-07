@@ -2,9 +2,14 @@
 import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { SegmentedControl as SDKSegment, SegmentedControlItem, SegmentedControlIndicator } from "@ui-sdk/react/segmented-control";
 import { Tabs as SDKTabs, TabsList, TabsPanel, TabsTab, TabsIndicator } from "@ui-sdk/react/tabs";
+import {
+  Pagination as SDKPagination,
+  PaginationNext,
+  PaginationPrevious,
+} from "@ui-sdk/react/pagination";
 import { Button, type ButtonProps } from "./actions.js";
 import { type Choices } from "./forms.js";
-import { cx, Icon, type IconName } from "../foundation/foundation.js";
+import { cx, Icon, type IconName, type Option } from "../foundation/foundation.js";
 import { animateTabMarker } from "./tab-motion.js";
 
 export function Link({
@@ -21,18 +26,31 @@ export function Link({
   size?: ButtonProps["size"];
 }) {
   if (emphasis) {
-    return <a {...props} className={cx("yg-button", "yg-action-link", className)}
-      data-emphasis={emphasis} data-tone={tone} data-control-size={size}>
-      <span className="yg-button-label">{children}</span>
-    </a>;
+    return (
+      <a
+        {...props}
+        className={cx("yg-button", "yg-action-link", className)}
+        data-emphasis={emphasis}
+        data-tone={tone}
+        data-control-size={size}
+      >
+        <span className="yg-button-label">{children}</span>
+      </a>
+    );
   }
-  return <a {...props} className={cx("yg-link", className)}>{children}</a>;
+  return (
+    <a {...props} className={cx("yg-link", className)}>
+      {children}
+    </a>
+  );
 }
+
 export interface Destination {
   id: string;
   label: string;
   href: string;
 }
+
 export function Breadcrumb({
   items,
   label = "Breadcrumb",
@@ -45,7 +63,7 @@ export function Breadcrumb({
       <ol>
         {items.map((item, i) => (
           <li key={item.id}>
-            {i > 0 && <Icon name="next" />}
+            {i > 0 && <Icon name="next" size={14} />}
             {i === items.length - 1 ? (
               <span aria-current="page">{item.label}</span>
             ) : (
@@ -57,32 +75,9 @@ export function Breadcrumb({
     </nav>
   );
 }
-export function NavigationList({
-  id,
-  items,
-  current,
-  currentKind = "page",
-  label,
-  orientation = "vertical",
-  expanded,
-}: {
-  id?: string;
-  items: Destination[];
-  current: string;
-  currentKind?: "page" | "location";
-  label: string;
-  orientation?: "vertical" | "horizontal";
-  expanded?: boolean;
-}) {
-  return (
-    <nav id={id} aria-label={label} className="yg-nav-list" data-orientation={orientation} data-expanded={expanded}>
-      {items.map(item => (
-        <Link key={item.id} href={item.href} aria-current={item.id === current ? currentKind : undefined}>
-          {item.label}
-        </Link>
-      ))}
-    </nav>
-  );
+
+export interface SegmentedOption extends Option {
+  count?: number;
 }
 
 export function SegmentedControl({
@@ -91,10 +86,17 @@ export function SegmentedControl({
   value,
   onValueChange,
   disabled,
-}: Choices) {
+  size = "regular",
+  className,
+}: Omit<Choices, "options"> & {
+  options: SegmentedOption[];
+  size?: "compact" | "regular";
+  className?: string;
+}) {
   return (
     <SDKSegment
-      className="yg-segment"
+      className={cx("yg-segment", className)}
+      data-size={size}
       aria-label={label}
       value={value}
       disabled={disabled}
@@ -105,26 +107,45 @@ export function SegmentedControl({
     >
       <SegmentedControlIndicator className="yg-selection-marker" data-ready="" aria-hidden="true" />
       {options.map((o) => (
-        <SegmentedControlItem key={o.id} value={o.id} disabled={o.disabled}
-          render={(props, state) => <button {...props} data-state={state.checked ? "on" : "off"} />}>
-          {o.label}
+        <SegmentedControlItem
+          key={o.id}
+          value={o.id}
+          disabled={o.disabled}
+          render={(props, state) => <button {...props} data-state={state.checked ? "on" : "off"} />}
+        >
+          <span>{o.label}</span>
+          {o.count !== undefined && (
+            <span className="yg-segment-count" aria-hidden="true">
+              {o.count}
+            </span>
+          )}
         </SegmentedControlItem>
       ))}
     </SDKSegment>
   );
 }
+
 export function Tabs({
   label,
   items,
   value,
   onValueChange,
   presentation = "pill",
+  className,
 }: {
   label: string;
-  items: { id: string; label: string; panel: ReactNode; icon?: IconName; disabled?: boolean }[];
+  items: {
+    id: string;
+    label: string;
+    panel?: ReactNode;
+    icon?: IconName;
+    count?: number;
+    disabled?: boolean;
+  }[];
   value: string;
   onValueChange: (id: string) => void;
   presentation?: "underline" | "pill" | "dock";
+  className?: string;
 }) {
   const list = useRef<HTMLDivElement>(null);
   const marker = useRef<HTMLDivElement>(null);
@@ -134,43 +155,89 @@ export function Tabs({
   const enabled = items.filter((o) => !o.disabled);
   const selected = enabled.some((i) => i.id === value) ? value : enabled[0]?.id;
   return (
-    <SDKTabs className="yg-tabs" data-presentation={presentation} value={selected ?? null}
-      onValueChange={(id) => { if (id !== null) onValueChange(id); }}>
-      <TabsList ref={list} aria-label={label} onKeyDownCapture={(event) => {
-        const current = (event.target as HTMLElement).closest<HTMLButtonElement>('[role="tab"]');
-        if (!items.some(item => item.disabled)) return;
-        if (!current || !event.currentTarget.contains(current) || !enabled.length ||
-          event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-        const index = enabled.findIndex((item) => item.id === current.dataset.ygTabId);
-        if (index < 0) return;
-        const step = getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1;
-        const next = ({ ArrowRight: (index + step + enabled.length) % enabled.length,
-          ArrowLeft: (index - step + enabled.length) % enabled.length,
-          Home: 0, End: enabled.length - 1 } as Record<string, number | undefined>)[event.key];
-        if (next === undefined) return;
-        event.preventDefault();
-        const id = enabled[next].id;
-        [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
-          .find((tab) => tab.dataset.ygTabId === id)?.focus();
-        onValueChange(id);
-      }}>
+    <SDKTabs
+      className={cx("yg-tabs", className)}
+      data-presentation={presentation}
+      value={selected ?? null}
+      onValueChange={(id) => {
+        if (id !== null) onValueChange(id);
+      }}
+    >
+      <TabsList
+        ref={list}
+        aria-label={label}
+        onKeyDownCapture={(event) => {
+          const current = (event.target as HTMLElement).closest<HTMLButtonElement>('[role="tab"]');
+          if (!items.some((item) => item.disabled)) return;
+          if (
+            !current ||
+            !event.currentTarget.contains(current) ||
+            !enabled.length ||
+            event.altKey ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey
+          ) {
+            return;
+          }
+          const index = enabled.findIndex((item) => item.id === current.dataset.ygTabId);
+          if (index < 0) return;
+          const step = getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1;
+          const next = ({
+            ArrowRight: (index + step + enabled.length) % enabled.length,
+            ArrowLeft: (index - step + enabled.length) % enabled.length,
+            Home: 0,
+            End: enabled.length - 1,
+          } as Record<string, number | undefined>)[event.key];
+          if (next === undefined) return;
+          event.preventDefault();
+          const id = enabled[next].id;
+          [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+            .find((tab) => tab.dataset.ygTabId === id)
+            ?.focus();
+          onValueChange(id);
+        }}
+      >
         <TabsIndicator ref={marker} className="yg-selection-marker" aria-hidden="true" />
         {items.map((o) => (
-          <TabsTab key={o.id} value={o.id} disabled={o.disabled} data-yg-tab-id={o.id}
-            onClick={() => { if (o.id === selected) onValueChange(o.id); }}
-            render={(props, state) => <button {...props} disabled={state.disabled} />}>
-            {o.icon ? <><Icon name={o.icon} /><span className="yg-tab-label"><span>{o.label}</span></span></> : o.label}
+          <TabsTab
+            key={o.id}
+            value={o.id}
+            disabled={o.disabled}
+            data-yg-tab-id={o.id}
+            onClick={() => {
+              if (o.id === selected) onValueChange(o.id);
+            }}
+            render={(props, state) => <button {...props} disabled={state.disabled} />}
+          >
+            {o.icon ? (
+              <>
+                <Icon name={o.icon} size={14} />
+                <span className="yg-tab-label">
+                  <span>{o.label}</span>
+                </span>
+              </>
+            ) : (
+              o.label
+            )}
+            {o.count !== undefined && (
+              <span className="yg-segment-count" aria-hidden="true">
+                {o.count}
+              </span>
+            )}
           </TabsTab>
         ))}
       </TabsList>
-      {items.map((o) => (
-        <TabsPanel key={o.id} value={o.id} keepMounted tabIndex={0}>
-          {o.panel}
-        </TabsPanel>
-      ))}
+      {items.some((o) => o.panel !== undefined) &&
+        items.map((o) => (
+          <TabsPanel key={o.id} value={o.id} keepMounted tabIndex={0}>
+            {o.panel}
+          </TabsPanel>
+        ))}
     </SDKTabs>
   );
 }
+
 export function Pagination({
   page,
   pages,
@@ -184,26 +251,29 @@ export function Pagination({
 }) {
   if (pages < 1) return null;
   return (
-    <nav aria-label={label} className="yg-inline">
-      <Button
-        emphasis="quiet"
-        size="compact"
-        disabled={page <= 1}
-        onClick={() => onPageChange(page - 1)}
+    <SDKPagination
+      aria-label={label}
+      className="yg-inline yg-pagination"
+      page={page}
+      pageCount={pages}
+      onPageChange={(next) => onPageChange(next)}
+    >
+      <PaginationPrevious
+        render={<Button emphasis="quiet" size="compact" disabled={page <= 1} />}
       >
         Previous
-      </Button>
+      </PaginationPrevious>
       <span className="yg-meta" aria-live="polite">
-        <span className="yg-pagination-value" key={page}>{page}</span> of {pages}
+        <span className="yg-pagination-value" key={page}>
+          {page}
+        </span>{" "}
+        of {pages}
       </span>
-      <Button
-        emphasis="quiet"
-        size="compact"
-        disabled={page >= pages}
-        onClick={() => onPageChange(page + 1)}
+      <PaginationNext
+        render={<Button emphasis="quiet" size="compact" disabled={page >= pages} />}
       >
         Next
-      </Button>
-    </nav>
+      </PaginationNext>
+    </SDKPagination>
   );
 }

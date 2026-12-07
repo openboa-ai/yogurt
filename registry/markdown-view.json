@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "markdown-view",
+  "type": "registry:ui",
+  "title": "MarkdownView",
+  "description": "Safe structured Markdown renderer with CJK keep-all typography and automatic heading TOC.",
+  "files": [
+    {
+      "path": "ui/markdown-view.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { MarkdownView, extractMarkdownToc } from \"@openboa/yogurt/markdown-view\";\n"
+    }
+  ]
+}

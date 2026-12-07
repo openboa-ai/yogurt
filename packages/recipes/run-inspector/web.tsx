@@ -5,10 +5,10 @@ import {
   Button,
   ButtonGroup,
   Card,
+  EmptyResult,
   Heading,
   List,
   ListRow,
-  Result,
   Skeleton,
   Stack,
   Status,
@@ -72,7 +72,7 @@ export function RunInspector({
         {loading ? (
           <Skeleton label="Loading runs" />
         ) : runs.length === 0 ? (
-          <Result title="No runs yet" />
+          <EmptyResult title="No runs yet" />
         ) : (
           <List label="Runs" divided>
             {runs.map((run) => (
@@ -140,7 +140,7 @@ export function RunInspector({
           </Card>
         ) : (
           <Card density="compact">
-            <Result title="Select a run to see its details" />
+            <EmptyResult title="Select a run to see its details" />
           </Card>
         )
       )}

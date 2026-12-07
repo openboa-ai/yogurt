@@ -1,7 +1,11 @@
-type ConfirmProps = {
+export interface HoldButtonProps {
     label: string;
-    onConfirm: () => void;
-};
-export declare function HoldButton({ label, onConfirm }: ConfirmProps): import("react/jsx-runtime").JSX.Element;
-export declare function SlideConfirm({ label, onConfirm }: ConfirmProps): import("react/jsx-runtime").JSX.Element;
-export {};
+    holdingLabel?: string;
+    pendingLabel?: string;
+    tone?: "neutral" | "brand" | "danger";
+    durationMs?: number;
+    disabled?: boolean;
+    onConfirm: () => Promise<void> | void;
+    className?: string;
+}
+export declare function HoldButton({ label, holdingLabel, pendingLabel, tone, durationMs, disabled, onConfirm, className, }: HoldButtonProps): import("react/jsx-runtime").JSX.Element;

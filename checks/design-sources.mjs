@@ -9,6 +9,7 @@ import { checkProject } from "../bin/check-project.mjs";
 import { validateAgentNames } from "../scripts/agents/agent-names.mjs";
 import { generateTokens } from "../scripts/tokens/generate.mjs";
 import { dimension } from "../scripts/tokens/dimension.mjs";
+import { assertNoPurgedCss } from "../scripts/sdk/dead-css-guard.mjs";
 
 const kit = fileURLToPath(new URL("../", import.meta.url));
 const read = path => readFileSync(path, "utf8");
@@ -73,4 +74,137 @@ test("the React installer and project check use the public entries", t => {
   config.surfaces.desktop.target = "native";
   writeFileSync(join(consumer, "yogurt.config.json"), JSON.stringify(config));
   assert.throws(() => checkProject(consumer, kit), /Invalid surface desktop/);
+});
+
+test("multi-target token generation covers tailwind, dtcg and macOS native headers", t => {
+  const root = scratch(t);
+  const sources = json("catalog/brand.json").sources;
+  for (const path of [
+    "catalog/brand.json",
+    sources.primitives,
+    sources.roles,
+    "design/styles/tokens.css",
+    "design/styles/ui-tokens.css",
+    "design/styles/tailwind-theme.css",
+    "design/tokens/tokens.dtcg.json",
+    "design/tokens/native/macos-surfaces.json",
+    "design/tokens/native/YogurtSurfaceTokens.h",
+  ]) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    copyFileSync(join(kit, path), join(root, path));
+  }
+  generateTokens({ root, check: true });
+  const headerPath = join(root, "design/tokens/native/YogurtSurfaceTokens.h");
+  writeFileSync(headerPath, read(headerPath) + "\n// drift\n");
+  assert.throws(() => generateTokens({ root, check: true }), /Stale output: .*YogurtSurfaceTokens\.h/);
+  generateTokens({ root });
+  generateTokens({ root, check: true });
+  const dtcgRaw = read(join(root, "design/tokens/tokens.dtcg.json"));
+  assert(!dtcgRaw.includes("rgba("), "DTCG 2025.10 export must use structured color objects, never CSS rgba() strings");
+  const dtcg = JSON.parse(dtcgRaw);
+  assert.equal(dtcg.color.slate["700"].$value.colorSpace, "srgb");
+  assert.equal(dtcg.color.slate["700"].$value.hex, "#175174");
+  assert.equal(dtcg.color.slate["600"].$value.hex, "#2b729b");
+  assert(dtcg.materials.paper && dtcg.materials.mist, "DTCG export must include paper and mist materials");
+  assert.equal(typeof dtcg.semantic["state-hover"].$value.alpha, "number");
+  const header = read(headerPath);
+  for (const z of ["Z_GROOVE", "Z_RECESSED", "Z_GROUND", "Z_RAISED", "Z_THUMB", "Z_OVERLAY"]) {
+    assert(header.includes(`YOGURT_NEUTRAL_${z}_DARK_R`), `YogurtSurfaceTokens.h missing ${z}`);
+  }
+  assert(read(join(root, "design/styles/tailwind-theme.css")).includes("@theme inline"));
+});
+
+test("yogurt check catches consumer token fallbacks, font floor, off-scale radii, anywhere wrap and raw controls", t => {
+  const consumer = scratch(t);
+  const srcDir = join(consumer, "src");
+  mkdirSync(srcDir, { recursive: true });
+  writeFileSync(join(consumer, "yogurt.config.json"), JSON.stringify({
+    surfaces: { app: { target: "web", root: "src" } },
+  }));
+  writeFileSync(
+    join(srcDir, "App.tsx"),
+    [
+      'import { Button } from "@openboa/yogurt/button";',
+      'import mark from "@openboa/yogurt/art/logo/upright-9.svg";',
+      "// Avoid raw <button> elements in consumer screens",
+      "export const App = () => <Button data-mark={mark}>Save</Button>;",
+    ].join("\n") + "\n",
+  );
+  writeFileSync(join(srcDir, "app.css"), ".panel { color: var(--yg-text); border-radius: 12px; font-size: 14px; overflow-wrap: break-word; }\n");
+  assert.match(checkProject(consumer, kit), /1 declared surfaces/);
+
+  writeFileSync(join(srcDir, "bad.css"), [
+    ".a { background: var(--yg-canvas, #ffffff); }",
+    ".b { font-size: 10px; }",
+    ".c { border-radius: 7px }",
+    ".d { overflow-wrap: anywhere; }",
+  ].join("\n"));
+  assert.throws(() => checkProject(consumer, kit), err => {
+    assert.match(err.message, /token-fallback/);
+    assert.match(err.message, /font-floor/);
+    assert.match(err.message, /radius-scale/);
+    assert.match(err.message, /cjk-wrap/);
+    return true;
+  });
+  rmSync(join(srcDir, "bad.css"));
+
+  writeFileSync(
+    join(srcDir, "InlineFont.tsx"),
+    'import { Text } from "@openboa/yogurt";\nexport const Tiny = () => <Text style={{ fontSize: 9.5 }}>x</Text>;\n',
+  );
+  assert.throws(() => checkProject(consumer, kit), /font-floor/);
+  rmSync(join(srcDir, "InlineFont.tsx"));
+
+  writeFileSync(join(srcDir, "Raw.tsx"), 'import { Button } from "@openboa/yogurt";\nexport const Raw = () => <button>Bypass</button>;\n');
+  assert.throws(() => checkProject(consumer, kit), /raw-control/);
+  writeFileSync(
+    join(srcDir, "Raw.tsx"),
+    [
+      'import { Button } from "@openboa/yogurt";',
+      "/* yogurt-allow-raw: intentional bespoke HUD control */",
+      "export const Allowed = () => <button>Allowed</button>;",
+      "export const Sneaky = () => <button>Unannotated</button>;",
+    ].join("\n") + "\n",
+  );
+  assert.throws(
+    () => checkProject(consumer, kit),
+    /Raw\.tsx:4 · raw-control/,
+    "Line-scoped yogurt-allow-raw must not exempt unannotated raw controls elsewhere in the file",
+  );
+  writeFileSync(
+    join(srcDir, "Raw.tsx"),
+    [
+      'import { Button } from "@openboa/yogurt";',
+      "/* yogurt-allow-raw: intentional bespoke HUD control */",
+      "export const Allowed = () => <button>Allowed</button>;",
+    ].join("\n") + "\n",
+  );
+  assert.match(checkProject(consumer, kit), /1 declared surfaces/);
+  writeFileSync(
+    join(srcDir, "Raw.tsx"),
+    '// yogurt-allow-raw-file\nimport { Button } from "@openboa/yogurt";\nexport const Raw = () => <button>Allowed</button>;\n',
+  );
+  assert.match(checkProject(consumer, kit), /1 declared surfaces/);
+});
+
+test("dead CSS guard rejects purged Carousel, Count, and Quantity selectors, keyframes, and custom properties", () => {
+  for (const file of readdirSync(join(kit, "design/styles")).filter(
+    f => f.endsWith(".css") && (f.startsWith("ui") || f === "core.css" || f === "agent-kit.css"),
+  )) {
+    assert.doesNotThrow(() => assertNoPurgedCss(file, read(join(kit, "design/styles", file))));
+  }
+  for (const sample of [
+    ".yg-quantity { display: flex; }",
+    ".yg-quantity-label { display: grid; }",
+    "@keyframes yg-quantity-enter { from { opacity: 0; } }",
+    ".yg-button { padding: var(--yg-quantity-card-inset); }",
+    ".yg-carousel-track { display: flex; }",
+    ".yg-count { font-size: 12px; }",
+  ]) {
+    assert.throws(
+      () => assertNoPurgedCss("ui-catalog-parts.css", sample),
+      /contains dead CSS from purged Carousel\/Count\/Quantity/,
+      `Expected purged CSS guard to reject: ${sample}`,
+    );
+  }
 });

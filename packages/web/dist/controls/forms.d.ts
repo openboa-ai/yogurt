@@ -1,4 +1,3 @@
-import { type SelectPickerProps } from "./select-picker.js";
 import { type ComponentProps, type ReactNode } from "react";
 import { type ControlSize, type Option } from "../foundation/foundation.js";
 export declare function Label(props: ComponentProps<"label">): import("react/jsx-runtime").JSX.Element;
@@ -33,21 +32,24 @@ export declare function FormRow({ align, className, children, ...props }: Compon
 type InputProps = Omit<ComponentProps<"input">, "size"> & FieldInfo & {
     size?: ControlSize;
     motion?: "spring";
+    busy?: boolean;
 };
-/** Compatibility entry for text inputs using the default SDK interaction. */
 export declare function SpringTextInput({ value, defaultValue, onSelect, ...props }: Omit<ComponentProps<"input">, "size">): import("react/jsx-runtime").JSX.Element;
-export declare function TextField({ id, label, help, error, layout, hiddenLabel, className, value, defaultValue, motion, size, ...props }: InputProps): import("react/jsx-runtime").JSX.Element;
-export declare function SearchField({ id, label, help, error, layout, hiddenLabel, value, onValueChange, placeholder, disabled, name, onKeyDown, size, }: FieldInfo & {
+export declare function TextField({ id, label, help, error, layout, hiddenLabel, className, value, defaultValue, motion, busy, size, ...props }: InputProps): import("react/jsx-runtime").JSX.Element;
+export declare function SearchField({ id, label, help, error, layout, hiddenLabel, value, onValueChange, placeholder, disabled, busy, name, onKeyDown, size, }: FieldInfo & {
     value: string;
     onValueChange: (value: string) => void;
     placeholder?: string;
     disabled?: boolean;
+    busy?: boolean;
     name?: string;
     onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
     size?: ControlSize;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function Textarea({ id, label, help, error, layout, hiddenLabel, className, value, defaultValue, onSubmit, onSelect, suggestion, rows, ...props }: FieldInfo & ComponentProps<"textarea"> & {
+export declare function Textarea({ id, label, help, error, layout, hiddenLabel, className, value, defaultValue, onSubmit, onSelect, suggestion, showCount, busy, rows, ...props }: FieldInfo & ComponentProps<"textarea"> & {
     suggestion?: string;
+    showCount?: boolean;
+    busy?: boolean;
 }): import("react/jsx-runtime").JSX.Element;
 type StandardSelectProps = FieldInfo & Omit<ComponentProps<"select">, "size" | "value" | "defaultValue" | "onChange"> & {
     options: Option[];
@@ -59,11 +61,7 @@ type StandardSelectProps = FieldInfo & Omit<ComponentProps<"select">, "size" | "
     onValueChange?: (value: string) => void;
     onChange?: React.ChangeEventHandler<HTMLSelectElement>;
 };
-export declare function Select(props: (StandardSelectProps & {
-    presentation?: "custom";
-}) | (SelectPickerProps & {
-    presentation: "animated";
-})): import("react/jsx-runtime").JSX.Element;
+export declare function Select({ id, label, help, error, layout, hiddenLabel, options, placeholder, size, controlSize, value, defaultValue, onValueChange, onChange, name, disabled, required, className, "aria-describedby": ariaDescribedBy, "aria-invalid": ariaInvalid, autoComplete: _autoComplete, form: _form, multiple: _multiple, ...restProps }: StandardSelectProps): import("react/jsx-runtime").JSX.Element;
 interface Checkable {
     id?: string;
     label: string;
@@ -72,17 +70,18 @@ interface Checkable {
     className?: string;
     disabled?: boolean;
     required?: boolean;
+    invalid?: boolean;
     onFocus?: React.FocusEventHandler<HTMLButtonElement>;
     onBlur?: React.FocusEventHandler<HTMLButtonElement>;
 }
-export declare function Switch({ label, help, id, className, disabled, presentation, onCheckedChange, ...props }: Checkable & {
+export declare function Switch({ label, help, id, className, disabled, invalid, presentation, onCheckedChange, ...props }: Checkable & {
     help?: string;
     presentation?: "row" | "inset";
     checked?: boolean;
     defaultChecked?: boolean;
     onCheckedChange?: (value: boolean) => void;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function Checkbox({ label, id, className, disabled, ...props }: Checkable & {
+export declare function Checkbox({ label, id, className, disabled, invalid, ...props }: Checkable & {
     checked?: boolean | "indeterminate";
     defaultChecked?: boolean | "indeterminate";
     onCheckedChange?: (value: boolean | "indeterminate") => void;
@@ -93,6 +92,7 @@ export interface Choices {
     value: string;
     onValueChange: (value: string) => void;
     disabled?: boolean;
+    invalid?: boolean;
     name?: string;
 }
 type SwatchOption = Option & {
@@ -101,7 +101,7 @@ type SwatchOption = Option & {
     column?: number;
 };
 type RadioGroupProps = Omit<Choices, "options"> & ({
-    presentation?: "standard";
+    presentation?: "standard" | "cards";
     options: Option[];
     columns?: never;
 } | {
@@ -109,10 +109,26 @@ type RadioGroupProps = Omit<Choices, "options"> & ({
     options: SwatchOption[];
     columns?: number;
 });
-export declare function RadioGroup({ label, options, value, onValueChange, disabled, name, presentation, columns, }: RadioGroupProps): import("react/jsx-runtime").JSX.Element;
+export declare function RadioGroup({ label, options, value, onValueChange, disabled, invalid, name, presentation, columns, }: RadioGroupProps): import("react/jsx-runtime").JSX.Element;
 export declare function Combobox({ id, label, options, value, onValueChange, disabled, name, help, error, layout, hiddenLabel, placeholder, size, className, }: Choices & Pick<FieldInfo, "id" | "help" | "error" | "layout" | "hiddenLabel"> & {
     placeholder?: string;
     size?: ControlSize;
+    className?: string;
+}): import("react/jsx-runtime").JSX.Element;
+export declare function FileDrop({ label, onFiles, accept, multiple, disabled, progress, className, }: {
+    label: string;
+    onFiles: (files: File[]) => void;
+    accept?: string;
+    multiple?: boolean;
+    disabled?: boolean;
+    progress?: number;
+    className?: string;
+}): import("react/jsx-runtime").JSX.Element;
+export declare function TokenInput({ id, label, help, error, layout, hiddenLabel, values, onValuesChange, placeholder, disabled, className, }: FieldInfo & {
+    values: string[];
+    onValuesChange: (values: string[]) => void;
+    placeholder?: string;
+    disabled?: boolean;
     className?: string;
 }): import("react/jsx-runtime").JSX.Element;
 export {};

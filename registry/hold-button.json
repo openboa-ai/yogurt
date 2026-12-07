@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hold-button",
+  "type": "registry:ui",
+  "title": "HoldButton",
+  "description": "Async-safe press-and-hold confirmation button for high-stakes or irreversible actions.",
+  "files": [
+    {
+      "path": "ui/hold-button.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { HoldButton } from \"@openboa/yogurt/hold-button\";\n"
+    }
+  ]
+}

@@ -22,13 +22,14 @@ export declare function InputOTP({ label, length, value, onValueChange, name, di
     help?: string;
     error?: string;
 }): import("react/jsx-runtime").JSX.Element;
-export { Slider, RangeSlider } from "./slider.js";
-export declare function Toggle({ pressed, defaultPressed, onPressedChange, children, disabled, size, className, }: {
+export { Slider } from "./slider.js";
+export declare function Toggle({ pressed, defaultPressed, onPressedChange, children, disabled, invalid, size, className, }: {
     pressed?: boolean;
     defaultPressed?: boolean;
     onPressedChange?: (pressed: boolean) => void;
     children: ReactNode;
     disabled?: boolean;
+    invalid?: boolean;
     size?: ControlSize;
     className?: string;
 }): import("react/jsx-runtime").JSX.Element;

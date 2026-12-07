@@ -1,4 +1,4 @@
-function webTokens(ui, types, palette) {
+function webTokens(ui, types, palette, brand) {
   const { lineHeightScale, tracking } = ui.typeMetrics;
   const variable = (p) => "var(--boa-color-" + p.replace(".", "-") + ")";
   const hexToRgba = (hex, alpha) => {
@@ -23,28 +23,38 @@ function webTokens(ui, types, palette) {
       "    --yg-" + key + ": light-dark(" + pair.map(roleValue).join(", ") + ");"
     ));
   }
+  function geometryRules(entries) {
+    return Object.entries(entries).map(([k, v]) => (
+      "    --yg-" +
+      k +
+      ": " +
+      (typeof v === "number"
+        ? v + "px"
+        : "var(--boa-" + v.replace(".", "-") + ")") +
+      ";"
+    ));
+  }
+
   const css = [
     "/* Generated from design/tokens/brand.json and design/tokens/ui.json. */",
-    "@layer yg.tokens {",
-    "  .yg-root {",
+    "@layer theme.yg {",
+    "  :root, .yg-root {",
     ...roleRules(ui.roles),
+    ...geometryRules(ui.geometry),
   ];
-  for (const [k, v] of Object.entries(ui.geometry))
-    css.push(
-      "    --yg-" +
-        k +
-        ": " +
-        (typeof v === "number"
-          ? v + "px"
-          : "var(--boa-" + v.replace(".", "-") + ")") +
-        ";",
-    );
-  for (const [k, v] of Object.entries(ui.opacity))
+
+  for (const [k, v] of Object.entries(brand.layer ?? {})) {
+    css.push(`    --yg-layer-${k}: var(--boa-layer-${k});`);
+  }
+  for (const [k, v] of Object.entries(ui.opacity)) {
     css.push(`    --yg-${k}: ${v}%;`);
-  for (const [k, v] of Object.entries(ui.motion))
+  }
+  for (const [k, v] of Object.entries(ui.motion)) {
     css.push("    --yg-" + k + ": " + v + "ms;");
-  for (const [role, curve] of Object.entries(ui.easing))
+  }
+  for (const [role, curve] of Object.entries(ui.easing)) {
     css.push("    --yg-" + role + ": " + curve + ";");
+  }
   for (const [role, profile] of Object.entries(ui.motionProfiles ?? {})) {
     if (
       !Number.isSafeInteger(profile.duration) ||
@@ -60,9 +70,17 @@ function webTokens(ui, types, palette) {
       `    --yg-motion-${role}: ${profile.duration}ms var(--yg-${profile.fallback});`,
     );
   }
+  for (const [name, pair] of Object.entries(ui.shadowColors ?? {})) {
+    if (!Array.isArray(pair) || pair.length !== 2) {
+      throw Error("Invalid shadow color pair " + name);
+    }
+    css.push(`    --yg-${name}: light-dark(${pair[0]}, ${pair[1]});`);
+  }
   for (const [name, layers] of Object.entries(ui.elevation)) {
-    const shadows = layers.map(
-      ([y, blur, opacity]) =>
+    const shadows = layers.map((layer) => {
+      if (typeof layer === "string") return layer;
+      const [y, blur, opacity] = layer;
+      return (
         "0 " +
         y +
         "px " +
@@ -71,10 +89,15 @@ function webTokens(ui, types, palette) {
         variable("neutral.950") +
         " " +
         opacity +
-        "%, transparent)",
-    );
+        "%, transparent)"
+      );
+    });
     css.push("    --yg-" + name + "-shadow: " + shadows.join(", ") + ";");
   }
+  for (const [name, value] of Object.entries(ui.optical ?? {})) {
+    css.push(`    --yg-optical-${name}: ${value};`);
+  }
+  css.push("    --yg-card-border-width: 0px;");
   css.push(
     `    --yg-type-leading: ${lineHeightScale};`,
     `    --yg-type-tracking: ${tracking}em;`,
@@ -87,22 +110,100 @@ function webTokens(ui, types, palette) {
       `    --yg-font-${role}: ${weight} var(--yg-type-${role}-size)/var(--yg-type-${role}-line) var(--boa-font-family);`,
     );
   }
+  for (const [role, [size, lineHeight, weight]] of Object.entries(ui.monoTypes ?? {})) {
+    css.push(
+      `    --yg-type-${role}-size: ${size / 16}rem;`,
+      `    --yg-type-${role}-line: ${lineHeight / 16}rem;`,
+      `    --yg-font-${role}: ${weight} var(--yg-type-${role}-size)/var(--yg-type-${role}-line) var(--boa-font-mono);`,
+    );
+  }
   css.push("  }");
+
   css.push(
     "  @supports (animation-timing-function: linear(0, 1)) {",
-    "    .yg-root {",
+    "    :root, .yg-root {",
   );
-  for (const [role, profile] of Object.entries(ui.motionProfiles ?? {}))
+  for (const [role, profile] of Object.entries(ui.motionProfiles ?? {})) {
     css.push(
       `      --yg-motion-${role}: ${profile.duration}ms linear(${profile.samples.join(", ")});`,
     );
+  }
   css.push("    }", "  }");
-  for (const [m, roles] of Object.entries(ui.materials))
+
+  for (const [m, roles] of Object.entries(ui.materials ?? {})) {
     css.push(
-      '  .yg-root[data-material="' + m + '"] {',
+      `  :root[data-material="${m}"], .yg-root[data-material="${m}"] {`,
       ...roleRules(roles),
       "  }",
     );
+  }
+
+  for (const [density, overrides] of Object.entries(ui.densities ?? {})) {
+    const selector =
+      density === "comfortable"
+        ? ':root[data-density="comfortable"], .yg-root[data-density="comfortable"], :root[data-density="spacious"], .yg-root[data-density="spacious"]'
+        : `:root[data-density="${density}"], .yg-root[data-density="${density}"]`;
+    css.push(
+      `  ${selector} {`,
+      ...geometryRules(overrides),
+      "  }",
+    );
+  }
+
+  for (const [convention, roles] of Object.entries(ui.marketConventions ?? {})) {
+    css.push(
+      `  :root[data-market-convention="${convention}"],`,
+      `  .yg-root[data-market-convention="${convention}"],`,
+      `  [data-market-convention="${convention}"] {`,
+      ...roleRules(roles),
+      "  }",
+    );
+  }
+
+  if (ui.contrast?.high) {
+    const remapContrast = (material) =>
+      Object.fromEntries(
+        Object.entries(ui.contrast.high).map(([k, pair]) => [
+          k,
+          pair.map((spec) =>
+            typeof spec === "object" && spec.token.startsWith("neutral.")
+              ? { ...spec, token: spec.token.replace(/^neutral\./, `${material}.`) }
+              : spec,
+          ),
+        ]),
+      );
+    css.push(
+      '  :root[data-contrast="high"], .yg-root[data-contrast="high"] {',
+      ...roleRules(ui.contrast.high),
+      "    --yg-card-border-width: 1px;",
+      "  }",
+    );
+    for (const m of Object.keys(ui.materials ?? {})) {
+      css.push(
+        `  :root[data-material="${m}"][data-contrast="high"], .yg-root[data-material="${m}"][data-contrast="high"] {`,
+        ...roleRules(remapContrast(m)),
+        "    --yg-card-border-width: 1px;",
+        "  }",
+      );
+    }
+    css.push(
+      "  @media (prefers-contrast: more) {",
+      "    :root, .yg-root {",
+      ...roleRules(ui.contrast.high).map((line) => "  " + line),
+      "      --yg-card-border-width: 1px;",
+      "    }",
+    );
+    for (const m of Object.keys(ui.materials ?? {})) {
+      css.push(
+        `    :root[data-material="${m}"], .yg-root[data-material="${m}"] {`,
+        ...roleRules(remapContrast(m)).map((line) => "  " + line),
+        "      --yg-card-border-width: 1px;",
+        "    }",
+      );
+    }
+    css.push("  }");
+  }
+
   css.push("}");
   return css.join("\n") + "\n";
 }
@@ -125,5 +226,5 @@ export function uiTokens(brand, ui) {
     weight: brand.type.roleWeight[weightKey] ?? brand.type.weight[weightKey],
     trackingKey: trackingRoles[role] ?? "body",
   }));
-  return webTokens(ui, types, palette);
+  return webTokens(ui, types, palette, brand);
 }

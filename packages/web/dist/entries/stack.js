@@ -1,8 +1,7 @@
 "use client";
 import {
   Stack
-} from "../shared/chunk-XELXU7JZ.js";
-import "../shared/chunk-5ZXHC2QO.js";
+} from "../shared/chunk-JVQ4C7XV.js";
 export {
   Stack
 };

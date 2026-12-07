@@ -316,26 +316,33 @@ async function checkHostedGuide(browser, origin) {
           }
           if (route === "/tokens") {
             const ramp = await page.evaluate(() => {
-              const container = document.querySelector(".guide-color-matrix").getBoundingClientRect();
+              const matrices = [...document.querySelectorAll(".guide-color-matrix")];
+              const container = matrices[0].getBoundingClientRect();
               const step950 = document.querySelector('[aria-label^="neutral 950"]');
               const stepBox = step950.getBoundingClientRect();
-              const headerSteps = [...document.querySelectorAll(".guide-color-header .guide-color-steps > *")].map(el => el.textContent.trim());
+              const headerGroups = [...document.querySelectorAll(".guide-color-header .guide-color-steps")].map(group =>
+                [...group.children].map(el => el.textContent.trim()),
+              );
               const rail = document.querySelector(".guide-editorial-rail");
               const railBox = rail ? rail.getBoundingClientRect() : null;
               const layout = document.querySelector(".guide-editorial-layout");
               return {
+                matrixCount: matrices.length,
                 containerRight: container.right,
                 stepRight: stepBox.right,
                 stepWidth: stepBox.width,
-                headerSteps,
+                headerGroups,
                 viewportRight: innerWidth,
                 railLeft: railBox ? railBox.left : null,
                 colGap: layout ? parseFloat(getComputedStyle(layout).columnGap) || 0 : 0,
                 hasSemanticTable: !!document.querySelector("#semantic-roles table"),
               };
             });
-            assert.deepEqual(ramp.headerSteps, ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"],
-              `Tokens matrix must use unified 11-step columns (${JSON.stringify(ramp.headerSteps)})`);
+            assert.equal(ramp.matrixCount, 2, "Tokens page must separate neutral 15-stop and chromatic 11-stop matrices");
+            assert.deepEqual(ramp.headerGroups[0], ["0", "50", "100", "150", "200", "300", "400", "500", "600", "700", "750", "800", "850", "900", "950"],
+              `Neutral matrix must use calibrated 15-step Z-axis columns (${JSON.stringify(ramp.headerGroups[0])})`);
+            assert.deepEqual(ramp.headerGroups[1], ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"],
+              `Chromatic matrix must use exact 11-step palette columns with zero empty gaps (${JSON.stringify(ramp.headerGroups[1])})`);
             assert(ramp.stepWidth > 0, `Tokens 950 swatch visible (${JSON.stringify(ramp)})`);
             assert(ramp.stepRight <= ramp.containerRight + 1 && ramp.stepRight <= ramp.viewportRight + 1,
               `Tokens 950 step must not clip at ${width}px (${JSON.stringify(ramp)})`);

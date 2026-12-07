@@ -1,6 +1,5 @@
 "use client";
 "use client";
-import "./shared/chunk-5ZXHC2QO.js";
 
 // packages/web/src/agent.ts
 import { createAgent } from "@ui-sdk/react/agent";
