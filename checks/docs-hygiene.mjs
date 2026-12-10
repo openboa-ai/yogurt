@@ -7,7 +7,24 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const STANDARDS_DOC = "docs/engineering/standards.md";
 
-const ROOT_DOCS = ["README.md", "AGENTS.md", "DESIGN.md", "CONTRIBUTING.md", "TASTE.md"];
+const ROOT_DOCS = [
+  "TASTE.md",
+  "WHITEPAPER.md",
+  "PRINCIPLES.md",
+  "README.md",
+  "AGENTS.md",
+  "DESIGN.md",
+  "CONTRIBUTING.md",
+];
+const REQUIRED_CANONICAL_DOCS = [
+  "TASTE.md",
+  "WHITEPAPER.md",
+  "PRINCIPLES.md",
+  "DESIGN.md",
+  "AGENTS.md",
+  "docs/README.md",
+];
+const WHITEPAPER_DRAFT_MARKER = "<!-- starter:whitepaper-draft -->";
 const FENCE_RE = /```[\s\S]*?```/g;
 const HEADING_RE = /^#{1,6}\s+(.+?)\s*$/gm;
 const LINK_RE = /(?<!!)\[[^\]]+\]\(([^)]+)\)/g;
@@ -145,9 +162,34 @@ export function auditMarkdownFile(repoRoot, fullPath, anchorCache = new Map()) {
 }
 
 test("maintained Markdown documentation has zero broken links, missing anchors, or disallowed leaks", () => {
+  const problems = [];
+  for (const rel of REQUIRED_CANONICAL_DOCS) {
+    const target = path.join(ROOT, rel);
+    if (!existsSync(target)) {
+      problems.push(
+        formatDiag(
+          rel,
+          `Missing required canonical governing document "${rel}".`,
+          "Restore the canonical governing file from the repository template and commit it.",
+        ),
+      );
+    }
+  }
+  const whitepaperPath = path.join(ROOT, "WHITEPAPER.md");
+  if (
+    existsSync(whitepaperPath) &&
+    readFileSync(whitepaperPath, "utf8").includes(WHITEPAPER_DRAFT_MARKER)
+  ) {
+    problems.push(
+      formatDiag(
+        "WHITEPAPER.md",
+        "WHITEPAPER.md still contains the starter draft gate marker.",
+        "Author and approve Yogurt's WHITEPAPER.md and remove <!-- starter:whitepaper-draft -->.",
+      ),
+    );
+  }
   const files = collectMarkdownFiles(ROOT);
   const cache = new Map();
-  const problems = [];
   for (const full of files) {
     problems.push(...auditMarkdownFile(ROOT, full, cache));
   }

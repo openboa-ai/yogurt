@@ -35,8 +35,8 @@ function toPosix(filePath) {
   return filePath.replaceAll("\\", "/");
 }
 
-export function formatDiag(location, problem, fix) {
-  return `${location}: ${problem} HOW TO FIX: ${fix} See ${STANDARDS_DOC}.`;
+export function formatDiag(location, principle, problem, fix) {
+  return `${location}: [Principle #${principle}] ${problem} -> HOW TO FIX: ${fix} See ${STANDARDS_DOC}.`;
 }
 
 function isGeneratedSdkFile(relPosix) {
@@ -135,6 +135,7 @@ export function auditSdkLayers(files) {
         problems.push(
           formatDiag(
             `${repoRel}:${lineOfNode(sf, node)}`,
+            3,
             `Forbidden SDK layer import "${srcLayer}" -> "${targetDesc}" (${value}).`,
             `Keep imports unidirectional along foundation -> controls|identity -> patterns -> entries.`,
           ),
@@ -154,6 +155,7 @@ export function auditSdkLayers(files) {
         problems.push(
           formatDiag(
             `packages/web/src/${node}`,
+            3,
             `Circular SDK import cycle detected: ${cycle}.`,
             "Extract shared pure types or helpers downward into packages/web/src/foundation/.",
           ),
@@ -208,6 +210,7 @@ export function auditSourceText(relFile, content, options = {}) {
       problems.push(
         formatDiag(
           `${relFile}:${i + 1}`,
+          2,
           "TypeScript suppression directive (@ts-ignore/@ts-expect-error/@ts-nocheck) is forbidden.",
           "Fix the underlying type contract instead of suppressing compiler checks.",
         ),
@@ -225,6 +228,7 @@ export function auditSourceText(relFile, content, options = {}) {
         problems.push(
           formatDiag(
             `${relFile}:${lineOfNode(sf, node)}`,
+            1,
             `Private SDK internal import "${value}" bypasses public @openboa/yogurt entries.`,
             `Import from "@openboa/yogurt", "@openboa/yogurt/agent-kit", or a documented subpath export.`,
           ),
@@ -238,6 +242,7 @@ export function auditSourceText(relFile, content, options = {}) {
       problems.push(
         formatDiag(
           `${relFile}:${lineOfNode(sf, node)}`,
+          2,
           `TypeScript enum "${node.name.text}" is forbidden.`,
           "Replace enum with a string literal union or an `as const` lookup object.",
         ),
@@ -248,6 +253,7 @@ export function auditSourceText(relFile, content, options = {}) {
       problems.push(
         formatDiag(
           `${relFile}:${lineOfNode(sf, node)}`,
+          6,
           "Default export is forbidden in authored TS/TSX modules.",
           "Use named exports consistently across SDK, recipe, and guide modules.",
         ),
@@ -259,6 +265,7 @@ export function auditSourceText(relFile, content, options = {}) {
       problems.push(
         formatDiag(
           `${relFile}:${lineOfNode(sf, node)}`,
+          6,
           "Default export declaration is forbidden in authored TS/TSX modules.",
           "Export the symbol by name and wrap lazy route loaders if needed.",
         ),
@@ -270,6 +277,7 @@ export function auditSourceText(relFile, content, options = {}) {
         problems.push(
           formatDiag(
             `${relFile}:${lineOfNode(sf, node)}`,
+            4,
             "dangerouslySetInnerHTML is forbidden.",
             "Render structured React elements instead of injecting raw HTML.",
           ),
@@ -292,6 +300,7 @@ export function auditSourceText(relFile, content, options = {}) {
             problems.push(
               formatDiag(
                 `${relFile}:${lineOfNode(sf, prop)}`,
+                1,
                 `Static inline style property "${key}" belongs in layered CSS, not JSX style={{ ... }}.`,
                 "Move static presentation rules into design/styles/*.css and keep style={{}} for dynamic CSS variables or runtime geometry.",
               ),
@@ -311,6 +320,7 @@ export function auditSourceText(relFile, content, options = {}) {
           problems.push(
             formatDiag(
               `${relFile}:${lineOfNode(sf, node)}`,
+              2,
               `Unsafe type assertion "as ${node.type.getText(sf)}" is forbidden in SDK/recipe modules.`,
               "Use cssVars() for CSS custom properties, instanceof/type guards for DOM or union narrowing, or exact parameter types.",
             ),
@@ -320,6 +330,7 @@ export function auditSourceText(relFile, content, options = {}) {
         problems.push(
           formatDiag(
             `${relFile}:${lineOfNode(sf, node)}`,
+            2,
             `Angle-bracket type assertion "<${node.type.getText(sf)}>" is forbidden.`,
             "Use runtime narrowing or typed helpers instead of unchecked assertions.",
           ),
@@ -343,6 +354,7 @@ export function auditSourceText(relFile, content, options = {}) {
         problems.push(
           formatDiag(
             `${relFile}:${lineOfNode(sf, node)}`,
+            3,
             `Module top-level DOM side effect "${rootName}.${memberName}(...)" violates pure imports.`,
             "Move DOM access inside React effects, event handlers, or lazy browser-guarded helpers.",
           ),
@@ -437,7 +449,8 @@ test("architecture guard fails closed with HOW TO FIX diagnostics on synthetic v
 
   assert.ok(findings.length >= 6, `expected >= 6 synthetic findings, got ${findings.length}`);
   for (const diag of findings) {
-    assert.match(diag, /HOW TO FIX:/);
+    assert.match(diag, /\[Principle #[1-8]\]/);
+    assert.match(diag, /-> HOW TO FIX:/);
     assert.match(diag, /docs\/engineering\/standards\.md/);
   }
 });

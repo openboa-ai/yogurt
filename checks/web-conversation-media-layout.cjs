@@ -87,6 +87,15 @@ const bundle = buildSync({
       codeLayout.scroll > codeLayout.width && ["auto", "scroll"].includes(codeLayout.overflow),
       "message code must scroll within its own width",
     );
+    const transcriptFocus = await host.locator(".yg-transcript > .yg-scroll").evaluate((node) => {
+      node.focus();
+      return { tabIndex: node.tabIndex, focused: document.activeElement === node };
+    });
+    assert.deepEqual(
+      transcriptFocus,
+      { tabIndex: 0, focused: true },
+      "transcript scroll region must stay keyboard-focusable in the tab order",
+    );
     assert(
       await host.evaluate((node) => node.scrollWidth <= node.clientWidth + 1),
       "conversation must not overflow its host",

@@ -47,7 +47,7 @@ All changes to the default branch go through a squash PR. Resolve review convers
 
 For a README change, select **Enable auto-merge** on the PR while checks are pending. GitHub squashes the PR once all branch requirements are met. **Required CI** requires naming, hygiene, code quality & architecture, shared UI source checks and WebKit interactions to succeed.
 
-The format follows [Conventional Commits 1.0](https://www.conventionalcommits.org/en/v1.0.0/). See [engineering standards](docs/engineering/standards.md) for Yogurt's TypeScript, Biome v2, AST boundary, and verification rules. The [component verification record](docs/engineering/controls/component-library/verification.md) describes SDK and renderer coverage.
+The format follows [Conventional Commits 1.0](https://www.conventionalcommits.org/en/v1.0.0/). Follow the governing stack ([TASTE.md](TASTE.md) → [WHITEPAPER.md](WHITEPAPER.md) → [PRINCIPLES.md](PRINCIPLES.md) → [AGENTS.md](AGENTS.md)) and [engineering standards](docs/engineering/standards.md) for Yogurt's mechanical gates and verification rules. The [component verification record](docs/engineering/controls/component-library/verification.md) describes SDK and renderer coverage.
 
 ## Running checks locally
 

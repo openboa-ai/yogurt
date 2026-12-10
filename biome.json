@@ -89,7 +89,11 @@
   },
   "overrides": [
     {
-      "includes": ["packages/web/src/controls/data.tsx", "packages/web/src/patterns/editorial.tsx"],
+      "includes": [
+        "packages/web/src/controls/data.tsx",
+        "packages/web/src/identity/identity.tsx",
+        "packages/web/src/patterns/editorial.tsx"
+      ],
       "linter": {
         "rules": {
           "a11y": {

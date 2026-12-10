@@ -274,7 +274,7 @@ export function Transcript({
       <section
         ref={box}
         className="yg-scroll"
-        tabIndex={-1}
+        tabIndex={0}
         aria-label={label}
         onScroll={(event) => trackScroll(event.currentTarget)}
       >
