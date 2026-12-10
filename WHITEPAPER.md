@@ -4,54 +4,49 @@
 ships with live cultures
 <!-- /starter:project -->
 
-> **AI-Native UX/UI** — OpenBoa's living design system, UI runtime, and brand craft canon.
+> **AI-Native UX/UI** — OpenBoa's executable taste, interaction canon, and living UI runtime.
 
 This document is Yogurt's permanent North Star. Visual directions, token architectures, stylesheets, and component specifications live under `DESIGN.md` and `docs/` and evolve as craft and technology advance; every one of them is audited against the premise, principles, and refusals declared here.
 
 ---
 
-## 1. The Premise: Why AI-Native Software Needs Its Own UX/UI Layer
+## 1. The Premise: Why AI-Native Software Breaks Legacy UI and Raw AI Slop Alike
 
-Existing design systems are not broken—they are optimized for **human-native** software. Design tokens, component kits, typography scales, and accessibility guidelines already solve forms, navigation, and brand consistency reliably when humans manually click through synchronous workflows.
+Existing design systems are not broken—they were engineered for **human-native** software where people click synchronously through static screens and human teams hand-assemble interfaces from visual galleries. Bolting a chat drawer or sparkle chrome onto human-era UI traps people between vague conversation logs and buried state, hiding real consequences, pending uncertainty, and continuous autonomous work.
 
-The gap is that **autonomous agents now operate continuously alongside humans—and coding agents now compose interfaces directly—yet UI systems still assume static synchronous screens and human-only visual galleries**:
+Meanwhile, raw AI-generated UI fails in the opposite direction: ad-hoc prompts and generic templates produce loud, untrustworthy slop—fake certainty, broken keyboard and focus semantics, inconsistent hierarchy, and noisy surfaces that collapse under real stakes.
 
-- **Bolting a chat sidebar or sparkle chrome onto legacy human-native UI** traps humans between vague conversation logs and buried state, hiding real consequences, pending uncertainty, and concurrent autonomous work.
-- **Static design galleries detached from running code** drift immediately from production and force humans and coding agents alike to guess layout, contrast, focus order, motion, and error semantics from scratch.
+Building **AI-Native UX/UI** is a discipline of **separation from the atomic floor**:
 
-Building **AI-Native UX/UI** follows a discipline of **separation** from first principles:
-
-- **Keep and borrow what already works near the atomic floor**—accessible headless behavior primitives, keyboard and assistive semantics, semantic CSS layers, and calibrated contrast.
-- **Redesign every seam built around synchronous clicking and static specs**—how humans sense and direct continuous autonomous work, how partial, pending, uncertain, or failed truth is rendered without fake certainty, how consequential choices are reviewed before commitment, and how coding agents compose verified surfaces from one executable contract.
+- **Borrow what already sits near the atomic floor**—accessible headless behavior state machines, keyboard and assistive semantics, semantic CSS layers, and calibrated contrast.
+- **Redesign from first principles where inherited seams fail by an order of magnitude**—how humans sense continuous autonomous work without fatigue, inspect evidence and uncertainty honestly, intervene or approve consequential actions with tactile clarity, and encode taste into one executable contract that humans and agents compose without guesswork.
 
 ---
 
 ## 2. Thesis: What Yogurt Is
 
-**Yogurt is OpenBoa's AI-Native UX/UI system.**
+**Yogurt is OpenBoa's AI-Native UX/UI canon and executable taste runtime.**
 
-It is one living source of truth for how OpenBoa software looks, speaks, moves, and responds—built natively for surfaces operated by humans alongside autonomous agents and composed by humans alongside coding agents:
+Rather than diluting craft into a generic multi-brand theme engine or hoarding a hundred mimetic widgets, Yogurt concentrates all energy on making OpenBoa's product suite feel like one unmistakable, precision-crafted family of instruments:
 
-- **Native Primitives for Human + Agent Work:** Controls, motion physics, and patterns shaped around continuous autonomy, live presence, streaming progress, high-density telemetry, and deliberate human confirmation before irreversible effects—never chat bolted onto legacy chrome.
-- **One Executable Contract for Humans and Coding Agents:** Design tokens, layered CSS, accessible React primitives, original artwork, and machine-readable catalogs compile from one editable source so designers, engineers, and coding agents build from identical live truth with zero drift.
-- **Precision Instrument Craft:** Every OpenBoa surface feels like picking up a finely machined optical instrument—quiet restraint where routine work flows, unmistakable brand and semantic signals where truth demands attention, and tactile physical motion that settles cleanly at zero idle cost.
+- **Native Interaction Grammar for Human + Agent Work:** Primitives and patterns shaped around four irreducible human moments—peripheral awareness of continuous autonomy, honest inspection of partial or uncertain reality, fluid interruption and direction, and deliberate tactile confirmation before irreversible effects.
+- **Executable Taste for Humans and Agents Alike:** Design tokens, layered stylesheets, original brand craft, tactile motion physics, accessible primitives, and machine-readable contracts compiled from one authoritative source—so whether a human engineer builds a product, a coding agent assembles a feature, or an autonomous system composes a task-specific view, craft and honesty hold by construction.
+- **Ruthless Subtraction (*Less, but better*):** Every public primitive must earn its place through real product use and survive deletion. A compact, obsessively crafted core beats a sprawling kit of average controls.
 
 ---
 
 ## 3. Endgame & First Proof
 
-- **3–10 Year Endgame:** One unmistakable, precision-crafted AI-native UX/UI sensibility powering every OpenBoa surface across web, desktop, and agent-composed interfaces—compounding craft from a single source of truth even as visual eras, renderers, and host frameworks evolve underneath.
-- **0→1 First Proof:** Powering OpenBoa's live AI-native products and Yogurt's own hosted guide from the exact same installed package, token pipeline, machine-readable catalog, and real-browser verification matrix—proving zero drift between specification, agent-composed screens, and shipped interactive UI.
+- **3–10 Year Endgame:** One unmistakable, precision-crafted AI-native UX/UI sensibility spanning every OpenBoa product across web, desktop, and runtime agent-composed surfaces—where taste compounds from one living source even as visual eras, rendering pipelines, and host frameworks turn over underneath.
+- **0→1 First Proof (Build-Time Wedge → Runtime Continuum):** Win completely at **build time** first—powering OpenBoa's live AI-native products and Yogurt's own hosted guide from the exact same pared-down package, token pipeline, machine-readable catalog, and real-browser verification matrix with zero drift. Because those same minimal contracts encode intent, state honesty, and composition rules cleanly, **runtime generated interfaces** (autonomous agents dynamically assembling task-specific surfaces) attach directly to the same seams without building a second UI system.
 
 ---
 
 ## 4. The Human Moment
 
-Operating autonomous software changes what a person needs from an interface:
-
-- **Calm Mastery Over Living Software:** Opening an OpenBoa product feels like reading a calibrated instrument—quiet when systems are healthy, unmistakable the instant uncertainty, failure, or a real human decision belongs to you.
-- **Tactile Certainty, Zero Illusion:** Every interaction responds with crisp physical fidelity and rests completely still when settled; irreversible actions feel deliberate, pending states remain honest until reality confirms them, and unavailable data is never disguised as a reassuring zero.
-- **Taste That Scales Structurally:** Moving between OpenBoa products—or letting a coding agent assemble a brand-new screen—never feels stitched together or generic; craft and accessibility hold by construction rather than manual policing.
+- **Calm Mastery Over Living Software:** Behind the surface, autonomous systems may run continuously across dozens of threads; on screen, the interface feels like a compact, finely machined optical instrument—quiet and restrained when healthy, unmistakable the instant uncertainty, failure, or a real human judgment belongs to you.
+- **Tactile Certainty, Zero Illusion:** Every interaction responds with crisp physical fidelity and settles to complete stillness at zero idle cost. Irreversible actions feel deliberate, pending states stay honest until reality confirms them, and unavailable data is never disguised as a reassuring zero.
+- **Taste That Scales Without Policing:** Moving between OpenBoa products—or letting a coding agent assemble a new surface—never feels stitched together or generic; OpenBoa's sensibility is carried structurally by the system itself.
 
 ---
 
@@ -60,10 +55,10 @@ Operating autonomous software changes what a person needs from an interface:
 Every downstream specification, token, stylesheet, and component change in Yogurt is audited directly against five irreducible laws:
 
 1. **Radical Honesty Over Decorative Polish:** Never celebrate an unconfirmed action, coerce missing or stale data into reassuring zeros, obscure consequences behind vague controls, or add AI-themed ornament that competes with truth.
-2. **Built for Human + Agent Complementarity:** Treat continuous autonomy, streaming state, concurrent agent presence, and consequential human review as first-class UX/UI primitives—not an afterthought layered over synchronous forms.
-3. **One Authoritative Source, Zero Drift:** Palette primitives, semantic roles, motion curves, original artwork, React controls, and agent-readable catalogs originate in one editable source and are mechanically verified in real browsers.
-4. **Presentation Owns Interaction; Hosts Own Truth:** Yogurt owns visual hierarchy, motion, focus management, keyboard navigation, and accessible announcements; consuming products exclusively own state authority, permissions, routing, persistence, and irreversible effects.
-5. **Coherent Craft Above, Composable Seams Beneath:** Deliver an unmistakable, unified experience at the surface while exposing minimal, side-effect-free, standards-aligned seams so visual eras, rendering pipelines, and host adapters can swap cleanly without breaking consumers.
+2. **Designed Around Human + Agent Moments:** Treat peripheral awareness, streaming progress, evidence provenance, interruption, and consequential human approval as first-class UX/UI primitives—never an afterthought bolted onto synchronous forms.
+3. **Ruthless Subtraction, Obsessive Craft:** Refuse mimetic widget checklists, mode toggles, and decorative bloat. Cut until only essential primitives survive, then craft every surviving seam, contrast ratio, focus ring, and physical transition to instrument grade.
+4. **One Executable Source; Presentation Separated from Truth:** Tokens, styles, motion, artwork, primitives, and machine-readable catalogs derive from one editable source and are mechanically verified in real browsers. Yogurt owns presentation, interaction, focus, and accessibility; consuming hosts exclusively own state truth, permissions, routing, persistence, and irreversible effects.
+5. **Coherent Above, Universally Composable Beneath:** Deliver an uncompromising, unified OpenBoa experience at the surface while exposing minimal, side-effect-free, standards-aligned attachment seams—so visual eras, renderers, and runtime composition plug in cleanly without locking products into a closed monolith.
 
 ---
 
@@ -72,13 +67,13 @@ Every downstream specification, token, stylesheet, and component change in Yogur
 To keep its core extraordinary, Yogurt explicitly refuses to become:
 
 - **A chatbot wrapper, sparkle-themed AI gimmick kit, or static screenshot museum** detached from running interactive code.
+- **A `1→n` kitchen-sink widget zoo or generic multi-brand theme framework** that dilutes craft with unused controls, mode toggles, or speculative abstraction taxes.
 - **An application framework, data store, router, or authorization layer**—never owning product truth, permissions, or business side effects.
-- **A kitchen-sink showcase of novelty widgets, mode toggles, or decorative bloat**—every public component ID must earn its place through real product use and survive subtraction.
-- **A forced aesthetic override over intentionally independent visual worlds** (such as standalone pixel-art game clients) or a closed, vendor-locked styling monolith.
+- **A forced aesthetic override over intentionally independent visual worlds** (such as standalone pixel-art game clients).
 
 ---
 
 ## 7. What Endures vs. What Swaps
 
-- **Endures (slow durable truth):** OpenBoa's brand identity, AI-native interaction semantics, radical honesty in state and feedback, keyboard and accessibility invariants, single-source token discipline, and host-authority separation.
-- **Swaps (fast-expiring layers):** Specific visual material eras, CSS/GPU rendering techniques, underlying headless behavior engines, build bundlers, and outer web, desktop, or agent host adapters.
+- **Endures (slow durable truth):** OpenBoa's brand identity, AI-native interaction semantics, radical honesty in state and feedback, ruthless subtraction, keyboard and accessibility invariants, host-authority separation, and minimal machine-readable composition seams.
+- **Swaps (fast-expiring layers):** Specific visual material eras, CSS/GPU rendering pipelines, headless behavior runtimes, build bundlers, agent skill formats, and outer web, desktop, or runtime-generation host adapters.
