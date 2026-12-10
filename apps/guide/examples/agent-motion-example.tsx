@@ -1,9 +1,15 @@
+import {
+  AgentAvatar,
+  type AgentPresence,
+  agentPresenceLabels,
+  Button,
+  Inline,
+  Select,
+  Stack,
+  Text,
+} from "@openboa/yogurt";
 import { useEffect, useRef, useState } from "react";
 import avatarMotion from "../../../design/assets/agents/avatar-motion.json";
-import {
-  AgentAvatar, Button, Inline, Select, Stack, Text, agentPresenceLabels,
-  type AgentPresence,
-} from "@openboa/yogurt";
 
 const states = Object.keys(agentPresenceLabels) as AgentPresence[];
 const options = states.map((id) => ({ id, label: agentPresenceLabels[id] }));
@@ -43,12 +49,14 @@ export function AgentMotionExample({ both = false, variation = false }) {
   return (
     <Stack gap={16}>
       <div className="agent-motion-stage">
-        {(both ? ["Kai", "Sol"] as const : [variation ? "Sol" : "Kai"] as const).map((agent) => (
-          <div className="agent-motion-sample" key={agent}>
-            <AgentAvatar agent={agent} state={state} size={both ? 96 : 72} label="" />
-            <Text>{agent}</Text>
-          </div>
-        ))}
+        {(both ? (["Kai", "Sol"] as const) : ([variation ? "Sol" : "Kai"] as const)).map(
+          (agent) => (
+            <div className="agent-motion-sample" key={agent}>
+              <AgentAvatar agent={agent} state={state} size={both ? 96 : 72} label="" />
+              <Text>{agent}</Text>
+            </div>
+          ),
+        )}
       </div>
       {both && (
         <Inline gap={8} className="agent-motion-roster">
@@ -57,13 +65,22 @@ export function AgentMotionExample({ both = false, variation = false }) {
           <AgentAvatar agent="Sol" size={24} state={state} label="Sol" />
         </Inline>
       )}
-      <Text variant="help" className="agent-motion-status" role="status">{agentPresenceLabels[state]}</Text>
+      <Text variant="help" className="agent-motion-status" role="status">
+        {agentPresenceLabels[state]}
+      </Text>
       <div className="agent-motion-tools">
-        <Select label="Agent state" options={options} value={state} onValueChange={(next) => {
-          stop();
-          setState(next as AgentPresence);
-        }} />
-        <Button emphasis="soft" onClick={play}>{playing ? "Stop sequence" : "Play sequence"}</Button>
+        <Select
+          label="Agent state"
+          options={options}
+          value={state}
+          onValueChange={(next) => {
+            stop();
+            setState(next as AgentPresence);
+          }}
+        />
+        <Button emphasis="soft" onClick={play}>
+          {playing ? "Stop sequence" : "Play sequence"}
+        </Button>
       </div>
     </Stack>
   );

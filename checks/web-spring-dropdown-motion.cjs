@@ -10,8 +10,11 @@ const { chromium, webkit } = require("playwright-core");
     for (const reducedMotion of ["no-preference", "reduce"]) {
       const page = await browser.newPage({ reducedMotion, viewport: { width: 1100, height: 850 } });
       const errors = [];
-      page.on("pageerror", error => errors.push(error.message));
-      await page.goto(pathToFileURL(join(__dirname, "../apps/guide/generated/motion-patterns.html")).href + "#spring-dropdown");
+      page.on("pageerror", (error) => errors.push(error.message));
+      await page.goto(
+        pathToFileURL(join(__dirname, "../apps/guide/generated/motion-patterns.html")).href +
+          "#spring-dropdown",
+      );
       const trigger = page.getByRole("combobox", { name: "Work status" });
       const list = page.getByRole("listbox");
       await trigger.press("Space");
@@ -22,14 +25,16 @@ const { chromium, webkit } = require("playwright-core");
           if (!node) return false;
           const style = getComputedStyle(node);
           const rect = node.getBoundingClientRect();
-          return style.visibility === "visible" && parseFloat(style.opacity) > 0.9 && rect.height > 0;
+          return (
+            style.visibility === "visible" && parseFloat(style.opacity) > 0.9 && rect.height > 0
+          );
         });
       }
       await page.keyboard.press("ArrowDown");
       assert.equal((await list.locator("[data-highlighted]").textContent()).trim(), "In review");
       await page.keyboard.press("Escape");
       await list.waitFor({ state: "hidden" });
-      assert(await trigger.evaluate(node => node === document.activeElement));
+      assert(await trigger.evaluate((node) => node === document.activeElement));
       await trigger.click();
       await list.getByRole("option", { name: "In review" }).click();
       await list.waitFor({ state: "hidden" });
@@ -37,8 +42,14 @@ const { chromium, webkit } = require("playwright-core");
       assert.deepEqual(errors, []);
       await page.close();
     }
-    console.log(engine.name() + " spring dropdown selection, dismissal, focus return and reduced motion verified.");
+    console.log(
+      engine.name() +
+        " spring dropdown selection, dismissal, focus return and reduced motion verified.",
+    );
   } finally {
     await browser.close();
   }
-})().catch(error => { console.error(error); process.exitCode = 1; });
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

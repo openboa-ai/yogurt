@@ -1,6 +1,5 @@
 "use client";
 
-import { useId } from "react";
 import {
   AgentAvatar,
   Button,
@@ -8,12 +7,13 @@ import {
   Card,
   FieldError,
   FieldGroup,
+  type Option,
   Select,
   Stack,
-  TextField,
   Textarea,
-  type Option,
+  TextField,
 } from "@openboa/yogurt";
+import { useId } from "react";
 
 export interface AgentProfileDraft {
   name: string;
@@ -103,7 +103,8 @@ export function AgentProfile({
                 { id: "Sol", label: "Sol" },
               ]}
               onValueChange={(appearance) => {
-                if (appearance === "Kai" || appearance === "Sol") onChange({ ...draft, appearance });
+                if (appearance === "Kai" || appearance === "Sol")
+                  onChange({ ...draft, appearance });
               }}
             />
           </FieldGroup>

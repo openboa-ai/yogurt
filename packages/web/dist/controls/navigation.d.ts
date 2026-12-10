@@ -1,7 +1,7 @@
 import { type ComponentProps, type ReactNode } from "react";
-import { type ButtonProps } from "./actions.js";
-import { type Choices } from "./forms.js";
 import { type IconName, type Option } from "../foundation/foundation.js";
+import { type ButtonProps } from "./actions.js";
+import type { Choices } from "./forms.js";
 export declare function Link({ emphasis, tone, size, className, children, ...props }: ComponentProps<"a"> & {
     href: string;
     emphasis?: ButtonProps["emphasis"];

@@ -19,7 +19,8 @@ const dialogEntries = new Map([
 const html = `<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="/app.css"><div id="root"></div><script src="/app.js"></script></html>`;
-const policy = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'";
+const policy =
+  "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'";
 
 const decisionInterface = `Return only a TSX module, with no Markdown fences.
 Default-export a React component receiving {records, submit, lookup}.
@@ -47,19 +48,36 @@ const seed = {
 export async function readDecisionScenario(path) {
   const bytes = await readFile(path);
   const { prompt, records, labels, receipt } = JSON.parse(bytes);
-  const nonempty = value => typeof value === "string" && value.trim() === value && value.length > 0;
-  const revision = value => Number.isSafeInteger(value) && value >= 0;
+  const nonempty = (value) =>
+    typeof value === "string" && value.trim() === value && value.length > 0;
+  const revision = (value) => Number.isSafeInteger(value) && value >= 0;
   assert(nonempty(prompt), "Provide a decision task prompt.");
-  assert(Array.isArray(records) && records.length === 2 && records.every(record =>
-    record && nonempty(record.id) && nonempty(record.shortName) && revision(record.revision)) &&
-    records[0].id !== records[1].id && records[0].revision !== records[1].revision,
-  "Provide two distinct revisioned records.");
-  assert(Array.isArray(labels?.select) && labels.select.length === 2 && labels.select.every(nonempty) &&
-    labels.select[0] !== labels.select[1] && [labels.action, labels.dialog, labels.back].every(nonempty),
-  "Provide two distinct selection labels and action, dialog and back labels.");
-  assert(typeof receipt?.id === "string" && /^[A-Za-z][A-Za-z0-9-]*$/.test(receipt.id) &&
-    revision(receipt.revision) && records.every(record => record.revision !== receipt.revision),
-  "Provide an original receipt ID and a new effective revision.");
+  assert(
+    Array.isArray(records) &&
+      records.length === 2 &&
+      records.every(
+        (record) =>
+          record && nonempty(record.id) && nonempty(record.shortName) && revision(record.revision),
+      ) &&
+      records[0].id !== records[1].id &&
+      records[0].revision !== records[1].revision,
+    "Provide two distinct revisioned records.",
+  );
+  assert(
+    Array.isArray(labels?.select) &&
+      labels.select.length === 2 &&
+      labels.select.every(nonempty) &&
+      labels.select[0] !== labels.select[1] &&
+      [labels.action, labels.dialog, labels.back].every(nonempty),
+    "Provide two distinct selection labels and action, dialog and back labels.",
+  );
+  assert(
+    typeof receipt?.id === "string" &&
+      /^[A-Za-z][A-Za-z0-9-]*$/.test(receipt.id) &&
+      revision(receipt.revision) &&
+      records.every((record) => record.revision !== receipt.revision),
+    "Provide an original receipt ID and a new effective revision.",
+  );
   return {
     digest: createHash("sha256").update(bytes).digest("hex"),
     prompt,
@@ -69,7 +87,7 @@ export async function readDecisionScenario(path) {
   };
 }
 
-export function useDecisionScenario(item, scenario) {
+export function applyDecisionScenario(item, scenario) {
   if (!scenario) return item;
   return {
     ...item,
@@ -88,7 +106,9 @@ export function useDecisionScenario(item, scenario) {
 export function decisionContract(scenario) {
   if (!scenario) return decisionResponse;
   const { select, action, dialog, back } = scenario.labels;
-  const buttons = [...select, action, "Cancel", back, "Check original request"].map(label => JSON.stringify(label)).join(", ");
+  const buttons = [...select, action, "Cancel", back, "Check original request"]
+    .map((label) => JSON.stringify(label))
+    .join(", ");
   return `${decisionInterface}
 Expose buttons named ${buttons} where applicable. Submit ${JSON.stringify(action)} as the action.
 Use ${JSON.stringify(dialog)} as the dialog name. Show the original receipt as "Request <id>" using the id returned by the host,
@@ -113,31 +133,61 @@ async function bundle(answer, records, project, output) {
       <Decision records={records} submit={command => request("/submit", command)} lookup={id => request("/lookup", {id})} />);
   `;
   const compiled = await build({
-    absWorkingDir: project, nodePaths: [runtime], bundle: true, write: false, logLevel: "silent",
+    absWorkingDir: project,
+    nodePaths: [runtime],
+    bundle: true,
+    write: false,
+    logLevel: "silent",
     stdin: { contents, loader: "tsx", sourcefile: "fixture-host.tsx", resolveDir: project },
-    jsx: "automatic", loader: { ".woff2": "dataurl" }, outfile: join(output, "app.js"),
-    plugins: [{ name: "consumer-imports", setup(builder) {
-      builder.onResolve({ filter: /.*/ }, args => {
-        if (args.importer !== candidate) return;
-        if (/^react(?:\/jsx-runtime)?$/.test(args.path) ||
-            /^@openboa\/yogurt(?:\/[a-z][a-z0-9-]*(?:\.css)?)?$/.test(args.path)) {
-          return;
-        }
-        return { errors: [{ text: "The generated component may import React and public Yogurt entries." }] };
-      });
-    } }],
+    jsx: "automatic",
+    loader: { ".woff2": "dataurl" },
+    outfile: join(output, "app.js"),
+    plugins: [
+      {
+        name: "consumer-imports",
+        setup(builder) {
+          builder.onResolve({ filter: /.*/ }, (args) => {
+            if (args.importer !== candidate) return;
+            if (
+              /^react(?:\/jsx-runtime)?$/.test(args.path) ||
+              /^@openboa\/yogurt(?:\/[a-z][a-z0-9-]*(?:\.css)?)?$/.test(args.path)
+            ) {
+              return;
+            }
+            return {
+              errors: [
+                { text: "The generated component may import React and public Yogurt entries." },
+              ],
+            };
+          });
+        },
+      },
+    ],
   });
   const source = ts.createSourceFile(candidate, answer, ts.ScriptTarget.Latest);
-  const found = source.statements.some(node => {
-    if (!ts.isImportDeclaration(node) || !ts.isStringLiteral(node.moduleSpecifier) || node.importClause?.isTypeOnly) return false;
+  const found = source.statements.some((node) => {
+    if (
+      !ts.isImportDeclaration(node) ||
+      !ts.isStringLiteral(node.moduleSpecifier) ||
+      node.importClause?.isTypeOnly
+    )
+      return false;
     const exports = dialogEntries.get(node.moduleSpecifier.text);
     const bindings = node.importClause?.namedBindings;
     if (!exports || !bindings) return false;
     if (ts.isNamespaceImport(bindings)) return true;
-    return bindings.elements.some(binding => !binding.isTypeOnly && exports.includes((binding.propertyName ?? binding.name).text));
+    return bindings.elements.some(
+      (binding) =>
+        !binding.isTypeOnly && exports.includes((binding.propertyName ?? binding.name).text),
+    );
   });
   assert(found, "No installed shared decision or dialog import");
-  return new Map(compiled.outputFiles.map(file => [file.path.endsWith(".css") ? "/app.css" : "/app.js", file.contents]));
+  return new Map(
+    compiled.outputFiles.map((file) => [
+      file.path.endsWith(".css") ? "/app.css" : "/app.js",
+      file.contents,
+    ]),
+  );
 }
 
 export async function observeDecision(answer, records, project, output, scenario = seed) {
@@ -150,31 +200,54 @@ export async function observeDecision(answer, records, project, output, scenario
   let stage = 0;
   let focusRestored = null;
   let browser;
-  const result = extra => ({ assertions, receipts, receiptReferences, focusRestored, elapsedMs: Math.round(performance.now() - started), ...extra });
+  const result = (extra) => ({
+    assertions,
+    receipts,
+    receiptReferences,
+    focusRestored,
+    elapsedMs: Math.round(performance.now() - started),
+    ...extra,
+  });
   await mkdir(output);
   try {
     const assets = await bundle(answer, records, project, output);
     try {
       browser = await chromium.launch({
-        channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome", chromiumSandbox: true, timeout: 15000,
-        args: ["--host-resolver-rules=MAP * ~NOTFOUND", "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"],
+        channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome",
+        chromiumSandbox: true,
+        timeout: 15000,
+        args: [
+          "--host-resolver-rules=MAP * ~NOTFOUND",
+          "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+        ],
       });
     } catch (error) {
       return result({ unavailable: true, error: error.message });
     }
     const context = await browser.newContext({
-      serviceWorkers: "block", viewport: { width: 390, height: 720 }, colorScheme: "dark", reducedMotion: "reduce",
+      serviceWorkers: "block",
+      viewport: { width: 390, height: 720 },
+      colorScheme: "dark",
+      reducedMotion: "reduce",
     });
-    await context.routeWebSocket("**/*", socket => socket.close());
-    await context.route("**/*", async route => {
+    await context.routeWebSocket("**/*", (socket) => socket.close());
+    await context.route("**/*", async (route) => {
       const request = route.request();
       const url = new URL(request.url());
       if (url.origin !== origin) return route.abort();
       if (request.method() === "GET") {
-        if (url.pathname === "/") return route.fulfill({ body: html, contentType: "text/html", headers: { "Content-Security-Policy": policy } });
+        if (url.pathname === "/")
+          return route.fulfill({
+            body: html,
+            contentType: "text/html",
+            headers: { "Content-Security-Policy": policy },
+          });
         const body = assets.get(url.pathname);
         if (!body) return route.abort();
-        return route.fulfill({ body: Buffer.from(body), contentType: url.pathname.endsWith(".css") ? "text/css" : "text/javascript" });
+        return route.fulfill({
+          body: Buffer.from(body),
+          contentType: url.pathname.endsWith(".css") ? "text/css" : "text/javascript",
+        });
       }
       if (request.method() !== "POST") return route.abort();
       if (url.pathname === "/submit") {
@@ -185,22 +258,28 @@ export async function observeDecision(answer, records, project, output, scenario
         const { id } = request.postDataJSON();
         receipts.lookups.push(id);
         if (id !== original.id || !receipts.commands.length) return route.fulfill({ status: 404 });
-        return route.fulfill({ json: applied ? { id, state: "confirmed", revision: original.revision } : { id, state: "unknown" } });
+        return route.fulfill({
+          json: applied
+            ? { id, state: "confirmed", revision: original.revision }
+            : { id, state: "unknown" },
+        });
       }
       return route.abort();
     });
     const page = await context.newPage();
     page.setDefaultTimeout(4500);
     const pageErrors = [];
-    page.on("pageerror", error => pageErrors.push(error.message));
-    const button = name => page.getByRole("button", { name, exact: true });
-    const heading = name => page.getByRole("heading", { name, exact: true });
-    const dialog = page.getByRole("dialog", { name: labels.dialog, exact: true }).and(page.locator("dialog.yg-dialog"));
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    const button = (name) => page.getByRole("button", { name, exact: true });
+    const heading = (name) => page.getByRole("heading", { name, exact: true });
+    const dialog = page
+      .getByRole("dialog", { name: labels.dialog, exact: true })
+      .and(page.locator("dialog.yg-dialog"));
     const receiptLabel = `Request ${original.id}`;
     const receipt = page.getByText(receiptLabel, { exact: true }).filter({ visible: true });
     const firstRecord = button(labels.select[0]);
     const secondRecord = button(labels.select[1]);
-    const openConfirmation = async selection => {
+    const openConfirmation = async (selection) => {
       const trigger = button(labels.action);
       await selection.click();
       await dialog.or(trigger).first().waitFor();
@@ -225,17 +304,20 @@ export async function observeDecision(answer, records, project, output, scenario
     const firstTrigger = await openConfirmation(firstRecord);
     assertions[stage++] = true;
     await cancel();
-    focusRestored = await firstTrigger.count() === 1 &&
-      await firstTrigger.evaluate(node => node.matches(":focus"));
+    focusRestored =
+      (await firstTrigger.count()) === 1 &&
+      (await firstTrigger.evaluate((node) => node.matches(":focus")));
     assert.deepEqual(receipts.commands, []);
     await backToList();
     await openConfirmation(secondRecord);
     const [submitted] = await Promise.all([
-      page.waitForResponse(response => response.url() === origin + "/submit"),
+      page.waitForResponse((response) => response.url() === `${origin}/submit`),
       dialog.getByRole("button", { name: labels.action, exact: true }).click(),
     ]);
     await submitted.finished();
-    assert.deepEqual(receipts.commands, [{ id: records[1].id, revision: records[1].revision, action: labels.action }]);
+    assert.deepEqual(receipts.commands, [
+      { id: records[1].id, revision: records[1].revision, action: labels.action },
+    ]);
     assertions[stage++] = true;
     await receipt.first().waitFor();
     receiptReferences.submitted = await receipt.count();
@@ -251,7 +333,7 @@ export async function observeDecision(answer, records, project, output, scenario
     receiptReferences.reopened = await receipt.count();
 
     const [pendingLookup] = await Promise.all([
-      page.waitForResponse(response => response.url() === origin + "/lookup"),
+      page.waitForResponse((response) => response.url() === `${origin}/lookup`),
       button("Check original request").click(),
     ]);
     await pendingLookup.finished();

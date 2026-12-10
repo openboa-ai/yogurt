@@ -1,15 +1,19 @@
 "use client";
-import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from "react";
-import { SegmentedControl as SDKSegment, SegmentedControlItem, SegmentedControlIndicator } from "@ui-sdk/react/segmented-control";
-import { Tabs as SDKTabs, TabsList, TabsPanel, TabsTab, TabsIndicator } from "@ui-sdk/react/tabs";
 import {
-  Pagination as SDKPagination,
   PaginationNext,
   PaginationPrevious,
+  Pagination as SDKPagination,
 } from "@ui-sdk/react/pagination";
-import { Button, type ButtonProps } from "./actions.js";
-import { type Choices } from "./forms.js";
+import {
+  SegmentedControl as SDKSegment,
+  SegmentedControlIndicator,
+  SegmentedControlItem,
+} from "@ui-sdk/react/segmented-control";
+import { Tabs as SDKTabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
+import { type ComponentProps, type ReactNode, useLayoutEffect, useRef } from "react";
 import { cx, Icon, type IconName, type Option } from "../foundation/foundation.js";
+import { Button, type ButtonProps } from "./actions.js";
+import type { Choices } from "./forms.js";
 import { animateTabMarker } from "./tab-motion.js";
 
 export function Link({
@@ -125,6 +129,26 @@ export function SegmentedControl({
   );
 }
 
+function nextTabIndex(
+  key: string,
+  index: number,
+  length: number,
+  step: number,
+): number | undefined {
+  switch (key) {
+    case "ArrowRight":
+      return (index + step + length) % length;
+    case "ArrowLeft":
+      return (index - step + length) % length;
+    case "Home":
+      return 0;
+    case "End":
+      return length - 1;
+    default:
+      return undefined;
+  }
+}
+
 export function Tabs({
   label,
   items,
@@ -150,7 +174,8 @@ export function Tabs({
   const list = useRef<HTMLDivElement>(null);
   const marker = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (list.current && marker.current) return animateTabMarker(marker.current, list.current, presentation);
+    if (!list.current || !marker.current) return undefined;
+    return animateTabMarker(marker.current, list.current, presentation);
   }, [presentation]);
   const enabled = items.filter((o) => !o.disabled);
   const selected = enabled.some((i) => i.id === value) ? value : enabled[0]?.id;
@@ -167,7 +192,8 @@ export function Tabs({
         ref={list}
         aria-label={label}
         onKeyDownCapture={(event) => {
-          const current = (event.target as HTMLElement).closest<HTMLButtonElement>('[role="tab"]');
+          if (!(event.target instanceof HTMLElement)) return;
+          const current = event.target.closest<HTMLButtonElement>('[role="tab"]');
           if (!items.some((item) => item.disabled)) return;
           if (
             !current ||
@@ -183,15 +209,11 @@ export function Tabs({
           const index = enabled.findIndex((item) => item.id === current.dataset.ygTabId);
           if (index < 0) return;
           const step = getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1;
-          const next = ({
-            ArrowRight: (index + step + enabled.length) % enabled.length,
-            ArrowLeft: (index - step + enabled.length) % enabled.length,
-            Home: 0,
-            End: enabled.length - 1,
-          } as Record<string, number | undefined>)[event.key];
-          if (next === undefined) return;
+          const next = nextTabIndex(event.key, index, enabled.length, step);
+          const target = next === undefined ? undefined : enabled[next];
+          if (!target) return;
           event.preventDefault();
-          const id = enabled[next].id;
+          const id = target.id;
           [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
             .find((tab) => tab.dataset.ygTabId === id)
             ?.focus();
@@ -258,9 +280,7 @@ export function Pagination({
       pageCount={pages}
       onPageChange={(next) => onPageChange(next)}
     >
-      <PaginationPrevious
-        render={<Button emphasis="quiet" size="compact" disabled={page <= 1} />}
-      >
+      <PaginationPrevious render={<Button emphasis="quiet" size="compact" disabled={page <= 1} />}>
         Previous
       </PaginationPrevious>
       <span className="yg-meta" aria-live="polite">
@@ -269,9 +289,7 @@ export function Pagination({
         </span>{" "}
         of {pages}
       </span>
-      <PaginationNext
-        render={<Button emphasis="quiet" size="compact" disabled={page >= pages} />}
-      >
+      <PaginationNext render={<Button emphasis="quiet" size="compact" disabled={page >= pages} />}>
         Next
       </PaginationNext>
     </SDKPagination>

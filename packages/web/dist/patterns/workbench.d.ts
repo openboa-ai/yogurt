@@ -17,18 +17,20 @@ export interface ParsedDiffFile {
     lines: ParsedDiffLine[];
 }
 export declare function parseUnifiedDiff(diff: string): ParsedDiffFile[];
+type DiffViewMode = "unified" | "split";
 export declare function DiffViewer({ diff, mode: controlledMode, onModeChange, defaultMode, hideToolbar, emptyTitle, className, }: {
     diff: string;
-    mode?: "unified" | "split";
-    onModeChange?: (mode: "unified" | "split") => void;
-    defaultMode?: "unified" | "split";
+    mode?: DiffViewMode;
+    onModeChange?: (mode: DiffViewMode) => void;
+    defaultMode?: DiffViewMode;
     hideToolbar?: boolean;
     emptyTitle?: string;
     className?: string;
 }): import("react/jsx-runtime").JSX.Element;
+type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 export interface TocHeading {
     id: string;
-    level: 1 | 2 | 3 | 4 | 5 | 6;
+    level: HeadingLevel;
     text: string;
 }
 export declare function extractMarkdownToc(content: string): TocHeading[];
@@ -37,3 +39,4 @@ export declare function MarkdownView({ content, compact, className, }: {
     compact?: boolean;
     className?: string;
 }): import("react/jsx-runtime").JSX.Element;
+export {};

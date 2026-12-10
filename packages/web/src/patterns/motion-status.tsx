@@ -1,10 +1,6 @@
 "use client";
-import { type ReactNode } from "react";
-import {
-  Popover as SDKPopover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@ui-sdk/react/popover";
+import { PopoverContent, PopoverTrigger, Popover as SDKPopover } from "@ui-sdk/react/popover";
+import type { ReactNode } from "react";
 import { cx, Icon, type Tone } from "../foundation/foundation.js";
 
 export interface ActivityIslandProps {
@@ -37,11 +33,7 @@ export function ActivityIsland({
   className,
 }: ActivityIslandProps) {
   return (
-    <SDKPopover
-      open={open}
-      defaultOpen={defaultOpen}
-      onOpenChange={(next) => onOpenChange?.(next)}
-    >
+    <SDKPopover open={open} defaultOpen={defaultOpen} onOpenChange={(next) => onOpenChange?.(next)}>
       <PopoverTrigger
         className={cx("yg-activity-island-trigger", className)}
         data-compact={compact || undefined}

@@ -1,12 +1,64 @@
 "use client";
 import {
   Icon,
+  cssVars,
   cx
-} from "./chunk-JVQ4C7XV.js";
+} from "./chunk-A6E3XWHR.js";
 
 // packages/web/src/patterns/motion-confirm.tsx
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+function animateFillDrain(fill, releasedAt) {
+  if (releasedAt <= 0 || typeof fill?.animate !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return void 0;
+  }
+  return fill.animate([{ transform: `scaleX(${releasedAt})` }, { transform: "scaleX(0)" }], {
+    duration: releasedAt * 260,
+    easing: "cubic-bezier(.23, 1, .32, 1)"
+  });
+}
+function isPointerOutsideElement(event) {
+  const rect = event.currentTarget.getBoundingClientRect();
+  return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+}
+function canStartHold(disabled, phase, event, activePointer) {
+  return !(disabled || phase === "pending" || phase === "done" || event.isPrimary === false || event.button !== 0 || activePointer !== null);
+}
+function resolveHoldLabelKey(phase, showHolding, armed) {
+  if (phase === "done") return "complete";
+  if (phase === "pending") return "pending";
+  if (showHolding) return "holding";
+  if (armed) return "armed";
+  return "ready";
+}
+function resolveHoldLabel(phase, armed, showHolding, label, holdingLabel, pendingLabel) {
+  if (phase === "pending") return pendingLabel;
+  if (armed) return `Confirm ${label}`;
+  if (showHolding) return holdingLabel ?? "Keep holding";
+  return label;
+}
+function HoldButtonLabel({
+  phase,
+  armed,
+  showHolding,
+  label,
+  holdingLabel,
+  pendingLabel
+}) {
+  const labelKey = resolveHoldLabelKey(phase, showHolding, armed);
+  const displayLabel = resolveHoldLabel(
+    phase,
+    armed,
+    showHolding,
+    label,
+    holdingLabel,
+    pendingLabel
+  );
+  return /* @__PURE__ */ jsx("span", { className: "yg-confirm-label", children: phase === "done" ? /* @__PURE__ */ jsx(Icon, { name: "check", size: 16, className: "yg-hold-check" }) : phase === "pending" ? /* @__PURE__ */ jsxs(Fragment, { children: [
+    /* @__PURE__ */ jsx("span", { className: "yg-spinner", "aria-hidden": "true" }),
+    pendingLabel
+  ] }) : displayLabel }, labelKey);
+}
 function HoldButton({
   label,
   holdingLabel,
@@ -32,31 +84,30 @@ function HoldButton({
   const callback = useRef(onConfirm);
   callback.current = onConfirm;
   const holdDuration = Math.max(200, Number.isFinite(durationMs) ? durationMs : 1200);
+  const stopFrame = useCallback(() => {
+    if (frame.current !== null) {
+      cancelAnimationFrame(frame.current);
+      frame.current = null;
+    }
+  }, []);
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
-      if (frame.current !== null) cancelAnimationFrame(frame.current);
+      stopFrame();
       if (doneTimer.current !== null) clearTimeout(doneTimer.current);
       drain.current?.cancel();
     };
-  }, []);
+  }, [stopFrame]);
   const cancel = useCallback(
     (showEarlyHint = false) => {
       if (active.current === null) return;
       const releasedAt = amount.current;
-      if (releasedAt > 0 && typeof fill.current?.animate === "function" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        drain.current = fill.current.animate(
-          [{ transform: `scaleX(${releasedAt})` }, { transform: "scaleX(0)" }],
-          { duration: releasedAt * 260, easing: "cubic-bezier(.23, 1, .32, 1)" }
-        );
-      }
+      const anim = animateFillDrain(fill.current, releasedAt);
+      if (anim) drain.current = anim;
       active.current = null;
       amount.current = 0;
-      if (frame.current !== null) {
-        cancelAnimationFrame(frame.current);
-        frame.current = null;
-      }
+      stopFrame();
       setShowHolding(false);
       setProgress(0);
       setPhase("idle");
@@ -64,7 +115,7 @@ function HoldButton({
         setHint(`Hold ${(holdDuration / 1e3).toFixed(1)}s to confirm`);
       }
     },
-    [holdDuration]
+    [holdDuration, stopFrame]
   );
   useEffect(() => {
     const onWindowBlur = () => cancel(false);
@@ -74,10 +125,7 @@ function HoldButton({
   const execute = useCallback(async () => {
     active.current = null;
     amount.current = 0;
-    if (frame.current !== null) {
-      cancelAnimationFrame(frame.current);
-      frame.current = null;
-    }
+    stopFrame();
     setShowHolding(false);
     setProgress(1);
     setHint(null);
@@ -96,11 +144,9 @@ function HoldButton({
       setPhase("error");
       setHint(err instanceof Error ? err.message : "Action failed. Try again.");
     }
-  }, []);
+  }, [stopFrame]);
   const start = (event) => {
-    if (disabled || phase === "pending" || phase === "done" || event.isPrimary === false || event.button !== 0 || active.current !== null) {
-      return;
-    }
+    if (!canStartHold(disabled, phase, event, active.current)) return;
     drain.current?.cancel();
     setArmed(false);
     setHint(null);
@@ -115,18 +161,14 @@ function HoldButton({
       amount.current = next;
       setProgress(next);
       if (elapsed >= 150) setShowHolding(true);
-      if (next >= 1) {
-        void execute();
-      } else {
-        frame.current = requestAnimationFrame(tick);
-      }
+      if (next >= 1) void execute();
+      else frame.current = requestAnimationFrame(tick);
     };
     frame.current = requestAnimationFrame(tick);
   };
   const holding = phase === "holding";
   const pending = phase === "pending";
   const done = phase === "done";
-  const displayLabel = pending ? pendingLabel : armed ? `Confirm ${label}` : showHolding ? holdingLabel ?? "Keep holding" : label;
   return /* @__PURE__ */ jsxs("span", { className: cx("yg-hold-wrap", className), children: [
     /* @__PURE__ */ jsxs(
       "button",
@@ -141,12 +183,10 @@ function HoldButton({
         "data-holding": holding || void 0,
         "data-pending": pending || void 0,
         "data-done": done || void 0,
-        style: { "--yg-confirm-progress": progress },
+        style: cssVars({ "--yg-confirm-progress": progress }),
         onPointerDown: start,
         onPointerMove: (event) => {
-          if (active.current !== event.pointerId) return;
-          const rect = event.currentTarget.getBoundingClientRect();
-          if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+          if (active.current === event.pointerId && isPointerOutsideElement(event)) {
             cancel(false);
           }
         },
@@ -175,27 +215,20 @@ function HoldButton({
         children: [
           /* @__PURE__ */ jsx("span", { ref: fill, className: "yg-confirm-fill", "aria-hidden": "true" }),
           /* @__PURE__ */ jsx(
-            "span",
+            HoldButtonLabel,
             {
-              className: "yg-confirm-label",
-              children: done ? /* @__PURE__ */ jsx(Icon, { name: "check", size: 16, className: "yg-hold-check" }) : pending ? /* @__PURE__ */ jsxs(Fragment, { children: [
-                /* @__PURE__ */ jsx("span", { className: "yg-spinner", "aria-hidden": "true" }),
-                pendingLabel
-              ] }) : displayLabel
-            },
-            done ? "complete" : pending ? "pending" : showHolding ? "holding" : armed ? "armed" : "ready"
+              phase,
+              armed,
+              showHolding,
+              label,
+              holdingLabel,
+              pendingLabel
+            }
           )
         ]
       }
     ),
-    hint && /* @__PURE__ */ jsx(
-      "span",
-      {
-        className: phase === "error" ? "yg-error" : "yg-help",
-        role: "status",
-        children: hint
-      }
-    )
+    hint && /* @__PURE__ */ jsx("span", { className: phase === "error" ? "yg-error" : "yg-help", role: "status", children: hint })
   ] });
 }
 

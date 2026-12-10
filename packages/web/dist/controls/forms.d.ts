@@ -1,6 +1,6 @@
 import { type ComponentProps, type ReactNode } from "react";
 import { type ControlSize, type Option } from "../foundation/foundation.js";
-export declare function Label(props: ComponentProps<"label">): import("react/jsx-runtime").JSX.Element;
+export declare function Label({ htmlFor, children, className, ...props }: ComponentProps<"label">): import("react/jsx-runtime").JSX.Element;
 export declare function HelpText(props: ComponentProps<"p">): import("react/jsx-runtime").JSX.Element;
 export declare function FieldError(props: ComponentProps<"p">): import("react/jsx-runtime").JSX.Element;
 export type FieldLayout = "vertical" | "horizontal" | "responsive";

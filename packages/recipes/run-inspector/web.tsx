@@ -1,5 +1,4 @@
 "use client";
-import { useId, type ReactNode } from "react";
 import {
   Badge,
   Button,
@@ -12,11 +11,11 @@ import {
   Skeleton,
   Stack,
   Status,
-  Text,
-  Trace,
   type Tone,
+  Trace,
   type TraceEvent,
 } from "@openboa/yogurt";
+import { type ReactNode, useId } from "react";
 
 const states = {
   queued: { label: "Queued", tone: "neutral" },
@@ -40,6 +39,114 @@ export interface RunRecord {
   pending?: boolean;
 }
 
+function RunHistoryCard({
+  runs,
+  selectedId,
+  onSelect,
+  loading,
+}: {
+  runs: readonly RunRecord[];
+  selectedId?: string;
+  onSelect: (id: string) => void;
+  loading?: boolean;
+}) {
+  return (
+    <Card title="Run history" density="compact">
+      {loading ? (
+        <Skeleton label="Loading runs" />
+      ) : runs.length === 0 ? (
+        <EmptyResult title="No runs yet" />
+      ) : (
+        <List label="Runs" divided>
+          {runs.map((run) => (
+            <ListRow
+              key={run.id}
+              title={run.title}
+              inlineMeta={<Badge tone={states[run.state].tone}>{states[run.state].label}</Badge>}
+              description={run.time}
+              current={run.id === selectedId}
+              onActivate={() => onSelect(run.id)}
+            />
+          ))}
+        </List>
+      )}
+    </Card>
+  );
+}
+
+function RunDetailCard({
+  run,
+  detailId,
+  onRetry,
+  onCancel,
+  renderResult,
+}: {
+  run: RunRecord;
+  detailId: string;
+  onRetry?: (id: string) => void;
+  onCancel?: (id: string) => void;
+  renderResult?: (run: RunRecord) => ReactNode;
+}) {
+  const status = states[run.state];
+  const showRetry = Boolean(
+    onRetry && run.canRetry && (run.state === "blocked" || run.state === "failed"),
+  );
+  const showCancel = Boolean(
+    onCancel &&
+      run.canCancel &&
+      (run.state === "queued" || run.state === "running" || run.state === "blocked"),
+  );
+  const actions =
+    showRetry || showCancel ? (
+      <ButtonGroup label="Run actions" justify="end">
+        {showCancel && onCancel && (
+          <Button
+            emphasis="quiet"
+            size="compact"
+            pending={run.pending}
+            onClick={() => onCancel(run.id)}
+          >
+            Cancel run
+          </Button>
+        )}
+        {showRetry && onRetry && (
+          <Button
+            emphasis="filled"
+            tone="brand"
+            pending={run.pending}
+            onClick={() => onRetry(run.id)}
+          >
+            Retry run
+          </Button>
+        )}
+      </ButtonGroup>
+    ) : undefined;
+
+  return (
+    <Card
+      key={run.id}
+      title={run.title}
+      description={run.summary}
+      headerAction={<Status tone={status.tone}>{status.label}</Status>}
+      action={actions}
+    >
+      <Stack role="region" aria-labelledby={detailId} gap={12}>
+        <span id={detailId} className="yg-sr-only">
+          {run.title}
+        </span>
+        {run.steps.length > 0 && <Trace label="Steps" events={[...run.steps]} />}
+        {(run.result != null || renderResult) && (
+          <Stack gap={4}>
+            <Heading level={4}>Result</Heading>
+            {run.result}
+            {renderResult?.(run)}
+          </Stack>
+        )}
+      </Stack>
+    </Card>
+  );
+}
+
 export function RunInspector({
   runs,
   selectedId,
@@ -59,92 +166,27 @@ export function RunInspector({
 }) {
   const detailId = useId();
   const current = runs.find((run) => run.id === selectedId);
-  const status = current && states[current.state];
-  const canRetry =
-    current?.canRetry && (current.state === "blocked" || current.state === "failed");
-  const canCancel =
-    current?.canCancel &&
-    (current.state === "queued" || current.state === "running" || current.state === "blocked");
   return (
     <div className="yg-run-inspector">
-      <div role="region" aria-label="Run history" className="yg-run-inspector-layout">
-      <Card title="Run history" density="compact">
-        {loading ? (
-          <Skeleton label="Loading runs" />
-        ) : runs.length === 0 ? (
-          <EmptyResult title="No runs yet" />
-        ) : (
-          <List label="Runs" divided>
-            {runs.map((run) => (
-              <ListRow
-                key={run.id}
-                title={run.title}
-                inlineMeta={
-                  <Badge tone={states[run.state].tone}>
-                    {states[run.state].label}
-                  </Badge>
-                }
-                description={run.time}
-                current={run.id === selectedId}
-                onActivate={() => onSelect(run.id)}
-              />
-            ))}
-          </List>
-        )}
-      </Card>
-      {!loading && runs.length > 0 && (
-        current && status ? (
-          <Card
-            key={current.id}
-            title={current.title}
-            description={current.summary}
-            headerAction={<Status tone={status.tone}>{status.label}</Status>}
-            action={
-              ((canRetry && onRetry) || (canCancel && onCancel)) ? (
-                <ButtonGroup label="Run actions" justify="end">
-                  {canCancel && onCancel && (
-                    <Button
-                      emphasis="quiet"
-                      size="compact"
-                      pending={current.pending}
-                      onClick={() => onCancel(current.id)}
-                    >
-                      Cancel run
-                    </Button>
-                  )}
-                  {canRetry && onRetry && (
-                    <Button
-                      emphasis="filled"
-                      tone="brand"
-                      pending={current.pending}
-                      onClick={() => onRetry(current.id)}
-                    >
-                      Retry run
-                    </Button>
-                  )}
-                </ButtonGroup>
-              ) : undefined
-            }
-          >
-            <Stack role="region" aria-labelledby={detailId} gap={12}>
-              <span id={detailId} className="yg-sr-only">{current.title}</span>
-              {current.steps.length > 0 && <Trace label="Steps" events={[...current.steps]} />}
-              {(current.result != null || renderResult) && (
-                <Stack gap={4}>
-                  <Heading level={4}>Result</Heading>
-                  {current.result}
-                  {renderResult?.(current)}
-                </Stack>
-              )}
-            </Stack>
-          </Card>
-        ) : (
-          <Card density="compact">
-            <EmptyResult title="Select a run to see its details" />
-          </Card>
-        )
-      )}
-      </div>
+      <section aria-label="Run history" className="yg-run-inspector-layout">
+        <RunHistoryCard runs={runs} selectedId={selectedId} onSelect={onSelect} loading={loading} />
+        {!loading &&
+          runs.length > 0 &&
+          (current ? (
+            <RunDetailCard
+              key={current.id}
+              run={current}
+              detailId={detailId}
+              onRetry={onRetry}
+              onCancel={onCancel}
+              renderResult={renderResult}
+            />
+          ) : (
+            <Card density="compact">
+              <EmptyResult title="Select a run to see its details" />
+            </Card>
+          ))}
+      </section>
     </div>
   );
 }

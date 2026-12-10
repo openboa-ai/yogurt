@@ -6,22 +6,26 @@ const { pathToFileURL } = require("node:url");
 const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/components.html")).href;
 const capture = process.env.YOGURT_CAPTURE_DIR;
 const states = require("../design/assets/agents/presence-motion.json");
-const promiseToSettle = (node) => Promise.all(node.getAnimations().map((motion) => motion.finished));
-const boundsMatch = (a, b) => ["x", "y", "width", "height"].every((key) => Math.abs(a[key] - b[key]) <= 1);
+const promiseToSettle = (node) =>
+  Promise.all(node.getAnimations().map((motion) => motion.finished));
+const boundsMatch = (a, b) =>
+  ["x", "y", "width", "height"].every((key) => Math.abs(a[key] - b[key]) <= 1);
 
 (async () => {
-  const browser = await chromium.launch({ channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome" });
+  const browser = await chromium.launch({
+    channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome",
+  });
   try {
     const page = await browser.newPage({ viewport: { width: 1120, height: 850 } });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.setDefaultTimeout(4500);
-    async function open(id) {
-      await page.goto(gallery + "#" + id);
-      const root = page.locator('.specimen[data-component="' + id + '"]');
+    const open = async (id) => {
+      await page.goto(`${gallery}#${id}`);
+      const root = page.locator(`.specimen[data-component="${id}"]`);
       await root.waitFor();
       return root;
-    }
+    };
 
     const agent = await open("agent-avatar");
     const select = agent.getByRole("combobox", { name: "Agent state" });
@@ -30,30 +34,56 @@ const boundsMatch = (a, b) => ["x", "y", "width", "height"].every((key) => Math.
     const shape = svg.locator(".yg-avatar-body > path");
     const outline = await shape.getAttribute("d");
     const rect = await svg.boundingBox();
-    const waitForAnimations = (playState) => page.waitForFunction((state) => {
-      const root = document.querySelector('.specimen[data-component="agent-avatar"] .yg-agent-avatar');
-      const tracks = root?.getAnimations({ subtree: true }).filter(a => a.id.startsWith("yg-avatar-") && a.id !== "yg-avatar-entry" && a.id !== "yg-avatar-mark");
-      return tracks?.length === 3 && tracks.every(a => a.playState === state && !a.pending);
-    }, playState);
-    const sample = (at) => svg.evaluate(async (root, time) => {
-      const parts = [root.querySelector(".yg-avatar-body"), ...root.querySelectorAll(".yg-eye")];
-      const animations = root.getAnimations({ subtree: true }).filter(a => a.id !== "yg-avatar-entry");
-      for (const animation of root.getAnimations({ subtree: true }))
-        if (animation.id === "yg-avatar-entry") animation.cancel();
-      for (const animation of animations) animation.pause();
-      await Promise.all(animations.map(animation => animation.ready));
-      for (const animation of animations) animation.currentTime = time;
-      return parts.map((part) => {
-        const m = new DOMMatrixReadOnly(getComputedStyle(part).transform);
-        const width = Math.hypot(m.a, m.b);
-        const round = value => Number(value.toFixed(6));
-        return { x: round(m.e), y: round(m.f), angle: round(Math.atan2(m.b, m.a) * 180 / Math.PI), width: round(width),
-          opening: round((m.a * m.d - m.b * m.c) / width) };
-      });
-    }, at);
+    const waitForAnimations = (playState) =>
+      page.waitForFunction((state) => {
+        const root = document.querySelector(
+          '.specimen[data-component="agent-avatar"] .yg-agent-avatar',
+        );
+        const tracks = root
+          ?.getAnimations({ subtree: true })
+          .filter(
+            (a) =>
+              a.id.startsWith("yg-avatar-") &&
+              a.id !== "yg-avatar-entry" &&
+              a.id !== "yg-avatar-mark",
+          );
+        return tracks?.length === 3 && tracks.every((a) => a.playState === state && !a.pending);
+      }, playState);
+    const sample = (at) =>
+      svg.evaluate(async (root, time) => {
+        const parts = [root.querySelector(".yg-avatar-body"), ...root.querySelectorAll(".yg-eye")];
+        const animations = root
+          .getAnimations({ subtree: true })
+          .filter((a) => a.id !== "yg-avatar-entry");
+        for (const animation of root.getAnimations({ subtree: true }))
+          if (animation.id === "yg-avatar-entry") animation.cancel();
+        for (const animation of animations) animation.pause();
+        await Promise.all(animations.map((animation) => animation.ready));
+        for (const animation of animations) animation.currentTime = time;
+        return parts.map((part) => {
+          const m = new DOMMatrixReadOnly(getComputedStyle(part).transform);
+          const width = Math.hypot(m.a, m.b);
+          const round = (value) => Number(value.toFixed(6));
+          return {
+            x: round(m.e),
+            y: round(m.f),
+            angle: round((Math.atan2(m.b, m.a) * 180) / Math.PI),
+            width: round(width),
+            opening: round((m.a * m.d - m.b * m.c) / width),
+          };
+        });
+      }, at);
 
-    const activeMark = () => svg.locator(".yg-eye").evaluateAll(eyes => eyes.map(eye =>
-      ["round", "cross", "smile"].find(mark => +getComputedStyle(eye.querySelector(".yg-eye-" + mark)).opacity === 1)));
+    const activeMark = () =>
+      svg
+        .locator(".yg-eye")
+        .evaluateAll((eyes) =>
+          eyes.map((eye) =>
+            ["round", "cross", "smile"].find(
+              (mark) => +getComputedStyle(eye.querySelector(`.yg-eye-${mark}`)).opacity === 1,
+            ),
+          ),
+        );
     const chooseState = async (combobox, stateKey) => {
       await combobox.click();
       await page.getByRole("option", { name: states[stateKey].label, exact: true }).click();
@@ -65,7 +95,10 @@ const boundsMatch = (a, b) => ["x", "y", "width", "height"].every((key) => Math.
       assert.equal(await eyes.getAttribute("data-gaze"), state);
       assert.equal(await shape.getAttribute("d"), outline);
       assert(boundsMatch(await svg.boundingBox(), rect));
-      assert.equal(await svg.evaluate((el) => getComputedStyle(el).backgroundColor), "rgba(0, 0, 0, 0)");
+      assert.equal(
+        await svg.evaluate((el) => getComputedStyle(el).backgroundColor),
+        "rgba(0, 0, 0, 0)",
+      );
     }
 
     await chooseState(select, "ready");
@@ -75,7 +108,10 @@ const boundsMatch = (a, b) => ["x", "y", "width", "height"].every((key) => Math.
     assert.equal(neutral[0].x, 0);
     assert.deepEqual(glance[0], neutral[0]);
     assert(glance[1].x > 1.5);
-    assert.deepEqual(readyClosed.slice(1).map(({ opening }) => opening), [0, 0]);
+    assert.deepEqual(
+      readyClosed.slice(1).map(({ opening }) => opening),
+      [0, 0],
+    );
     assert.deepEqual(await sample(6800), neutral);
     assert((await sample(7900))[1].x < -2);
     assert.deepEqual(await sample(11160), neutral);
@@ -98,7 +134,7 @@ const boundsMatch = (a, b) => ["x", "y", "width", "height"].every((key) => Math.
     assert(leftProfile[1].opening < leftProfile[2].opening * 0.3);
     for (const time of [2530, 2640, 2780]) {
       const hidden = await sample(time);
-      assert(hidden.slice(1).every(eye => eye.opening === 0));
+      assert(hidden.slice(1).every((eye) => eye.opening === 0));
     }
     for (const eye of [1, 2]) {
       assert(upRight[eye].x - upLeft[eye].x > 21);
@@ -132,7 +168,10 @@ const boundsMatch = (a, b) => ["x", "y", "width", "height"].every((key) => Math.
     assert(reset[1].x < -8 && reset[0].x > 4 && reset[1].y > 6.5);
     assert(reset[0].y > 4 && (await sample(942))[0].x < -5);
     const workingClosed = await sample(1540);
-    assert.deepEqual(workingClosed.slice(1).map(({ opening }) => opening), [0, 0]);
+    assert.deepEqual(
+      workingClosed.slice(1).map(({ opening }) => opening),
+      [0, 0],
+    );
     if (capture) await agent.screenshot({ path: join(capture, "motion-agent-closed.png") });
     const reading = await sample(2175);
     assert(reading.slice(1).every(({ width, opening }) => Math.abs(width / opening - 1) < 0.25));
@@ -147,7 +186,7 @@ const boundsMatch = (a, b) => ["x", "y", "width", "height"].every((key) => Math.
     await chooseState(select, "waiting");
     const interrupted = await svg.evaluate((root) => {
       const body = root.querySelector(".yg-avatar-body");
-      const entry = body.getAnimations().find(a => a.id === "yg-avatar-entry");
+      const entry = body.getAnimations().find((a) => a.id === "yg-avatar-entry");
       return entry?.effect.getKeyframes()[0].transform;
     });
     const fromAngle = Number(interrupted?.match(/rotate\(([-\d.]+)deg\)/)?.[1]);
@@ -162,16 +201,19 @@ const boundsMatch = (a, b) => ["x", "y", "width", "height"].every((key) => Math.
     assert(seekRight[1].opening > seekRight[1].width * 1.2);
     assert.deepEqual(seekLeft, await sample(1300));
     assert.deepEqual(seekRight, await sample(3600));
-    assert.deepEqual(waitingBlink.slice(1).map(({ opening }) => opening), [0, 0]);
+    assert.deepEqual(
+      waitingBlink.slice(1).map(({ opening }) => opening),
+      [0, 0],
+    );
     assert.deepEqual(waiting, await sample(6420));
     await sample(2700);
     if (capture) await agent.screenshot({ path: join(capture, "motion-agent-waiting.png") });
 
     await chooseState(select, "blocked");
-    const flinch = await sample(115);
+    await sample(115);
     assert.deepEqual(await activeMark(), ["round", "round"]);
     const drop = await sample(450);
-    assert(drop[0].y > 4 && drop[0].opening < 0.90 && Math.abs(drop[0].angle) < 3);
+    assert(drop[0].y > 4 && drop[0].opening < 0.9 && Math.abs(drop[0].angle) < 3);
     const blocked = await sample(4320);
     assert(blocked[1].y > 7 && blocked[2].opening > 2);
     assert.deepEqual(await sample(750), blocked);
@@ -186,13 +228,13 @@ const boundsMatch = (a, b) => ["x", "y", "width", "height"].every((key) => Math.
     assert.deepEqual(await activeMark(), ["cross", "cross"]);
     const beforeSmile = await sample(124);
     assert.deepEqual(await activeMark(), ["round", "round"]);
-    assert(beforeSmile.slice(1).every(eye => eye.opening < 0.01));
+    assert(beforeSmile.slice(1).every((eye) => eye.opening < 0.01));
     const crouch = await sample(125);
     assert(crouch[0].y > 4 && crouch[0].opening < 0.9);
-    assert(crouch.slice(1).every(eye => eye.opening === 0));
+    assert(crouch.slice(1).every((eye) => eye.opening === 0));
     assert.deepEqual(await activeMark(), ["smile", "smile"]);
     const smileOpening = await sample(174);
-    assert(smileOpening.slice(1).every(eye => eye.opening > 0.6 && eye.opening < 1.4));
+    assert(smileOpening.slice(1).every((eye) => eye.opening > 0.6 && eye.opening < 1.4));
     const firstJump = await sample(330);
     const landing = await sample(530);
     const secondJump = await sample(708);
@@ -216,41 +258,67 @@ const boundsMatch = (a, b) => ["x", "y", "width", "height"].every((key) => Math.
     if (capture) await agent.screenshot({ path: join(capture, "motion-agent-finished.png") });
     await chooseState(select, "working");
     await waitForAnimations("running");
-    const attrUpdates = await svg.evaluate((root) => new Promise(resolve => {
-      let writes = 0;
-      const observer = new MutationObserver(records => { writes += records.length; });
-      observer.observe(root, { subtree: true, attributes: true });
-      setTimeout(() => { observer.disconnect(); resolve(writes); }, 450);
-    }));
+    const attrUpdates = await svg.evaluate(
+      (root) =>
+        new Promise((resolve) => {
+          let writes = 0;
+          const observer = new MutationObserver((records) => {
+            writes += records.length;
+          });
+          observer.observe(root, { subtree: true, attributes: true });
+          setTimeout(() => {
+            observer.disconnect();
+            resolve(writes);
+          }, 450);
+        }),
+    );
     assert.equal(attrUpdates, 0);
-    await agent.evaluate((el) => { el.style.marginTop = "200vh"; });
+    await agent.evaluate((el) => {
+      el.style.marginTop = "200vh";
+    });
     await waitForAnimations("paused");
-    await agent.evaluate((el) => { el.style.removeProperty("margin-top"); });
+    await agent.evaluate((el) => {
+      el.style.removeProperty("margin-top");
+    });
     await waitForAnimations("running");
 
     await chooseState(select, "blocked");
-    await svg.evaluate((root) => Promise.all(root.getAnimations({ subtree: true }).map(a => a.finished)));
+    await svg.evaluate((root) =>
+      Promise.all(root.getAnimations({ subtree: true }).map((a) => a.finished)),
+    );
     assert.equal(await agent.getByRole("status").textContent(), "Blocked");
 
     const workspace = await open("agent-workspace");
     const transcript = workspace.getByRole("region", { name: "Conversation with Kai" });
-    assert.equal(await transcript.locator(".yg-message .yg-agent-avatar").evaluate((group) =>
-      group.getAnimations({ subtree: true }).length), 0);
+    assert.equal(
+      await transcript
+        .locator(".yg-message .yg-agent-avatar")
+        .evaluate((group) => group.getAnimations({ subtree: true }).length),
+      0,
+    );
     const draft = workspace.getByRole("textbox", { name: "Message Kai" });
     await draft.fill("Review the notes");
     await workspace.getByRole("button", { name: "Send", exact: true }).click();
     await transcript.locator(".yg-conversation-presence [data-gaze=thinking]").waitFor();
     await transcript.locator(".yg-conversation-presence [data-gaze=working]").waitFor();
     assert.equal(await transcript.getByText("Review the notes", { exact: true }).count(), 1);
-    if (capture) await workspace.screenshot({ path: join(capture, "motion-conversation-working.png") });
+    if (capture)
+      await workspace.screenshot({ path: join(capture, "motion-conversation-working.png") });
     await workspace.getByRole("button", { name: "Stop", exact: true }).click();
     assert.equal(await transcript.locator(".yg-conversation-presence").count(), 0);
-    assert.equal(await workspace.locator(".yg-agent-detail-header .yg-eyes").getAttribute("data-gaze"), "ready");
+    assert.equal(
+      await workspace.locator(".yg-agent-detail-header .yg-eyes").getAttribute("data-gaze"),
+      "ready",
+    );
 
     let nav = await open("segmented-control");
     let marker = nav.locator(".yg-selection-marker[data-ready]").first();
     await marker.waitFor();
-    const first = nav.locator(".yg-segment").first().locator("button").filter({ hasText: "Sourdough" });
+    const first = nav
+      .locator(".yg-segment")
+      .first()
+      .locator("button")
+      .filter({ hasText: "Sourdough" });
     const last = nav.locator(".yg-segment").first().locator("button").filter({ hasText: "Yogurt" });
     await last.press("Space");
     assert.equal(await last.getAttribute("data-state"), "on");
@@ -262,68 +330,109 @@ const boundsMatch = (a, b) => ["x", "y", "width", "height"].every((key) => Math.
 
     for (const id of ["dialog", "sheet"]) {
       const layer = await open(id);
-      const trigger = layer.getByRole("button", {name: "Edit view", exact: true});
+      const trigger = layer.getByRole("button", { name: "Edit view", exact: true });
       await trigger.click();
-      const modal = layer.getByRole("dialog", {name: "Edit view"});
+      const modal = layer.getByRole("dialog", { name: "Edit view" });
       await modal.waitFor();
       await modal.evaluate(promiseToSettle);
-      assert.equal(await modal.evaluate(el => getComputedStyle(el).opacity), "1");
+      assert.equal(await modal.evaluate((el) => getComputedStyle(el).opacity), "1");
       assert(await modal.isVisible());
       await page.keyboard.press("Escape");
-      await modal.waitFor({state: "hidden"});
-      assert(await trigger.evaluate(el => document.activeElement === el));
+      await modal.waitFor({ state: "hidden" });
+      assert(await trigger.evaluate((el) => document.activeElement === el));
       await trigger.click();
-      await modal.getByRole("button", {name: "Done"}).click();
-      await modal.waitFor({state: "hidden"});
-      assert(await trigger.evaluate(el => document.activeElement === el));
+      await modal.getByRole("button", { name: "Done" }).click();
+      await modal.waitFor({ state: "hidden" });
+      assert(await trigger.evaluate((el) => document.activeElement === el));
       assert.equal(await layer.getByRole("status").textContent(), "View updated.");
     }
 
     const progress = await open("progress");
     const value = progress.getByRole("progressbar", { name: "Reviewed records" });
     const initial = Number(await value.getAttribute("value"));
-    await progress.getByRole("button", {name: "Review next record"}).click();
+    await progress.getByRole("button", { name: "Review next record" }).click();
     assert.equal(Number(await value.getAttribute("value")), initial + 1);
     const maximum = Number(await value.getAttribute("max"));
     const track = progress.locator(".yg-progress-track > span").first();
     await track.evaluate(promiseToSettle);
-    const fill = await track.evaluate(el => new DOMMatrixReadOnly(getComputedStyle(el).transform).a);
+    const fill = await track.evaluate(
+      (el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).a,
+    );
     assert(Math.abs(fill - (initial + 1) / maximum) < 0.001);
 
     const toast = await open("toast");
-    await toast.getByRole("button", {name: "Save view"}).click();
+    await toast.getByRole("button", { name: "Save view" }).click();
     const saved = toast.locator(".yg-toast");
     assert.equal(await saved.getByRole("status").textContent(), "View saved.");
     assert(await saved.isVisible());
-    assert.equal(await saved.evaluate(el => getComputedStyle(el).opacity), "1");
+    assert.equal(await saved.evaluate((el) => getComputedStyle(el).opacity), "1");
 
     await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
-    await page.setViewportSize({width:390,height:850});
+    await page.setViewportSize({ width: 390, height: 850 });
     const reduced = await open("agent-avatar");
     const reducedSelect = reduced.getByRole("combobox", { name: "Agent state" });
     await chooseState(reducedSelect, "working");
     assert.equal(await reduced.getByRole("status").textContent(), "Working");
-    assert.equal(await reduced.locator(".yg-avatar-body").evaluate((el) => el.getAnimations({ subtree: true }).length), 0);
-    assert(await reduced.locator(".yg-avatar-body").evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).f > 2));
+    assert.equal(
+      await reduced
+        .locator(".yg-avatar-body")
+        .evaluate((el) => el.getAnimations({ subtree: true }).length),
+      0,
+    );
+    assert(
+      await reduced
+        .locator(".yg-avatar-body")
+        .evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).f > 2),
+    );
     await chooseState(reducedSelect, "thinking");
     assert.equal(await reduced.locator(".yg-eye").count(), 2);
     await chooseState(reducedSelect, "blocked");
-    assert.equal(await reduced.locator(".yg-eye-cross").first().evaluate(el => getComputedStyle(el).opacity), "1");
+    assert.equal(
+      await reduced
+        .locator(".yg-eye-cross")
+        .first()
+        .evaluate((el) => getComputedStyle(el).opacity),
+      "1",
+    );
     await chooseState(reducedSelect, "thinking");
-    assert(await reduced.locator(".yg-eye").first().evaluate(el => new DOMMatrixReadOnly(getComputedStyle(el).transform).f < -4));
+    assert(
+      await reduced
+        .locator(".yg-eye")
+        .first()
+        .evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).f < -4),
+    );
     if (capture) await reduced.screenshot({ path: join(capture, "motion-agent-reduced-dark.png") });
     nav = await open("segmented-control");
     marker = nav.locator(".yg-selection-marker[data-ready]").first();
     await marker.waitFor();
-    await nav.locator(".yg-segment").first().locator("button").filter({ hasText: "Yogurt" }).press("Space");
+    await nav
+      .locator(".yg-segment")
+      .first()
+      .locator("button")
+      .filter({ hasText: "Yogurt" })
+      .press("Space");
     assert.equal(await marker.evaluate((el) => el.getAnimations().length), 0);
 
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({
-      presence: Object.keys(states), distinctHeldPoses: true, workingLoopSeam: true, waitingSearch: true, finishedJumps: 2, blockedCrossEyes: true, stableSilhouette: true, fullBlinks: ["ready", "working", "waiting"], workingTravel: right[0].x - left[0].x, waitingTurns: [seekLeft[0].angle, seekRight[0].angle], waitingTravel: seekRight[0].x - seekLeft[0].x, attrUpdates,
-      conversation: ["acknowledge", "working", "cancel"], navigation: ["keyboard", "retarget", "reduced"],
-      pageErrors: errors,
-    }));
+    console.log(
+      JSON.stringify({
+        presence: Object.keys(states),
+        distinctHeldPoses: true,
+        workingLoopSeam: true,
+        waitingSearch: true,
+        finishedJumps: 2,
+        blockedCrossEyes: true,
+        stableSilhouette: true,
+        fullBlinks: ["ready", "working", "waiting"],
+        workingTravel: right[0].x - left[0].x,
+        waitingTurns: [seekLeft[0].angle, seekRight[0].angle],
+        waitingTravel: seekRight[0].x - seekLeft[0].x,
+        attrUpdates,
+        conversation: ["acknowledge", "working", "cancel"],
+        navigation: ["keyboard", "retarget", "reduced"],
+        pageErrors: errors,
+      }),
+    );
   } finally {
     await browser.close();
   }

@@ -1,16 +1,14 @@
+import { Stack, Status, Text } from "@openboa/yogurt";
 import { useState } from "react";
-import {
-  ProjectSettings,
-  type Preferences,
-} from "../../../packages/recipes/project-settings/web";
 import { CollectionBrowser } from "../../../packages/recipes/collection-browser/web";
-import { DecisionReview } from "../../../packages/recipes/decision-review/web";
 import {
   ConversationPanel,
   type ThreadMessage,
 } from "../../../packages/recipes/conversation-panel/web";
-import { Stack, Status, Text } from "@openboa/yogurt";
+import { DecisionReview } from "../../../packages/recipes/decision-review/web";
+import { type Preferences, ProjectSettings } from "../../../packages/recipes/project-settings/web";
 import { scopedExamples } from "./scoped-examples";
+
 const initial: Preferences = { notify: true, digest: "weekly" };
 const records = [
   { id: "release", title: "Release review", detail: "Sourdough" },
@@ -28,8 +26,20 @@ function RecipeExample({ id }: { id: string }) {
     [status, setStatus] = useState(""),
     [input, setInput] = useState("");
   const [messages, setMessages] = useState<ThreadMessage[]>([
-    { id: "first", speaker: "Kai", body: "The draft is ready for review.", time: "09:40", variant: "received" },
-    { id: "second", speaker: "You", body: "Verified the summary metrics — ready to share.", time: "09:42", variant: "sent" },
+    {
+      id: "first",
+      speaker: "Kai",
+      body: "The draft is ready for review.",
+      time: "09:40",
+      variant: "received",
+    },
+    {
+      id: "second",
+      speaker: "You",
+      body: "Verified the summary metrics — ready to share.",
+      time: "09:42",
+      variant: "sent",
+    },
   ]);
   if (id === "project-settings")
     return (
@@ -55,9 +65,7 @@ function RecipeExample({ id }: { id: string }) {
         <CollectionBrowser
           title="Project views"
           records={records}
-          onOpen={(key) =>
-            setStatus(records.find((r) => r.id === key)?.title + " opened")
-          }
+          onOpen={(key) => setStatus(`${records.find((r) => r.id === key)?.title} opened`)}
         />
         {status && <Status>{status}</Status>}
       </Stack>
@@ -95,10 +103,7 @@ function RecipeExample({ id }: { id: string }) {
       draft={input}
       onDraftChange={setInput}
       onSend={(body) => {
-        setMessages((prev) => [
-          ...prev,
-          { id: crypto.randomUUID(), speaker: "You", body },
-        ]);
+        setMessages((prev) => [...prev, { id: crypto.randomUUID(), speaker: "You", body }]);
         setInput("");
       }}
     />

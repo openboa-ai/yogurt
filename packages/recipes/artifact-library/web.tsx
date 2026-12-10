@@ -1,7 +1,18 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { Button, Card, EmptyResult, FormRow, ResourceRow, SearchField, Select, Stack, Text, type ResourceKind } from "@openboa/yogurt";
+import {
+  Button,
+  Card,
+  EmptyResult,
+  FormRow,
+  type ResourceKind,
+  ResourceRow,
+  SearchField,
+  Select,
+  Stack,
+  Text,
+} from "@openboa/yogurt";
+import { type ReactNode, useState } from "react";
 
 export interface LibraryArtifact {
   id: string;
@@ -24,7 +35,12 @@ const categories = [
 ];
 
 export function ArtifactLibrary({
-  artifacts, selectedId, onOpen, onPinChange, onAdd, title = "Library",
+  artifacts,
+  selectedId,
+  onOpen,
+  onPinChange,
+  onAdd,
+  title = "Library",
 }: {
   artifacts: readonly LibraryArtifact[];
   selectedId?: string;
@@ -36,10 +52,14 @@ export function ArtifactLibrary({
   const [query, setQuery] = useState("");
   const [type, setType] = useState("all");
   const term = query.trim().toLowerCase();
-  const visible = artifacts.filter((item) => (
-    (type === "all" || type === item.kind || (type === "media" && item.kind === "image") || (type === "pinned" && item.pinned))
-    && (item.name + " " + (item.detail ?? "")).toLowerCase().includes(term)
-  ));
+  const visible = artifacts.filter(
+    (item) =>
+      (type === "all" ||
+        type === item.kind ||
+        (type === "media" && item.kind === "image") ||
+        (type === "pinned" && item.pinned)) &&
+      `${item.name} ${item.detail ?? ""}`.toLowerCase().includes(term),
+  );
   const selected = visible.find((item) => item.id === selectedId);
   function reset() {
     setQuery("");
@@ -78,25 +98,42 @@ export function ArtifactLibrary({
           />
         </FormRow>
         {visible.length === 0 ? (
-          term ? <EmptyResult query={query} onClear={reset} /> :
-          !artifacts.length ? <EmptyResult empty="No artifacts yet" /> :
-          <Stack gap={8}>
-            <Text variant="help" role="status">No matching artifacts.</Text>
-            <div><Button emphasis="soft" size="compact" onClick={reset}>Show all types</Button></div>
-          </Stack>
+          term ? (
+            <EmptyResult query={query} onClear={reset} />
+          ) : !artifacts.length ? (
+            <EmptyResult empty="No artifacts yet" />
+          ) : (
+            <Stack gap={8}>
+              <Text variant="help" role="status">
+                No matching artifacts.
+              </Text>
+              <div>
+                <Button emphasis="soft" size="compact" onClick={reset}>
+                  Show all types
+                </Button>
+              </div>
+            </Stack>
+          )
         ) : (
           <div className="yg-artifact-layout" data-preview={!!selected || undefined}>
             <ul className="yg-artifact-list" aria-label={title}>
               {visible.map((item) => (
-                <ResourceRow key={item.id} resource={{ ...item, title: item.name }}
-                  selected={selected?.id === item.id} onOpen={onOpen} onPinChange={onPinChange} />
+                <ResourceRow
+                  key={item.id}
+                  resource={{ ...item, title: item.name }}
+                  selected={selected?.id === item.id}
+                  onOpen={onOpen}
+                  onPinChange={onPinChange}
+                />
               ))}
             </ul>
             {selected && (
               <Card title={selected.name} className="yg-artifact-preview" variant="raised">
-                <div role="region" aria-label={selected.name + " preview"}>
-                  {selected.preview ?? <Text variant="help">{selected.detail ?? "Preview unavailable."}</Text>}
-                </div>
+                <section aria-label={`${selected.name} preview`}>
+                  {selected.preview ?? (
+                    <Text variant="help">{selected.detail ?? "Preview unavailable."}</Text>
+                  )}
+                </section>
               </Card>
             )}
           </div>

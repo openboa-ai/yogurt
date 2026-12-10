@@ -1,5 +1,4 @@
 "use client";
-import { useState, type ReactNode } from "react";
 import {
   Badge,
   Button,
@@ -9,16 +8,24 @@ import {
   List,
   ListHeader,
   ListRow,
+  type RoutineRecord,
   RoutineRow,
   Skeleton,
   Stack,
   Tabs,
-  type RoutineRecord,
   type Tone,
 } from "@openboa/yogurt";
+import { type ReactNode, useState } from "react";
 
 type Category = "routines" | "skills" | "connections";
 type CapabilityState = "ready" | "restricted" | "connected" | "disconnected";
+
+function parseCategory(value: string): Category | undefined {
+  if (value === "routines" || value === "skills" || value === "connections") {
+    return value;
+  }
+  return undefined;
+}
 
 export interface CapabilityRecord {
   id: string;
@@ -103,8 +110,7 @@ export function OperationsLibrary({
   function panel(group: Category, contents: ReactNode) {
     if (loading) return <Skeleton label={`Loading ${group}`} />;
     if (visible[group].length > 0) return contents;
-    if (term)
-      return <EmptyResult query={query.trim()} onClear={() => setQuery("")} />;
+    if (term) return <EmptyResult query={query.trim()} onClear={() => setQuery("")} />;
     return (
       <EmptyResult
         title={`No ${group} yet`}
@@ -144,7 +150,10 @@ export function OperationsLibrary({
             label="Operations type"
             presentation="underline"
             value={tab}
-            onValueChange={(id) => setTab(id as Category)}
+            onValueChange={(id) => {
+              const next = parseCategory(id);
+              if (next) setTab(next);
+            }}
             items={[
               {
                 id: "routines",
@@ -178,7 +187,11 @@ export function OperationsLibrary({
                 label: "Connections",
                 panel: panel(
                   "connections",
-                  <CapabilityRows group="connections" items={visible.connections} onInspect={onInspect} />,
+                  <CapabilityRows
+                    group="connections"
+                    items={visible.connections}
+                    onInspect={onInspect}
+                  />,
                 ),
               },
             ]}

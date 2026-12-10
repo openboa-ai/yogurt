@@ -1,11 +1,11 @@
 "use client";
 import {
   Button
-} from "./chunk-SVMJUATF.js";
+} from "./chunk-H6Z4L3OE.js";
 import {
   Icon,
   Text
-} from "./chunk-JVQ4C7XV.js";
+} from "./chunk-A6E3XWHR.js";
 
 // packages/web/src/patterns/project-workspace.tsx
 import { useId } from "react";
@@ -61,7 +61,7 @@ function ResourceRow({
     /* @__PURE__ */ jsxs(
       RowBody,
       {
-        label: "Open " + resource.title + ", " + kind,
+        label: `Open ${resource.title}, ${kind}`,
         describedBy: resource.detail ? detailId : void 0,
         selected,
         onOpen: onOpen && (() => onOpen(resource.id)),
@@ -85,7 +85,7 @@ function ResourceRow({
       {
         size: "compact",
         emphasis: "quiet",
-        "aria-label": "Pin " + resource.title,
+        "aria-label": `Pin ${resource.title}`,
         "aria-pressed": Boolean(resource.pinned),
         onClick: () => onPinChange(resource.id, !resource.pinned),
         children: [
@@ -107,7 +107,7 @@ function ThreadRow({
   return /* @__PURE__ */ jsx("li", { className: "yg-workspace-row yg-thread-row", "data-selected": selected, children: /* @__PURE__ */ jsxs(
     RowBody,
     {
-      label: "Open " + thread.title + (thread.unread ? ", unread" : ""),
+      label: `Open ${thread.title}${thread.unread ? ", unread" : ""}`,
       describedBy: describedBy || void 0,
       selected,
       onOpen: onOpen && (() => onOpen(thread.id)),

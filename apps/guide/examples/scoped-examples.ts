@@ -1,11 +1,11 @@
 import type { ComponentType } from "react";
-import { AgentWorkspaceExample } from "./agent-workspace-examples";
-import { ProjectWorkspaceExample } from "./project-workspace-examples";
-import { OperationsExample } from "./operations-examples";
-import { WorkspaceExample } from "./workspace-examples";
 import { AgentProfileExample } from "./agent-profile-example";
+import { AgentWorkspaceExample } from "./agent-workspace-examples";
+import { OperationsExample } from "./operations-examples";
+import { ProjectWorkspaceExample } from "./project-workspace-examples";
 import { RunInspectorExample } from "./run-inspector-example";
 import { SidebarExample } from "./sidebar-example";
+import { WorkspaceExample } from "./workspace-examples";
 
 export const scopedExamples: Readonly<Partial<Record<string, ComponentType<{ id: string }>>>> = {
   "agent-row": AgentWorkspaceExample,
@@ -18,7 +18,7 @@ export const scopedExamples: Readonly<Partial<Record<string, ComponentType<{ id:
   "routine-row": OperationsExample,
   "operations-library": OperationsExample,
   "attention-inbox": OperationsExample,
-  "composer": WorkspaceExample,
+  composer: WorkspaceExample,
   "voice-control": WorkspaceExample,
   "artifact-library": WorkspaceExample,
   "project-access": WorkspaceExample,

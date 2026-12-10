@@ -1,36 +1,30 @@
 "use client";
 import {
   Dialog
-} from "./chunk-TLOSHVCJ.js";
+} from "./chunk-PJDDYD27.js";
 import {
   Link
-} from "./chunk-74KSP6CF.js";
+} from "./chunk-GFXYKIHB.js";
 import {
   Button,
   IconButton
-} from "./chunk-SVMJUATF.js";
+} from "./chunk-H6Z4L3OE.js";
 import {
   Icon,
+  cssVars,
   cx
-} from "./chunk-JVQ4C7XV.js";
+} from "./chunk-A6E3XWHR.js";
 
 // packages/web/src/controls/advanced.tsx
 import {
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState
-} from "react";
-import { Button as SDKButton } from "@ui-sdk/react/button";
-import {
-  Accordion as SDKAccordion,
   AccordionHeader,
   AccordionItem,
   AccordionPanel,
-  AccordionTrigger
+  AccordionTrigger,
+  Accordion as SDKAccordion
 } from "@ui-sdk/react/accordion";
+import { Button as SDKButton } from "@ui-sdk/react/button";
 import {
-  Calendar as SDKCalendar,
   CalendarDay,
   CalendarGrid,
   CalendarHeading,
@@ -38,14 +32,15 @@ import {
   CalendarPrevious,
   CalendarWeekday,
   CalendarWeekdays,
-  CalendarWeeks
+  CalendarWeeks,
+  Calendar as SDKCalendar
 } from "@ui-sdk/react/calendar";
 import {
-  Command as SDKCommand,
   CommandEmpty,
   CommandInput,
   CommandItem,
-  CommandList
+  CommandList,
+  Command as SDKCommand
 } from "@ui-sdk/react/command";
 import { Menu, MenuContent, MenuContextTrigger, MenuItem } from "@ui-sdk/react/menu";
 import {
@@ -55,7 +50,22 @@ import {
   TreeItemIndicator,
   TreeItemLabel
 } from "@ui-sdk/react/tree";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+function nextVerticalIndex(key, index, length) {
+  switch (key) {
+    case "ArrowDown":
+      return (index + 1) % length;
+    case "ArrowUp":
+      return (index + length - 1) % length;
+    case "Home":
+      return 0;
+    case "End":
+      return length - 1;
+    default:
+      return void 0;
+  }
+}
 function Accordion({
   label,
   items,
@@ -81,22 +91,17 @@ function Accordion({
       },
       onKeyDownCapture: (event) => {
         if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-        const current = event.target.closest(
-          "button[data-yg-accordion-id]"
-        );
+        if (!(event.target instanceof HTMLElement)) return;
+        const current = event.target.closest("button[data-yg-accordion-id]");
         if (current?.closest(".yg-accordion") !== event.currentTarget) return;
         const enabled = items.filter((item) => !item.disabled);
-        const index = enabled.findIndex((item) => item.id === current?.dataset.ygAccordionId);
+        const index = enabled.findIndex((item) => item.id === current.dataset.ygAccordionId);
         if (index < 0) return;
-        const next = {
-          ArrowDown: (index + 1) % enabled.length,
-          ArrowUp: (index + enabled.length - 1) % enabled.length,
-          Home: 0,
-          End: enabled.length - 1
-        }[event.key];
-        if (next === void 0) return;
+        const next = nextVerticalIndex(event.key, index, enabled.length);
+        const target = next === void 0 ? void 0 : enabled[next];
+        if (!target) return;
         event.preventDefault();
-        [...event.currentTarget.querySelectorAll("button[data-yg-accordion-id]")].find((button) => button.dataset.ygAccordionId === enabled[next].id)?.focus();
+        [...event.currentTarget.querySelectorAll("button[data-yg-accordion-id]")].find((button) => button.dataset.ygAccordionId === target.id)?.focus();
       },
       children: items.map((item) => /* @__PURE__ */ jsxs(AccordionItem, { value: item.id, disabled: item.disabled, children: [
         /* @__PURE__ */ jsx(AccordionHeader, { children: /* @__PURE__ */ jsxs(
@@ -177,6 +182,7 @@ function Command({
   triggerText = label
 }) {
   const inline = presentation === "inline";
+  const container = useRef(null);
   const trigger = useRef(null);
   const input = useRef(null);
   const previousOpen = useRef(false);
@@ -191,6 +197,24 @@ function Command({
     if (open) input.current?.focus();
     else if (previousOpen.current) trigger.current?.focus();
     previousOpen.current = open;
+  }, [inline, open]);
+  useEffect(() => {
+    const node = container.current;
+    if (!inline || !node) return;
+    const handleKeyDown = (event) => {
+      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        if (open) {
+          setOpen(false);
+        } else {
+          setQuery("");
+          setHighlighted(null);
+          setOpen(true);
+        }
+      }
+    };
+    node.addEventListener("keydown", handleKeyDown);
+    return () => node.removeEventListener("keydown", handleKeyDown);
   }, [inline, open]);
   function start() {
     setQuery("");
@@ -210,9 +234,9 @@ function Command({
         setOpen(false);
         onSelect(id);
       },
-      style: inline ? {
+      style: inline ? cssVars({
         "--yg-command-index": marker < 0 ? shown.findIndex((item) => !item.disabled) : marker
-      } : void 0,
+      }) : void 0,
       children: [
         /* @__PURE__ */ jsxs("div", { className: "yg-command-search", children: [
           /* @__PURE__ */ jsx(Icon, { name: "search", size: 14 }),
@@ -241,14 +265,14 @@ function Command({
               label: item.label,
               disabled: item.disabled,
               shortcut: inline && open && item.shortcut ? `alt+${item.shortcut}` : void 0,
-              "aria-describedby": !inline && item.hint ? panelId + "-" + item.id : void 0,
+              "aria-describedby": !inline && item.hint ? `${panelId}-${item.id}` : void 0,
               children: ({ highlighted: highlighted2 }) => /* @__PURE__ */ jsxs(Fragment, { children: [
                 !inline && item.icon && /* @__PURE__ */ jsx(Icon, { name: item.icon, size: 14 }),
                 /* @__PURE__ */ jsxs("span", { className: "yg-command-copy", children: [
                   /* @__PURE__ */ jsx("span", { children: item.label }),
-                  !inline && item.hint && /* @__PURE__ */ jsx("span", { className: "yg-help", id: panelId + "-" + item.id, children: item.hint })
+                  !inline && item.hint && /* @__PURE__ */ jsx("span", { className: "yg-help", id: `${panelId}-${item.id}`, children: item.hint })
                 ] }),
-                inline && item.shortcut ? /* @__PURE__ */ jsx("kbd", { "aria-hidden": "true", title: `Alt + ${item.shortcut}`, children: item.shortcut }) : highlighted2 && /* @__PURE__ */ jsx("kbd", { "aria-hidden": "true", children: "\u21B5" })
+                inline && item.shortcut ? /* @__PURE__ */ jsx("span", { "aria-hidden": "true", children: /* @__PURE__ */ jsx("kbd", { title: `Alt + ${item.shortcut}`, children: item.shortcut }) }) : highlighted2 && /* @__PURE__ */ jsx("span", { "aria-hidden": "true", children: /* @__PURE__ */ jsx("kbd", { children: "\u21B5" }) })
               ] })
             },
             item.id
@@ -259,52 +283,38 @@ function Command({
     }
   );
   if (inline) {
-    return /* @__PURE__ */ jsxs(
-      "div",
-      {
-        className: "yg-inline-command",
-        "data-open": open,
-        onKeyDown: (event) => {
-          if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
-            event.preventDefault();
-            if (open) setOpen(false);
-            else start();
-          }
-        },
-        children: [
-          /* @__PURE__ */ jsxs(
-            "button",
-            {
-              ref: trigger,
-              className: "yg-inline-command-trigger",
-              type: "button",
-              onClick: start,
-              inert: open,
-              "aria-label": label,
-              "aria-expanded": open,
-              "aria-controls": panelId,
-              "aria-keyshortcuts": "Meta+K Control+K",
-              children: [
-                /* @__PURE__ */ jsx(Icon, { name: "search", size: 14 }),
-                /* @__PURE__ */ jsx("span", { children: triggerText }),
-                /* @__PURE__ */ jsx("kbd", { children: "\u2318K" })
-              ]
-            }
-          ),
-          /* @__PURE__ */ jsx(
-            "div",
-            {
-              className: "yg-inline-command-panel",
-              id: panelId,
-              inert: !open,
-              "aria-hidden": !open || void 0,
-              "data-agent-hidden": !open || void 0,
-              children: panel
-            }
-          )
-        ]
-      }
-    );
+    return /* @__PURE__ */ jsxs("div", { ref: container, className: "yg-inline-command", "data-open": open, children: [
+      /* @__PURE__ */ jsxs(
+        "button",
+        {
+          ref: trigger,
+          className: "yg-inline-command-trigger",
+          type: "button",
+          onClick: start,
+          inert: open,
+          "aria-label": label,
+          "aria-expanded": open,
+          "aria-controls": panelId,
+          "aria-keyshortcuts": "Meta+K Control+K",
+          children: [
+            /* @__PURE__ */ jsx(Icon, { name: "search", size: 14 }),
+            /* @__PURE__ */ jsx("span", { children: triggerText }),
+            /* @__PURE__ */ jsx("kbd", { children: "\u2318K" })
+          ]
+        }
+      ),
+      /* @__PURE__ */ jsx(
+        "div",
+        {
+          className: "yg-inline-command-panel",
+          id: panelId,
+          inert: !open,
+          "aria-hidden": !open || void 0,
+          "data-agent-hidden": !open || void 0,
+          children: panel
+        }
+      )
+    ] });
   }
   return /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsx(Button, { emphasis: "soft", onClick: start, children: label }),
@@ -313,65 +323,66 @@ function Command({
 }
 function Navbar(props) {
   const navigationId = useId();
+  const header = useRef(null);
   const toggle = useRef(null);
   const sectionsOpen = props.variant === "sections" && props.expanded;
+  const onExpandedChange = props.variant === "sections" ? props.onExpandedChange : void 0;
   useLayoutEffect(() => {
     if (sectionsOpen && document.activeElement === toggle.current) {
       document.getElementById(navigationId)?.querySelector("a")?.focus();
     }
   }, [navigationId, sectionsOpen]);
+  useEffect(() => {
+    const node = header.current;
+    if (!sectionsOpen || !node || !onExpandedChange) return;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        onExpandedChange(false);
+        toggle.current?.focus();
+      }
+    };
+    node.addEventListener("keydown", handleKeyDown);
+    return () => node.removeEventListener("keydown", handleKeyDown);
+  }, [sectionsOpen, onExpandedChange]);
   const className = cx("yg-navbar", props.className);
   if (props.variant === "sections") {
-    return /* @__PURE__ */ jsxs(
-      "header",
-      {
-        className,
-        "data-variant": "sections",
-        onKeyDown: (event) => {
-          if (event.key === "Escape" && props.expanded) {
-            props.onExpandedChange(false);
-            toggle.current?.focus();
-          }
-        },
-        children: [
-          /* @__PURE__ */ jsx("div", { className: "yg-navbar-identity", children: props.identity }),
-          /* @__PURE__ */ jsx(
-            "nav",
+    return /* @__PURE__ */ jsxs("header", { ref: header, className, "data-variant": "sections", children: [
+      /* @__PURE__ */ jsx("div", { className: "yg-navbar-identity", children: props.identity }),
+      /* @__PURE__ */ jsx(
+        "nav",
+        {
+          id: navigationId,
+          "aria-label": props.label,
+          className: "yg-nav-list",
+          "data-orientation": "horizontal",
+          "data-expanded": props.expanded,
+          children: props.destinations.map((item) => /* @__PURE__ */ jsx(
+            Link,
             {
-              id: navigationId,
-              "aria-label": props.label,
-              className: "yg-nav-list",
-              "data-orientation": "horizontal",
-              "data-expanded": props.expanded,
-              children: props.destinations.map((item) => /* @__PURE__ */ jsx(
-                Link,
-                {
-                  href: item.href,
-                  "aria-current": item.id === props.current ? props.currentKind ?? "page" : void 0,
-                  children: item.label
-                },
-                item.id
-              ))
-            }
-          ),
-          /* @__PURE__ */ jsxs("div", { className: "yg-navbar-actions", children: [
-            /* @__PURE__ */ jsx(
-              IconButton,
-              {
-                ref: toggle,
-                className: "yg-navbar-toggle",
-                icon: props.expanded ? "close" : "menu",
-                label: props.expanded ? "Close menu" : "Open menu",
-                "aria-controls": navigationId,
-                "aria-expanded": props.expanded,
-                onClick: () => props.onExpandedChange(!props.expanded)
-              }
-            ),
-            props.action
-          ] })
-        ]
-      }
-    );
+              href: item.href,
+              "aria-current": item.id === props.current ? props.currentKind ?? "page" : void 0,
+              children: item.label
+            },
+            item.id
+          ))
+        }
+      ),
+      /* @__PURE__ */ jsxs("div", { className: "yg-navbar-actions", children: [
+        /* @__PURE__ */ jsx(
+          IconButton,
+          {
+            ref: toggle,
+            className: "yg-navbar-toggle",
+            icon: props.expanded ? "close" : "menu",
+            label: props.expanded ? "Close menu" : "Open menu",
+            "aria-controls": navigationId,
+            "aria-expanded": props.expanded,
+            onClick: () => props.onExpandedChange(!props.expanded)
+          }
+        ),
+        props.action
+      ] })
+    ] });
   }
   return /* @__PURE__ */ jsxs("header", { className, children: [
     /* @__PURE__ */ jsx(IconButton, { icon: "back", label: "Go back", onClick: props.onBack }),
@@ -382,6 +393,7 @@ function Navbar(props) {
 function validIsoDate(value) {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return void 0;
   const [y, m, d] = value.split("-").map(Number);
+  if (y === void 0 || m === void 0 || d === void 0) return void 0;
   const dt = new Date(Date.UTC(y, m - 1, d));
   if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
     return void 0;
@@ -407,9 +419,27 @@ function Calendar({ label, value, min, max, onValueChange, className }) {
       },
       children: [
         /* @__PURE__ */ jsxs("div", { className: "yg-calendar-header", children: [
-          /* @__PURE__ */ jsx(CalendarPrevious, { className: "yg-button yg-icon-button yg-calendar-nav", "data-emphasis": "quiet", "data-control-size": "compact", "aria-label": "Previous month", children: /* @__PURE__ */ jsx(Icon, { name: "back", size: 14 }) }),
+          /* @__PURE__ */ jsx(
+            CalendarPrevious,
+            {
+              className: "yg-button yg-icon-button yg-calendar-nav",
+              "data-emphasis": "quiet",
+              "data-control-size": "compact",
+              "aria-label": "Previous month",
+              children: /* @__PURE__ */ jsx(Icon, { name: "back", size: 14 })
+            }
+          ),
           /* @__PURE__ */ jsx(CalendarHeading, { className: "yg-calendar-heading" }),
-          /* @__PURE__ */ jsx(CalendarNext, { className: "yg-button yg-icon-button yg-calendar-nav", "data-emphasis": "quiet", "data-control-size": "compact", "aria-label": "Next month", children: /* @__PURE__ */ jsx(Icon, { name: "next", size: 14 }) })
+          /* @__PURE__ */ jsx(
+            CalendarNext,
+            {
+              className: "yg-button yg-icon-button yg-calendar-nav",
+              "data-emphasis": "quiet",
+              "data-control-size": "compact",
+              "aria-label": "Next month",
+              children: /* @__PURE__ */ jsx(Icon, { name: "next", size: 14 })
+            }
+          )
         ] }),
         /* @__PURE__ */ jsxs(CalendarGrid, { className: "yg-calendar-grid", children: [
           /* @__PURE__ */ jsx(CalendarWeekdays, { className: "yg-calendar-weekdays", children: (index) => /* @__PURE__ */ jsx(CalendarWeekday, { index, className: "yg-calendar-weekday" }) }),

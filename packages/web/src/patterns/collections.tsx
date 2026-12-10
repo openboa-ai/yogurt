@@ -1,9 +1,9 @@
 "use client";
-import { words } from "../foundation/words.js";
 import type { ReactNode } from "react";
-import { SearchField, Checkbox } from "../controls/forms.js";
 import { Button } from "../controls/actions.js";
-import { cx, Heading, Stack, type ControlSize, type Option } from "../foundation/foundation.js";
+import { Checkbox, SearchField } from "../controls/forms.js";
+import { type ControlSize, cx, Heading, type Option, Stack } from "../foundation/foundation.js";
+import { words } from "../foundation/words.js";
 
 export function FilterBar({
   label = "Search records",
@@ -23,7 +23,7 @@ export function FilterBar({
   children?: ReactNode;
 }) {
   return (
-    <div className="yg-filter" role="search" aria-label={label}>
+    <search className="yg-filter" aria-label={label}>
       <SearchField
         label={label}
         placeholder={placeholder ?? (hiddenLabel ? label : undefined)}
@@ -33,7 +33,7 @@ export function FilterBar({
         onValueChange={onQueryChange}
       />
       {children}
-    </div>
+    </search>
   );
 }
 
@@ -49,13 +49,89 @@ export function List({
   children: ReactNode;
 }) {
   return (
-    <ul
-      aria-label={label}
-      className={cx("yg-list", className)}
-      data-divided={divided || undefined}
-    >
+    <ul aria-label={label} className={cx("yg-list", className)} data-divided={divided || undefined}>
       {children}
     </ul>
+  );
+}
+
+function ListRowTrigger({
+  href,
+  onActivate,
+  current,
+  className,
+  children,
+}: {
+  href?: string;
+  onActivate?: () => void;
+  current?: boolean;
+  className: string;
+  children: ReactNode;
+}) {
+  if (href) {
+    return (
+      <a className={className} href={href} aria-current={current || undefined}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={onActivate}
+      aria-current={current || undefined}
+    >
+      {children}
+    </button>
+  );
+}
+
+function ListRowMain({
+  title,
+  inlineMeta,
+  description,
+  leading,
+  trailing,
+  hasSiblingEnd,
+}: {
+  title: string;
+  inlineMeta?: ReactNode;
+  description?: string;
+  leading?: ReactNode;
+  trailing?: ReactNode;
+  hasSiblingEnd: boolean;
+}) {
+  return (
+    <>
+      {leading && <span className="yg-leading">{leading}</span>}
+      <span className="yg-row-label">
+        <span className="yg-row-title-line">
+          <span className="yg-row-title">{title}</span>
+          {inlineMeta && <span className="yg-row-inline-meta">{inlineMeta}</span>}
+        </span>
+        {description && <span className="yg-help">{description}</span>}
+      </span>
+      {!hasSiblingEnd && trailing && <span className="yg-trailing">{trailing}</span>}
+    </>
+  );
+}
+
+function ListRowEnd({
+  value,
+  trailing,
+  actions,
+}: {
+  value?: ReactNode;
+  trailing?: ReactNode;
+  actions?: ReactNode;
+}) {
+  return (
+    <span className="yg-row-end">
+      {value && <span className="yg-row-value">{value}</span>}
+      {trailing && <span className="yg-trailing">{trailing}</span>}
+      {actions && <span className="yg-row-actions">{actions}</span>}
+    </span>
   );
 }
 
@@ -87,76 +163,54 @@ export function ListRow({
   className?: string;
 }) {
   const hasSiblingEnd = Boolean(value || actions);
-  const labelSlot = (
-    <span className="yg-row-label">
-      <span className="yg-row-title-line">
-        <span className="yg-row-title">{title}</span>
-        {inlineMeta && <span className="yg-row-inline-meta">{inlineMeta}</span>}
-      </span>
-      {description && <span className="yg-help">{description}</span>}
-    </span>
-  );
   const mainContents = (
-    <>
-      {leading && <span className="yg-leading">{leading}</span>}
-      {labelSlot}
-      {!hasSiblingEnd && trailing && <span className="yg-trailing">{trailing}</span>}
-    </>
+    <ListRowMain
+      title={title}
+      inlineMeta={inlineMeta}
+      description={description}
+      leading={leading}
+      trailing={trailing}
+      hasSiblingEnd={hasSiblingEnd}
+    />
   );
-  const endSlots =
-    hasSiblingEnd || (trailing && hasSiblingEnd) ? (
-      <span className="yg-row-end">
-        {value && <span className="yg-row-value">{value}</span>}
-        {trailing && <span className="yg-trailing">{trailing}</span>}
-        {actions && <span className="yg-row-actions">{actions}</span>}
-      </span>
-    ) : null;
+  const endSlots = hasSiblingEnd ? (
+    <ListRowEnd value={value} trailing={trailing} actions={actions} />
+  ) : null;
+  const interactive = Boolean(href || onActivate);
 
-  if ((href || onActivate) && hasSiblingEnd) {
-    return (
-      <li className={cx("yg-list-item", className)} data-separator={separator || undefined}>
-        <div className="yg-row yg-row-split" data-current={current || undefined}>
-          {href ? (
-            <a className="yg-row-trigger" href={href} aria-current={current || undefined}>
-              {mainContents}
-            </a>
-          ) : (
-            <button
-              type="button"
-              className="yg-row-trigger"
-              onClick={onActivate}
-              aria-current={current || undefined}
-            >
-              {mainContents}
-            </button>
-          )}
-          {endSlots}
-        </div>
-      </li>
+  let rowContent: ReactNode;
+  if (interactive && hasSiblingEnd) {
+    rowContent = (
+      <div className="yg-row yg-row-split" data-current={current || undefined}>
+        <ListRowTrigger
+          href={href}
+          onActivate={onActivate}
+          current={current}
+          className="yg-row-trigger"
+        >
+          {mainContents}
+        </ListRowTrigger>
+        {endSlots}
+      </div>
+    );
+  } else if (interactive) {
+    rowContent = (
+      <ListRowTrigger href={href} onActivate={onActivate} current={current} className="yg-row">
+        {mainContents}
+      </ListRowTrigger>
+    );
+  } else {
+    rowContent = (
+      <div className="yg-row" data-current={current || undefined}>
+        {mainContents}
+        {endSlots}
+      </div>
     );
   }
 
   return (
     <li className={cx("yg-list-item", className)} data-separator={separator || undefined}>
-      {href ? (
-        <a className="yg-row" href={href} aria-current={current || undefined}>
-          {mainContents}
-        </a>
-      ) : onActivate ? (
-        <button
-          type="button"
-          className="yg-row"
-          onClick={onActivate}
-          aria-current={current || undefined}
-        >
-          {mainContents}
-        </button>
-      ) : (
-        <div className="yg-row" data-current={current || undefined}>
-          {mainContents}
-          {endSlots}
-        </div>
-      )}
+      {rowContent}
     </li>
   );
 }
@@ -210,9 +264,7 @@ export function SelectionList({
           checked={selected.includes(o.id)}
           onCheckedChange={(v) =>
             onValueChange(
-              v === true
-                ? [...new Set([...selected, o.id])]
-                : selected.filter((id) => id !== o.id),
+              v === true ? [...new Set([...selected, o.id])] : selected.filter((id) => id !== o.id),
             )
           }
         />
@@ -248,7 +300,10 @@ export function EmptyResult({
       </Button>
     ) : undefined);
   const heading = query ? words["state.no-matches"] : (title ?? empty);
-  const body = children ?? description ?? (query ? `No records match “${query}”.` : title ? undefined : "New records will appear here.");
+  const body =
+    children ??
+    description ??
+    (query ? `No records match “${query}”.` : title ? undefined : "New records will appear here.");
 
   return (
     <Stack className={cx("yg-result", className)} gap={8}>

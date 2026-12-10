@@ -14,13 +14,7 @@ function normalizeSignedZero(value: number): number {
   return Object.is(value, -0) || value === 0 ? 0 : value;
 }
 
-function hasRoundedNonZeroMagnitude(
-  formatter: Intl.NumberFormat,
-  value: number,
-): boolean {
-  const clean = normalizeSignedZero(value);
-  if (clean === 0) return false;
-  const resolved = formatter.resolvedOptions();
+function buildProbeOptions(resolved: Intl.ResolvedNumberFormatOptions): Intl.NumberFormatOptions {
   const probeOptions: Intl.NumberFormatOptions = {
     style: resolved.style === "unit" ? "decimal" : resolved.style,
     useGrouping: false,
@@ -29,34 +23,27 @@ function hasRoundedNonZeroMagnitude(
   if (probeOptions.style === "currency" && resolved.currency) {
     probeOptions.currency = resolved.currency;
   }
-  if (
+  const hasSignificant =
     resolved.minimumSignificantDigits !== undefined ||
-    resolved.maximumSignificantDigits !== undefined
-  ) {
-    if (resolved.minimumSignificantDigits !== undefined) {
-      probeOptions.minimumSignificantDigits = resolved.minimumSignificantDigits;
-    }
-    if (resolved.maximumSignificantDigits !== undefined) {
-      probeOptions.maximumSignificantDigits = resolved.maximumSignificantDigits;
-    }
-  } else {
-    if (resolved.minimumIntegerDigits !== undefined) {
-      probeOptions.minimumIntegerDigits = resolved.minimumIntegerDigits;
-    }
-    if (resolved.minimumFractionDigits !== undefined) {
-      probeOptions.minimumFractionDigits = resolved.minimumFractionDigits;
-    }
-    if (resolved.maximumFractionDigits !== undefined) {
-      probeOptions.maximumFractionDigits = resolved.maximumFractionDigits;
-    }
+    resolved.maximumSignificantDigits !== undefined;
+  const digitKeys = hasSignificant
+    ? (["minimumSignificantDigits", "maximumSignificantDigits"] as const)
+    : (["minimumIntegerDigits", "minimumFractionDigits", "maximumFractionDigits"] as const);
+  for (const key of digitKeys) {
+    const val = resolved[key];
+    if (val !== undefined) probeOptions[key] = val;
   }
-  const probe = new Intl.NumberFormat("en-US", probeOptions);
+  return probeOptions;
+}
+
+function hasRoundedNonZeroMagnitude(formatter: Intl.NumberFormat, value: number): boolean {
+  const clean = normalizeSignedZero(value);
+  if (clean === 0) return false;
+  const probe = new Intl.NumberFormat("en-US", buildProbeOptions(formatter.resolvedOptions()));
   return probe
     .formatToParts(Math.abs(clean))
     .some(
-      (part) =>
-        (part.type === "integer" || part.type === "fraction") &&
-        /[1-9]/.test(part.value),
+      (part) => (part.type === "integer" || part.type === "fraction") && /[1-9]/.test(part.value),
     );
 }
 
@@ -87,6 +74,83 @@ export function formatNumber(
   return formatPartsWithTrueMinus(formatter, value);
 }
 
+function collectCurrencyParts(
+  parts: Intl.NumberFormatPart[],
+  hasNonZeroDigit: boolean,
+): FormattedCurrencyParts {
+  const state = {
+    sign: "",
+    currency: "",
+    integer: "",
+    decimal: "",
+    fraction: "",
+    suffix: "",
+    seenNumber: false,
+    seenDecimal: false,
+  };
+
+  for (const part of parts) {
+    applyCurrencyPart(state, part, hasNonZeroDigit);
+  }
+
+  return {
+    raw: `${state.sign}${state.currency}${state.integer}${state.decimal}${state.fraction}${state.suffix}`,
+    sign: state.sign,
+    currency: state.currency,
+    integer: state.integer,
+    decimal: state.decimal,
+    fraction: state.fraction,
+    suffix: state.suffix,
+  };
+}
+
+function applyCurrencyPart(
+  state: {
+    sign: string;
+    currency: string;
+    integer: string;
+    decimal: string;
+    fraction: string;
+    suffix: string;
+    seenNumber: boolean;
+    seenDecimal: boolean;
+  },
+  part: Intl.NumberFormatPart,
+  hasNonZeroDigit: boolean,
+): void {
+  switch (part.type) {
+    case "minusSign":
+      if (hasNonZeroDigit) state.sign += MINUS_SIGN;
+      break;
+    case "plusSign":
+      if (hasNonZeroDigit) state.sign += "+";
+      break;
+    case "currency":
+      if (state.seenNumber) state.suffix += part.value;
+      else state.currency += part.value;
+      break;
+    case "integer":
+    case "group":
+      state.seenNumber = true;
+      state.integer += part.value;
+      break;
+    case "decimal":
+      state.seenDecimal = true;
+      state.decimal = part.value;
+      break;
+    case "fraction":
+      state.fraction += part.value;
+      break;
+    case "literal":
+      if (state.seenDecimal || state.seenNumber) state.suffix += part.value;
+      else if (state.currency) state.currency += part.value;
+      break;
+    default:
+      state.suffix += part.value;
+      break;
+  }
+}
+
 export function formatCurrencyParts(
   value: number,
   currency: string,
@@ -98,7 +162,15 @@ export function formatCurrencyParts(
   },
 ): FormattedCurrencyParts {
   if (!Number.isFinite(value)) {
-    return { raw: "—", sign: "", currency: "", integer: "—", decimal: "", fraction: "", suffix: "" };
+    return {
+      raw: "—",
+      sign: "",
+      currency: "",
+      integer: "—",
+      decimal: "",
+      fraction: "",
+      suffix: "",
+    };
   }
   const formatter = new Intl.NumberFormat(options?.locale, {
     style: "currency",
@@ -108,60 +180,10 @@ export function formatCurrencyParts(
     signDisplay: options?.signDisplay,
   });
   const clean = normalizeSignedZero(value);
-  const parts = formatter.formatToParts(clean);
-  const hasNonZeroDigit = hasRoundedNonZeroMagnitude(formatter, clean);
-  let sign = "";
-  let currencyPart = "";
-  let integer = "";
-  let decimal = "";
-  let fraction = "";
-  let suffix = "";
-  let seenNumber = false;
-  let seenDecimal = false;
-
-  for (const part of parts) {
-    switch (part.type) {
-      case "minusSign":
-        if (hasNonZeroDigit) sign += MINUS_SIGN;
-        break;
-      case "plusSign":
-        if (hasNonZeroDigit) sign += "+";
-        break;
-      case "currency":
-        if (seenNumber) suffix += part.value;
-        else currencyPart += part.value;
-        break;
-      case "integer":
-      case "group":
-        seenNumber = true;
-        integer += part.value;
-        break;
-      case "decimal":
-        seenDecimal = true;
-        decimal = part.value;
-        break;
-      case "fraction":
-        fraction += part.value;
-        break;
-      case "literal":
-        if (seenDecimal || seenNumber) suffix += part.value;
-        else if (currencyPart) currencyPart += part.value;
-        break;
-      default:
-        suffix += part.value;
-        break;
-    }
-  }
-
-  return {
-    raw: `${sign}${currencyPart}${integer}${decimal}${fraction}${suffix}`,
-    sign,
-    currency: currencyPart,
-    integer,
-    decimal,
-    fraction,
-    suffix,
-  };
+  return collectCurrencyParts(
+    formatter.formatToParts(clean),
+    hasRoundedNonZeroMagnitude(formatter, clean),
+  );
 }
 
 export function formatDelta(
@@ -182,7 +204,6 @@ export function formatDelta(
     signDisplay: clean === 0 ? "never" : "always",
   });
   const hasNonZero = hasRoundedNonZeroMagnitude(formatter, clean);
-  const direction: "up" | "down" | "flat" =
-    !hasNonZero ? "flat" : clean > 0 ? "up" : "down";
+  const direction: "up" | "down" | "flat" = !hasNonZero ? "flat" : clean > 0 ? "up" : "down";
   return { text: formatPartsWithTrueMinus(formatter, clean), direction };
 }

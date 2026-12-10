@@ -87,7 +87,7 @@ Use the [desktop composition guide](screen-composition.md) for shell, layout, sp
 
 ## Engineering boundaries, proportionality, and exceptions
 
-Yogurt enforces strict boundaries proportional to a shared design system and UI component library:
+Yogurt enforces strict boundaries proportional to a shared design system and UI component library. See [engineering standards](engineering/standards.md) for the complete mechanical gate specification (`Biome v2`, hardened TypeScript, AST architecture guards, docs hygiene, and `npm run verify`):
 
 | Boundary | Normative Rule in Yogurt | Verification / Enforcement |
 | --- | --- | --- |

@@ -6,18 +6,20 @@ const { pathToFileURL } = require("node:url");
 const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/components.html")).href;
 
 (async () => {
-  const browser = await chromium.launch({ channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome" });
+  const browser = await chromium.launch({
+    channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome",
+  });
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 850 } });
     page.setDefaultTimeout(5000);
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    async function open(id) {
-      await page.goto(gallery + "#" + id);
-      const view = page.locator('.specimen[data-component="' + id + '"]');
+    const open = async (id) => {
+      await page.goto(`${gallery}#${id}`);
+      const view = page.locator(`.specimen[data-component="${id}"]`);
       await view.waitFor();
       return view;
-    }
+    };
     const capture = process.env.YOGURT_CAPTURE_DIR;
     let root = await open("sidebar-layout");
     const layout = root.locator(".yg-sidebar-layout");
@@ -25,13 +27,21 @@ const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/compon
     const main = root.locator(".yg-sidebar-main");
     await root.getByRole("button", { name: "Collapse navigation" }).press("Enter");
     assert.equal(await layout.getAttribute("data-panel"), "rail");
-    assert.equal(await root.getByRole("button", { name: "Overview", exact: true }).getAttribute("aria-current"), "page");
+    assert.equal(
+      await root
+        .getByRole("button", { name: "Overview", exact: true })
+        .getAttribute("aria-current"),
+      "page",
+    );
     assert.equal(await root.getByRole("button", { name: "Review queue" }).count(), 0);
     await root.getByRole("button", { name: "Work" }).click();
     assert.equal(await layout.getAttribute("data-panel"), "full");
     await root.getByRole("button", { name: "Review queue" }).click();
     await root.getByRole("heading", { name: "Review queue", exact: true }).waitFor();
-    assert.equal(await root.getByRole("button", { name: "Review queue" }).getAttribute("aria-current"), "page");
+    assert.equal(
+      await root.getByRole("button", { name: "Review queue" }).getAttribute("aria-current"),
+      "page",
+    );
     await root.getByText("End", { exact: true }).click();
     const panelBounds = await panel.boundingBox();
     const mainBounds = await main.boundingBox();
@@ -42,7 +52,9 @@ const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/compon
     await collapsed.click();
     const rightDrawer = root.getByRole("dialog", { name: "Project navigation", exact: true });
     await rightDrawer.waitFor();
-    await rightDrawer.evaluate((element) => Promise.all(element.getAnimations().map((motion) => motion.finished)));
+    await rightDrawer.evaluate((element) =>
+      Promise.all(element.getAnimations().map((motion) => motion.finished)),
+    );
     const drawerBounds = await rightDrawer.boundingBox();
     assert.equal(drawerBounds.x + drawerBounds.width, 390);
     await page.keyboard.press("Escape");
@@ -88,9 +100,17 @@ const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/compon
     assert.deepEqual(errors, []);
 
     await page.close();
-    console.log(JSON.stringify({ desktop: ["rail", "active destination", "end edge", "search", "old props"],
-      narrow: ["modal focus", "Escape", "backdrop", "destination"], pageErrors: errors }));
+    console.log(
+      JSON.stringify({
+        desktop: ["rail", "active destination", "end edge", "search", "old props"],
+        narrow: ["modal focus", "Escape", "backdrop", "destination"],
+        pageErrors: errors,
+      }),
+    );
   } finally {
     await browser.close();
   }
-})().catch((error) => { console.error(error); process.exitCode = 1; });
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

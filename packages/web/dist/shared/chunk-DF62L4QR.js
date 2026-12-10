@@ -3,11 +3,21 @@ import {
   advanceSprings,
   snap,
   springPreset
-} from "./chunk-3WO2DGHS.js";
+} from "./chunk-RQDDDIKW.js";
 
 // packages/web/src/patterns/motion-conversation.tsx
 import { useId, useLayoutEffect, useRef } from "react";
 import { jsx, jsxs } from "react/jsx-runtime";
+function tokenizeStreamingText(value) {
+  if (!value) return [];
+  const tokens = [];
+  let offset = 0;
+  for (const part of value.split(/(\s+)/)) {
+    tokens.push({ key: `w-${offset}`, text: part, whitespace: /\s+/.test(part) });
+    offset += part.length;
+  }
+  return tokens;
+}
 function StreamingReply({ value, active = false }) {
   const surface = useRef(null);
   const reply = useRef(null);
@@ -46,8 +56,8 @@ function StreamingReply({ value, active = false }) {
       "data-streaming": streaming || void 0,
       children: [
         /* @__PURE__ */ jsx("span", { ref: wait, className: "yg-streaming-wait", "aria-hidden": !active || !!value, children: active || value ? "Thinking" : "" }),
-        /* @__PURE__ */ jsx("div", { ref: reply, className: "yg-streaming-body", children: value && value.split(/(\s+)/).map(
-          (part, index) => /\s+/.test(part) ? part : /* @__PURE__ */ jsx("span", { className: "yg-streaming-word", children: part }, index)
+        /* @__PURE__ */ jsx("div", { ref: reply, className: "yg-streaming-body", children: tokenizeStreamingText(value).map(
+          (token) => token.whitespace ? token.text : /* @__PURE__ */ jsx("span", { className: "yg-streaming-word", children: token.text }, token.key)
         ) })
       ]
     }
@@ -73,22 +83,24 @@ function ThinkingIndicator({
       const elapsed = Math.min(1 / 30, (time - previous) / 1e3);
       previous = time;
       clock += elapsed;
-      if (clock >= hop) {
-        axes[index % axes.length].velocity = -95;
+      if (clock >= hop && axes.length > 0) {
+        const currentAxis = axes[index % axes.length];
+        if (currentAxis) currentAxis.velocity = -95;
         index++;
         hop += index % axes.length ? 0.16 : 0.46;
       }
       advanceSprings(axes, elapsed);
       dots.forEach((dot, i) => {
-        dot.style.translate = `0 ${axes[i].position}px`;
+        const axis = axes[i];
+        if (axis) dot.style.translate = `0 ${axis.position}px`;
       });
       frame = requestAnimationFrame(tick);
     }
     function sync() {
       cancelAnimationFrame(frame);
       if (media.matches) {
-        axes.forEach((axis) => snap(axis, 0));
-        dots.forEach((dot) => dot.style.removeProperty("translate"));
+        for (const axis of axes) snap(axis, 0);
+        for (const dot of dots) dot.style.removeProperty("translate");
       } else {
         previous = performance.now();
         frame = requestAnimationFrame(tick);
@@ -114,11 +126,20 @@ function ThinkingIndicator({
         }
       )
     ] }) }) }),
-    /* @__PURE__ */ jsxs("span", { ref: node, className: "yg-thinking-dots", "aria-hidden": "true", style: { filter: `url(#${filter})` }, children: [
-      /* @__PURE__ */ jsx("i", {}),
-      /* @__PURE__ */ jsx("i", {}),
-      /* @__PURE__ */ jsx("i", {})
-    ] })
+    /* @__PURE__ */ jsxs(
+      "span",
+      {
+        ref: node,
+        className: "yg-thinking-dots",
+        "aria-hidden": "true",
+        style: { filter: `url(#${filter})` },
+        children: [
+          /* @__PURE__ */ jsx("i", {}),
+          /* @__PURE__ */ jsx("i", {}),
+          /* @__PURE__ */ jsx("i", {})
+        ]
+      }
+    )
   ] });
 }
 

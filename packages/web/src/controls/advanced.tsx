@@ -1,22 +1,13 @@
 "use client";
 import {
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
-import { Button as SDKButton } from "@ui-sdk/react/button";
-import {
-  Accordion as SDKAccordion,
   AccordionHeader,
   AccordionItem,
   AccordionPanel,
   AccordionTrigger,
+  Accordion as SDKAccordion,
 } from "@ui-sdk/react/accordion";
+import { Button as SDKButton } from "@ui-sdk/react/button";
 import {
-  Calendar as SDKCalendar,
   CalendarDay,
   CalendarGrid,
   CalendarHeading,
@@ -25,14 +16,14 @@ import {
   CalendarWeekday,
   CalendarWeekdays,
   CalendarWeeks,
-  type ISOMonth,
+  Calendar as SDKCalendar,
 } from "@ui-sdk/react/calendar";
 import {
-  Command as SDKCommand,
   CommandEmpty,
   CommandInput,
   CommandItem,
   CommandList,
+  Command as SDKCommand,
 } from "@ui-sdk/react/command";
 import { Menu, MenuContent, MenuContextTrigger, MenuItem } from "@ui-sdk/react/menu";
 import {
@@ -42,10 +33,26 @@ import {
   TreeItemIndicator,
   TreeItemLabel,
 } from "@ui-sdk/react/tree";
-import { cx, Icon, type IconName, type Option } from "../foundation/foundation.js";
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { cssVars, cx, Icon, type IconName, type Option } from "../foundation/foundation.js";
 import { Button, IconButton } from "./actions.js";
 import { Dialog } from "./layers.js";
-import { Link, type Destination } from "./navigation.js";
+import { type Destination, Link } from "./navigation.js";
+
+function nextVerticalIndex(key: string, index: number, length: number): number | undefined {
+  switch (key) {
+    case "ArrowDown":
+      return (index + 1) % length;
+    case "ArrowUp":
+      return (index + length - 1) % length;
+    case "Home":
+      return 0;
+    case "End":
+      return length - 1;
+    default:
+      return undefined;
+  }
+}
 
 export function Accordion({
   label,
@@ -72,7 +79,8 @@ export function Accordion({
       onValueChange={(next, details) => {
         if (
           next.some(
-            (id) => !openItems.includes(id) && !items.some((item) => item.id === id && !item.disabled),
+            (id) =>
+              !openItems.includes(id) && !items.some((item) => item.id === id && !item.disabled),
           )
         ) {
           details.cancel();
@@ -82,23 +90,18 @@ export function Accordion({
       }}
       onKeyDownCapture={(event) => {
         if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-        const current = (event.target as HTMLElement).closest<HTMLButtonElement>(
-          "button[data-yg-accordion-id]",
-        );
+        if (!(event.target instanceof HTMLElement)) return;
+        const current = event.target.closest<HTMLButtonElement>("button[data-yg-accordion-id]");
         if (current?.closest(".yg-accordion") !== event.currentTarget) return;
         const enabled = items.filter((item) => !item.disabled);
-        const index = enabled.findIndex((item) => item.id === current?.dataset.ygAccordionId);
+        const index = enabled.findIndex((item) => item.id === current.dataset.ygAccordionId);
         if (index < 0) return;
-        const next = ({
-          ArrowDown: (index + 1) % enabled.length,
-          ArrowUp: (index + enabled.length - 1) % enabled.length,
-          Home: 0,
-          End: enabled.length - 1,
-        } as Record<string, number | undefined>)[event.key];
-        if (next === undefined) return;
+        const next = nextVerticalIndex(event.key, index, enabled.length);
+        const target = next === undefined ? undefined : enabled[next];
+        if (!target) return;
         event.preventDefault();
         [...event.currentTarget.querySelectorAll<HTMLButtonElement>("button[data-yg-accordion-id]")]
-          .find((button) => button.dataset.ygAccordionId === enabled[next].id)
+          .find((button) => button.dataset.ygAccordionId === target.id)
           ?.focus();
       }}
     >
@@ -190,6 +193,7 @@ export function Command({
   triggerText = label,
 }: CommandProps & { presentation?: "dialog" | "inline"; triggerText?: string }) {
   const inline = presentation === "inline";
+  const container = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const previousOpen = useRef(false);
@@ -207,6 +211,25 @@ export function Command({
     if (open) input.current?.focus();
     else if (previousOpen.current) trigger.current?.focus();
     previousOpen.current = open;
+  }, [inline, open]);
+
+  useEffect(() => {
+    const node = container.current;
+    if (!inline || !node) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        if (open) {
+          setOpen(false);
+        } else {
+          setQuery("");
+          setHighlighted(null);
+          setOpen(true);
+        }
+      }
+    };
+    node.addEventListener("keydown", handleKeyDown);
+    return () => node.removeEventListener("keydown", handleKeyDown);
   }, [inline, open]);
 
   function start() {
@@ -229,9 +252,9 @@ export function Command({
       }}
       style={
         inline
-          ? ({
+          ? cssVars({
               "--yg-command-index": marker < 0 ? shown.findIndex((item) => !item.disabled) : marker,
-            } as CSSProperties)
+            })
           : undefined
       }
     >
@@ -261,7 +284,7 @@ export function Command({
             label={item.label}
             disabled={item.disabled}
             shortcut={inline && open && item.shortcut ? `alt+${item.shortcut}` : undefined}
-            aria-describedby={!inline && item.hint ? panelId + "-" + item.id : undefined}
+            aria-describedby={!inline && item.hint ? `${panelId}-${item.id}` : undefined}
           >
             {({ highlighted }) => (
               <>
@@ -269,17 +292,21 @@ export function Command({
                 <span className="yg-command-copy">
                   <span>{item.label}</span>
                   {!inline && item.hint && (
-                    <span className="yg-help" id={panelId + "-" + item.id}>
+                    <span className="yg-help" id={`${panelId}-${item.id}`}>
                       {item.hint}
                     </span>
                   )}
                 </span>
                 {inline && item.shortcut ? (
-                  <kbd aria-hidden="true" title={`Alt + ${item.shortcut}`}>
-                    {item.shortcut}
-                  </kbd>
+                  <span aria-hidden="true">
+                    <kbd title={`Alt + ${item.shortcut}`}>{item.shortcut}</kbd>
+                  </span>
                 ) : (
-                  highlighted && <kbd aria-hidden="true">↵</kbd>
+                  highlighted && (
+                    <span aria-hidden="true">
+                      <kbd>↵</kbd>
+                    </span>
+                  )
                 )}
               </>
             )}
@@ -292,17 +319,7 @@ export function Command({
 
   if (inline) {
     return (
-      <div
-        className="yg-inline-command"
-        data-open={open}
-        onKeyDown={(event) => {
-          if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
-            event.preventDefault();
-            if (open) setOpen(false);
-            else start();
-          }
-        }}
-      >
+      <div ref={container} className="yg-inline-command" data-open={open}>
         <button
           ref={trigger}
           className="yg-inline-command-trigger"
@@ -359,26 +376,31 @@ type NavbarProps = { className?: string; action?: ReactNode } & (
 
 export function Navbar(props: NavbarProps) {
   const navigationId = useId();
+  const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const sectionsOpen = props.variant === "sections" && props.expanded;
+  const onExpandedChange = props.variant === "sections" ? props.onExpandedChange : undefined;
   useLayoutEffect(() => {
     if (sectionsOpen && document.activeElement === toggle.current) {
       document.getElementById(navigationId)?.querySelector<HTMLElement>("a")?.focus();
     }
   }, [navigationId, sectionsOpen]);
+  useEffect(() => {
+    const node = header.current;
+    if (!sectionsOpen || !node || !onExpandedChange) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onExpandedChange(false);
+        toggle.current?.focus();
+      }
+    };
+    node.addEventListener("keydown", handleKeyDown);
+    return () => node.removeEventListener("keydown", handleKeyDown);
+  }, [sectionsOpen, onExpandedChange]);
   const className = cx("yg-navbar", props.className);
   if (props.variant === "sections") {
     return (
-      <header
-        className={className}
-        data-variant="sections"
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && props.expanded) {
-            props.onExpandedChange(false);
-            toggle.current?.focus();
-          }
-        }}
-      >
+      <header ref={header} className={className} data-variant="sections">
         <div className="yg-navbar-identity">{props.identity}</div>
         <nav
           id={navigationId}
@@ -433,6 +455,7 @@ type DateValue = {
 function validIsoDate(value?: string): string | undefined {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
   const [y, m, d] = value.split("-").map(Number);
+  if (y === undefined || m === undefined || d === undefined) return undefined;
   const dt = new Date(Date.UTC(y, m - 1, d));
   if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
     return undefined;
@@ -450,7 +473,7 @@ export function Calendar({ label, value, min, max, onValueChange, className }: D
       aria-label={label}
       className={cx("yg-calendar", className)}
       value={selected}
-      defaultMonth={((selected ?? minDate)?.slice(0, 7) as ISOMonth | undefined)}
+      defaultMonth={(selected ?? minDate)?.slice(0, 7)}
       min={minDate}
       max={maxDate}
       showOutsideDays={false}
@@ -459,11 +482,21 @@ export function Calendar({ label, value, min, max, onValueChange, className }: D
       }}
     >
       <div className="yg-calendar-header">
-        <CalendarPrevious className="yg-button yg-icon-button yg-calendar-nav" data-emphasis="quiet" data-control-size="compact" aria-label="Previous month">
+        <CalendarPrevious
+          className="yg-button yg-icon-button yg-calendar-nav"
+          data-emphasis="quiet"
+          data-control-size="compact"
+          aria-label="Previous month"
+        >
           <Icon name="back" size={14} />
         </CalendarPrevious>
         <CalendarHeading className="yg-calendar-heading" />
-        <CalendarNext className="yg-button yg-icon-button yg-calendar-nav" data-emphasis="quiet" data-control-size="compact" aria-label="Next month">
+        <CalendarNext
+          className="yg-button yg-icon-button yg-calendar-nav"
+          data-emphasis="quiet"
+          data-control-size="compact"
+          aria-label="Next month"
+        >
           <Icon name="next" size={14} />
         </CalendarNext>
       </div>

@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { agentShapes, agentVariants } from "../packages/web/src/identity/agent-family-data.ts";
 import { tracks } from "../packages/web/src/identity/avatar-pose-data.ts";
 
-const read = (name) => JSON.parse(readFileSync(new URL("../design/assets/agents/" + name, import.meta.url), "utf8"));
+const read = (name) =>
+  JSON.parse(readFileSync(new URL(`../design/assets/agents/${name}`, import.meta.url), "utf8"));
 const { eyeMarks } = read("avatar-motion.json");
 const { shapes, eyes, viewBox } = read("silhouettes.json");
 
@@ -15,7 +16,10 @@ function closedOutline(commands) {
       for (let i = 1; i <= 8; i += 1) {
         const t = i / 8;
         const u = 1 - t;
-        samples.push([u * u * startX + 2 * t * u * x + t * t * endX, u * u * startY + 2 * t * u * y + t * t * endY]);
+        samples.push([
+          u * u * startX + 2 * t * u * x + t * t * endX,
+          u * u * startY + 2 * t * u * y + t * t * endY,
+        ]);
       }
     } else if (verb !== "Z") {
       samples.push([x, y]);
@@ -26,7 +30,7 @@ function closedOutline(commands) {
 
 const marks = {
   round: Array.from({ length: 24 }, (_, index) => {
-    const angle = index * Math.PI / 12;
+    const angle = (index * Math.PI) / 12;
     return [Math.cos(angle), Math.sin(angle)];
   }),
   cross: closedOutline(eyeMarks.cross),
@@ -34,8 +38,8 @@ const marks = {
 };
 
 function matrix([x, y, angle, width, height]) {
-  const sin = Math.sin(angle * Math.PI / 180);
-  const cos = Math.cos(angle * Math.PI / 180);
+  const sin = Math.sin((angle * Math.PI) / 180);
+  const cos = Math.cos((angle * Math.PI) / 180);
   return [cos * width, sin * width, -sin * height, cos * height, x, y];
 }
 
@@ -72,7 +76,7 @@ function scanEdges(outline) {
 function inside(rows, x, y) {
   let contained = false;
   for (const [ax, ay, bx, by] of rows[Math.floor(y) + 5] ?? []) {
-    if ((ay > y) !== (by > y) && x < ax + (bx - ax) * (y - ay) / (by - ay)) contained = !contained;
+    if (ay > y !== by > y && x < ax + ((bx - ax) * (y - ay)) / (by - ay)) contained = !contained;
   }
   return contained;
 }
@@ -82,19 +86,27 @@ function fitsEye(rows, shape, eye, side, mark) {
   const [x, y, angle, width, height] = eye;
   const [cx, cy] = shape.center;
   const [a, b, c, d, tx, ty] = matrix([
-    cx + side * eyes.offsetX + x * shape.fit[3], cy + y * shape.fit[4],
-    angle, width * eyes.radius, height * eyes.radius,
+    cx + side * eyes.offsetX + x * shape.fit[3],
+    cy + y * shape.fit[4],
+    angle,
+    width * eyes.radius,
+    height * eyes.radius,
   ]);
   return marks[mark].every(([u, v]) => inside(rows, a * u + c * v + tx, b * u + d * v + ty));
 }
 
 const failures = [];
 let tested = 0;
-const sourceIds = shapes.flatMap(({file, positions}) => positions.map((side) => file.replace(".svg", "") + "-" + side));
+const sourceIds = shapes.flatMap(({ file, positions }) =>
+  positions.map((side) => `${file.replace(".svg", "")}-${side}`),
+);
 assert.deepEqual(Object.keys(agentVariants), sourceIds);
 for (const [id, variant] of Object.entries(agentVariants)) {
   const shape = agentShapes[variant.shape];
-  const outline = [...variant.path.matchAll(/[ML](-?[\d.]+)\s+(-?[\d.]+)/g)].map(([, x, y]) => [Number(x), Number(y)]);
+  const outline = [...variant.path.matchAll(/[ML](-?[\d.]+)\s+(-?[\d.]+)/g)].map(([, x, y]) => [
+    Number(x),
+    Number(y),
+  ]);
   const rows = scanEdges(outline);
   for (const [size, profile] of Object.entries(tracks[shape.motion])) {
     for (const [state, clip] of Object.entries(profile)) {
@@ -108,10 +120,13 @@ for (const [id, variant] of Object.entries(agentVariants)) {
           const progress = i / 8;
           const eased = progress * progress * (3 - 2 * progress);
           const time = fromTime + (toTime - fromTime) * progress;
-          const [body, left, right] = from.map((part, j) => part.map((value, k) => value + (to[j][k] - value) * eased));
+          const [body, left, right] = from.map((part, j) =>
+            part.map((value, k) => value + (to[j][k] - value) * eased),
+          );
           const mark = time < clip.markAt ? "round" : clip.mark;
           const bodyFits = fitsOutline(outline, body, shape.fit);
-          const eyesFit = fitsEye(rows, shape, left, -1, mark) && fitsEye(rows, shape, right, 1, mark);
+          const eyesFit =
+            fitsEye(rows, shape, left, -1, mark) && fitsEye(rows, shape, right, 1, mark);
           if (!bodyFits || !eyesFit) {
             violation = [id, size, state, time, bodyFits ? "eyes" : "body"];
             break;
@@ -123,4 +138,12 @@ for (const [id, variant] of Object.entries(agentVariants)) {
   }
 }
 assert.equal(failures.length, 0, JSON.stringify(failures, null, 2));
-console.log(JSON.stringify({ silhouettes: shapes.length, variants: sourceIds.length, sizes: [24, 96], states: 6, sampledPoses: tested }));
+console.log(
+  JSON.stringify({
+    silhouettes: shapes.length,
+    variants: sourceIds.length,
+    sizes: [24, 96],
+    states: 6,
+    sampledPoses: tested,
+  }),
+);

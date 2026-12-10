@@ -19,12 +19,15 @@ export function previewExport(component: string, preview: string) {
   return variants[component]?.[preview];
 }
 
-const owners = new Map(Object.entries(componentPreviews)
-  .flatMap(([component, previews]) => previews.map(preview => [preview, component] as const)));
+const owners = new Map(
+  Object.entries(componentPreviews).flatMap(([component, previews]) =>
+    previews.map((preview) => [preview, component] as const),
+  ),
+);
 
 export const componentAliases = new Map<string, { component: string; preview?: string }>([
   ...motionCatalog.components.flatMap(({ id, examples }) => {
-    const preview = examples.find(example => owners.has(example));
+    const preview = examples.find((example) => owners.has(example));
     const component = preview && owners.get(preview);
     return component && preview ? [[id, { component, preview }] as const] : [];
   }),
@@ -34,8 +37,11 @@ export const componentAliases = new Map<string, { component: string; preview?: s
   ["result", { component: "empty-result" }],
 ]);
 
-export const motionDestinations = new Map(motionCatalog.components.flatMap(({ id, examples }) =>
-  examples.map(example => [example, id] as const)));
+export const motionDestinations = new Map(
+  motionCatalog.components.flatMap(({ id, examples }) =>
+    examples.map((example) => [example, id] as const),
+  ),
+);
 for (const [example, id] of owners) motionDestinations.set(example, id);
 
 export const legacyMotionPreviews: Readonly<Record<string, string>> = {

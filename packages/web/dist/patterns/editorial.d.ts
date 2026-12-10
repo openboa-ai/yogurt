@@ -76,7 +76,7 @@ export interface TraceEvent {
     latency?: string;
     index?: string;
 }
-export declare function Trace({ label, events, }: {
+export declare function Trace({ label, events }: {
     label: string;
     events: TraceEvent[];
 }): import("react/jsx-runtime").JSX.Element;

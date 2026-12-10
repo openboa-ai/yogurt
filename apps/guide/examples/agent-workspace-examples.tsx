@@ -1,22 +1,22 @@
 "use client";
 
-import samples from "../../../catalog/specimens/components.json";
-import { useEffect, useRef, useState } from "react";
 import {
   AgentAvatar,
+  type AgentPresence,
   AgentRow,
+  type AgentSummary,
   Button,
   Composer,
   Message,
   RuntimePanel,
+  type RuntimeState,
   Stack,
   Status,
   Text,
   Transcript,
-  type AgentSummary,
-  type AgentPresence,
-  type RuntimeState,
 } from "@openboa/yogurt";
+import { useEffect, useRef, useState } from "react";
+import samples from "../../../catalog/specimens/components.json";
 import { AgentWorkspace } from "../../../packages/recipes/agent-workspace/web";
 
 const roster: AgentSummary[] = [
@@ -70,7 +70,7 @@ const initial: Record<string, SampleMessage[]> = {
 
 function RuntimePreview({ name }: { name: string }) {
   return (
-    <div className="yg-runtime-sample" aria-label={name + " workspace preview"}>
+    <section className="yg-runtime-sample" aria-label={`${name} workspace preview`}>
       <Text variant="meta">Release notebook</Text>
       <div className="yg-runtime-sample-item">
         <Text>Changelog</Text>
@@ -80,7 +80,7 @@ function RuntimePreview({ name }: { name: string }) {
         <Text>Release checklist</Text>
         <Text variant="meta">2 open</Text>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -98,7 +98,11 @@ export function AgentWorkspaceExample({ id }: { id: string }) {
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>[]>());
   useEffect(() => {
     const running = timers.current;
-    return () => running.forEach((entries) => entries.forEach(clearTimeout));
+    return () => {
+      for (const entries of running.values()) {
+        for (const timer of entries) clearTimeout(timer);
+      }
+    };
   }, []);
   const agents = roster.map((agent) => ({ ...agent, state: presence[agent.id] ?? agent.state }));
 
@@ -130,12 +134,12 @@ export function AgentWorkspaceExample({ id }: { id: string }) {
   }
 
   function renderComputer(agent: AgentSummary) {
-    const state = runtime[agent.id];
+    const state = runtime[agent.id] ?? "available";
     const isWatching = watching[agent.id];
     return (
       <RuntimePanel
         state={state}
-        title={agent.name + "’s computer"}
+        title={`${agent.name}’s computer`}
         detail={
           state === "offline"
             ? "The preview is temporarily unavailable."
@@ -152,19 +156,20 @@ export function AgentWorkspaceExample({ id }: { id: string }) {
     );
   }
 
-  if (id === "agent-row") {
+  const leadAgent = agents[0];
+  if (id === "agent-row" && leadAgent) {
     return (
       <Stack gap={12}>
-        <AgentRow agent={agents[0]} current={selected} onSelect={() => setSelected(true)} />
+        <AgentRow agent={leadAgent} current={selected} onSelect={() => setSelected(true)} />
         {selected && <Status>Kai selected</Status>}
       </Stack>
     );
   }
 
-  if (id === "runtime-panel") {
+  if (id === "runtime-panel" && leadAgent) {
     return (
       <Stack gap={12}>
-        {renderComputer(agents[0])}
+        {renderComputer(leadAgent)}
         {runtime.kai !== "offline" && (
           <Button emphasis="quiet" onClick={() => setRuntimeFor("kai", "offline")}>
             Simulate connection loss
@@ -181,17 +186,25 @@ export function AgentWorkspaceExample({ id }: { id: string }) {
       onSelectAgent={setCurrentId}
       renderRuntime={renderComputer}
       renderConversation={(agent) => {
-        const messages = threads[agent.id];
+        const messages = threads[agent.id] ?? [];
         const status = presence[agent.id];
         const busy = status === "thinking" || status === "working";
         return (
           <Stack gap={16}>
-            <Transcript label={"Conversation with " + agent.name} readingAnchor="when-away" revision={messages.length + ":" + (status === undefined ? "previous" : "current")}>
+            <Transcript
+              label={`Conversation with ${agent.name}`}
+              readingAnchor="when-away"
+              revision={`${messages.length}:${status === undefined ? "previous" : "current"}`}
+            >
               {messages.map((message) => (
                 <Message
                   key={message.id}
                   speaker={message.speaker}
-                  avatar={message.speaker === agent.name && agent.art ? <AgentAvatar agent={agent.art} size={24} label="" state={agent.state} /> : undefined}
+                  avatar={
+                    message.speaker === agent.name && agent.art ? (
+                      <AgentAvatar agent={agent.art} size={24} label="" state={agent.state} />
+                    ) : undefined
+                  }
                 >
                   {message.text}
                 </Message>
@@ -203,19 +216,24 @@ export function AgentWorkspaceExample({ id }: { id: string }) {
               )}
             </Transcript>
             <Composer
-              label={"Message " + agent.name}
+              label={`Message ${agent.name}`}
               value={drafts[agent.id] ?? ""}
               pending={busy}
               onStop={() => stop(agent.id)}
-              onValueChange={(value) => setDrafts((previous) => ({ ...previous, [agent.id]: value }))}
+              onValueChange={(value) =>
+                setDrafts((previous) => ({ ...previous, [agent.id]: value }))
+              }
               onSend={({ text }) => {
                 setThreads((previous) => ({
                   ...previous,
-                  [agent.id]: [...previous[agent.id], {
-                    id: crypto.randomUUID(),
-                    speaker: "You",
-                    text,
-                  }],
+                  [agent.id]: [
+                    ...(previous[agent.id] ?? []),
+                    {
+                      id: crypto.randomUUID(),
+                      speaker: "You",
+                      text,
+                    },
+                  ],
                 }));
                 setDrafts((previous) => ({ ...previous, [agent.id]: "" }));
                 run(agent.id);

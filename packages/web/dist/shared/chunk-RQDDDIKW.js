@@ -47,7 +47,9 @@ function playSprings(springs, paint) {
   function settle() {
     cancelAnimationFrame(frame);
     frame = 0;
-    springs.forEach((state) => snap(state, state.target));
+    for (const state of springs) {
+      snap(state, state.target);
+    }
     paint();
   }
   function change() {
@@ -67,6 +69,7 @@ function playSprings(springs, paint) {
 
 export {
   SPRING_PRESETS,
+  spring,
   springPreset,
   snap,
   advanceSprings,

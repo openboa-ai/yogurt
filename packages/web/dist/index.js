@@ -8,7 +8,7 @@ import {
   SidebarLayout,
   SidebarSubmenu,
   SidebarTrigger
-} from "./shared/chunk-QKTWW6NV.js";
+} from "./shared/chunk-RUWL6LB4.js";
 import {
   Accordion,
   Calendar,
@@ -16,44 +16,44 @@ import {
   ContextMenu,
   Navbar,
   Tree
-} from "./shared/chunk-3ZPZGZBD.js";
+} from "./shared/chunk-EMUBALTK.js";
 import {
   InputGroup,
   InputOTP,
   Slider,
   Toggle,
   ToggleGroup
-} from "./shared/chunk-KWG5QEC7.js";
+} from "./shared/chunk-XTB7LYD4.js";
 import {
   DiffViewer,
   MarkdownView,
   extractMarkdownToc,
   parseUnifiedDiff
-} from "./shared/chunk-UYFQLJT3.js";
+} from "./shared/chunk-5LVAOKIP.js";
 import {
   RoutineRow,
   WorkEvent
-} from "./shared/chunk-IL6NVJCR.js";
+} from "./shared/chunk-ON6RZQ4W.js";
 import {
   Composer,
   VoiceControl
-} from "./shared/chunk-IB2CZXZ4.js";
+} from "./shared/chunk-EVZVQOOV.js";
 import {
   AgentGlyph,
   AgentMesh,
   AgentRelay,
   CommandBar,
   TrajectoryGraph
-} from "./shared/chunk-3NDEI6JM.js";
+} from "./shared/chunk-XMWNM2CW.js";
 import {
   AgentRow,
   RuntimePanel
-} from "./shared/chunk-YLKWBWOV.js";
+} from "./shared/chunk-ILB3UUKC.js";
 import {
   ResourceRow,
   ThreadRow,
   resourceLabels
-} from "./shared/chunk-VF5ZWXP5.js";
+} from "./shared/chunk-4RRVIKAK.js";
 import {
   Activity,
   AgentAvatar,
@@ -64,7 +64,7 @@ import {
   Transcript,
   agentPresenceLabels,
   getAgentFamily
-} from "./shared/chunk-A6U6MHTF.js";
+} from "./shared/chunk-POJYTPD5.js";
 import {
   Avatar,
   Card,
@@ -75,18 +75,18 @@ import {
   Spinner,
   ToastStack,
   Trace
-} from "./shared/chunk-YKA45XFL.js";
+} from "./shared/chunk-QNR2CUHV.js";
 import {
   ConfirmDialog,
   Receipt
-} from "./shared/chunk-27USONIL.js";
+} from "./shared/chunk-QOXHD45Y.js";
 import {
   EmptyResult,
   FilterBar,
   List,
   ListRow,
   SelectionList
-} from "./shared/chunk-7T3S7U7M.js";
+} from "./shared/chunk-6HHQKMKK.js";
 import {
   ActionMenu,
   Dialog,
@@ -98,14 +98,14 @@ import {
   Sheet,
   Tooltip,
   TooltipArrow
-} from "./shared/chunk-TLOSHVCJ.js";
+} from "./shared/chunk-PJDDYD27.js";
 import {
   Breadcrumb,
   Link,
   Pagination,
   SegmentedControl,
   Tabs
-} from "./shared/chunk-74KSP6CF.js";
+} from "./shared/chunk-GFXYKIHB.js";
 import {
   Chart,
   DataTable,
@@ -119,24 +119,24 @@ import {
   formatDelta,
   formatNumber,
   normalizeMinusSign
-} from "./shared/chunk-UQMDDCPM.js";
+} from "./shared/chunk-5GEQCS42.js";
 import {
   TaskList
-} from "./shared/chunk-7WQOSFQY.js";
+} from "./shared/chunk-N6SCPQKL.js";
 import {
   ActivityIsland
-} from "./shared/chunk-GDYMSJST.js";
+} from "./shared/chunk-2IJLEYHA.js";
 import {
   HoldButton
-} from "./shared/chunk-O34FC5WC.js";
+} from "./shared/chunk-RYLJJOOF.js";
 import {
   MentionPicker
-} from "./shared/chunk-2FBP5TE7.js";
+} from "./shared/chunk-IOYO7UB2.js";
 import {
   StreamingReply,
   ThinkingIndicator
-} from "./shared/chunk-42LVZR6O.js";
-import "./shared/chunk-KNT4464U.js";
+} from "./shared/chunk-DF62L4QR.js";
+import "./shared/chunk-BYV2KVZZ.js";
 import {
   Badge,
   Meter,
@@ -148,8 +148,7 @@ import {
   ToastViewport,
   createToaster,
   toast
-} from "./shared/chunk-JG7MPG5J.js";
-import "./shared/chunk-3WO2DGHS.js";
+} from "./shared/chunk-GFSQNAFO.js";
 import {
   Checkbox,
   Combobox,
@@ -168,7 +167,7 @@ import {
   TextField,
   Textarea,
   TokenInput
-} from "./shared/chunk-5VHFIHTK.js";
+} from "./shared/chunk-HJ6EXUJY.js";
 import {
   words
 } from "./shared/chunk-5GJUJT3P.js";
@@ -178,7 +177,7 @@ import {
   ButtonGroup,
   CopyButton,
   IconButton
-} from "./shared/chunk-SVMJUATF.js";
+} from "./shared/chunk-H6Z4L3OE.js";
 import {
   Divider,
   Grid,
@@ -190,8 +189,17 @@ import {
   Surface,
   Text,
   Yogurt,
+  cssVars,
   cx
-} from "./shared/chunk-JVQ4C7XV.js";
+} from "./shared/chunk-A6E3XWHR.js";
+import {
+  SPRING_PRESETS,
+  advanceSprings,
+  playSprings,
+  snap,
+  spring,
+  springPreset
+} from "./shared/chunk-RQDDDIKW.js";
 export {
   Accordion,
   ActionMenu,
@@ -274,6 +282,7 @@ export {
   ResourceRow,
   RoutineRow,
   RuntimePanel,
+  SPRING_PRESETS,
   ScrollArea,
   SearchField,
   SegmentedControl,
@@ -320,8 +329,10 @@ export {
   VoiceControl,
   WorkEvent,
   Yogurt,
+  advanceSprings,
   agentPresenceLabels,
   createToaster,
+  cssVars,
   cx,
   extractMarkdownToc,
   formatCurrencyParts,
@@ -330,7 +341,11 @@ export {
   getAgentFamily,
   normalizeMinusSign,
   parseUnifiedDiff,
+  playSprings,
   resourceLabels,
+  snap,
+  spring,
+  springPreset,
   toast,
   words
 };

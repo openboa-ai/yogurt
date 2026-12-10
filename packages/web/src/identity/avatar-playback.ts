@@ -1,12 +1,23 @@
-import { easing, rosterMax, tracks, transitionMs, type EyeMark, type MotionClip, type Transform } from "./avatar-pose-data.js";
-import type { agentPresenceLabels } from "./agent-motion-data.js";
 import type { AgentMotionFit } from "./agent-family-data.js";
+import type { agentPresenceLabels } from "./agent-motion-data.js";
+import {
+  type EyeMark,
+  easing,
+  type MotionClip,
+  rosterMax,
+  type Transform,
+  tracks,
+  transitionMs,
+} from "./avatar-pose-data.js";
 
 type State = keyof typeof agentPresenceLabels;
 type Agent = keyof typeof tracks;
+type PartIndex = 0 | 1 | 2;
+type TransformTuple = readonly [Transform, Transform, Transform];
 
 const neutral: Transform = [0, 0, 0, 1, 1];
 const parts = ["body", "left-eye", "right-eye"] as const;
+const partIndices: readonly PartIndex[] = [0, 1, 2];
 
 const marks = ["round", "cross", "smile"] as const;
 
@@ -20,12 +31,18 @@ function showMark(mark: EyeMark) {
 
 function markFrames(clip: MotionClip, previous: EyeMark) {
   const keys = [{ ...showMark(previous), offset: 0, easing: "steps(1, end)" }];
-  if (previous !== "round") keys.push({
-    ...showMark("round"), offset: transitionMs / clip.duration, easing: "steps(1, end)",
-  });
-  if (clip.mark !== "round") keys.push({
-    ...showMark(clip.mark), offset: clip.markAt / clip.duration, easing: "steps(1, end)",
-  });
+  if (previous !== "round")
+    keys.push({
+      ...showMark("round"),
+      offset: transitionMs / clip.duration,
+      easing: "steps(1, end)",
+    });
+  if (clip.mark !== "round")
+    keys.push({
+      ...showMark(clip.mark),
+      offset: clip.markAt / clip.duration,
+      easing: "steps(1, end)",
+    });
   keys.push({ ...showMark(clip.mark), offset: 1, easing: "linear" });
   return keys;
 }
@@ -41,14 +58,23 @@ function shownTransform(node: SVGElement): Transform {
   const width = Math.hypot(transform.a, transform.b);
   if (!width) return [transform.e, transform.f, 0, 0, 0];
   const height = (transform.a * transform.d - transform.b * transform.c) / width;
-  return [transform.e, transform.f, Math.atan2(transform.b, transform.a) * (180 / Math.PI), width, height];
+  return [
+    transform.e,
+    transform.f,
+    Math.atan2(transform.b, transform.a) * (180 / Math.PI),
+    width,
+    height,
+  ];
 }
 
-function entryTarget(clip: MotionClip, part: number): Transform {
+function entryTarget(clip: MotionClip, part: PartIndex): Transform {
   const frames = clip.frames;
   const right = frames.findIndex(([ms]) => ms >= transitionMs);
-  const [end, final] = frames[right];
-  const [start, initial] = frames[right - 1];
+  const endFrame = frames[right];
+  const startFrame = frames[right - 1];
+  if (!endFrame || !startFrame) return neutral;
+  const [end, final] = endFrame;
+  const [start, initial] = startFrame;
   const progress = (transitionMs - start) / (end - start);
   const eased = progress * progress * (3 - 2 * progress);
   const a = initial[part];
@@ -62,7 +88,12 @@ function entryTarget(clip: MotionClip, part: number): Transform {
   ];
 }
 
-export function bindAvatarPlayback(root: SVGSVGElement, agent: Agent, size: number, fit?: AgentMotionFit) {
+export function bindAvatarPlayback(
+  root: SVGSVGElement,
+  agent: Agent,
+  size: number,
+  fit?: AgentMotionFit,
+) {
   const body = root.querySelector<SVGGElement>(".yg-avatar-body");
   const face = root.querySelector<SVGGElement>(".yg-eyes");
   const [left, right] = root.querySelectorAll<SVGGElement>(".yg-eye");
@@ -92,10 +123,13 @@ export function bindAvatarPlayback(root: SVGSVGElement, agent: Agent, size: numb
   function showStill(state?: State) {
     if (stillState === state) return;
     const clip: MotionClip | undefined = state ? profile[state] : undefined;
-    nodes.forEach((node, index) => {
-      if (clip) node.style.transform = cssTransform(fitTransform(clip.frames[clip.still][1][index], index));
+    const stillFrame = clip?.frames[clip.still];
+    for (const index of partIndices) {
+      const node = nodes[index];
+      if (stillFrame)
+        node.style.transform = cssTransform(fitTransform(stillFrame[1][index], index));
       else node.style.removeProperty("transform");
-    });
+    }
     for (const [name, value] of Object.entries(showMark(clip?.mark ?? "round"))) {
       if (clip) eyeGroup.style.setProperty(name, value);
       else eyeGroup.style.removeProperty(name);
@@ -108,6 +142,74 @@ export function bindAvatarPlayback(root: SVGSVGElement, agent: Agent, size: numb
     running = [];
     shown = undefined;
     held = false;
+  }
+
+  function pauseRunning() {
+    for (const animation of running) {
+      if (animation.playState === "running" || animation.pending) animation.pause();
+    }
+    held = running.length > 0;
+  }
+
+  function resumeRunning() {
+    if (!held) return;
+    for (const animation of running) {
+      if (animation.playState === "paused") animation.play();
+    }
+    held = false;
+  }
+
+  function readPreviousMark(): EyeMark {
+    const visible = getComputedStyle(eyeGroup);
+    return (
+      marks.find((mark) => visible.getPropertyValue(`--yg-mark-${mark}`).trim() === "1") ?? "round"
+    );
+  }
+
+  function startClip(clip: MotionClip, previous: TransformTuple | null, previousMark: EyeMark) {
+    const start = doc.timeline.currentTime;
+    const synchronize = (animation: Animation, id: string) => {
+      animation.id = id;
+      if (start !== null) animation.startTime = start;
+      running.push(animation);
+    };
+    for (const index of partIndices) {
+      const node = nodes[index];
+      const keyframes = clip.frames.map(([time, pose]) => ({
+        offset: time / clip.duration,
+        transform: cssTransform(fitTransform(pose[index], index)),
+        easing,
+      }));
+      synchronize(
+        node.animate(keyframes, {
+          duration: clip.duration,
+          iterations: clip.loop ? Infinity : 1,
+          fill: "both",
+        }),
+        `yg-avatar-${parts[index]}`,
+      );
+      if (previous) {
+        synchronize(
+          node.animate(
+            [
+              { transform: cssTransform(previous[index]), easing },
+              { transform: cssTransform(fitTransform(entryTarget(clip, index), index)) },
+            ],
+            { duration: transitionMs },
+          ),
+          "yg-avatar-entry",
+        );
+      }
+    }
+    if (clip.mark !== "round" || previousMark !== "round") {
+      synchronize(
+        eyeGroup.animate(markFrames(clip, previousMark), {
+          duration: clip.duration,
+          fill: "both",
+        }),
+        "yg-avatar-mark",
+      );
+    }
   }
 
   function refresh() {
@@ -123,53 +225,31 @@ export function bindAvatarPlayback(root: SVGSVGElement, agent: Agent, size: numb
     }
     showStill();
     if (!onScreen || doc.hidden) {
-      for (const animation of running)
-        if (animation.playState === "running" || animation.pending) animation.pause();
-      held = running.length > 0;
+      pauseRunning();
       return;
     }
     if (shown === requested) {
-      if (held) for (const animation of running)
-        if (animation.playState === "paused") animation.play();
-      held = false;
+      resumeRunning();
       return;
     }
 
-    const previous = running.length ? nodes.map(shownTransform) : null;
-    const visible = getComputedStyle(eyeGroup);
-    const previousMark = marks.find(mark => visible.getPropertyValue("--yg-mark-" + mark).trim() === "1") ?? "round";
+    const previous: TransformTuple | null = running.length
+      ? [shownTransform(nodes[0]), shownTransform(nodes[1]), shownTransform(nodes[2])]
+      : null;
+    const previousMark = readPreviousMark();
     clear();
-    const clip: MotionClip = profile[requested];
-    const start = doc.timeline.currentTime;
-    const synchronize = (animation: Animation, id: string) => {
-      animation.id = id;
-      if (start !== null) animation.startTime = start;
-      running.push(animation);
-    };
-    nodes.forEach((node, index) => {
-      const keyframes = clip.frames.map(([time, pose]) => ({
-        offset: time / clip.duration,
-        transform: cssTransform(fitTransform(pose[index], index)),
-        easing,
-      }));
-      synchronize(node.animate(keyframes, {
-        duration: clip.duration, iterations: clip.loop ? Infinity : 1, fill: "both",
-      }), "yg-avatar-" + parts[index]);
-      if (previous) synchronize(node.animate([
-        { transform: cssTransform(previous[index]), easing },
-        { transform: cssTransform(fitTransform(entryTarget(clip, index), index)) },
-      ], { duration: transitionMs }), "yg-avatar-entry");
-    });
-    if (clip.mark !== "round" || previousMark !== "round") {
-      synchronize(eyeGroup.animate(markFrames(clip, previousMark), {
-        duration: clip.duration, fill: "both",
-      }), "yg-avatar-mark");
-    }
+    startClip(profile[requested], previous, previousMark);
     shown = requested;
   }
 
-  const observer = typeof IntersectionObserver === "undefined" ? undefined :
-    new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; refresh(); });
+  const observer =
+    typeof IntersectionObserver === "undefined"
+      ? undefined
+      : new IntersectionObserver(([entry]) => {
+          if (!entry) return;
+          onScreen = entry.isIntersecting;
+          refresh();
+        });
   observer?.observe(root);
   reduced.addEventListener("change", refresh);
   doc.addEventListener("visibilitychange", refresh);

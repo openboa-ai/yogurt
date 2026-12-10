@@ -1,20 +1,20 @@
 "use client";
 import {
+  Field,
+  SpringTextInput
+} from "./chunk-HJ6EXUJY.js";
+import {
+  Icon,
+  cssVars,
+  cx
+} from "./chunk-A6E3XWHR.js";
+import {
   advanceSprings,
   snap,
   springPreset
-} from "./chunk-3WO2DGHS.js";
-import {
-  Field,
-  SpringTextInput
-} from "./chunk-5VHFIHTK.js";
-import {
-  Icon,
-  cx
-} from "./chunk-JVQ4C7XV.js";
+} from "./chunk-RQDDDIKW.js";
 
 // packages/web/src/controls/slider.tsx
-import { useLayoutEffect, useRef, useState } from "react";
 import {
   Slider as SDKSlider,
   SliderControl,
@@ -23,6 +23,7 @@ import {
   SliderTrack,
   SliderValue
 } from "@ui-sdk/react/slider";
+import { useLayoutEffect, useRef, useState } from "react";
 
 // packages/web/src/controls/slider-cue-motion.ts
 function animateSliderCues(container) {
@@ -37,6 +38,7 @@ function animateSliderCues(container) {
   function paint() {
     cues.forEach((cue, index) => {
       const axis = springs[index];
+      if (!axis) return;
       const offset = (axis.position - axis.target) * pixelsPerPercent * direction;
       cue.style.setProperty("--yg-tip-current", `${axis.position}%`);
       cue.style.setProperty("--yg-tip-lean", `${Math.max(-28, Math.min(28, offset * 0.9))}deg`);
@@ -51,7 +53,7 @@ function animateSliderCues(container) {
   function settle() {
     cancelAnimationFrame(frame);
     frame = 0;
-    springs.forEach((axis) => snap(axis, axis.target));
+    for (const axis of springs) snap(axis, axis.target);
     paint();
   }
   function preferenceChanged() {
@@ -67,7 +69,8 @@ function animateSliderCues(container) {
       const targets = [start, end, (start + end) / 2];
       if (initialized && springs.every((axis, index) => axis.target === targets[index])) return;
       springs.forEach((axis, index) => {
-        axis.target = targets[index];
+        const target = targets[index];
+        if (target !== void 0) axis.target = target;
       });
       if (!initialized || reduced.matches) settle();
       else if (!frame) {
@@ -85,6 +88,130 @@ function animateSliderCues(container) {
 
 // packages/web/src/controls/slider.tsx
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+function clampPercent(value, min, span) {
+  return span ? Math.min(100, Math.max(0, (value - min) / span * 100)) : 0;
+}
+function cueCenter(position, width, trackWidth, overhang) {
+  const inset = Math.max(0, width / 2 - overhang);
+  return Math.max(inset, Math.min(trackWidth - inset, trackWidth * position / 100));
+}
+function isCueJoined(interval, start, finish, trackWidth, tipWidths) {
+  if (!interval) return false;
+  const startCenter = cueCenter(start, tipWidths.start, trackWidth, tipWidths.overhang);
+  const endCenter = cueCenter(finish, tipWidths.end, trackWidth, tipWidths.overhang);
+  return endCenter - startCenter < (tipWidths.start + tipWidths.end) / 2 + 8;
+}
+function computeMinStepsBetweenThumbs(interval, trackWidth, minThumbGap, span, increment) {
+  if (!interval || trackWidth <= 0 || !Number.isFinite(minThumbGap)) return 0;
+  return Math.max(
+    0,
+    Math.min(
+      Math.floor(span / increment),
+      Math.ceil(minThumbGap / trackWidth * span / increment)
+    )
+  );
+}
+function forwardSliderChange(next, thumb, value, upper, onValueChange, onEndChange) {
+  if (typeof next === "number") {
+    onValueChange(next);
+    return;
+  }
+  const [nextStart, nextEnd] = next;
+  if (thumb !== 1 && nextStart !== void 0 && nextStart !== value) onValueChange(nextStart);
+  if (thumb !== 0 && nextEnd !== void 0 && nextEnd !== upper) onEndChange?.(nextEnd);
+}
+function useSliderCues({
+  track,
+  tips,
+  interval,
+  start,
+  finish
+}) {
+  const cueMotion = useRef(null);
+  const [trackWidth, setTrackWidth] = useState(0);
+  const [tipWidths, setTipWidths] = useState({ start: 0, end: 0, overhang: 0 });
+  const latestRange = useRef({ start, finish });
+  latestRange.current = { start, finish };
+  useLayoutEffect(() => {
+    const rail = track.current;
+    const hints = tips.current;
+    if (!rail || !hints) return;
+    const motion = animateSliderCues(hints);
+    cueMotion.current = motion;
+    const labels = Array.from(hints.querySelectorAll("[data-tip]"));
+    const measure = () => {
+      const overhang = ((hints.parentElement?.clientWidth ?? hints.clientWidth) - hints.clientWidth) / 2;
+      if (interval) {
+        setTrackWidth(rail.clientWidth);
+        const startW = labels[0]?.offsetWidth ?? 0;
+        const endW = labels[1]?.offsetWidth ?? 0;
+        setTipWidths(
+          (current) => current.start === startW && current.end === endW && current.overhang === overhang ? current : { start: startW, end: endW, overhang }
+        );
+      }
+      for (const lbl of labels) {
+        lbl.style.setProperty("--yg-tip-edge", `${Math.max(0, lbl.offsetWidth / 2 - overhang)}px`);
+      }
+      motion.measure();
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(hints);
+    observer.observe(rail);
+    for (const lbl of labels) observer.observe(lbl);
+    measure();
+    motion.move(latestRange.current.start, latestRange.current.finish);
+    return () => {
+      observer.disconnect();
+      motion.dispose();
+      cueMotion.current = null;
+    };
+  }, [interval, tips, track]);
+  useLayoutEffect(() => {
+    cueMotion.current?.move(start, finish);
+  }, [start, finish]);
+  return { trackWidth, tipWidths };
+}
+function resolveSliderModel({
+  value,
+  end,
+  onEndChange,
+  min,
+  max,
+  step,
+  unit,
+  presentation,
+  formatValue
+}) {
+  const upper = end ?? value;
+  const interval = end !== void 0 && onEndChange !== void 0;
+  const card = presentation === "card" || interval;
+  const span = Math.max(0, max - min);
+  const increment = Number.isFinite(step) && step > 0 ? step : 1;
+  const format = formatValue ?? (unit ? (number) => number + unit : void 0);
+  const lowerText = format?.(value) ?? String(value);
+  const upperText = format?.(upper) ?? String(upper);
+  const start = clampPercent(value, min, span);
+  const finish = clampPercent(upper, min, span);
+  return { upper, interval, card, span, increment, format, lowerText, upperText, start, finish };
+}
+function SliderTips({
+  tipsRef,
+  interval,
+  lowerText,
+  upperText
+}) {
+  return /* @__PURE__ */ jsxs("div", { ref: tipsRef, className: "yg-value-slider-tips", "aria-hidden": "true", children: [
+    /* @__PURE__ */ jsx("span", { className: "yg-value-slider-tip", "data-tip": "start", children: /* @__PURE__ */ jsx("span", { children: lowerText }) }),
+    interval && /* @__PURE__ */ jsxs(Fragment, { children: [
+      /* @__PURE__ */ jsx("span", { className: "yg-value-slider-tip", "data-tip": "end", children: /* @__PURE__ */ jsx("span", { children: upperText }) }),
+      /* @__PURE__ */ jsx("span", { className: "yg-value-slider-tip", "data-tip": "joined", children: /* @__PURE__ */ jsxs("span", { children: [
+        lowerText,
+        "\u2013",
+        upperText
+      ] }) })
+    ] })
+  ] });
+}
 function Slider({
   label,
   value,
@@ -104,99 +231,60 @@ function Slider({
 }) {
   const track = useRef(null);
   const tips = useRef(null);
-  const cueMotion = useRef(null);
-  const [trackWidth, setTrackWidth] = useState(0);
-  const [tipWidths, setTipWidths] = useState({ start: 0, end: 0, overhang: 0 });
-  const upper = end ?? value;
-  const interval = end !== void 0 && onEndChange !== void 0;
-  const card = presentation === "card" || interval;
-  const span = Math.max(0, max - min);
-  const increment = Number.isFinite(step) && step > 0 ? step : 1;
-  const format = formatValue ?? (unit ? (number) => number + unit : void 0);
-  const lowerText = format?.(value) ?? String(value);
-  const upperText = format?.(upper) ?? String(upper);
-  const start = span ? Math.min(100, Math.max(0, (value - min) / span * 100)) : 0;
-  const finish = span ? Math.min(100, Math.max(0, (upper - min) / span * 100)) : 0;
-  function cueCenter(position, width) {
-    const inset = Math.max(0, width / 2 - tipWidths.overhang);
-    return Math.max(inset, Math.min(trackWidth - inset, trackWidth * position / 100));
-  }
-  const joined = interval && cueCenter(finish, tipWidths.end) - cueCenter(start, tipWidths.start) < (tipWidths.start + tipWidths.end) / 2 + 8;
-  const minStepsBetweenThumbs = interval && trackWidth > 0 && Number.isFinite(minThumbGap) ? Math.max(
-    0,
-    Math.min(
-      Math.floor(span / increment),
-      Math.ceil(minThumbGap / trackWidth * span / increment)
-    )
-  ) : 0;
-  useLayoutEffect(() => {
-    const rail = track.current;
-    const hints = tips.current;
-    if (!rail || !hints) return;
-    const motion = animateSliderCues(hints);
-    cueMotion.current = motion;
-    const labels = Array.from(hints.querySelectorAll("[data-tip]"));
-    const measure = () => {
-      const overhang = ((hints.parentElement?.clientWidth ?? hints.clientWidth) - hints.clientWidth) / 2;
-      if (interval) {
-        setTrackWidth(rail.clientWidth);
-        const startW = labels[0]?.offsetWidth ?? 0;
-        const endW = labels[1]?.offsetWidth ?? 0;
-        setTipWidths(
-          (current) => current.start === startW && current.end === endW && current.overhang === overhang ? current : { start: startW, end: endW, overhang }
-        );
-      }
-      labels.forEach(
-        (lbl) => lbl.style.setProperty("--yg-tip-edge", `${Math.max(0, lbl.offsetWidth / 2 - overhang)}px`)
-      );
-      motion.measure();
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(hints);
-    observer.observe(rail);
-    labels.forEach((lbl) => observer.observe(lbl));
-    measure();
-    return () => {
-      observer.disconnect();
-      motion.dispose();
-      cueMotion.current = null;
-    };
-  }, [interval]);
-  useLayoutEffect(() => {
-    cueMotion.current?.move(start, finish);
-  }, [start, finish, interval]);
+  const model = resolveSliderModel({
+    value,
+    end,
+    onEndChange,
+    min,
+    max,
+    step,
+    unit,
+    presentation,
+    formatValue
+  });
+  const { trackWidth, tipWidths } = useSliderCues({
+    track,
+    tips,
+    interval: model.interval,
+    start: model.start,
+    finish: model.finish
+  });
+  const joined = isCueJoined(model.interval, model.start, model.finish, trackWidth, tipWidths);
+  const minStepsBetweenThumbs = computeMinStepsBetweenThumbs(
+    model.interval,
+    trackWidth,
+    minThumbGap,
+    model.span,
+    model.increment
+  );
   return /* @__PURE__ */ jsxs(
     SDKSlider,
     {
       className: "yg-value-slider",
-      "data-presentation": card ? "card" : "inline",
-      "data-interval": interval || void 0,
+      "data-presentation": model.card ? "card" : "inline",
+      "data-interval": model.interval || void 0,
       "data-joined": joined || void 0,
       "data-invalid": invalid || void 0,
       "aria-label": label,
       "aria-invalid": invalid || void 0,
-      value: interval ? [value, upper] : value,
+      value: model.interval ? [value, model.upper] : value,
       min,
       max,
-      step: increment,
-      format,
+      step: model.increment,
+      format: model.format,
       disabled,
       minStepsBetweenThumbs,
       onValueChange: (next, details) => {
-        if (typeof next === "number") onValueChange(next);
-        else {
-          if (details.thumb !== 1 && next[0] !== value) onValueChange(next[0]);
-          if (details.thumb !== 0 && next[1] !== upper) onEndChange?.(next[1]);
-        }
+        forwardSliderChange(next, details.thumb, value, model.upper, onValueChange, onEndChange);
       },
-      style: {
-        "--yg-slider-start": `${start}%`,
-        "--yg-slider-end": `${finish}%`
-      },
+      style: cssVars({
+        "--yg-slider-start": `${model.start}%`,
+        "--yg-slider-end": `${model.finish}%`
+      }),
       children: [
         /* @__PURE__ */ jsxs("div", { className: "yg-value-slider-heading", children: [
           /* @__PURE__ */ jsx("span", { children: label }),
-          (!card || detail) && /* @__PURE__ */ jsx(SliderValue, { children: detail ?? lowerText })
+          (!model.card || detail) && /* @__PURE__ */ jsx(SliderValue, { children: detail ?? model.lowerText })
         ] }),
         /* @__PURE__ */ jsxs("div", { className: "yg-value-slider-body", children: [
           /* @__PURE__ */ jsx(SliderControl, { className: "yg-value-slider-control", children: /* @__PURE__ */ jsxs(SliderTrack, { ref: track, className: "yg-value-slider-track", children: [
@@ -206,10 +294,10 @@ function Slider({
               {
                 className: "yg-value-slider-thumb",
                 "data-thumb": "start",
-                "aria-label": interval ? `Minimum ${label.toLowerCase()}` : label
+                "aria-label": model.interval ? `Minimum ${label.toLowerCase()}` : label
               }
             ),
-            interval && /* @__PURE__ */ jsx(
+            model.interval && /* @__PURE__ */ jsx(
               SliderThumb,
               {
                 index: 1,
@@ -219,17 +307,15 @@ function Slider({
               }
             )
           ] }) }),
-          /* @__PURE__ */ jsxs("div", { ref: tips, className: "yg-value-slider-tips", "aria-hidden": "true", children: [
-            /* @__PURE__ */ jsx("span", { className: "yg-value-slider-tip", "data-tip": "start", children: /* @__PURE__ */ jsx("span", { children: lowerText }) }),
-            interval && /* @__PURE__ */ jsxs(Fragment, { children: [
-              /* @__PURE__ */ jsx("span", { className: "yg-value-slider-tip", "data-tip": "end", children: /* @__PURE__ */ jsx("span", { children: upperText }) }),
-              /* @__PURE__ */ jsx("span", { className: "yg-value-slider-tip", "data-tip": "joined", children: /* @__PURE__ */ jsxs("span", { children: [
-                lowerText,
-                "\u2013",
-                upperText
-              ] }) })
-            ] })
-          ] })
+          /* @__PURE__ */ jsx(
+            SliderTips,
+            {
+              tipsRef: tips,
+              interval: model.interval,
+              lowerText: model.lowerText,
+              upperText: model.upperText
+            }
+          )
         ] })
       ]
     }
@@ -237,15 +323,81 @@ function Slider({
 }
 
 // packages/web/src/controls/inputs.tsx
-import { OTPInput as SDKOTP, OTPInputGroup, OTPInputSlot, createOTPInputController } from "@ui-sdk/react/otp-input";
+import { Input as SDKInput, InputGroup as SDKInputGroup } from "@ui-sdk/react/input";
 import {
+  createOTPInputController,
+  OTPInputGroup,
+  OTPInputSlot,
+  OTPInput as SDKOTP
+} from "@ui-sdk/react/otp-input";
+import { Toggle as SDKToggle, ToggleGroup as SDKToggleGroup } from "@ui-sdk/react/toggle";
+import {
+  createElement,
   useLayoutEffect as useLayoutEffect2,
   useRef as useRef2,
   useState as useState2
 } from "react";
-import { Toggle as SDKToggle, ToggleGroup as SDKToggleGroup } from "@ui-sdk/react/toggle";
-import { Input as SDKInput, InputGroup as SDKInputGroup } from "@ui-sdk/react/input";
 import { jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
+var OTP_SLOT_KEYS = Array.from({ length: 12 }, (_, n) => `otp-slot-${n}`);
+function mergeDescribedBy(a, b) {
+  return [a, b].filter(Boolean).join(" ") || void 0;
+}
+function cancelOverMaxLength(next, details, maxLength) {
+  if (details.reason === "imperative" && maxLength !== void 0 && maxLength >= 0 && next.length > maxLength) {
+    details.cancel();
+  }
+}
+function nextHorizontalIndex(key, index, length, rtl) {
+  switch (key) {
+    case "ArrowRight":
+      return (index + (rtl ? -1 : 1) + length) % length;
+    case "ArrowLeft":
+      return (index + (rtl ? 1 : -1) + length) % length;
+    case "Home":
+      return 0;
+    case "End":
+      return length - 1;
+    default:
+      return void 0;
+  }
+}
+function InputGroupControl({
+  input,
+  binding,
+  sharedInput,
+  motion
+}) {
+  if (!sharedInput) {
+    return /* @__PURE__ */ jsx2("input", { ...input, ...binding });
+  }
+  const ariaInvalid = binding["aria-invalid"] ?? input["aria-invalid"];
+  const ariaDescribedBy = mergeDescribedBy(input["aria-describedby"], binding["aria-describedby"]);
+  if (motion === "spring" && (input.type ?? "text") === "text") {
+    return /* @__PURE__ */ jsx2(
+      SpringTextInput,
+      {
+        ...input,
+        ...binding,
+        "aria-invalid": ariaInvalid,
+        "aria-describedby": ariaDescribedBy
+      }
+    );
+  }
+  const { onSelect, ...sharedProps } = input;
+  return /* @__PURE__ */ jsx2(
+    SDKInput,
+    {
+      ...sharedProps,
+      ...binding,
+      "aria-invalid": ariaInvalid,
+      "aria-describedby": ariaDescribedBy,
+      render: onSelect ? /* @__PURE__ */ jsx2("input", { onSelect }) : void 0,
+      value: input.value == null ? void 0 : String(input.value),
+      defaultValue: input.defaultValue == null ? void 0 : String(input.defaultValue),
+      onValueChange: (next, details) => cancelOverMaxLength(next, details, input.maxLength)
+    }
+  );
+}
 function InputGroup({
   label,
   leading,
@@ -259,36 +411,25 @@ function InputGroup({
   ...input
 }) {
   const sharedInput = ["text", "search", "email", "url", "tel", "password"].includes(input.type ?? "text") && !Array.isArray(input.value) && !Array.isArray(input.defaultValue);
-  const { onSelect, ...sharedProps } = input;
-  return /* @__PURE__ */ jsx2(Field, { ...{ id, label, help, error }, children: (binding) => /* @__PURE__ */ jsxs2(SDKInputGroup, { className: cx("yg-input yg-input-group", `yg-input-size-${size}`, containerClassName), children: [
-    leading,
-    sharedInput && motion === "spring" && (input.type ?? "text") === "text" ? /* @__PURE__ */ jsx2(
-      SpringTextInput,
-      {
-        ...input,
-        ...binding,
-        "aria-invalid": binding["aria-invalid"] ?? input["aria-invalid"],
-        "aria-describedby": [input["aria-describedby"], binding["aria-describedby"]].filter(Boolean).join(" ") || void 0
-      }
-    ) : sharedInput ? /* @__PURE__ */ jsx2(
-      SDKInput,
-      {
-        ...sharedProps,
-        ...binding,
-        "aria-invalid": binding["aria-invalid"] ?? input["aria-invalid"],
-        "aria-describedby": [input["aria-describedby"], binding["aria-describedby"]].filter(Boolean).join(" ") || void 0,
-        render: onSelect ? /* @__PURE__ */ jsx2("input", { onSelect }) : void 0,
-        value: input.value == null ? void 0 : String(input.value),
-        defaultValue: input.defaultValue == null ? void 0 : String(input.defaultValue),
-        onValueChange: (next, details) => {
-          if (details.reason === "imperative" && input.maxLength !== void 0 && input.maxLength >= 0 && next.length > input.maxLength) {
-            details.cancel();
+  return /* @__PURE__ */ jsx2(Field, { ...{ id, label, help, error }, children: (binding) => /* @__PURE__ */ jsxs2(
+    SDKInputGroup,
+    {
+      className: cx("yg-input yg-input-group", `yg-input-size-${size}`, containerClassName),
+      children: [
+        leading,
+        /* @__PURE__ */ jsx2(
+          InputGroupControl,
+          {
+            input,
+            binding,
+            sharedInput,
+            motion
           }
-        }
-      }
-    ) : /* @__PURE__ */ jsx2("input", { ...input, ...binding }),
-    trailing
-  ] }) });
+        ),
+        trailing
+      ]
+    }
+  ) });
 }
 function OtpDigit({ value }) {
   return /* @__PURE__ */ jsx2("span", { className: "yg-otp-digit", children: value });
@@ -373,9 +514,9 @@ function InputOTP({
       disabled,
       value,
       onValueChange,
-      style: { "--yg-digits": count },
+      style: cssVars({ "--yg-digits": count }),
       children: [
-        /* @__PURE__ */ jsx2(OTPInputGroup, { className: "yg-otp-slots", children: Array.from({ length: count }, (_, index) => /* @__PURE__ */ jsx2(OTPInputSlot, { index, render: /* @__PURE__ */ jsx2("span", {}), children: ({ char }) => char && /* @__PURE__ */ jsx2("span", { className: "yg-otp-ink", children: /* @__PURE__ */ jsx2(OtpDigit, { value: char }, char) }) }, index)) }),
+        /* @__PURE__ */ jsx2(OTPInputGroup, { className: "yg-otp-slots", children: OTP_SLOT_KEYS.slice(0, count).map((slotKey, index) => /* @__PURE__ */ jsx2(OTPInputSlot, { index, render: /* @__PURE__ */ jsx2("span", {}), children: ({ char }) => char && /* @__PURE__ */ jsx2("span", { className: "yg-otp-ink", children: /* @__PURE__ */ jsx2(OtpDigit, { value: char }, char) }) }, slotKey)) }),
         confirmed && /* @__PURE__ */ jsxs2("span", { role: "status", className: "yg-otp-confirmation", children: [
           /* @__PURE__ */ jsx2(Icon, { name: "check", size: 14 }),
           " Verified"
@@ -434,30 +575,32 @@ function ToggleGroup({
       deselectable: true,
       value: multiple ? value : value.slice(0, 1),
       onValueChange: (next) => {
-        if (next.some((id) => !value.includes(id) && !items.some((item) => item.id === id && !item.disabled))) {
+        if (next.some(
+          (id) => !value.includes(id) && !items.some((item) => item.id === id && !item.disabled)
+        )) {
           return;
         }
         const selected = new Set(next);
         onValueChange(
-          multiple ? [...value.filter((id) => selected.has(id)), ...next.filter((id) => !value.includes(id))] : next
+          multiple ? [
+            ...value.filter((id) => selected.has(id)),
+            ...next.filter((id) => !value.includes(id))
+          ] : next
         );
       },
       onKeyDownCapture: (event) => {
         if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (!(event.target instanceof HTMLElement)) return;
         const current = event.target.closest("button[data-yg-toggle-id]");
         const enabled = items.filter((item) => !item.disabled);
         const index = enabled.findIndex((item) => item.id === current?.dataset.ygToggleId);
         if (index < 0) return;
         const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-        const next = {
-          ArrowRight: (index + (rtl ? -1 : 1) + enabled.length) % enabled.length,
-          ArrowLeft: (index + (rtl ? 1 : -1) + enabled.length) % enabled.length,
-          Home: 0,
-          End: enabled.length - 1
-        }[event.key];
-        if (next === void 0) return;
+        const next = nextHorizontalIndex(event.key, index, enabled.length, rtl);
+        const target = next === void 0 ? void 0 : enabled[next];
+        if (!target) return;
         event.preventDefault();
-        [...event.currentTarget.querySelectorAll("button[data-yg-toggle-id]")].find((button) => button.dataset.ygToggleId === enabled[next].id)?.focus();
+        [...event.currentTarget.querySelectorAll("button[data-yg-toggle-id]")].find((button) => button.dataset.ygToggleId === target.id)?.focus();
       },
       children: items.map((item) => /* @__PURE__ */ jsx2(
         SDKToggle,
@@ -466,17 +609,23 @@ function ToggleGroup({
           disabled: item.disabled,
           className: "yg-toggle-item",
           "data-yg-toggle-id": item.id,
-          render: (props, state) => /* @__PURE__ */ jsx2(
+          render: (props, state) => multiple ? /* @__PURE__ */ jsx2(
             "button",
             {
               ...props,
               disabled: item.disabled,
-              role: multiple ? void 0 : "radio",
-              "aria-checked": multiple ? void 0 : state.pressed,
-              "aria-pressed": multiple ? state.pressed : void 0,
+              "aria-pressed": state.pressed,
               "data-state": state.pressed ? "on" : "off"
             }
-          ),
+          ) : createElement("button", {
+            type: "button",
+            ...props,
+            disabled: item.disabled,
+            role: "radio",
+            "aria-checked": state.pressed,
+            "aria-pressed": void 0,
+            "data-state": state.pressed ? "on" : "off"
+          }),
           children: item.label
         },
         item.id

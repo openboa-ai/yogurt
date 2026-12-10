@@ -7,13 +7,18 @@ const assert = require("node:assert/strict");
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     for (const width of [320, 1440]) {
-      const page = await browser.newPage({ viewport: { width, height: 950 }, colorScheme: width === 320 ? "dark" : "light" });
-      await page.goto(pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href + "#card");
+      const page = await browser.newPage({
+        viewport: { width, height: 950 },
+        colorScheme: width === 320 ? "dark" : "light",
+      });
+      await page.goto(
+        `${pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href}#card`,
+      );
       const cards = page.locator(".variation .specimen");
       for (const [density, padding] of Object.entries({ compact: 12, regular: 16, spacious: 20 })) {
         const card = cards.locator(`.yg-card[data-density="${density}"]`);
         await card.waitFor();
-        const geometry = await card.evaluate(el => {
+        const geometry = await card.evaluate((el) => {
           const style = getComputedStyle(el);
           const title = el.querySelector(".yg-card-header-copy > .yg-heading");
           return {
@@ -36,5 +41,10 @@ const assert = require("node:assert/strict");
       await page.close();
     }
     console.log("Three card densities verified at 320 and 1440 px.");
-  } finally { await browser.close(); }
-})().catch((error) => { console.error(error); process.exitCode = 1; });
+  } finally {
+    await browser.close();
+  }
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

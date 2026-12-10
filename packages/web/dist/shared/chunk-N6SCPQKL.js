@@ -1,7 +1,7 @@
 "use client";
 import {
   Icon
-} from "./chunk-JVQ4C7XV.js";
+} from "./chunk-A6E3XWHR.js";
 
 // packages/web/src/patterns/motion-task-list.tsx
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
@@ -14,7 +14,7 @@ var stateName = {
 function TaskLine({ task }) {
   const showState = task.state === "failed";
   return /* @__PURE__ */ jsxs(Fragment, { children: [
-    /* @__PURE__ */ jsx("span", { className: "yg-task-marker", "aria-hidden": "true", children: task.state === "done" ? /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", children: /* @__PURE__ */ jsx("path", { pathLength: "1", d: "M5 12.5l4.2 4.2L19 7" }) }) : task.state === "failed" ? /* @__PURE__ */ jsx(Icon, { name: "close" }) : null }),
+    /* @__PURE__ */ jsx("span", { className: "yg-task-marker", "aria-hidden": "true", children: task.state === "done" ? /* @__PURE__ */ jsx("svg", { viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true", children: /* @__PURE__ */ jsx("path", { pathLength: "1", d: "M5 12.5l4.2 4.2L19 7" }) }) : task.state === "failed" ? /* @__PURE__ */ jsx(Icon, { name: "close" }) : null }),
     /* @__PURE__ */ jsx("span", { className: "yg-task-copy", children: /* @__PURE__ */ jsx("strong", { children: task.label }) }),
     /* @__PURE__ */ jsxs("span", { className: "yg-task-meta", children: [
       task.detail && !showState && /* @__PURE__ */ jsx("span", { className: "yg-task-note", children: task.detail }),

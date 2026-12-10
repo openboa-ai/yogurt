@@ -1,12 +1,18 @@
 "use client";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Inline } from "../foundation/foundation.js";
 import { words } from "../foundation/words.js";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { marks, agents } from "./art-data.js";
-import { agentColors, agentShapes, agentVariants, type AgentColor, type AgentVariant } from "./agent-family-data.js";
-import { eyeMarks } from "./avatar-pose-data.js";
-import { bindAvatarPlayback } from "./avatar-playback.js";
+import {
+  type AgentColor,
+  type AgentVariant,
+  agentColors,
+  agentShapes,
+  agentVariants,
+} from "./agent-family-data.js";
 import { agentPresenceLabels, loopingGazes } from "./agent-motion-data.js";
-import { Heading, Inline, type Size } from "../foundation/foundation.js";
+import { agents, marks } from "./art-data.js";
+import { bindAvatarPlayback } from "./avatar-playback.js";
+import { eyeMarks } from "./avatar-pose-data.js";
 export type Project = keyof typeof marks;
 export function getAgentFamily() {
   return { colors: agentColors, shapes: agentShapes, variants: agentVariants };
@@ -53,7 +59,7 @@ export function Gaze({
       return;
     }
     const observer = new IntersectionObserver(([entry]) => {
-      element.toggleAttribute("data-offscreen", !entry.isIntersecting);
+      if (entry) element.toggleAttribute("data-offscreen", !entry.isIntersecting);
     });
     observer.observe(avatar);
     return () => {
@@ -74,6 +80,23 @@ export function Gaze({
     </g>
   );
 }
+function resolveAgentArt(agent: keyof typeof agents | AgentVariant) {
+  if (agent === "Kai" || agent === "Sol") {
+    return { art: agents[agent], shape: undefined };
+  }
+  const variant = agentVariants[agent];
+  const shape = agentShapes[variant.shape];
+  return {
+    shape,
+    art: {
+      path: variant.path,
+      fill: agentColors[shape.color],
+      x: shape.center[0],
+      y: shape.center[1],
+    },
+  };
+}
+
 export function AgentAvatar({
   agent,
   state = "ready",
@@ -89,25 +112,26 @@ export function AgentAvatar({
   label?: string;
   color?: AgentColor;
 }) {
-  const variant = agent === "Kai" || agent === "Sol" ? undefined : agentVariants[agent];
-  const shape = variant ? agentShapes[variant.shape] : undefined;
-  const art = variant && shape ? {
-    path: variant.path,
-    fill: agentColors[shape.color],
-    x: shape.center[0],
-    y: shape.center[1],
-  } : agents[agent as keyof typeof agents];
+  const { art, shape } = resolveAgentArt(agent);
   const profile = shape?.motion ?? (agent === "Sol" ? "sol" : "kai");
   const fit = shape?.fit;
   const root = useRef<SVGSVGElement>(null);
   const playback = useRef<ReturnType<typeof bindAvatarPlayback>>(undefined);
+  const latestPlayback = useRef({ state, animated });
+  latestPlayback.current = { state, animated };
   useLayoutEffect(() => {
     if (!root.current) return;
     const binding = bindAvatarPlayback(root.current, profile, size, fit);
     playback.current = binding;
-    return () => { binding?.dispose(); playback.current = undefined; };
-  }, [agent, profile, size, fit]);
-  useLayoutEffect(() => { playback.current?.update(state, animated); }, [agent, size, state, animated]);
+    binding?.update(latestPlayback.current.state, latestPlayback.current.animated);
+    return () => {
+      binding?.dispose();
+      playback.current = undefined;
+    };
+  }, [profile, size, fit]);
+  useLayoutEffect(() => {
+    playback.current?.update(state, animated);
+  }, [state, animated]);
   return (
     <svg
       width={size}
@@ -115,14 +139,18 @@ export function AgentAvatar({
       viewBox="-8 -5 116 116"
       role={label === "" ? undefined : "img"}
       aria-hidden={label === "" || undefined}
-      aria-label={label === "" ? undefined : label ?? (shape?.name ?? agent) + " · " + agentPresenceLabels[state]}
+      aria-label={
+        label === ""
+          ? undefined
+          : (label ?? `${shape?.name ?? agent} · ${agentPresenceLabels[state]}`)
+      }
       className="yg-agent-avatar"
       ref={root}
     >
       <g className="yg-avatar-body">
         <path d={art.path} fill={color ? agentColors[color] : art.fill} />
         <g className="yg-eyes" data-gaze={state} data-static fill="var(--boa-color-neutral-950)">
-          {[-13, 13].map(offset => (
+          {[-13, 13].map((offset) => (
             <g key={offset} transform={`translate(${art.x + offset} ${art.y})`}>
               <g className="yg-eye">
                 <circle className="yg-eye-round" r="2.45" />
@@ -145,9 +173,7 @@ export function Activity({
 }) {
   return (
     <span role="status" className="yg-activity">
-      {state === "working" && (
-        <span aria-hidden="true" className="yg-status-dot" />
-      )}
+      {state === "working" && <span aria-hidden="true" className="yg-status-dot" />}
       {agent}{" "}
       {
         {
@@ -188,7 +214,8 @@ export function Message({
           </time>
         )}
       </Inline>
-      <div className="yg-message-body">{variant ? <div className="yg-message-content">{children}</div> : children}
+      <div className="yg-message-body">
+        {variant ? <div className="yg-message-content">{children}</div> : children}
         {actions && <div className="yg-message-actions">{actions}</div>}
       </div>
     </article>
@@ -218,10 +245,11 @@ export function Transcript({
   revision: string | number;
   readingAnchor?: "always" | "when-away";
 }) {
-  const box = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLElement>(null);
   const follow = useRef(true);
+  const lastRevision = useRef(revision);
   const [away, setAway] = useState(false);
-  function trackScroll(el: HTMLDivElement) {
+  function trackScroll(el: HTMLElement) {
     follow.current = el.scrollHeight - el.clientHeight - el.scrollTop < 8;
     if (readingAnchor === "when-away") setAway(!follow.current);
   }
@@ -234,24 +262,32 @@ export function Transcript({
     }
   }
   useLayoutEffect(() => {
-    if (follow.current) latest();
+    lastRevision.current = revision;
+    const el = box.current;
+    if (!follow.current || !el) return;
+    el.scrollTop = el.scrollHeight;
+    follow.current = true;
+    setAway(false);
   }, [revision]);
   return (
     <div className="yg-transcript">
-      <div
+      <section
         ref={box}
         className="yg-scroll"
-        tabIndex={0}
-        role="region"
+        tabIndex={-1}
         aria-label={label}
-        onScroll={event => trackScroll(event.currentTarget)}
+        onScroll={(event) => trackScroll(event.currentTarget)}
       >
         {children}
-      </div>
-      {(readingAnchor === "always" || away) && <ReadingAnchor onClick={() => {
-        latest();
-        if (readingAnchor === "when-away") box.current?.focus({ preventScroll: true });
-      }} />}
+      </section>
+      {(readingAnchor === "always" || away) && (
+        <ReadingAnchor
+          onClick={() => {
+            latest();
+            if (readingAnchor === "when-away") box.current?.focus({ preventScroll: true });
+          }}
+        />
+      )}
     </div>
   );
 }

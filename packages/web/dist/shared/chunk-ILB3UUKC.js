@@ -2,18 +2,18 @@
 import {
   AgentAvatar,
   agentPresenceLabels
-} from "./chunk-A6U6MHTF.js";
+} from "./chunk-POJYTPD5.js";
 import {
   Status
-} from "./chunk-JG7MPG5J.js";
+} from "./chunk-GFSQNAFO.js";
 import {
   Button
-} from "./chunk-SVMJUATF.js";
+} from "./chunk-H6Z4L3OE.js";
 import {
   Heading,
   Stack,
   Text
-} from "./chunk-JVQ4C7XV.js";
+} from "./chunk-A6E3XWHR.js";
 
 // packages/web/src/patterns/agent-workspace.tsx
 import { useId } from "react";
@@ -24,15 +24,8 @@ function AgentRow({
   onSelect
 }) {
   const context = useId();
-  const timestamp = agent.time ? context + "-time" : void 0;
-  const avatar = agent.avatar ?? (agent.art ? /* @__PURE__ */ jsx(
-    AgentAvatar,
-    {
-      agent: agent.art,
-      state: agent.state,
-      size: 28
-    }
-  ) : null);
+  const timestamp = agent.time ? `${context}-time` : void 0;
+  const avatar = agent.avatar ?? (agent.art ? /* @__PURE__ */ jsx(AgentAvatar, { agent: agent.art, state: agent.state, size: 28 }) : null);
   return /* @__PURE__ */ jsxs(
     "button",
     {
@@ -75,6 +68,34 @@ var runtimeStates = {
   waiting: "Needs your input",
   controlled: "You are in control"
 };
+function RuntimeActions({
+  state,
+  connected,
+  onWatch,
+  onRequestControl,
+  onReturnControl,
+  onReconnect
+}) {
+  const canWatch = connected && state !== "controlled" && Boolean(onWatch);
+  const canRequest = connected && state !== "controlled" && Boolean(onRequestControl);
+  const canReturn = state === "controlled" && Boolean(onReturnControl);
+  const canReconnect = state === "offline" && Boolean(onReconnect);
+  if (!canWatch && !canRequest && !canReturn && !canReconnect) return null;
+  return /* @__PURE__ */ jsxs("div", { className: "yg-runtime-actions", children: [
+    canWatch && /* @__PURE__ */ jsx(Button, { emphasis: "soft", onClick: onWatch, children: "Watch screen" }),
+    canRequest && /* @__PURE__ */ jsx(
+      Button,
+      {
+        emphasis: state === "waiting" ? "filled" : "quiet",
+        tone: state === "waiting" ? "brand" : "neutral",
+        onClick: onRequestControl,
+        children: "Request control"
+      }
+    ),
+    canReturn && /* @__PURE__ */ jsx(Button, { onClick: onReturnControl, children: "Return control" }),
+    canReconnect && /* @__PURE__ */ jsx(Button, { emphasis: "soft", onClick: onReconnect, children: "Reconnect" })
+  ] });
+}
 function RuntimePanel({
   state,
   title = "Computer",
@@ -87,10 +108,6 @@ function RuntimePanel({
 }) {
   const heading = useId();
   const connected = state !== "offline" && state !== "connecting";
-  const canWatch = connected && state !== "controlled" && onWatch;
-  const canRequest = connected && state !== "controlled" && onRequestControl;
-  const canReturn = state === "controlled" && onReturnControl;
-  const canReconnect = state === "offline" && onReconnect;
   const tone = state === "waiting" || state === "offline" ? "warning" : "neutral";
   return /* @__PURE__ */ jsx("section", { "aria-labelledby": heading, className: "yg-runtime-panel", children: /* @__PURE__ */ jsxs(Stack, { gap: 12, children: [
     /* @__PURE__ */ jsxs("div", { className: "yg-runtime-heading", children: [
@@ -99,12 +116,17 @@ function RuntimePanel({
     ] }),
     detail && /* @__PURE__ */ jsx(Text, { children: detail }),
     connected && preview && /* @__PURE__ */ jsx("div", { className: "yg-runtime-preview", children: preview }),
-    (canWatch || canRequest || canReturn || canReconnect) && /* @__PURE__ */ jsxs("div", { className: "yg-runtime-actions", children: [
-      canWatch && /* @__PURE__ */ jsx(Button, { emphasis: "soft", onClick: onWatch, children: "Watch screen" }),
-      canRequest && /* @__PURE__ */ jsx(Button, { emphasis: state === "waiting" ? "filled" : "quiet", tone: state === "waiting" ? "brand" : "neutral", onClick: onRequestControl, children: "Request control" }),
-      canReturn && /* @__PURE__ */ jsx(Button, { onClick: onReturnControl, children: "Return control" }),
-      canReconnect && /* @__PURE__ */ jsx(Button, { emphasis: "soft", onClick: onReconnect, children: "Reconnect" })
-    ] })
+    /* @__PURE__ */ jsx(
+      RuntimeActions,
+      {
+        state,
+        connected,
+        onWatch,
+        onRequestControl,
+        onReturnControl,
+        onReconnect
+      }
+    )
   ] }) });
 }
 

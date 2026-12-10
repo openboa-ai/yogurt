@@ -1,5 +1,4 @@
 "use client";
-import { useState } from "react";
 import {
   Badge,
   Card,
@@ -11,6 +10,7 @@ import {
   Stack,
   Toggle,
 } from "@openboa/yogurt";
+import { useState } from "react";
 export interface BrowserRecord {
   id: string;
   title: string;
@@ -33,17 +33,12 @@ export function CollectionBrowser({
   const shown = records.filter(
     (r) =>
       (archives || !r.archived) &&
-      (r.id + " " + r.title + " " + r.detail)
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
+      `${r.id} ${r.title} ${r.detail}`.toLowerCase().includes(query.trim().toLowerCase()),
   );
   return (
     <Card className="yg-collection-browser" density="regular">
       <Stack gap={10}>
-        <ListHeader
-          title={title}
-          action={<Badge>{`${shown.length} views`}</Badge>}
-        />
+        <ListHeader title={title} action={<Badge>{`${shown.length} views`}</Badge>} />
         <FilterBar
           label="Find a view"
           placeholder="Find a view"
@@ -69,11 +64,7 @@ export function CollectionBrowser({
             ))}
           </List>
         ) : (
-          <EmptyResult
-            query={query}
-            empty="No views yet"
-            onClear={() => setQuery("")}
-          />
+          <EmptyResult query={query} empty="No views yet" onClear={() => setQuery("")} />
         )}
       </Stack>
     </Card>

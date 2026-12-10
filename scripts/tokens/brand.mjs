@@ -1,6 +1,6 @@
 function declarations(group, values, unit = "") {
-  return Object.entries(values).map(([name, value]) =>
-    `    --boa-${group}-${name}: ${value}${unit};`
+  return Object.entries(values).map(
+    ([name, value]) => `    --boa-${group}-${name}: ${value}${unit};`,
   );
 }
 
@@ -27,7 +27,10 @@ export function brandCss({ color, type, space, radius, stroke, control, containe
     "  :root {",
     `    --boa-palette-hues: ${Object.keys(color).join(" ")};`,
     `    --boa-spacing-steps: ${Object.keys(space).join(" ")};`,
-    `    --boa-palette-steps: ${[...new Set(Object.values(color).flatMap(Object.keys))].map(Number).sort((a, b) => a - b).join(" ")};`,
+    `    --boa-palette-steps: ${[...new Set(Object.values(color).flatMap(Object.keys))]
+      .map(Number)
+      .sort((a, b) => a - b)
+      .join(" ")};`,
     ...Object.entries(color).flatMap(([hue, steps]) => declarations(`color-${hue}`, steps)),
     `    --boa-font-family: ${familyStack};`,
     ...(type.monoFamily ? [`    --boa-font-mono: ${type.monoFamily};`] : []),

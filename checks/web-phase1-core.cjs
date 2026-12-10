@@ -7,9 +7,8 @@ const { chromium } = require("playwright-core");
 const root = resolve(__dirname, "..");
 
 function inlineStyles(filePath) {
-  return readFileSync(filePath, "utf8").replace(
-    /^@import "\.\/([^"]+)";$/gm,
-    (_, imported) => inlineStyles(join(dirname(filePath), imported)),
+  return readFileSync(filePath, "utf8").replace(/^@import "\.\/([^"]+)";$/gm, (_, imported) =>
+    inlineStyles(join(dirname(filePath), imported)),
   );
 }
 
@@ -476,19 +475,41 @@ createRoot(document.getElementById("root")).render(<AuditApp />);
         };
       });
       if (appearance === "light") {
-        assert.equal(surfaces.canvas, "rgb(243, 243, 246)", "Light ground canvas must be calibrated #F3F3F6");
-        assert.equal(surfaces.card, "rgb(250, 250, 252)", "Light raised card must step brighter to #FAFAFC");
+        assert.equal(
+          surfaces.canvas,
+          "rgb(243, 243, 246)",
+          "Light ground canvas must be calibrated #F3F3F6",
+        );
+        assert.equal(
+          surfaces.card,
+          "rgb(250, 250, 252)",
+          "Light raised card must step brighter to #FAFAFC",
+        );
       } else {
-        assert.notEqual(surfaces.canvas, "rgb(255, 255, 255)", "Dark canvas must not be pure #FFFFFF");
-        assert.notEqual(surfaces.card, "rgb(255, 255, 255)", "Dark raised card must not be pure #FFFFFF");
+        assert.notEqual(
+          surfaces.canvas,
+          "rgb(255, 255, 255)",
+          "Dark canvas must not be pure #FFFFFF",
+        );
+        assert.notEqual(
+          surfaces.card,
+          "rgb(255, 255, 255)",
+          "Dark raised card must not be pure #FFFFFF",
+        );
       }
       assert.equal(surfaces.subtitleSize, "12px", "Text variant=help must render at 12px");
       assert.equal(surfaces.metaSize, "11px", "Text variant=meta must render at 11px");
-      assert.notEqual(surfaces.subtitleColor, surfaces.rootColor, "Text variant=help must use muted ink");
+      assert.notEqual(
+        surfaces.subtitleColor,
+        surfaces.rootColor,
+        "Text variant=help must use muted ink",
+      );
 
       // 1b. Field layout="responsive" must switch to 2 columns in desktop container (>= 28rem)
-      const desktopRespCols = await page.evaluate(() =>
-        getComputedStyle(document.querySelector(".yg-field[data-layout=responsive]")).gridTemplateColumns,
+      const desktopRespCols = await page.evaluate(
+        () =>
+          getComputedStyle(document.querySelector(".yg-field[data-layout=responsive]"))
+            .gridTemplateColumns,
       );
       assert.equal(
         desktopRespCols.split(" ").length,
@@ -530,13 +551,40 @@ createRoot(document.getElementById("root")).render(<AuditApp />);
           transition: active.transitionProperty,
         };
       });
-      assert.equal(btnStates.quietBg, "rgba(0, 0, 0, 0)", "Disabled quiet button must stay transparent");
-      assert.notEqual(btnStates.filledBg, btnStates.activeBg, "Disabled filled must step down to neutral disabled surface");
-      assert.notEqual(btnStates.filledBg, btnStates.softBg, "Disabled filled and soft must remain visually distinct");
-      assert.notEqual(btnStates.softBg, btnStates.quietBg, "Disabled soft and quiet must remain visually distinct");
-      assert.equal(btnStates.filledOpacity, 1, "Disabled filled uses opaque semantic surface without opacity haze");
-      assert.equal(btnStates.softOpacity, 1, "Disabled soft uses semantic disabled surface/border without opacity haze");
-      assert(btnStates.transition.includes("scale"), `Button transition missing scale: ${btnStates.transition}`);
+      assert.equal(
+        btnStates.quietBg,
+        "rgba(0, 0, 0, 0)",
+        "Disabled quiet button must stay transparent",
+      );
+      assert.notEqual(
+        btnStates.filledBg,
+        btnStates.activeBg,
+        "Disabled filled must step down to neutral disabled surface",
+      );
+      assert.notEqual(
+        btnStates.filledBg,
+        btnStates.softBg,
+        "Disabled filled and soft must remain visually distinct",
+      );
+      assert.notEqual(
+        btnStates.softBg,
+        btnStates.quietBg,
+        "Disabled soft and quiet must remain visually distinct",
+      );
+      assert.equal(
+        btnStates.filledOpacity,
+        1,
+        "Disabled filled uses opaque semantic surface without opacity haze",
+      );
+      assert.equal(
+        btnStates.softOpacity,
+        1,
+        "Disabled soft uses semantic disabled surface/border without opacity haze",
+      );
+      assert(
+        btnStates.transition.includes("scale"),
+        `Button transition missing scale: ${btnStates.transition}`,
+      );
 
       // 4. Switch: Warm Ink ON (no green) & inset hover works
       const swInfo = await page.evaluate(() => {
@@ -553,10 +601,16 @@ createRoot(document.getElementById("root")).render(<AuditApp />);
             .backgroundColor !== restBg,
         swInfo.insetRestBg,
       );
-      const insetHoverBg = await page.evaluate(() =>
-        getComputedStyle(document.querySelector("#sw-inset").closest(".yg-switch")).backgroundColor,
+      const insetHoverBg = await page.evaluate(
+        () =>
+          getComputedStyle(document.querySelector("#sw-inset").closest(".yg-switch"))
+            .backgroundColor,
       );
-      assert.notEqual(insetHoverBg, swInfo.insetRestBg, "Switch inset must change background on hover");
+      assert.notEqual(
+        insetHoverBg,
+        swInfo.insetRestBg,
+        "Switch inset must change background on hover",
+      );
 
       // 5. Surface density actually works
       const pads = await page.evaluate(() => ({
@@ -614,20 +668,38 @@ createRoot(document.getElementById("root")).render(<AuditApp />);
       assert.equal(nestedInteractive, false, "ListRow must never nest buttons inside buttons");
 
       // 10. Custom @ui-sdk/react Select (zero native <select>, FormData, prop forwarding, typeahead, popup)
-      assert.equal(await page.locator("select").count(), 0, "Unified Select must not render native <select>");
+      assert.equal(
+        await page.locator("select").count(),
+        0,
+        "Unified Select must not render native <select>",
+      );
       const selTrigger = page.locator("#sel-main");
-      assert.equal(await selTrigger.getAttribute("data-probe"), "unified-select", "Select must forward trigger attributes");
-      const initialFormRole = await page.evaluate(() => new FormData(document.getElementById("audit-form")).get("workspaceRole"));
+      assert.equal(
+        await selTrigger.getAttribute("data-probe"),
+        "unified-select",
+        "Select must forward trigger attributes",
+      );
+      const initialFormRole = await page.evaluate(() =>
+        new FormData(document.getElementById("audit-form")).get("workspaceRole"),
+      );
       assert.equal(initialFormRole, "editor", "Unified Select must submit value via FormData");
       await selTrigger.focus();
       await page.keyboard.press("v");
       await page.waitForTimeout(80);
-      assert.match(await selTrigger.innerText(), /Viewer/, "Select closed-trigger typeahead must select Viewer");
+      assert.match(
+        await selTrigger.innerText(),
+        /Viewer/,
+        "Select closed-trigger typeahead must select Viewer",
+      );
       await selTrigger.click();
       const popup = page.locator(".yg-select-popup[data-open]");
       await popup.waitFor({ state: "visible" });
       const popupBg = await popup.evaluate((el) => getComputedStyle(el).backgroundColor);
-      assert.notEqual(popupBg, "rgba(0, 0, 0, 0)", "Select popup must have opaque themed background");
+      assert.notEqual(
+        popupBg,
+        "rgba(0, 0, 0, 0)",
+        "Select popup must have opaque themed background",
+      );
       await popup.getByRole("option", { name: "Editor" }).click();
       assert.match(await selTrigger.innerText(), /Editor/);
 
@@ -636,15 +708,23 @@ createRoot(document.getElementById("root")).render(<AuditApp />);
       await moreBtn.click();
       const openMenu = page.locator(".yg-popup-menu[data-open]");
       await openMenu.waitFor({ state: "visible" });
-      assert(await openMenu.locator(".yg-menu-check-rail").count() >= 2);
+      assert((await openMenu.locator(".yg-menu-check-rail").count()) >= 2);
       assert.equal(await openMenu.locator(".yg-menu-separator").count(), 1);
       assert.equal(await openMenu.locator('[data-tone="danger"]').count(), 1);
       const menuAria = await openMenu.evaluate((el) => ({
         checkboxItems: el.querySelectorAll('[role="menuitemcheckbox"][aria-checked]').length,
         invalidMenuItemChecked: el.querySelectorAll('[role="menuitem"][aria-checked]').length,
       }));
-      assert.equal(menuAria.checkboxItems, 1, "Checkable ActionMenu item must use role=menuitemcheckbox");
-      assert.equal(menuAria.invalidMenuItemChecked, 0, "Plain role=menuitem must never carry aria-checked");
+      assert.equal(
+        menuAria.checkboxItems,
+        1,
+        "Checkable ActionMenu item must use role=menuitemcheckbox",
+      );
+      assert.equal(
+        menuAria.invalidMenuItemChecked,
+        0,
+        "Plain role=menuitem must never carry aria-checked",
+      );
       await page.keyboard.press("Escape");
 
       // 12. Unified :focus-visible ring across Core 20 interactive controls (including partial & verified InputOTP)
@@ -668,8 +748,15 @@ createRoot(document.getElementById("root")).render(<AuditApp />);
             boxShadow: cs.boxShadow,
           };
         }, selector);
-        assert.equal(style.outlineStyle, "none", `Unified focus ring must not double-outline on ${selector}: ${JSON.stringify(style)}`);
-        assert(style.boxShadow && style.boxShadow !== "none", `Missing unified boxShadow focus ring on ${selector}: ${JSON.stringify(style)}`);
+        assert.equal(
+          style.outlineStyle,
+          "none",
+          `Unified focus ring must not double-outline on ${selector}: ${JSON.stringify(style)}`,
+        );
+        assert(
+          style.boxShadow && style.boxShadow !== "none",
+          `Missing unified boxShadow focus ring on ${selector}: ${JSON.stringify(style)}`,
+        );
       }
       for (const wrapId of ["otp-partial-wrap", "otp-verified-wrap"]) {
         await page.keyboard.press("Tab");
@@ -712,7 +799,10 @@ createRoot(document.getElementById("root")).render(<AuditApp />);
 
     // 13. Reduced motion verification (all Core 20 animated controls resolve to 0s)
     {
-      const context = await browser.newContext({ viewport: { width: 1200, height: 900 }, reducedMotion: "reduce" });
+      const context = await browser.newContext({
+        viewport: { width: 1200, height: 900 },
+        reducedMotion: "reduce",
+      });
       const page = await context.newPage();
       await page.route("http://yogurt.local/**", (route) =>
         route.fulfill({ status: 200, contentType: "text/html", body: html }),
@@ -720,34 +810,56 @@ createRoot(document.getElementById("root")).render(<AuditApp />);
       await page.goto("http://yogurt.local/audit?appearance=light");
       await page.waitForSelector("#btn-brand");
       const durs = await page.evaluate(() =>
-        [".yg-input", ".yg-select-trigger", ".yg-switch [role=switch]", ".yg-switch [role=switch] > span", ".yg-checkbox [role=checkbox]", "#btn-brand"].map((s) => ({
+        [
+          ".yg-input",
+          ".yg-select-trigger",
+          ".yg-switch [role=switch]",
+          ".yg-switch [role=switch] > span",
+          ".yg-checkbox [role=checkbox]",
+          "#btn-brand",
+        ].map((s) => ({
           s,
           dur: getComputedStyle(document.querySelector(s)).transitionDuration,
         })),
       );
       for (const { s, dur } of durs) {
-        assert(dur.split(",").every((v) => parseFloat(v) === 0), `Reduced motion violated on ${s}: ${dur}`);
+        assert(
+          dur.split(",").every((v) => parseFloat(v) === 0),
+          `Reduced motion violated on ${s}: ${dur}`,
+        );
       }
       await context.close();
     }
 
     // 14. Narrow 320px @container reflow + RTL + paper/mist popup opacity
     {
-      const context = await browser.newContext({ viewport: { width: 320, height: 900 }, colorScheme: "light" });
+      const context = await browser.newContext({
+        viewport: { width: 320, height: 900 },
+        colorScheme: "light",
+      });
       const page = await context.newPage();
       await page.route("http://yogurt.local/**", (route) =>
         route.fulfill({ status: 200, contentType: "text/html", body: html }),
       );
       await page.goto("http://yogurt.local/audit?appearance=light");
       await page.waitForSelector(".yg-field[data-layout=responsive]");
-      const respCols = await page.evaluate(() =>
-        getComputedStyle(document.querySelector(".yg-field[data-layout=responsive]")).gridTemplateColumns,
+      const respCols = await page.evaluate(
+        () =>
+          getComputedStyle(document.querySelector(".yg-field[data-layout=responsive]"))
+            .gridTemplateColumns,
       );
-      assert.equal(respCols.split(" ").length, 1, `Responsive field must stack at 320px: ${respCols}`);
+      assert.equal(
+        respCols.split(" ").length,
+        1,
+        `Responsive field must stack at 320px: ${respCols}`,
+      );
       await context.close();
     }
     {
-      const context = await browser.newContext({ viewport: { width: 1200, height: 900 }, colorScheme: "light" });
+      const context = await browser.newContext({
+        viewport: { width: 1200, height: 900 },
+        colorScheme: "light",
+      });
       const page = await context.newPage();
       await page.route("http://yogurt.local/**", (route) =>
         route.fulfill({ status: 200, contentType: "text/html", body: html }),
@@ -763,8 +875,12 @@ createRoot(document.getElementById("root")).render(<AuditApp />);
         const seg = document.querySelector(".yg-segment");
         const segOn = seg.querySelector('button[data-state="on"]').getBoundingClientRect();
         const segMk = seg.querySelector(".yg-selection-marker").getBoundingClientRect();
-        const tabOn = document.querySelector('.yg-tabs [aria-selected="true"]').getBoundingClientRect();
-        const tabMk = document.querySelector(".yg-tabs .yg-selection-marker").getBoundingClientRect();
+        const tabOn = document
+          .querySelector('.yg-tabs [aria-selected="true"]')
+          .getBoundingClientRect();
+        const tabMk = document
+          .querySelector(".yg-tabs .yg-selection-marker")
+          .getBoundingClientRect();
         return {
           leftDist: thR.left - swR.left,
           rightDist: swR.right - thR.right,
@@ -772,22 +888,34 @@ createRoot(document.getElementById("root")).render(<AuditApp />);
           tabDiffX: Math.abs(tabMk.x - tabOn.x),
         };
       });
-      assert(rtl.leftDist < rtl.rightDist, `RTL ON switch thumb must align to end/left: ${JSON.stringify(rtl)}`);
+      assert(
+        rtl.leftDist < rtl.rightDist,
+        `RTL ON switch thumb must align to end/left: ${JSON.stringify(rtl)}`,
+      );
       assert(rtl.segDiffX < 2, `RTL SegmentedControl marker misaligned: ${JSON.stringify(rtl)}`);
       assert(rtl.tabDiffX < 2, `RTL Tabs marker misaligned: ${JSON.stringify(rtl)}`);
       await context.close();
     }
     for (const material of ["paper", "mist"]) {
       for (const appearance of ["light", "dark"]) {
-        const context = await browser.newContext({ viewport: { width: 1200, height: 900 }, colorScheme: appearance });
+        const context = await browser.newContext({
+          viewport: { width: 1200, height: 900 },
+          colorScheme: appearance,
+        });
         const page = await context.newPage();
         await page.route("http://yogurt.local/**", (route) =>
           route.fulfill({ status: 200, contentType: "text/html", body: html }),
         );
         await page.goto(`http://yogurt.local/audit?appearance=${appearance}&material=${material}`);
         await page.click("#sel-main");
-        const bg = await page.locator(".yg-select-popup[data-open]").evaluate((el) => getComputedStyle(el).backgroundColor);
-        assert.notEqual(bg, "rgba(0, 0, 0, 0)", `Select popup transparent in ${material}/${appearance}`);
+        const bg = await page
+          .locator(".yg-select-popup[data-open]")
+          .evaluate((el) => getComputedStyle(el).backgroundColor);
+        assert.notEqual(
+          bg,
+          "rgba(0, 0, 0, 0)",
+          `Select popup transparent in ${material}/${appearance}`,
+        );
         await context.close();
       }
     }

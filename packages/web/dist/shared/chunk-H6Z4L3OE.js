@@ -2,14 +2,79 @@
 import {
   Icon,
   Inline,
+  cssVars,
   cx
-} from "./chunk-JVQ4C7XV.js";
+} from "./chunk-A6E3XWHR.js";
 
 // packages/web/src/controls/actions.tsx
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button as SDKButton } from "@ui-sdk/react/button";
 import { Toolbar as SDKToolbar } from "@ui-sdk/react/toolbar";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState
+} from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+function isButtonMouseEvent(event) {
+  return event.currentTarget instanceof HTMLButtonElement || event.currentTarget.tagName === "BUTTON";
+}
+function resolveButtonMeta({
+  status,
+  pending,
+  statusLabel,
+  pendingLabel,
+  ariaDisabled
+}) {
+  const effectiveStatus = status ?? (pending ? "pending" : "idle");
+  const isPending = effectiveStatus === "pending";
+  const isOutcome = effectiveStatus === "success" || effectiveStatus === "error";
+  const blocked = isPending || ariaDisabled === true || ariaDisabled === "true";
+  const resolvedPendingLabel = statusLabel && isPending ? statusLabel : pendingLabel;
+  return {
+    effectiveStatus,
+    isPending,
+    isOutcome,
+    blocked,
+    resolvedPendingLabel,
+    hasPendingLabel: Boolean(resolvedPendingLabel)
+  };
+}
+function ButtonLabel({
+  effectiveStatus,
+  isPending,
+  isOutcome,
+  hasPendingLabel,
+  resolvedPendingLabel,
+  statusLabel,
+  children
+}) {
+  return /* @__PURE__ */ jsxs("span", { className: "yg-button-label", children: [
+    /* @__PURE__ */ jsx(
+      "span",
+      {
+        className: "yg-button-content",
+        "aria-hidden": isPending && hasPendingLabel ? true : void 0,
+        children: isOutcome ? /* @__PURE__ */ jsxs(Fragment, { children: [
+          /* @__PURE__ */ jsx(Icon, { name: effectiveStatus === "success" ? "check" : "close", size: 14 }),
+          statusLabel ?? children
+        ] }) : children
+      }
+    ),
+    (hasPendingLabel || isPending) && /* @__PURE__ */ jsxs(
+      "span",
+      {
+        className: "yg-button-pending",
+        "data-has-label": hasPendingLabel || void 0,
+        "aria-hidden": !isPending || !hasPendingLabel ? true : void 0,
+        children: [
+          /* @__PURE__ */ jsx("span", { className: "yg-spinner", "aria-hidden": "true" }),
+          resolvedPendingLabel
+        ]
+      }
+    )
+  ] });
+}
 function Button({
   emphasis = "filled",
   tone = "neutral",
@@ -25,12 +90,13 @@ function Button({
   onClick,
   ...props
 }) {
-  const effectiveStatus = status ?? (pending ? "pending" : "idle");
-  const isPending = effectiveStatus === "pending";
-  const isOutcome = effectiveStatus === "success" || effectiveStatus === "error";
-  const blocked = isPending || props["aria-disabled"] === true || props["aria-disabled"] === "true";
-  const resolvedPendingLabel = statusLabel && isPending ? statusLabel : pendingLabel;
-  const hasPendingLabel = Boolean(resolvedPendingLabel);
+  const meta = resolveButtonMeta({
+    status,
+    pending,
+    statusLabel,
+    pendingLabel,
+    ariaDisabled: props["aria-disabled"]
+  });
   return /* @__PURE__ */ jsx(
     SDKButton,
     {
@@ -41,41 +107,28 @@ function Button({
       "data-tone": tone,
       "data-control-size": size,
       "data-shape": shape,
-      "data-status": effectiveStatus !== "idle" ? effectiveStatus : void 0,
-      "aria-disabled": blocked || props.disabled || void 0,
-      "aria-busy": isPending || void 0,
+      "data-status": meta.effectiveStatus !== "idle" ? meta.effectiveStatus : void 0,
+      "aria-disabled": meta.blocked || props.disabled || void 0,
+      "aria-busy": meta.isPending || void 0,
       onClick: (event) => {
-        if (blocked) {
+        if (meta.blocked) {
           event.preventDefault();
           return;
         }
-        onClick?.(event);
+        if (onClick && isButtonMouseEvent(event)) onClick(event);
       },
-      children: /* @__PURE__ */ jsxs("span", { className: "yg-button-label", children: [
-        /* @__PURE__ */ jsx(
-          "span",
-          {
-            className: "yg-button-content",
-            "aria-hidden": isPending && hasPendingLabel ? true : void 0,
-            children: isOutcome ? /* @__PURE__ */ jsxs(Fragment, { children: [
-              /* @__PURE__ */ jsx(Icon, { name: effectiveStatus === "success" ? "check" : "close", size: 14 }),
-              statusLabel ?? children
-            ] }) : children
-          }
-        ),
-        (hasPendingLabel || isPending) && /* @__PURE__ */ jsxs(
-          "span",
-          {
-            className: "yg-button-pending",
-            "data-has-label": hasPendingLabel || void 0,
-            "aria-hidden": !isPending || !hasPendingLabel ? true : void 0,
-            children: [
-              /* @__PURE__ */ jsx("span", { className: "yg-spinner", "aria-hidden": "true" }),
-              resolvedPendingLabel
-            ]
-          }
-        )
-      ] })
+      children: /* @__PURE__ */ jsx(
+        ButtonLabel,
+        {
+          effectiveStatus: meta.effectiveStatus,
+          isPending: meta.isPending,
+          isOutcome: meta.isOutcome,
+          hasPendingLabel: meta.hasPendingLabel,
+          resolvedPendingLabel: meta.resolvedPendingLabel,
+          statusLabel,
+          children
+        }
+      )
     }
   );
 }
@@ -122,16 +175,10 @@ function BottomAction({
   label = "Actions",
   fixed = false
 }) {
-  return /* @__PURE__ */ jsx(
-    "div",
-    {
-      className: "yg-bottom-action",
-      "data-fixed": fixed || void 0,
-      role: "group",
-      "aria-label": label,
-      children
-    }
-  );
+  return /* @__PURE__ */ jsx("section", { className: "yg-bottom-action", "data-fixed": fixed || void 0, "aria-label": label, children });
+}
+function writeCopyValue(value, onCopy) {
+  return onCopy ? onCopy(value) : navigator.clipboard.writeText(value);
 }
 function CopyButton({
   value,
@@ -148,9 +195,12 @@ function CopyButton({
   const request = useRef(0);
   const pending = useRef(null);
   const mounted = useRef(false);
+  const activeValue = useRef(value);
+  const measuredLabel = useRef("");
   const roll = useRef(null);
   const ready = useRef(null);
   const done = useRef(null);
+  const actionLabel = state === "success" ? copiedLabel : state === "error" ? errorLabel : label;
   useLayoutEffect(() => {
     mounted.current = true;
     return () => {
@@ -158,6 +208,7 @@ function CopyButton({
     };
   }, []);
   useLayoutEffect(() => {
+    activeValue.current = value;
     request.current++;
     setState(pending.current === null ? "idle" : "pending");
     return () => {
@@ -165,6 +216,7 @@ function CopyButton({
     };
   }, [value]);
   useLayoutEffect(() => {
+    measuredLabel.current = actionLabel;
     const activeNode = state === "success" ? done.current : ready.current;
     const node = roll.current;
     if (!activeNode || !node) return;
@@ -179,33 +231,33 @@ function CopyButton({
       resize?.disconnect();
       if (!resize) window.removeEventListener("resize", sync);
     };
-  }, [state, errorLabel, label, copiedLabel]);
+  }, [state, actionLabel]);
   useEffect(() => {
-    if (state !== "success") return;
+    if (state !== "success" || copiedCount === 0) return;
     const reset = setTimeout(() => setState("idle"), 1800);
     return () => clearTimeout(reset);
   }, [copiedCount, state]);
+  function finishCopy(current) {
+    if (pending.current !== current) return;
+    pending.current = null;
+    if (request.current !== current && mounted.current) setState("idle");
+  }
   async function copy() {
     if (pending.current !== null) return;
     const current = ++request.current;
     pending.current = current;
     setState("pending");
     try {
-      await (onCopy ? onCopy(value) : navigator.clipboard.writeText(value));
-      if (request.current === current) {
-        setState("success");
-        setCopiedCount((count) => count + 1);
-      }
+      await writeCopyValue(value, onCopy);
+      if (request.current !== current) return;
+      setState("success");
+      setCopiedCount((count) => count + 1);
     } catch {
       if (request.current === current) setState("error");
     } finally {
-      if (pending.current === current) {
-        pending.current = null;
-        if (request.current !== current && mounted.current) setState("idle");
-      }
+      finishCopy(current);
     }
   }
-  const actionLabel = state === "success" ? copiedLabel : state === "error" ? errorLabel : label;
   return /* @__PURE__ */ jsxs("div", { className: cx("yg-copy-action", className), "data-presentation": presentation, children: [
     /* @__PURE__ */ jsxs(
       Button,
@@ -213,10 +265,10 @@ function CopyButton({
         emphasis: presentation === "quiet" ? "quiet" : "soft",
         size,
         className: "yg-copy-button",
-        style: {
+        style: cssVars({
           "--yg-copy-roll": Number(state === "success"),
           "--yg-copy-icon": Number(state === "success")
-        },
+        }),
         "aria-label": actionLabel,
         "aria-disabled": state === "pending" || void 0,
         "data-outcome": state,

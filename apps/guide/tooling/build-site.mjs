@@ -12,7 +12,10 @@ try {
   for (const [source, destination] of siteLayout) {
     await cp(join(root, source), join(stage, destination), { recursive: true });
   }
-  const guideFiles = [...guidePages.map(page => page.legacy), ...Object.keys(guideAliases).map(path => path.slice(1))];
+  const guideFiles = [
+    ...guidePages.map((page) => page.legacy),
+    ...Object.keys(guideAliases).map((path) => path.slice(1)),
+  ];
   if (staticOnly) {
     for (const file of guideFiles) await rm(join(stage, file), { force: true });
   } else {
@@ -21,9 +24,16 @@ try {
     for (const file of guideFiles) {
       await cp(join(built, "index.html"), join(stage, file));
     }
-    const notices = ["packages/web/dist/THIRD-PARTY-NOTICES.txt", "node_modules/react/LICENSE", "node_modules/react-dom/LICENSE", "node_modules/scheduler/LICENSE", "node_modules/@ui-sdk/core/LICENSE", "node_modules/@ui-sdk/react/LICENSE"];
-    const texts = await Promise.all(notices.map(path => readFile(join(root, path), "utf8")));
-    await writeFile(join(stage, "THIRD-PARTY-NOTICES.txt"), texts.join("\n\n") + "\n");
+    const notices = [
+      "packages/web/dist/THIRD-PARTY-NOTICES.txt",
+      "node_modules/react/LICENSE",
+      "node_modules/react-dom/LICENSE",
+      "node_modules/scheduler/LICENSE",
+      "node_modules/@ui-sdk/core/LICENSE",
+      "node_modules/@ui-sdk/react/LICENSE",
+    ];
+    const texts = await Promise.all(notices.map((path) => readFile(join(root, path), "utf8")));
+    await writeFile(join(stage, "THIRD-PARTY-NOTICES.txt"), `${texts.join("\n\n")}\n`);
   }
   // The on-disk SDK and the public guide share the same brand data.
   const brandFile = join(stage, "catalog", "brand.json");
@@ -34,7 +44,7 @@ try {
   for (const key of ["symbol", "lockup", "wordmark"]) {
     brand.signature[key] = sitePath(brand.signature[key]);
   }
-  await writeFile(brandFile, JSON.stringify(brand, null, 2) + "\n");
+  await writeFile(brandFile, `${JSON.stringify(brand, null, 2)}\n`);
   await rm(output, { recursive: true, force: true });
   await rename(stage, output);
 } finally {

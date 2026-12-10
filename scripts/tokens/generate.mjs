@@ -37,7 +37,9 @@ export function generateTokens({ root = repository, check = false, target = "all
     }
   }
   if (changed.length) {
-    throw Error("Regenerate shared design tokens with npm run tokens. Stale output: " + changed.join(", "));
+    throw Error(
+      `Regenerate shared design tokens with npm run tokens. Stale output: ${changed.join(", ")}`,
+    );
   }
 }
 

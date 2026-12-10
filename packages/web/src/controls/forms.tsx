@@ -1,14 +1,15 @@
 "use client";
-import { words } from "../foundation/words.js";
+import { CheckboxIndicator, Checkbox as SDKCheckbox } from "@ui-sdk/react/checkbox";
 import {
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-} from "react";
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxItemIndicator,
+  ComboboxList,
+  createComboboxController,
+  Combobox as SDKCombobox,
+} from "@ui-sdk/react/combobox";
 import {
   Field as SDKField,
   FieldDescription as SDKFieldDescription,
@@ -17,8 +18,17 @@ import {
   FieldLegend as SDKFieldLegend,
   FieldSet as SDKFieldSet,
 } from "@ui-sdk/react/field";
+import {
+  FileInputDropzone,
+  FileInputItem,
+  FileInputItemRemove,
+  FileInputList,
+  FileInputTrigger,
+  formatFileSize,
+  FileInput as SDKFileInput,
+} from "@ui-sdk/react/file-input";
 import { Input as SDKInput, InputGroup as SDKInputGroup } from "@ui-sdk/react/input";
-import { Textarea as SDKTextarea, createInputController } from "@ui-sdk/react/textarea";
+import { RadioIndicator, RadioGroup as SDKRadio, Radio as SDKRadioItem } from "@ui-sdk/react/radio";
 import {
   Select as SDKSelect,
   SelectContent,
@@ -27,40 +37,34 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@ui-sdk/react/select";
-import {
-  Combobox as SDKCombobox,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxItemIndicator,
-  ComboboxList,
-  createComboboxController,
-} from "@ui-sdk/react/combobox";
 import { Switch as SDKSwitch, SwitchThumb } from "@ui-sdk/react/switch";
-import { Checkbox as SDKCheckbox, CheckboxIndicator } from "@ui-sdk/react/checkbox";
-import { RadioGroup as SDKRadio, Radio as SDKRadioItem, RadioIndicator } from "@ui-sdk/react/radio";
-import {
-  FileInput as SDKFileInput,
-  FileInputDropzone,
-  FileInputItem,
-  FileInputItemRemove,
-  FileInputList,
-  FileInputTrigger,
-  formatFileSize,
-} from "@ui-sdk/react/file-input";
+import { createInputController, Textarea as SDKTextarea } from "@ui-sdk/react/textarea";
 import {
   TokenInput as SDKTokenInput,
+  type Token,
   TokenInputEditor,
   TokenInputToken,
   TokenInputTokenRemove,
-  type Token,
 } from "@ui-sdk/react/token-input";
-import { Icon, type ControlSize, type Option, cx } from "../foundation/foundation.js";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { type ControlSize, cx, Icon, type Option } from "../foundation/foundation.js";
+import { words } from "../foundation/words.js";
 import { IconButton } from "./actions.js";
 
-export function Label(props: ComponentProps<"label">) {
-  return <label {...props} className={cx("yg-label", props.className)} />;
+export function Label({ htmlFor, children, className, ...props }: ComponentProps<"label">) {
+  return (
+    <label {...props} htmlFor={htmlFor} className={cx("yg-label", className)}>
+      {children}
+    </label>
+  );
 }
 
 export function HelpText(props: ComponentProps<"p">) {
@@ -113,13 +117,10 @@ export function Field({
   const fallback = useId();
   const input = id ?? fallback;
   const description =
-    [help && input + "-help", error && input + "-error"].filter(Boolean).join(" ") || undefined;
+    [help && `${input}-help`, error && `${input}-error`].filter(Boolean).join(" ") || undefined;
 
   const labelEl = (
-    <SDKFieldLabel
-      htmlFor={input}
-      className={cx("yg-label", hiddenLabel && "yg-sr-only")}
-    >
+    <SDKFieldLabel htmlFor={input} className={cx("yg-label", hiddenLabel && "yg-sr-only")}>
       {label}
     </SDKFieldLabel>
   );
@@ -142,12 +143,12 @@ export function Field({
   const feedbackNode = (
     <>
       {help && (
-        <SDKFieldDescription id={input + "-help"} className="yg-help">
+        <SDKFieldDescription id={`${input}-help`} className="yg-help">
           {help}
         </SDKFieldDescription>
       )}
       {error && (
-        <SDKFieldError id={input + "-error"} match={true} className="yg-error">
+        <SDKFieldError id={`${input}-error`} match={true} className="yg-error">
           {error}
         </SDKFieldError>
       )}
@@ -170,7 +171,11 @@ export function Field({
 
   if (layout === "horizontal") {
     return (
-      <SDKField invalid={Boolean(error)} className={cx("yg-field", className)} data-layout="horizontal">
+      <SDKField
+        invalid={Boolean(error)}
+        className={cx("yg-field", className)}
+        data-layout="horizontal"
+      >
         <div className="yg-field-label-col">{labelNode}</div>
         <div className="yg-field-control-col">
           {controlNode}
@@ -226,6 +231,21 @@ export function FormRow({
 type InputProps = Omit<ComponentProps<"input">, "size"> &
   FieldInfo & { size?: ControlSize; motion?: "spring"; busy?: boolean };
 
+function cancelImperativeOverflow(
+  next: string,
+  details: { reason: string; cancel: () => void },
+  maxLength?: number,
+) {
+  if (
+    details.reason === "imperative" &&
+    maxLength !== undefined &&
+    maxLength >= 0 &&
+    next.length > maxLength
+  ) {
+    details.cancel();
+  }
+}
+
 export function SpringTextInput({
   value,
   defaultValue,
@@ -238,16 +258,7 @@ export function SpringTextInput({
       value={value == null ? undefined : String(value)}
       defaultValue={defaultValue == null ? undefined : String(defaultValue)}
       render={onSelect ? <input onSelect={onSelect} /> : undefined}
-      onValueChange={(next, details) => {
-        if (
-          details.reason === "imperative" &&
-          props.maxLength !== undefined &&
-          props.maxLength >= 0 &&
-          next.length > props.maxLength
-        ) {
-          details.cancel();
-        }
-      }}
+      onValueChange={(next, details) => cancelImperativeOverflow(next, details, props.maxLength)}
     />
   );
 }
@@ -267,50 +278,50 @@ export function TextField({
   size = "regular",
   ...props
 }: InputProps) {
+  const useSpring =
+    motion === "spring" &&
+    (props.type ?? "text") === "text" &&
+    !Array.isArray(value) &&
+    !Array.isArray(defaultValue);
   return (
     <Field {...{ id, label, help, error, layout, hiddenLabel }}>
-      {(binding) => (
-        <SDKInputGroup
-          className={cx("yg-input", `yg-input-size-${size}`, className)}
-          data-busy={busy || undefined}
-        >
-          {motion === "spring" &&
-          (props.type ?? "text") === "text" &&
-          !Array.isArray(value) &&
-          !Array.isArray(defaultValue) ? (
-            <SpringTextInput
-              {...props}
-              {...binding}
-              aria-busy={busy || props["aria-busy"]}
-              aria-describedby={describedBy(props["aria-describedby"], binding["aria-describedby"])}
-              aria-invalid={binding["aria-invalid"] ?? props["aria-invalid"]}
-              value={value}
-              defaultValue={defaultValue}
-            />
-          ) : (
-            <SDKInput
-              {...props}
-              {...binding}
-              aria-busy={busy || props["aria-busy"]}
-              aria-describedby={describedBy(props["aria-describedby"], binding["aria-describedby"])}
-              aria-invalid={binding["aria-invalid"] ?? props["aria-invalid"]}
-              value={value == null ? undefined : String(value)}
-              defaultValue={defaultValue == null ? undefined : String(defaultValue)}
-              onValueChange={(next, details) => {
-                if (
-                  details.reason === "imperative" &&
-                  props.maxLength !== undefined &&
-                  props.maxLength >= 0 &&
-                  next.length > props.maxLength
-                ) {
-                  details.cancel();
+      {(binding) => {
+        const ariaBusy = busy || props["aria-busy"];
+        const ariaDescribedBy = describedBy(props["aria-describedby"], binding["aria-describedby"]);
+        const ariaInvalid = binding["aria-invalid"] ?? props["aria-invalid"];
+        return (
+          <SDKInputGroup
+            className={cx("yg-input", `yg-input-size-${size}`, className)}
+            data-busy={busy || undefined}
+          >
+            {useSpring ? (
+              <SpringTextInput
+                {...props}
+                {...binding}
+                aria-busy={ariaBusy}
+                aria-describedby={ariaDescribedBy}
+                aria-invalid={ariaInvalid}
+                value={value}
+                defaultValue={defaultValue}
+              />
+            ) : (
+              <SDKInput
+                {...props}
+                {...binding}
+                aria-busy={ariaBusy}
+                aria-describedby={ariaDescribedBy}
+                aria-invalid={ariaInvalid}
+                value={value == null ? undefined : String(value)}
+                defaultValue={defaultValue == null ? undefined : String(defaultValue)}
+                onValueChange={(next, details) =>
+                  cancelImperativeOverflow(next, details, props.maxLength)
                 }
-              }}
-            />
-          )}
-          {busy && <span className="yg-spinner" aria-hidden="true" />}
-        </SDKInputGroup>
-      )}
+              />
+            )}
+            {busy && <span className="yg-spinner" aria-hidden="true" />}
+          </SDKInputGroup>
+        );
+      }}
     </Field>
   );
 }
@@ -344,7 +355,10 @@ export function SearchField({
   return (
     <Field {...{ id, label, help, error, layout, hiddenLabel }}>
       {(binding) => (
-        <SDKInputGroup className={cx("yg-input", `yg-input-size-${size}`)} data-busy={busy || undefined}>
+        <SDKInputGroup
+          className={cx("yg-input", `yg-input-size-${size}`)}
+          data-busy={busy || undefined}
+        >
           <Icon name="search" size={size === "compact" ? 14 : 16} />
           <SDKInput
             {...binding}
@@ -362,7 +376,7 @@ export function SearchField({
             <span className="yg-spinner" aria-hidden="true" />
           ) : value && !disabled ? (
             <IconButton
-              label={"Clear " + label.toLowerCase()}
+              label={`Clear ${label.toLowerCase()}`}
               icon="close"
               size={size === "compact" ? "compact" : "regular"}
               onClick={() => {
@@ -377,21 +391,201 @@ export function SearchField({
   );
 }
 
-function SuggestionLetters({ text, interval, cap }: { text: string; interval: number; cap: number }) {
+function toGhostLetters(word: string, offset: number, interval: number, cap: number) {
+  const letters: { key: string; letter: string; delay: number }[] = [];
+  let pos = offset;
+  for (const letter of word) {
+    letters.push({ key: `${pos}-${letter}`, letter, delay: Math.min(pos * interval, cap) });
+    pos += 1;
+  }
+  return letters;
+}
+
+function SuggestionLetters({
+  text,
+  interval,
+  cap,
+}: {
+  text: string;
+  interval: number;
+  cap: number;
+}) {
   return Array.from(text.matchAll(/\s+|\S+/gu), (match) => {
     const offset = match.index;
     return /^\s/u.test(match[0]) ? (
       <span key={offset}>{match[0]}</span>
     ) : (
       <span className="yg-ghost-word" key={offset}>
-        {Array.from(match[0], (letter, i) => (
-          <span key={i} style={{ animationDelay: `${Math.min((offset + i) * interval, cap)}ms` }}>
-            {letter}
+        {toGhostLetters(match[0], offset, interval, cap).map((item) => (
+          <span key={item.key} style={{ animationDelay: `${item.delay}ms` }}>
+            {item.letter}
           </span>
         ))}
       </span>
     );
   });
+}
+
+function isCaretAtEnd(input: HTMLTextAreaElement) {
+  return input.selectionStart === input.value.length && input.selectionEnd === input.value.length;
+}
+
+function isCaretIdleOrAtEnd(input: HTMLTextAreaElement) {
+  return input.ownerDocument.activeElement !== input || isCaretAtEnd(input);
+}
+
+function exceedsMaxLength(length: number, maxLength?: number) {
+  return maxLength != null && maxLength >= 0 && length > maxLength;
+}
+
+function textareaCountTone(charCount: number, maxLen?: number): "danger" | "warning" | undefined {
+  if (maxLen == null || maxLen <= 0) return undefined;
+  if (charCount >= maxLen) return "danger";
+  if (charCount >= Math.floor(maxLen * 0.85)) return "warning";
+  return undefined;
+}
+
+function resolveTextareaLabelEnd({
+  suggestion,
+  available,
+  showCount,
+  charCount,
+  maxLen,
+}: {
+  suggestion?: string;
+  available: boolean;
+  showCount: boolean;
+  charCount: number;
+  maxLen?: number;
+}) {
+  if (suggestion !== undefined && available) {
+    return (
+      <span className="yg-ghost-key" aria-hidden="true">
+        Tab ↹
+      </span>
+    );
+  }
+  if (showCount && maxLen != null && maxLen > 0) {
+    return (
+      <span
+        className="yg-meta yg-textarea-count"
+        data-tone={textareaCountTone(charCount, maxLen)}
+        aria-live="polite"
+      >
+        {charCount}/{maxLen}
+      </span>
+    );
+  }
+  return undefined;
+}
+
+function GhostMirror({
+  rolling,
+  accepted,
+  current,
+  available,
+  suffix,
+}: {
+  rolling: boolean;
+  accepted: { prefix: string; suffix: string } | null;
+  current: string;
+  available: boolean;
+  suffix: string;
+}) {
+  return (
+    <div className="yg-ghost-mirror" aria-hidden="true" data-accepted={rolling || undefined}>
+      <span>{rolling ? accepted?.prefix : current}</span>
+      {available && (
+        <span className="yg-ghost-suffix">
+          <SuggestionLetters text={suffix} interval={8} cap={200} />
+        </span>
+      )}
+      {rolling && accepted && (
+        <span className="yg-ghost-accepted">
+          <SuggestionLetters text={accepted.suffix} interval={16} cap={400} />
+        </span>
+      )}
+    </div>
+  );
+}
+
+function canAcceptSuggestionKey(
+  event: React.KeyboardEvent<HTMLTextAreaElement>,
+  input: HTMLTextAreaElement,
+  current: string,
+  suggestion: string,
+  disabled: boolean | undefined,
+  readOnly: boolean | undefined,
+  maxLength: number | undefined,
+): string | null {
+  const keySuffix =
+    input.value && suggestion.startsWith(input.value) ? suggestion.slice(input.value.length) : "";
+  const hasModifier = event.shiftKey || event.altKey || event.ctrlKey || event.metaKey;
+  const isAcceptKey = event.key === "Tab" || event.key === "ArrowRight";
+  if (
+    !keySuffix ||
+    disabled ||
+    readOnly ||
+    exceedsMaxLength(suggestion.length, maxLength) ||
+    event.defaultPrevented ||
+    event.nativeEvent.isComposing ||
+    hasModifier ||
+    !isAcceptKey ||
+    !isCaretAtEnd(input) ||
+    input.value !== current
+  ) {
+    return null;
+  }
+  return keySuffix;
+}
+
+function useTextareaGhostEffects({
+  textarea,
+  suggestion,
+  formAttr,
+  isControlledRef,
+  setLocalValue,
+  setAtEnd,
+  setAccepted,
+}: {
+  textarea: React.RefObject<HTMLTextAreaElement | null>;
+  suggestion?: string;
+  formAttr?: string;
+  isControlledRef: React.RefObject<boolean>;
+  setLocalValue: (value: string) => void;
+  setAtEnd: (value: boolean) => void;
+  setAccepted: (value: { prefix: string; suffix: string } | null) => void;
+}) {
+  useLayoutEffect(() => {
+    const input = textarea.current;
+    if (suggestion === undefined || !input) return;
+    if (!isControlledRef.current) setLocalValue(input.value);
+    setAtEnd(isCaretIdleOrAtEnd(input));
+    setAccepted(null);
+  }, [isControlledRef, setAccepted, setAtEnd, setLocalValue, suggestion, textarea]);
+
+  useEffect(() => {
+    const input = textarea.current;
+    const form = formAttr
+      ? (input?.ownerDocument.forms.namedItem(formAttr) ?? input?.form)
+      : input?.form;
+    if (suggestion === undefined || !input || !form) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const reset = (event: Event) => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (event.defaultPrevented || textarea.current !== input) return;
+        if (!isControlledRef.current) setLocalValue(input.value);
+        setAtEnd(isCaretIdleOrAtEnd(input));
+        setAccepted(null);
+      }, 0);
+    };
+    form.addEventListener("reset", reset);
+    return () => {
+      form.removeEventListener("reset", reset);
+      if (timer) clearTimeout(timer);
+    };
+  }, [formAttr, isControlledRef, setAccepted, setAtEnd, setLocalValue, suggestion, textarea]);
 }
 
 export function Textarea({
@@ -423,15 +617,18 @@ export function Textarea({
   const [accepted, setAccepted] = useState<{ prefix: string; suffix: string } | null>(null);
   const accepting = useRef(false);
   const textarea = useRef<HTMLTextAreaElement>(null);
+  const isControlledRef = useRef(value != null);
+  isControlledRef.current = value != null;
+  const hasSuggestion = suggestion !== undefined;
   const current = value == null ? localValue : String(value);
   const suffix = current && suggestion?.startsWith(current) ? suggestion.slice(current.length) : "";
   const available =
-    !!suffix &&
+    Boolean(suffix) &&
     atEnd &&
     !props.disabled &&
     !props.readOnly &&
-    (props.maxLength == null || props.maxLength < 0 || (suggestion?.length ?? 0) <= props.maxLength);
-  const rolling = !!accepted && accepted.prefix + accepted.suffix === current;
+    !exceedsMaxLength(suggestion?.length ?? 0, props.maxLength);
+  const rolling = accepted !== null && accepted.prefix + accepted.suffix === current;
 
   useEffect(() => {
     if (!accepted) return;
@@ -442,97 +639,107 @@ export function Textarea({
     return () => clearTimeout(timer);
   }, [accepted]);
 
-  useLayoutEffect(() => {
-    const input = textarea.current;
-    if (suggestion === undefined || !input) return;
-    if (value == null) setLocalValue(input.value);
-    setAtEnd(
-      input.ownerDocument.activeElement !== input ||
-        (input.selectionStart === input.value.length && input.selectionEnd === input.value.length),
+  useTextareaGhostEffects({
+    textarea,
+    suggestion,
+    formAttr: props.form,
+    isControlledRef,
+    setLocalValue,
+    setAtEnd,
+    setAccepted,
+  });
+
+  const labelEndNode = resolveTextareaLabelEnd({
+    suggestion,
+    available,
+    showCount,
+    charCount: current.length,
+    maxLen: props.maxLength,
+  });
+
+  function handleSuggestionKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+    props.onKeyDown?.(event);
+    if (!suggestion) return;
+    const input = event.currentTarget;
+    const keySuffix = canAcceptSuggestionKey(
+      event,
+      input,
+      current,
+      suggestion,
+      props.disabled,
+      props.readOnly,
+      props.maxLength,
     );
-    setAccepted(null);
-  }, [suggestion]);
-
-  useEffect(() => {
-    const input = textarea.current;
-    const form = input?.form;
-    if (suggestion === undefined || !input || !form) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const reset = (event: Event) => {
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(() => {
-        if (event.defaultPrevented || textarea.current !== input) return;
+    if (!keySuffix) return;
+    accepting.current = true;
+    try {
+      const prefix = input.value;
+      if (completionController.setValue(suggestion)) {
+        event.preventDefault();
+        setAccepted({ prefix, suffix: keySuffix });
         if (value == null) setLocalValue(input.value);
-        setAtEnd(
-          input.ownerDocument.activeElement !== input ||
-            (input.selectionStart === input.value.length &&
-              input.selectionEnd === input.value.length),
-        );
-        setAccepted(null);
-      }, 0);
-    };
-    form.addEventListener("reset", reset);
-    return () => {
-      form.removeEventListener("reset", reset);
-      if (timer) clearTimeout(timer);
-    };
-  }, [suggestion, value, props.form]);
+      }
+    } finally {
+      accepting.current = false;
+    }
+  }
 
-  const charCount = current.length;
-  const maxLen = props.maxLength;
-  const countTone =
-    maxLen != null && maxLen > 0
-      ? charCount >= maxLen
-        ? "danger"
-        : charCount >= Math.floor(maxLen * 0.85)
-          ? "warning"
-          : undefined
-      : undefined;
+  function handleChange(event: React.ChangeEvent<HTMLTextAreaElement>) {
+    if (hasSuggestion) {
+      if (!accepting.current) setAccepted(null);
+      setAtEnd(isCaretAtEnd(event.currentTarget));
+    }
+    if (value == null) setLocalValue(event.currentTarget.value);
+    props.onChange?.(event);
+  }
 
-  const labelEndNode =
-    suggestion !== undefined && available ? (
-      <span className="yg-ghost-key" aria-hidden="true">
-        Tab ↹
-      </span>
-    ) : showCount && maxLen != null && maxLen > 0 ? (
-      <span className="yg-meta yg-textarea-count" data-tone={countTone} aria-live="polite">
-        {charCount}/{maxLen}
-      </span>
-    ) : undefined;
+  const handleKeyUp: ComponentProps<"textarea">["onKeyUp"] = hasSuggestion
+    ? (event) => {
+        setAtEnd(isCaretAtEnd(event.currentTarget));
+        props.onKeyUp?.(event);
+      }
+    : props.onKeyUp;
+
+  const handleMouseUp: ComponentProps<"textarea">["onMouseUp"] = hasSuggestion
+    ? (event) => {
+        setAtEnd(isCaretAtEnd(event.currentTarget));
+        props.onMouseUp?.(event);
+      }
+    : props.onMouseUp;
+
+  const handleSelect: ComponentProps<"textarea">["onSelect"] = hasSuggestion
+    ? (event) => {
+        setAtEnd(isCaretAtEnd(event.currentTarget));
+        onSelect?.(event);
+      }
+    : onSelect;
+
+  const groupClassName = cx("yg-input yg-textarea", hasSuggestion && "yg-ghost-input", className);
+  const ariaBusy = busy || props["aria-busy"];
+  const textareaValue = value == null ? undefined : String(value);
+  const textareaDefaultValue = defaultValue == null ? undefined : String(defaultValue);
+  const textareaKeyDown = hasSuggestion ? handleSuggestionKeyDown : props.onKeyDown;
 
   return (
     <Field {...{ id, label, help, error, layout, hiddenLabel }} labelEnd={labelEndNode}>
       {(binding) => (
         <>
-          <SDKInputGroup
-            className={cx(
-              "yg-input yg-textarea",
-              suggestion !== undefined && "yg-ghost-input",
-              className,
-            )}
-            data-busy={busy || undefined}
-          >
-            {suggestion !== undefined && (
-              <div className="yg-ghost-mirror" aria-hidden="true" data-accepted={rolling || undefined}>
-                <span>{rolling ? accepted?.prefix : current}</span>
-                {available && (
-                  <span className="yg-ghost-suffix">
-                    <SuggestionLetters text={suffix} interval={8} cap={200} />
-                  </span>
-                )}
-                {rolling && accepted && (
-                  <span className="yg-ghost-accepted">
-                    <SuggestionLetters text={accepted.suffix} interval={16} cap={400} />
-                  </span>
-                )}
-              </div>
+          <SDKInputGroup className={groupClassName} data-busy={busy || undefined}>
+            {hasSuggestion && (
+              <GhostMirror
+                rolling={rolling}
+                accepted={accepted}
+                current={current}
+                available={available}
+                suffix={suffix}
+              />
             )}
             <SDKTextarea
               {...props}
               {...binding}
               rows={rows}
-              aria-busy={busy || props["aria-busy"]}
-              controller={suggestion !== undefined ? completionController : undefined}
+              aria-busy={ariaBusy}
+              controller={hasSuggestion ? completionController : undefined}
               aria-describedby={describedBy(
                 props["aria-describedby"],
                 binding["aria-describedby"],
@@ -540,115 +747,19 @@ export function Textarea({
               )}
               aria-invalid={binding["aria-invalid"] ?? props["aria-invalid"]}
               data-accepted={rolling || undefined}
-              value={value == null ? undefined : String(value)}
-              defaultValue={defaultValue == null ? undefined : String(defaultValue)}
-              onChange={(event) => {
-                if (suggestion !== undefined) {
-                  if (!accepting.current) setAccepted(null);
-                  setAtEnd(
-                    event.currentTarget.selectionStart === event.currentTarget.value.length &&
-                      event.currentTarget.selectionEnd === event.currentTarget.value.length,
-                  );
-                }
-                if (value == null) setLocalValue(event.currentTarget.value);
-                props.onChange?.(event);
-              }}
-              onKeyUp={
-                suggestion === undefined
-                  ? props.onKeyUp
-                  : (event) => {
-                      setAtEnd(
-                        event.currentTarget.selectionStart === event.currentTarget.value.length &&
-                          event.currentTarget.selectionEnd === event.currentTarget.value.length,
-                      );
-                      props.onKeyUp?.(event);
-                    }
+              value={textareaValue}
+              defaultValue={textareaDefaultValue}
+              onChange={handleChange}
+              onKeyUp={handleKeyUp}
+              onMouseUp={handleMouseUp}
+              onKeyDown={textareaKeyDown}
+              onValueChange={(next, details) =>
+                cancelImperativeOverflow(next, details, props.maxLength)
               }
-              onMouseUp={
-                suggestion === undefined
-                  ? props.onMouseUp
-                  : (event) => {
-                      setAtEnd(
-                        event.currentTarget.selectionStart === event.currentTarget.value.length &&
-                          event.currentTarget.selectionEnd === event.currentTarget.value.length,
-                      );
-                      props.onMouseUp?.(event);
-                    }
-              }
-              onKeyDown={
-                suggestion === undefined
-                  ? props.onKeyDown
-                  : (event) => {
-                      props.onKeyDown?.(event);
-                      const input = event.currentTarget;
-                      const keySuffix =
-                        input.value && suggestion?.startsWith(input.value)
-                          ? suggestion.slice(input.value.length)
-                          : "";
-                      if (
-                        !keySuffix ||
-                        !suggestion ||
-                        props.disabled ||
-                        props.readOnly ||
-                        (props.maxLength != null &&
-                          props.maxLength >= 0 &&
-                          suggestion.length > props.maxLength) ||
-                        event.defaultPrevented ||
-                        event.nativeEvent.isComposing ||
-                        event.shiftKey ||
-                        event.altKey ||
-                        event.ctrlKey ||
-                        event.metaKey ||
-                        (event.key !== "Tab" && event.key !== "ArrowRight") ||
-                        input.selectionStart !== input.value.length ||
-                        input.selectionEnd !== input.value.length ||
-                        input.value !== current
-                      ) {
-                        return;
-                      }
-                      accepting.current = true;
-                      try {
-                        const prefix = input.value;
-                        if (completionController.setValue(suggestion)) {
-                          event.preventDefault();
-                          setAccepted({ prefix, suffix: keySuffix });
-                          if (value == null) setLocalValue(input.value);
-                        }
-                      } finally {
-                        accepting.current = false;
-                      }
-                    }
-              }
-              onValueChange={(next, details) => {
-                if (
-                  details.reason === "imperative" &&
-                  props.maxLength !== undefined &&
-                  props.maxLength >= 0 &&
-                  next.length > props.maxLength
-                ) {
-                  details.cancel();
-                }
-              }}
-              render={
-                <textarea
-                  ref={textarea}
-                  onSubmit={onSubmit}
-                  onSelect={
-                    suggestion === undefined
-                      ? onSelect
-                      : (event) => {
-                          setAtEnd(
-                            event.currentTarget.selectionStart === event.currentTarget.value.length &&
-                              event.currentTarget.selectionEnd === event.currentTarget.value.length,
-                          );
-                          onSelect?.(event);
-                        }
-                  }
-                />
-              }
+              render={<textarea ref={textarea} onSubmit={onSubmit} onSelect={handleSelect} />}
             />
           </SDKInputGroup>
-          {suggestion !== undefined && (
+          {hasSuggestion && (
             <span
               className="yg-ghost-hint"
               id={`${binding.id}-suggestion`}
@@ -676,6 +787,111 @@ type StandardSelectProps = FieldInfo &
     onChange?: React.ChangeEventHandler<HTMLSelectElement>;
   };
 
+type SelectTriggerRest = Omit<
+  ComponentProps<typeof SelectTrigger>,
+  "id" | "aria-describedby" | "aria-invalid" | "className" | "children" | "render"
+>;
+
+const SELECT_TRIGGER_FORWARDED_KEYS = new Set([
+  "title",
+  "tabIndex",
+  "style",
+  "dir",
+  "lang",
+  "role",
+  "hidden",
+  "autoFocus",
+  "slot",
+  "onFocus",
+  "onBlur",
+  "onClick",
+  "onKeyDown",
+  "onKeyUp",
+  "onPointerDown",
+]);
+
+function pickSelectTriggerProps(source: object): SelectTriggerRest {
+  const result: SelectTriggerRest = {};
+  const extra: Record<string, unknown> = {};
+  for (const [key, val] of Object.entries(source)) {
+    if (val === undefined) continue;
+    if (
+      key.startsWith("data-") ||
+      key.startsWith("aria-") ||
+      SELECT_TRIGGER_FORWARDED_KEYS.has(key)
+    ) {
+      extra[key] = val;
+    }
+  }
+  Object.assign(result, extra);
+  return result;
+}
+
+function createSelectChangeEvent(
+  value: string,
+  name: string,
+): React.ChangeEvent<HTMLSelectElement> {
+  const select = document.createElement("select");
+  select.name = name;
+  const option = document.createElement("option");
+  option.value = value;
+  option.selected = true;
+  select.append(option);
+  const nativeEvent = new Event("change", { bubbles: true });
+  let propagationStopped = false;
+  return {
+    nativeEvent,
+    currentTarget: select,
+    target: select,
+    bubbles: nativeEvent.bubbles,
+    cancelable: nativeEvent.cancelable,
+    defaultPrevented: nativeEvent.defaultPrevented,
+    eventPhase: Event.AT_TARGET,
+    isTrusted: false,
+    preventDefault() {
+      nativeEvent.preventDefault();
+    },
+    isDefaultPrevented() {
+      return nativeEvent.defaultPrevented;
+    },
+    stopPropagation() {
+      propagationStopped = true;
+      nativeEvent.stopPropagation();
+    },
+    isPropagationStopped() {
+      return propagationStopped;
+    },
+    persist() {},
+    timeStamp: nativeEvent.timeStamp,
+    type: "change",
+  };
+}
+
+function resolveSelectValues({
+  options,
+  placeholder,
+  value,
+  defaultValue,
+}: {
+  options: Option[];
+  placeholder?: string;
+  value?: string;
+  defaultValue?: string;
+}) {
+  const hasEmptyOption = options.some((option) => option.id === "");
+  const normalize = (raw: string) => (raw === "" && !hasEmptyOption ? null : String(raw));
+  if (value !== undefined) {
+    return { resolvedValue: normalize(value), resolvedDefault: undefined };
+  }
+  const resolvedDefault =
+    defaultValue !== undefined
+      ? normalize(defaultValue)
+      : placeholder
+        ? null
+        : (options.find((option) => !option.disabled)?.id ?? null);
+  return { resolvedValue: undefined, resolvedDefault };
+}
+
 export function Select({
   id,
   label,
@@ -702,29 +918,19 @@ export function Select({
   multiple: _multiple,
   ...restProps
 }: StandardSelectProps) {
-  const triggerRest = restProps as Record<string, unknown>;
+  const triggerRest = pickSelectTriggerProps(restProps);
   const resolvedSize = size ?? controlSize ?? "regular";
-  const hasEmptyOption = options.some((option) => option.id === "");
   const sdkItems = options.map((option) => ({
     value: option.id,
     label: option.label,
     disabled: option.disabled,
   }));
-  const controlled = value !== undefined;
-  const resolvedValue = controlled
-    ? value === "" && !hasEmptyOption
-      ? null
-      : String(value)
-    : undefined;
-  const resolvedDefault = controlled
-    ? undefined
-    : defaultValue !== undefined
-      ? defaultValue === "" && !hasEmptyOption
-        ? null
-        : String(defaultValue)
-      : placeholder
-        ? null
-        : (options.find((option) => !option.disabled)?.id ?? null);
+  const { resolvedValue, resolvedDefault } = resolveSelectValues({
+    options,
+    placeholder,
+    value,
+    defaultValue,
+  });
 
   return (
     <Field {...{ id, label, help, error, layout, hiddenLabel }}>
@@ -739,13 +945,7 @@ export function Select({
           onValueChange={(next) => {
             const normalized = next ?? "";
             onValueChange?.(normalized);
-            if (onChange) {
-              const target = { value: normalized, name: name ?? "" };
-              onChange({
-                target,
-                currentTarget: target,
-              } as unknown as React.ChangeEvent<HTMLSelectElement>);
-            }
+            if (onChange) onChange(createSelectChangeEvent(normalized, name ?? ""));
           }}
         >
           <SelectTrigger
@@ -822,8 +1022,8 @@ export function Switch({
 }) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
-  const labelId = inputId + "-label";
-  const helpId = help ? inputId + "-help" : undefined;
+  const labelId = `${inputId}-label`;
+  const helpId = help ? `${inputId}-help` : undefined;
   return (
     <div
       className={cx("yg-choice yg-switch", className)}
@@ -919,6 +1119,7 @@ export function RadioGroup({
   presentation = "standard",
   columns,
 }: RadioGroupProps) {
+  const groupId = useId();
   return (
     <fieldset className="yg-fieldset" data-invalid={invalid || undefined}>
       <legend className="yg-label">{label}</legend>
@@ -967,9 +1168,16 @@ export function RadioGroup({
             </div>
           ) : (
             <div key={option.id}>
-              <label data-disabled={disabled || option.disabled ? "" : undefined}>
+              <label
+                htmlFor={`${groupId}-${option.id}`}
+                data-disabled={disabled || option.disabled ? "" : undefined}
+              >
                 <div>
-                  <SDKRadioItem value={option.id} disabled={option.disabled}>
+                  <SDKRadioItem
+                    id={`${groupId}-${option.id}`}
+                    value={option.id}
+                    disabled={option.disabled}
+                  >
                     <RadioIndicator />
                   </SDKRadioItem>
                 </div>
@@ -1028,11 +1236,7 @@ export function Combobox({
           <span className="yg-combobox-wrap">
             <ComboboxInput
               {...binding}
-              className={cx(
-                "yg-standalone yg-combobox-input",
-                `yg-input-size-${size}`,
-                className,
-              )}
+              className={cx("yg-standalone yg-combobox-input", `yg-input-size-${size}`, className)}
               placeholder={placeholder}
               autoComplete="off"
               onFocus={(event) => event.currentTarget.select()}
@@ -1108,7 +1312,7 @@ export function FileDrop({
     .filter(Boolean)
     .map((rule) =>
       rule.endsWith("/*")
-        ? rule.split("/")[0] + " files"
+        ? `${rule.split("/")[0]} files`
         : (rule.split("/").at(-1) ?? rule).replace(/^\./, "").toUpperCase(),
     )
     .join(", ");
@@ -1159,7 +1363,13 @@ export function FileDrop({
                 aria-hidden={!processing || undefined}
               >
                 <svg viewBox="0 0 72 72" aria-hidden="true">
-                  <circle cx="36" cy="36" r="33" pathLength="100" style={{ strokeDashoffset: 100 - percent }} />
+                  <circle
+                    cx="36"
+                    cy="36"
+                    r="33"
+                    pathLength="100"
+                    style={{ strokeDashoffset: 100 - percent }}
+                  />
                 </svg>
                 <span>{percent}%</span>
               </span>
@@ -1171,7 +1381,11 @@ export function FileDrop({
             </strong>
             <span id={`${id}-formats`}>{formats || "Choose a file from your device"}</span>
           </div>
-          <FileInputTrigger className="yg-button yg-file-drop-trigger" data-emphasis="soft" data-control-size="compact">
+          <FileInputTrigger
+            className="yg-button yg-file-drop-trigger"
+            data-emphasis="soft"
+            data-control-size="compact"
+          >
             Browse
           </FileInputTrigger>
         </FileInputDropzone>
@@ -1182,7 +1396,12 @@ export function FileDrop({
                 <Icon name="file" size={14} />
                 <span className="yg-file-drop-item-name">{file.name}</span>
                 <span className="yg-meta">{formatFileSize(file.size)}</span>
-                <FileInputItemRemove className="yg-button yg-icon-button" data-emphasis="quiet" data-control-size="compact" aria-label={`Remove ${file.name}`}>
+                <FileInputItemRemove
+                  className="yg-button yg-icon-button"
+                  data-emphasis="quiet"
+                  data-control-size="compact"
+                  aria-label={`Remove ${file.name}`}
+                >
                   <Icon name="close" size={14} />
                 </FileInputItemRemove>
               </>
@@ -1197,6 +1416,38 @@ export function FileDrop({
       )}
     </div>
   );
+}
+
+function collectUniqueTokens(pieces: string[], existing: readonly string[]) {
+  const seen = new Set(existing);
+  const added: string[] = [];
+  for (const part of pieces) {
+    const cleaned = part.trim();
+    if (cleaned.length > 0 && !seen.has(cleaned)) {
+      seen.add(cleaned);
+      added.push(cleaned);
+    }
+  }
+  return added;
+}
+
+function parseTokenSegments(segments: (string | Token)[], values: readonly string[]) {
+  const nextTokens: string[] = [];
+  const textParts: string[] = [];
+  for (const seg of segments) {
+    if (typeof seg === "string") textParts.push(seg);
+    else nextTokens.push(seg.value);
+  }
+  const joined = textParts.join("");
+  if (joined.includes(",")) {
+    const pieces = joined.split(",");
+    const trailing = pieces.pop() ?? "";
+    const added = collectUniqueTokens(pieces, nextTokens);
+    return { nextDraft: trailing, nextValues: [...nextTokens, ...added] };
+  }
+  const changed =
+    nextTokens.length !== values.length || nextTokens.some((v, idx) => v !== values[idx]);
+  return { nextDraft: joined, nextValues: changed ? nextTokens : undefined };
 }
 
 export function TokenInput({
@@ -1221,15 +1472,7 @@ export function TokenInput({
   const [draft, setDraft] = useState("");
 
   function commitTokens(raw: string) {
-    const seen = new Set(values);
-    const additions: string[] = [];
-    for (const part of raw.split(",")) {
-      const cleaned = part.trim();
-      if (cleaned.length > 0 && !seen.has(cleaned)) {
-        seen.add(cleaned);
-        additions.push(cleaned);
-      }
-    }
+    const additions = collectUniqueTokens(raw.split(","), values);
     if (additions.length) {
       onValuesChange([...values, ...additions]);
     }
@@ -1256,36 +1499,9 @@ export function TokenInput({
             disabled={disabled}
             value={sdkValue}
             onValueChange={(segments) => {
-              const nextTokens: string[] = [];
-              const textParts: string[] = [];
-              for (const seg of segments) {
-                if (typeof seg === "string") textParts.push(seg);
-                else nextTokens.push(seg.value);
-              }
-              const joined = textParts.join("");
-              if (joined.includes(",")) {
-                const pieces = joined.split(",");
-                const trailing = pieces.pop() ?? "";
-                const seen = new Set(nextTokens);
-                const added: string[] = [];
-                for (const p of pieces) {
-                  const cleaned = p.trim();
-                  if (cleaned.length > 0 && !seen.has(cleaned)) {
-                    seen.add(cleaned);
-                    added.push(cleaned);
-                  }
-                }
-                setDraft(trailing);
-                onValuesChange([...nextTokens, ...added]);
-              } else {
-                setDraft(joined);
-                if (
-                  nextTokens.length !== values.length ||
-                  nextTokens.some((v, idx) => v !== values[idx])
-                ) {
-                  onValuesChange(nextTokens);
-                }
-              }
+              const { nextDraft, nextValues } = parseTokenSegments(segments, values);
+              setDraft(nextDraft);
+              if (nextValues) onValuesChange(nextValues);
             }}
             onSubmit={() => {
               if (draft.trim()) commitTokens(draft);

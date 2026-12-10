@@ -5,9 +5,8 @@ const { readFileSync } = require("node:fs");
 const { dirname, join } = require("node:path");
 
 function inlineCss(file) {
-  return readFileSync(file, "utf8").replace(
-    /^@import\s+"\.\/([^"]+)";$/gm,
-    (_, imported) => inlineCss(join(dirname(file), imported)),
+  return readFileSync(file, "utf8").replace(/^@import\s+"\.\/([^"]+)";$/gm, (_, imported) =>
+    inlineCss(join(dirname(file), imported)),
   );
 }
 
@@ -264,14 +263,24 @@ function relLuma([r, g, b]) {
     for (const [key, data] of Object.entries(matrix)) {
       const [mode] = key.split("-");
       assert.equal(data.wordBreak, "keep-all", `${key} must enforce word-break: keep-all`);
-      assert.equal(data.overflowWrap, "break-word", `${key} must enforce overflow-wrap: break-word`);
-      assert.equal(data.brandFill, "rgb(43, 114, 155)", `${key} --yg-brand must be unified #2B729B`);
+      assert.equal(
+        data.overflowWrap,
+        "break-word",
+        `${key} must enforce overflow-wrap: break-word`,
+      );
+      assert.equal(
+        data.brandFill,
+        "rgb(43, 114, 155)",
+        `${key} --yg-brand must be unified #2B729B`,
+      );
       if (mode === "light") {
         assert.equal(data.brandInk, "rgb(43, 114, 155)", `${key} Light --yg-brand-ink`);
       } else {
         assert.equal(data.brandInk, "rgb(121, 179, 214)", `${key} Dark --yg-brand-ink (#79B3D6)`);
       }
-      const l = Object.fromEntries(Object.entries(data.z).map(([k, v]) => [k, relLuma(parseRgb(v))]));
+      const l = Object.fromEntries(
+        Object.entries(data.z).map(([k, v]) => [k, relLuma(parseRgb(v))]),
+      );
       assert(l["z-groove"] < l["z-recessed"], `${key} z-groove < z-recessed`);
       assert(l["z-recessed"] < l["z-ground"], `${key} z-recessed < z-ground`);
       assert(l["z-ground"] < l["z-raised"], `${key} z-ground < z-raised`);
@@ -284,10 +293,26 @@ function relLuma([r, g, b]) {
     }
 
     // Distinct computed ground colors across neutral, paper, and mist in both appearances
-    assert.notEqual(matrix["light-neutral"].z["z-ground"], matrix["light-paper"].z["z-ground"], "Light paper must differ from neutral");
-    assert.notEqual(matrix["light-neutral"].z["z-ground"], matrix["light-mist"].z["z-ground"], "Light mist must differ from neutral");
-    assert.notEqual(matrix["dark-neutral"].z["z-ground"], matrix["dark-paper"].z["z-ground"], "Dark paper must differ from neutral");
-    assert.notEqual(matrix["dark-neutral"].z["z-ground"], matrix["dark-mist"].z["z-ground"], "Dark mist must differ from neutral");
+    assert.notEqual(
+      matrix["light-neutral"].z["z-ground"],
+      matrix["light-paper"].z["z-ground"],
+      "Light paper must differ from neutral",
+    );
+    assert.notEqual(
+      matrix["light-neutral"].z["z-ground"],
+      matrix["light-mist"].z["z-ground"],
+      "Light mist must differ from neutral",
+    );
+    assert.notEqual(
+      matrix["dark-neutral"].z["z-ground"],
+      matrix["dark-paper"].z["z-ground"],
+      "Dark paper must differ from neutral",
+    );
+    assert.notEqual(
+      matrix["dark-neutral"].z["z-ground"],
+      matrix["dark-mist"].z["z-ground"],
+      "Dark mist must differ from neutral",
+    );
 
     // 2. Orthogonal Density axis + 11px integer floor
     const densities = await page.evaluate(() => {
@@ -303,26 +328,50 @@ function relLuma([r, g, b]) {
       }
       return out;
     });
-    assert(densities.compact.btnHeight < densities.default.btnHeight, `compact (${densities.compact.btnHeight}) < default (${densities.default.btnHeight})`);
-    assert(densities.default.btnHeight < densities.comfortable.btnHeight, `default (${densities.default.btnHeight}) < comfortable (${densities.comfortable.btnHeight})`);
-    assert(densities.compact.metaFontPx >= 11, `compact font floor >= 11px (got ${densities.compact.metaFontPx})`);
+    assert(
+      densities.compact.btnHeight < densities.default.btnHeight,
+      `compact (${densities.compact.btnHeight}) < default (${densities.default.btnHeight})`,
+    );
+    assert(
+      densities.default.btnHeight < densities.comfortable.btnHeight,
+      `default (${densities.default.btnHeight}) < comfortable (${densities.comfortable.btnHeight})`,
+    );
+    assert(
+      densities.compact.metaFontPx >= 11,
+      `compact font floor >= 11px (got ${densities.compact.metaFontPx})`,
+    );
 
     // 3. High Contrast axis
     const contrastWidths = await page.evaluate(() => ({
-      standard: getComputedStyle(document.querySelector('[data-probe-contrast="standard"] .yg-card')).borderTopWidth,
-      high: getComputedStyle(document.querySelector('[data-probe-contrast="high"] .yg-card')).borderTopWidth,
+      standard: getComputedStyle(
+        document.querySelector('[data-probe-contrast="standard"] .yg-card'),
+      ).borderTopWidth,
+      high: getComputedStyle(document.querySelector('[data-probe-contrast="high"] .yg-card'))
+        .borderTopWidth,
     }));
-    assert.notEqual(contrastWidths.standard, contrastWidths.high, "High contrast must restore stronger card border");
+    assert.notEqual(
+      contrastWidths.standard,
+      contrastWidths.high,
+      "High contrast must restore stronger card border",
+    );
 
     // 4. Market convention polarity flip (Western vs KR)
     const markets = await page.evaluate(() => ({
-      westernUp: getComputedStyle(document.querySelector('[data-probe-market="western"] [data-up]')).color,
-      westernDown: getComputedStyle(document.querySelector('[data-probe-market="western"] [data-down]')).color,
+      westernUp: getComputedStyle(document.querySelector('[data-probe-market="western"] [data-up]'))
+        .color,
+      westernDown: getComputedStyle(
+        document.querySelector('[data-probe-market="western"] [data-down]'),
+      ).color,
       krUp: getComputedStyle(document.querySelector('[data-probe-market="kr"] [data-up]')).color,
-      krDown: getComputedStyle(document.querySelector('[data-probe-market="kr"] [data-down]')).color,
+      krDown: getComputedStyle(document.querySelector('[data-probe-market="kr"] [data-down]'))
+        .color,
     }));
     assert.notEqual(markets.westernUp, markets.krUp, "KR delta-up must differ from Western green");
-    assert.notEqual(markets.westernDown, markets.krDown, "KR delta-down must differ from Western red");
+    assert.notEqual(
+      markets.westernDown,
+      markets.krDown,
+      "KR delta-down must differ from Western red",
+    );
 
     // 5. Typography: U+2212 minus sign, zero negative-zero leak, finite sparkline, & tabular-nums
     const metricTexts = await page.locator("[data-metrics] .yg-metric-value").allTextContents();
@@ -330,13 +379,24 @@ function relLuma([r, g, b]) {
       assert(txt.includes("\u2212"), `MetricValue must use U+2212 minus sign: ${txt}`);
       assert(!txt.includes("-"), `MetricValue must not leak ASCII hyphen: ${txt}`);
     }
-    assert.equal(metricTexts[3], "0", `MetricValue(-0) must normalize to "0" (got ${metricTexts[3]})`);
-    const sparkD = await page.locator("[data-metrics] .yg-metric-spark path").getAttribute("d");
-    assert(sparkD && !sparkD.includes("NaN"), `MetricCard sparkline must skip non-finite values (got ${sparkD})`);
-    const tabNums = await page.locator("[data-metrics] .yg-metric-value").first().evaluate(
-      (el) => getComputedStyle(el).fontVariantNumeric,
+    assert.equal(
+      metricTexts[3],
+      "0",
+      `MetricValue(-0) must normalize to "0" (got ${metricTexts[3]})`,
     );
-    assert(tabNums.includes("tabular-nums"), `MetricValue must enforce tabular-nums (got ${tabNums})`);
+    const sparkD = await page.locator("[data-metrics] .yg-metric-spark path").getAttribute("d");
+    assert(
+      sparkD && !sparkD.includes("NaN"),
+      `MetricCard sparkline must skip non-finite values (got ${sparkD})`,
+    );
+    const tabNums = await page
+      .locator("[data-metrics] .yg-metric-value")
+      .first()
+      .evaluate((el) => getComputedStyle(el).fontVariantNumeric);
+    assert(
+      tabNums.includes("tabular-nums"),
+      `MetricValue must enforce tabular-nums (got ${tabNums})`,
+    );
 
     // 5b. Disabled surface visibility, zero opacity haze, and Tailwind v4 layer compatibility
     const stateCheck = await page.evaluate(() => {
@@ -355,11 +415,30 @@ function relLuma([r, g, b]) {
         islandNestedStatus: island.querySelectorAll('[role="status"]').length,
       };
     });
-    assert.notEqual(stateCheck.cardBg, stateCheck.disabledInputBg, `Disabled TextField must remain distinct on Card (${stateCheck.disabledInputBg})`);
-    assert.equal(stateCheck.sliderOpacity, "1", `Disabled Slider must not use opacity haze (got ${stateCheck.sliderOpacity})`);
-    assert.equal(stateCheck.twPaddingTop, "24px", `Tailwind @layer utilities must beat Yogurt @layer components.yg (got ${stateCheck.twPaddingTop})`);
-    assert(stateCheck.islandWidth < 360, `ActivityIsland trigger must stay pill-sized inside Stack (got ${stateCheck.islandWidth}px)`);
-    assert.equal(stateCheck.islandNestedStatus, 0, "ActivityIsland button must not nest role=status live region");
+    assert.notEqual(
+      stateCheck.cardBg,
+      stateCheck.disabledInputBg,
+      `Disabled TextField must remain distinct on Card (${stateCheck.disabledInputBg})`,
+    );
+    assert.equal(
+      stateCheck.sliderOpacity,
+      "1",
+      `Disabled Slider must not use opacity haze (got ${stateCheck.sliderOpacity})`,
+    );
+    assert.equal(
+      stateCheck.twPaddingTop,
+      "24px",
+      `Tailwind @layer utilities must beat Yogurt @layer components.yg (got ${stateCheck.twPaddingTop})`,
+    );
+    assert(
+      stateCheck.islandWidth < 360,
+      `ActivityIsland trigger must stay pill-sized inside Stack (got ${stateCheck.islandWidth}px)`,
+    );
+    assert.equal(
+      stateCheck.islandNestedStatus,
+      0,
+      "ActivityIsland button must not nest role=status live region",
+    );
 
     // 5c. TokenInput deduplication on intra-batch duplicates
     const tokenEditor = page.locator("[data-disabled-card] .yg-token-editor");
@@ -369,9 +448,14 @@ function relLuma([r, g, b]) {
     // 5d. OS prefers-contrast: more propagates on paper and mist (not overridden by material specificity)
     await page.emulateMedia({ contrast: "more" });
     const paperContrastBorder = await page.evaluate(() =>
-      getComputedStyle(document.querySelector('[data-probe-matrix="light-paper"]')).getPropertyValue("--yg-border-chrome").trim(),
+      getComputedStyle(document.querySelector('[data-probe-matrix="light-paper"]'))
+        .getPropertyValue("--yg-border-chrome")
+        .trim(),
     );
-    assert(paperContrastBorder.includes("0.42"), `OS prefers-contrast: more must boost paper border-chrome to 0.42 (got ${paperContrastBorder})`);
+    assert(
+      paperContrastBorder.includes("0.42"),
+      `OS prefers-contrast: more must boost paper border-chrome to 0.42 (got ${paperContrastBorder})`,
+    );
     await page.emulateMedia({ contrast: "no-preference" });
 
     // 6. Top Layer stacking: ToastStack(topLayer) + ActivityIsland above an open modal <dialog>
@@ -383,13 +467,19 @@ function relLuma([r, g, b]) {
     assert.equal(dialogVisible, true, "Modal dialog must be open");
     const toastPopover = page.locator(".yg-toast-stack[popover]");
     const toastInTopLayer = await toastPopover.evaluate((el) => el.matches(":popover-open"));
-    assert.equal(toastInTopLayer, true, "ToastStack(topLayer) must be open in browser Top Layer above modal dialog");
+    assert.equal(
+      toastInTopLayer,
+      true,
+      "ToastStack(topLayer) must be open in browser Top Layer above modal dialog",
+    );
     await page.keyboard.press("Escape");
 
     // ActivityIsland Top Layer popover
     const islandTrigger = page.locator(".yg-activity-island-trigger");
     await islandTrigger.click();
-    const islandOpen = await page.locator(".yg-activity-island-panel").evaluate((el) => el.matches(":popover-open"));
+    const islandOpen = await page
+      .locator(".yg-activity-island-panel")
+      .evaluate((el) => el.matches(":popover-open"));
     assert.equal(islandOpen, true, "ActivityIsland must open in Top Layer popover");
     await page.keyboard.press("Escape");
 
@@ -398,9 +488,17 @@ function relLuma([r, g, b]) {
     const alertDialog = page.locator('[role="alertdialog"]');
     await alertDialog.waitFor({ state: "visible" });
     const focusedText = await page.evaluate(() => document.activeElement?.textContent?.trim());
-    assert.equal(focusedText, "Cancel", `ConfirmDialog initial focus must land on Cancel (got ${focusedText})`);
+    assert.equal(
+      focusedText,
+      "Cancel",
+      `ConfirmDialog initial focus must land on Cancel (got ${focusedText})`,
+    );
     await page.mouse.click(5, 5);
-    assert.equal(await alertDialog.isVisible(), true, "Clicking outside ConfirmDialog must not dismiss destructive prompt");
+    assert.equal(
+      await alertDialog.isVisible(),
+      true,
+      "Clicking outside ConfirmDialog must not dismiss destructive prompt",
+    );
     await page.getByRole("button", { name: "Cancel" }).click();
     await alertDialog.waitFor({ state: "hidden", timeout: 1500 });
 
@@ -412,21 +510,40 @@ function relLuma([r, g, b]) {
     await page.mouse.down();
     await page.waitForTimeout(80);
     await page.mouse.up();
-    assert.equal(await page.locator("[data-hold-count]").textContent(), "0", "Early release must not fire onConfirm");
+    assert.equal(
+      await page.locator("[data-hold-count]").textContent(),
+      "0",
+      "Early release must not fire onConfirm",
+    );
 
     // Full hold -> pending -> resolve -> done
     await page.mouse.down();
     await page.waitForTimeout(320);
     await page.mouse.up();
-    assert.equal(await holdBtn.getAttribute("data-phase"), "pending", "HoldButton must stay pending until promise resolves");
-    assert.equal(await page.locator("[data-hold-count]").textContent(), "0", "Count must not increment before promise resolves");
+    assert.equal(
+      await holdBtn.getAttribute("data-phase"),
+      "pending",
+      "HoldButton must stay pending until promise resolves",
+    );
+    assert.equal(
+      await page.locator("[data-hold-count]").textContent(),
+      "0",
+      "Count must not increment before promise resolves",
+    );
     await page.evaluate(() => window.__v1.resolveHold());
     await page.waitForTimeout(40);
-    assert.equal(await page.locator("[data-hold-count]").textContent(), "1", "Count increments after promise resolves");
+    assert.equal(
+      await page.locator("[data-hold-count]").textContent(),
+      "1",
+      "Count increments after promise resolves",
+    );
     assert.equal(await holdBtn.getAttribute("data-phase"), "done");
 
     // Wait for done reset then verify error recovery
-    await page.waitForFunction(() => document.querySelector("[data-hold-area] button")?.getAttribute("data-phase") === "idle");
+    await page.waitForFunction(
+      () =>
+        document.querySelector("[data-hold-area] button")?.getAttribute("data-phase") === "idle",
+    );
     await page.evaluate(() => window.__v1.setReject(true));
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
@@ -434,7 +551,11 @@ function relLuma([r, g, b]) {
     await page.mouse.up();
     await page.evaluate(() => window.__v1.resolveHold());
     await page.waitForTimeout(40);
-    assert.equal(await holdBtn.getAttribute("data-phase"), "error", "Rejected onConfirm must enter error phase");
+    assert.equal(
+      await holdBtn.getAttribute("data-phase"),
+      "error",
+      "Rejected onConfirm must enter error phase",
+    );
 
     // 9. Calendar (@ui-sdk/react/calendar) selection
     const day25 = page.locator(".yg-calendar-day", { hasText: /^25$/ }).first();
@@ -446,14 +567,38 @@ function relLuma([r, g, b]) {
     assert.equal(await page.locator("[data-tree-value]").textContent(), "spec");
 
     // 11. DiffViewer multi-file + binary + zero trailing phantom line + Split single full-width hunk
-    assert.equal(await page.locator(".yg-diff-file").count(), 3, "DiffViewer must separate 2 standalone files + 1 binary file");
+    assert.equal(
+      await page.locator(".yg-diff-file").count(),
+      3,
+      "DiffViewer must separate 2 standalone files + 1 binary file",
+    );
     assert.equal(await page.locator(".yg-diff-empty-notice").textContent(), "Binary file changed.");
-    const firstFileLines = await page.locator(".yg-diff-file").first().locator(".yg-diff-line").count();
-    assert.equal(firstFileLines, 3, `Unified diff must not append phantom trailing line (got ${firstFileLines})`);
+    const firstFileLines = await page
+      .locator(".yg-diff-file")
+      .first()
+      .locator(".yg-diff-line")
+      .count();
+    assert.equal(
+      firstFileLines,
+      3,
+      `Unified diff must not append phantom trailing line (got ${firstFileLines})`,
+    );
     await page.getByRole("radio", { name: "Split" }).click();
-    assert.equal(await page.locator(".yg-diff-split-table").first().isVisible(), true, "DiffViewer must switch to Split mode");
-    const firstSplitHunks = await page.locator(".yg-diff-file").first().locator(".yg-diff-split-hunk").count();
-    assert.equal(firstSplitHunks, 1, "Split mode must render one full-width hunk header, not duplicated side-by-side");
+    assert.equal(
+      await page.locator(".yg-diff-split-table").first().isVisible(),
+      true,
+      "DiffViewer must switch to Split mode",
+    );
+    const firstSplitHunks = await page
+      .locator(".yg-diff-file")
+      .first()
+      .locator(".yg-diff-split-hunk")
+      .count();
+    assert.equal(
+      firstSplitHunks,
+      1,
+      "Split mode must render one full-width hunk header, not duplicated side-by-side",
+    );
 
     // 12. MarkdownView safe link filtering, H5 support, and zero hang on trailing-space "# "
     const safeHref = await page.locator(".yg-markdown a", { hasText: "safe" }).getAttribute("href");
@@ -464,10 +609,16 @@ function relLuma([r, g, b]) {
     assert.equal(hashHref, "#sec");
     assert.equal(await page.locator(".yg-markdown h5").textContent(), "Deep Heading");
     const blockedCount = await page.locator('.yg-markdown a[href*="script:"]').count();
-    assert.equal(blockedCount, 0, "MarkdownView must never render javascript: or control-char obfuscated hrefs");
+    assert.equal(
+      blockedCount,
+      0,
+      "MarkdownView must never render javascript: or control-char obfuscated hrefs",
+    );
 
     assert.deepEqual(errors, [], `Unexpected page errors: ${errors.join("; ")}`);
-    console.log("Yogurt 1.0 foundation browser verification passed (12/12 real-browser invariants).");
+    console.log(
+      "Yogurt 1.0 foundation browser verification passed (12/12 real-browser invariants).",
+    );
   } finally {
     await browser.close();
   }

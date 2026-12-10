@@ -1,16 +1,16 @@
 "use client";
-import { words } from "../foundation/words.js";
-import { useEffect, useRef, type ReactNode } from "react";
 import {
-  AlertDialog as SDKAlertDialog,
   AlertDialogBackdrop,
   AlertDialogClose,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogTitle,
+  AlertDialog as SDKAlertDialog,
 } from "@ui-sdk/react/alert-dialog";
+import { type ReactNode, useEffect, useRef } from "react";
 import { Button, ButtonGroup } from "../controls/actions.js";
-import { Stack, Heading } from "../foundation/foundation.js";
+import { Heading, Stack } from "../foundation/foundation.js";
+import { words } from "../foundation/words.js";
 
 export interface Decision {
   id: string;
@@ -27,6 +27,15 @@ export interface DecisionRef {
   revision: string;
 }
 
+function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
+  return (
+    (typeof value === "object" || typeof value === "function") &&
+    value !== null &&
+    "then" in value &&
+    typeof value.then === "function"
+  );
+}
+
 export function ConfirmDialog({
   decision,
   open,
@@ -40,7 +49,7 @@ export function ConfirmDialog({
   decision: Decision;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onConfirm: (original: DecisionRef) => void | Promise<unknown>;
+  onConfirm: (original: DecisionRef) => unknown;
   pending?: boolean;
   autoClose?: boolean;
   confirmAction?: ReactNode;
@@ -75,18 +84,16 @@ export function ConfirmDialog({
       <AlertDialogContent
         className="yg-dialog yg-alert-dialog"
         render={(props, state) => (
-          <div
-            {...props}
-            aria-hidden={!state.open || undefined}
-            inert={!state.open}
-          />
+          <div {...props} aria-hidden={!state.open || undefined} inert={!state.open} />
         )}
       >
         <div className="yg-modal-header">
           <AlertDialogTitle className="yg-heading">{decision.title}</AlertDialogTitle>
         </div>
         {decision.consequence && (
-          <AlertDialogDescription className="yg-help">{decision.consequence}</AlertDialogDescription>
+          <AlertDialogDescription className="yg-help">
+            {decision.consequence}
+          </AlertDialogDescription>
         )}
         <Stack gap={12}>
           {children}
@@ -119,11 +126,7 @@ export function ConfirmDialog({
                   if (autoClose) onOpenChange(false);
                   try {
                     const result = onConfirm({ ...opened.current });
-                    if (
-                      !autoClose &&
-                      result &&
-                      typeof (result as PromiseLike<unknown>).then === "function"
-                    ) {
+                    if (!autoClose && isPromiseLike(result)) {
                       void Promise.resolve(result).then(
                         () => {
                           sent.current = false;

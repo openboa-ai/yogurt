@@ -1,7 +1,15 @@
-import { useEffect, useState, type ReactNode } from "react";
 import * as Y from "@openboa/yogurt";
-import { commands, conversations, options, studioFiles, workspaceViews, type Conversation, type View } from "./fixtures";
-import { Inbox, type GateState } from "./inbox";
+import { type ReactNode, useEffect, useState } from "react";
+import {
+  type Conversation,
+  type commands,
+  conversations,
+  options,
+  studioFiles,
+  type View,
+  workspaceViews,
+} from "./fixtures";
+import { type GateState, Inbox } from "./inbox";
 import { Schedule, Tasks, Usage, Workflows } from "./operations";
 import { Customers, Library } from "./records";
 import { Connections, Help, Settings } from "./settings";
@@ -10,8 +18,17 @@ const primaryWorkspaceIds: readonly View[] = ["tasks", "workflows", "schedule", 
 const systemViewIds: readonly View[] = ["customers", "extensions", "providers", "settings", "help"];
 const searchKinds = ["All", "Agents", "Channels", "Messages", "Files", "Routines"];
 
-export function StudioWorkspace({ appearance, material = "neutral" }: { appearance: "light" | "dark"; material?: Y.Material }) {
-  const [trail, setTrail] = useState<{ views: View[]; index: number }>({ views: ["conversations"], index: 0 });
+export function StudioWorkspace({
+  appearance,
+  material = "neutral",
+}: {
+  appearance: "light" | "dark";
+  material?: Y.Material;
+}) {
+  const [trail, setTrail] = useState<{ views: View[]; index: number }>({
+    views: ["conversations"],
+    index: 0,
+  });
   const view = trail.views[trail.index];
   const [items, setItems] = useState<Conversation[]>(conversations);
   const [selected, setSelected] = useState("kai");
@@ -32,7 +49,7 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
   const [restart, setRestart] = useState(false);
   const [remove, setRemove] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
-  const [createKind, setCreateKind] = useState<typeof commands[number]["id"]>("agent");
+  const [createKind, setCreateKind] = useState<(typeof commands)[number]["id"]>("agent");
 
   useEffect(() => {
     function keydown(event: KeyboardEvent) {
@@ -45,7 +62,14 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
   }, []);
 
   function navigate(next: View) {
-    setTrail(previous => next === previous.views[previous.index] ? previous : { views: [...previous.views.slice(0, previous.index + 1), next], index: previous.index + 1 });
+    setTrail((previous) =>
+      next === previous.views[previous.index]
+        ? previous
+        : {
+            views: [...previous.views.slice(0, previous.index + 1), next],
+            index: previous.index + 1,
+          },
+    );
   }
 
   function selectConversation(id: string) {
@@ -54,15 +78,20 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
   }
 
   function gazeFor(id: string): Y.GazeState {
-    if (Object.entries(busy).some(([key, pending]) => pending && key.startsWith(id + "/"))) return "working";
+    if (Object.entries(busy).some(([key, pending]) => pending && key.startsWith(`${id}/`)))
+      return "working";
     if (id === "kai") return gateState === "approved" ? "done" : "waiting";
     if (id === "sol") return "working";
     return "ready";
   }
 
-  function statusFor(item: Conversation): { label: string; tone: "warning" | "brand" | "success" | "neutral" } {
+  function statusFor(item: Conversation): {
+    label: string;
+    tone: "warning" | "brand" | "success" | "neutral";
+  } {
     const gaze = gazeFor(item.id);
-    if (gaze === "waiting") return { label: gateState === "held" ? "Held" : "Review gate", tone: "warning" };
+    if (gaze === "waiting")
+      return { label: gateState === "held" ? "Held" : "Review gate", tone: "warning" };
     if (gaze === "working") return { label: "Working", tone: "brand" };
     if (gaze === "done") return { label: "Approved", tone: "success" };
     return { label: "Ready", tone: "neutral" };
@@ -81,11 +110,14 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
         role: createKind === "agent" ? "Studio agent" : "Channel",
         topic: createKind === "agent" ? "New session" : "Team thread",
         time: "Now",
-        summary: createKind === "agent" ? "I’m ready to review a sample with you." : "This conversation is ready for the team.",
+        summary:
+          createKind === "agent"
+            ? "I’m ready to review a sample with you."
+            : "This conversation is ready for the team.",
         kind: createKind,
         art: "Sol",
       };
-      setItems(previous => [...previous, next]);
+      setItems((previous) => [...previous, next]);
       selectConversation(next.id);
       setSidebarQuery("");
     }
@@ -93,28 +125,59 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
   }
 
   const baseSearchItems = [
-    ...workspaceViews.map(item => ({ id: item.id, title: item.label, kind: "Views", view: item.id })),
-    ...items.map(item => ({ id: item.id, title: item.name, kind: item.kind === "agent" ? "Agents" : "Channels", view: "conversations" as const })),
-    ...items.map(item => ({ id: item.id, title: item.summary, kind: "Messages", view: "conversations" as const })),
-    { id: "morning-routine", title: "Morning source review", kind: "Routines", view: "schedule" as const },
+    ...workspaceViews.map((item) => ({
+      id: item.id,
+      title: item.label,
+      kind: "Views",
+      view: item.id,
+    })),
+    ...items.map((item) => ({
+      id: item.id,
+      title: item.name,
+      kind: item.kind === "agent" ? "Agents" : "Channels",
+      view: "conversations" as const,
+    })),
+    ...items.map((item) => ({
+      id: item.id,
+      title: item.summary,
+      kind: "Messages",
+      view: "conversations" as const,
+    })),
+    {
+      id: "morning-routine",
+      title: "Morning source review",
+      kind: "Routines",
+      view: "schedule" as const,
+    },
   ];
-  const fileSearchItems = files.map(item => ({ id: item.id, title: item.name, kind: "Files", view: "library" as const }));
+  const fileSearchItems = files.map((item) => ({
+    id: item.id,
+    title: item.name,
+    kind: "Files",
+    view: "library" as const,
+  }));
   const matches = [...baseSearchItems, ...fileSearchItems].filter(
-    item => (kind === "All" || item.kind === kind) && item.title.toLowerCase().includes(query.toLowerCase()),
+    (item) =>
+      (kind === "All" || item.kind === kind) &&
+      item.title.toLowerCase().includes(query.toLowerCase()),
   );
 
   const filterTerm = sidebarQuery.trim().toLowerCase();
   const visibleBots = items.filter(
-    item => item.kind === "agent" && (!filterTerm || (item.name + " " + item.topic + " " + item.role).toLowerCase().includes(filterTerm)),
+    (item) =>
+      item.kind === "agent" &&
+      (!filterTerm || `${item.name} ${item.topic} ${item.role}`.toLowerCase().includes(filterTerm)),
   );
   const visibleChannels = items.filter(
-    item => item.kind === "channel" && (!filterTerm || (item.name + " " + item.topic).toLowerCase().includes(filterTerm)),
+    (item) =>
+      item.kind === "channel" &&
+      (!filterTerm || `${item.name} ${item.topic}`.toLowerCase().includes(filterTerm)),
   );
 
   const workspaceMenuItems = [
     { id: "previous", label: "Previous view", disabled: trail.index === 0 },
     { id: "next", label: "Next view", disabled: trail.index >= trail.views.length - 1 },
-    ...workspaces.map(name => ({ id: "workspace:" + name, label: name })),
+    ...workspaces.map((name) => ({ id: `workspace:${name}`, label: name })),
     { id: "add", label: "Add sample workspace" },
     { id: "settings", label: "Workspace settings" },
     { id: "restart", label: "Restart sample" },
@@ -123,8 +186,13 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
 
   function handleWorkspaceMenu(id: string) {
     setNotice("");
-    if (id === "previous") setTrail(previous => ({ ...previous, index: Math.max(0, previous.index - 1) }));
-    else if (id === "next") setTrail(previous => ({ ...previous, index: Math.min(previous.views.length - 1, previous.index + 1) }));
+    if (id === "previous")
+      setTrail((previous) => ({ ...previous, index: Math.max(0, previous.index - 1) }));
+    else if (id === "next")
+      setTrail((previous) => ({
+        ...previous,
+        index: Math.min(previous.views.length - 1, previous.index + 1),
+      }));
     else if (id === "add") setManage(true);
     else if (id === "settings") navigate("settings");
     else if (id === "restart") setRestart(true);
@@ -151,7 +219,15 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
     tasks: <Tasks />,
     workflows: <Workflows />,
     schedule: <Schedule />,
-    library: <Library files={files} target={fileTarget} onRemove={ids => setFiles(previous => previous.filter(item => !ids.includes(item.id)))} />,
+    library: (
+      <Library
+        files={files}
+        target={fileTarget}
+        onRemove={(ids) =>
+          setFiles((previous) => previous.filter((item) => !ids.includes(item.id)))
+        }
+      />
+    ),
     usage: <Usage />,
     customers: <Customers />,
     extensions: <Connections />,
@@ -171,10 +247,18 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
         navigation={
           <>
             <Y.SidebarHeader>
-              <Y.Inline justify="between" align="center" gap={8} wrap={false} className="studio-brand-bar">
+              <Y.Inline
+                justify="between"
+                align="center"
+                gap={8}
+                wrap={false}
+                className="studio-brand-bar"
+              >
                 <Y.Inline gap={8} align="center" wrap={false}>
                   <Y.ProjectMark project="sourdough" size={26} label="" />
-                  <Y.Text className="studio-brand-title">{server === "Sourdough Studio" ? "Sourdough" : server}</Y.Text>
+                  <Y.Text className="studio-brand-title">
+                    {server === "Sourdough Studio" ? "Sourdough" : server}
+                  </Y.Text>
                 </Y.Inline>
                 <span data-sidebar-dismiss="">
                   <Y.IconButton
@@ -201,7 +285,13 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
                   onValueChange={setSidebarQuery}
                 />
                 <span data-sidebar-dismiss="">
-                  <Y.Button emphasis="soft" size="compact" className="studio-kbd-trigger" aria-label="Search" onClick={() => setSearch(true)}>
+                  <Y.Button
+                    emphasis="soft"
+                    size="compact"
+                    className="studio-kbd-trigger"
+                    aria-label="Search"
+                    onClick={() => setSearch(true)}
+                  >
                     ⌘K
                   </Y.Button>
                 </span>
@@ -210,7 +300,7 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
             <Y.SidebarContent label="Studio sections">
               <Y.SidebarGroup label="Bot roster">
                 <div className="studio-bot-list">
-                  {visibleBots.map(bot => {
+                  {visibleBots.map((bot) => {
                     const gaze = gazeFor(bot.id);
                     const status = statusFor(bot);
                     const isCurrent = view === "conversations" && selected === bot.id;
@@ -227,28 +317,48 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
                           preview: bot.topic,
                           avatar: (
                             <span className="studio-bot-avatar">
-                              <Y.AgentAvatar agent={bot.art} color={bot.color} size={32} state={gaze} label="" />
-                              <span className="studio-bot-presence" data-tone={status.tone} aria-hidden="true" />
+                              <Y.AgentAvatar
+                                agent={bot.art}
+                                color={bot.color}
+                                size={32}
+                                state={gaze}
+                                label=""
+                              />
+                              <span
+                                className="studio-bot-presence"
+                                data-tone={status.tone}
+                                aria-hidden="true"
+                              />
                             </span>
                           ),
                         }}
                       />
                     );
                   })}
-                  {!visibleBots.length && <Y.Text variant="help" className="studio-empty-filter">No matching bots.</Y.Text>}
+                  {!visibleBots.length && (
+                    <Y.Text variant="help" className="studio-empty-filter">
+                      No matching bots.
+                    </Y.Text>
+                  )}
                 </div>
               </Y.SidebarGroup>
 
               <Y.SidebarGroup label="Workspace">
                 {workspaceViews
-                  .filter(item => primaryWorkspaceIds.includes(item.id))
-                  .map(item => (
+                  .filter((item) => primaryWorkspaceIds.includes(item.id))
+                  .map((item) => (
                     <Y.SidebarItem
                       key={item.id}
                       label={item.label}
                       icon={<Y.Icon name={item.icon} />}
                       active={view === item.id}
-                      badge={"count" in item && item.count ? <span className="studio-nav-count" aria-hidden="true">{item.count}</span> : undefined}
+                      badge={
+                        "count" in item && item.count ? (
+                          <span className="studio-nav-count" aria-hidden="true">
+                            {item.count}
+                          </span>
+                        ) : undefined
+                      }
                       onSelect={() => navigate(item.id)}
                     />
                   ))}
@@ -256,10 +366,10 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
 
               {!!visibleChannels.length && (
                 <Y.SidebarGroup label="Channels">
-                  {visibleChannels.map(channel => (
+                  {visibleChannels.map((channel) => (
                     <Y.SidebarItem
                       key={channel.id}
-                      label={"# " + channel.name}
+                      label={`# ${channel.name}`}
                       icon={<Y.Icon name="chat" />}
                       active={view === "conversations" && selected === channel.id}
                       onSelect={() => selectConversation(channel.id)}
@@ -270,8 +380,8 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
 
               <Y.SidebarGroup label="System">
                 {workspaceViews
-                  .filter(item => systemViewIds.includes(item.id))
-                  .map(item => (
+                  .filter((item) => systemViewIds.includes(item.id))
+                  .map((item) => (
                     <Y.SidebarItem
                       key={item.id}
                       label={item.label}
@@ -302,21 +412,41 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
               ) : (
                 <>
                   <Y.Heading level={2} className="studio-view-title">
-                    {workspaceViews.find(item => item.id === view)?.label}
+                    {workspaceViews.find((item) => item.id === view)?.label}
                   </Y.Heading>
                   <Y.Inline className="studio-workspace-menu" gap={6}>
-                    <Y.Button emphasis="quiet" size="compact" onClick={() => navigate("conversations")}>
+                    <Y.Button
+                      emphasis="quiet"
+                      size="compact"
+                      onClick={() => navigate("conversations")}
+                    >
                       Back to Kai
                     </Y.Button>
-                    <Y.ActionMenu label="Workspace menu" triggerText="Workspace" triggerSize="compact" items={workspaceMenuItems} onSelect={handleWorkspaceMenu} />
+                    <Y.ActionMenu
+                      label="Workspace menu"
+                      triggerText="Workspace"
+                      triggerSize="compact"
+                      items={workspaceMenuItems}
+                      onSelect={handleWorkspaceMenu}
+                    />
                   </Y.Inline>
                 </>
               )}
             </Y.Inline>
           </header>
-          {notice && <Y.Text className="studio-workspace-note" variant="help" role="status">{notice}</Y.Text>}
-          {workspaceViews.map(item => (
-            <section key={item.id} hidden={item.id !== view} aria-label={item.label} className="studio-view" data-view={item.id}>
+          {notice && (
+            <Y.Text className="studio-workspace-note" variant="help" role="status">
+              {notice}
+            </Y.Text>
+          )}
+          {workspaceViews.map((item) => (
+            <section
+              key={item.id}
+              hidden={item.id !== view}
+              aria-label={item.label}
+              className="studio-view"
+              data-view={item.id}
+            >
               {panels[item.id]}
             </section>
           ))}
@@ -325,18 +455,32 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
 
       <Y.Dialog title="Search workspace" open={search} onOpenChange={setSearch}>
         <Y.Stack gap={12}>
-          <Y.SearchField label="Search people, files and views" value={query} onValueChange={setQuery} />
-          <Y.SegmentedControl label="Match type" options={options(...searchKinds)} value={kind} onValueChange={setKind} />
+          <Y.SearchField
+            label="Search people, files and views"
+            value={query}
+            onValueChange={setQuery}
+          />
+          <Y.SegmentedControl
+            label="Match type"
+            options={options(...searchKinds)}
+            value={kind}
+            onValueChange={setKind}
+          />
           {matches.length ? (
             <Y.ScrollArea label="Search results" className="studio-search-results">
               <Y.List label="Matching items">
-                {matches.map(item => (
+                {matches.map((item) => (
                   <Y.ListRow
-                    key={item.kind + "/" + item.id}
+                    key={`${item.kind}/${item.id}`}
                     title={item.title}
                     description={item.kind}
                     onActivate={() => {
-                      if (item.kind === "Agents" || item.kind === "Channels" || item.kind === "Messages") setSelected(item.id);
+                      if (
+                        item.kind === "Agents" ||
+                        item.kind === "Channels" ||
+                        item.kind === "Messages"
+                      )
+                        setSelected(item.id);
                       if (item.kind === "Files") setFileTarget({ id: item.id });
                       navigate(item.view);
                       setSearch(false);
@@ -346,7 +490,13 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
               </Y.List>
             </Y.ScrollArea>
           ) : (
-            <Y.EmptyResult query={query || kind} onClear={() => { setQuery(""); setKind("All"); }} />
+            <Y.EmptyResult
+              query={query || kind}
+              onClear={() => {
+                setQuery("");
+                setKind("All");
+              }}
+            />
           )}
         </Y.Stack>
       </Y.Dialog>
@@ -357,7 +507,7 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
             <Y.SegmentedControl
               label="Kind"
               value={createKind}
-              onValueChange={next => setCreateKind(next as typeof commands[number]["id"])}
+              onValueChange={(next) => setCreateKind(next as (typeof commands)[number]["id"])}
               options={[
                 { id: "agent", label: "Agent" },
                 { id: "channel", label: "Channel" },
@@ -365,18 +515,20 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
               ]}
             />
             <Y.TextField label="Name" name="name" required />
-            <Y.Button type="submit" tone="brand">Create {createKind}</Y.Button>
+            <Y.Button type="submit" tone="brand">
+              Create {createKind}
+            </Y.Button>
           </Y.Stack>
         </form>
       </Y.Dialog>
 
       <Y.Dialog title="Add sample workspace" open={manage} onOpenChange={setManage}>
         <form
-          onSubmit={event => {
+          onSubmit={(event) => {
             event.preventDefault();
             const name = String(new FormData(event.currentTarget).get("name") ?? "").trim();
             if (name) {
-              setWorkspaces(previous => [...new Set([...previous, name])]);
+              setWorkspaces((previous) => [...new Set([...previous, name])]);
               setServer(name);
               setManage(false);
             }
@@ -384,7 +536,9 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
         >
           <Y.Stack gap={12}>
             <Y.TextField label="Workspace name" name="name" required />
-            <Y.Button type="submit" tone="brand">Add workspace</Y.Button>
+            <Y.Button type="submit" tone="brand">
+              Add workspace
+            </Y.Button>
           </Y.Stack>
         </form>
       </Y.Dialog>
@@ -392,7 +546,7 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
       <Y.Dialog
         title={restart ? "Restart sample workspace?" : "Remove sample workspace?"}
         open={restart || remove}
-        onOpenChange={open => {
+        onOpenChange={(open) => {
           if (!open) {
             setRestart(false);
             setRemove(false);
@@ -400,9 +554,21 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
         }}
       >
         <Y.Stack gap={12}>
-          <Y.Text>{restart ? "The sample will return to Conversations." : "This removes the workspace from the example menu."}</Y.Text>
+          <Y.Text>
+            {restart
+              ? "The sample will return to Conversations."
+              : "This removes the workspace from the example menu."}
+          </Y.Text>
           <Y.ButtonGroup label="Workspace decision">
-            <Y.Button emphasis="soft" onClick={() => { setRestart(false); setRemove(false); }}>Cancel</Y.Button>
+            <Y.Button
+              emphasis="soft"
+              onClick={() => {
+                setRestart(false);
+                setRemove(false);
+              }}
+            >
+              Cancel
+            </Y.Button>
             <Y.Button
               tone="brand"
               onClick={() => {
@@ -410,7 +576,7 @@ export function StudioWorkspace({ appearance, material = "neutral" }: { appearan
                   navigate("conversations");
                   setNotice("Sample restarted.");
                 } else {
-                  setWorkspaces(previous => previous.filter(name => name !== server));
+                  setWorkspaces((previous) => previous.filter((name) => name !== server));
                   setServer("Sourdough Studio");
                   setNotice("Sample workspace removed.");
                 }

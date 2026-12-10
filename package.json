@@ -103,6 +103,13 @@
   "scripts": {
     "tokens": "node scripts/tokens/generate.mjs",
     "check:tokens": "node scripts/tokens/generate.mjs --check",
+    "lint": "biome check",
+    "format": "biome format --write",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.workspace.json",
+    "check:arch": "node --test checks/architecture.mjs",
+    "check:docs": "node --test checks/docs-hygiene.mjs",
+    "verify": "node scripts/verify.mjs --fast",
+    "verify:all": "node scripts/verify.mjs --all",
     "build": "node scripts/build-ui.mjs",
     "guide:dev": "npm run build && node apps/guide/tooling/build-site.mjs --static-only && vite --config apps/guide/vite.config.mjs",
     "guide:build": "npm run build && vite build --config apps/guide/vite.config.mjs && node apps/guide/tooling/build-site.mjs",
@@ -122,6 +129,7 @@
     "react-dom": ">=19.2.0 <20"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@types/react": "19.2.10",
     "@types/react-dom": "19.2.2",
     "esbuild": "0.28.2",

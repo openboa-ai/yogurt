@@ -2,18 +2,16 @@
 import {
   Heading,
   Stack,
+  cssVars,
   cx
-} from "./chunk-JVQ4C7XV.js";
+} from "./chunk-A6E3XWHR.js";
 
 // packages/web/src/foundation/format.ts
 var MINUS_SIGN = "\u2212";
 function normalizeSignedZero(value) {
   return Object.is(value, -0) || value === 0 ? 0 : value;
 }
-function hasRoundedNonZeroMagnitude(formatter, value) {
-  const clean = normalizeSignedZero(value);
-  if (clean === 0) return false;
-  const resolved = formatter.resolvedOptions();
+function buildProbeOptions(resolved) {
   const probeOptions = {
     style: resolved.style === "unit" ? "decimal" : resolved.style,
     useGrouping: false,
@@ -22,25 +20,18 @@ function hasRoundedNonZeroMagnitude(formatter, value) {
   if (probeOptions.style === "currency" && resolved.currency) {
     probeOptions.currency = resolved.currency;
   }
-  if (resolved.minimumSignificantDigits !== void 0 || resolved.maximumSignificantDigits !== void 0) {
-    if (resolved.minimumSignificantDigits !== void 0) {
-      probeOptions.minimumSignificantDigits = resolved.minimumSignificantDigits;
-    }
-    if (resolved.maximumSignificantDigits !== void 0) {
-      probeOptions.maximumSignificantDigits = resolved.maximumSignificantDigits;
-    }
-  } else {
-    if (resolved.minimumIntegerDigits !== void 0) {
-      probeOptions.minimumIntegerDigits = resolved.minimumIntegerDigits;
-    }
-    if (resolved.minimumFractionDigits !== void 0) {
-      probeOptions.minimumFractionDigits = resolved.minimumFractionDigits;
-    }
-    if (resolved.maximumFractionDigits !== void 0) {
-      probeOptions.maximumFractionDigits = resolved.maximumFractionDigits;
-    }
+  const hasSignificant = resolved.minimumSignificantDigits !== void 0 || resolved.maximumSignificantDigits !== void 0;
+  const digitKeys = hasSignificant ? ["minimumSignificantDigits", "maximumSignificantDigits"] : ["minimumIntegerDigits", "minimumFractionDigits", "maximumFractionDigits"];
+  for (const key of digitKeys) {
+    const val = resolved[key];
+    if (val !== void 0) probeOptions[key] = val;
   }
-  const probe = new Intl.NumberFormat("en-US", probeOptions);
+  return probeOptions;
+}
+function hasRoundedNonZeroMagnitude(formatter, value) {
+  const clean = normalizeSignedZero(value);
+  if (clean === 0) return false;
+  const probe = new Intl.NumberFormat("en-US", buildProbeOptions(formatter.resolvedOptions()));
   return probe.formatToParts(Math.abs(clean)).some(
     (part) => (part.type === "integer" || part.type === "fraction") && /[1-9]/.test(part.value)
   );
@@ -64,9 +55,74 @@ function formatNumber(value, options) {
   const formatter = new Intl.NumberFormat(locale, intlOptions);
   return formatPartsWithTrueMinus(formatter, value);
 }
+function collectCurrencyParts(parts, hasNonZeroDigit) {
+  const state = {
+    sign: "",
+    currency: "",
+    integer: "",
+    decimal: "",
+    fraction: "",
+    suffix: "",
+    seenNumber: false,
+    seenDecimal: false
+  };
+  for (const part of parts) {
+    applyCurrencyPart(state, part, hasNonZeroDigit);
+  }
+  return {
+    raw: `${state.sign}${state.currency}${state.integer}${state.decimal}${state.fraction}${state.suffix}`,
+    sign: state.sign,
+    currency: state.currency,
+    integer: state.integer,
+    decimal: state.decimal,
+    fraction: state.fraction,
+    suffix: state.suffix
+  };
+}
+function applyCurrencyPart(state, part, hasNonZeroDigit) {
+  switch (part.type) {
+    case "minusSign":
+      if (hasNonZeroDigit) state.sign += MINUS_SIGN;
+      break;
+    case "plusSign":
+      if (hasNonZeroDigit) state.sign += "+";
+      break;
+    case "currency":
+      if (state.seenNumber) state.suffix += part.value;
+      else state.currency += part.value;
+      break;
+    case "integer":
+    case "group":
+      state.seenNumber = true;
+      state.integer += part.value;
+      break;
+    case "decimal":
+      state.seenDecimal = true;
+      state.decimal = part.value;
+      break;
+    case "fraction":
+      state.fraction += part.value;
+      break;
+    case "literal":
+      if (state.seenDecimal || state.seenNumber) state.suffix += part.value;
+      else if (state.currency) state.currency += part.value;
+      break;
+    default:
+      state.suffix += part.value;
+      break;
+  }
+}
 function formatCurrencyParts(value, currency, options) {
   if (!Number.isFinite(value)) {
-    return { raw: "\u2014", sign: "", currency: "", integer: "\u2014", decimal: "", fraction: "", suffix: "" };
+    return {
+      raw: "\u2014",
+      sign: "",
+      currency: "",
+      integer: "\u2014",
+      decimal: "",
+      fraction: "",
+      suffix: ""
+    };
   }
   const formatter = new Intl.NumberFormat(options?.locale, {
     style: "currency",
@@ -76,58 +132,10 @@ function formatCurrencyParts(value, currency, options) {
     signDisplay: options?.signDisplay
   });
   const clean = normalizeSignedZero(value);
-  const parts = formatter.formatToParts(clean);
-  const hasNonZeroDigit = hasRoundedNonZeroMagnitude(formatter, clean);
-  let sign = "";
-  let currencyPart = "";
-  let integer = "";
-  let decimal = "";
-  let fraction = "";
-  let suffix = "";
-  let seenNumber = false;
-  let seenDecimal = false;
-  for (const part of parts) {
-    switch (part.type) {
-      case "minusSign":
-        if (hasNonZeroDigit) sign += MINUS_SIGN;
-        break;
-      case "plusSign":
-        if (hasNonZeroDigit) sign += "+";
-        break;
-      case "currency":
-        if (seenNumber) suffix += part.value;
-        else currencyPart += part.value;
-        break;
-      case "integer":
-      case "group":
-        seenNumber = true;
-        integer += part.value;
-        break;
-      case "decimal":
-        seenDecimal = true;
-        decimal = part.value;
-        break;
-      case "fraction":
-        fraction += part.value;
-        break;
-      case "literal":
-        if (seenDecimal || seenNumber) suffix += part.value;
-        else if (currencyPart) currencyPart += part.value;
-        break;
-      default:
-        suffix += part.value;
-        break;
-    }
-  }
-  return {
-    raw: `${sign}${currencyPart}${integer}${decimal}${fraction}${suffix}`,
-    sign,
-    currency: currencyPart,
-    integer,
-    decimal,
-    fraction,
-    suffix
-  };
+  return collectCurrencyParts(
+    formatter.formatToParts(clean),
+    hasRoundedNonZeroMagnitude(formatter, clean)
+  );
 }
 function formatDelta(value, options) {
   if (!Number.isFinite(value)) return { text: "\u2014", direction: "flat" };
@@ -160,7 +168,7 @@ function RecordFacts({
       /* @__PURE__ */ jsx("dt", { children: f.label }),
       /* @__PURE__ */ jsxs("dd", { children: [
         f.value,
-        f.unit ? " " + f.unit : ""
+        f.unit ? ` ${f.unit}` : ""
       ] })
     ] }, f.id)) }),
     /* @__PURE__ */ jsxs("p", { className: "yg-meta", children: [
@@ -175,19 +183,29 @@ function Table({
   className,
   children
 }) {
-  return /* @__PURE__ */ jsx(
-    "div",
-    {
-      className: cx("yg-table-scroll", className),
-      role: "region",
-      "aria-label": caption,
-      tabIndex: 0,
-      children: /* @__PURE__ */ jsxs("table", { className: "yg-table", children: [
-        /* @__PURE__ */ jsx("caption", { children: caption }),
-        children
-      ] })
-    }
-  );
+  return /* @__PURE__ */ jsx("section", { className: cx("yg-table-scroll", className), "aria-label": caption, children: /* @__PURE__ */ jsxs("table", { className: "yg-table", children: [
+    /* @__PURE__ */ jsx("caption", { children: caption }),
+    children
+  ] }) });
+}
+function compareSortValues(x, y, locale, descending) {
+  if (x == null) return y == null ? 0 : 1;
+  if (y == null) return -1;
+  const comparison = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), locale, { numeric: true });
+  return descending ? -comparison : comparison;
+}
+function columnMeta(column) {
+  const isNumeric = column.numeric ?? column.kind === "numeric";
+  const align = column.align ?? (isNumeric || column.kind === "actions" ? "end" : "start");
+  return { isNumeric, align };
+}
+function headerAriaSort(column, sort) {
+  if (sort?.id !== column.id || !column.sortValue) return void 0;
+  return sort.descending ? "descending" : "ascending";
+}
+function headerSortSymbol(columnId, sort) {
+  if (sort?.id !== columnId) return "\u2195";
+  return sort.descending ? "\u2193" : "\u2191";
 }
 function DataTable({
   caption,
@@ -198,23 +216,13 @@ function DataTable({
   className
 }) {
   const [sort, setSort] = useState();
-  const valueOf = columns.find((column) => column.id === sort?.id)?.sortValue;
-  const ordered = valueOf && sort ? [...rows].sort((a, b) => {
-    const x = valueOf(a);
-    const y = valueOf(b);
-    if (x == null) return y == null ? 0 : 1;
-    if (y == null) return -1;
-    const comparison = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), locale, { numeric: true });
-    return sort.descending ? -comparison : comparison;
-  }) : rows;
-  const colMeta = (c) => {
-    const isNumeric = c.numeric ?? c.kind === "numeric";
-    const align = c.align ?? (isNumeric || c.kind === "actions" ? "end" : "start");
-    return { isNumeric, align };
-  };
+  const getSortValue = columns.find((column) => column.id === sort?.id)?.sortValue;
+  const ordered = getSortValue && sort ? [...rows].sort(
+    (a, b) => compareSortValues(getSortValue(a), getSortValue(b), locale, sort.descending)
+  ) : rows;
   return /* @__PURE__ */ jsxs(Table, { caption, className, children: [
     /* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsx("tr", { children: columns.map((c) => {
-      const { isNumeric, align } = colMeta(c);
+      const { isNumeric, align } = columnMeta(c);
       return /* @__PURE__ */ jsx(
         "th",
         {
@@ -222,7 +230,7 @@ function DataTable({
           "data-kind": c.kind,
           "data-align": align,
           "data-numeric": isNumeric || void 0,
-          "aria-sort": sort?.id === c.id && c.sortValue ? sort.descending ? "descending" : "ascending" : void 0,
+          "aria-sort": headerAriaSort(c, sort),
           children: c.sortValue ? /* @__PURE__ */ jsxs(
             "button",
             {
@@ -234,7 +242,7 @@ function DataTable({
               })),
               children: [
                 c.label,
-                /* @__PURE__ */ jsx("span", { "aria-hidden": "true", children: sort?.id === c.id ? sort.descending ? "\u2193" : "\u2191" : "\u2195" })
+                /* @__PURE__ */ jsx("span", { "aria-hidden": "true", children: headerSortSymbol(c.id, sort) })
               ]
             }
           ) : c.label
@@ -243,7 +251,7 @@ function DataTable({
       );
     }) }) }),
     /* @__PURE__ */ jsx("tbody", { children: ordered.map((r) => /* @__PURE__ */ jsx("tr", { children: columns.map((c) => {
-      const { isNumeric, align } = colMeta(c);
+      const { isNumeric, align } = columnMeta(c);
       return /* @__PURE__ */ jsx(
         "td",
         {
@@ -257,14 +265,113 @@ function DataTable({
     }) }, r.id)) })
   ] });
 }
-function Legend({
-  label,
-  seriesIndex = 1
-}) {
+function Legend({ label, seriesIndex = 1 }) {
   return /* @__PURE__ */ jsxs("span", { className: "yg-legend", "data-series": (seriesIndex - 1) % 8 + 1, children: [
     /* @__PURE__ */ jsx("i", { "aria-hidden": "true" }),
     label
   ] });
+}
+function isFiniteReading(value) {
+  return value !== null && Number.isFinite(value);
+}
+function buildChartPlot(activeSeries) {
+  const numeric = activeSeries.flatMap(
+    (s) => s.points.flatMap((p) => isFiniteReading(p.value) ? [p.value] : [])
+  );
+  const lower = numeric.reduce((minimum, value) => Math.min(minimum, value), 0);
+  const upper = numeric.reduce((maximum, value) => Math.max(maximum, value), 0);
+  const magnitude = Math.max(1, Math.abs(lower), Math.abs(upper));
+  const scaledLower = lower / magnitude;
+  const range = upper / magnitude - scaledLower || 1;
+  const xy = (v, i, total) => [
+    8 + 224 * i / Math.max(1, total - 1),
+    67 - 60 * (v / magnitude - scaledLower) / range
+  ];
+  const builtSeries = activeSeries.map((s, seriesIdx) => {
+    let path = "";
+    let start = true;
+    const dots = [];
+    s.points.forEach((p, i) => {
+      if (!isFiniteReading(p.value)) {
+        start = true;
+        return;
+      }
+      const [x, y] = xy(p.value, i, s.points.length);
+      path += `${(start ? "M" : "L") + x} ${y} `;
+      start = false;
+      dots.push({ id: p.id, x, y });
+    });
+    return { ...s, path, dots, colorSlot: seriesIdx % 8 + 1 };
+  });
+  return { numeric, lower, upper, xy, builtSeries };
+}
+function buildChartTableData(primaryPoints, builtSeries, unit, locale, emptyLabel) {
+  const formatPoint = (point) => point && isFiniteReading(point.value) ? formatNumber(point.value, { locale, maximumFractionDigits: 20 }) : emptyLabel;
+  const columns = builtSeries.length > 1 ? [
+    { id: "time", label: "Time" },
+    ...builtSeries.map((s) => ({
+      id: s.id,
+      label: `${s.label} (${unit})`,
+      numeric: true
+    }))
+  ] : [
+    { id: "time", label: "Time" },
+    { id: "value", label: unit, numeric: true }
+  ];
+  const rows = primaryPoints.map((p, idx) => ({
+    id: p.id,
+    cells: builtSeries.length > 1 ? {
+      time: p.label,
+      ...Object.fromEntries(builtSeries.map((s) => [s.id, formatPoint(s.points[idx])]))
+    } : {
+      time: p.label,
+      value: formatPoint(p)
+    }
+  }));
+  return { columns, rows };
+}
+function ChartRangeAxis({
+  primaryPoints,
+  hasNumeric,
+  tick,
+  tickIndex,
+  missingIndex,
+  xy
+}) {
+  const tickPosition = (index) => cssVars({
+    "--yg-chart-tick-position": `${100 * xy(0, index, primaryPoints.length)[0] / 240}%`
+  });
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      className: "yg-chart-range",
+      "data-dense": primaryPoints.length <= 7 || void 0,
+      "aria-hidden": "true",
+      children: primaryPoints.length <= 7 && hasNumeric ? primaryPoints.map((point, index) => {
+        const isMissing = !isFiniteReading(point.value);
+        const isInteriorTarget = index === tickIndex && tick;
+        return /* @__PURE__ */ jsxs(
+          "span",
+          {
+            className: isInteriorTarget ? "yg-chart-interior-tick yg-chart-tick" : "yg-chart-tick",
+            style: isInteriorTarget ? tickPosition(index) : void 0,
+            children: [
+              point.label,
+              isMissing && /* @__PURE__ */ jsx("small", { children: "No reading" })
+            ]
+          },
+          point.id
+        );
+      }) : /* @__PURE__ */ jsxs(Fragment, { children: [
+        /* @__PURE__ */ jsx("span", { children: primaryPoints[0]?.label }),
+        tick && hasNumeric && /* @__PURE__ */ jsxs("span", { className: "yg-chart-interior-tick", style: tickPosition(tickIndex), children: [
+          tick.label,
+          missingIndex >= 0 && /* @__PURE__ */ jsx("small", { children: "No reading" })
+        ] }),
+        /* @__PURE__ */ jsx("span", { children: primaryPoints.length > 1 ? primaryPoints.at(-1)?.label : void 0 })
+      ] })
+    }
+  );
 }
 function Chart({
   title,
@@ -283,34 +390,7 @@ function Chart({
   const id = useId();
   const activeSeries = seriesList && seriesList.length > 0 ? seriesList : [{ id: "primary", label: series, points }];
   const primaryPoints = activeSeries[0]?.points ?? points;
-  const numeric = activeSeries.flatMap(
-    (s) => s.points.flatMap((p) => p.value !== null && Number.isFinite(p.value) ? [p.value] : [])
-  );
-  const lower = numeric.reduce((minimum, value) => Math.min(minimum, value), 0);
-  const upper = numeric.reduce((maximum, value) => Math.max(maximum, value), 0);
-  const magnitude = Math.max(1, Math.abs(lower), Math.abs(upper));
-  const scaledLower = lower / magnitude;
-  const range = upper / magnitude - scaledLower || 1;
-  const xy = (v, i, total) => [
-    8 + 224 * i / Math.max(1, total - 1),
-    67 - 60 * (v / magnitude - scaledLower) / range
-  ];
-  const builtSeries = activeSeries.map((s, seriesIdx) => {
-    let path = "";
-    let start = true;
-    const dots = [];
-    s.points.forEach((p, i) => {
-      if (p.value === null || !Number.isFinite(p.value)) {
-        start = true;
-        return;
-      }
-      const [x, y] = xy(p.value, i, s.points.length);
-      path += (start ? "M" : "L") + x + " " + y + " ";
-      start = false;
-      dots.push({ id: p.id, x, y });
-    });
-    return { ...s, path, dots, colorSlot: seriesIdx % 8 + 1 };
-  });
+  const { numeric, lower, upper, xy, builtSeries } = buildChartPlot(activeSeries);
   if (presentation === "sparkline") {
     return /* @__PURE__ */ jsxs("figure", { className: cx("yg-chart yg-chart-sparkline", className), "aria-labelledby": id, children: [
       /* @__PURE__ */ jsxs("figcaption", { id, className: "yg-sr-only", children: [
@@ -338,9 +418,10 @@ function Chart({
     ] });
   }
   const interior = primaryPoints.slice(1, -1);
-  const missingIndex = interior.findIndex((point) => point.value === null || !Number.isFinite(point.value));
+  const missingIndex = interior.findIndex((point) => !isFiniteReading(point.value));
   const tickIndex = (missingIndex < 0 ? Math.floor(interior.length / 2) : missingIndex) + 1;
   const tick = primaryPoints.length > 2 ? primaryPoints[tickIndex] : void 0;
+  const tableData = buildChartTableData(primaryPoints, builtSeries, unit, locale, emptyLabel);
   return /* @__PURE__ */ jsxs("figure", { className: cx("yg-chart", className), "aria-labelledby": id, children: [
     /* @__PURE__ */ jsxs("figcaption", { id, children: [
       /* @__PURE__ */ jsx(Heading, { level: 3, children: title }),
@@ -382,38 +463,17 @@ function Chart({
         ] }, s.id))
       ] }),
       numeric.length === 0 && /* @__PURE__ */ jsx("span", { className: "yg-chart-empty", children: "No readings" }),
-      /* @__PURE__ */ jsx("div", { className: "yg-chart-range", "data-dense": primaryPoints.length <= 7 || void 0, "aria-hidden": "true", children: primaryPoints.length <= 7 && numeric.length > 0 ? primaryPoints.map((point, index) => {
-        const isMissing = point.value === null || !Number.isFinite(point.value);
-        const isInteriorTarget = index === tickIndex && tick;
-        return /* @__PURE__ */ jsxs(
-          "span",
-          {
-            className: isInteriorTarget ? "yg-chart-interior-tick yg-chart-tick" : "yg-chart-tick",
-            style: isInteriorTarget ? { "--yg-chart-tick-position": `${100 * xy(0, index, primaryPoints.length)[0] / 240}%` } : void 0,
-            children: [
-              point.label,
-              isMissing && /* @__PURE__ */ jsx("small", { children: "No reading" })
-            ]
-          },
-          point.id
-        );
-      }) : /* @__PURE__ */ jsxs(Fragment, { children: [
-        /* @__PURE__ */ jsx("span", { children: primaryPoints[0]?.label }),
-        tick && numeric.length > 0 && /* @__PURE__ */ jsxs(
-          "span",
-          {
-            className: "yg-chart-interior-tick",
-            style: {
-              "--yg-chart-tick-position": `${100 * xy(0, tickIndex, primaryPoints.length)[0] / 240}%`
-            },
-            children: [
-              tick.label,
-              missingIndex >= 0 && /* @__PURE__ */ jsx("small", { children: "No reading" })
-            ]
-          }
-        ),
-        /* @__PURE__ */ jsx("span", { children: primaryPoints.length > 1 ? primaryPoints.at(-1)?.label : void 0 })
-      ] }) })
+      /* @__PURE__ */ jsx(
+        ChartRangeAxis,
+        {
+          primaryPoints,
+          hasNumeric: numeric.length > 0,
+          tick,
+          tickIndex,
+          missingIndex,
+          xy
+        }
+      )
     ] }),
     /* @__PURE__ */ jsxs("p", { className: "yg-meta", children: [
       source,
@@ -428,35 +488,8 @@ function Chart({
           caption: builtSeries.length > 1 ? title : series,
           locale,
           emptyLabel,
-          columns: builtSeries.length > 1 ? [
-            { id: "time", label: "Time" },
-            ...builtSeries.map((s) => ({
-              id: s.id,
-              label: `${s.label} (${unit})`,
-              numeric: true
-            }))
-          ] : [
-            { id: "time", label: "Time" },
-            { id: "value", label: unit, numeric: true }
-          ],
-          rows: primaryPoints.map((p, idx) => ({
-            id: p.id,
-            cells: builtSeries.length > 1 ? {
-              time: p.label,
-              ...Object.fromEntries(
-                builtSeries.map((s) => {
-                  const pt = s.points[idx];
-                  return [
-                    s.id,
-                    pt && pt.value !== null && Number.isFinite(pt.value) ? formatNumber(pt.value, { locale, maximumFractionDigits: 20 }) : emptyLabel
-                  ];
-                })
-              )
-            } : {
-              time: p.label,
-              value: p.value !== null && Number.isFinite(p.value) ? formatNumber(p.value, { locale, maximumFractionDigits: 20 }) : emptyLabel
-            }
-          }))
+          columns: tableData.columns,
+          rows: tableData.rows
         }
       ) })
     ] })
@@ -534,7 +567,16 @@ function MetricCard({
           splitDecimals
         }
       ),
-      sparkPath && /* @__PURE__ */ jsx("svg", { className: "yg-metric-spark", viewBox: "0 0 120 30", "aria-hidden": "true", children: /* @__PURE__ */ jsx("path", { d: sparkPath, fill: "none", strokeWidth: "1.75", strokeLinecap: "round", strokeLinejoin: "round" }) })
+      sparkPath && /* @__PURE__ */ jsx("svg", { className: "yg-metric-spark", viewBox: "0 0 120 30", "aria-hidden": "true", children: /* @__PURE__ */ jsx(
+        "path",
+        {
+          d: sparkPath,
+          fill: "none",
+          strokeWidth: "1.75",
+          strokeLinecap: "round",
+          strokeLinejoin: "round"
+        }
+      ) })
     ] }),
     detail && /* @__PURE__ */ jsx("span", { className: "yg-help", children: detail })
   ] });

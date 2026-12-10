@@ -7,13 +7,16 @@ const { chromium } = require("playwright-core");
 const root = resolve(__dirname, "..");
 
 function inlineStyles(filePath) {
-  return readFileSync(filePath, "utf8").replace(
-    /^@import "\.\/([^"]+)";$/gm,
-    (_, imported) => inlineStyles(join(dirname(filePath), imported)),
+  return readFileSync(filePath, "utf8").replace(/^@import "\.\/([^"]+)";$/gm, (_, imported) =>
+    inlineStyles(join(dirname(filePath), imported)),
   );
 }
 
-async function buildBundleHtml(entrySource, extraCssFiles = [], title = "Yogurt 0.2.0 Phase 2+3 Verification") {
+async function buildBundleHtml(
+  entrySource,
+  extraCssFiles = [],
+  title = "Yogurt 0.2.0 Phase 2+3 Verification",
+) {
   const js = await build({
     stdin: {
       contents: entrySource,
@@ -499,8 +502,9 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
 `;
 
 (async () => {
-  const recipesHtml = (await buildBundleHtml(recipesHarnessSource, [], "Yogurt 0.2.0 Phase 2+3 Recipes Audit"))
-    .replace("</style>", `\n${recipesPageCss}\n</style>`);
+  const recipesHtml = (
+    await buildBundleHtml(recipesHarnessSource, [], "Yogurt 0.2.0 Phase 2+3 Recipes Audit")
+  ).replace("</style>", `\n${recipesPageCss}\n</style>`);
   const studioHtml = await buildBundleHtml(
     studioHarnessSource,
     [join(root, "apps/guide/vite/studio.css")],
@@ -565,14 +569,33 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
       });
       assert.equal(accessMetrics.ownerBadgeText, "Owner", "Maya Chen must have inline Owner badge");
       assert.equal(accessMetrics.inviteTone, "brand", "Invite button must use tone=brand");
-      assert(Math.abs(accessMetrics.inviteBtnH - 32) <= 1.5 && Math.abs(accessMetrics.inviteSelectH - 32) <= 1.5, `Invite bar height must be 32px: ${JSON.stringify(accessMetrics)}`);
-      assert(Math.abs(accessMetrics.memberSelectH - 28) <= 1.5 && Math.abs(accessMetrics.moreBtnH - 28) <= 1.5, `Member controls must be 28px compact: ${JSON.stringify(accessMetrics)}`);
-      assert(Math.abs(accessMetrics.inviteSelectW - accessMetrics.memberSelectW) <= 1.5, `Role select width mismatch: ${JSON.stringify(accessMetrics)}`);
-      assert(Math.abs(accessMetrics.memberSelectH - accessMetrics.moreBtnH) <= 1.5, `Member control height mismatch: ${JSON.stringify(accessMetrics)}`);
-      assert(Math.abs(accessMetrics.inviteRight - accessMetrics.memberRight) <= 2, `Right edge misaligned: ${JSON.stringify(accessMetrics)}`);
+      assert(
+        Math.abs(accessMetrics.inviteBtnH - 32) <= 1.5 &&
+          Math.abs(accessMetrics.inviteSelectH - 32) <= 1.5,
+        `Invite bar height must be 32px: ${JSON.stringify(accessMetrics)}`,
+      );
+      assert(
+        Math.abs(accessMetrics.memberSelectH - 28) <= 1.5 &&
+          Math.abs(accessMetrics.moreBtnH - 28) <= 1.5,
+        `Member controls must be 28px compact: ${JSON.stringify(accessMetrics)}`,
+      );
+      assert(
+        Math.abs(accessMetrics.inviteSelectW - accessMetrics.memberSelectW) <= 1.5,
+        `Role select width mismatch: ${JSON.stringify(accessMetrics)}`,
+      );
+      assert(
+        Math.abs(accessMetrics.memberSelectH - accessMetrics.moreBtnH) <= 1.5,
+        `Member control height mismatch: ${JSON.stringify(accessMetrics)}`,
+      );
+      assert(
+        Math.abs(accessMetrics.inviteRight - accessMetrics.memberRight) <= 2,
+        `Right edge misaligned: ${JSON.stringify(accessMetrics)}`,
+      );
 
       // Check B: ProjectAccess ActionMenu `...` removal flow (opens ConfirmDialog and removes Devon Park)
-      await page.locator('#probe-project-access button[aria-label="Actions for Devon Park"]').click();
+      await page
+        .locator('#probe-project-access button[aria-label="Actions for Devon Park"]')
+        .click();
       const accessMenu = page.locator(".yg-popup-menu[data-open]");
       await accessMenu.waitFor({ state: "visible" });
       await accessMenu.getByRole("menuitem", { name: "Remove" }).click();
@@ -580,26 +603,36 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
       await confirmDlg.waitFor({ state: "visible" });
       await confirmDlg.getByRole("button", { name: "Remove access" }).click();
       await page.waitForTimeout(80);
-      const devonCount = await page.locator('#probe-project-access button[aria-label="Actions for Devon Park"]').count();
+      const devonCount = await page
+        .locator('#probe-project-access button[aria-label="Actions for Devon Park"]')
+        .count();
       assert.equal(devonCount, 0, "Devon Park must be removed after ConfirmDialog confirmation");
 
       // Check C: Unified Popover API (backward-compat & controlled custom trigger)
       const compatPopBtn = page.getByRole("button", { name: "Quick details" });
       await compatPopBtn.click();
-      await page.locator('.yg-popover[data-open]').waitFor({ state: "visible" });
+      await page.locator(".yg-popover[data-open]").waitFor({ state: "visible" });
       await page.keyboard.press("Escape");
       await page.locator("#pop-custom-trigger").click();
       await page.locator("#pop-close-btn").waitFor({ state: "visible" });
       await page.locator("#pop-close-btn").click();
-      assert.equal(await page.locator('.yg-popover[data-open]').count(), 0, "Controlled Popover must close");
+      assert.equal(
+        await page.locator(".yg-popover[data-open]").count(),
+        0,
+        "Controlled Popover must close",
+      );
 
       // Check D: Toggle resting visible border + surface, SelectionList select-all indeterminate, Slider focus ring
       const controlChecks = await page.evaluate(() => {
         const toggle = document.querySelector("#probe-phase2-controls .yg-toggle");
         const tcs = getComputedStyle(toggle);
-        const selAll = document.querySelector('#probe-phase2-controls .yg-selection-list-all [role="checkbox"]');
+        const selAll = document.querySelector(
+          '#probe-phase2-controls .yg-selection-list-all [role="checkbox"]',
+        );
         const composerTa = document.querySelector("#probe-conversation .yg-composer textarea");
-        const composerSend = document.querySelector('#probe-conversation .yg-composer button[type="submit"]');
+        const composerSend = document.querySelector(
+          '#probe-conversation .yg-composer button[type="submit"]',
+        );
         const tableWrap = document.querySelector("#probe-phase2-controls .yg-table-scroll");
         return {
           toggleBorderStyle: tcs.borderTopStyle,
@@ -609,16 +642,48 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
           composerResize: getComputedStyle(composerTa).resize,
           composerSendTone: composerSend.getAttribute("data-tone"),
           tableBorderStyle: getComputedStyle(tableWrap).borderTopStyle,
-          hasNumericCell: Boolean(document.querySelector('#probe-phase2-controls td[data-kind="numeric"][data-align="end"]')),
+          hasNumericCell: Boolean(
+            document.querySelector(
+              '#probe-phase2-controls td[data-kind="numeric"][data-align="end"]',
+            ),
+          ),
         };
       });
-      assert.equal(controlChecks.toggleBorderStyle, "none", "Toggle must stay borderless by default in 0.3.0");
-      assert.notEqual(controlChecks.toggleBg, "rgba(0, 0, 0, 0)", "Toggle must have visible resting tonal surface");
-      assert.equal(controlChecks.selAllChecked, "mixed", "SelectionList master checkbox must start indeterminate");
-      assert.equal(controlChecks.composerResize, "none", "Composer textarea must have resize: none");
-      assert.equal(controlChecks.composerSendTone, "neutral", "Composer Send button must use monochrome tone=neutral");
-      assert.equal(controlChecks.tableBorderStyle, "none", "DataTable must use borderless tonal container in 0.3.0");
-      assert.equal(controlChecks.hasNumericCell, true, "DataTable must apply data-kind=numeric and data-align=end");
+      assert.equal(
+        controlChecks.toggleBorderStyle,
+        "none",
+        "Toggle must stay borderless by default in 0.3.0",
+      );
+      assert.notEqual(
+        controlChecks.toggleBg,
+        "rgba(0, 0, 0, 0)",
+        "Toggle must have visible resting tonal surface",
+      );
+      assert.equal(
+        controlChecks.selAllChecked,
+        "mixed",
+        "SelectionList master checkbox must start indeterminate",
+      );
+      assert.equal(
+        controlChecks.composerResize,
+        "none",
+        "Composer textarea must have resize: none",
+      );
+      assert.equal(
+        controlChecks.composerSendTone,
+        "neutral",
+        "Composer Send button must use monochrome tone=neutral",
+      );
+      assert.equal(
+        controlChecks.tableBorderStyle,
+        "none",
+        "DataTable must use borderless tonal container in 0.3.0",
+      );
+      assert.equal(
+        controlChecks.hasNumericCell,
+        true,
+        "DataTable must apply data-kind=numeric and data-align=end",
+      );
 
       // Check E: ProjectSettings & AgentProfile unified right-aligned footer [Discard (quiet)] [Save (filled brand)]
       for (const probeId of ["probe-project-settings", "probe-agent-profile"]) {
@@ -641,63 +706,121 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
 
       // Check F: OperationsLibrary & AttentionInbox — framed Card, inline status badges, trailing actions strictly buttons, underline Tabs
       const opsCheck = await page.evaluate(() => {
-        const opsBadgesInActions = document.querySelectorAll("#probe-operations .yg-operations-actions .yg-badge, #probe-attention .yg-operations-actions .yg-badge").length;
-        const opsInlineBadges = document.querySelectorAll("#probe-operations .yg-operations-title-line .yg-badge").length;
-        const attInlineBadges = document.querySelectorAll("#probe-attention .yg-operations-title-line .yg-badge").length;
-        const opsTabsPres = document.querySelector("#probe-operations .yg-tabs").getAttribute("data-presentation");
-        const attTabsPres = document.querySelector("#probe-attention .yg-tabs")?.getAttribute("data-presentation");
-        const attFramed = Boolean(document.querySelector("#probe-attention .yg-card.yg-attention-inbox"));
-        return { opsBadgesInActions, opsInlineBadges, attInlineBadges, opsTabsPres, attTabsPres, attFramed };
+        const opsBadgesInActions = document.querySelectorAll(
+          "#probe-operations .yg-operations-actions .yg-badge, #probe-attention .yg-operations-actions .yg-badge",
+        ).length;
+        const opsInlineBadges = document.querySelectorAll(
+          "#probe-operations .yg-operations-title-line .yg-badge",
+        ).length;
+        const attInlineBadges = document.querySelectorAll(
+          "#probe-attention .yg-operations-title-line .yg-badge",
+        ).length;
+        const opsTabsPres = document
+          .querySelector("#probe-operations .yg-tabs")
+          .getAttribute("data-presentation");
+        const attTabsPres = document
+          .querySelector("#probe-attention .yg-tabs")
+          ?.getAttribute("data-presentation");
+        const attFramed = Boolean(
+          document.querySelector("#probe-attention .yg-card.yg-attention-inbox"),
+        );
+        return {
+          opsBadgesInActions,
+          opsInlineBadges,
+          attInlineBadges,
+          opsTabsPres,
+          attTabsPres,
+          attFramed,
+        };
       });
-      assert.equal(opsCheck.opsBadgesInActions, 0, "Status badges must never live inside trailing actions");
+      assert.equal(
+        opsCheck.opsBadgesInActions,
+        0,
+        "Status badges must never live inside trailing actions",
+      );
       assert(opsCheck.opsInlineBadges >= 2, "Routine status badges must sit inline beside titles");
-      assert(opsCheck.attInlineBadges >= 2, "Attention status badges must sit inline beside titles");
+      assert(
+        opsCheck.attInlineBadges >= 2,
+        "Attention status badges must sit inline beside titles",
+      );
       assert.equal(opsCheck.opsTabsPres, "underline", "OperationsLibrary must use underline Tabs");
       assert.equal(opsCheck.attTabsPres, "underline", "AttentionInbox must use underline Tabs");
       assert.equal(opsCheck.attFramed, true, "AttentionInbox must be framed in Card");
 
       // Check G: ConversationPanel sends via Composer
-      await page.locator("#probe-conversation .yg-composer textarea").fill("Confirmed source timestamp.");
+      await page
+        .locator("#probe-conversation .yg-composer textarea")
+        .fill("Confirmed source timestamp.");
       await page.locator('#probe-conversation .yg-composer button[type="submit"]').click();
       await page.waitForTimeout(80);
       const convText = await page.locator("#probe-conversation .yg-transcript").innerText();
-      assert(convText.includes("Confirmed source timestamp."), "ConversationPanel must send via Composer");
+      assert(
+        convText.includes("Confirmed source timestamp."),
+        "ConversationPanel must send via Composer",
+      );
 
       // Check H: DecisionReview intrinsic right-aligned button (not 100%-stretched)
       const decCheck = await page.evaluate(() => {
         const card = document.querySelector("#probe-decision .yg-card");
         const btn = document.querySelector("#probe-decision .yg-card-footer button");
-        return { cardW: card.getBoundingClientRect().width, btnW: btn.getBoundingClientRect().width };
+        return {
+          cardW: card.getBoundingClientRect().width,
+          btnW: btn.getBoundingClientRect().width,
+        };
       });
-      assert(decCheck.btnW < decCheck.cardW * 0.5, `DecisionReview button stretched: ${JSON.stringify(decCheck)}`);
+      assert(
+        decCheck.btnW < decCheck.cardW * 0.5,
+        `DecisionReview button stretched: ${JSON.stringify(decCheck)}`,
+      );
 
       // Check I: CollectionBrowser ID search
       await page.locator('#probe-collection input[type="search"]').fill("rec-intake-02");
       await page.waitForTimeout(50);
       const colRows = await page.locator("#probe-collection .yg-list .yg-row").allInnerTexts();
       assert.equal(colRows.length, 1, "CollectionBrowser ID search must match single item");
-      assert(colRows[0].includes("Project intake"), `CollectionBrowser ID search mismatch: ${colRows}`);
+      assert(
+        colRows[0].includes("Project intake"),
+        `CollectionBrowser ID search mismatch: ${colRows}`,
+      );
 
       // Check J: RunInspector framed Card + ListRow current without injecting "Selected · " text + styled Trace steps
       const runCheck = await page.evaluate(() => {
         const text = document.querySelector("#probe-run-inspector").innerText;
-        const currentCount = document.querySelectorAll('#probe-run-inspector .yg-row[aria-current="true"]').length;
+        const currentCount = document.querySelectorAll(
+          '#probe-run-inspector .yg-row[aria-current="true"]',
+        ).length;
         const cardCount = document.querySelectorAll("#probe-run-inspector .yg-card").length;
-        const traceBadges = document.querySelectorAll("#probe-run-inspector .yg-trace summary .yg-badge").length;
-        return { hasSelectedPrefix: text.includes("Selected ·"), currentCount, cardCount, traceBadges };
+        const traceBadges = document.querySelectorAll(
+          "#probe-run-inspector .yg-trace summary .yg-badge",
+        ).length;
+        return {
+          hasSelectedPrefix: text.includes("Selected ·"),
+          currentCount,
+          cardCount,
+          traceBadges,
+        };
       });
       assert.equal(runCheck.hasSelectedPrefix, false, 'RunInspector must not inject "Selected · "');
-      assert.equal(runCheck.currentCount, 1, "RunInspector must set aria-current=true on active ListRow");
-      assert(runCheck.cardCount >= 2, "RunInspector must frame both Run history list and detail panel in Cards");
+      assert.equal(
+        runCheck.currentCount,
+        1,
+        "RunInspector must set aria-current=true on active ListRow",
+      );
+      assert(
+        runCheck.cardCount >= 2,
+        "RunInspector must frame both Run history list and detail panel in Cards",
+      );
       assert(runCheck.traceBadges >= 2, "RunInspector Trace steps must render styled Badges");
 
       // Check K: Sidebar separate focus stops & AgentWorkspace frame + soft compact Computer button
       const wsCheck = await page.evaluate(() => {
-        const nested = [...document.querySelectorAll("#probe-sidebar-stops button, #probe-sidebar-stops a")]
-          .some((el) => el.parentElement.closest("button, a"));
+        const nested = [
+          ...document.querySelectorAll("#probe-sidebar-stops button, #probe-sidebar-stops a"),
+        ].some((el) => el.parentElement.closest("button, a"));
         const ws = document.querySelector("#probe-agent-workspace .yg-agent-workspace");
-        const compBtn = [...document.querySelectorAll("#probe-agent-workspace header button[aria-expanded]")]
-          .find((b) => b.textContent.includes("Computer"));
+        const compBtn = [
+          ...document.querySelectorAll("#probe-agent-workspace header button[aria-expanded]"),
+        ].find((b) => b.textContent.includes("Computer"));
         return {
           nested,
           wsBorder: getComputedStyle(ws).borderTopStyle,
@@ -705,26 +828,43 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
           compSize: compBtn?.getAttribute("data-control-size"),
         };
       });
-      assert.equal(wsCheck.nested, false, "SidebarItem must keep link and action as separate focus stops");
-      assert.equal(wsCheck.wsBorder, "none", "AgentWorkspace must render as borderless tonal 2-pane surface in 0.3.0");
+      assert.equal(
+        wsCheck.nested,
+        false,
+        "SidebarItem must keep link and action as separate focus stops",
+      );
+      assert.equal(
+        wsCheck.wsBorder,
+        "none",
+        "AgentWorkspace must render as borderless tonal 2-pane surface in 0.3.0",
+      );
       assert.equal(wsCheck.compEmphasis, "soft", "AgentWorkspace Computer button must be soft");
       assert.equal(wsCheck.compSize, "compact", "AgentWorkspace Computer button must be compact");
 
-      assert.deepEqual(errors, [], `Console/page errors in recipes (${appearance}): ${errors.join("; ")}`);
+      assert.deepEqual(
+        errors,
+        [],
+        `Console/page errors in recipes (${appearance}): ${errors.join("; ")}`,
+      );
       console.log(`Phase 2+3 Recipes (${appearance}) verified.`);
       await context.close();
     }
 
     // 2. Narrow 390px responsiveness check on Recipes (no horizontal overflow)
     {
-      const context = await browser.newContext({ viewport: { width: 390, height: 900 }, colorScheme: "light" });
+      const context = await browser.newContext({
+        viewport: { width: 390, height: 900 },
+        colorScheme: "light",
+      });
       const page = await context.newPage();
       await page.route("http://yogurt.local/**", (route) =>
         route.fulfill({ status: 200, contentType: "text/html", body: recipesHtml }),
       );
       await page.goto("http://yogurt.local/recipes?appearance=light");
       await page.waitForSelector("#probe-project-access");
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
       assert(overflow <= 2, `390px recipes viewport overflowed horizontally by ${overflow}px`);
       await context.close();
     }
@@ -753,9 +893,13 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
       // Verify framed shell, active bot card, monochrome circular Send CTA & compact toolbar buttons
       const studioMetrics = await page.evaluate(() => {
         const shell = document.querySelector(".studio-demo");
-        const activeAgent = document.querySelector('.studio-bot-list .yg-agent-row[aria-current="true"]');
+        const activeAgent = document.querySelector(
+          '.studio-bot-list .yg-agent-row[aria-current="true"]',
+        );
         const sendBtn = document.querySelector('.studio-thread .yg-composer button[type="submit"]');
-        const toolbarBtns = [...document.querySelectorAll(".studio-toolbar button")].map((b) => Math.round(b.getBoundingClientRect().height));
+        const toolbarBtns = [...document.querySelectorAll(".studio-toolbar button")].map((b) =>
+          Math.round(b.getBoundingClientRect().height),
+        );
         return {
           shellBorder: getComputedStyle(shell).borderTopStyle,
           activeBorder: getComputedStyle(activeAgent).borderTopStyle,
@@ -764,9 +908,20 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
         };
       });
       assert.equal(studioMetrics.shellBorder, "solid", "Studio shell must be framed");
-      assert.equal(studioMetrics.activeBorder, "solid", "Active Studio agent item must have hairline border");
-      assert.equal(studioMetrics.sendTone, "neutral", "Studio Composer Send button must be monochrome tone=neutral");
-      assert(studioMetrics.toolbarBtnHeights.every((h) => h <= 34), `Studio toolbar buttons must share compact height: ${JSON.stringify(studioMetrics.toolbarBtnHeights)}`);
+      assert.equal(
+        studioMetrics.activeBorder,
+        "solid",
+        "Active Studio agent item must have hairline border",
+      );
+      assert.equal(
+        studioMetrics.sendTone,
+        "neutral",
+        "Studio Composer Send button must be monochrome tone=neutral",
+      );
+      assert(
+        studioMetrics.toolbarBtnHeights.every((h) => h <= 34),
+        `Studio toolbar buttons must share compact height: ${JSON.stringify(studioMetrics.toolbarBtnHeights)}`,
+      );
 
       if (auditDir) {
         await page.screenshot({
@@ -776,32 +931,70 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
       }
 
       // Exercise Studio views: Tasks, Workflows, Schedule, Files, Usage, Customers, Extensions, Model providers, Settings, Help
-      for (const label of ["Tasks", "Workflows", "Schedule", "Files", "Usage", "Customers", "Extensions", "Model providers", "Settings", "Help"]) {
-        await page.locator(".studio-demo > .yg-sidebar-layout > .yg-sidebar-panel").getByRole("button", { name: label, exact: true }).click();
+      for (const label of [
+        "Tasks",
+        "Workflows",
+        "Schedule",
+        "Files",
+        "Usage",
+        "Customers",
+        "Extensions",
+        "Model providers",
+        "Settings",
+        "Help",
+      ]) {
+        await page
+          .locator(".studio-demo > .yg-sidebar-layout > .yg-sidebar-panel")
+          .getByRole("button", { name: label, exact: true })
+          .click();
       }
-      await page.locator(".studio-demo > .yg-sidebar-layout > .yg-sidebar-panel").getByRole("button", { name: "Customers", exact: true }).click();
+      await page
+        .locator(".studio-demo > .yg-sidebar-layout > .yg-sidebar-panel")
+        .getByRole("button", { name: "Customers", exact: true })
+        .click();
       await page.waitForSelector('[data-view="customers"]:not([hidden]) .yg-table-scroll');
-      await page.locator(".studio-demo > .yg-sidebar-layout > .yg-sidebar-panel").getByRole("button", { name: "Settings", exact: true }).click();
+      await page
+        .locator(".studio-demo > .yg-sidebar-layout > .yg-sidebar-panel")
+        .getByRole("button", { name: "Settings", exact: true })
+        .click();
       await page.waitForSelector('[data-view="settings"]:not([hidden]) .yg-card-footer');
-      await page.locator('[data-view="settings"]').getByRole("switch", { name: "Show agent steps" }).click();
-      await page.locator('[data-view="settings"]').getByRole("button", { name: "Save preferences" }).click();
-      await page.locator('[data-view="settings"]').getByText("Preferences saved.").waitFor({ state: "visible" });
+      await page
+        .locator('[data-view="settings"]')
+        .getByRole("switch", { name: "Show agent steps" })
+        .click();
+      await page
+        .locator('[data-view="settings"]')
+        .getByRole("button", { name: "Save preferences" })
+        .click();
+      await page
+        .locator('[data-view="settings"]')
+        .getByText("Preferences saved.")
+        .waitFor({ state: "visible" });
 
-      assert.deepEqual(errors, [], `Console/page errors in Studio (${appearance}): ${errors.join("; ")}`);
+      assert.deepEqual(
+        errors,
+        [],
+        `Console/page errors in Studio (${appearance}): ${errors.join("; ")}`,
+      );
       console.log(`Sourdough Studio (${appearance}) verified.`);
       await context.close();
     }
 
     // 4. Studio 390px narrow check
     {
-      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: "light" });
+      const context = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        colorScheme: "light",
+      });
       const page = await context.newPage();
       await page.route("http://yogurt.local/**", (route) =>
         route.fulfill({ status: 200, contentType: "text/html", body: studioHtml }),
       );
       await page.goto("http://yogurt.local/studio?appearance=light");
       await page.waitForSelector(".studio-demo");
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
       assert(overflow <= 2, `390px Studio viewport overflowed horizontally by ${overflow}px`);
       await context.close();
     }
@@ -877,12 +1070,21 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
         }
         createRoot(document.getElementById("root")).render(<ExtraSuite />);
       `;
-      const extraHtml = await buildBundleHtml(extraSource, [], "Yogurt 0.2.0 Phase 2+3 Extra Coverage");
-      const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+      const extraHtml = await buildBundleHtml(
+        extraSource,
+        [],
+        "Yogurt 0.2.0 Phase 2+3 Extra Coverage",
+      );
+      const context = await browser.newContext({
+        viewport: { width: 1280, height: 900 },
+        reducedMotion: "reduce",
+      });
       const page = await context.newPage();
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
-      page.on("console", (msg) => { if (msg.type() === "error") errors.push(msg.text()); });
+      page.on("console", (msg) => {
+        if (msg.type() === "error") errors.push(msg.text());
+      });
       await page.route("http://yogurt.local/**", (route) =>
         route.fulfill({ status: 200, contentType: "text/html", body: extraHtml }),
       );
@@ -914,25 +1116,53 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
       await page.locator("#extra-tip-btn").focus();
       await page.locator(".yg-tip[data-open]").waitFor({ state: "visible" });
       await page.locator(".yg-disclosure-trigger").click();
-      assert.equal(await page.locator(".yg-disclosure-trigger").getAttribute("aria-expanded"), "true");
+      assert.equal(
+        await page.locator(".yg-disclosure-trigger").getAttribute("aria-expanded"),
+        "true",
+      );
       await page.locator(".yg-table-sort", { hasText: "Name" }).click();
       assert.equal(await page.locator(".yg-table tbody tr td").first().textContent(), "Alpha");
 
       // ProjectWorkspace underline tabs + inline unread signal dot + ArtifactLibrary pin
-      assert.equal(await page.locator(".yg-project-workspace .yg-tabs").getAttribute("data-presentation"), "underline");
-      assert.equal(await page.locator('.yg-thread-row .yg-row-title-line .yg-signal-dot[aria-label="Unread"]').count(), 1);
+      assert.equal(
+        await page.locator(".yg-project-workspace .yg-tabs").getAttribute("data-presentation"),
+        "underline",
+      );
+      assert.equal(
+        await page
+          .locator('.yg-thread-row .yg-row-title-line .yg-signal-dot[aria-label="Unread"]')
+          .count(),
+        1,
+      );
       await page.locator(".yg-artifact-library .yg-resource-row button[aria-pressed]").click();
-      assert.equal(await page.locator(".yg-artifact-library .yg-resource-row button[aria-pressed]").getAttribute("aria-pressed"), "true");
+      assert.equal(
+        await page
+          .locator(".yg-artifact-library .yg-resource-row button[aria-pressed]")
+          .getAttribute("aria-pressed"),
+        "true",
+      );
 
       // Reduced motion 0s check on animated Phase 2 controls
       const rm = await page.evaluate(() => ({
-        progBar: getComputedStyle(document.querySelector(".yg-progress-track > span")).transitionDuration,
-        progSweep: getComputedStyle(document.querySelector(".yg-progress progress:not([value]) + .yg-progress-track > span")).animationName,
-        discIcon: getComputedStyle(document.querySelector(".yg-disclosure-trigger svg")).transitionDuration,
+        progBar: getComputedStyle(document.querySelector(".yg-progress-track > span"))
+          .transitionDuration,
+        progSweep: getComputedStyle(
+          document.querySelector(".yg-progress progress:not([value]) + .yg-progress-track > span"),
+        ).animationName,
+        discIcon: getComputedStyle(document.querySelector(".yg-disclosure-trigger svg"))
+          .transitionDuration,
       }));
       assert.equal(rm.progBar, "0s", `Progress transition not reduced: ${JSON.stringify(rm)}`);
-      assert.equal(rm.progSweep, "none", `Indeterminate progress animation not reduced: ${JSON.stringify(rm)}`);
-      assert.equal(rm.discIcon, "0s", `Disclosure icon transition not reduced: ${JSON.stringify(rm)}`);
+      assert.equal(
+        rm.progSweep,
+        "none",
+        `Indeterminate progress animation not reduced: ${JSON.stringify(rm)}`,
+      );
+      assert.equal(
+        rm.discIcon,
+        "0s",
+        `Disclosure icon transition not reduced: ${JSON.stringify(rm)}`,
+      );
       assert.deepEqual(errors, [], `Console/page errors in extra coverage: ${errors.join("; ")}`);
       console.log("Phase 2+3 extra interactive & reduced-motion coverage verified.");
       await context.close();

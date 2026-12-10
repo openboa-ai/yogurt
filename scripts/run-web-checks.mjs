@@ -121,9 +121,7 @@ async function worker() {
   }
 }
 
-await Promise.all(
-  Array.from({ length: Math.min(concurrency, selected.length) }, () => worker()),
-);
+await Promise.all(Array.from({ length: Math.min(concurrency, selected.length) }, () => worker()));
 
 const seconds = ((Date.now() - startedAt) / 1000).toFixed(1);
 if (failures.length > 0) {

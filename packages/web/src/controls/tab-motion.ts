@@ -1,4 +1,4 @@
-import { advanceSprings, snap, SPRING_PRESETS, springPreset } from "../foundation/spring-motion.js";
+import { advanceSprings, SPRING_PRESETS, snap, springPreset } from "../foundation/spring-motion.js";
 
 export function animateTabMarker(
   marker: HTMLElement,
@@ -36,16 +36,48 @@ export function animateTabMarker(
     paintMarker();
     frame = moving ? requestAnimationFrame(tick) : 0;
   }
+  function clearActive() {
+    active = null;
+    if (observedTab) {
+      size.unobserve(observedTab);
+      observedTab = null;
+    }
+    marker.removeAttribute("data-ready");
+  }
+  function observeTab(next: HTMLButtonElement) {
+    if (observedTab === next) return;
+    if (observedTab) size.unobserve(observedTab);
+    size.observe(next);
+    observedTab = next;
+  }
+  function configureSprings(direction: boolean) {
+    const lead = direction ? edge : left;
+    const trail = direction ? left : edge;
+    lead.stiffness = SPRING_PRESETS.snappy.stiffness;
+    lead.damping = SPRING_PRESETS.snappy.damping;
+    trail.stiffness = SPRING_PRESETS.gentle.stiffness;
+    trail.damping = SPRING_PRESETS.gentle.damping;
+  }
+  function syncAnimation(shouldSnap: boolean, shouldStop: boolean) {
+    if (shouldSnap) {
+      snap(left, left.target);
+      snap(edge, edge.target);
+      paintMarker();
+    }
+    marker.setAttribute("data-ready", "");
+    if (shouldStop) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    } else if (!frame) {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
   function refresh() {
     if (disposed) return;
     const next = group.querySelector<HTMLButtonElement>(':scope > button[aria-selected="true"]');
-    if (!next || !next.offsetWidth) {
-      active = null;
-      if (observedTab) {
-        size.unobserve(observedTab);
-        observedTab = null;
-      }
-      marker.removeAttribute("data-ready");
+    if (!next?.offsetWidth) {
+      clearActive();
       return;
     }
     const prev = active;
@@ -53,33 +85,13 @@ export function animateTabMarker(
     const previousRow = y;
     const direction = next.offsetLeft >= left.target;
     active = next;
-    if (observedTab !== next) {
-      if (observedTab) size.unobserve(observedTab);
-      size.observe(next);
-      observedTab = next;
-    }
+    observeTab(next);
     measure();
-    if (!dock && changed) {
-      const lead = direction ? edge : left;
-      const trail = direction ? left : edge;
-      lead.stiffness = SPRING_PRESETS.snappy.stiffness;
-      lead.damping = SPRING_PRESETS.snappy.damping;
-      trail.stiffness = SPRING_PRESETS.gentle.stiffness;
-      trail.damping = SPRING_PRESETS.gentle.damping;
-    }
-    if (media.matches || !prev || !changed || previousRow !== y) {
-      snap(left, left.target);
-      snap(edge, edge.target);
-      paintMarker();
-    }
-    marker.setAttribute("data-ready", "");
-    if (media.matches || !changed) {
-      cancelAnimationFrame(frame);
-      frame = 0;
-    } else if (!frame) {
-      last = performance.now();
-      frame = requestAnimationFrame(tick);
-    }
+    if (!dock && changed) configureSprings(direction);
+    syncAnimation(
+      media.matches || !prev || !changed || previousRow !== y,
+      media.matches || !changed,
+    );
   }
 
   const mutations = new MutationObserver(refresh);

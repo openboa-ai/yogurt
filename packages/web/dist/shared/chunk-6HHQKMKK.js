@@ -2,18 +2,18 @@
 import {
   Checkbox,
   SearchField
-} from "./chunk-5VHFIHTK.js";
+} from "./chunk-HJ6EXUJY.js";
 import {
   words
 } from "./chunk-5GJUJT3P.js";
 import {
   Button
-} from "./chunk-SVMJUATF.js";
+} from "./chunk-H6Z4L3OE.js";
 import {
   Heading,
   Stack,
   cx
-} from "./chunk-JVQ4C7XV.js";
+} from "./chunk-A6E3XWHR.js";
 
 // packages/web/src/patterns/collections.tsx
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
@@ -26,7 +26,7 @@ function FilterBar({
   hiddenLabel = false,
   children
 }) {
-  return /* @__PURE__ */ jsxs("div", { className: "yg-filter", role: "search", "aria-label": label, children: [
+  return /* @__PURE__ */ jsxs("search", { className: "yg-filter", "aria-label": label, children: [
     /* @__PURE__ */ jsx(
       SearchField,
       {
@@ -47,15 +47,59 @@ function List({
   className,
   children
 }) {
+  return /* @__PURE__ */ jsx("ul", { "aria-label": label, className: cx("yg-list", className), "data-divided": divided || void 0, children });
+}
+function ListRowTrigger({
+  href,
+  onActivate,
+  current,
+  className,
+  children
+}) {
+  if (href) {
+    return /* @__PURE__ */ jsx("a", { className, href, "aria-current": current || void 0, children });
+  }
   return /* @__PURE__ */ jsx(
-    "ul",
+    "button",
     {
-      "aria-label": label,
-      className: cx("yg-list", className),
-      "data-divided": divided || void 0,
+      type: "button",
+      className,
+      onClick: onActivate,
+      "aria-current": current || void 0,
       children
     }
   );
+}
+function ListRowMain({
+  title,
+  inlineMeta,
+  description,
+  leading,
+  trailing,
+  hasSiblingEnd
+}) {
+  return /* @__PURE__ */ jsxs(Fragment, { children: [
+    leading && /* @__PURE__ */ jsx("span", { className: "yg-leading", children: leading }),
+    /* @__PURE__ */ jsxs("span", { className: "yg-row-label", children: [
+      /* @__PURE__ */ jsxs("span", { className: "yg-row-title-line", children: [
+        /* @__PURE__ */ jsx("span", { className: "yg-row-title", children: title }),
+        inlineMeta && /* @__PURE__ */ jsx("span", { className: "yg-row-inline-meta", children: inlineMeta })
+      ] }),
+      description && /* @__PURE__ */ jsx("span", { className: "yg-help", children: description })
+    ] }),
+    !hasSiblingEnd && trailing && /* @__PURE__ */ jsx("span", { className: "yg-trailing", children: trailing })
+  ] });
+}
+function ListRowEnd({
+  value,
+  trailing,
+  actions
+}) {
+  return /* @__PURE__ */ jsxs("span", { className: "yg-row-end", children: [
+    value && /* @__PURE__ */ jsx("span", { className: "yg-row-value", children: value }),
+    trailing && /* @__PURE__ */ jsx("span", { className: "yg-trailing", children: trailing }),
+    actions && /* @__PURE__ */ jsx("span", { className: "yg-row-actions", children: actions })
+  ] });
 }
 function ListRow({
   title,
@@ -72,51 +116,43 @@ function ListRow({
   className
 }) {
   const hasSiblingEnd = Boolean(value || actions);
-  const labelSlot = /* @__PURE__ */ jsxs("span", { className: "yg-row-label", children: [
-    /* @__PURE__ */ jsxs("span", { className: "yg-row-title-line", children: [
-      /* @__PURE__ */ jsx("span", { className: "yg-row-title", children: title }),
-      inlineMeta && /* @__PURE__ */ jsx("span", { className: "yg-row-inline-meta", children: inlineMeta })
-    ] }),
-    description && /* @__PURE__ */ jsx("span", { className: "yg-help", children: description })
-  ] });
-  const mainContents = /* @__PURE__ */ jsxs(Fragment, { children: [
-    leading && /* @__PURE__ */ jsx("span", { className: "yg-leading", children: leading }),
-    labelSlot,
-    !hasSiblingEnd && trailing && /* @__PURE__ */ jsx("span", { className: "yg-trailing", children: trailing })
-  ] });
-  const endSlots = hasSiblingEnd || trailing && hasSiblingEnd ? /* @__PURE__ */ jsxs("span", { className: "yg-row-end", children: [
-    value && /* @__PURE__ */ jsx("span", { className: "yg-row-value", children: value }),
-    trailing && /* @__PURE__ */ jsx("span", { className: "yg-trailing", children: trailing }),
-    actions && /* @__PURE__ */ jsx("span", { className: "yg-row-actions", children: actions })
-  ] }) : null;
-  if ((href || onActivate) && hasSiblingEnd) {
-    return /* @__PURE__ */ jsx("li", { className: cx("yg-list-item", className), "data-separator": separator || void 0, children: /* @__PURE__ */ jsxs("div", { className: "yg-row yg-row-split", "data-current": current || void 0, children: [
-      href ? /* @__PURE__ */ jsx("a", { className: "yg-row-trigger", href, "aria-current": current || void 0, children: mainContents }) : /* @__PURE__ */ jsx(
-        "button",
+  const mainContents = /* @__PURE__ */ jsx(
+    ListRowMain,
+    {
+      title,
+      inlineMeta,
+      description,
+      leading,
+      trailing,
+      hasSiblingEnd
+    }
+  );
+  const endSlots = hasSiblingEnd ? /* @__PURE__ */ jsx(ListRowEnd, { value, trailing, actions }) : null;
+  const interactive = Boolean(href || onActivate);
+  let rowContent;
+  if (interactive && hasSiblingEnd) {
+    rowContent = /* @__PURE__ */ jsxs("div", { className: "yg-row yg-row-split", "data-current": current || void 0, children: [
+      /* @__PURE__ */ jsx(
+        ListRowTrigger,
         {
-          type: "button",
+          href,
+          onActivate,
+          current,
           className: "yg-row-trigger",
-          onClick: onActivate,
-          "aria-current": current || void 0,
           children: mainContents
         }
       ),
       endSlots
-    ] }) });
+    ] });
+  } else if (interactive) {
+    rowContent = /* @__PURE__ */ jsx(ListRowTrigger, { href, onActivate, current, className: "yg-row", children: mainContents });
+  } else {
+    rowContent = /* @__PURE__ */ jsxs("div", { className: "yg-row", "data-current": current || void 0, children: [
+      mainContents,
+      endSlots
+    ] });
   }
-  return /* @__PURE__ */ jsx("li", { className: cx("yg-list-item", className), "data-separator": separator || void 0, children: href ? /* @__PURE__ */ jsx("a", { className: "yg-row", href, "aria-current": current || void 0, children: mainContents }) : onActivate ? /* @__PURE__ */ jsx(
-    "button",
-    {
-      type: "button",
-      className: "yg-row",
-      onClick: onActivate,
-      "aria-current": current || void 0,
-      children: mainContents
-    }
-  ) : /* @__PURE__ */ jsxs("div", { className: "yg-row", "data-current": current || void 0, children: [
-    mainContents,
-    endSlots
-  ] }) });
+  return /* @__PURE__ */ jsx("li", { className: cx("yg-list-item", className), "data-separator": separator || void 0, children: rowContent });
 }
 function SelectionList({
   label,

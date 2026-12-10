@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
-import { marks, agents } from "./art-data.js";
 import { type AgentColor, type AgentVariant } from "./agent-family-data.js";
 import { agentPresenceLabels } from "./agent-motion-data.js";
+import { agents, marks } from "./art-data.js";
 export type Project = keyof typeof marks;
 export declare function getAgentFamily(): {
     colors: {

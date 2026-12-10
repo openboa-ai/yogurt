@@ -1,27 +1,31 @@
 "use client";
 import {
+  Button
+} from "./chunk-H6Z4L3OE.js";
+import {
+  Icon,
+  cx
+} from "./chunk-A6E3XWHR.js";
+import {
   SPRING_PRESETS,
   advanceSprings,
   snap,
   springPreset
-} from "./chunk-3WO2DGHS.js";
-import {
-  Button
-} from "./chunk-SVMJUATF.js";
-import {
-  Icon,
-  cx
-} from "./chunk-JVQ4C7XV.js";
+} from "./chunk-RQDDDIKW.js";
 
 // packages/web/src/controls/navigation.tsx
-import { useLayoutEffect, useRef } from "react";
-import { SegmentedControl as SDKSegment, SegmentedControlItem, SegmentedControlIndicator } from "@ui-sdk/react/segmented-control";
-import { Tabs as SDKTabs, TabsList, TabsPanel, TabsTab, TabsIndicator } from "@ui-sdk/react/tabs";
 import {
-  Pagination as SDKPagination,
   PaginationNext,
-  PaginationPrevious
+  PaginationPrevious,
+  Pagination as SDKPagination
 } from "@ui-sdk/react/pagination";
+import {
+  SegmentedControl as SDKSegment,
+  SegmentedControlIndicator,
+  SegmentedControlItem
+} from "@ui-sdk/react/segmented-control";
+import { Tabs as SDKTabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
+import { useLayoutEffect, useRef } from "react";
 
 // packages/web/src/controls/tab-motion.ts
 function animateTabMarker(marker, group, profile) {
@@ -55,16 +59,48 @@ function animateTabMarker(marker, group, profile) {
     paintMarker();
     frame = moving ? requestAnimationFrame(tick) : 0;
   }
+  function clearActive() {
+    active = null;
+    if (observedTab) {
+      size.unobserve(observedTab);
+      observedTab = null;
+    }
+    marker.removeAttribute("data-ready");
+  }
+  function observeTab(next) {
+    if (observedTab === next) return;
+    if (observedTab) size.unobserve(observedTab);
+    size.observe(next);
+    observedTab = next;
+  }
+  function configureSprings(direction) {
+    const lead = direction ? edge : left;
+    const trail = direction ? left : edge;
+    lead.stiffness = SPRING_PRESETS.snappy.stiffness;
+    lead.damping = SPRING_PRESETS.snappy.damping;
+    trail.stiffness = SPRING_PRESETS.gentle.stiffness;
+    trail.damping = SPRING_PRESETS.gentle.damping;
+  }
+  function syncAnimation(shouldSnap, shouldStop) {
+    if (shouldSnap) {
+      snap(left, left.target);
+      snap(edge, edge.target);
+      paintMarker();
+    }
+    marker.setAttribute("data-ready", "");
+    if (shouldStop) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    } else if (!frame) {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
   function refresh() {
     if (disposed) return;
     const next = group.querySelector(':scope > button[aria-selected="true"]');
-    if (!next || !next.offsetWidth) {
-      active = null;
-      if (observedTab) {
-        size.unobserve(observedTab);
-        observedTab = null;
-      }
-      marker.removeAttribute("data-ready");
+    if (!next?.offsetWidth) {
+      clearActive();
       return;
     }
     const prev = active;
@@ -72,33 +108,13 @@ function animateTabMarker(marker, group, profile) {
     const previousRow = y;
     const direction = next.offsetLeft >= left.target;
     active = next;
-    if (observedTab !== next) {
-      if (observedTab) size.unobserve(observedTab);
-      size.observe(next);
-      observedTab = next;
-    }
+    observeTab(next);
     measure();
-    if (!dock && changed) {
-      const lead = direction ? edge : left;
-      const trail = direction ? left : edge;
-      lead.stiffness = SPRING_PRESETS.snappy.stiffness;
-      lead.damping = SPRING_PRESETS.snappy.damping;
-      trail.stiffness = SPRING_PRESETS.gentle.stiffness;
-      trail.damping = SPRING_PRESETS.gentle.damping;
-    }
-    if (media.matches || !prev || !changed || previousRow !== y) {
-      snap(left, left.target);
-      snap(edge, edge.target);
-      paintMarker();
-    }
-    marker.setAttribute("data-ready", "");
-    if (media.matches || !changed) {
-      cancelAnimationFrame(frame);
-      frame = 0;
-    } else if (!frame) {
-      last = performance.now();
-      frame = requestAnimationFrame(tick);
-    }
+    if (!dock && changed) configureSprings(direction);
+    syncAnimation(
+      media.matches || !prev || !changed || previousRow !== y,
+      media.matches || !changed
+    );
   }
   const mutations = new MutationObserver(refresh);
   mutations.observe(group, {
@@ -195,6 +211,20 @@ function SegmentedControl({
     }
   );
 }
+function nextTabIndex(key, index, length, step) {
+  switch (key) {
+    case "ArrowRight":
+      return (index + step + length) % length;
+    case "ArrowLeft":
+      return (index - step + length) % length;
+    case "Home":
+      return 0;
+    case "End":
+      return length - 1;
+    default:
+      return void 0;
+  }
+}
 function Tabs({
   label,
   items,
@@ -206,7 +236,8 @@ function Tabs({
   const list = useRef(null);
   const marker = useRef(null);
   useLayoutEffect(() => {
-    if (list.current && marker.current) return animateTabMarker(marker.current, list.current, presentation);
+    if (!list.current || !marker.current) return void 0;
+    return animateTabMarker(marker.current, list.current, presentation);
   }, [presentation]);
   const enabled = items.filter((o) => !o.disabled);
   const selected = enabled.some((i) => i.id === value) ? value : enabled[0]?.id;
@@ -226,6 +257,7 @@ function Tabs({
             ref: list,
             "aria-label": label,
             onKeyDownCapture: (event) => {
+              if (!(event.target instanceof HTMLElement)) return;
               const current = event.target.closest('[role="tab"]');
               if (!items.some((item) => item.disabled)) return;
               if (!current || !event.currentTarget.contains(current) || !enabled.length || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
@@ -234,15 +266,11 @@ function Tabs({
               const index = enabled.findIndex((item) => item.id === current.dataset.ygTabId);
               if (index < 0) return;
               const step = getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1;
-              const next = {
-                ArrowRight: (index + step + enabled.length) % enabled.length,
-                ArrowLeft: (index - step + enabled.length) % enabled.length,
-                Home: 0,
-                End: enabled.length - 1
-              }[event.key];
-              if (next === void 0) return;
+              const next = nextTabIndex(event.key, index, enabled.length, step);
+              const target = next === void 0 ? void 0 : enabled[next];
+              if (!target) return;
               event.preventDefault();
-              const id = enabled[next].id;
+              const id = target.id;
               [...event.currentTarget.querySelectorAll('[role="tab"]')].find((tab) => tab.dataset.ygTabId === id)?.focus();
               onValueChange(id);
             },
@@ -292,26 +320,14 @@ function Pagination({
       pageCount: pages,
       onPageChange: (next) => onPageChange(next),
       children: [
-        /* @__PURE__ */ jsx(
-          PaginationPrevious,
-          {
-            render: /* @__PURE__ */ jsx(Button, { emphasis: "quiet", size: "compact", disabled: page <= 1 }),
-            children: "Previous"
-          }
-        ),
+        /* @__PURE__ */ jsx(PaginationPrevious, { render: /* @__PURE__ */ jsx(Button, { emphasis: "quiet", size: "compact", disabled: page <= 1 }), children: "Previous" }),
         /* @__PURE__ */ jsxs("span", { className: "yg-meta", "aria-live": "polite", children: [
           /* @__PURE__ */ jsx("span", { className: "yg-pagination-value", children: page }, page),
           " ",
           "of ",
           pages
         ] }),
-        /* @__PURE__ */ jsx(
-          PaginationNext,
-          {
-            render: /* @__PURE__ */ jsx(Button, { emphasis: "quiet", size: "compact", disabled: page >= pages }),
-            children: "Next"
-          }
-        )
+        /* @__PURE__ */ jsx(PaginationNext, { render: /* @__PURE__ */ jsx(Button, { emphasis: "quiet", size: "compact", disabled: page >= pages }), children: "Next" })
       ]
     }
   );

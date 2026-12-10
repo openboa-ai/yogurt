@@ -1,2 +1,3 @@
 import "../agent-family.css";
-export { AgentFamily as default } from "../agent-family";
+
+export { AgentFamily } from "../agent-family";

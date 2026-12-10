@@ -1,8 +1,8 @@
 "use client";
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Button as SDKButton } from "@ui-sdk/react/button";
 import { Input as SDKInput } from "@ui-sdk/react/input";
 import { Toggle as SDKToggle } from "@ui-sdk/react/toggle";
+import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "../foundation/foundation.js";
 import {
   AgentAvatar,
@@ -45,28 +45,34 @@ export function AgentGlyph({
   const stageSize = size + (orbitActive ? 12 : 4);
 
   if (isBoard) {
+    const boardClass = `yg-agent-glyph yg-agent-glyph-board ${className}`.trim();
+    const boardStyle = { inlineSize: size, blockSize: size };
+    const boardSvg = (
+      <svg viewBox="0 0 36 36" width={size} height={size} aria-hidden="true">
+        <rect
+          x="4"
+          y="4"
+          width="28"
+          height="28"
+          rx="8"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.3"
+          strokeDasharray="3 2.5"
+        />
+        <circle cx="18" cy="18" r="4" fill="currentColor" />
+      </svg>
+    );
+    if (label) {
+      return (
+        <span className={boardClass} style={boardStyle} role="img" aria-label={label}>
+          {boardSvg}
+        </span>
+      );
+    }
     return (
-      <span
-        className={`yg-agent-glyph yg-agent-glyph-board ${className}`.trim()}
-        style={{ inlineSize: size, blockSize: size }}
-        role={label ? "img" : undefined}
-        aria-label={label || undefined}
-        aria-hidden={label ? undefined : true}
-      >
-        <svg viewBox="0 0 36 36" width={size} height={size} aria-hidden="true">
-          <rect
-            x="4"
-            y="4"
-            width="28"
-            height="28"
-            rx="8"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.3"
-            strokeDasharray="3 2.5"
-          />
-          <circle cx="18" cy="18" r="4" fill="currentColor" />
-        </svg>
+      <span className={boardClass} style={boardStyle} aria-hidden="true">
+        {boardSvg}
       </span>
     );
   }
@@ -117,13 +123,10 @@ export function AgentGlyph({
           label={label}
         />
       </span>
-      {statusTone && (statusTone === "danger" || statusTone === "warning" || statusTone === "brand") && (
-        <span
-          className="yg-agent-glyph-dot"
-          data-tone={statusTone}
-          aria-hidden="true"
-        />
-      )}
+      {statusTone &&
+        (statusTone === "danger" || statusTone === "warning" || statusTone === "brand") && (
+          <span className="yg-agent-glyph-dot" data-tone={statusTone} aria-hidden="true" />
+        )}
     </span>
   );
 }
@@ -161,11 +164,7 @@ export function AgentRelay({
   const glyphSize = size === "sm" ? 28 : 34;
 
   return (
-    <div
-      className={`yg-agent-relay ${className}`.trim()}
-      data-size={size}
-      aria-label={label}
-    >
+    <section className={`yg-agent-relay ${className}`.trim()} data-size={size} aria-label={label}>
       {steps.map((step, idx) => {
         const clickable = Boolean(onSelectStep && !step.isBoard);
         return (
@@ -176,19 +175,20 @@ export function AgentRelay({
                 data-active={step.edgeActive ? "true" : "false"}
                 aria-hidden="true"
               >
-                {step.edgeLabel && (
-                  <span className="yg-relay-edge-cap">{step.edgeLabel}</span>
-                )}
-                <svg className="yg-relay-svg" viewBox="0 0 104 18" preserveAspectRatio="none">
+                {step.edgeLabel && <span className="yg-relay-edge-cap">{step.edgeLabel}</span>}
+                <svg
+                  className="yg-relay-svg"
+                  viewBox="0 0 104 18"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
                   <path
                     d="M 2 9 C 30 9, 68 9, 96 9"
                     className="yg-relay-filament"
                     data-active={step.edgeActive ? "true" : "false"}
                   />
                   <path d="M 91 5.5 L 98 9 L 91 12.5" className="yg-relay-arrow" />
-                  {step.edgeActive && (
-                    <circle r="2.2" cy="9" cx="12" className="yg-relay-bead" />
-                  )}
+                  {step.edgeActive && <circle r="2.2" cy="9" cx="12" className="yg-relay-bead" />}
                 </svg>
               </div>
             )}
@@ -232,7 +232,7 @@ export function AgentRelay({
           </div>
         );
       })}
-    </div>
+    </section>
   );
 }
 
@@ -282,296 +282,512 @@ export interface AgentMeshProps {
   className?: string;
 }
 
-export function AgentMesh({
-  nodes,
-  edges,
-  variant = "canvas",
-  density = "spacious",
-  label = "Agent collaboration network",
-  selectedId: controlledSelectedId,
-  onSelectNode,
-  onOpenNode,
-  renderPeek,
-  className = "",
-}: AgentMeshProps) {
-  const [internalSelected, setInternalSelected] = useState<string | null>(null);
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const selectedId = controlledSelectedId !== undefined ? controlledSelectedId : internalSelected;
-  const focusId = hoveredId ?? selectedId;
+interface PositionedMeshNode {
+  node: AgentMeshNode;
+  x: number;
+  y: number;
+  r: number;
+}
 
-  const setSelected = (next: string | null) => {
-    if (controlledSelectedId === undefined) setInternalSelected(next);
-    onSelectNode?.(next);
+const MESH_EDGE_KIND_RANK: Record<AgentMeshEdgeKind, number> = {
+  blocker: 5,
+  escalation: 4,
+  peer_review: 3,
+  delegation: 2,
+  authority: 1,
+};
+
+function formatMeshNodeAriaLabel(node: AgentMeshNode): string {
+  const parts = [node.name];
+  if (node.role) parts.push(node.role);
+  if (node.statusLabel) parts.push(node.statusLabel);
+  return parts.join(", ");
+}
+
+function resolveMeshGlyphSize(node: AgentMeshNode, isCompact: boolean): number {
+  if (node.isBoard) return isCompact ? 28 : 32;
+  if (node.tier === "executive") return isCompact ? 50 : 56;
+  return isCompact ? 42 : 48;
+}
+
+function formatMeshWhisper(node: AgentMeshNode): string | null {
+  if (node.isBoard || !node.focusTitle || node.focusTitle.trim().length === 0) return null;
+  return node.focusTitle.length > 26 ? `${node.focusTitle.slice(0, 25)}…` : node.focusTitle;
+}
+
+const COMPACT_MESH_METRICS = {
+  width: 620,
+  height: 344,
+  boardX: 68,
+  boardR: 28,
+  execXWithBoard: 236,
+  execXSolo: 136,
+  execSpacing: 120,
+  execR: 38,
+  specR: 34,
+  specSoloX: 474,
+  specPairTopY: 96,
+  specPairBottomY: 248,
+  triadSideX: 446,
+  triadMidX: 548,
+  triadTopY: 76,
+  triadBottomY: 268,
+  arcRx: 168,
+  arcRy: 116,
+  arcCx: 390,
+} as const;
+
+const SPACIOUS_MESH_METRICS = {
+  width: 940,
+  height: 436,
+  boardX: 98,
+  boardR: 32,
+  execXWithBoard: 338,
+  execXSolo: 200,
+  execSpacing: 144,
+  execR: 44,
+  specR: 38,
+  specSoloX: 696,
+  specPairTopY: 124,
+  specPairBottomY: 316,
+  triadSideX: 648,
+  triadMidX: 806,
+  triadTopY: 96,
+  triadBottomY: 342,
+  arcRx: 264,
+  arcRy: 154,
+  arcCx: 566,
+} as const;
+
+type MeshMetrics = typeof COMPACT_MESH_METRICS | typeof SPACIOUS_MESH_METRICS;
+
+function computeTriadPosition(
+  idx: number,
+  metrics: MeshMetrics,
+  midY: number,
+): { x: number; y: number } {
+  if (idx === 0) return { x: metrics.triadSideX, y: metrics.triadTopY };
+  if (idx === 1) return { x: metrics.triadMidX, y: midY };
+  return { x: metrics.triadSideX, y: metrics.triadBottomY };
+}
+
+function computeSpecialistPosition(
+  idx: number,
+  specCount: number,
+  metrics: MeshMetrics,
+  midY: number,
+): { x: number; y: number } {
+  if (specCount === 1) return { x: metrics.specSoloX, y: midY };
+  if (specCount === 2) {
+    return {
+      x: metrics.specSoloX,
+      y: idx === 0 ? metrics.specPairTopY : metrics.specPairBottomY,
+    };
+  }
+  if (specCount === 3) return computeTriadPosition(idx, metrics, midY);
+  const t = idx / Math.max(1, specCount - 1);
+  const angle = -0.92 + t * 1.84;
+  return {
+    x: metrics.arcCx + Math.cos(angle) * metrics.arcRx,
+    y: midY + Math.sin(angle) * metrics.arcRy,
   };
+}
 
-  const connectedSet = useMemo(() => {
-    const set = new Set<string>();
-    if (!focusId) return set;
-    set.add(focusId);
-    for (const e of edges) {
-      if (e.from === focusId) set.add(e.to);
-      if (e.to === focusId) set.add(e.from);
+function dedupeMeshEdges(
+  edges: readonly AgentMeshEdge[],
+  pos: Map<string, PositionedMeshNode>,
+): AgentMeshEdge[] {
+  const mergedByPair = new Map<string, AgentMeshEdge>();
+  for (const e of edges) {
+    if (e.from === e.to || !pos.has(e.from) || !pos.has(e.to)) continue;
+    const key = e.from < e.to ? `${e.from}|${e.to}` : `${e.to}|${e.from}`;
+    const prev = mergedByPair.get(key);
+    if (!prev) {
+      mergedByPair.set(key, { ...e });
+      continue;
     }
-    return set;
-  }, [edges, focusId]);
+    const rankDelta = MESH_EDGE_KIND_RANK[e.kind] - MESH_EDGE_KIND_RANK[prev.kind];
+    const pickNew = rankDelta > 0 || (rankDelta === 0 && Boolean(e.active) && !prev.active);
+    mergedByPair.set(key, {
+      ...(pickNew ? e : prev),
+      active: Boolean(prev.active || e.active),
+    });
+  }
+  return [...mergedByPair.values()];
+}
 
-  // Mode A: Serene Horizontal Living Ensemble (for Desk Home)
-  if (variant === "ensemble") {
-    const people = nodes.filter((n) => !n.isBoard);
-    const nCount = Math.max(1, people.length);
-    const indexById = new Map(people.map((n, i) => [n.id, i]));
-    const activeLinks = edges.filter(
-      (e) =>
-        e.kind !== "authority" &&
-        e.to !== "board" &&
-        indexById.has(e.from) &&
-        indexById.has(e.to),
-    );
+function buildSkipTierEdgePath(
+  a: PositionedMeshNode,
+  b: PositionedMeshNode,
+  aTier: "board" | "executive" | "specialist",
+  isCompact: boolean,
+  midY: number,
+  height: number,
+): string {
+  const spec = aTier === "specialist" ? a : b;
+  const board = aTier === "board" ? a : b;
+  const goTop = spec.y <= midY;
+  const archY = goTop ? (isCompact ? 20 : 28) : height - (isCompact ? 20 : 28);
+  const sx = board.x + 12;
+  const sy = board.y + (goTop ? -board.r - 4 : board.r + 4);
+  const tx = spec.x - 16;
+  const ty = spec.y + (goTop ? -spec.r - 4 : spec.r + 4);
+  return `M ${sx} ${sy} C ${sx + 90} ${archY}, ${tx - 90} ${archY}, ${tx} ${ty}`;
+}
 
-    return (
-      <div
-        className={`yg-agent-ensemble ${className}`.trim()}
-        aria-label={label}
-      >
-        {activeLinks.length > 0 && people.length > 1 && (
-          <svg
-            className="yg-ensemble-arcs"
-            viewBox="0 0 1000 56"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            {activeLinks.map((e, idx) => {
-              const iA = indexById.get(e.from)!;
-              const iB = indexById.get(e.to)!;
-              const leftIdx = Math.min(iA, iB);
-              const rightIdx = Math.max(iA, iB);
-              const x1 = ((leftIdx + 0.5) / nCount) * 1000;
-              const x2 = ((rightIdx + 0.5) / nCount) * 1000;
-              const midX = (x1 + x2) / 2;
-              const span = rightIdx - leftIdx;
-              const lift = Math.max(6, 40 - span * 9 - (idx % 3) * 5);
-              const d = `M ${x1} 52 Q ${midX} ${lift} ${x2} 52`;
-              const ignited =
-                focusId !== null
-                  ? e.from === focusId || e.to === focusId
-                  : Boolean(e.active);
-              const dimmed = focusId !== null && !ignited;
-              return (
-                <g key={e.id}>
-                  <path
-                    d={d}
-                    className="yg-mesh-edge"
-                    data-kind={e.kind}
-                    data-active={ignited ? "true" : "false"}
-                    data-dimmed={dimmed ? "true" : "false"}
-                  />
-                </g>
-              );
-            })}
-          </svg>
-        )}
+function buildDirectEdgePath(
+  a: PositionedMeshNode,
+  b: PositionedMeshNode,
+  isCompact: boolean,
+): string {
+  const ay = a.y - 10;
+  const by = b.y - 10;
+  const dx = b.x - a.x;
+  const dy = by - ay;
+  const dist = Math.hypot(dx, dy) || 1;
+  const ux = dx / dist;
+  const uy = dy / dist;
+  const sx = a.x + ux * (a.r + 6);
+  const sy = ay + uy * (a.r + 6);
+  const tx = b.x - ux * (b.r + 6);
+  const ty = by - uy * (b.r + 6);
+  const spanX = Math.abs(tx - sx);
+  if (spanX > 48) {
+    const pull = spanX * 0.44;
+    const dir = tx >= sx ? 1 : -1;
+    return `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${(sx + dir * pull).toFixed(1)} ${sy.toFixed(1)}, ${(tx - dir * pull).toFixed(1)} ${ty.toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}`;
+  }
+  const bow = isCompact ? 34 : 44;
+  return `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${(sx + bow).toFixed(1)} ${(sy + (ty - sy) * 0.3).toFixed(1)}, ${(tx + bow).toFixed(1)} ${(ty - (ty - sy) * 0.3).toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}`;
+}
 
-        <div
-          className="yg-ensemble-row"
-          style={{
-            gridTemplateColumns: `repeat(${Math.min(people.length, 6)}, minmax(0, 1fr))`,
-          }}
-        >
-          {people.map((node) => {
-            const isFocused = focusId === node.id;
-            const isDimmed = focusId !== null && !connectedSet.has(node.id);
-            return (
-              <button
-                key={node.id}
-                type="button"
-                className="yg-ensemble-node"
-                data-focused={isFocused ? "true" : "false"}
-                data-dimmed={isDimmed ? "true" : "false"}
-                aria-label={`${node.name}${node.role ? `, ${node.role}` : ""}${node.statusLabel ? `, ${node.statusLabel}` : ""}`}
-                onClick={() => onOpenNode?.(node.id)}
-                onMouseEnter={() => setHoveredId(node.id)}
-                onMouseLeave={() => setHoveredId(null)}
-                onFocus={() => setHoveredId(node.id)}
-                onBlur={() => setHoveredId(null)}
-              >
-                <AgentGlyph
-                  agent={node.agent}
-                  color={node.color}
-                  state={node.state}
-                  size={50}
-                />
-                <span className="yg-ensemble-name">{node.name}</span>
-                {node.role && <span className="yg-ensemble-role">{node.role}</span>}
-                {node.statusLabel && (
-                  <span className="yg-ensemble-status" data-tone={node.statusTone ?? "neutral"}>
-                    <span className="yg-ensemble-dot" data-tone={node.statusTone ?? "neutral"} aria-hidden="true" />
-                    <span>{node.statusLabel}</span>
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    );
+function buildMeshEdgePath(
+  a: PositionedMeshNode,
+  b: PositionedMeshNode,
+  isCompact: boolean,
+  midY: number,
+  height: number,
+): string {
+  const aTier = a.node.isBoard ? "board" : a.node.tier;
+  const bTier = b.node.isBoard ? "board" : b.node.tier;
+  const isSkipTier =
+    (aTier === "specialist" && bTier === "board") || (aTier === "board" && bTier === "specialist");
+  if (isSkipTier) return buildSkipTierEdgePath(a, b, aTier, isCompact, midY, height);
+  return buildDirectEdgePath(a, b, isCompact);
+}
+
+function computeMeshCanvasLayout(
+  nodes: readonly AgentMeshNode[],
+  edges: readonly AgentMeshEdge[],
+  isCompact: boolean,
+) {
+  const metrics = isCompact ? COMPACT_MESH_METRICS : SPACIOUS_MESH_METRICS;
+  const { width, height } = metrics;
+  const midY = Math.round(height / 2) + 4;
+  const boardNode = nodes.find((n) => n.tier === "board" || n.isBoard) ?? null;
+  const execNodes = nodes.filter((n) => n.tier === "executive" && !n.isBoard);
+  const specNodes = nodes.filter((n) => n.tier === "specialist" && !n.isBoard);
+  const pos = new Map<string, PositionedMeshNode>();
+
+  if (boardNode) {
+    pos.set(boardNode.id, { node: boardNode, x: metrics.boardX, y: midY, r: metrics.boardR });
   }
 
-  // Mode B: Living Minimal Company Floor — Left-to-Right Architectural Studio Space
-  // Zero clunky boxes, zero circular port dots, zero decorative crosshairs, zero edge-over-text collisions.
-  const isCompact = density === "compact";
-  const layout = useMemo(() => {
-    const width = isCompact ? 620 : 940;
-    const height = isCompact ? 344 : 436;
-    const midY = Math.round(height / 2) + 4;
-    const boardNode = nodes.find((n) => n.tier === "board" || n.isBoard) ?? null;
-    const execNodes = nodes.filter((n) => n.tier === "executive" && !n.isBoard);
-    const specNodes = nodes.filter((n) => n.tier === "specialist" && !n.isBoard);
+  const execX = boardNode ? metrics.execXWithBoard : metrics.execXSolo;
+  execNodes.forEach((n, idx) => {
+    const y = midY + (idx - (execNodes.length - 1) / 2) * metrics.execSpacing;
+    pos.set(n.id, { node: n, x: execX, y, r: metrics.execR });
+  });
 
-    const pos = new Map<string, { node: AgentMeshNode; x: number; y: number; r: number }>();
+  specNodes.forEach((n, idx) => {
+    const pt = computeSpecialistPosition(idx, specNodes.length, metrics, midY);
+    pos.set(n.id, { node: n, x: Math.round(pt.x), y: Math.round(pt.y), r: metrics.specR });
+  });
 
-    if (boardNode) {
-      pos.set(boardNode.id, {
-        node: boardNode,
-        x: isCompact ? 68 : 98,
-        y: midY,
-        r: isCompact ? 28 : 32,
-      });
-    }
+  const resolvedEdges: Array<AgentMeshEdge & { d: string }> = [];
+  for (const e of dedupeMeshEdges(edges, pos)) {
+    const a = pos.get(e.from);
+    const b = pos.get(e.to);
+    if (!a || !b) continue;
+    resolvedEdges.push({ ...e, d: buildMeshEdgePath(a, b, isCompact, midY, height) });
+  }
 
-    const execX = boardNode ? (isCompact ? 236 : 338) : (isCompact ? 136 : 200);
-    execNodes.forEach((n, idx) => {
-      const y =
-        execNodes.length === 1
-          ? midY
-          : midY + (idx - (execNodes.length - 1) / 2) * (isCompact ? 120 : 144);
-      pos.set(n.id, { node: n, x: execX, y, r: isCompact ? 38 : 44 });
-    });
+  const focalX = execNodes.length > 0 ? execX : Math.round(width / 2);
+  return { width, height, midY, focalX, positioned: [...pos.values()], resolvedEdges };
+}
 
-    // Arrange specialists along a clean open studio arc on the right floor (generous spacing, zero overlap)
-    const specCount = specNodes.length;
-    specNodes.forEach((n, idx) => {
-      let x: number;
-      let y: number;
-      if (specCount === 1) {
-        x = isCompact ? 474 : 696;
-        y = midY;
-      } else if (specCount === 2) {
-        x = isCompact ? 474 : 696;
-        y = idx === 0 ? (isCompact ? 96 : 124) : (isCompact ? 248 : 316);
-      } else if (specCount === 3) {
-        // Balanced open studio triad: top-right, far-right focal, bottom-right
-        if (idx === 0) {
-          x = isCompact ? 446 : 648;
-          y = isCompact ? 76 : 96;
-        } else if (idx === 1) {
-          x = isCompact ? 548 : 806;
-          y = midY;
-        } else {
-          x = isCompact ? 446 : 648;
-          y = isCompact ? 268 : 342;
-        }
-      } else {
-        const t = idx / Math.max(1, specCount - 1);
-        const angle = -0.92 + t * 1.84;
-        const rx = isCompact ? 168 : 264;
-        const ry = isCompact ? 116 : 154;
-        const cx = isCompact ? 390 : 566;
-        x = cx + Math.cos(angle) * rx;
-        y = midY + Math.sin(angle) * ry;
-      }
-      pos.set(n.id, { node: n, x: Math.round(x), y: Math.round(y), r: isCompact ? 34 : 38 });
-    });
+function EnsembleNodeButton({
+  node,
+  isFocused,
+  isDimmed,
+  onOpenNode,
+  onHover,
+}: {
+  node: AgentMeshNode;
+  isFocused: boolean;
+  isDimmed: boolean;
+  onOpenNode?: (nodeId: string) => void;
+  onHover: (nodeId: string | null) => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="yg-ensemble-node"
+      data-focused={isFocused ? "true" : "false"}
+      data-dimmed={isDimmed ? "true" : "false"}
+      aria-label={formatMeshNodeAriaLabel(node)}
+      onClick={() => onOpenNode?.(node.id)}
+      onMouseEnter={() => onHover(node.id)}
+      onMouseLeave={() => onHover(null)}
+      onFocus={() => onHover(node.id)}
+      onBlur={() => onHover(null)}
+    >
+      <AgentGlyph agent={node.agent} color={node.color} state={node.state} size={50} />
+      <span className="yg-ensemble-name">{node.name}</span>
+      {node.role && <span className="yg-ensemble-role">{node.role}</span>}
+      {node.statusLabel && (
+        <span className="yg-ensemble-status" data-tone={node.statusTone ?? "neutral"}>
+          <span
+            className="yg-ensemble-dot"
+            data-tone={node.statusTone ?? "neutral"}
+            aria-hidden="true"
+          />
+          <span>{node.statusLabel}</span>
+        </span>
+      )}
+    </button>
+  );
+}
 
-    // Deduplicate multi-edges between identical node pairs into ONE clean monochrome filament
-    // (preserves highest operational signal kind and eliminates tangled diamond parallel loops)
-    const kindRank: Record<AgentMeshEdgeKind, number> = {
-      blocker: 5,
-      escalation: 4,
-      peer_review: 3,
-      delegation: 2,
-      authority: 1,
-    };
-    const mergedByPair = new Map<string, AgentMeshEdge>();
-    for (const e of edges) {
-      if (e.from === e.to) continue;
-      if (!pos.has(e.from) || !pos.has(e.to)) continue;
-      const key = e.from < e.to ? `${e.from}|${e.to}` : `${e.to}|${e.from}`;
-      const prev = mergedByPair.get(key);
-      if (!prev) {
-        mergedByPair.set(key, { ...e });
-      } else {
-        const pickNew =
-          kindRank[e.kind] > kindRank[prev.kind] ||
-          (kindRank[e.kind] === kindRank[prev.kind] && Boolean(e.active) && !prev.active);
-        mergedByPair.set(key, {
-          ...(pickNew ? e : prev),
-          active: Boolean(prev.active || e.active),
-        });
-      }
-    }
-
-    const resolvedEdges = [...mergedByPair.values()].map((e) => {
-      const a = pos.get(e.from)!;
-      const b = pos.get(e.to)!;
-      const aTier = a.node.isBoard ? "board" : a.node.tier;
-      const bTier = b.node.isBoard ? "board" : b.node.tier;
-      const isSkipTier =
-        (aTier === "specialist" && bTier === "board") ||
-        (aTier === "board" && bTier === "specialist");
-
-      let d: string;
-      if (isSkipTier) {
-        // Route specialist <-> Board gracefully along top/bottom studio perimeter so it NEVER crosses Executive
-        const spec = aTier === "specialist" ? a : b;
-        const board = aTier === "board" ? a : b;
-        const goTop = spec.y <= midY;
-        const archY = goTop ? (isCompact ? 20 : 28) : height - (isCompact ? 20 : 28);
-        const sx = board.x + (goTop ? 12 : 12);
-        const sy = board.y + (goTop ? -board.r - 4 : board.r + 4);
-        const tx = spec.x - 16;
-        const ty = spec.y + (goTop ? -spec.r - 4 : spec.r + 4);
-        d = `M ${sx} ${sy} C ${sx + 90} ${archY}, ${tx - 90} ${archY}, ${tx} ${ty}`;
-      } else {
-        // Trim cleanly at avatar halo perimeters (offset y upward slightly to center on avatar, away from nameplate!)
-        const ay = a.y - 10;
-        const by = b.y - 10;
-        const dx = b.x - a.x;
-        const dy = by - ay;
-        const dist = Math.hypot(dx, dy) || 1;
-        const ux = dx / dist;
-        const uy = dy / dist;
-        const sx = a.x + ux * (a.r + 6);
-        const sy = ay + uy * (a.r + 6);
-        const tx = b.x - ux * (b.r + 6);
-        const ty = by - uy * (b.r + 6);
-
-        // Gentle architectural S-curve along horizontal axis for calm poise
-        const spanX = Math.abs(tx - sx);
-        if (spanX > 48) {
-          const pull = spanX * 0.44;
-          const dir = tx >= sx ? 1 : -1;
-          d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${(sx + dir * pull).toFixed(1)} ${sy.toFixed(1)}, ${(tx - dir * pull).toFixed(1)} ${ty.toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}`;
-        } else {
-          // Vertical / peer link curves gently outward to the right clear of labels
-          const bow = isCompact ? 34 : 44;
-          d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${(sx + bow).toFixed(1)} ${(sy + (ty - sy) * 0.3).toFixed(1)}, ${(tx + bow).toFixed(1)} ${(ty - (ty - sy) * 0.3).toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}`;
-        }
-      }
-      return { ...e, d };
-    });
-
-    const focalX = execNodes.length > 0 ? execX : Math.round(width / 2);
-    return { width, height, midY, focalX, positioned: [...pos.values()], resolvedEdges };
-  }, [edges, isCompact, nodes]);
-
-  const selectedNode = selectedId ? nodes.find((n) => n.id === selectedId) ?? null : null;
+function AgentMeshEnsemble({
+  nodes,
+  edges,
+  label,
+  className,
+  focusId,
+  connectedSet,
+  onOpenNode,
+  onHover,
+}: {
+  nodes: readonly AgentMeshNode[];
+  edges: readonly AgentMeshEdge[];
+  label: string;
+  className: string;
+  focusId: string | null;
+  connectedSet: Set<string>;
+  onOpenNode?: (nodeId: string) => void;
+  onHover: (nodeId: string | null) => void;
+}) {
+  const people = nodes.filter((n) => !n.isBoard);
+  const nCount = Math.max(1, people.length);
+  const indexById = new Map(people.map((n, i) => [n.id, i]));
+  const activeLinks = edges.filter(
+    (e) =>
+      e.kind !== "authority" && e.to !== "board" && indexById.has(e.from) && indexById.has(e.to),
+  );
 
   return (
-    <div className={`yg-agent-mesh ${className}`.trim()} data-density={density} aria-label={label}>
+    <section className={`yg-agent-ensemble ${className}`.trim()} aria-label={label}>
+      {activeLinks.length > 0 && people.length > 1 && (
+        <svg
+          className="yg-ensemble-arcs"
+          viewBox="0 0 1000 56"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          {activeLinks.map((e, idx) => {
+            const iA = indexById.get(e.from);
+            const iB = indexById.get(e.to);
+            if (iA === undefined || iB === undefined) return null;
+            const leftIdx = Math.min(iA, iB);
+            const rightIdx = Math.max(iA, iB);
+            const x1 = ((leftIdx + 0.5) / nCount) * 1000;
+            const x2 = ((rightIdx + 0.5) / nCount) * 1000;
+            const midX = (x1 + x2) / 2;
+            const span = rightIdx - leftIdx;
+            const lift = Math.max(6, 40 - span * 9 - (idx % 3) * 5);
+            const d = `M ${x1} 52 Q ${midX} ${lift} ${x2} 52`;
+            const ignited =
+              focusId !== null ? e.from === focusId || e.to === focusId : Boolean(e.active);
+            const dimmed = focusId !== null && !ignited;
+            return (
+              <g key={e.id}>
+                <path
+                  d={d}
+                  className="yg-mesh-edge"
+                  data-kind={e.kind}
+                  data-active={ignited ? "true" : "false"}
+                  data-dimmed={dimmed ? "true" : "false"}
+                />
+              </g>
+            );
+          })}
+        </svg>
+      )}
+
       <div
-        className="yg-mesh-canvas"
-        onClick={() => setSelected(null)}
+        className="yg-ensemble-row"
+        style={{
+          gridTemplateColumns: `repeat(${Math.min(people.length, 6)}, minmax(0, 1fr))`,
+        }}
       >
+        {people.map((node) => (
+          <EnsembleNodeButton
+            key={node.id}
+            node={node}
+            isFocused={focusId === node.id}
+            isDimmed={focusId !== null && !connectedSet.has(node.id)}
+            onOpenNode={onOpenNode}
+            onHover={onHover}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function MeshCanvasNodeButton({
+  node,
+  x,
+  y,
+  isCompact,
+  isSelected,
+  isFocused,
+  isDimmed,
+  onSelect,
+  onOpenNode,
+  onHover,
+}: {
+  node: AgentMeshNode;
+  x: number;
+  y: number;
+  isCompact: boolean;
+  isSelected: boolean;
+  isFocused: boolean;
+  isDimmed: boolean;
+  onSelect: (next: string | null) => void;
+  onOpenNode?: (nodeId: string) => void;
+  onHover: (nodeId: string | null) => void;
+}) {
+  const glyphSize = resolveMeshGlyphSize(node, isCompact);
+  const whisperText = formatMeshWhisper(node);
+
+  return (
+    <button
+      type="button"
+      className="yg-mesh-node"
+      data-tier={node.tier}
+      data-selected={isSelected ? "true" : "false"}
+      data-focused={isFocused ? "true" : "false"}
+      data-dimmed={isDimmed ? "true" : "false"}
+      style={{ insetInlineStart: x, insetBlockStart: y }}
+      aria-label={formatMeshNodeAriaLabel(node)}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect(node.isBoard && isSelected ? null : node.id);
+      }}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        if (!node.isBoard) onOpenNode?.(node.id);
+      }}
+      onMouseEnter={() => onHover(node.id)}
+      onMouseLeave={() => onHover(null)}
+    >
+      {whisperText && (
+        <span className="yg-mesh-whisper" title={node.focusTitle}>
+          {whisperText}
+        </span>
+      )}
+      <span className="yg-mesh-halo" data-board={node.isBoard ? "true" : "false"}>
+        <AgentGlyph
+          agent={node.agent}
+          color={node.color}
+          state={node.state}
+          isBoard={node.isBoard}
+          size={glyphSize}
+        />
+      </span>
+      <span className="yg-mesh-node-copy">
+        <span className="yg-mesh-node-name">
+          {!node.isBoard && (
+            <span
+              className="yg-ensemble-dot"
+              data-tone={node.statusTone ?? "neutral"}
+              aria-hidden="true"
+            />
+          )}
+          <span>{node.name}</span>
+        </span>
+        {node.role && <span className="yg-mesh-node-role">{node.role}</span>}
+        {node.modelLabel && !node.isBoard && (
+          <span className="yg-mesh-node-model">{node.modelLabel}</span>
+        )}
+      </span>
+    </button>
+  );
+}
+
+function AgentMeshCanvas({
+  nodes,
+  edges,
+  density,
+  label,
+  className,
+  selectedId,
+  focusId,
+  connectedSet,
+  onSelect,
+  onOpenNode,
+  onHover,
+  renderPeek,
+}: {
+  nodes: readonly AgentMeshNode[];
+  edges: readonly AgentMeshEdge[];
+  density: "compact" | "spacious";
+  label: string;
+  className: string;
+  selectedId: string | null;
+  focusId: string | null;
+  connectedSet: Set<string>;
+  onSelect: (next: string | null) => void;
+  onOpenNode?: (nodeId: string) => void;
+  onHover: (nodeId: string | null) => void;
+  renderPeek?: (node: AgentMeshNode) => ReactNode;
+}) {
+  const isCompact = density === "compact";
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const handleClick = (event: MouseEvent) => {
+      if (event.target instanceof Element && event.target.closest(".yg-mesh-node")) return;
+      onSelectRef.current(null);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onSelectRef.current(null);
+    };
+    canvas.addEventListener("click", handleClick);
+    canvas.addEventListener("keydown", handleKeyDown);
+    return () => {
+      canvas.removeEventListener("click", handleClick);
+      canvas.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+  const layout = useMemo(
+    () => computeMeshCanvasLayout(nodes, edges, isCompact),
+    [edges, isCompact, nodes],
+  );
+  const selectedNode = selectedId ? (nodes.find((n) => n.id === selectedId) ?? null) : null;
+
+  return (
+    <section
+      className={`yg-agent-mesh ${className}`.trim()}
+      data-density={density}
+      aria-label={label}
+    >
+      <div ref={canvasRef} className="yg-mesh-canvas">
         <div
           className="yg-mesh-stage"
           style={{ inlineSize: layout.width, blockSize: layout.height }}
@@ -630,90 +846,96 @@ export function AgentMesh({
             })}
           </svg>
 
-          {layout.positioned.map(({ node, x, y }) => {
-            const isSelected = selectedId === node.id;
-            const isFocused = focusId === node.id;
-            const isDimmed = focusId !== null && !connectedSet.has(node.id);
-            const glyphSize = node.isBoard
-              ? (isCompact ? 28 : 32)
-              : node.tier === "executive"
-                ? (isCompact ? 50 : 56)
-                : (isCompact ? 42 : 48);
-            const whisperText =
-              !node.isBoard && node.focusTitle && node.focusTitle.trim().length > 0
-                ? node.focusTitle.length > 26
-                  ? `${node.focusTitle.slice(0, 25)}…`
-                  : node.focusTitle
-                : null;
-
-            return (
-              <button
-                key={node.id}
-                type="button"
-                className="yg-mesh-node"
-                data-tier={node.tier}
-                data-selected={isSelected ? "true" : "false"}
-                data-focused={isFocused ? "true" : "false"}
-                data-dimmed={isDimmed ? "true" : "false"}
-                style={{ insetInlineStart: x, insetBlockStart: y }}
-                aria-label={`${node.name}${node.role ? `, ${node.role}` : ""}${node.statusLabel ? `, ${node.statusLabel}` : ""}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (node.isBoard) {
-                    setSelected(isSelected ? null : node.id);
-                  } else {
-                    setSelected(node.id);
-                  }
-                }}
-                onDoubleClick={(e) => {
-                  e.stopPropagation();
-                  if (!node.isBoard) onOpenNode?.(node.id);
-                }}
-                onMouseEnter={() => setHoveredId(node.id)}
-                onMouseLeave={() => setHoveredId(null)}
-              >
-                {whisperText && (
-                  <span className="yg-mesh-whisper" title={node.focusTitle}>
-                    {whisperText}
-                  </span>
-                )}
-                <span className="yg-mesh-halo" data-board={node.isBoard ? "true" : "false"}>
-                  <AgentGlyph
-                    agent={node.agent}
-                    color={node.color}
-                    state={node.state}
-                    isBoard={node.isBoard}
-                    size={glyphSize}
-                  />
-                </span>
-                <span className="yg-mesh-node-copy">
-                  <span className="yg-mesh-node-name">
-                    {!node.isBoard && (
-                      <span
-                        className="yg-ensemble-dot"
-                        data-tone={node.statusTone ?? "neutral"}
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span>{node.name}</span>
-                  </span>
-                  {node.role && <span className="yg-mesh-node-role">{node.role}</span>}
-                  {node.modelLabel && !node.isBoard && (
-                    <span className="yg-mesh-node-model">{node.modelLabel}</span>
-                  )}
-                </span>
-              </button>
-            );
-          })}
+          {layout.positioned.map(({ node, x, y }) => (
+            <MeshCanvasNodeButton
+              key={node.id}
+              node={node}
+              x={x}
+              y={y}
+              isCompact={isCompact}
+              isSelected={selectedId === node.id}
+              isFocused={focusId === node.id}
+              isDimmed={focusId !== null && !connectedSet.has(node.id)}
+              onSelect={onSelect}
+              onOpenNode={onOpenNode}
+              onHover={onHover}
+            />
+          ))}
         </div>
       </div>
 
       {selectedNode && renderPeek && (
-        <div className="yg-mesh-peek" role="region" aria-label={`Selected: ${selectedNode.name}`}>
+        <section className="yg-mesh-peek" aria-label={`Selected: ${selectedNode.name}`}>
           {renderPeek(selectedNode)}
-        </div>
+        </section>
       )}
-    </div>
+    </section>
+  );
+}
+
+export function AgentMesh({
+  nodes,
+  edges,
+  variant = "canvas",
+  density = "spacious",
+  label = "Agent collaboration network",
+  selectedId: controlledSelectedId,
+  onSelectNode,
+  onOpenNode,
+  renderPeek,
+  className = "",
+}: AgentMeshProps) {
+  const [internalSelected, setInternalSelected] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const selectedId = controlledSelectedId !== undefined ? controlledSelectedId : internalSelected;
+  const focusId = hoveredId ?? selectedId;
+
+  const setSelected = (next: string | null) => {
+    if (controlledSelectedId === undefined) setInternalSelected(next);
+    onSelectNode?.(next);
+  };
+
+  const connectedSet = useMemo(() => {
+    const set = new Set<string>();
+    if (!focusId) return set;
+    set.add(focusId);
+    for (const e of edges) {
+      if (e.from === focusId) set.add(e.to);
+      if (e.to === focusId) set.add(e.from);
+    }
+    return set;
+  }, [edges, focusId]);
+
+  if (variant === "ensemble") {
+    return (
+      <AgentMeshEnsemble
+        nodes={nodes}
+        edges={edges}
+        label={label}
+        className={className}
+        focusId={focusId}
+        connectedSet={connectedSet}
+        onOpenNode={onOpenNode}
+        onHover={setHoveredId}
+      />
+    );
+  }
+
+  return (
+    <AgentMeshCanvas
+      nodes={nodes}
+      edges={edges}
+      density={density}
+      label={label}
+      className={className}
+      selectedId={selectedId}
+      focusId={focusId}
+      connectedSet={connectedSet}
+      onSelect={setSelected}
+      onOpenNode={onOpenNode}
+      onHover={setHoveredId}
+      renderPeek={renderPeek}
+    />
   );
 }
 
@@ -764,6 +986,167 @@ export interface TrajectoryGraphProps {
   className?: string;
 }
 
+function handleTrajectoryNodeKeyDown(
+  event: React.KeyboardEvent<HTMLDivElement>,
+  nodeId: string,
+  isSelected: boolean,
+  onSelectNode?: (nodeId: string | null) => void,
+  onOpenNode?: (nodeId: string) => void,
+) {
+  if (event.target !== event.currentTarget) return;
+  if (event.key !== " " && event.key !== "Enter") return;
+  event.preventDefault();
+  if (onSelectNode) onSelectNode(isSelected ? null : nodeId);
+  else onOpenNode?.(nodeId);
+}
+
+function TrajectorySpineNode({
+  node,
+  isSelected,
+  dimmed,
+  onSelectNode,
+  onOpenNode,
+}: {
+  node: TrajectoryNode;
+  isSelected: boolean;
+  dimmed: boolean;
+  onSelectNode?: (nodeId: string | null) => void;
+  onOpenNode?: (nodeId: string) => void;
+}) {
+  return (
+    <div
+      role="treeitem"
+      aria-selected={isSelected}
+      tabIndex={0}
+      className="yg-trajectory-node yg-trajectory-node-spine"
+      data-selected={isSelected ? "true" : "false"}
+      data-dimmed={dimmed ? "true" : "false"}
+      onClick={() => onSelectNode?.(isSelected ? null : node.id)}
+      onDoubleClick={() => onOpenNode?.(node.id)}
+      onKeyDown={(e) =>
+        handleTrajectoryNodeKeyDown(e, node.id, isSelected, onSelectNode, onOpenNode)
+      }
+    >
+      {node.ownerAgent && (
+        <AgentGlyph
+          agent={node.ownerAgent}
+          color={node.ownerColor}
+          state={node.ownerState}
+          size={34}
+        />
+      )}
+      <div className="yg-trajectory-node-body">
+        {node.eyebrow && <span className="yg-trajectory-eyebrow">{node.eyebrow}</span>}
+        <span className="yg-trajectory-title">{node.title}</span>
+        <div className="yg-trajectory-foot">
+          <span className="yg-ensemble-status" data-tone={node.statusTone}>
+            <span className="yg-ensemble-dot" data-tone={node.statusTone} aria-hidden="true" />
+            <span>{node.statusLabel}</span>
+          </span>
+          {node.ownerName && <span className="yg-trajectory-owner">{node.ownerName}</span>}
+          {(node.unblocksCount ?? 0) > 0 && (
+            <span className="yg-trajectory-unblocks">UNBLOCKS {node.unblocksCount}</span>
+          )}
+        </div>
+      </div>
+      {onOpenNode && (
+        <button
+          type="button"
+          className="yg-trajectory-open"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenNode(node.id);
+          }}
+        >
+          Open →
+        </button>
+      )}
+    </div>
+  );
+}
+
+function TrajectoryCanvasNode({
+  node,
+  nodeWidth,
+  nodeHeight,
+  isSelected,
+  dimmed,
+  onSelectNode,
+  onOpenNode,
+}: {
+  node: TrajectoryNode;
+  nodeWidth: number;
+  nodeHeight: number;
+  isSelected: boolean;
+  dimmed: boolean;
+  onSelectNode?: (nodeId: string | null) => void;
+  onOpenNode?: (nodeId: string) => void;
+}) {
+  return (
+    <div
+      role="treeitem"
+      aria-selected={isSelected}
+      tabIndex={0}
+      className="yg-trajectory-node"
+      data-selected={isSelected ? "true" : "false"}
+      data-dimmed={dimmed ? "true" : "false"}
+      data-active={node.active ? "true" : "false"}
+      style={{
+        insetInlineStart: node.x,
+        insetBlockStart: node.y,
+        inlineSize: nodeWidth,
+        minBlockSize: nodeHeight,
+      }}
+      onClick={() => onSelectNode?.(isSelected ? null : node.id)}
+      onDoubleClick={() => onOpenNode?.(node.id)}
+      onKeyDown={(e) =>
+        handleTrajectoryNodeKeyDown(e, node.id, isSelected, onSelectNode, onOpenNode)
+      }
+    >
+      {node.ownerAgent && (
+        <div className="yg-trajectory-glyph-col">
+          <AgentGlyph
+            agent={node.ownerAgent}
+            color={node.ownerColor}
+            state={node.ownerState}
+            size={36}
+          />
+        </div>
+      )}
+
+      <div className="yg-trajectory-node-body">
+        <div className="yg-trajectory-top-row">
+          {node.eyebrow && <span className="yg-trajectory-eyebrow">{node.eyebrow}</span>}
+          {onOpenNode && (
+            <button
+              type="button"
+              className="yg-trajectory-open"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenNode(node.id);
+              }}
+            >
+              Open →
+            </button>
+          )}
+        </div>
+
+        <span className="yg-trajectory-title">{node.title}</span>
+
+        <div className="yg-trajectory-foot">
+          <span className="yg-ensemble-status" data-tone={node.statusTone}>
+            <span className="yg-ensemble-dot" data-tone={node.statusTone} aria-hidden="true" />
+            <span>{node.statusLabel}</span>
+          </span>
+          {(node.unblocksCount ?? 0) > 0 && (
+            <span className="yg-trajectory-unblocks">UNBLOCKS {node.unblocksCount}</span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function TrajectoryGraph({
   nodes,
   edges,
@@ -788,89 +1171,45 @@ export function TrajectoryGraph({
     }
     const cols = [...byCol.keys()].sort((a, b) => a - b);
     return (
-      <div className={`yg-trajectory-spine ${className}`.trim()} aria-label={label}>
-        {cols.map((colIdx) => (
-          <div key={colIdx} className="yg-spine-stage">
-            <div className="yg-spine-stage-cap">STAGE {String(colIdx + 1).padStart(2, "0")}</div>
-            <div className="yg-spine-list">
-              {(byCol.get(colIdx) ?? []).map((node) => {
-                const isSelected = selectedId === node.id;
-                const dimmed = Boolean(selectedId && lineageSet && !lineageSet.has(node.id));
-                return (
-                  <div
+      <section className={`yg-trajectory-spine ${className}`.trim()} aria-label={label}>
+        {cols.map((colIdx) => {
+          const stageLabel = `STAGE ${String(colIdx + 1).padStart(2, "0")}`;
+          return (
+            <div key={colIdx} className="yg-spine-stage">
+              <div className="yg-spine-stage-cap">{stageLabel}</div>
+              <div className="yg-spine-list" role="tree" aria-label={stageLabel}>
+                {(byCol.get(colIdx) ?? []).map((node) => (
+                  <TrajectorySpineNode
                     key={node.id}
-                    role="button"
-                    tabIndex={0}
-                    className="yg-trajectory-node yg-trajectory-node-spine"
-                    data-selected={isSelected ? "true" : "false"}
-                    data-dimmed={dimmed ? "true" : "false"}
-                    onClick={() => onSelectNode?.(isSelected ? null : node.id)}
-                    onDoubleClick={() => onOpenNode?.(node.id)}
-                    onKeyDown={(e) => {
-                      if (e.target !== e.currentTarget) return;
-                      if (e.key === " " || e.key === "Enter") {
-                        e.preventDefault();
-                        if (onSelectNode) {
-                          onSelectNode(isSelected ? null : node.id);
-                        } else {
-                          onOpenNode?.(node.id);
-                        }
-                      }
-                    }}
-                  >
-                    {node.ownerAgent && (
-                      <AgentGlyph
-                        agent={node.ownerAgent}
-                        color={node.ownerColor}
-                        state={node.ownerState}
-                        size={34}
-                      />
-                    )}
-                    <div className="yg-trajectory-node-body">
-                      {node.eyebrow && <span className="yg-trajectory-eyebrow">{node.eyebrow}</span>}
-                      <span className="yg-trajectory-title">{node.title}</span>
-                      <div className="yg-trajectory-foot">
-                        <span className="yg-ensemble-status" data-tone={node.statusTone}>
-                          <span className="yg-ensemble-dot" data-tone={node.statusTone} aria-hidden="true" />
-                          <span>{node.statusLabel}</span>
-                        </span>
-                        {node.ownerName && <span className="yg-trajectory-owner">{node.ownerName}</span>}
-                        {(node.unblocksCount ?? 0) > 0 && (
-                          <span className="yg-trajectory-unblocks">UNBLOCKS {node.unblocksCount}</span>
-                        )}
-                      </div>
-                    </div>
-                    {onOpenNode && (
-                      <button
-                        type="button"
-                        className="yg-trajectory-open"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onOpenNode(node.id);
-                        }}
-                      >
-                        Open →
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
+                    node={node}
+                    isSelected={selectedId === node.id}
+                    dimmed={Boolean(selectedId && lineageSet && !lineageSet.has(node.id))}
+                    onSelectNode={onSelectNode}
+                    onOpenNode={onOpenNode}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          );
+        })}
+      </section>
     );
   }
 
   return (
-    <div className={`yg-trajectory-shell ${className}`.trim()} aria-label={label}>
-      <div className="yg-trajectory-stage" style={{ inlineSize: width, blockSize: height }}>
+    <section className={`yg-trajectory-shell ${className}`.trim()} aria-label={label}>
+      <div
+        className="yg-trajectory-stage"
+        role="tree"
+        aria-label={label}
+        style={{ inlineSize: width, blockSize: height }}
+      >
         <svg className="yg-trajectory-svg" width={width} height={height} aria-hidden="true">
           {edges.map((e) => {
             const midX = (e.ax + e.bx) / 2;
             const d = `M ${e.ax} ${e.ay} C ${midX} ${e.ay}, ${midX} ${e.by}, ${e.bx} ${e.by}`;
             const highlighted = Boolean(
-              selectedId && lineageSet && lineageSet.has(e.from) && lineageSet.has(e.to),
+              selectedId && lineageSet?.has(e.from) && lineageSet.has(e.to),
             );
             const dimmed = Boolean(selectedId && !highlighted);
             return (
@@ -886,83 +1225,20 @@ export function TrajectoryGraph({
           })}
         </svg>
 
-        {nodes.map((node) => {
-          const isSelected = selectedId === node.id;
-          const dimmed = Boolean(selectedId && lineageSet && !lineageSet.has(node.id));
-          return (
-            <div
-              key={node.id}
-              role="button"
-              tabIndex={0}
-              className="yg-trajectory-node"
-              data-selected={isSelected ? "true" : "false"}
-              data-dimmed={dimmed ? "true" : "false"}
-              data-active={node.active ? "true" : "false"}
-              style={{
-                insetInlineStart: node.x,
-                insetBlockStart: node.y,
-                inlineSize: nodeWidth,
-                minBlockSize: nodeHeight,
-              }}
-              onClick={() => onSelectNode?.(isSelected ? null : node.id)}
-              onDoubleClick={() => onOpenNode?.(node.id)}
-              onKeyDown={(e) => {
-                if (e.target !== e.currentTarget) return;
-                if (e.key === " " || e.key === "Enter") {
-                  e.preventDefault();
-                  if (onSelectNode) {
-                    onSelectNode(isSelected ? null : node.id);
-                  } else {
-                    onOpenNode?.(node.id);
-                  }
-                }
-              }}
-            >
-              {node.ownerAgent && (
-                <div className="yg-trajectory-glyph-col">
-                  <AgentGlyph
-                    agent={node.ownerAgent}
-                    color={node.ownerColor}
-                    state={node.ownerState}
-                    size={36}
-                  />
-                </div>
-              )}
-
-              <div className="yg-trajectory-node-body">
-                <div className="yg-trajectory-top-row">
-                  {node.eyebrow && <span className="yg-trajectory-eyebrow">{node.eyebrow}</span>}
-                  {onOpenNode && (
-                    <button
-                      type="button"
-                      className="yg-trajectory-open"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onOpenNode(node.id);
-                      }}
-                    >
-                      Open →
-                    </button>
-                  )}
-                </div>
-
-                <span className="yg-trajectory-title">{node.title}</span>
-
-                <div className="yg-trajectory-foot">
-                  <span className="yg-ensemble-status" data-tone={node.statusTone}>
-                    <span className="yg-ensemble-dot" data-tone={node.statusTone} aria-hidden="true" />
-                    <span>{node.statusLabel}</span>
-                  </span>
-                  {(node.unblocksCount ?? 0) > 0 && (
-                    <span className="yg-trajectory-unblocks">UNBLOCKS {node.unblocksCount}</span>
-                  )}
-                </div>
-              </div>
-            </div>
-          );
-        })}
+        {nodes.map((node) => (
+          <TrajectoryCanvasNode
+            key={node.id}
+            node={node}
+            nodeWidth={nodeWidth}
+            nodeHeight={nodeHeight}
+            isSelected={selectedId === node.id}
+            dimmed={Boolean(selectedId && lineageSet && !lineageSet.has(node.id))}
+            onSelectNode={onSelectNode}
+            onOpenNode={onOpenNode}
+          />
+        ))}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -1030,7 +1306,7 @@ export function CommandBar({
         />
 
         {modes && modes.length > 0 && onModeChange && (
-          <div className="yg-command-bar-modes" role="group" aria-label="Command mode">
+          <div className="yg-command-bar-modes" role="toolbar" aria-label="Command mode">
             {modes.map((m) => (
               <SDKToggle
                 key={m.id}

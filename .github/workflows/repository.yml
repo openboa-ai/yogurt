@@ -15,6 +15,19 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  quality:
+    name: Code quality and architecture
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        run: npm ci
+      - name: Run fast pre-flight quality and architecture checks
+        run: npm run verify
+
   design-sources:
     name: Shared UI sources
     runs-on: ubuntu-24.04
@@ -132,7 +145,7 @@ jobs:
 
   required:
     name: Required CI
-    needs: [naming, hygiene, design-sources, webkit]
+    needs: [naming, hygiene, quality, design-sources, webkit]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 2
@@ -141,9 +154,10 @@ jobs:
         env:
           NAMING: ${{ needs.naming.result }}
           HYGIENE: ${{ needs.hygiene.result }}
+          QUALITY: ${{ needs.quality.result }}
           DESIGN_SOURCES: ${{ needs.design-sources.result }}
           WEBKIT: ${{ needs.webkit.result }}
         shell: bash
         run: |
-          printf 'Contribution names=%s, Repository hygiene=%s, Shared UI sources=%s, WebKit interactions=%s\n' "$NAMING" "$HYGIENE" "$DESIGN_SOURCES" "$WEBKIT"
-          [[ "$NAMING" == success && "$HYGIENE" == success && "$DESIGN_SOURCES" == success && "$WEBKIT" == success ]]
+          printf 'Contribution names=%s, Repository hygiene=%s, Code quality and architecture=%s, Shared UI sources=%s, WebKit interactions=%s\n' "$NAMING" "$HYGIENE" "$QUALITY" "$DESIGN_SOURCES" "$WEBKIT"
+          [[ "$NAMING" == success && "$HYGIENE" == success && "$QUALITY" == success && "$DESIGN_SOURCES" == success && "$WEBKIT" == success ]]

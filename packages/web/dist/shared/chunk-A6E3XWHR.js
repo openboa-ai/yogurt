@@ -1,17 +1,22 @@
 "use client";
 
 // packages/web/src/foundation/foundation.tsx
-import { createElement } from "react";
 import {
-  ScrollArea as SDKScrollArea,
   ScrollAreaContent,
   ScrollAreaScrollbar,
   ScrollAreaThumb,
-  ScrollAreaViewport
+  ScrollAreaViewport,
+  ScrollArea as SDKScrollArea
 } from "@ui-sdk/react/scroll-area";
+import { createElement } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 function cx(...values) {
   return values.filter(Boolean).join(" ");
+}
+function cssVars(vars, base) {
+  const merged = { ...base };
+  Object.assign(merged, vars);
+  return merged;
 }
 function normalizeDensity(density) {
   if (!density) return void 0;
@@ -62,14 +67,14 @@ function Heading({
   className,
   ...props
 }) {
-  const Tag = "h" + level;
-  return /* @__PURE__ */ jsx(Tag, { ...props, "data-level": level, className: cx("yg-heading", className) });
+  return createElement(`h${level}`, {
+    ...props,
+    "data-level": level,
+    className: cx("yg-heading", className)
+  });
 }
 function layoutStyle(gap, style) {
-  return {
-    "--yg-gap": "var(--boa-space-" + gap + ")",
-    ...style
-  };
+  return cssVars({ "--yg-gap": `var(--boa-space-${gap})` }, style);
 }
 function Stack({
   gap = 8,
@@ -110,14 +115,7 @@ function Inline({
   );
 }
 function Grid({ gap = 12, className, style, ...props }) {
-  return /* @__PURE__ */ jsx(
-    "div",
-    {
-      ...props,
-      className: cx("yg-grid", className),
-      style: layoutStyle(gap, style)
-    }
-  );
+  return /* @__PURE__ */ jsx("div", { ...props, className: cx("yg-grid", className), style: layoutStyle(gap, style) });
 }
 function Surface({
   density = "default",
@@ -150,14 +148,18 @@ function Divider({
     }
   );
 }
-function ScrollArea({
-  label,
-  className,
-  children,
-  ...props
-}) {
+function ScrollArea({ label, className, children, ...props }) {
   return /* @__PURE__ */ jsxs(SDKScrollArea, { ...props, className: cx("yg-scroll", className), children: [
-    /* @__PURE__ */ jsx(ScrollAreaViewport, { className: "yg-scroll-viewport", role: "region", "aria-label": label, tabIndex: 0, children: /* @__PURE__ */ jsx(ScrollAreaContent, { className: "yg-scroll-content", children }) }),
+    /* @__PURE__ */ jsx(
+      ScrollAreaViewport,
+      {
+        className: "yg-scroll-viewport",
+        role: "region",
+        "aria-label": label,
+        tabIndex: 0,
+        children: /* @__PURE__ */ jsx(ScrollAreaContent, { className: "yg-scroll-content", children })
+      }
+    ),
     /* @__PURE__ */ jsx(ScrollAreaScrollbar, { className: "yg-scroll-bar", orientation: "vertical", children: /* @__PURE__ */ jsx(ScrollAreaThumb, { className: "yg-scroll-thumb" }) })
   ] });
 }
@@ -261,6 +263,7 @@ function Icon({
 
 export {
   cx,
+  cssVars,
   Yogurt,
   Text,
   Heading,

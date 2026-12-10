@@ -1,14 +1,23 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 const [kitArg, version] = process.argv.slice(2);
-if (!kitArg || !version) throw Error("Usage: node checks/installed-guidance.mjs <installed-sdk> <version>");
+if (!kitArg || !version)
+  throw Error("Usage: node checks/installed-guidance.mjs <installed-sdk> <version>");
 const kit = resolve(kitArg);
 const lookup = "scripts/describe-pattern.mjs";
-const read = path => readFileSync(path, "utf8");
+const read = (path) => readFileSync(path, "utf8");
 const patternIds = [
   "pattern.find-records",
   "pattern.inspect-record",
@@ -28,7 +37,7 @@ function assertLink(doc, href) {
   const [file, anchor] = href.split("#");
   const path = file ? resolve(dirname(doc), decodeURIComponent(file)) : doc;
   const local = relative(kit, path);
-  assert(!isAbsolute(local) && !local.startsWith(".." + sep) && local !== "..", href);
+  assert(!isAbsolute(local) && !local.startsWith(`..${sep}`) && local !== "..", href);
   let dir = kit;
   for (const segment of local.split(sep)) {
     assert(readdirSync(dir).includes(segment), `${relative(kit, doc)} → ${href}`);
@@ -38,12 +47,22 @@ function assertLink(doc, href) {
   const content = read(path);
   const anchors = path.endsWith(".md")
     ? [...content.matchAll(/^#{1,6} (.+)$/gm)].map(([, heading]) =>
-        heading.toLowerCase().replace(/[^\w -]/g, "").trim().replace(/ /g, "-"))
+        heading
+          .toLowerCase()
+          .replace(/[^\w -]/g, "")
+          .trim()
+          .replace(/ /g, "-"),
+      )
     : [...content.matchAll(/\bid=(?:"([^"]+)"|'([^']+)')/g)].map(([, a, b]) => a ?? b);
   assert(anchors.includes(decodeURIComponent(anchor)), `${relative(kit, doc)} → ${href}`);
 }
 
-for (const file of ["DESIGN.md", "docs/design-system-rules.md", "docs/using-yogurt.md", "docs/native-stack.md"]) {
+for (const file of [
+  "DESIGN.md",
+  "docs/design-system-rules.md",
+  "docs/using-yogurt.md",
+  "docs/native-stack.md",
+]) {
   const doc = join(kit, file);
   for (const [, href] of read(doc).matchAll(/\]\(([^)\s]+)\)/g)) assertLink(doc, href);
 }

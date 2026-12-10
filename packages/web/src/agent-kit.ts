@@ -2,59 +2,65 @@
 
 export {
   AgentAvatar,
-  getAgentFamily,
-  Message,
-  Transcript,
   type AgentColor,
   type AgentVariant,
   type GazeState,
+  getAgentFamily,
+  Message,
+  Transcript,
 } from "./identity/identity.js";
 export {
   AgentGlyph,
-  AgentRelay,
-  AgentMesh,
-  TrajectoryGraph,
-  CommandBar,
-  type AgentSignalTone,
   type AgentGlyphProps,
-  type AgentRelayStep,
-  type AgentRelayProps,
+  AgentMesh,
+  type AgentMeshEdge,
   type AgentMeshEdgeKind,
   type AgentMeshNode,
-  type AgentMeshEdge,
   type AgentMeshProps,
-  type TrajectoryEdgeKind,
-  type TrajectoryNode,
-  type TrajectoryEdge,
-  type TrajectoryGraphProps,
+  AgentRelay,
+  type AgentRelayProps,
+  type AgentRelayStep,
+  type AgentSignalTone,
+  CommandBar,
   type CommandBarMode,
   type CommandBarProps,
+  type TrajectoryEdge,
+  type TrajectoryEdgeKind,
+  TrajectoryGraph,
+  type TrajectoryGraphProps,
+  type TrajectoryNode,
 } from "./patterns/agent-orchestration.js";
-export { AgentRow, RuntimePanel, type AgentPresence, type AgentSummary, type RuntimeState } from "./patterns/agent-workspace.js";
-export { ResourceRow, ThreadRow } from "./patterns/project-workspace.js";
-export { WorkEvent, RoutineRow } from "./patterns/operations.js";
+export {
+  type AgentPresence,
+  AgentRow,
+  type AgentSummary,
+  RuntimePanel,
+  type RuntimeState,
+} from "./patterns/agent-workspace.js";
 export {
   Composer,
-  VoiceControl,
-  type DraftAttachment,
-  type ComposerTool,
   type ComposerContextChip,
+  type ComposerTool,
+  type DraftAttachment,
+  VoiceControl,
   type VoiceState,
 } from "./patterns/composer.js";
 export { Receipt, type ReceiptRecord } from "./patterns/decisions.js";
 export { Trace, type TraceEvent } from "./patterns/editorial.js";
+export { HoldButton, type HoldButtonProps } from "./patterns/motion-confirm.js";
+export { StreamingReply, ThinkingIndicator } from "./patterns/motion-conversation.js";
 export { MentionPicker } from "./patterns/motion-inputs.js";
 export { ActivityIsland, type ActivityIslandProps } from "./patterns/motion-status.js";
-export { StreamingReply, ThinkingIndicator } from "./patterns/motion-conversation.js";
-export { HoldButton, type HoldButtonProps } from "./patterns/motion-confirm.js";
 export { TaskList, type TaskListItem } from "./patterns/motion-task-list.js";
+export { RoutineRow, WorkEvent } from "./patterns/operations.js";
+export { ResourceRow, ThreadRow } from "./patterns/project-workspace.js";
 export {
-  DiffViewer,
-  MarkdownView,
-  parseUnifiedDiff,
-  extractMarkdownToc,
   type DiffLineKind,
-  type ParsedDiffLine,
+  DiffViewer,
+  extractMarkdownToc,
+  MarkdownView,
   type ParsedDiffFile,
+  type ParsedDiffLine,
+  parseUnifiedDiff,
   type TocHeading,
 } from "./patterns/workbench.js";

@@ -2,11 +2,12 @@
 import {
   Button,
   IconButton
-} from "./chunk-SVMJUATF.js";
+} from "./chunk-H6Z4L3OE.js";
 import {
   Icon,
+  cssVars,
   cx
-} from "./chunk-JVQ4C7XV.js";
+} from "./chunk-A6E3XWHR.js";
 
 // packages/web/src/patterns/sidebar.tsx
 import {
@@ -48,8 +49,11 @@ function SidebarLayout({
   const panelHidden = !compact && isCollapsed && collapse === "hide";
   useLayoutEffect(() => {
     const frame = root.current;
-    if (!panelHidden || !frame || !panel.current?.contains(frame.ownerDocument.activeElement)) return;
-    const trigger = [...frame.querySelectorAll("button[aria-controls]")].find((button) => button.getAttribute("aria-controls") === controls && !panel.current?.contains(button));
+    if (!panelHidden || !frame || !panel.current?.contains(frame.ownerDocument.activeElement))
+      return;
+    const trigger = [...frame.querySelectorAll("button[aria-controls]")].find(
+      (button) => button.getAttribute("aria-controls") === controls && !panel.current?.contains(button)
+    );
     trigger?.focus();
   }, [controls, panelHidden]);
   useLayoutEffect(() => {
@@ -61,7 +65,9 @@ function SidebarLayout({
       if (!narrow) setDrawer(false);
     }
     update(frame.getBoundingClientRect().width);
-    const observer = new ResizeObserver(([entry]) => update(entry.contentRect.width));
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) update(entry.contentRect.width);
+    });
     observer.observe(frame);
     return () => observer.disconnect();
   }, [compactAt]);
@@ -104,7 +110,7 @@ function SidebarLayout({
       "data-variant": variant,
       "data-compact": compact,
       "data-panel": compact || isCollapsed && collapse === "hide" ? "hidden" : rail ? "rail" : "full",
-      style: { ...style, "--yg-sidebar-width": width },
+      style: cssVars({ "--yg-sidebar-width": width }, style),
       children: [
         compact ? /* @__PURE__ */ jsxs(
           "dialog",
@@ -117,6 +123,12 @@ function SidebarLayout({
               event.preventDefault();
               state.dismiss();
             },
+            onKeyDown: (event) => {
+              if (!event.defaultPrevented && event.key === "Escape") {
+                event.preventDefault();
+                state.dismiss();
+              }
+            },
             onClick: (event) => {
               if (event.target instanceof Element && event.target.closest(".yg-agent-row, [data-sidebar-dismiss]")) {
                 state.dismiss();
@@ -124,10 +136,18 @@ function SidebarLayout({
               }
               if (event.target !== event.currentTarget) return;
               const bounds = event.currentTarget.getBoundingClientRect();
-              if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) state.dismiss();
+              if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)
+                state.dismiss();
             },
             children: [
-              /* @__PURE__ */ jsx("div", { className: "yg-sidebar-close", children: /* @__PURE__ */ jsx(IconButton, { icon: "close", label: "Close " + label.toLowerCase(), onClick: state.dismiss }) }),
+              /* @__PURE__ */ jsx("div", { className: "yg-sidebar-close", children: /* @__PURE__ */ jsx(
+                IconButton,
+                {
+                  icon: "close",
+                  label: `Close ${label.toLowerCase()}`,
+                  onClick: state.dismiss
+                }
+              ) }),
               navigation
             ]
           }
@@ -157,20 +177,21 @@ function SidebarTrigger({
   if (!state) throw Error("Use SidebarTrigger inside SidebarLayout.");
   if (!state.canToggle) return null;
   const title = label ?? (state.expanded ? "Collapse navigation" : "Expand navigation");
-  if (showLabel) return /* @__PURE__ */ jsxs(
-    Button,
-    {
-      emphasis: "quiet",
-      size,
-      "aria-controls": state.controls,
-      "aria-expanded": state.expanded,
-      onClick: (event) => state.toggle(event.currentTarget),
-      children: [
-        /* @__PURE__ */ jsx(Icon, { name: "menu" }),
-        title
-      ]
-    }
-  );
+  if (showLabel)
+    return /* @__PURE__ */ jsxs(
+      Button,
+      {
+        emphasis: "quiet",
+        size,
+        "aria-controls": state.controls,
+        "aria-expanded": state.expanded,
+        onClick: (event) => state.toggle(event.currentTarget),
+        children: [
+          /* @__PURE__ */ jsx(Icon, { name: "menu" }),
+          title
+        ]
+      }
+    );
   return /* @__PURE__ */ jsx(
     IconButton,
     {
@@ -187,7 +208,10 @@ function SidebarHeader({ children, compact }) {
   const state = useContext(SidebarContext);
   return /* @__PURE__ */ jsx("header", { className: "yg-sidebar-header", children: state?.rail ? compact : children });
 }
-function SidebarContent({ children, label = "Navigation" }) {
+function SidebarContent({
+  children,
+  label = "Navigation"
+}) {
   return /* @__PURE__ */ jsx("nav", { className: "yg-sidebar-content", "aria-label": label, children });
 }
 function SidebarFooter({ children, compact }) {
@@ -235,18 +259,39 @@ function SidebarItem({
     rail && badge != null && /* @__PURE__ */ jsx("span", { className: "yg-sidebar-rail-dot", "aria-hidden": "true" })
   ] });
   return /* @__PURE__ */ jsxs("div", { className: "yg-sidebar-item-row", children: [
-    href && !disabled ? /* @__PURE__ */ jsx("a", { ...attrs, href, onClick: (event) => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      onSelect?.();
-      state?.dismiss();
-    }, children: body }) : /* @__PURE__ */ jsx("button", { ...attrs, type: "button", disabled, onClick: () => {
-      onSelect?.();
-      state?.dismiss();
-    }, children: body }),
+    href && !disabled ? /* @__PURE__ */ jsx(
+      "a",
+      {
+        ...attrs,
+        href,
+        onClick: (event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          onSelect?.();
+          state?.dismiss();
+        },
+        children: body
+      }
+    ) : /* @__PURE__ */ jsx(
+      "button",
+      {
+        ...attrs,
+        type: "button",
+        disabled,
+        onClick: () => {
+          onSelect?.();
+          state?.dismiss();
+        },
+        children: body
+      }
+    ),
     !rail && action && /* @__PURE__ */ jsx("span", { className: "yg-sidebar-item-action", children: action })
   ] });
 }
-function SidebarGroup({ label, children, action }) {
+function SidebarGroup({
+  label,
+  children,
+  action
+}) {
   const id = useId();
   const rail = useContext(SidebarContext)?.rail;
   return /* @__PURE__ */ jsxs(
@@ -265,7 +310,15 @@ function SidebarGroup({ label, children, action }) {
     }
   );
 }
-function SidebarSubmenu({ label, icon, children, defaultOpen = false, containsCurrent = false, open: controlledOpen, onOpenChange }) {
+function SidebarSubmenu({
+  label,
+  icon,
+  children,
+  defaultOpen = false,
+  containsCurrent = false,
+  open: controlledOpen,
+  onOpenChange
+}) {
   const id = useId();
   const [localOpen, setLocalOpen] = useState(defaultOpen);
   const open = controlledOpen ?? localOpen;

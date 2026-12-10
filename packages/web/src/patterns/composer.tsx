@@ -1,11 +1,11 @@
 "use client";
 
-import { useId, useRef, useState, type ReactNode } from "react";
-import { ActionMenu } from "../controls/layers.js";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { Button, IconButton } from "../controls/actions.js";
+import { ActionMenu } from "../controls/layers.js";
 import { Icon } from "../foundation/foundation.js";
-import { PromptAction, PromptEditor } from "./prompt-shared.js";
 import { MentionOptions, useMention } from "./mention-controller.js";
+import { PromptAction, PromptEditor } from "./prompt-shared.js";
 
 function ComposerAttachment({
   name,
@@ -25,11 +25,9 @@ function ComposerAttachment({
         {detail && <small>{detail}</small>}
       </span>
       {progress !== undefined && (
-        <progress aria-label={"Upload " + name} value={progress} max={100} />
+        <progress aria-label={`Upload ${name}`} value={progress} max={100} />
       )}{" "}
-      {onRemove && (
-        <IconButton icon="close" label={"Remove " + name} onClick={onRemove} />
-      )}
+      {onRemove && <IconButton icon="close" label={`Remove ${name}`} onClick={onRemove} />}
     </div>
   );
 }
@@ -97,50 +95,72 @@ export function Composer({
   mentionPeople?: readonly { id: string; label: string }[];
 }) {
   const id = useId();
-  const mention = useMention({ people: mentionPeople, value, onChange: onValueChange, collapsedOnly: true });
+  const mention = useMention({
+    people: mentionPeople,
+    value,
+    onChange: onValueChange,
+    collapsedOnly: true,
+  });
   const composingRef = useRef(false);
   const [composing, setComposing] = useState(false);
   const text = value.trim();
-  const ready = !pending && !composing && (text.length > 0 || attachments.length > 0)
-    && attachments.every((item) => item.progress == null || item.progress >= 100);
+  const ready =
+    !pending &&
+    !composing &&
+    (text.length > 0 || attachments.length > 0) &&
+    attachments.every((item) => item.progress == null || item.progress >= 100);
   const hasHeader = Boolean(header);
   return (
-    <form className="yg-composer yg-prompt-shared" aria-label={label + " composer"} aria-busy={pending || undefined}
+    <form
+      className="yg-composer yg-prompt-shared"
+      aria-label={`${label} composer`}
+      aria-busy={pending || undefined}
       onSubmit={(event) => {
         event.preventDefault();
-        if (ready && !composingRef.current) onSend({ text, attachmentIds: attachments.map((item) => item.id) });
-      }}>
-      {hasHeader && (
-        <div className="yg-composer-header">
-          {header}
-        </div>
-      )}
+        if (ready && !composingRef.current)
+          onSend({ text, attachmentIds: attachments.map((item) => item.id) });
+      }}
+    >
+      {hasHeader && <div className="yg-composer-header">{header}</div>}
       {attachments.length > 0 && (
         <ul className="yg-composer-sources" aria-label="Attachments">
           {attachments.map((item) => (
             <li key={item.id}>
-              <ComposerAttachment name={item.name} detail={item.detail} progress={item.progress}
-                onRemove={onRemoveAttachment && (() => onRemoveAttachment(item.id))} />
+              <ComposerAttachment
+                name={item.name}
+                detail={item.detail}
+                progress={item.progress}
+                onRemove={onRemoveAttachment && (() => onRemoveAttachment(item.id))}
+              />
             </li>
           ))}
         </ul>
       )}
-      <PromptEditor presentation="composer" id={id} aria-label={label} aria-describedby={error ? id + "-error" : undefined}
-        placeholder={placeholder ?? label} rows={1} value={value}
-        {...(mentionPeople === undefined ? {
-          onChange: (event: React.ChangeEvent<HTMLTextAreaElement>) => onValueChange(event.currentTarget.value),
-        } : mention.editorProps)}
-        onCompositionStart={event => {
+      <PromptEditor
+        presentation="composer"
+        id={id}
+        aria-label={label}
+        aria-describedby={error ? `${id}-error` : undefined}
+        placeholder={placeholder ?? label}
+        rows={1}
+        value={value}
+        {...(mentionPeople === undefined
+          ? {
+              onChange: (event: React.ChangeEvent<HTMLTextAreaElement>) =>
+                onValueChange(event.currentTarget.value),
+            }
+          : mention.editorProps)}
+        onCompositionStart={(event) => {
           composingRef.current = true;
           setComposing(true);
           mention.editorProps.onCompositionStart?.(event);
         }}
-        onCompositionEnd={event => {
+        onCompositionEnd={(event) => {
           composingRef.current = false;
           setComposing(false);
           mention.editorProps.onCompositionEnd?.(event);
         }}
-        onKeyDown={event => {
+        onKeyDown={(event) => {
           if (mentionPeople !== undefined) mention.editorProps.onKeyDown?.(event);
           if (
             !event.defaultPrevented &&
@@ -155,15 +175,32 @@ export function Composer({
           }
         }}
         inputRef={mentionPeople === undefined ? undefined : mention.input}
-        after={mentionPeople === undefined ? undefined : <MentionOptions mention={mention} />} />
-      {error && <span className="yg-error" id={id + "-error"} role="alert">{error}</span>}
+        after={mentionPeople === undefined ? undefined : <MentionOptions mention={mention} />}
+      />
+      {error && (
+        <span className="yg-error" id={`${id}-error`} role="alert">
+          {error}
+        </span>
+      )}
       <div className="yg-composer-footer">
         <div className="yg-composer-tools">
           {onAddAttachment && (
-            <IconButton icon="plus" label="Attach" emphasis="soft" size="compact" onClick={onAddAttachment} disabled={pending} />
+            <IconButton
+              icon="plus"
+              label="Attach"
+              emphasis="soft"
+              size="compact"
+              onClick={onAddAttachment}
+              disabled={pending}
+            />
           )}
           {!pending && onTool && tools.length > 0 && (
-            <ActionMenu label={toolLabel} triggerSize="compact" items={[...tools]} onSelect={onTool} />
+            <ActionMenu
+              label={toolLabel}
+              triggerSize="compact"
+              items={[...tools]}
+              onSelect={onTool}
+            />
           )}
           {contextChips?.map((chip) => (
             <span key={chip.id} className="yg-composer-chip" data-tone={chip.tone ?? "neutral"}>
@@ -173,11 +210,46 @@ export function Composer({
         </div>
         <div className="yg-composer-tools">
           {companion}
-          {shortcutHint && <span className="yg-composer-hint" aria-hidden="true">{shortcutHint}</span>}
-          <PromptAction presentation="composer" busy={pending} ready={ready} onStop={onStop}
-            renderComposer={(button, stopping) => stopping
-              ? <Button key="stop" ref={button} className="yg-shared-action" emphasis="soft" size="compact" onClick={onStop}>Stop</Button>
-              : <Button key="send" ref={button} className="yg-shared-action yg-composer-send" data-icon-only="" aria-label="Send" tone={sendTone} size="compact" type="submit" disabled={!ready} pending={pending}><Icon name="send" /></Button>} />
+          {shortcutHint && (
+            <span className="yg-composer-hint" aria-hidden="true">
+              {shortcutHint}
+            </span>
+          )}
+          <PromptAction
+            presentation="composer"
+            busy={pending}
+            ready={ready}
+            onStop={onStop}
+            renderComposer={(button, stopping) =>
+              stopping ? (
+                <Button
+                  key="stop"
+                  ref={button}
+                  className="yg-shared-action"
+                  emphasis="soft"
+                  size="compact"
+                  onClick={onStop}
+                >
+                  Stop
+                </Button>
+              ) : (
+                <Button
+                  key="send"
+                  ref={button}
+                  className="yg-shared-action yg-composer-send"
+                  data-icon-only=""
+                  aria-label="Send"
+                  tone={sendTone}
+                  size="compact"
+                  type="submit"
+                  disabled={!ready}
+                  pending={pending}
+                >
+                  <Icon name="send" />
+                </Button>
+              )
+            }
+          />
         </div>
       </div>
     </form>
@@ -211,14 +283,32 @@ export function VoiceControl({
   };
   return (
     <section className="yg-voice" aria-label="Voice note" data-state={state}>
-      <span className="yg-voice-state" role="status">{labels[state]}</span>
-      {duration && <span className="yg-meta" aria-label={"Duration " + duration}>{duration}</span>}
+      <span className="yg-voice-state" role="status">
+        {labels[state]}
+      </span>
+      {duration && (
+        <span className="yg-meta">
+          <span className="yg-sr-only">Duration </span>
+          {duration}
+        </span>
+      )}
       {state === "review" && preview}
-      {state === "idle" && onStart && <Button emphasis="soft" onClick={onStart}>Record</Button>}
-      {state === "recording" && onStop && <Button emphasis="soft" onClick={onStop}>Stop recording</Button>}
+      {state === "idle" && onStart && (
+        <Button emphasis="soft" onClick={onStart}>
+          Record
+        </Button>
+      )}
+      {state === "recording" && onStop && (
+        <Button emphasis="soft" onClick={onStop}>
+          Stop recording
+        </Button>
+      )}
       {state === "review" && onSend && <Button onClick={onSend}>Send voice note</Button>}
-      {state !== "idle" && state !== "unavailable" && onDiscard &&
-        <Button emphasis="quiet" onClick={onDiscard}>Discard voice note</Button>}
+      {state !== "idle" && state !== "unavailable" && onDiscard && (
+        <Button emphasis="quiet" onClick={onDiscard}>
+          Discard voice note
+        </Button>
+      )}
     </section>
   );
 }

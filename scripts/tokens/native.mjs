@@ -13,11 +13,11 @@ function hexToSrgbFloats(hex) {
 
 function resolveRole(brand, roles, key) {
   const pair = roles[key];
-  if (!pair || !Array.isArray(pair)) throw Error("Missing native surface role: " + key);
+  if (!pair || !Array.isArray(pair)) throw Error(`Missing native surface role: ${key}`);
   const resolve = (token) => {
     const [family, step] = token.split(".");
     const hex = brand.color[family]?.[step];
-    if (!hex) throw Error("Unknown color token for native surface: " + token);
+    if (!hex) throw Error(`Unknown color token for native surface: ${token}`);
     return hexToSrgbFloats(hex);
   };
   return { light: resolve(pair[0]), dark: resolve(pair[1]) };
@@ -69,7 +69,7 @@ export function nativeSurfaceArtifacts(brand, ui) {
   headerLines.push("#endif /* YOGURT_SURFACE_TOKENS_H */", "");
 
   return {
-    json: JSON.stringify(payload, null, 2) + "\n",
+    json: `${JSON.stringify(payload, null, 2)}\n`,
     header: headerLines.join("\n"),
   };
 }

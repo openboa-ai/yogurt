@@ -11,7 +11,8 @@ const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/compon
   const browser = await chromium.launch({
     channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome",
   });
-  const seen = [], problems = [];
+  const seen = [],
+    problems = [];
   try {
     for (const [theme, width, touch] of [
       ["light", 1120, false],
@@ -27,7 +28,7 @@ const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/compon
       });
       const page = await context.newPage();
       page.on("pageerror", (e) => problems.push(String(e)));
-      await page.goto(gallery + "#select");
+      await page.goto(`${gallery}#select`);
       await page.evaluate(() => document.fonts.ready);
       const select = page.getByRole("combobox", { name: "Project", exact: true });
       if (touch) await select.tap();
@@ -35,12 +36,18 @@ const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/compon
       const listbox = page.getByRole("listbox");
       await listbox.waitFor();
       await page.locator(".yg-select-popup[data-open]:not([data-starting-style])").waitFor();
-      await page.evaluate(() => Promise.all(
-        Array.from(document.querySelectorAll(".yg-select-popup")).flatMap((el) => el.getAnimations().map((a) => a.finished.catch(() => {})))
-      ));
+      await page.evaluate(() =>
+        Promise.all(
+          Array.from(document.querySelectorAll(".yg-select-popup")).flatMap((el) =>
+            el.getAnimations().map((a) => a.finished.catch(() => {})),
+          ),
+        ),
+      );
       const metrics = await page.evaluate(() => {
         const trigger = document.querySelector(".specimen .yg-select-trigger");
-        const panel = document.querySelector('.yg-select-popup[data-open]') || document.querySelector(".yg-select-popup");
+        const panel =
+          document.querySelector(".yg-select-popup[data-open]") ||
+          document.querySelector(".yg-select-popup");
         const option = panel.querySelector('[role="option"]');
         return {
           field: trigger.getBoundingClientRect().toJSON(),
@@ -50,9 +57,15 @@ const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/compon
           background: getComputedStyle(panel).backgroundColor,
         };
       });
-      assert.equal(metrics.corner, radius.menu + "px");
-      assert.ok(metrics.optionHeight >= (touch ? control.touch : control.compact), JSON.stringify(metrics));
-      assert.ok(metrics.panel.width >= 160 && Math.abs(metrics.panel.x - metrics.field.x) <= 2, JSON.stringify(metrics));
+      assert.equal(metrics.corner, `${radius.menu}px`);
+      assert.ok(
+        metrics.optionHeight >= (touch ? control.touch : control.compact),
+        JSON.stringify(metrics),
+      );
+      assert.ok(
+        metrics.panel.width >= 160 && Math.abs(metrics.panel.x - metrics.field.x) <= 2,
+        JSON.stringify(metrics),
+      );
       if (!touch) {
         await page.keyboard.press("ArrowDown");
         await page.keyboard.press("Escape");
@@ -74,7 +87,9 @@ const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/compon
           await page.getByRole("radio", { name, exact: true }).click();
           await select.click();
           await listbox.waitFor();
-          const bg = await page.locator(".yg-select-popup[data-open]").evaluate(el => getComputedStyle(el).backgroundColor);
+          const bg = await page
+            .locator(".yg-select-popup[data-open]")
+            .evaluate((el) => getComputedStyle(el).backgroundColor);
           seen.push([theme, name, bg]);
           await page.keyboard.press("Escape");
           await listbox.waitFor({ state: "hidden" });

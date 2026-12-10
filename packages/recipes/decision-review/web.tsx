@@ -1,17 +1,17 @@
 "use client";
-import { useState } from "react";
 import {
   Button,
   ButtonGroup,
   Card,
   ConfirmDialog,
-  RecordFacts,
-  Status,
   type Decision,
   type DecisionRef,
   type Fact,
   type Observation,
+  RecordFacts,
+  Status,
 } from "@openboa/yogurt";
+import { useState } from "react";
 
 export function DecisionReview({
   title,
@@ -36,8 +36,7 @@ export function DecisionReview({
 }) {
   const [open, setOpen] = useState(false);
   const destructive = Boolean(decision.destructive);
-  const cardState =
-    state ?? (result ? "approved" : destructive ? "destructive" : "pending");
+  const cardState = state ?? (result ? "approved" : destructive ? "destructive" : "pending");
   return (
     <Card
       title={title}

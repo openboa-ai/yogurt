@@ -1,33 +1,50 @@
 "use client";
 import {
   IconButton
-} from "./chunk-SVMJUATF.js";
+} from "./chunk-H6Z4L3OE.js";
 import {
   Icon,
+  cssVars,
   cx
-} from "./chunk-JVQ4C7XV.js";
+} from "./chunk-A6E3XWHR.js";
 
 // packages/web/src/controls/feedback.tsx
-import { useId, useState } from "react";
-import { Progress as SDKProgress } from "@ui-sdk/react/progress";
 import {
-  Meter as SDKMeter,
   MeterIndicator,
   MeterLabel,
   MeterTrack,
-  MeterValue
+  MeterValue,
+  Meter as SDKMeter
 } from "@ui-sdk/react/meter";
+import { Progress as SDKProgress } from "@ui-sdk/react/progress";
 import {
+  createToaster,
   Toast as SDKToast,
   ToastAction as SDKToastAction,
   ToastClose as SDKToastClose,
   ToastDescription as SDKToastDescription,
   ToastRegion as SDKToastRegion,
   ToastTitle as SDKToastTitle,
-  createToaster,
   toast
 } from "@ui-sdk/react/toast";
+import { useId, useState } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+var SKELETON_LINE_KEYS = [
+  "skeleton-1",
+  "skeleton-2",
+  "skeleton-3",
+  "skeleton-4",
+  "skeleton-5",
+  "skeleton-6",
+  "skeleton-7",
+  "skeleton-8"
+];
+var PROGRESS_SEGMENT_KEYS = Array.from({ length: 32 }, (_, n) => `segment-${n + 1}`);
+function progressSegmentState(index, filled, count) {
+  if (filled === 0 || index > filled - 1) return "empty";
+  if (index < filled - 1 || filled === count) return "filled";
+  return "active";
+}
 function Badge({
   children,
   tone = "neutral",
@@ -85,29 +102,27 @@ function Notice({
   urgent = false,
   className
 }) {
-  return /* @__PURE__ */ jsxs(
-    "div",
-    {
-      className: cx("yg-notice", className),
-      "data-tone": tone,
-      role: urgent ? "alert" : "note",
-      children: [
-        /* @__PURE__ */ jsx(Icon, { name: tone === "danger" || tone === "warning" ? "alert" : tone === "success" ? "check-circle" : "info", size: 16 }),
-        /* @__PURE__ */ jsxs("div", { className: "yg-notice-body", children: [
-          /* @__PURE__ */ jsx("strong", { children: title }),
-          children && /* @__PURE__ */ jsx("div", { children })
-        ] }),
-        action && /* @__PURE__ */ jsx("div", { className: "yg-notice-action", children: action })
-      ]
-    }
-  );
+  return /* @__PURE__ */ jsxs("div", { className: cx("yg-notice", className), "data-tone": tone, role: urgent ? "alert" : "note", children: [
+    /* @__PURE__ */ jsx(
+      Icon,
+      {
+        name: tone === "danger" || tone === "warning" ? "alert" : tone === "success" ? "check-circle" : "info",
+        size: 16
+      }
+    ),
+    /* @__PURE__ */ jsxs("div", { className: "yg-notice-body", children: [
+      /* @__PURE__ */ jsx("strong", { children: title }),
+      children && /* @__PURE__ */ jsx("div", { children })
+    ] }),
+    action && /* @__PURE__ */ jsx("div", { className: "yg-notice-action", children: action })
+  ] });
 }
 function Skeleton({
   label = "Loading",
   lines = 2,
   className
 }) {
-  return /* @__PURE__ */ jsx("div", { role: "status", "aria-label": label, className: cx("yg-skeleton", className), children: Array.from({ length: Math.min(8, Math.max(1, lines)) }, (_, i) => /* @__PURE__ */ jsx("span", { "aria-hidden": "true" }, i)) });
+  return /* @__PURE__ */ jsx("div", { role: "status", "aria-label": label, className: cx("yg-skeleton", className), children: SKELETON_LINE_KEYS.slice(0, Math.min(8, Math.max(1, lines))).map((lineKey) => /* @__PURE__ */ jsx("span", { "aria-hidden": "true" }, lineKey)) });
 }
 function Progress({
   label,
@@ -119,6 +134,7 @@ function Progress({
   valueLabel,
   className
 }) {
+  const progressId = useId();
   const limit = Number.isFinite(max) ? Math.max(1, max) : 100;
   const current = value !== void 0 && Number.isFinite(value) ? Math.min(limit, Math.max(0, value)) : void 0;
   const completion = current === void 0 ? void 0 : current / limit;
@@ -126,7 +142,7 @@ function Progress({
   const filled = completion === void 0 ? 0 : Math.min(count, Math.max(0, Math.round(completion * count)));
   if (presentation === "comparison" && items && items.length > 0) {
     const total = items.reduce((sum, item) => sum + Math.max(0, item.value), 0) || 1;
-    return /* @__PURE__ */ jsxs("div", { className: cx("yg-progress yg-progress-comparison", className), role: "group", "aria-label": label, children: [
+    return /* @__PURE__ */ jsxs("section", { className: cx("yg-progress yg-progress-comparison", className), "aria-label": label, children: [
       /* @__PURE__ */ jsxs("div", { className: "yg-progress-head", children: [
         /* @__PURE__ */ jsx("span", { children: label }),
         valueLabel && /* @__PURE__ */ jsx("span", { className: "yg-meta", children: valueLabel })
@@ -150,40 +166,52 @@ function Progress({
       ] }, item.id)) })
     ] });
   }
-  return /* @__PURE__ */ jsxs("label", { className: cx("yg-progress", className), "data-presentation": presentation, children: [
-    /* @__PURE__ */ jsxs("span", { children: [
-      /* @__PURE__ */ jsx("span", { className: "yg-progress-label", children: label }),
-      (valueLabel !== void 0 || completion !== void 0) && /* @__PURE__ */ jsx("span", { className: "yg-meta", "aria-hidden": "true", children: valueLabel ?? `${Math.round((completion ?? 0) * 100)}%` })
-    ] }),
-    /* @__PURE__ */ jsx(
-      SDKProgress,
-      {
-        value: current ?? null,
-        max: limit,
-        render: (props) => /* @__PURE__ */ jsx("progress", { ...props, value: current, max: limit })
-      }
-    ),
-    presentation === "segmented" ? /* @__PURE__ */ jsx(
-      "span",
-      {
-        className: "yg-progress-segments",
-        "aria-hidden": "true",
-        style: { "--yg-progress-segments": count },
-        children: Array.from({ length: count }, (_, i) => {
-          const state = filled === 0 ? "empty" : i < filled - 1 ? "filled" : i === filled - 1 ? filled === count ? "filled" : "active" : "empty";
-          return /* @__PURE__ */ jsx("span", { className: "yg-progress-segment", "data-state": state }, i);
-        })
-      }
-    ) : /* @__PURE__ */ jsx(
-      "span",
-      {
-        className: "yg-progress-track",
-        "aria-hidden": "true",
-        style: { "--yg-progress-completion": completion },
-        children: /* @__PURE__ */ jsx("span", {})
-      }
-    )
-  ] });
+  return /* @__PURE__ */ jsxs(
+    "label",
+    {
+      htmlFor: progressId,
+      className: cx("yg-progress", className),
+      "data-presentation": presentation,
+      children: [
+        /* @__PURE__ */ jsxs("span", { children: [
+          /* @__PURE__ */ jsx("span", { className: "yg-progress-label", children: label }),
+          (valueLabel !== void 0 || completion !== void 0) && /* @__PURE__ */ jsx("span", { className: "yg-meta", "aria-hidden": "true", children: valueLabel ?? `${Math.round((completion ?? 0) * 100)}%` })
+        ] }),
+        /* @__PURE__ */ jsx(
+          SDKProgress,
+          {
+            value: current ?? null,
+            max: limit,
+            render: (props) => /* @__PURE__ */ jsx("progress", { ...props, id: progressId, value: current, max: limit })
+          }
+        ),
+        presentation === "segmented" ? /* @__PURE__ */ jsx(
+          "span",
+          {
+            className: "yg-progress-segments",
+            "aria-hidden": "true",
+            style: cssVars({ "--yg-progress-segments": count }),
+            children: PROGRESS_SEGMENT_KEYS.slice(0, count).map((segKey, index) => /* @__PURE__ */ jsx(
+              "span",
+              {
+                className: "yg-progress-segment",
+                "data-state": progressSegmentState(index, filled, count)
+              },
+              segKey
+            ))
+          }
+        ) : /* @__PURE__ */ jsx(
+          "span",
+          {
+            className: "yg-progress-track",
+            "aria-hidden": "true",
+            style: cssVars({ "--yg-progress-completion": completion }),
+            children: /* @__PURE__ */ jsx("span", {})
+          }
+        )
+      ]
+    }
+  );
 }
 function Meter({
   label,
@@ -200,11 +228,13 @@ function Meter({
   const ratio = known ? clamped / capacity : 0;
   let remaining = clamped;
   const breakdown = categories.filter((c) => Number.isFinite(c.amount) && c.amount > 0);
-  const bars = breakdown.map((category, index) => {
-    const amount = Math.min(category.amount, remaining);
-    remaining -= amount;
-    return { id: category.id, fraction: known ? amount / capacity : 0, tone: index % 4 };
-  });
+  const bars = breakdown.map(
+    (category, index) => {
+      const amount = Math.min(category.amount, remaining);
+      remaining -= amount;
+      return { id: category.id, fraction: known ? amount / capacity : 0, tone: index % 4 };
+    }
+  );
   if (remaining > 0) bars.push({ fraction: remaining / capacity });
   const highlighted = bars.some((bar) => bar.id === expanded && bar.fraction > 0);
   return /* @__PURE__ */ jsx(
@@ -285,15 +315,7 @@ function Toast({
 }) {
   return /* @__PURE__ */ jsxs("div", { className: "yg-toast", "data-tone": tone !== "neutral" ? tone : void 0, children: [
     /* @__PURE__ */ jsx("span", { role: "status", children: message }),
-    /* @__PURE__ */ jsx(
-      IconButton,
-      {
-        label: "Dismiss notification",
-        icon: "close",
-        size: "compact",
-        onClick: onDismiss
-      }
-    )
+    /* @__PURE__ */ jsx(IconButton, { label: "Dismiss notification", icon: "close", size: "compact", onClick: onDismiss })
   ] });
 }
 function ToastViewport({

@@ -2,6 +2,23 @@
 import { useId, useLayoutEffect, useRef } from "react";
 import { advanceSprings, snap, springPreset } from "../foundation/spring-motion.js";
 
+interface StreamToken {
+  key: string;
+  text: string;
+  whitespace: boolean;
+}
+
+function tokenizeStreamingText(value: string): StreamToken[] {
+  if (!value) return [];
+  const tokens: StreamToken[] = [];
+  let offset = 0;
+  for (const part of value.split(/(\s+)/)) {
+    tokens.push({ key: `w-${offset}`, text: part, whitespace: /\s+/.test(part) });
+    offset += part.length;
+  }
+  return tokens;
+}
+
 export function StreamingReply({ value, active = false }: { value: string; active?: boolean }) {
   const surface = useRef<HTMLDivElement>(null);
   const reply = useRef<HTMLDivElement>(null);
@@ -45,16 +62,15 @@ export function StreamingReply({ value, active = false }: { value: string; activ
           {active || value ? "Thinking" : ""}
         </span>
         <div ref={reply} className="yg-streaming-body">
-          {value &&
-            value.split(/(\s+)/).map((part, index) =>
-              /\s+/.test(part) ? (
-                part
-              ) : (
-                <span className="yg-streaming-word" key={index}>
-                  {part}
-                </span>
-              ),
-            )}
+          {tokenizeStreamingText(value).map((token) =>
+            token.whitespace ? (
+              token.text
+            ) : (
+              <span className="yg-streaming-word" key={token.key}>
+                {token.text}
+              </span>
+            ),
+          )}
         </div>
       </div>
     </div>
@@ -86,14 +102,16 @@ export function ThinkingIndicator({
       const elapsed = Math.min(1 / 30, (time - previous) / 1000);
       previous = time;
       clock += elapsed;
-      if (clock >= hop) {
-        axes[index % axes.length].velocity = -95;
+      if (clock >= hop && axes.length > 0) {
+        const currentAxis = axes[index % axes.length];
+        if (currentAxis) currentAxis.velocity = -95;
         index++;
         hop += index % axes.length ? 0.16 : 0.46;
       }
       advanceSprings(axes, elapsed);
       dots.forEach((dot, i) => {
-        dot.style.translate = `0 ${axes[i].position}px`;
+        const axis = axes[i];
+        if (axis) dot.style.translate = `0 ${axis.position}px`;
       });
       frame = requestAnimationFrame(tick);
     }
@@ -101,8 +119,8 @@ export function ThinkingIndicator({
     function sync() {
       cancelAnimationFrame(frame);
       if (media.matches) {
-        axes.forEach((axis) => snap(axis, 0));
-        dots.forEach((dot) => dot.style.removeProperty("translate"));
+        for (const axis of axes) snap(axis, 0);
+        for (const dot of dots) dot.style.removeProperty("translate");
       } else {
         previous = performance.now();
         frame = requestAnimationFrame(tick);
@@ -132,7 +150,12 @@ export function ThinkingIndicator({
           </filter>
         </defs>
       </svg>
-      <span ref={node} className="yg-thinking-dots" aria-hidden="true" style={{ filter: `url(#${filter})` }}>
+      <span
+        ref={node}
+        className="yg-thinking-dots"
+        aria-hidden="true"
+        style={{ filter: `url(#${filter})` }}
+      >
         <i />
         <i />
         <i />

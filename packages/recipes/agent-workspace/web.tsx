@@ -1,18 +1,18 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   AgentAvatar,
   AgentRow,
+  type AgentSummary,
+  agentPresenceLabels,
   Button,
   Heading,
   IconButton,
   SearchField,
   Stack,
   Text,
-  agentPresenceLabels,
-  type AgentSummary,
 } from "@openboa/yogurt";
+import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 
 interface WorkspaceDetailProps {
   agent: AgentSummary;
@@ -36,13 +36,8 @@ function WorkspaceDetail({
   const inspectorButton = useRef<HTMLButtonElement>(null);
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const runtime = inspectorOpen && renderRuntime?.(agent);
-  const avatar = agent.avatar ?? (agent.art && (
-    <AgentAvatar
-      agent={agent.art}
-      size={24}
-      state={agent.state}
-    />
-  ));
+  const avatar =
+    agent.avatar ?? (agent.art && <AgentAvatar agent={agent.art} size={24} state={agent.state} />);
   return (
     <section aria-labelledby={headingId} className="yg-agent-detail">
       <div className="yg-agent-detail-grid" data-inspector={!!runtime}>
@@ -56,11 +51,18 @@ function WorkspaceDetail({
             aria-expanded={rosterOpen}
             onClick={onOpenRoster}
           />
-          {avatar && <span className="yg-agent-detail-art" aria-hidden="true">{avatar}</span>}
+          {avatar && (
+            <span className="yg-agent-detail-art" aria-hidden="true">
+              {avatar}
+            </span>
+          )}
           <div className="yg-agent-detail-identity">
-            <Heading id={headingId} data-agent-heading="" level={4} tabIndex={-1}>{agent.name}</Heading>
+            <Heading id={headingId} data-agent-heading="" level={4} tabIndex={-1}>
+              {agent.name}
+            </Heading>
             <Text variant="help" role="status">
-              {agent.role ? agent.role + " · " : ""}{agentPresenceLabels[agent.state]}
+              {agent.role ? `${agent.role} · ` : ""}
+              {agentPresenceLabels[agent.state]}
             </Text>
           </div>
           {renderRuntime && (
@@ -77,7 +79,12 @@ function WorkspaceDetail({
           )}
         </header>
         {renderRuntime && (
-          <aside id={inspectorId} className="yg-agent-inspector" aria-label="Computer inspector" hidden={!runtime}>
+          <aside
+            id={inspectorId}
+            className="yg-agent-inspector"
+            aria-label="Computer inspector"
+            hidden={!runtime}
+          >
             {runtime && (
               <>
                 <header className="yg-agent-inspector-head">
@@ -140,12 +147,17 @@ export function AgentWorkspace({
   }
   const sections = [
     ...(pinned.length ? [{ key: "pinned", title: "Pinned", agents: pinned }] : []),
-    ...Array.from(grouped, ([title, groupAgents]) => ({ key: "group-" + title, title, agents: groupAgents })),
+    ...Array.from(grouped, ([title, groupAgents]) => ({
+      key: `group-${title}`,
+      title,
+      agents: groupAgents,
+    })),
   ];
 
   useLayoutEffect(() => {
-    if (rosterOpen) roster.current?.querySelector<HTMLInputElement>("input[type='search']")?.focus();
-    else if (focusOnClose.current) {
+    if (rosterOpen)
+      roster.current?.querySelector<HTMLInputElement>("input[type='search']")?.focus();
+    else if (focusOnClose.current && currentId) {
       focusOnClose.current = false;
       workspace.current?.querySelector<HTMLElement>("[data-agent-heading]")?.focus();
     }
@@ -170,18 +182,39 @@ export function AgentWorkspace({
             <header className="yg-agent-roster-header">
               <Heading level={4}>Agents</Heading>
               {current && rosterOpen && (
-                <IconButton icon="close" size="compact" label="Close agent roster" className="yg-agent-roster-toggle" onClick={closeRoster} />
+                <IconButton
+                  icon="close"
+                  size="compact"
+                  label="Close agent roster"
+                  className="yg-agent-roster-toggle"
+                  onClick={closeRoster}
+                />
               )}
             </header>
-            <SearchField label="Find an agent" placeholder="Find an agent" hiddenLabel size="compact" value={query} onValueChange={setQuery} />
+            <SearchField
+              label="Find an agent"
+              placeholder="Find an agent"
+              hiddenLabel
+              size="compact"
+              value={query}
+              onValueChange={setQuery}
+            />
             {sections.length === 0 && (
               <Stack gap={8} className="yg-agent-empty">
                 <Text variant="help">{term ? "No matching agents." : "No agents available."}</Text>
-                {term && <Button emphasis="soft" onClick={() => setQuery("")}>Show all agents</Button>}
+                {term && (
+                  <Button emphasis="soft" onClick={() => setQuery("")}>
+                    Show all agents
+                  </Button>
+                )}
               </Stack>
             )}
             {sections.map((section) => (
-              <section key={section.key} className="yg-agent-group" aria-label={section.title || "Available agents"}>
+              <section
+                key={section.key}
+                className="yg-agent-group"
+                aria-label={section.title || "Available agents"}
+              >
                 {section.title && <h4>{section.title}</h4>}
                 <ul>
                   {section.agents.map((agent) => (
@@ -211,10 +244,12 @@ export function AgentWorkspace({
             renderConversation={renderConversation}
             renderRuntime={renderRuntime}
           />
-        ) : agents.length > 0 && (
-          <div className="yg-agent-empty yg-agent-empty-selection">
-            <Text variant="help">Choose an agent to open its conversation.</Text>
-          </div>
+        ) : (
+          agents.length > 0 && (
+            <div className="yg-agent-empty yg-agent-empty-selection">
+              <Text variant="help">Choose an agent to open its conversation.</Text>
+            </div>
+          )
         )}
       </div>
     </section>

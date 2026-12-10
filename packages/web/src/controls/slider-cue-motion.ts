@@ -13,6 +13,7 @@ export function animateSliderCues(container: HTMLElement) {
   function paint() {
     cues.forEach((cue, index) => {
       const axis = springs[index];
+      if (!axis) return;
       const offset = (axis.position - axis.target) * pixelsPerPercent * direction;
       cue.style.setProperty("--yg-tip-current", `${axis.position}%`);
       cue.style.setProperty("--yg-tip-lean", `${Math.max(-28, Math.min(28, offset * 0.9))}deg`);
@@ -27,7 +28,7 @@ export function animateSliderCues(container: HTMLElement) {
   function settle() {
     cancelAnimationFrame(frame);
     frame = 0;
-    springs.forEach((axis) => snap(axis, axis.target));
+    for (const axis of springs) snap(axis, axis.target);
     paint();
   }
   function preferenceChanged() {
@@ -44,7 +45,8 @@ export function animateSliderCues(container: HTMLElement) {
       const targets = [start, end, (start + end) / 2];
       if (initialized && springs.every((axis, index) => axis.target === targets[index])) return;
       springs.forEach((axis, index) => {
-        axis.target = targets[index];
+        const target = targets[index];
+        if (target !== undefined) axis.target = target;
       });
       if (!initialized || reduced.matches) settle();
       else if (!frame) {

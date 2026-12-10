@@ -1,6 +1,6 @@
-import { type ReactNode } from "react";
 import { PopoverClose, PopoverDescription, PopoverTitle } from "@ui-sdk/react/popover";
 import { TooltipArrow } from "@ui-sdk/react/tooltip";
+import { type ReactNode } from "react";
 import { type Option } from "../foundation/foundation.js";
 import { type ButtonProps, type ButtonSize } from "./actions.js";
 export declare function Disclosure({ label, children, initiallyOpen, open: controlledOpen, onOpenChange, className, }: {

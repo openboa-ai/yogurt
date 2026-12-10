@@ -1,19 +1,18 @@
 "use client";
+import { AvatarFallback, AvatarImage, Avatar as SDKAvatar } from "@ui-sdk/react/avatar";
 import {
+  type PointerEvent,
+  type ReactNode,
   useCallback,
   useEffect,
   useId,
   useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
-  type PointerEvent,
-  type ReactNode,
 } from "react";
-import { Avatar as SDKAvatar, AvatarFallback, AvatarImage } from "@ui-sdk/react/avatar";
-import { Heading, Icon, cx, type Density, type Tone } from "../foundation/foundation.js";
 import { Button, CopyButton } from "../controls/actions.js";
 import { Badge, Toast } from "../controls/feedback.js";
+import { cssVars, cx, type Density, Heading, Icon, type Tone } from "../foundation/foundation.js";
 import { playSprings, snap, springPreset } from "../foundation/spring-motion.js";
 
 type Content = { children: ReactNode };
@@ -82,7 +81,7 @@ export function GridList({
     <ul
       className="yg-grid-list"
       aria-label={label}
-      style={{ "--yg-cell": Math.max(1, minWidth) + "px" } as CSSProperties}
+      style={cssVars({ "--yg-cell": `${Math.max(1, minWidth)}px` })}
     >
       {items.map((item) => (
         <li key={item.id}>{item.content}</li>
@@ -160,6 +159,41 @@ export function Spinner({ label = "Loading" }: { label?: string }) {
 }
 
 type SwipeSample = { time: number; x: number };
+type SwipeGesture = {
+  id: number;
+  x: number;
+  y: number;
+  start: number;
+  axis?: "x" | "y";
+  samples: SwipeSample[];
+};
+
+function computeSwipeVelocity(samples: SwipeSample[], now: number): number {
+  const first = samples[0];
+  const last = samples.at(-1) ?? first;
+  if (!first || !last) return 0;
+  const elapsed = last.time - first.time;
+  return elapsed > 0 && now - last.time <= 80 ? (last.x - first.x) / elapsed : 0;
+}
+
+function lockSwipeAxis(gesture: SwipeGesture, event: PointerEvent<HTMLDivElement>): number {
+  const dx = event.clientX - gesture.x;
+  const dy = event.clientY - gesture.y;
+  if (!gesture.axis && Math.max(Math.abs(dx), Math.abs(dy)) >= 6) {
+    gesture.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    if (gesture.axis === "x") event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  return dx;
+}
+
+function recordSwipeSample(samples: SwipeSample[], time: number, x: number) {
+  samples.push({ time, x });
+  while (samples.length > 2) {
+    const oldest = samples[0];
+    if (!oldest || time - oldest.time <= 80) break;
+    samples.shift();
+  }
+}
 
 function SwipeToast({
   message,
@@ -175,14 +209,7 @@ function SwipeToast({
   const card = useRef<HTMLDivElement>(null);
   const motion = useRef(springPreset(0, "snappy"));
   const stop = useRef<(() => void) | undefined>(undefined);
-  const active = useRef<{
-    id: number;
-    x: number;
-    y: number;
-    start: number;
-    axis?: "x" | "y";
-    samples: SwipeSample[];
-  } | null>(null);
+  const active = useRef<SwipeGesture | null>(null);
   const wasDisabled = useRef(disabled);
 
   useEffect(
@@ -228,11 +255,7 @@ function SwipeToast({
       settle();
       return;
     }
-    const first = gesture.samples[0];
-    const last = gesture.samples.at(-1) ?? first;
-    const elapsed = last.time - first.time;
-    const velocity =
-      elapsed > 0 && event.timeStamp - last.time <= 80 ? (last.x - first.x) / elapsed : 0;
+    const velocity = computeSwipeVelocity(gesture.samples, event.timeStamp);
     const x = motion.current.position;
     const committed =
       event.type === "pointerup" &&
@@ -270,19 +293,11 @@ function SwipeToast({
       onPointerMove={(event) => {
         const gesture = active.current;
         if (!gesture || gesture.id !== event.pointerId) return;
-        const dx = event.clientX - gesture.x;
-        const dy = event.clientY - gesture.y;
-        if (!gesture.axis && Math.max(Math.abs(dx), Math.abs(dy)) >= 6) {
-          gesture.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
-          if (gesture.axis === "x") event.currentTarget.setPointerCapture(event.pointerId);
-        }
+        const dx = lockSwipeAxis(gesture, event);
         if (gesture.axis !== "x") return;
         snap(motion.current, gesture.start + dx);
         paint(motion.current.position);
-        gesture.samples.push({ time: event.timeStamp, x: motion.current.position });
-        while (gesture.samples.length > 2 && event.timeStamp - gesture.samples[0].time > 80) {
-          gesture.samples.shift();
-        }
+        recordSwipeSample(gesture.samples, event.timeStamp, motion.current.position);
       }}
       onPointerUp={release}
       onPointerCancel={release}
@@ -294,6 +309,99 @@ function SwipeToast({
       <Toast message={message} onDismiss={onDismiss} />
     </div>
   );
+}
+
+type ToastEntry = { id: string; message: string; exiting: boolean };
+
+function hasPopoverApi(
+  el: HTMLElement,
+): el is HTMLElement & { showPopover: () => void; hidePopover?: () => void } {
+  return "showPopover" in el && typeof el.showPopover === "function";
+}
+
+function syncTopLayerPopover(el: HTMLElement | null, hasEntries: boolean) {
+  if (!el || !hasPopoverApi(el)) return;
+  try {
+    if (el.matches(":popover-open")) el.hidePopover?.();
+    if (hasEntries) el.showPopover();
+  } catch {
+    /* ignore unsupported popover state */
+  }
+}
+
+function reconcileToastEntries(
+  items: { id: string; message: string }[],
+  entries: ToastEntry[],
+  ids: Set<string>,
+): ToastEntry[] | null {
+  const active = items.map((item) => {
+    const existing = entries.find(
+      (entry) => entry.id === item.id && !entry.exiting && entry.message === item.message,
+    );
+    return existing ?? { ...item, exiting: false };
+  });
+  const leaving = entries
+    .filter((entry) => !ids.has(entry.id))
+    .map((entry) => (entry.exiting ? entry : { ...entry, exiting: true }));
+  const next = [...active, ...leaving];
+  const unchanged =
+    next.length === entries.length &&
+    next.every((entry, index) => {
+      const prev = entries[index];
+      return (
+        prev !== undefined &&
+        entry.id === prev.id &&
+        entry.message === prev.message &&
+        entry.exiting === prev.exiting
+      );
+    });
+  return unchanged ? null : next;
+}
+
+function shiftFocusFromLeavingToast(host: HTMLElement | null, activeIds: Set<string>) {
+  if (!host) return;
+  const focus = host.ownerDocument.activeElement;
+  const focusedEntry =
+    focus instanceof Element ? focus.closest<HTMLElement>("[data-yg-toast-id]") : null;
+  if (!focusedEntry || !host.contains(focusedEntry)) return;
+  if (activeIds.has(focusedEntry.dataset.ygToastId ?? "")) return;
+  const targets = [...host.querySelectorAll<HTMLElement>("[data-yg-toast-id]")];
+  const replacement = targets
+    .find((node) => activeIds.has(node.dataset.ygToastId ?? "") && !node.closest("[inert]"))
+    ?.querySelector<HTMLButtonElement>("button:not(:disabled)");
+  replacement?.focus();
+  if (!replacement || host.ownerDocument.activeElement !== replacement) host.focus();
+}
+
+function parseCssMs(value: string): number {
+  return value.trim().endsWith("ms") ? Number.parseFloat(value) : Number.parseFloat(value) * 1000;
+}
+
+function measureExitAnimationMs(element: HTMLElement | undefined): number {
+  if (!element) return 0;
+  const style = getComputedStyle(element);
+  const durations = style.animationDuration.split(",").map(parseCssMs);
+  const delays = style.animationDelay.split(",").map(parseCssMs);
+  const iterations = style.animationIterationCount.split(",").map((value) => Number(value.trim()));
+  return durations.reduce((longest, duration, index) => {
+    const count = iterations[index % iterations.length] ?? 1;
+    const delay = delays[index % delays.length] ?? 0;
+    return Number.isFinite(count) ? Math.max(longest, duration * count + delay) : Infinity;
+  }, 0);
+}
+
+function pruneStaleTimers(
+  timers: Map<string, ReturnType<typeof setTimeout>>,
+  activeOrExitingIds: Set<string>,
+  keepMatching: boolean,
+) {
+  for (const [id, timer] of timers) {
+    const matches = activeOrExitingIds.has(id);
+    if (matches !== keepMatching) {
+      clearTimeout(timer);
+      timers.delete(id);
+    }
+  }
 }
 
 export function ToastStack({
@@ -313,8 +421,7 @@ export function ToastStack({
   swipe?: boolean;
   topLayer?: boolean;
 }) {
-  type Entry = { id: string; message: string; exiting: boolean };
-  const [entries, setEntries] = useState<Entry[]>(() =>
+  const [entries, setEntries] = useState<ToastEntry[]>(() =>
     items.map((item) => ({ ...item, exiting: false })),
   );
   const currentIds = useRef(new Set(items.map((item) => item.id)));
@@ -337,22 +444,8 @@ export function ToastStack({
   }, []);
 
   useEffect(() => {
-    const el = root.current as (HTMLElement & { showPopover?: () => void; hidePopover?: () => void }) | null;
-    if (!topLayer || !el || typeof el.showPopover !== "function") return;
-    if (entries.length > 0) {
-      try {
-        if (el.matches(":popover-open")) el.hidePopover?.();
-        el.showPopover();
-      } catch {
-        /* ignore unsupported popover state */
-      }
-    } else {
-      try {
-        if (el.matches(":popover-open")) el.hidePopover?.();
-      } catch {
-        /* ignore */
-      }
-    }
+    if (!topLayer) return;
+    syncTopLayerPopover(root.current, entries.length > 0);
   }, [topLayer, entries.length]);
 
   useLayoutEffect(() => {
@@ -360,7 +453,7 @@ export function ToastStack({
     currentEntries.current = entries;
   }, [items, entries]);
 
-  const finish = (id: string, expected: Entry) => {
+  const finish = useCallback((id: string, expected: ToastEntry) => {
     if (currentEntries.current.find((entry) => entry.id === id) !== expected) return;
     const timer = timers.current.get(id);
     if (timer) clearTimeout(timer);
@@ -368,48 +461,14 @@ export function ToastStack({
     if (!currentIds.current.has(id)) {
       setEntries((previous) => previous.filter((entry) => entry.id !== id || !entry.exiting));
     }
-  };
+  }, []);
 
   useLayoutEffect(() => {
     const ids = new Set(items.map((item) => item.id));
-    for (const id of ids) {
-      const timer = timers.current.get(id);
-      if (timer) {
-        clearTimeout(timer);
-        timers.current.delete(id);
-      }
-    }
-    const active = items.map((item) => {
-      const existing = entries.find(
-        (entry) => entry.id === item.id && !entry.exiting && entry.message === item.message,
-      );
-      return existing ?? { ...item, exiting: false };
-    });
-    const leaving = entries
-      .filter((entry) => !ids.has(entry.id))
-      .map((entry) => (entry.exiting ? entry : { ...entry, exiting: true }));
-    const next = [...active, ...leaving];
-    if (
-      next.length === entries.length &&
-      next.every(
-        (entry, index) =>
-          entry.id === entries[index].id &&
-          entry.message === entries[index].message &&
-          entry.exiting === entries[index].exiting,
-      )
-    ) {
-      return;
-    }
-    const focus = root.current?.ownerDocument.activeElement;
-    const focusedEntry = focus instanceof Element ? focus.closest<HTMLElement>("[data-yg-toast-id]") : null;
-    if (focusedEntry && root.current?.contains(focusedEntry) && !ids.has(focusedEntry.dataset.ygToastId ?? "")) {
-      const targets = [...root.current.querySelectorAll<HTMLElement>("[data-yg-toast-id]")];
-      const replacement = targets
-        .find((node) => ids.has(node.dataset.ygToastId ?? "") && !node.closest("[inert]"))
-        ?.querySelector<HTMLButtonElement>("button:not(:disabled)");
-      replacement?.focus();
-      if (!replacement || root.current.ownerDocument.activeElement !== replacement) root.current.focus();
-    }
+    pruneStaleTimers(timers.current, ids, false);
+    const next = reconcileToastEntries(items, entries, ids);
+    if (!next) return;
+    shiftFocusFromLeavingToast(root.current, ids);
     setEntries(next);
   }, [items, entries]);
 
@@ -433,39 +492,24 @@ export function ToastStack({
   }, []);
 
   useEffect(() => {
-    const exiting = new Set(entries.filter((entry) => entry.exiting).map((entry) => entry.id));
-    for (const [id, timer] of timers.current) {
-      if (!exiting.has(id)) {
-        clearTimeout(timer);
-        timers.current.delete(id);
-      }
-    }
+    const exitingEntries = entries.filter((entry) => entry.exiting);
+    const exitingIds = new Set(exitingEntries.map((entry) => entry.id));
+    pruneStaleTimers(timers.current, exitingIds, true);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      if (exiting.size) {
+      if (exitingIds.size > 0) {
         setEntries((previous) =>
           previous.filter((entry) => !entry.exiting || currentIds.current.has(entry.id)),
         );
       }
       return;
     }
-    for (const entry of entries.filter((item) => item.exiting)) {
+    const toastNodes = [
+      ...(root.current?.querySelectorAll<HTMLElement>("[data-yg-toast-id]") ?? []),
+    ];
+    for (const entry of exitingEntries) {
       if (timers.current.has(entry.id)) continue;
-      const element = [...(root.current?.querySelectorAll<HTMLElement>("[data-yg-toast-id]") ?? [])].find(
-        (node) => node.dataset.ygToastId === entry.id,
-      );
-      const style = element && getComputedStyle(element);
-      const milliseconds = (value: string) =>
-        value.trim().endsWith("ms") ? parseFloat(value) : parseFloat(value) * 1000;
-      const durations = style?.animationDuration.split(",").map(milliseconds) ?? [0];
-      const delays = style?.animationDelay.split(",").map(milliseconds) ?? [0];
-      const iterations =
-        style?.animationIterationCount.split(",").map((value) => Number(value.trim())) ?? [1];
-      const total = durations.reduce((longest, duration, index) => {
-        const count = iterations[index % iterations.length];
-        return Number.isFinite(count)
-          ? Math.max(longest, duration * count + delays[index % delays.length])
-          : Infinity;
-      }, 0);
+      const element = toastNodes.find((node) => node.dataset.ygToastId === entry.id);
+      const total = measureExitAnimationMs(element);
       if (Number.isFinite(total)) {
         timers.current.set(
           entry.id,
@@ -473,27 +517,35 @@ export function ToastStack({
         );
       }
     }
-  }, [entries]);
+  }, [entries, finish]);
 
   useLayoutEffect(() => {
     if (presentation !== "stacked" || !root.current) return;
-    const nodes = [...root.current.querySelectorAll<HTMLElement>("[data-yg-toast-id]")];
+    const expectedIds = new Set(entries.map((entry) => entry.id));
+    const nodes = [...root.current.querySelectorAll<HTMLElement>("[data-yg-toast-id]")].filter(
+      (node) => node.dataset.ygToastId !== undefined && expectedIds.has(node.dataset.ygToastId),
+    );
     const measure = () => {
       const host = root.current;
       if (!host) return;
-      const next = Object.fromEntries(nodes.map((node) => [node.dataset.ygToastId!, node.offsetHeight]));
+      const next: Record<string, number> = {};
+      for (const node of nodes) {
+        const id = node.dataset.ygToastId;
+        if (id) next[id] = node.offsetHeight;
+      }
       setHeights((previous) =>
         Object.keys(previous).length === Object.keys(next).length &&
         Object.keys(next).every((key) => previous[key] === next[key])
           ? previous
           : next,
       );
-      const gap = parseFloat(getComputedStyle(host).rowGap);
+      const gap = Number.parseFloat(getComputedStyle(host).rowGap);
       if (Number.isFinite(gap)) setStackGap(gap);
     };
     measure();
-    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure);
-    nodes.forEach((node) => observer?.observe(node));
+    const observer =
+      typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure);
+    for (const node of nodes) observer?.observe(node);
     return () => observer?.disconnect();
   }, [entries, presentation]);
 
@@ -501,7 +553,7 @@ export function ToastStack({
   const showToggle = presentation === "stacked" && active.length > 1;
   useLayoutEffect(() => {
     const host = root.current;
-    if (!restoreToggleFocus.current || !host) return;
+    if (showToggle || !restoreToggleFocus.current || !host) return;
     restoreToggleFocus.current = false;
     const focused = host.ownerDocument.activeElement;
     if (focused && focused !== host.ownerDocument.body && focused.isConnected) return;
@@ -511,10 +563,11 @@ export function ToastStack({
     const target = remaining?.querySelector<HTMLButtonElement>("button:not(:disabled)") ?? host;
     target.focus();
     if (host.ownerDocument.activeElement !== target) host.focus();
-  }, [showToggle, presentation, active.length]);
+  }, [showToggle]);
 
   const compact = presentation === "stacked" && !expanded && active.length > 1;
-  const firstHeight = heights[active[0]?.id] ?? 0;
+  const firstActiveId = active[0]?.id;
+  const firstHeight = firstActiveId !== undefined ? (heights[firstActiveId] ?? 0) : 0;
   let offset = 0;
   const positions = new Map<string, { y: number; scale: number; depth: number }>();
   active.forEach((entry, index) => {
@@ -535,7 +588,7 @@ export function ToastStack({
     priorPositions.current = positions;
   });
 
-  const renderEntry = (item: Entry, obscured = false) => (
+  const renderEntry = (item: ToastEntry, obscured = false) => (
     <div
       key={item.id}
       data-yg-toast-id={item.id}
@@ -595,7 +648,8 @@ export function ToastStack({
           data-expanded={!compact}
           style={{ height: `${stackHeight}px` }}
           onFocusCapture={(event) => {
-            const entry = (event.target as HTMLElement).closest<HTMLElement>("[data-yg-toast-id]");
+            const target = event.target instanceof Element ? event.target : null;
+            const entry = target?.closest<HTMLElement>("[data-yg-toast-id]");
             if (compact && entry && entry.dataset.ygToastId !== active[0]?.id) setExpanded(true);
           }}
         >
@@ -645,10 +699,12 @@ export function Avatar({
   src?: string;
   size?: number | keyof typeof avatarSizes;
 }) {
+  const [prevSrc, setPrevSrc] = useState(src);
   const [broken, setBroken] = useState(false);
-  useEffect(() => {
+  if (src !== prevSrc) {
+    setPrevSrc(src);
     setBroken(false);
-  }, [src]);
+  }
   const px = typeof size === "number" ? size : avatarSizes[size];
   const initials = label
     .trim()
@@ -680,12 +736,12 @@ export function CodeBlock({
   onCopy?: (text: string) => Promise<void>;
 }) {
   return (
-    <section className="yg-code" aria-label={language + " code"}>
+    <section className="yg-code" aria-label={`${language} code`}>
       <header>
         <span>{language}</span>
         <CopyButton value={code} onCopy={onCopy} presentation="quiet" errorLabel="Copy failed" />
       </header>
-      <pre tabIndex={0}>
+      <pre>
         <code>{code}</code>
       </pre>
     </section>
@@ -708,13 +764,7 @@ const traceStateMeta: Record<NonNullable<TraceEvent["state"]>, { label: string; 
   flagged: { label: "Flagged", tone: "warning" },
 };
 
-export function Trace({
-  label,
-  events,
-}: {
-  label: string;
-  events: TraceEvent[];
-}) {
+export function Trace({ label, events }: { label: string; events: TraceEvent[] }) {
   const id = useId();
   return (
     <section className="yg-trace" aria-labelledby={id}>

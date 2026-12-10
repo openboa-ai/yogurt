@@ -1,19 +1,27 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { checkProject } from "../bin/check-project.mjs";
 import { validateAgentNames } from "../scripts/agents/agent-names.mjs";
-import { generateTokens } from "../scripts/tokens/generate.mjs";
-import { dimension } from "../scripts/tokens/dimension.mjs";
 import { assertNoPurgedCss } from "../scripts/sdk/dead-css-guard.mjs";
+import { dimension } from "../scripts/tokens/dimension.mjs";
+import { generateTokens } from "../scripts/tokens/generate.mjs";
 
 const kit = fileURLToPath(new URL("../", import.meta.url));
-const read = path => readFileSync(path, "utf8");
-const json = path => JSON.parse(read(join(kit, path)));
+const read = (path) => readFileSync(path, "utf8");
+const json = (path) => JSON.parse(read(join(kit, path)));
 function scratch(t) {
   const dir = mkdtempSync(join(tmpdir(), "yogurt-source-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -22,16 +30,24 @@ function scratch(t) {
 
 test("agent name data covers the fitted avatar combinations", async () => {
   validateAgentNames();
-  const { default: identities } = await import("@openboa/yogurt/agent-names", { with: { type: "json" } });
+  const { default: identities } = await import("@openboa/yogurt/agent-names", {
+    with: { type: "json" },
+  });
   assert.deepEqual(identities, json("design/content/agent-names.json"));
   assert.equal(identities.length, 1170);
 });
 
-test("a token edit reaches the React stylesheet and checking never overwrites a stale output", t => {
+test("a token edit reaches the React stylesheet and checking never overwrites a stale output", (t) => {
   generateTokens({ check: true });
   const root = scratch(t);
   const sources = json("catalog/brand.json").sources;
-  for (const path of ["catalog/brand.json", sources.primitives, sources.roles, "design/styles/tokens.css", "design/styles/ui-tokens.css"]) {
+  for (const path of [
+    "catalog/brand.json",
+    sources.primitives,
+    sources.roles,
+    "design/styles/tokens.css",
+    "design/styles/ui-tokens.css",
+  ]) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     copyFileSync(join(kit, path), join(root, path));
   }
@@ -51,22 +67,34 @@ test("a token edit reaches the React stylesheet and checking never overwrites a 
 test("the hosted Vite guide composes Yogurt instead of embedding a separate UI", () => {
   const roots = ["apps/guide/vite", "apps/guide/examples"];
   const offlineOnly = /^(?:motion-extra-(?:cards|controls|gestures|utilities)|spring-field)\.tsx$/;
-  const files = roots.flatMap(root => readdirSync(join(kit, root), { recursive: true })
-    .filter(path => typeof path === "string" && /\.tsx?$/.test(path) && !offlineOnly.test(path))
-    .map(path => join(root, path)));
-  files.push("apps/guide/agent-family.tsx", "apps/guide/ui-catalog.tsx", "apps/guide/brand-tokens.tsx");
+  const files = roots.flatMap((root) =>
+    readdirSync(join(kit, root), { recursive: true })
+      .filter((path) => typeof path === "string" && /\.tsx?$/.test(path) && !offlineOnly.test(path))
+      .map((path) => join(root, path)),
+  );
+  files.push(
+    "apps/guide/agent-family.tsx",
+    "apps/guide/ui-catalog.tsx",
+    "apps/guide/brand-tokens.tsx",
+  );
   for (const path of files) {
     const source = read(join(kit, path));
-    assert.doesNotMatch(source, /dangerouslySetInnerHTML|\.html\?raw|(?:from|import)\s+["'][^"']*\/runtime\//,
-      path + " embeds an offline page");
-    assert.doesNotMatch(source, /<(?:button|input|select|textarea|a|details|h[1-6]|p)(?=[\s>])/,
-      path + " should use the matching public Yogurt component");
+    assert.doesNotMatch(
+      source,
+      /dangerouslySetInnerHTML|\.html\?raw|(?:from|import)\s+["'][^"']*\/runtime\//,
+      `${path} embeds an offline page`,
+    );
+    assert.doesNotMatch(
+      source,
+      /<(?:button|input|select|textarea|a|details|h[1-6]|p)(?=[\s>])/,
+      `${path} should use the matching public Yogurt component`,
+    );
   }
 });
 
-test("the React installer and project check use the public entries", t => {
+test("the React installer and project check use the public entries", (t) => {
   const consumer = scratch(t);
-  const config = {surfaces: {desktop: {target: "web", root: "src"}}};
+  const config = { surfaces: { desktop: { target: "web", root: "src" } } };
   writeFileSync(join(consumer, "yogurt.config.json"), JSON.stringify(config));
   const cli = join(kit, "bin/yogurt.mjs");
   execFileSync(process.execPath, [cli, "add", "input-otp", "--dir", consumer]);
@@ -76,7 +104,7 @@ test("the React installer and project check use the public entries", t => {
   assert.throws(() => checkProject(consumer, kit), /Invalid surface desktop/);
 });
 
-test("multi-target token generation covers tailwind, dtcg and macOS native headers", t => {
+test("multi-target token generation covers tailwind, dtcg and macOS native headers", (t) => {
   const root = scratch(t);
   const sources = json("catalog/brand.json").sources;
   for (const path of [
@@ -95,17 +123,26 @@ test("multi-target token generation covers tailwind, dtcg and macOS native heade
   }
   generateTokens({ root, check: true });
   const headerPath = join(root, "design/tokens/native/YogurtSurfaceTokens.h");
-  writeFileSync(headerPath, read(headerPath) + "\n// drift\n");
-  assert.throws(() => generateTokens({ root, check: true }), /Stale output: .*YogurtSurfaceTokens\.h/);
+  writeFileSync(headerPath, `${read(headerPath)}\n// drift\n`);
+  assert.throws(
+    () => generateTokens({ root, check: true }),
+    /Stale output: .*YogurtSurfaceTokens\.h/,
+  );
   generateTokens({ root });
   generateTokens({ root, check: true });
   const dtcgRaw = read(join(root, "design/tokens/tokens.dtcg.json"));
-  assert(!dtcgRaw.includes("rgba("), "DTCG 2025.10 export must use structured color objects, never CSS rgba() strings");
+  assert(
+    !dtcgRaw.includes("rgba("),
+    "DTCG 2025.10 export must use structured color objects, never CSS rgba() strings",
+  );
   const dtcg = JSON.parse(dtcgRaw);
   assert.equal(dtcg.color.slate["700"].$value.colorSpace, "srgb");
   assert.equal(dtcg.color.slate["700"].$value.hex, "#175174");
   assert.equal(dtcg.color.slate["600"].$value.hex, "#2b729b");
-  assert(dtcg.materials.paper && dtcg.materials.mist, "DTCG export must include paper and mist materials");
+  assert(
+    dtcg.materials.paper && dtcg.materials.mist,
+    "DTCG export must include paper and mist materials",
+  );
   assert.equal(typeof dtcg.semantic["state-hover"].$value.alpha, "number");
   const header = read(headerPath);
   for (const z of ["Z_GROOVE", "Z_RECESSED", "Z_GROUND", "Z_RAISED", "Z_THUMB", "Z_OVERLAY"]) {
@@ -114,38 +151,50 @@ test("multi-target token generation covers tailwind, dtcg and macOS native heade
   assert(read(join(root, "design/styles/tailwind-theme.css")).includes("@theme inline"));
 });
 
-test("yogurt check catches consumer token fallbacks, font floor, off-scale radii, anywhere wrap and raw controls", t => {
+test("yogurt check catches consumer token fallbacks, font floor, off-scale radii, anywhere wrap and raw controls", (t) => {
   const consumer = scratch(t);
   const srcDir = join(consumer, "src");
   mkdirSync(srcDir, { recursive: true });
-  writeFileSync(join(consumer, "yogurt.config.json"), JSON.stringify({
-    surfaces: { app: { target: "web", root: "src" } },
-  }));
+  writeFileSync(
+    join(consumer, "yogurt.config.json"),
+    JSON.stringify({
+      surfaces: { app: { target: "web", root: "src" } },
+    }),
+  );
   writeFileSync(
     join(srcDir, "App.tsx"),
-    [
+    `${[
       'import { Button } from "@openboa/yogurt/button";',
       'import mark from "@openboa/yogurt/art/logo/upright-9.svg";',
       "// Avoid raw <button> elements in consumer screens",
       "export const App = () => <Button data-mark={mark}>Save</Button>;",
-    ].join("\n") + "\n",
+    ].join("\n")}\n`,
   );
-  writeFileSync(join(srcDir, "app.css"), ".panel { color: var(--yg-text); border-radius: 12px; font-size: 14px; overflow-wrap: break-word; }\n");
+  writeFileSync(
+    join(srcDir, "app.css"),
+    ".panel { color: var(--yg-text); border-radius: 12px; font-size: 14px; overflow-wrap: break-word; }\n",
+  );
   assert.match(checkProject(consumer, kit), /1 declared surfaces/);
 
-  writeFileSync(join(srcDir, "bad.css"), [
-    ".a { background: var(--yg-canvas, #ffffff); }",
-    ".b { font-size: 10px; }",
-    ".c { border-radius: 7px }",
-    ".d { overflow-wrap: anywhere; }",
-  ].join("\n"));
-  assert.throws(() => checkProject(consumer, kit), err => {
-    assert.match(err.message, /token-fallback/);
-    assert.match(err.message, /font-floor/);
-    assert.match(err.message, /radius-scale/);
-    assert.match(err.message, /cjk-wrap/);
-    return true;
-  });
+  writeFileSync(
+    join(srcDir, "bad.css"),
+    [
+      ".a { background: var(--yg-canvas, #ffffff); }",
+      ".b { font-size: 10px; }",
+      ".c { border-radius: 7px }",
+      ".d { overflow-wrap: anywhere; }",
+    ].join("\n"),
+  );
+  assert.throws(
+    () => checkProject(consumer, kit),
+    (err) => {
+      assert.match(err.message, /token-fallback/);
+      assert.match(err.message, /font-floor/);
+      assert.match(err.message, /radius-scale/);
+      assert.match(err.message, /cjk-wrap/);
+      return true;
+    },
+  );
   rmSync(join(srcDir, "bad.css"));
 
   writeFileSync(
@@ -155,16 +204,19 @@ test("yogurt check catches consumer token fallbacks, font floor, off-scale radii
   assert.throws(() => checkProject(consumer, kit), /font-floor/);
   rmSync(join(srcDir, "InlineFont.tsx"));
 
-  writeFileSync(join(srcDir, "Raw.tsx"), 'import { Button } from "@openboa/yogurt";\nexport const Raw = () => <button>Bypass</button>;\n');
+  writeFileSync(
+    join(srcDir, "Raw.tsx"),
+    'import { Button } from "@openboa/yogurt";\nexport const Raw = () => <button>Bypass</button>;\n',
+  );
   assert.throws(() => checkProject(consumer, kit), /raw-control/);
   writeFileSync(
     join(srcDir, "Raw.tsx"),
-    [
+    `${[
       'import { Button } from "@openboa/yogurt";',
       "/* yogurt-allow-raw: intentional bespoke HUD control */",
       "export const Allowed = () => <button>Allowed</button>;",
       "export const Sneaky = () => <button>Unannotated</button>;",
-    ].join("\n") + "\n",
+    ].join("\n")}\n`,
   );
   assert.throws(
     () => checkProject(consumer, kit),
@@ -173,11 +225,11 @@ test("yogurt check catches consumer token fallbacks, font floor, off-scale radii
   );
   writeFileSync(
     join(srcDir, "Raw.tsx"),
-    [
+    `${[
       'import { Button } from "@openboa/yogurt";',
       "/* yogurt-allow-raw: intentional bespoke HUD control */",
       "export const Allowed = () => <button>Allowed</button>;",
-    ].join("\n") + "\n",
+    ].join("\n")}\n`,
   );
   assert.match(checkProject(consumer, kit), /1 declared surfaces/);
   writeFileSync(
@@ -189,7 +241,7 @@ test("yogurt check catches consumer token fallbacks, font floor, off-scale radii
 
 test("dead CSS guard rejects purged Carousel, Count, and Quantity selectors, keyframes, and custom properties", () => {
   for (const file of readdirSync(join(kit, "design/styles")).filter(
-    f => f.endsWith(".css") && (f.startsWith("ui") || f === "core.css" || f === "agent-kit.css"),
+    (f) => f.endsWith(".css") && (f.startsWith("ui") || f === "core.css" || f === "agent-kit.css"),
   )) {
     assert.doesNotThrow(() => assertNoPurgedCss(file, read(join(kit, "design/styles", file))));
   }

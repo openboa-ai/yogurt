@@ -41,7 +41,7 @@ export declare function DataTable({ caption, columns, rows, locale, emptyLabel, 
     emptyLabel?: string;
     className?: string;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function Legend({ label, seriesIndex, }: {
+export declare function Legend({ label, seriesIndex }: {
     label: string;
     seriesIndex?: number;
 }): import("react/jsx-runtime").JSX.Element;

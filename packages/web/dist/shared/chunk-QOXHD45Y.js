@@ -5,23 +5,26 @@ import {
 import {
   Button,
   ButtonGroup
-} from "./chunk-SVMJUATF.js";
+} from "./chunk-H6Z4L3OE.js";
 import {
   Heading,
   Stack
-} from "./chunk-JVQ4C7XV.js";
+} from "./chunk-A6E3XWHR.js";
 
 // packages/web/src/patterns/decisions.tsx
-import { useEffect, useRef } from "react";
 import {
-  AlertDialog as SDKAlertDialog,
   AlertDialogBackdrop,
   AlertDialogClose,
   AlertDialogContent,
   AlertDialogDescription,
-  AlertDialogTitle
+  AlertDialogTitle,
+  AlertDialog as SDKAlertDialog
 } from "@ui-sdk/react/alert-dialog";
+import { useEffect, useRef } from "react";
 import { jsx, jsxs } from "react/jsx-runtime";
+function isPromiseLike(value) {
+  return (typeof value === "object" || typeof value === "function") && value !== null && "then" in value && typeof value.then === "function";
+}
 function ConfirmDialog({
   decision,
   open,
@@ -56,14 +59,7 @@ function ConfirmDialog({
       AlertDialogContent,
       {
         className: "yg-dialog yg-alert-dialog",
-        render: (props, state) => /* @__PURE__ */ jsx(
-          "div",
-          {
-            ...props,
-            "aria-hidden": !state.open || void 0,
-            inert: !state.open
-          }
-        ),
+        render: (props, state) => /* @__PURE__ */ jsx("div", { ...props, "aria-hidden": !state.open || void 0, inert: !state.open }),
         children: [
           /* @__PURE__ */ jsx("div", { className: "yg-modal-header", children: /* @__PURE__ */ jsx(AlertDialogTitle, { className: "yg-heading", children: decision.title }) }),
           decision.consequence && /* @__PURE__ */ jsx(AlertDialogDescription, { className: "yg-help", children: decision.consequence }),
@@ -86,7 +82,7 @@ function ConfirmDialog({
                     if (autoClose) onOpenChange(false);
                     try {
                       const result = onConfirm({ ...opened.current });
-                      if (!autoClose && result && typeof result.then === "function") {
+                      if (!autoClose && isPromiseLike(result)) {
                         void Promise.resolve(result).then(
                           () => {
                             sent.current = false;

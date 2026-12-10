@@ -1,25 +1,48 @@
 "use client";
-import { useId, useState, type CSSProperties, type ReactNode } from "react";
-import { Progress as SDKProgress } from "@ui-sdk/react/progress";
 import {
-  Meter as SDKMeter,
   MeterIndicator,
   MeterLabel,
   MeterTrack,
   MeterValue,
+  Meter as SDKMeter,
 } from "@ui-sdk/react/meter";
+import { Progress as SDKProgress } from "@ui-sdk/react/progress";
 import {
+  createToaster,
   Toast as SDKToast,
   ToastAction as SDKToastAction,
   ToastClose as SDKToastClose,
   ToastDescription as SDKToastDescription,
   ToastRegion as SDKToastRegion,
   ToastTitle as SDKToastTitle,
-  createToaster,
   toast,
 } from "@ui-sdk/react/toast";
-import { cx, type Tone, Icon } from "../foundation/foundation.js";
+import { type ReactNode, useId, useState } from "react";
+import { cssVars, cx, Icon, type Tone } from "../foundation/foundation.js";
 import { IconButton } from "./actions.js";
+
+const SKELETON_LINE_KEYS = [
+  "skeleton-1",
+  "skeleton-2",
+  "skeleton-3",
+  "skeleton-4",
+  "skeleton-5",
+  "skeleton-6",
+  "skeleton-7",
+  "skeleton-8",
+] as const;
+
+const PROGRESS_SEGMENT_KEYS = Array.from({ length: 32 }, (_, n) => `segment-${n + 1}`);
+
+function progressSegmentState(
+  index: number,
+  filled: number,
+  count: number,
+): "empty" | "filled" | "active" {
+  if (filled === 0 || index > filled - 1) return "empty";
+  if (index < filled - 1 || filled === count) return "filled";
+  return "active";
+}
 
 export { createToaster, toast };
 
@@ -37,8 +60,7 @@ export function Badge({
   className?: string;
 }) {
   const isNumeric =
-    typeof children === "number" ||
-    (typeof children === "string" && /^\d+$/.test(children.trim()));
+    typeof children === "number" || (typeof children === "string" && /^\d+$/.test(children.trim()));
   const showDot = dot ?? !isNumeric;
   return (
     <span
@@ -101,12 +123,17 @@ export function Notice({
   className?: string;
 }) {
   return (
-    <div
-      className={cx("yg-notice", className)}
-      data-tone={tone}
-      role={urgent ? "alert" : "note"}
-    >
-      <Icon name={tone === "danger" || tone === "warning" ? "alert" : tone === "success" ? "check-circle" : "info"} size={16} />
+    <div className={cx("yg-notice", className)} data-tone={tone} role={urgent ? "alert" : "note"}>
+      <Icon
+        name={
+          tone === "danger" || tone === "warning"
+            ? "alert"
+            : tone === "success"
+              ? "check-circle"
+              : "info"
+        }
+        size={16}
+      />
       <div className="yg-notice-body">
         <strong>{title}</strong>
         {children && <div>{children}</div>}
@@ -127,8 +154,8 @@ export function Skeleton({
 }) {
   return (
     <div role="status" aria-label={label} className={cx("yg-skeleton", className)}>
-      {Array.from({ length: Math.min(8, Math.max(1, lines)) }, (_, i) => (
-        <span key={i} aria-hidden="true" />
+      {SKELETON_LINE_KEYS.slice(0, Math.min(8, Math.max(1, lines))).map((lineKey) => (
+        <span key={lineKey} aria-hidden="true" />
       ))}
     </div>
   );
@@ -138,7 +165,16 @@ export interface ProgressComparisonItem {
   id: string;
   label: string;
   value: number;
-  tone?: "chart-1" | "chart-2" | "chart-3" | "chart-4" | "neutral" | "brand" | "success" | "warning" | "danger";
+  tone?:
+    | "chart-1"
+    | "chart-2"
+    | "chart-3"
+    | "chart-4"
+    | "neutral"
+    | "brand"
+    | "success"
+    | "warning"
+    | "danger";
 }
 
 export function Progress({
@@ -160,11 +196,10 @@ export function Progress({
   valueLabel?: string;
   className?: string;
 }) {
+  const progressId = useId();
   const limit = Number.isFinite(max) ? Math.max(1, max) : 100;
   const current =
-    value !== undefined && Number.isFinite(value)
-      ? Math.min(limit, Math.max(0, value))
-      : undefined;
+    value !== undefined && Number.isFinite(value) ? Math.min(limit, Math.max(0, value)) : undefined;
   const completion = current === undefined ? undefined : current / limit;
   const count = Math.min(32, Math.max(4, Math.round(segments)));
   const filled =
@@ -173,7 +208,7 @@ export function Progress({
   if (presentation === "comparison" && items && items.length > 0) {
     const total = items.reduce((sum, item) => sum + Math.max(0, item.value), 0) || 1;
     return (
-      <div className={cx("yg-progress yg-progress-comparison", className)} role="group" aria-label={label}>
+      <section className={cx("yg-progress yg-progress-comparison", className)} aria-label={label}>
         <div className="yg-progress-head">
           <span>{label}</span>
           {valueLabel && <span className="yg-meta">{valueLabel}</span>}
@@ -193,16 +228,22 @@ export function Progress({
             <span key={item.id} className="yg-comparison-item">
               <i data-tone={item.tone ?? `chart-${(idx % 8) + 1}`} aria-hidden="true" />
               <span>{item.label}</span>
-              <span className="yg-meta">{Math.round((Math.max(0, item.value) / total) * 100)}%</span>
+              <span className="yg-meta">
+                {Math.round((Math.max(0, item.value) / total) * 100)}%
+              </span>
             </span>
           ))}
         </div>
-      </div>
+      </section>
     );
   }
 
   return (
-    <label className={cx("yg-progress", className)} data-presentation={presentation}>
+    <label
+      htmlFor={progressId}
+      className={cx("yg-progress", className)}
+      data-presentation={presentation}
+    >
       <span>
         <span className="yg-progress-label">{label}</span>
         {(valueLabel !== undefined || completion !== undefined) && (
@@ -214,33 +255,27 @@ export function Progress({
       <SDKProgress
         value={current ?? null}
         max={limit}
-        render={(props) => <progress {...props} value={current} max={limit} />}
+        render={(props) => <progress {...props} id={progressId} value={current} max={limit} />}
       />
       {presentation === "segmented" ? (
         <span
           className="yg-progress-segments"
           aria-hidden="true"
-          style={{ "--yg-progress-segments": count } as CSSProperties}
+          style={cssVars({ "--yg-progress-segments": count })}
         >
-          {Array.from({ length: count }, (_, i) => {
-            const state =
-              filled === 0
-                ? "empty"
-                : i < filled - 1
-                  ? "filled"
-                  : i === filled - 1
-                    ? filled === count
-                      ? "filled"
-                      : "active"
-                    : "empty";
-            return <span key={i} className="yg-progress-segment" data-state={state} />;
-          })}
+          {PROGRESS_SEGMENT_KEYS.slice(0, count).map((segKey, index) => (
+            <span
+              key={segKey}
+              className="yg-progress-segment"
+              data-state={progressSegmentState(index, filled, count)}
+            />
+          ))}
         </span>
       ) : (
         <span
           className="yg-progress-track"
           aria-hidden="true"
-          style={{ "--yg-progress-completion": completion } as CSSProperties}
+          style={cssVars({ "--yg-progress-completion": completion })}
         >
           <span />
         </span>
@@ -278,11 +313,13 @@ export function Meter({
   const ratio = known ? clamped / capacity : 0;
   let remaining = clamped;
   const breakdown = categories.filter((c) => Number.isFinite(c.amount) && c.amount > 0);
-  const bars = breakdown.map<{ id?: string; fraction: number; tone?: number }>((category, index) => {
-    const amount = Math.min(category.amount, remaining);
-    remaining -= amount;
-    return { id: category.id, fraction: known ? amount / capacity : 0, tone: index % 4 };
-  });
+  const bars = breakdown.map<{ id?: string; fraction: number; tone?: number }>(
+    (category, index) => {
+      const amount = Math.min(category.amount, remaining);
+      remaining -= amount;
+      return { id: category.id, fraction: known ? amount / capacity : 0, tone: index % 4 };
+    },
+  );
   if (remaining > 0) bars.push({ fraction: remaining / capacity });
   const highlighted = bars.some((bar) => bar.id === expanded && bar.fraction > 0);
 
@@ -388,12 +425,7 @@ export function Toast({
   return (
     <div className="yg-toast" data-tone={tone !== "neutral" ? tone : undefined}>
       <span role="status">{message}</span>
-      <IconButton
-        label="Dismiss notification"
-        icon="close"
-        size="compact"
-        onClick={onDismiss}
-      />
+      <IconButton label="Dismiss notification" icon="close" size="compact" onClick={onDismiss} />
     </div>
   );
 }
