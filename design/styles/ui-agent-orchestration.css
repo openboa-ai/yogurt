@@ -7,6 +7,8 @@
     display: inline-grid;
     place-items: center;
     flex: none;
+    inline-size: var(--yg-glyph-size);
+    block-size: var(--yg-glyph-size);
     overflow: visible;
     color: var(--yg-text);
   }
@@ -193,6 +195,7 @@
   }
   .yg-ensemble-row {
     display: grid;
+    grid-template-columns: repeat(var(--yg-ensemble-cols, 1), minmax(0, 1fr));
     gap: var(--boa-space-12);
     align-items: start;
     inline-size: 100%;
@@ -287,6 +290,8 @@
   .yg-mesh-stage {
     position: relative;
     flex: none;
+    inline-size: var(--yg-stage-width);
+    block-size: var(--yg-stage-height);
   }
   .yg-mesh-svg {
     position: absolute;
@@ -354,11 +359,14 @@
   @media (prefers-reduced-motion: no-preference) {
     .yg-mesh-photon {
       animation: yg-mesh-photon-glide 3.4s linear infinite;
+      animation-delay: var(--yg-photon-delay, 0s);
     }
   }
 
   .yg-mesh-node {
     position: absolute;
+    inset-inline-start: var(--yg-node-x);
+    inset-block-start: var(--yg-node-y);
     transform: translate(-50%, -50%);
     display: flex;
     flex-direction: column;
@@ -481,6 +489,8 @@
   }
   .yg-trajectory-stage {
     position: relative;
+    inline-size: var(--yg-stage-width);
+    block-size: var(--yg-stage-height);
   }
   .yg-trajectory-svg {
     position: absolute;
@@ -517,6 +527,10 @@
 
   .yg-trajectory-node {
     position: absolute;
+    inset-inline-start: var(--yg-node-x);
+    inset-block-start: var(--yg-node-y);
+    inline-size: var(--yg-node-width);
+    min-block-size: var(--yg-node-min-height);
     display: flex;
     align-items: flex-start;
     gap: var(--boa-space-12);

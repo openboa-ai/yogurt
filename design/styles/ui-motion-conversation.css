@@ -89,6 +89,7 @@
     display: flex;
     gap: 4px;
     align-items: center;
+    filter: var(--yg-thinking-filter, none);
   }
   .yg-thinking-dots i {
     display: block;

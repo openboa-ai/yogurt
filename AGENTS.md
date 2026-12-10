@@ -36,7 +36,7 @@ product, strategy, UX, scope, or structural fork.
 Every design, specification, code edit, and verification gate in this repository follows one strict top-down precedence order (higher layers always govern lower layers):
 
 1. **[TASTE.md](TASTE.md)** — *Operating Mental Model* (how we interrogate premises, cut to the atomic floor, and judge trade-offs).
-2. **[WHITEPAPER.md](WHITEPAPER.md)** — *Purpose & Vision* (Yogurt's permanent North Star: premise, thesis, five product laws, and explicit non-goals).
+2. **[WHITEPAPER.md](WHITEPAPER.md)** — *Purpose & Vision* (Yogurt's permanent North Star for AI-Native UX/UI: premise, thesis, five core principles, and explicit non-goals).
 3. **[PRINCIPLES.md](PRINCIPLES.md)** — *Universal System & Software Design Principles* (language- and stack-agnostic HLD, LLD, and AI-Native SDLC laws).
 4. **Scoped Language Contract, Design System Specifications & Executable Gates** — The managed TypeScript coding contract below (`<!-- coding:typescript:managed:start/end -->`), paired with [DESIGN.md](DESIGN.md), [engineering standards](docs/engineering/standards.md), owning specifications under [docs/](docs/README.md), executable linter/compiler configs (`biome.json`, `tsconfig.json`, `tsconfig.workspace.json`), AST architecture guards (`checks/architecture.mjs`), and browser boundary suites.
 

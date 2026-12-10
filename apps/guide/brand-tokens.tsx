@@ -1,4 +1,13 @@
-import { Heading, Inline, PageHeader, ProjectMark, Select, Stack, Text } from "@openboa/yogurt";
+import {
+  cssVars,
+  Heading,
+  Inline,
+  PageHeader,
+  ProjectMark,
+  Select,
+  Stack,
+  Text,
+} from "@openboa/yogurt";
 import { useState } from "react";
 import brand from "../../catalog/brand.json";
 import language from "../../design/content/terms.json";
@@ -78,7 +87,7 @@ export function BrandTokens() {
               const value = resolveColor(path);
               return (
                 <div key={key}>
-                  <span style={{ background: value }} />
+                  <span style={cssVars({ "--guide-role-swatch": value })} />
                   <div>
                     {key}
                     <small>

@@ -1,6 +1,13 @@
-import { advanceSprings, Button, Checkbox, type Spring, snap, spring } from "@openboa/yogurt";
 import {
-  type CSSProperties,
+  advanceSprings,
+  Button,
+  Checkbox,
+  cssVars,
+  type Spring,
+  snap,
+  spring,
+} from "@openboa/yogurt";
+import {
   type PointerEvent,
   type ReactNode,
   useEffect,
@@ -123,14 +130,12 @@ function Deck() {
               data-flight={Boolean(leaving) || undefined}
               data-dragging={(interactive && dragging) || undefined}
               aria-hidden={depth !== 0 || undefined}
-              style={
-                {
-                  "--deck-depth": Math.max(0, depth - Math.min(Math.abs(offset.x) / 176, 1)),
-                  "--drag-x": `${x}px`,
-                  "--drag-y": `${y}px`,
-                  "--drag-rotate": `${x * 0.065 * spin}deg`,
-                } as CSSProperties
-              }
+              style={cssVars({
+                "--deck-depth": Math.max(0, depth - Math.min(Math.abs(offset.x) / 176, 1)),
+                "--drag-x": `${x}px`,
+                "--drag-y": `${y}px`,
+                "--drag-rotate": `${x * 0.065 * spin}deg`,
+              })}
               onPointerDown={(e) => {
                 if (!interactive || !e.isPrimary || e.button !== 0 || start.current) return;
                 const r = e.currentTarget.getBoundingClientRect();
@@ -197,7 +202,7 @@ function Deck() {
                 <span
                   className="extra-deck-stamp"
                   aria-hidden="true"
-                  style={{ opacity: Math.min(Math.abs(x) / 110, 1) }}
+                  style={cssVars({ "--guide-stamp-opacity": Math.min(Math.abs(x) / 110, 1) })}
                 >
                   {x > 0 ? "Next" : "Previous"}
                 </span>
@@ -236,14 +241,12 @@ function Ticket() {
         type="button"
         className="extra-ticket"
         data-flipped={flipped}
-        style={
-          {
-            "--tilt-x": `${tilt.y}deg`,
-            "--tilt-y": `${tilt.x}deg`,
-            "--layer-x": `${tilt.x}px`,
-            "--layer-y": `${-tilt.y}px`,
-          } as CSSProperties
-        }
+        style={cssVars({
+          "--tilt-x": `${tilt.y}deg`,
+          "--tilt-y": `${tilt.x}deg`,
+          "--layer-x": `${tilt.x}px`,
+          "--layer-y": `${-tilt.y}px`,
+        })}
         onClick={() => setFlipped(!flipped)}
         aria-pressed={flipped}
         aria-label={flipped ? "Show ticket front" : "Show ticket details"}
@@ -567,7 +570,7 @@ function Pages() {
       <div
         className="extra-page-stack"
         data-dragging={dragging || undefined}
-        style={{ "--page-travel": dragPosition } as CSSProperties}
+        style={cssVars({ "--page-travel": dragPosition })}
         onPointerDown={(event) => {
           if (last || turning || !event.isPrimary || event.button !== 0 || drag.current) return;
           const { right, width } = event.currentTarget.getBoundingClientRect();
@@ -611,12 +614,10 @@ function Pages() {
             key={`turn-${turning.page}`}
             className="extra-page extra-page-turning"
             aria-hidden="true"
-            style={
-              {
-                "--turn-from": `${-108 * turning.progress}deg`,
-                "--turn-to": `${turning.direction * -170}deg`,
-              } as CSSProperties
-            }
+            style={cssVars({
+              "--turn-from": `${-108 * turning.progress}deg`,
+              "--turn-to": `${turning.direction * -170}deg`,
+            })}
             onAnimationEnd={() => setTurning(null)}
           >
             <small>PAGE {turning.page + 1}</small>

@@ -1,8 +1,7 @@
 "use client";
 import {
   Divider
-} from "../shared/chunk-A6E3XWHR.js";
-import "../shared/chunk-RQDDDIKW.js";
+} from "../shared/chunk-NB4ZIF2J.js";
 export {
   Divider
 };

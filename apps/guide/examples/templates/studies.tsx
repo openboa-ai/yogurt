@@ -23,6 +23,46 @@ const source = { source: "Sample release register", asOf: "2026-11-21T12:00:00Z"
 const choices = (entries: string[]) =>
   entries.map((label) => ({ id: label.toLowerCase().replaceAll(" ", "-"), label }));
 
+const composeTaskOptions = [
+  { id: "review", label: "Review" },
+  { id: "settings", label: "Settings" },
+  { id: "register", label: "Register" },
+] as const;
+const composeAppearanceOptions = [
+  { id: "light", label: "Light" },
+  { id: "dark", label: "Dark" },
+] as const;
+const composeMaterialOptions = [
+  { id: "neutral", label: "Neutral" },
+  { id: "paper", label: "Paper" },
+  { id: "mist", label: "Mist" },
+] as const;
+const composeDensityOptions = [
+  { id: "compact", label: "Compact" },
+  { id: "regular", label: "Regular" },
+  { id: "spacious", label: "Spacious" },
+] as const;
+const composeSizeOptions = [
+  { id: "compact", label: "Compact" },
+  { id: "regular", label: "Regular" },
+  { id: "touch", label: "Touch" },
+] as const;
+const composeShapeOptions = [
+  { id: "rounded", label: "Rounded" },
+  { id: "pill", label: "Pill" },
+] as const;
+const composeToneOptions = [
+  { id: "neutral", label: "Neutral" },
+  { id: "brand", label: "Brand" },
+] as const;
+
+function pickOptionId<T extends string>(
+  options: readonly { readonly id: T }[],
+  value: string,
+): T | undefined {
+  return options.find((option) => option.id === value)?.id;
+}
+
 export function ChartStudy() {
   const [view, setView] = useState("trend");
   const [period, setPeriod] = useState("week");
@@ -136,7 +176,7 @@ export function TypeStudy() {
 }
 
 export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "dark" }) {
-  const [task, setTask] = useState("review");
+  const [task, setTask] = useState<(typeof composeTaskOptions)[number]["id"]>("review");
   const [material, setMaterial] = useState<Material>("neutral");
   const [appearance, setAppearance] = useState<Appearance>(guideAppearance);
   const [density, setDensity] = useState<"compact" | "regular" | "spacious">("regular");
@@ -162,7 +202,7 @@ export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "
       action: "Pin release",
     },
   } as const;
-  const current = items[task as keyof typeof items];
+  const current = items[task];
   const code = [
     'import "@openboa/yogurt/styles.css";',
     'import { Button, ButtonGroup, Card, Stack, Text, Yogurt } from "@openboa/yogurt";',
@@ -200,48 +240,68 @@ export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "
       <Inline className="template-study-controls template-composition-controls">
         <Select
           label="Task"
-          options={choices(["Review", "Settings", "Register"])}
+          options={[...composeTaskOptions]}
           value={task}
           onValueChange={(next) => {
-            setTask(next);
+            const matched = pickOptionId(composeTaskOptions, next);
+            if (!matched) return;
+            setTask(matched);
             setStatus("Draft");
           }}
         />
         <Select
           label="Appearance"
-          options={choices(["Light", "Dark"])}
+          options={[...composeAppearanceOptions]}
           value={appearance}
-          onValueChange={(next) => setAppearance(next as Appearance)}
+          onValueChange={(next) => {
+            const matched = pickOptionId(composeAppearanceOptions, next);
+            if (matched) setAppearance(matched);
+          }}
         />
         <Select
           label="Surface"
-          options={choices(["Neutral", "Paper", "Mist"])}
+          options={[...composeMaterialOptions]}
           value={material}
-          onValueChange={(next) => setMaterial(next as Material)}
+          onValueChange={(next) => {
+            const matched = pickOptionId(composeMaterialOptions, next);
+            if (matched) setMaterial(matched);
+          }}
         />
         <Select
           label="Density"
-          options={choices(["Compact", "Regular", "Spacious"])}
+          options={[...composeDensityOptions]}
           value={density}
-          onValueChange={(next) => setDensity(next as typeof density)}
+          onValueChange={(next) => {
+            const matched = pickOptionId(composeDensityOptions, next);
+            if (matched) setDensity(matched);
+          }}
         />
         <Select
           label="Action size"
-          options={choices(["Compact", "Regular", "Touch"])}
+          options={[...composeSizeOptions]}
           value={size}
-          onValueChange={(next) => setSize(next as typeof size)}
+          onValueChange={(next) => {
+            const matched = pickOptionId(composeSizeOptions, next);
+            if (matched) setSize(matched);
+          }}
         />
         <Select
           label="Action shape"
-          options={choices(["Rounded", "Pill"])}
+          options={[...composeShapeOptions]}
           value={shape}
-          onValueChange={(next) => setShape(next as typeof shape)}
+          onValueChange={(next) => {
+            const matched = pickOptionId(composeShapeOptions, next);
+            if (matched) setShape(matched);
+          }}
         />
         <Select
           label="Action color"
-          options={choices(["Neutral", "Brand"])}
+          options={[...composeToneOptions]}
           value={tone}
-          onValueChange={(next) => setTone(next as typeof tone)}
+          onValueChange={(next) => {
+            const matched = pickOptionId(composeToneOptions, next);
+            if (matched) setTone(matched);
+          }}
         />
       </Inline>
       <Yogurt appearance={appearance} material={material} className="template-composition-canvas">

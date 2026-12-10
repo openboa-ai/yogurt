@@ -16,9 +16,21 @@ import {
 import { useState } from "react";
 import catalog from "../../../../catalog/patterns.json";
 import examples from "../../../../examples/project-use/scenarios.json";
+import { readLocationHash, readLocationSearch } from "../../routing";
 import { GuideGrid, GuidePage, GuideSection } from "./layout";
 
 const marks = { meatball: "meatball", sourdough: "sourdough", yogurt: "yogurt" } as const;
+type PlaybookMark = (typeof marks)[keyof typeof marks];
+function projectMarkFor(id: string): PlaybookMark {
+  switch (id) {
+    case "meatball":
+      return marks.meatball;
+    case "sourdough":
+      return marks.sourdough;
+    default:
+      return marks.yogurt;
+  }
+}
 const projects = examples.map((example) => ({
   id: example.id,
   label: `${example.project} · ${example.task}`,
@@ -35,7 +47,7 @@ function patternUrl(pattern: string, state: string) {
 }
 
 export function Playbook() {
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(readLocationSearch());
   const [project, setProject] = useState(
     () => examples.find((item) => item.id === params.get("project")) ?? examples[0],
   );
@@ -49,7 +61,7 @@ export function Playbook() {
       ) ?? -1,
     ),
   );
-  const [guide, setGuide] = useState({ id: location.hash.slice(1), revision: 0 });
+  const [guide, setGuide] = useState({ id: readLocationHash().slice(1), revision: 0 });
   const scene = project?.scenes[index];
   const pattern = scene ? patterns.get(scene.pattern) : undefined;
   const rule = pattern?.states.find((item) => item.id === scene?.state);
@@ -105,7 +117,7 @@ export function Playbook() {
         <Surface className="guide-panel">
           <Stack gap={16}>
             <Inline gap={8}>
-              <ProjectMark project={marks[project.id as keyof typeof marks]} label="" size={32} />
+              <ProjectMark project={projectMarkFor(project.id)} label="" size={32} />
               <Text>{project.project}</Text>
               <Badge>Example data</Badge>
             </Inline>

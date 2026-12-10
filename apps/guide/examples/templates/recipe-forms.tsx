@@ -190,12 +190,16 @@ function AppointmentRecipe() {
   );
 }
 
+function isSampleFormId(id: string): id is keyof typeof forms {
+  return Object.hasOwn(forms, id);
+}
+
 export function FormRecipe({ recipe }: { recipe: Recipe }) {
   const { id } = recipe;
   const [selected, setSelected] = useState("");
   const [value, setValue] = useState(50);
   const [files, setFiles] = useState<File[]>([]);
-  if (Object.hasOwn(forms, id)) return <SampleForm id={id as keyof typeof forms} />;
+  if (isSampleFormId(id)) return <SampleForm id={id} />;
 
   switch (id) {
     case "preferences":

@@ -33,6 +33,14 @@ const fullWidthBlocks = new Set([
   "project-sidebar",
 ]);
 
+const variantComponents: Record<string, string[]> = {
+  dropdown: ["action-menu"],
+  popover: ["popover"],
+  dialog: ["dialog"],
+  calendar: ["calendar"],
+  dual: ["record-facts"],
+};
+
 const related = {
   compose: ["card", "button-group", "switch", "record-facts"],
   type: ["heading", "stack", "text"],
@@ -40,13 +48,7 @@ const related = {
   dashboard: ["sidebar-layout", "card", "chart", "data-table", "search-field"],
   account: ["text-field", "button", "notice", "surface"],
   navigation: ["sidebar-layout", "card"],
-  variants: {
-    dropdown: ["action-menu"],
-    popover: ["popover"],
-    dialog: ["dialog"],
-    calendar: ["calendar"],
-    dual: ["record-facts"],
-  } as Record<string, string[]>,
+  variants: variantComponents,
 };
 
 type CatalogBlock = (typeof blocks)[number];

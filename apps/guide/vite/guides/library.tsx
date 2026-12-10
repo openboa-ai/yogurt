@@ -127,7 +127,10 @@ function Motion() {
           label="Agent state"
           options={states.map(([id, label]) => ({ id, label }))}
           value={state}
-          onValueChange={(next) => setState(next as GazeState)}
+          onValueChange={(next) => {
+            const matched = states.find(([id]) => id === next);
+            if (matched) setState(matched[0]);
+          }}
         />
         <Inline gap={24}>
           <AgentAvatar agent="Kai" state={state} size={96} />

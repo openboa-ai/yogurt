@@ -37,6 +37,8 @@
     display: inline-grid;
     place-items: center;
     flex: none;
+    inline-size: var(--yg-avatar-size);
+    block-size: var(--yg-avatar-size);
     overflow: hidden;
     vertical-align: middle;
     background: var(--yg-field);

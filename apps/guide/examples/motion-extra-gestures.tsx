@@ -1,12 +1,14 @@
-import { Button, Calendar, Icon, Popover, playSprings, RadioGroup, spring } from "@openboa/yogurt";
 import {
-  type CSSProperties,
-  type PointerEvent,
-  type ReactNode,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+  Button,
+  Calendar,
+  cssVars,
+  Icon,
+  Popover,
+  playSprings,
+  RadioGroup,
+  spring,
+} from "@openboa/yogurt";
+import { type PointerEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 
 const exposureTickIds = Array.from({ length: 41 }, (_, i) => `tick-${i}`);
 
@@ -21,7 +23,9 @@ function Exposure() {
   useLayoutEffect(() => {
     const strip = ticker.current;
     if (!strip) return;
-    const ticks = Array.from(strip.children) as HTMLElement[];
+    const ticks = Array.from(strip.children).filter(
+      (element): element is HTMLElement => element instanceof HTMLElement,
+    );
     offset.target = raw;
     return playSprings([offset], () => {
       strip.style.translate = `${offset.position}px 0`;
@@ -115,7 +119,7 @@ function Exposure() {
       </button>
       <div
         className="extra-exposure-preview"
-        style={{ "--exposure-light": 2 ** (value / 2) } as CSSProperties}
+        style={cssVars({ "--exposure-light": 2 ** (value / 2) })}
         aria-hidden="true"
       />
       <Button size="compact" emphasis="quiet" onClick={() => set(0)}>
@@ -163,7 +167,10 @@ function Toolbar() {
       </details>
       <p
         className="extra-format-sample"
-        style={{ fontWeight: bold ? 700 : 400, fontStyle: italic ? "italic" : "normal" }}
+        style={cssVars({
+          "--guide-sample-weight": bold ? 700 : 400,
+          "--guide-sample-style": italic ? "italic" : "normal",
+        })}
       >
         A little room for ideas.
       </p>
@@ -261,7 +268,7 @@ function Zoom() {
   return (
     <div className="extra-gesture">
       <div className="extra-zoom-frame">
-        <div style={{ transform: `scale(${zoom / 100})` }}>Aa</div>
+        <div style={cssVars({ "--guide-zoom-scale": zoom / 100 })}>Aa</div>
       </div>
       <label htmlFor="extra-zoom">
         Preview scale <output>{zoom}%</output>

@@ -3,7 +3,7 @@ import { Button as SDKButton } from "@ui-sdk/react/button";
 import { Input as SDKInput } from "@ui-sdk/react/input";
 import { Toggle as SDKToggle } from "@ui-sdk/react/toggle";
 import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { Icon } from "../foundation/foundation.js";
+import { cssVars, Icon } from "../foundation/foundation.js";
 import {
   AgentAvatar,
   type AgentColor,
@@ -82,7 +82,7 @@ export function AgentGlyph({
       className={`yg-agent-glyph ${className}`.trim()}
       data-state={state}
       data-orbit={orbitActive ? "true" : "false"}
-      style={{ inlineSize: stageSize, blockSize: stageSize }}
+      style={cssVars({ "--yg-glyph-size": `${stageSize}px` })}
     >
       {orbitActive && (
         <svg
@@ -627,9 +627,7 @@ function AgentMeshEnsemble({
 
       <div
         className="yg-ensemble-row"
-        style={{
-          gridTemplateColumns: `repeat(${Math.min(people.length, 6)}, minmax(0, 1fr))`,
-        }}
+        style={cssVars({ "--yg-ensemble-cols": Math.min(people.length, 6) })}
       >
         {people.map((node) => (
           <EnsembleNodeButton
@@ -680,7 +678,7 @@ function MeshCanvasNodeButton({
       data-selected={isSelected ? "true" : "false"}
       data-focused={isFocused ? "true" : "false"}
       data-dimmed={isDimmed ? "true" : "false"}
-      style={{ insetInlineStart: x, insetBlockStart: y }}
+      style={cssVars({ "--yg-node-x": `${x}px`, "--yg-node-y": `${y}px` })}
       aria-label={formatMeshNodeAriaLabel(node)}
       onClick={(e) => {
         e.stopPropagation();
@@ -790,7 +788,10 @@ function AgentMeshCanvas({
       <div ref={canvasRef} className="yg-mesh-canvas">
         <div
           className="yg-mesh-stage"
-          style={{ inlineSize: layout.width, blockSize: layout.height }}
+          style={cssVars({
+            "--yg-stage-width": `${layout.width}px`,
+            "--yg-stage-height": `${layout.height}px`,
+          })}
         >
           <svg
             className="yg-mesh-svg"
@@ -838,7 +839,7 @@ function AgentMeshCanvas({
                       d={e.d}
                       className="yg-mesh-photon"
                       data-kind={e.kind}
-                      style={{ animationDelay: `${-(idx * 0.7).toFixed(1)}s` }}
+                      style={cssVars({ "--yg-photon-delay": `${-(idx * 0.7).toFixed(1)}s` })}
                     />
                   )}
                 </g>
@@ -1091,12 +1092,12 @@ function TrajectoryCanvasNode({
       data-selected={isSelected ? "true" : "false"}
       data-dimmed={dimmed ? "true" : "false"}
       data-active={node.active ? "true" : "false"}
-      style={{
-        insetInlineStart: node.x,
-        insetBlockStart: node.y,
-        inlineSize: nodeWidth,
-        minBlockSize: nodeHeight,
-      }}
+      style={cssVars({
+        "--yg-node-x": `${node.x}px`,
+        "--yg-node-y": `${node.y}px`,
+        "--yg-node-width": `${nodeWidth}px`,
+        "--yg-node-min-height": `${nodeHeight}px`,
+      })}
       onClick={() => onSelectNode?.(isSelected ? null : node.id)}
       onDoubleClick={() => onOpenNode?.(node.id)}
       onKeyDown={(e) =>
@@ -1202,7 +1203,10 @@ export function TrajectoryGraph({
         className="yg-trajectory-stage"
         role="tree"
         aria-label={label}
-        style={{ inlineSize: width, blockSize: height }}
+        style={cssVars({
+          "--yg-stage-width": `${width}px`,
+          "--yg-stage-height": `${height}px`,
+        })}
       >
         <svg className="yg-trajectory-svg" width={width} height={height} aria-hidden="true">
           {edges.map((e) => {

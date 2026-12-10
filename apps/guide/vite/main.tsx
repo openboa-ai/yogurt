@@ -42,6 +42,15 @@ import {
   motionDestinations,
 } from "../component-previews";
 import { canonicalGuideUrl, guidePages, matchGuidePath } from "../guide-routes.mjs";
+import {
+  currentLocationPath,
+  currentLocationUrl,
+  pushLocationUrl,
+  readLocationOrigin,
+  replaceLocationUrl,
+  resolveLocationUrl,
+  subscribeLocation,
+} from "../routing";
 
 const blockIds = new Set(blocks.map((block) => block.id));
 type SurfaceMaterial = "neutral" | "paper" | "mist";
@@ -148,12 +157,12 @@ const destinations = guidePages
 type Appearance = "light" | "dark";
 
 function currentUrl() {
-  return hostedUrl(new URL(location.href)) ?? location.pathname + location.search + location.hash;
+  return hostedUrl(currentLocationUrl()) ?? currentLocationPath();
 }
 
 const startingUrl = currentUrl();
-if (startingUrl !== location.pathname + location.search + location.hash) {
-  history.replaceState(history.state, "", startingUrl);
+if (startingUrl !== currentLocationPath()) {
+  replaceLocationUrl(startingUrl);
 }
 
 function loadAppearance(): Appearance {
@@ -208,14 +217,14 @@ function GuideContent({
 }) {
   const previousHref = useRef(startingUrl);
   useLayoutEffect(() => {
-    const next = new URL(href, location.origin);
-    const previous = new URL(previousHref.current, location.origin);
+    const next = resolveLocationUrl(href);
+    const previous = resolveLocationUrl(previousHref.current);
     previousHref.current = href;
     const frame = requestAnimationFrame(() => alignPage(next, previous.pathname !== next.pathname));
     return () => cancelAnimationFrame(frame);
   }, [href]);
 
-  const url = new URL(href, location.origin);
+  const url = resolveLocationUrl(href);
   switch (id) {
     case "brand":
       return <BrandPage />;
@@ -283,7 +292,7 @@ function findInternalLinkUrl(event: MouseEvent): string | null {
   if (!(link instanceof HTMLAnchorElement)) return null;
   if ((link.target && link.target !== "_self") || link.hasAttribute("download")) return null;
   const target = new URL(link.href);
-  return target.origin === location.origin ? hostedUrl(target) : null;
+  return target.origin === readLocationOrigin() ? hostedUrl(target) : null;
 }
 
 function Guide() {
@@ -293,7 +302,7 @@ function Guide() {
   const [menu, setMenu] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const url = new URL(href, location.origin);
+  const url = resolveLocationUrl(href);
   const page = matchGuidePath(url.pathname);
   const id = page?.id ?? "missing";
 
@@ -303,7 +312,7 @@ function Guide() {
 
   function navigateTo(nextHref: string) {
     if (nextHref !== currentUrl()) {
-      history.pushState(null, "", nextHref);
+      pushLocationUrl(nextHref);
       startTransition(() => setHref(currentUrl()));
     }
     setMenu(false);
@@ -340,21 +349,19 @@ function Guide() {
       if (!canonical) return;
       event.preventDefault();
       if (canonical !== currentUrl()) {
-        history.pushState(null, "", canonical);
+        pushLocationUrl(canonical);
         followLocation();
       } else {
         setMenu(false);
-        const next = new URL(canonical, location.origin);
+        const next = resolveLocationUrl(canonical);
         requestAnimationFrame(() => alignPage(next, !next.hash));
       }
     }
-    window.addEventListener("popstate", followLocation);
-    window.addEventListener("hashchange", followLocation);
+    const unsubscribeLocation = subscribeLocation(followLocation);
     document.addEventListener("click", followLink);
     return () => {
       document.removeEventListener("click", followLink);
-      window.removeEventListener("hashchange", followLocation);
-      window.removeEventListener("popstate", followLocation);
+      unsubscribeLocation();
     };
   }, []);
 
@@ -412,7 +419,10 @@ function Guide() {
                 <SegmentedControl
                   label="Surface material"
                   value={material}
-                  onValueChange={(next) => setMaterial(next as SurfaceMaterial)}
+                  onValueChange={(next) => {
+                    const matched = materials.find((item) => item.id === next);
+                    if (matched) setMaterial(matched.id);
+                  }}
                   options={[...materials]}
                 />
               </span>
@@ -422,7 +432,10 @@ function Guide() {
                   triggerText={materials.find((item) => item.id === material)?.label ?? "Neutral"}
                   triggerSize="compact"
                   items={[...materials]}
-                  onSelect={(next) => setMaterial(next as SurfaceMaterial)}
+                  onSelect={(next) => {
+                    const matched = materials.find((item) => item.id === next);
+                    if (matched) setMaterial(matched.id);
+                  }}
                 />
               </span>
               <IconButton

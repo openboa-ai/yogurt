@@ -11,7 +11,14 @@ import {
 import { useEffect, useRef, useState } from "react";
 import avatarMotion from "../../../design/assets/agents/avatar-motion.json";
 
-const states = Object.keys(agentPresenceLabels) as AgentPresence[];
+const states = [
+  "ready",
+  "thinking",
+  "working",
+  "waiting",
+  "blocked",
+  "done",
+] as const satisfies readonly AgentPresence[];
 const options = states.map((id) => ({ id, label: agentPresenceLabels[id] }));
 const sequence = ["thinking", "working", "waiting", "blocked", "done", "ready"] as const;
 
@@ -75,7 +82,8 @@ export function AgentMotionExample({ both = false, variation = false }) {
           value={state}
           onValueChange={(next) => {
             stop();
-            setState(next as AgentPresence);
+            const matched = states.find((item) => item === next);
+            if (matched) setState(matched);
           }}
         />
         <Button emphasis="soft" onClick={play}>

@@ -1,7 +1,6 @@
 import * as Y from "@openboa/yogurt";
-import { playSprings, snap, spring } from "@openboa/yogurt";
+import { cssVars, playSprings, snap, spring } from "@openboa/yogurt";
 import {
-  type CSSProperties,
   type PointerEvent,
   type ReactNode,
   useCallback,
@@ -33,7 +32,10 @@ function InvitePeople() {
           <button
             type="button"
             key={name}
-            style={{ left: `${index * 30}px`, zIndex: invites.length - index }}
+            style={cssVars({
+              "--guide-invite-left": `${index * 30}px`,
+              "--guide-invite-z": invites.length - index,
+            })}
             onClick={() => setInvites(invites.filter((item) => item !== name))}
             aria-label={`Remove ${name}`}
             title={name}
@@ -390,9 +392,9 @@ function WheelPicker() {
                 tabIndex={-1}
                 aria-selected={index === row}
                 key={option}
-                style={{
-                  transform: `rotateX(${-row * wheelAngle}deg) translateZ(${wheelRadius}px)`,
-                }}
+                style={cssVars({
+                  "--guide-wheel-transform": `rotateX(${-row * wheelAngle}deg) translateZ(${wheelRadius}px)`,
+                })}
               >
                 {option}
               </div>
@@ -434,7 +436,7 @@ function Scrubber() {
         aria-valuetext={`${position}%`}
         data-dragging={dragging || undefined}
         data-active={dragging || hovered || undefined}
-        style={{ "--scrub-progress": `${position}%` } as CSSProperties}
+        style={cssVars({ "--scrub-progress": `${position}%` })}
         onPointerEnter={(event) => {
           if (event.pointerType === "mouse") setHovered(true);
         }}
@@ -565,12 +567,10 @@ function Refresh() {
         data-dragging={dragging || undefined}
         data-armed={(dragging && offset >= 88) || undefined}
         data-pending={pending || undefined}
-        style={
-          {
-            "--refresh-offset": `${offset}px`,
-            "--refresh-stretch": Math.min(offset / 88, 1),
-          } as CSSProperties
-        }
+        style={cssVars({
+          "--refresh-offset": `${offset}px`,
+          "--refresh-stretch": Math.min(offset / 88, 1),
+        })}
         onPointerDown={(event) => {
           if (pending || origin.current || !event.isPrimary || event.button !== 0) return;
           origin.current = { id: event.pointerId, y: event.clientY };

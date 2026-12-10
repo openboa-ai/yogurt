@@ -1,5 +1,5 @@
-import { Button, Slider } from "@openboa/yogurt";
-import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
+import { Button, cssVars, Slider } from "@openboa/yogurt";
+import { type ReactNode, useEffect, useState } from "react";
 
 function Player() {
   const tracks = ["Quiet morning", "Open windows", "After the rain"];
@@ -83,7 +83,7 @@ function Dots() {
       <nav
         className="utility-dots"
         aria-label="Preview steps"
-        style={{ "--yg-dot-index": page } as CSSProperties}
+        style={cssVars({ "--yg-dot-index": page })}
       >
         <span className="utility-dot-marker" aria-hidden="true" />
         {notes.map((note, i) => (
@@ -247,11 +247,7 @@ function DynamicText() {
         <strong>
           <span className="motion-extra-sr">{word}</span>
           {letters.map(({ id, letter, delay }) => (
-            <span
-              aria-hidden="true"
-              key={id}
-              style={{ "--letter-delay": `${delay}ms` } as CSSProperties}
-            >
+            <span aria-hidden="true" key={id} style={cssVars({ "--letter-delay": `${delay}ms` })}>
               {letter === " " ? "\u00a0" : letter}
             </span>
           ))}

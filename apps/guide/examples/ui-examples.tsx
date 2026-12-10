@@ -30,7 +30,14 @@ export function MatrixRow({
   );
 }
 
-const projects: Y.Option[] = samples["segmented-control"].options;
+type ProjectOption = Y.Option & { id: Y.Project };
+const projectIds: readonly Y.Project[] = ["openboa", "yogurt", "sourdough", "meatball", "coffee"];
+function isProject(id: string): id is Y.Project {
+  return projectIds.some((project) => project === id);
+}
+const projects: ProjectOption[] = samples["segmented-control"].options.flatMap((option) =>
+  isProject(option.id) ? [{ ...option, id: option.id }] : [],
+);
 const observation = {
   source: "Local sample",
   asOf: "2026-11-20T09:00:00Z",
@@ -860,7 +867,7 @@ function TabsExample() {
             ...p,
             panel: (
               <Y.Inline>
-                {mark(p.id as Y.Project)}
+                {mark(p.id)}
                 {p.label} workspace
               </Y.Inline>
             ),
@@ -927,7 +934,7 @@ function FoundationExample({ id, variation }: { id: string; variation: boolean }
         <Layout gap={variation ? 16 : 8}>
           {projects.map((p) => (
             <Y.Inline key={p.id}>
-              {mark(p.id as Y.Project)}
+              {mark(p.id)}
               {p.label}
             </Y.Inline>
           ))}
@@ -1170,8 +1177,8 @@ function AgentConversationExample({ id, variation }: { id: string; variation: bo
     case "project-mark":
       return (
         <Y.Inline gap={16}>
-          {[...projects, { id: "coffee", label: "Coffee" }].map((p) => (
-            <Y.ProjectMark key={p.id} project={p.id as Y.Project} label={p.label} size={40} />
+          {[...projects, { id: "coffee" as const, label: "Coffee" }].map((p) => (
+            <Y.ProjectMark key={p.id} project={p.id} label={p.label} size={40} />
           ))}
         </Y.Inline>
       );

@@ -4,6 +4,7 @@ import {
   Checkbox,
   CodeBlock,
   CopyButton,
+  cssVars,
   Disclosure,
   EmptyResult,
   Grid,
@@ -23,7 +24,7 @@ import {
   Text,
   Yogurt,
 } from "@openboa/yogurt";
-import { type CSSProperties, useState } from "react";
+import { useState } from "react";
 import tokens from "../../../../design/tokens/brand.json";
 import uiTokens from "../../../../design/tokens/ui.json";
 import { GuideGrid, GuidePage, GuideSection } from "./layout";
@@ -362,11 +363,11 @@ function SemanticRoles() {
                     <span
                       className="guide-tier-chip-box"
                       aria-hidden="true"
-                      style={{
-                        backgroundColor: resolveTokenColor(
+                      style={cssVars({
+                        "--guide-swatch": resolveTokenColor(
                           getRoleSpec(uiRoles, roleKey, mode === "light" ? 0 : 1),
                         ),
-                      }}
+                      })}
                     />
                     <Text variant="meta">{roleKey}</Text>
                   </div>
@@ -417,7 +418,7 @@ function SemanticRoles() {
                         <span
                           className="guide-role-chip"
                           aria-hidden="true"
-                          style={{ backgroundColor: lightHex }}
+                          style={cssVars({ "--guide-swatch": lightHex })}
                         />
                         <Stack gap={2}>
                           <Text variant="meta">{formatRoleRef(lightRef)}</Text>
@@ -430,7 +431,7 @@ function SemanticRoles() {
                         <span
                           className="guide-role-chip"
                           aria-hidden="true"
-                          style={{ backgroundColor: darkHex }}
+                          style={cssVars({ "--guide-swatch": darkHex })}
                         />
                         <Stack gap={2}>
                           <Text variant="meta">{formatRoleRef(darkRef)}</Text>
@@ -460,7 +461,9 @@ function SemanticRoles() {
           <SegmentedControl
             label="Material comparison appearance"
             value={materialAppearance}
-            onValueChange={(next) => setMaterialAppearance(next as "light" | "dark")}
+            onValueChange={(next) => {
+              if (next === "light" || next === "dark") setMaterialAppearance(next);
+            }}
             options={[
               { id: "light", label: "Light" },
               { id: "dark", label: "Dark" },
@@ -511,7 +514,7 @@ function SemanticRoles() {
                       const hex = resolveTokenColor(ref);
                       return (
                         <div key={roleKey} className="guide-material-swatch">
-                          <span aria-hidden="true" style={{ backgroundColor: hex }} />
+                          <span aria-hidden="true" style={cssVars({ "--guide-swatch": hex })} />
                           <Text variant="meta">{roleKey}</Text>
                         </div>
                       );
@@ -557,7 +560,7 @@ function Palette() {
           <span
             className="guide-color-sample"
             aria-hidden="true"
-            style={{ backgroundColor: variable }}
+            style={cssVars({ "--guide-swatch": variable })}
           />
           <Stack gap={2}>
             <Text id="color-name">{name}</Text>
@@ -591,7 +594,7 @@ function Palette() {
               <Stack
                 className="guide-color-matrix"
                 gap={4}
-                style={{ "--guide-shades": group.shadeOrder.length } as CSSProperties}
+                style={cssVars({ "--guide-shades": group.shadeOrder.length })}
               >
                 <Grid className="guide-color-row guide-color-header" gap={8} aria-hidden="true">
                   <Text className="guide-color-family" variant="meta">
@@ -746,16 +749,20 @@ export function SystemGuide() {
             {roles.map(([name, size, role, tracking]) => {
               const weight =
                 role === "caption" ? "var(--boa-weight-regular)" : `var(--boa-role-weight-${role})`;
-              const themeStyle: CSSProperties = {
-                fontSize: `var(--boa-size-${size})`,
-                lineHeight: `var(--boa-line-height-${size})`,
-                fontWeight: weight,
-                letterSpacing: `var(--boa-tracking-${tracking})`,
-              };
               return (
                 <tr key={name}>
                   <th scope="row">
-                    <Text style={themeStyle}>{name}</Text>
+                    <Text
+                      className="guide-type-sample"
+                      style={cssVars({
+                        "--guide-type-size": `var(--boa-size-${size})`,
+                        "--guide-type-line-height": `var(--boa-line-height-${size})`,
+                        "--guide-type-weight": weight,
+                        "--guide-type-tracking": `var(--boa-tracking-${tracking})`,
+                      })}
+                    >
+                      {name}
+                    </Text>
                   </th>
                   <td>
                     {tokens.type.size[size]} / {tokens.type.lineHeight[size]}
@@ -785,7 +792,10 @@ export function SystemGuide() {
             id: step,
             content: (
               <Stack className="guide-spacing-sample" gap={8}>
-                <span aria-hidden="true" style={{ inlineSize: `var(--boa-space-${step})` }} />
+                <span
+                  aria-hidden="true"
+                  style={cssVars({ "--guide-space-sample": `var(--boa-space-${step})` })}
+                />
                 <Text variant="meta">{step} px</Text>
               </Stack>
             ),

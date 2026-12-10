@@ -14,6 +14,7 @@
   .yg-toast-stack > button { justify-self: start; }
   .yg-toast-stack-stage {
     position: relative;
+    height: var(--yg-toast-stack-height);
     min-inline-size: 0;
     min-block-size: 0;
     max-block-size: 100%;
@@ -23,6 +24,9 @@
     position: absolute;
     inset: 0 0 auto;
     min-inline-size: 0;
+    z-index: var(--yg-toast-z, 0);
+    max-height: var(--yg-toast-max-height, none);
+    transform: translateY(var(--yg-toast-y, 0px)) scale(var(--yg-toast-scale, 1));
     transform-origin: center top;
   }
   .yg-toast-stack-slot[data-behind] { overflow: hidden; pointer-events: none; }
@@ -101,6 +105,9 @@
   .yg-storage-indicator,
   .yg-storage-dot {
     background: var(--yg-storage-tone, var(--yg-brand));
+  }
+  .yg-storage-bar > span {
+    inline-size: var(--yg-storage-size, 0%);
   }
   .yg-storage-bar > span,
   .yg-storage-indicator {
@@ -239,7 +246,7 @@
     stroke-width: 2;
     stroke-linecap: round;
   }
-  .yg-file-drop-progress circle { stroke-dasharray: 100; }
+  .yg-file-drop-progress circle { stroke-dasharray: 100; stroke-dashoffset: var(--yg-file-progress-offset, 100); }
   .yg-file-drop-copy {
     display: grid;
     justify-items: center;

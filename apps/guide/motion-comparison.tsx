@@ -6,13 +6,20 @@ const options = [
   { id: "overview", label: "Overview" },
   { id: "activity", label: "Activity" },
   { id: "files", label: "Files" },
-];
+] as const;
+type SegmentId = (typeof options)[number]["id"];
 
 const summaries = {
   overview: "12 open items",
   activity: "4 recent updates",
   files: "8 shared files",
 };
+
+const appearanceOptions = [
+  { id: "auto", label: "System" },
+  { id: "light", label: "Light" },
+  { id: "dark", label: "Dark" },
+] as const;
 
 const workspaces = [
   { id: "studio", label: "Studio" },
@@ -130,7 +137,7 @@ function SaveExample({ candidate }: { candidate: boolean }) {
 }
 
 function SegmentExample({ replay }: { replay: number }) {
-  const [value, setValue] = useState(options[0]?.id ?? "overview");
+  const [value, setValue] = useState<SegmentId>(options[0].id);
   useEffect(() => {
     if (!replay) return;
     setValue("overview");
@@ -146,13 +153,16 @@ function SegmentExample({ replay }: { replay: number }) {
     <div className="motion-control-stack">
       <SegmentedControl
         label="Workspace view"
-        options={options}
+        options={[...options]}
         value={value}
-        onValueChange={setValue}
+        onValueChange={(next) => {
+          const matched = options.find((option) => option.id === next);
+          if (matched) setValue(matched.id);
+        }}
       />
       <div data-segment-result={value} className="motion-segment-panel">
         <Text key={value} variant="help">
-          {summaries[value as keyof typeof summaries]}
+          {summaries[value]}
         </Text>
       </div>
     </div>
@@ -197,12 +207,11 @@ export function MotionComparison({
           <SegmentedControl
             label="Appearance"
             value={appearance}
-            onValueChange={(value) => setAppearance(value as Appearance)}
-            options={[
-              { id: "auto", label: "System" },
-              { id: "light", label: "Light" },
-              { id: "dark", label: "Dark" },
-            ]}
+            onValueChange={(next) => {
+              const matched = appearanceOptions.find((option) => option.id === next);
+              if (matched) setAppearance(matched.id);
+            }}
+            options={[...appearanceOptions]}
           />
         </header>
         <Compare

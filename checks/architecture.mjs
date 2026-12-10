@@ -8,6 +8,7 @@ import ts from "typescript";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SDK_SRC = path.join(ROOT, "packages", "web", "src");
 const STANDARDS_DOC = "docs/engineering/standards.md";
+const GUIDE_ROUTER_FILE = "apps/guide/routing.ts";
 
 const GENERATED_SDK_FILES = new Set([
   "packages/web/src/index.ts",
@@ -27,6 +28,10 @@ const ALLOWED_SDK_LAYER_IMPORTS = {
 
 const TOP_LEVEL_SIDE_EFFECT_ROOTS = new Set(["document", "customElements"]);
 const TOP_LEVEL_WINDOW_MUTATIONS = new Set(["addEventListener", "removeEventListener"]);
+const GLOBAL_HOST_IDENTIFIERS = new Set(["window", "globalThis", "self"]);
+const AD_HOC_HISTORY_METHODS = new Set(["pushState", "replaceState"]);
+const AD_HOC_ROUTING_EVENTS = new Set(["popstate", "hashchange"]);
+const AD_HOC_ROUTING_HANDLERS = new Set(["onpopstate", "onhashchange"]);
 const ESCAPE_COMMENT_RE = /@ts-(?:ignore|expect-error|nocheck)\b/;
 const PRIVATE_SDK_IMPORT_RE =
   /(?:^|\/)packages\/web\/(?:src\/(?:foundation|controls|identity|patterns)\/|dist\/)/;
@@ -137,7 +142,7 @@ export function auditSdkLayers(files) {
             `${repoRel}:${lineOfNode(sf, node)}`,
             3,
             `Forbidden SDK layer import "${srcLayer}" -> "${targetDesc}" (${value}).`,
-            `Keep imports unidirectional along foundation -> controls|identity -> patterns -> entries.`,
+            "Keep imports unidirectional along foundation -> controls|identity -> patterns -> entries.",
           ),
         );
       }
@@ -174,32 +179,146 @@ export function auditSdkLayers(files) {
   return problems;
 }
 
-function isStaticLiteralExpression(expr) {
-  if (
-    ts.isStringLiteral(expr) ||
-    ts.isNoSubstitutionTemplateLiteral(expr) ||
-    ts.isNumericLiteral(expr)
+function unwrapStyleExpression(expr) {
+  let current = expr;
+  while (
+    ts.isParenthesizedExpression(current) ||
+    ts.isAsExpression(current) ||
+    ts.isSatisfiesExpression(current) ||
+    ts.isTypeAssertionExpression(current)
   ) {
-    return true;
+    current = current.expression;
   }
-  if (ts.isPrefixUnaryExpression(expr) && ts.isNumericLiteral(expr.operand)) {
-    return true;
-  }
-  return false;
+  return current;
 }
 
-function stylePropName(prop) {
-  if (ts.isIdentifier(prop.name)) return prop.name.text;
-  if (ts.isStringLiteral(prop.name)) return prop.name.text;
+function isCustomCssPropertyName(name) {
+  return (
+    (ts.isStringLiteral(name) || ts.isNoSubstitutionTemplateLiteral(name)) &&
+    name.text.startsWith("--")
+  );
+}
+
+function findDisallowedInlineStyleProps(node) {
+  if (!ts.isIdentifier(node.name) || node.name.text !== "style") return null;
+  if (!node.initializer || !ts.isJsxExpression(node.initializer) || !node.initializer.expression) {
+    return null;
+  }
+  const unwrapped = unwrapStyleExpression(node.initializer.expression);
+  if (!ts.isObjectLiteralExpression(unwrapped)) return null;
+  if (unwrapped.properties.length === 0) return ["{}"];
+  const disallowed = [];
+  for (const prop of unwrapped.properties) {
+    if (!ts.isPropertyAssignment(prop) || !isCustomCssPropertyName(prop.name)) {
+      const label =
+        ts.isPropertyAssignment(prop) &&
+        (ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name))
+          ? prop.name.text
+          : "spread/computed";
+      disallowed.push(label);
+    }
+  }
+  return disallowed.length > 0 ? disallowed : null;
+}
+
+function isConstTypeNode(typeNode) {
+  return (
+    ts.isTypeReferenceNode(typeNode) &&
+    ts.isIdentifier(typeNode.typeName) &&
+    typeNode.typeName.text === "const"
+  );
+}
+
+function isRecordStringUnknown(node) {
+  const firstArg = node.typeArguments?.[0];
+  const secondArg = node.typeArguments?.[1];
+  return (
+    ts.isIdentifier(node.typeName) &&
+    node.typeName.text === "Record" &&
+    node.typeArguments?.length === 2 &&
+    firstArg?.kind === ts.SyntaxKind.StringKeyword &&
+    secondArg?.kind === ts.SyntaxKind.UnknownKeyword
+  );
+}
+
+function isGlobalHostExpr(expr) {
+  return ts.isIdentifier(expr) && GLOBAL_HOST_IDENTIFIERS.has(expr.text);
+}
+
+function isNamedGlobalProperty(expr, propName) {
+  if (ts.isIdentifier(expr) && expr.text === propName) return true;
+  return (
+    ts.isPropertyAccessExpression(expr) &&
+    expr.name.text === propName &&
+    isGlobalHostExpr(expr.expression)
+  );
+}
+
+function isDirectFetchCall(node) {
+  const callee = node.expression;
+  return (
+    (ts.isIdentifier(callee) && callee.text === "fetch") ||
+    (ts.isPropertyAccessExpression(callee) &&
+      callee.name.text === "fetch" &&
+      isGlobalHostExpr(callee.expression))
+  );
+}
+
+function getAdHocRoutingDetail(node) {
+  if (ts.isCallExpression(node)) {
+    const callee = node.expression;
+    if (
+      ts.isPropertyAccessExpression(callee) &&
+      AD_HOC_HISTORY_METHODS.has(callee.name.text) &&
+      isNamedGlobalProperty(callee.expression, "history")
+    ) {
+      return `history.${callee.name.text}()`;
+    }
+    const isAddListener =
+      (ts.isIdentifier(callee) && callee.text === "addEventListener") ||
+      (ts.isPropertyAccessExpression(callee) &&
+        callee.name.text === "addEventListener" &&
+        isGlobalHostExpr(callee.expression));
+    if (isAddListener && node.arguments.length > 0) {
+      const firstArg = node.arguments[0];
+      if (
+        firstArg &&
+        (ts.isStringLiteral(firstArg) || ts.isNoSubstitutionTemplateLiteral(firstArg)) &&
+        AD_HOC_ROUTING_EVENTS.has(firstArg.text)
+      ) {
+        return `addEventListener("${firstArg.text}")`;
+      }
+    }
+  } else if (ts.isPropertyAccessExpression(node)) {
+    if (node.name.text === "hash" && isNamedGlobalProperty(node.expression, "location")) {
+      return "location.hash";
+    }
+    if (AD_HOC_ROUTING_HANDLERS.has(node.name.text) && isGlobalHostExpr(node.expression)) {
+      return node.name.text;
+    }
+  }
   return null;
+}
+
+function isUseEffectCall(node) {
+  if (ts.isIdentifier(node.expression) && node.expression.text === "useEffect") {
+    return true;
+  }
+  return (
+    ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === "useEffect"
+  );
 }
 
 export function auditSourceText(relFile, content, options = {}) {
   const {
     checkConsumerImports = false,
-    checkAssertions = false,
+    checkAssertions = true,
+    checkRecordUnknown = true,
     checkPureImports = false,
-    checkStaticStyles = false,
+    checkInlineStyles = true,
+    checkDirectFetch = true,
+    checkAdHocRouting = true,
+    forbidUseEffect = false,
   } = options;
   const problems = [];
   const sf = parseTsSource(relFile, content);
@@ -230,7 +349,7 @@ export function auditSourceText(relFile, content, options = {}) {
             `${relFile}:${lineOfNode(sf, node)}`,
             1,
             `Private SDK internal import "${value}" bypasses public @openboa/yogurt entries.`,
-            `Import from "@openboa/yogurt", "@openboa/yogurt/agent-kit", or a documented subpath export.`,
+            'Import from "@openboa/yogurt", "@openboa/yogurt/agent-kit", or a documented subpath export.',
           ),
         );
       }
@@ -284,48 +403,31 @@ export function auditSourceText(relFile, content, options = {}) {
         );
       }
 
-      if (
-        checkStaticStyles &&
-        node.name.text === "style" &&
-        node.initializer &&
-        ts.isJsxExpression(node.initializer) &&
-        node.initializer.expression &&
-        ts.isObjectLiteralExpression(node.initializer.expression)
-      ) {
-        for (const prop of node.initializer.expression.properties) {
-          if (!ts.isPropertyAssignment(prop)) continue;
-          const key = stylePropName(prop);
-          if (!key || key.startsWith("--")) continue;
-          if (isStaticLiteralExpression(prop.initializer)) {
-            problems.push(
-              formatDiag(
-                `${relFile}:${lineOfNode(sf, prop)}`,
-                1,
-                `Static inline style property "${key}" belongs in layered CSS, not JSX style={{ ... }}.`,
-                "Move static presentation rules into design/styles/*.css and keep style={{}} for dynamic CSS variables or runtime geometry.",
-              ),
-            );
-          }
+      if (checkInlineStyles) {
+        const disallowedProps = findDisallowedInlineStyleProps(node);
+        if (disallowedProps) {
+          problems.push(
+            formatDiag(
+              `${relFile}:${lineOfNode(sf, node)}`,
+              1,
+              `Disallowed JSX inline style properties (${disallowedProps.join(", ")}) bypass layered CSS.`,
+              "Move visual and layout properties into layered stylesheets and pass dynamic values strictly as `--*` CSS custom properties via cssVars().",
+            ),
+          );
         }
       }
     }
 
     if (checkAssertions) {
-      if (ts.isAsExpression(node)) {
-        const isConst =
-          ts.isTypeReferenceNode(node.type) &&
-          ts.isIdentifier(node.type.typeName) &&
-          node.type.typeName.text === "const";
-        if (!isConst) {
-          problems.push(
-            formatDiag(
-              `${relFile}:${lineOfNode(sf, node)}`,
-              2,
-              `Unsafe type assertion "as ${node.type.getText(sf)}" is forbidden in SDK/recipe modules.`,
-              "Use cssVars() for CSS custom properties, instanceof/type guards for DOM or union narrowing, or exact parameter types.",
-            ),
-          );
-        }
+      if (ts.isAsExpression(node) && !isConstTypeNode(node.type)) {
+        problems.push(
+          formatDiag(
+            `${relFile}:${lineOfNode(sf, node)}`,
+            2,
+            `Unsafe type assertion "as ${node.type.getText(sf)}" is forbidden.`,
+            "Use cssVars() for CSS custom properties, instanceof/type guards for DOM or union narrowing, or exact parameter types.",
+          ),
+        );
       } else if (ts.isTypeAssertionExpression(node)) {
         problems.push(
           formatDiag(
@@ -336,6 +438,53 @@ export function auditSourceText(relFile, content, options = {}) {
           ),
         );
       }
+    }
+
+    if (checkRecordUnknown && ts.isTypeReferenceNode(node) && isRecordStringUnknown(node)) {
+      problems.push(
+        formatDiag(
+          `${relFile}:${lineOfNode(sf, node)}`,
+          2,
+          "Untyped Record<string, unknown> is forbidden.",
+          "Use an explicit domain interface, discriminated union, or typed entries helper instead of Record<string, unknown>.",
+        ),
+      );
+    }
+
+    if (checkDirectFetch && ts.isCallExpression(node) && isDirectFetchCall(node)) {
+      problems.push(
+        formatDiag(
+          `${relFile}:${lineOfNode(sf, node)}`,
+          3,
+          "Direct fetch() call is forbidden inside UI SDK, recipe, and guide modules.",
+          "Keep presentation modules transport-free; let consuming hosts perform network I/O and pass observed state via props.",
+        ),
+      );
+    }
+
+    if (checkAdHocRouting && relFile !== GUIDE_ROUTER_FILE) {
+      const routingDetail = getAdHocRoutingDetail(node);
+      if (routingDetail) {
+        problems.push(
+          formatDiag(
+            `${relFile}:${lineOfNode(sf, node)}`,
+            3,
+            `Ad-hoc browser routing (${routingDetail}) is forbidden outside ${GUIDE_ROUTER_FILE}.`,
+            `Centralize history, hash, and navigation listeners in ${GUIDE_ROUTER_FILE} (and keep SDK/recipe components routing-free).`,
+          ),
+        );
+      }
+    }
+
+    if (forbidUseEffect && ts.isCallExpression(node) && isUseEffectCall(node)) {
+      problems.push(
+        formatDiag(
+          `${relFile}:${lineOfNode(sf, node)}`,
+          3,
+          "useEffect() is forbidden in pure foundation, recipe, and presentation guide modules.",
+          "Derive state during render or delegate DOM/browser synchronization to dedicated SDK primitives or router hooks.",
+        ),
+      );
     }
 
     if (
@@ -377,7 +526,7 @@ test("SDK packages/web/src follows the strict 4-layer acyclic DAG", () => {
   assert.deepEqual(problems, [], problems.join("\n"));
 });
 
-test("SDK and recipes enforce zero escape hatches, pure imports, cast hygiene, and no static inline styles", () => {
+test("SDK and recipes enforce zero escape hatches, pure imports, cast/Record hygiene, CSS-var-only styles, and transport/routing/effect boundaries", () => {
   const sdkFiles = walkCodeFiles(SDK_SRC, new Set([".ts", ".tsx"])).filter(
     (full) => !isGeneratedSdkFile(toPosix(path.relative(ROOT, full))),
   );
@@ -392,8 +541,12 @@ test("SDK and recipes enforce zero escape hatches, pure imports, cast hygiene, a
     problems.push(
       ...auditSourceText(rel, readFileSync(full, "utf8"), {
         checkAssertions: true,
+        checkRecordUnknown: true,
         checkPureImports: true,
-        checkStaticStyles: true,
+        checkInlineStyles: true,
+        checkDirectFetch: true,
+        checkAdHocRouting: true,
+        forbidUseEffect: rel.startsWith("packages/web/src/foundation/"),
       }),
     );
   }
@@ -403,14 +556,18 @@ test("SDK and recipes enforce zero escape hatches, pure imports, cast hygiene, a
       ...auditSourceText(rel, readFileSync(full, "utf8"), {
         checkConsumerImports: true,
         checkAssertions: true,
-        checkStaticStyles: true,
+        checkRecordUnknown: true,
+        checkInlineStyles: true,
+        checkDirectFetch: true,
+        checkAdHocRouting: true,
+        forbidUseEffect: true,
       }),
     );
   }
   assert.deepEqual(problems, [], problems.join("\n"));
 });
 
-test("Guide TS/TSX consumes public @openboa/yogurt entries with zero escape hatches", () => {
+test("Guide TS/TSX enforces public entries, zero casts, zero Record<string, unknown>, CSS-var-only styles, centralized routing, and pure views", () => {
   const guideFiles = walkCodeFiles(
     path.join(ROOT, "apps", "guide"),
     new Set([".ts", ".tsx"]),
@@ -422,35 +579,67 @@ test("Guide TS/TSX consumes public @openboa/yogurt entries with zero escape hatc
     problems.push(
       ...auditSourceText(rel, readFileSync(full, "utf8"), {
         checkConsumerImports: true,
+        checkAssertions: true,
+        checkRecordUnknown: true,
+        checkInlineStyles: true,
+        checkDirectFetch: true,
+        checkAdHocRouting: true,
+        forbidUseEffect: rel.startsWith("apps/guide/vite/guides/"),
       }),
     );
   }
   assert.deepEqual(problems, [], problems.join("\n"));
 });
 
-test("architecture guard fails closed with HOW TO FIX diagnostics on synthetic violations", () => {
+test("architecture guard fails closed with HOW TO FIX diagnostics on synthetic violations and accepts valid CSS custom properties", () => {
   const badSource = [
     "// @ts-ignore",
     'import { Button } from "../../../packages/web/src/controls/actions.js";',
     "enum BadMode { A = 'a' }",
     "document.querySelector('body');",
-    "export default function Bad(x: unknown) {",
+    "export default function Bad(x: unknown, bag: Record<string, unknown>) {",
     "  const el = x as HTMLElement;",
-    '  return <div style={{ position: "absolute" }} dangerouslySetInnerHTML={{ __html: el.id }} />;',
+    "  useEffect(() => { history.pushState(null, '', '/x'); void fetch('/api'); }, []);",
+    "  const h = location.hash;",
+    "  return <div style={{ inlineSize: h }} dangerouslySetInnerHTML={{ __html: el.id + String(bag) }} />;",
     "}",
   ].join("\n");
 
   const findings = auditSourceText("packages/recipes/demo/web.tsx", badSource, {
     checkConsumerImports: true,
     checkAssertions: true,
+    checkRecordUnknown: true,
     checkPureImports: true,
-    checkStaticStyles: true,
+    checkInlineStyles: true,
+    checkDirectFetch: true,
+    checkAdHocRouting: true,
+    forbidUseEffect: true,
   });
 
-  assert.ok(findings.length >= 6, `expected >= 6 synthetic findings, got ${findings.length}`);
+  assert.ok(findings.length >= 11, `expected >= 11 synthetic findings, got ${findings.length}`);
   for (const diag of findings) {
     assert.match(diag, /\[Principle #[1-8]\]/);
     assert.match(diag, /-> HOW TO FIX:/);
     assert.match(diag, /docs\/engineering\/standards\.md/);
   }
+
+  const goodSource = [
+    'import { cssVars } from "@openboa/yogurt";',
+    "export function Good({ width }: { width: number }) {",
+    '  return <div style={cssVars({ "--yg-width": String(width) })} />;',
+    "}",
+  ].join("\n");
+  assert.deepEqual(
+    auditSourceText("packages/recipes/demo/web.tsx", goodSource, {
+      checkConsumerImports: true,
+      checkAssertions: true,
+      checkRecordUnknown: true,
+      checkPureImports: true,
+      checkInlineStyles: true,
+      checkDirectFetch: true,
+      checkAdHocRouting: true,
+      forbidUseEffect: true,
+    }),
+    [],
+  );
 });

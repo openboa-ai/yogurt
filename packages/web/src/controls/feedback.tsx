@@ -219,7 +219,9 @@ export function Progress({
               key={item.id}
               className="yg-comparison-segment"
               data-tone={item.tone ?? `chart-${(idx % 8) + 1}`}
-              style={{ inlineSize: `${(Math.max(0, item.value) / total) * 100}%` }}
+              style={cssVars({
+                "--yg-segment-size": `${(Math.max(0, item.value) / total) * 100}%`,
+              })}
             />
           ))}
         </div>
@@ -359,7 +361,7 @@ export function Meter({
                   key={categoryId ?? `rem-${idx}`}
                   data-tone={tone}
                   data-selected={categoryId === expanded || undefined}
-                  style={{ inlineSize: `${fraction * 100}%` }}
+                  style={cssVars({ "--yg-storage-size": `${fraction * 100}%` })}
                 />
               ))}
             </MeterTrack>

@@ -38,7 +38,7 @@ import { componentPreviews, previewExport } from "./component-previews";
 import { BlockExample } from "./examples/block-examples";
 import { scopedExamples } from "./examples/scoped-examples";
 import { Example } from "./examples/ui-examples";
-import { guideHref, locationId, navigateSection, sectionHref } from "./routing";
+import { guideHref, locationId, navigateSection, sectionHref, subscribeLocation } from "./routing";
 
 const entries = [
   ...catalog,
@@ -71,13 +71,14 @@ const motionFamily: Record<string, string> = {
   "motion-thinking-indicator": "Identity & conversation",
   "motion-task-list": "Workspaces",
 };
+const emptyCombineWith: string[] = [];
 const motionEntries = motionCatalog.components
   .filter((component) => component.examples.length)
   .map((component) => ({
     ...component,
     family: motionFamily[component.id] ?? "Feedback",
     description: component.guidance.useWhen,
-    guidance: { ...component.guidance, combineWith: [] as string[] },
+    guidance: { ...component.guidance, combineWith: emptyCombineWith },
   }));
 const offlineEntries = [...entries, ...motionEntries];
 const hostedEntries = [...catalog];
@@ -87,7 +88,7 @@ const searchIndex = offlineEntries.map((entry) => {
   );
   return { entry, text: names.join(" "), aliases: names.map(compactName) };
 });
-const materials = [
+const materials: { id: Material; label: string }[] = [
   { id: "neutral", label: "Neutral" },
   { id: "paper", label: "Paper" },
   { id: "mist", label: "Mist" },
@@ -495,7 +496,10 @@ function CatalogEntryDetail({
           label="Neutral palette"
           options={materials}
           value={material}
-          onValueChange={(v) => onMaterialChange(v as Material)}
+          onValueChange={(v) => {
+            const matched = materials.find((item) => item.id === v);
+            if (matched) onMaterialChange(matched.id);
+          }}
         />
       </Inline>
       {previewChoices && (
@@ -543,15 +547,11 @@ function CatalogEntryDetail({
       {compare && (
         <div className="surface-comparison">
           {materials.map((m) => (
-            <Yogurt key={m.id} material={m.id as Material} appearance={appearance}>
+            <Yogurt key={m.id} material={m.id} appearance={appearance}>
               <span className="yg-meta">{m.label}</span>
               <div className="sample-material">
                 <span>Saved view</span>
-                <Button
-                  emphasis="soft"
-                  size="compact"
-                  onClick={() => onMaterialChange(m.id as Material)}
-                >
+                <Button emphasis="soft" size="compact" onClick={() => onMaterialChange(m.id)}>
                   Apply
                 </Button>
               </div>
@@ -788,19 +788,13 @@ export function Catalog({
 
   useEffect(() => {
     if (hosted) return;
-    const listener = () => {
+    return subscribeLocation(() => {
       const next = keyFromHash();
       if (next === "yg-inspect") return;
       select(next);
       setMenu(false);
       setShowCode(false);
-    };
-    addEventListener("hashchange", listener);
-    addEventListener("popstate", listener);
-    return () => {
-      removeEventListener("hashchange", listener);
-      removeEventListener("popstate", listener);
-    };
+    });
   }, [hosted]);
 
   useEffect(() => {

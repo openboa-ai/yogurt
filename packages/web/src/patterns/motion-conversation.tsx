@@ -1,5 +1,6 @@
 "use client";
 import { useId, useLayoutEffect, useRef } from "react";
+import { cssVars } from "../foundation/foundation.js";
 import { advanceSprings, snap, springPreset } from "../foundation/spring-motion.js";
 
 interface StreamToken {
@@ -154,7 +155,7 @@ export function ThinkingIndicator({
         ref={node}
         className="yg-thinking-dots"
         aria-hidden="true"
-        style={{ filter: `url(#${filter})` }}
+        style={cssVars({ "--yg-thinking-filter": `url(#${filter})` })}
       >
         <i />
         <i />

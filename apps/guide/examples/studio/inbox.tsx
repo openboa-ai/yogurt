@@ -4,15 +4,18 @@ import { createPortal } from "react-dom";
 import { type Conversation, type Entry, options, studioFiles } from "./fixtures";
 
 export type GateState = "pending" | "held" | "approved";
-type Panel =
-  | "Context"
-  | "Files"
-  | "Threads"
-  | "Agent settings"
-  | "Pinned messages"
-  | "Members"
-  | "Computer";
-type StreamTab = "Stream" | "Trace" | "Diff";
+const panels = [
+  "Context",
+  "Files",
+  "Threads",
+  "Agent settings",
+  "Pinned messages",
+  "Members",
+  "Computer",
+] as const;
+type Panel = (typeof panels)[number];
+const streamTabs = ["Stream", "Trace", "Diff"] as const;
+type StreamTab = (typeof streamTabs)[number];
 
 const kaiTraceEvents: Y.TraceEvent[] = [
   {
@@ -713,7 +716,10 @@ function InboxToolbar({
           <Y.SegmentedControl
             label="Stream view"
             value={streamTab}
-            onValueChange={(next) => setStreamTab(next as StreamTab)}
+            onValueChange={(next) => {
+              const matched = streamTabs.find((tab) => tab === next);
+              if (matched) setStreamTab(matched);
+            }}
             options={options("Stream", "Trace", "Diff")}
           />
         </span>
@@ -1260,8 +1266,12 @@ export function Inbox({
             gazeFor={gazeFor}
             onSelectDetail={(id) => {
               setFile(undefined);
-              if (id === "new-thread") startThread();
-              else openPanel(id as Panel);
+              if (id === "new-thread") {
+                startThread();
+                return;
+              }
+              const matched = panels.find((panelId) => panelId === id);
+              if (matched) openPanel(matched);
             }}
           />,
           toolbarTarget,

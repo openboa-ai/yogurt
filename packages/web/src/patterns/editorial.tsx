@@ -646,7 +646,7 @@ export function ToastStack({
           id={collectionId}
           className="yg-toast-stack-stage"
           data-expanded={!compact}
-          style={{ height: `${stackHeight}px` }}
+          style={cssVars({ "--yg-toast-stack-height": `${stackHeight}px` })}
           onFocusCapture={(event) => {
             const target = event.target instanceof Element ? event.target : null;
             const entry = target?.closest<HTMLElement>("[data-yg-toast-id]");
@@ -661,11 +661,13 @@ export function ToastStack({
                 key={item.id}
                 className="yg-toast-stack-slot"
                 data-behind={(compact && position.depth > 0) || undefined}
-                style={{
-                  transform: `translateY(${position.y}px) scale(${position.scale})`,
-                  zIndex: entries.length - position.depth,
-                  maxHeight: compact && position.depth > 0 ? `${firstHeight}px` : undefined,
-                }}
+                style={cssVars({
+                  "--yg-toast-y": `${position.y}px`,
+                  "--yg-toast-scale": position.scale,
+                  "--yg-toast-z": entries.length - position.depth,
+                  "--yg-toast-max-height":
+                    compact && position.depth > 0 ? `${firstHeight}px` : "none",
+                })}
               >
                 {renderEntry(item, compact && position.depth > 0)}
               </div>
@@ -718,7 +720,7 @@ export function Avatar({
       role="img"
       aria-label={label}
       className="yg-avatar"
-      style={{ inlineSize: px, blockSize: px }}
+      style={cssVars({ "--yg-avatar-size": `${px}px` })}
     >
       {src && !broken && <AvatarImage src={src} alt="" onError={() => setBroken(true)} />}
       <AvatarFallback aria-hidden="true">{initials}</AvatarFallback>

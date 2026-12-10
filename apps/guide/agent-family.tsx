@@ -19,16 +19,113 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import motion from "../../design/assets/agents/avatar-motion.json";
 
-const { colors: agentColors, shapes: agentShapes, variants: agentVariants } = getAgentFamily();
+const { shapes: agentShapes, variants: agentVariants } = getAgentFamily();
 
 type Presence = keyof typeof agentPresenceLabels;
 type Shape = keyof typeof agentShapes;
-const shapes = Object.keys(agentShapes) as Shape[];
-const states = Object.keys(agentPresenceLabels) as Presence[];
-const variants = Object.keys(agentVariants) as AgentVariant[];
-const byShape = Object.fromEntries(
+const shapes = [
+  "kai",
+  "sol",
+  "wide-oval",
+  "low-dome",
+  "round-triangle",
+  "tall-capsule",
+  "round-diamond",
+  "wide-base",
+  "wide-crown",
+  "tilted-oval",
+  "drop",
+  "round-star",
+  "bean",
+  "round-pentagon",
+  "round-heart",
+] as const satisfies readonly Shape[];
+const states = [
+  "ready",
+  "thinking",
+  "working",
+  "waiting",
+  "blocked",
+  "done",
+] as const satisfies readonly Presence[];
+const colors = [
+  "slate.300",
+  "slate.400",
+  "blue.300",
+  "blue.400",
+  "indigo.300",
+  "violet.200",
+  "violet.300",
+  "purple.400",
+  "magenta.300",
+  "rose.300",
+  "rose.400",
+  "red.400",
+  "terracotta.200",
+  "terracotta.300",
+  "orange.400",
+  "earth.300",
+  "ochre.200",
+  "ochre.300",
+  "yellow.300",
+  "lime.300",
+  "sage.300",
+  "sage.400",
+  "teal.200",
+  "teal.300",
+  "green.400",
+  "cyan.300",
+] as const satisfies readonly AgentColor[];
+const variants = [
+  "kai-top",
+  "kai-bottom",
+  "kai-right",
+  "kai-left",
+  "sol-bottom",
+  "sol-right",
+  "sol-left",
+  "wide-oval-top",
+  "wide-oval-bottom",
+  "wide-oval-right",
+  "wide-oval-left",
+  "low-dome-bottom",
+  "low-dome-left",
+  "low-dome-right",
+  "round-triangle-bottom",
+  "round-triangle-right",
+  "round-triangle-left",
+  "tall-capsule-top",
+  "tall-capsule-bottom",
+  "tall-capsule-right",
+  "tall-capsule-left",
+  "round-diamond-left",
+  "round-diamond-right",
+  "wide-base-top",
+  "wide-base-bottom",
+  "wide-base-right",
+  "wide-crown-top",
+  "wide-crown-left",
+  "wide-crown-right",
+  "tilted-oval-top",
+  "tilted-oval-bottom",
+  "tilted-oval-left",
+  "drop-bottom",
+  "drop-right",
+  "drop-left",
+  "round-star-right",
+  "round-star-left",
+  "bean-top",
+  "bean-bottom",
+  "bean-left",
+  "round-pentagon-bottom",
+  "round-pentagon-right",
+  "round-pentagon-left",
+  "round-heart-right",
+  "round-heart-left",
+] as const satisfies readonly AgentVariant[];
+const byShape = new Map<Shape, AgentVariant[]>(
   shapes.map((shape) => [shape, variants.filter((id) => agentVariants[id].shape === shape)]),
-) as Record<Shape, AgentVariant[]>;
+);
 
 export function AgentFamily() {
   const [shape, setShape] = useState<Shape>("kai");
@@ -76,16 +173,26 @@ export function AgentFamily() {
           label="Agent state"
           value={state}
           options={states.map((id) => ({ id, label: agentPresenceLabels[id] }))}
-          onValueChange={(next) => selectState(next as Presence)}
+          onValueChange={(next) => {
+            const matched = states.find((item) => item === next);
+            if (matched) selectState(matched);
+          }}
         />
         <Select
           label="Color"
           value={color ?? ""}
           options={[
             { id: "", label: "Original colors" },
-            ...Object.keys(agentColors).map((id) => ({ id, label: id })),
+            ...colors.map((id) => ({ id, label: id })),
           ]}
-          onValueChange={(next) => setColor(next === "" ? undefined : (next as AgentColor))}
+          onValueChange={(next) => {
+            if (next === "") {
+              setColor(undefined);
+              return;
+            }
+            const matched = colors.find((item) => item === next);
+            if (matched) setColor(matched);
+          }}
         />
         <ButtonGroup label="Agent playback">
           <Button emphasis="soft" onClick={() => setReplay((value) => value + 1)}>
@@ -100,7 +207,7 @@ export function AgentFamily() {
           <Text variant="meta">96 px</Text>
         </Inline>
         <Inline className="family-detail-pair" gap={16} key={replay}>
-          {byShape[shape].map((id) => (
+          {(byShape.get(shape) ?? []).map((id) => (
             <Stack key={id} data-detail-variant={id}>
               <AgentAvatar agent={id} color={color} size={96} state={state} label="" />
               <Text>{agentVariants[id].notch}</Text>
@@ -123,7 +230,7 @@ export function AgentFamily() {
             >
               <Text>{agentShapes[id].name}</Text>
               <span className="family-notch-row" key={replay}>
-                {byShape[id].map((variant) => (
+                {(byShape.get(id) ?? []).map((variant) => (
                   <span key={variant} data-roster-variant={variant}>
                     <AgentAvatar agent={variant} color={color} state={state} size={24} label="" />
                   </span>

@@ -5,68 +5,67 @@ import {
   MarkdownView,
   extractMarkdownToc,
   parseUnifiedDiff
-} from "./shared/chunk-53GUDZC7.js";
+} from "./shared/chunk-E5FYIQAM.js";
 import {
   RoutineRow,
   WorkEvent
-} from "./shared/chunk-ON6RZQ4W.js";
+} from "./shared/chunk-WWKJPTY4.js";
 import {
   Composer,
   VoiceControl
-} from "./shared/chunk-EVZVQOOV.js";
+} from "./shared/chunk-5PF45M52.js";
 import {
   AgentGlyph,
   AgentMesh,
   AgentRelay,
   CommandBar,
   TrajectoryGraph
-} from "./shared/chunk-Z23QJWBW.js";
+} from "./shared/chunk-MPGA4NCD.js";
 import {
   AgentRow,
   RuntimePanel
-} from "./shared/chunk-ET6GA2KE.js";
+} from "./shared/chunk-2YFGXMYR.js";
 import {
   ResourceRow,
   ThreadRow
-} from "./shared/chunk-4RRVIKAK.js";
+} from "./shared/chunk-LLF7227G.js";
 import {
   AgentAvatar,
   Message,
   Transcript,
   getAgentFamily
-} from "./shared/chunk-SANPE4GP.js";
+} from "./shared/chunk-TVPBZSOO.js";
 import {
   Trace
-} from "./shared/chunk-IMYM3RIV.js";
+} from "./shared/chunk-BVVXXLHQ.js";
 import {
   Receipt
-} from "./shared/chunk-QOXHD45Y.js";
-import "./shared/chunk-7PDFLGUW.js";
-import "./shared/chunk-PJDDYD27.js";
-import "./shared/chunk-GFXYKIHB.js";
+} from "./shared/chunk-U25X5XTY.js";
+import "./shared/chunk-WA5CJ5XH.js";
+import "./shared/chunk-TUKX55FP.js";
+import "./shared/chunk-4KVBJUNA.js";
 import {
   TaskList
-} from "./shared/chunk-N6SCPQKL.js";
+} from "./shared/chunk-MVFMBL7A.js";
 import {
   ActivityIsland
-} from "./shared/chunk-2IJLEYHA.js";
+} from "./shared/chunk-ELL6M7MD.js";
 import {
   HoldButton
-} from "./shared/chunk-RYLJJOOF.js";
+} from "./shared/chunk-GLMFNKNS.js";
 import {
   MentionPicker
-} from "./shared/chunk-IOYO7UB2.js";
+} from "./shared/chunk-HO2VVPUD.js";
 import {
   StreamingReply,
   ThinkingIndicator
-} from "./shared/chunk-DF62L4QR.js";
-import "./shared/chunk-BYV2KVZZ.js";
-import "./shared/chunk-GFSQNAFO.js";
-import "./shared/chunk-GYKXVG2A.js";
+} from "./shared/chunk-MMEVTJ4T.js";
+import "./shared/chunk-OQIMV4EU.js";
+import "./shared/chunk-NLGZK3SS.js";
+import "./shared/chunk-TM2IBG3Z.js";
 import "./shared/chunk-5GJUJT3P.js";
-import "./shared/chunk-H6Z4L3OE.js";
-import "./shared/chunk-A6E3XWHR.js";
-import "./shared/chunk-RQDDDIKW.js";
+import "./shared/chunk-JYPFKERW.js";
+import "./shared/chunk-NB4ZIF2J.js";
 export {
   ActivityIsland,
   AgentAvatar,

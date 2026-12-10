@@ -17,6 +17,11 @@ import { Connections, Help, Settings } from "./settings";
 const primaryWorkspaceIds: readonly View[] = ["tasks", "workflows", "schedule", "library", "usage"];
 const systemViewIds: readonly View[] = ["customers", "extensions", "providers", "settings", "help"];
 const searchKinds = ["All", "Agents", "Channels", "Messages", "Files", "Routines"];
+const createKindOptions = [
+  { id: "agent", label: "Agent" },
+  { id: "channel", label: "Channel" },
+  { id: "folder", label: "Folder" },
+] as const;
 
 export function StudioWorkspace({
   appearance,
@@ -507,12 +512,11 @@ export function StudioWorkspace({
             <Y.SegmentedControl
               label="Kind"
               value={createKind}
-              onValueChange={(next) => setCreateKind(next as (typeof commands)[number]["id"])}
-              options={[
-                { id: "agent", label: "Agent" },
-                { id: "channel", label: "Channel" },
-                { id: "folder", label: "Folder" },
-              ]}
+              onValueChange={(next) => {
+                const matched = createKindOptions.find((option) => option.id === next);
+                if (matched) setCreateKind(matched.id);
+              }}
+              options={[...createKindOptions]}
             />
             <Y.TextField label="Name" name="name" required />
             <Y.Button type="submit" tone="brand">

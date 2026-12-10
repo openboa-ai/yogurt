@@ -4,7 +4,7 @@ import samples from "../../../catalog/specimens/components.json";
 import { sectionHref } from "../routing";
 import { MatrixRow, SpecimenMatrix } from "./ui-examples";
 
-const projects = [
+const projects: { id: Y.Project; label: string }[] = [
   { id: "yogurt", label: "Yogurt" },
   { id: "meatball", label: "Meatball" },
   { id: "sourdough", label: "Sourdough" },
@@ -93,7 +93,7 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
             id: p.id,
             content: (
               <Y.Inline>
-                <Y.ProjectMark project={p.id as Y.Project} size={28} />
+                <Y.ProjectMark project={p.id} size={28} />
                 {p.label}
               </Y.Inline>
             ),

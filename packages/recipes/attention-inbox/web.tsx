@@ -15,7 +15,7 @@ import {
   WorkEvent,
   type WorkEventRecord,
 } from "@openboa/yogurt";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export interface AttentionItem extends WorkEventRecord {
   unread: boolean;
@@ -79,9 +79,9 @@ export function AttentionInbox({
         }
       : null;
   const canShowPreview = Boolean(decision && onReview);
-  useEffect(() => {
-    if (preview && !canShowPreview) setPreview(null);
-  }, [canShowPreview, preview]);
+  if (preview && !canShowPreview) {
+    setPreview(null);
+  }
   function renderList(tabId: string) {
     const filtered = items.filter(
       (item) =>

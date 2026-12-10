@@ -6,7 +6,7 @@
 ships with live cultures
 <!-- /starter:project -->
 
-Yogurt is OpenBoa’s design system and UI SDK, with shared design tokens, artwork, product language, and React components for browsers and desktop WebViews.
+Yogurt is OpenBoa’s AI-native UX/UI design system and UI runtime, with shared design tokens, artwork, product language, and React components for browsers and desktop WebViews.
 
 [Browse the design system](https://yogurt.openboa.ai/)
 

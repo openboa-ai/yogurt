@@ -18,6 +18,7 @@ import {
 } from "@openboa/yogurt";
 import { type KeyboardEvent, useState } from "react";
 import catalog from "../../../../design/assets/emoji/catalog.json";
+import { readLocationSearch } from "../../routing";
 import { GuidePage } from "./layout";
 
 const pageSize = 48;
@@ -72,7 +73,9 @@ function handleGridKeys(event: KeyboardEvent<HTMLDivElement>) {
   const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"];
   if (!keys.includes(event.key)) return;
   const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button"));
-  const index = buttons.indexOf(event.target as HTMLButtonElement);
+  const target = event.target instanceof Element ? event.target.closest("button") : null;
+  if (!target) return;
+  const index = buttons.indexOf(target);
   if (index < 0) return;
   const columns = getComputedStyle(event.currentTarget).gridTemplateColumns.split(" ").length;
   const next = [index - 1, index + 1, index - columns, index + columns, 0, buttons.length - 1][
@@ -158,7 +161,7 @@ function EmojiDetail({
 }
 
 export function EmojiGallery() {
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(readLocationSearch());
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("");
   const [color, setColor] = useState(params.get("color") === "peach" ? "peach" : "yellow");

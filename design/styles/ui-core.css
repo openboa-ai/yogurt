@@ -972,6 +972,7 @@
   }
   .yg-swatch-choice {
     display: grid;
+    grid-column: var(--yg-swatch-column, auto);
     min-inline-size: 0;
     gap: var(--yg-gap-tight);
     text-align: center;
@@ -983,6 +984,7 @@
     min-block-size: var(--yg-size-row);
     border: 0;
     border-radius: var(--yg-radius-control);
+    background-color: var(--yg-swatch-color);
     cursor: pointer;
   }
   .yg-swatch-list[data-aligned] { gap: var(--boa-space-2); }
@@ -2442,6 +2444,7 @@
   /* Textarea character counter */
   .yg-textarea-count[data-tone="warning"] { color: var(--yg-warning); }
   .yg-textarea-count[data-tone="danger"] { color: var(--yg-danger); }
+  .yg-ghost-word > span { animation-delay: var(--yg-ghost-delay, 0ms); }
 
   /* RadioGroup card presentation (replaces FocusPicker) */
   .yg-radio-cards {
@@ -2607,6 +2610,7 @@
     background: var(--yg-z-groove);
   }
   .yg-comparison-segment {
+    inline-size: var(--yg-segment-size, 0%);
     block-size: 100%;
     background: var(--yg-chart-1);
   }

@@ -19,7 +19,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { CollectionBrowser } from "../../packages/recipes/collection-browser/web";
 import { DecisionReview } from "../../packages/recipes/decision-review/web";
-import { sectionHref } from "./routing";
+import { readLocationHash, sectionHref, subscribeLocation } from "./routing";
 
 const flows = [
   {
@@ -299,17 +299,14 @@ function DecisionWorkflow() {
 }
 
 function readFlow() {
-  return flows.find(({ id }) => location.hash === `#${id}`) ?? flows[0];
+  const hash = readLocationHash();
+  return flows.find(({ id }) => hash === `#${id}`) ?? flows[0];
 }
 
 export function Workflows({ guideAppearance }: { guideAppearance?: "light" | "dark" }) {
   const [flow, setFlow] = useState(readFlow);
   const [dark, setDark] = useState(() => matchMedia("(prefers-color-scheme: dark)").matches);
-  useEffect(() => {
-    const onHash = () => setFlow(readFlow());
-    window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
-  }, []);
+  useEffect(() => subscribeLocation(() => setFlow(readFlow()), { popstate: false }), []);
   return (
     <Yogurt appearance={guideAppearance ?? (dark ? "dark" : "light")} className="workflow-root">
       {!guideAppearance && (

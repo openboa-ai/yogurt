@@ -1,9 +1,8 @@
 "use client";
 import {
   ActivityIsland
-} from "../shared/chunk-2IJLEYHA.js";
-import "../shared/chunk-A6E3XWHR.js";
-import "../shared/chunk-RQDDDIKW.js";
+} from "../shared/chunk-ELL6M7MD.js";
+import "../shared/chunk-NB4ZIF2J.js";
 export {
   ActivityIsland
 };

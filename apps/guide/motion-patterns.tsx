@@ -41,7 +41,7 @@ import { extraGestures } from "./examples/motion-extra-gestures";
 import { extraUtilities } from "./examples/motion-extra-utilities";
 import { NotificationStackExample } from "./examples/notification-stack";
 import { SpringInputExample } from "./examples/spring-field";
-import { guideHref, locationId, navigateSection, sectionHref } from "./routing";
+import { guideHref, locationId, navigateSection, sectionHref, subscribeLocation } from "./routing";
 
 const pages = [
   { id: "overview", label: "Overview" },
@@ -816,12 +816,7 @@ export function Gallery({ guideAppearance }: { guideAppearance?: "light" | "dark
       setSelected(locationPattern());
       setQuery("");
     }
-    window.addEventListener("hashchange", followHash);
-    window.addEventListener("popstate", followHash);
-    return () => {
-      window.removeEventListener("hashchange", followHash);
-      window.removeEventListener("popstate", followHash);
-    };
+    return subscribeLocation(followHash);
   }, []);
 
   function choose(id: string) {

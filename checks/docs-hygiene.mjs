@@ -42,7 +42,7 @@ function toPosix(filePath) {
 }
 
 function formatDiag(location, problem, fix) {
-  return `${location}: ${problem} HOW TO FIX: ${fix} See ${STANDARDS_DOC}.`;
+  return `${location}: [Principle #6] ${problem} -> HOW TO FIX: ${fix} See ${STANDARDS_DOC}.`;
 }
 
 function slugifyHeading(text) {

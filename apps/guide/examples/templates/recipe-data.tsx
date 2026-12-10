@@ -193,7 +193,10 @@ export function MetricRecipe({ recipe }: { recipe: Recipe }) {
               key={id}
               title={label}
               leading={
-                <span className="template-chart-key" style={{ backgroundColor: colorVar }} />
+                <span
+                  className="template-chart-key"
+                  style={Y.cssVars({ "--guide-chart-key": colorVar })}
+                />
               }
               trailing={<Y.Text variant="meta">{value}%</Y.Text>}
             />

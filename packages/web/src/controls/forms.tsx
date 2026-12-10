@@ -55,7 +55,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { type ControlSize, cx, Icon, type Option } from "../foundation/foundation.js";
+import { type ControlSize, cssVars, cx, Icon, type Option } from "../foundation/foundation.js";
 import { words } from "../foundation/words.js";
 import { IconButton } from "./actions.js";
 
@@ -417,7 +417,7 @@ function SuggestionLetters({
     ) : (
       <span className="yg-ghost-word" key={offset}>
         {toGhostLetters(match[0], offset, interval, cap).map((item) => (
-          <span key={item.key} style={{ animationDelay: `${item.delay}ms` }}>
+          <span key={item.key} style={cssVars({ "--yg-ghost-delay": `${item.delay}ms` })}>
             {item.letter}
           </span>
         ))}
@@ -820,7 +820,7 @@ const SELECT_TRIGGER_FORWARDED_KEYS = new Set([
 
 function pickSelectTriggerProps(source: object): SelectTriggerRest {
   const result: SelectTriggerRest = {};
-  const extra: Record<string, unknown> = {};
+  const entries: [string, unknown][] = [];
   for (const [key, val] of Object.entries(source)) {
     if (val === undefined) continue;
     if (
@@ -828,10 +828,10 @@ function pickSelectTriggerProps(source: object): SelectTriggerRest {
       key.startsWith("aria-") ||
       SELECT_TRIGGER_FORWARDED_KEYS.has(key)
     ) {
-      extra[key] = val;
+      entries.push([key, val]);
     }
   }
-  Object.assign(result, extra);
+  Object.assign(result, Object.fromEntries(entries));
   return result;
 }
 
@@ -1160,13 +1160,17 @@ export function RadioGroup({
               className="yg-swatch-choice"
               key={option.id}
               data-step={option.label}
-              style={{ gridColumn: option.column }}
+              style={
+                option.column !== undefined
+                  ? cssVars({ "--yg-swatch-column": option.column })
+                  : undefined
+              }
             >
               <SDKRadioItem
                 value={option.id}
                 disabled={option.disabled}
                 aria-label={option.accessibleLabel}
-                style={{ backgroundColor: option.color }}
+                style={cssVars({ "--yg-swatch-color": option.color })}
               />
               {columns === undefined && (
                 <span className="yg-meta" aria-hidden="true">
@@ -1376,7 +1380,7 @@ export function FileDrop({
                     cy="36"
                     r="33"
                     pathLength="100"
-                    style={{ strokeDashoffset: 100 - percent }}
+                    style={cssVars({ "--yg-file-progress-offset": 100 - percent })}
                   />
                 </svg>
                 <span>{percent}%</span>

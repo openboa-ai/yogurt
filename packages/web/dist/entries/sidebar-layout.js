@@ -8,10 +8,9 @@ import {
   SidebarLayout,
   SidebarSubmenu,
   SidebarTrigger
-} from "../shared/chunk-RUWL6LB4.js";
-import "../shared/chunk-H6Z4L3OE.js";
-import "../shared/chunk-A6E3XWHR.js";
-import "../shared/chunk-RQDDDIKW.js";
+} from "../shared/chunk-DQ4ZVEK6.js";
+import "../shared/chunk-JYPFKERW.js";
+import "../shared/chunk-NB4ZIF2J.js";
 export {
   SidebarContent,
   SidebarFooter,
