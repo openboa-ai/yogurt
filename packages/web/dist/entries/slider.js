@@ -1,8 +1,8 @@
 "use client";
 import {
   Slider
-} from "../shared/chunk-XTB7LYD4.js";
-import "../shared/chunk-HJ6EXUJY.js";
+} from "../shared/chunk-CEI4F5OX.js";
+import "../shared/chunk-GYKXVG2A.js";
 import "../shared/chunk-5GJUJT3P.js";
 import "../shared/chunk-H6Z4L3OE.js";
 import "../shared/chunk-A6E3XWHR.js";

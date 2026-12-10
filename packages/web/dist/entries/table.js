@@ -1,7 +1,7 @@
 "use client";
 import {
   Table
-} from "../shared/chunk-5GEQCS42.js";
+} from "../shared/chunk-CBY2M2C5.js";
 import "../shared/chunk-A6E3XWHR.js";
 import "../shared/chunk-RQDDDIKW.js";
 export {

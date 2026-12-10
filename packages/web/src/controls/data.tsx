@@ -71,7 +71,7 @@ export function Table({
   children: ReactNode;
 }) {
   return (
-    <section className={cx("yg-table-scroll", className)} aria-label={caption}>
+    <section className={cx("yg-table-scroll", className)} tabIndex={0} aria-label={caption}>
       <table className="yg-table">
         <caption>{caption}</caption>
         {children}

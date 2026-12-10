@@ -571,6 +571,7 @@ function Textarea({
   ] }) });
 }
 var SELECT_TRIGGER_FORWARDED_KEYS = /* @__PURE__ */ new Set([
+  "ref",
   "title",
   "tabIndex",
   "style",
@@ -585,7 +586,14 @@ var SELECT_TRIGGER_FORWARDED_KEYS = /* @__PURE__ */ new Set([
   "onClick",
   "onKeyDown",
   "onKeyUp",
-  "onPointerDown"
+  "onMouseDown",
+  "onMouseUp",
+  "onMouseEnter",
+  "onMouseLeave",
+  "onPointerDown",
+  "onPointerUp",
+  "onPointerEnter",
+  "onPointerLeave"
 ]);
 function pickSelectTriggerProps(source) {
   const result = {};

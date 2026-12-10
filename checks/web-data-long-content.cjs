@@ -11,13 +11,18 @@ const bundle = buildSync({
     contents: `
     import React from 'react';
     import { createRoot } from 'react-dom/client';
-    import { Card } from './packages/web/src/patterns/editorial.tsx';
-    import { Chart, MetricCard } from './packages/web/src/controls/data.tsx';
+    import { Card, CodeBlock } from './packages/web/src/patterns/editorial.tsx';
+    import { Chart, MetricCard, Table } from './packages/web/src/controls/data.tsx';
     const long = 'UnbrokenWorkspaceName'.repeat(6);
     createRoot(document.getElementById('data-long-fixture'), { identifierPrefix: 'dlc-' }).render(<>
       <Card title={long} description={long}><span>{long}</span></Card>
       <MetricCard label={long} value={1234567890123456} detail="Change" />
       <Chart title={long} series="Items" points={[{id:'a', label:'Mon', value:125},{id:'b', label:'Tue', value:210}]} unit="items" source={long} asOf="2026-01-01" />
+      <Table caption="Wide ledger">
+        <thead><tr><th>Column A</th><th>Column B</th><th>Column C</th></tr></thead>
+        <tbody><tr><td>{long}</td><td>{long}</td><td>{long}</td></tr></tbody>
+      </Table>
+      <CodeBlock language="ts" code={'const value = "' + long + '";'} />
     </>);
   `,
   },
@@ -63,6 +68,20 @@ const bundle = buildSync({
       assert(
         layout.scroll <= layout.width + 1,
         `${selector} overflows: ${layout.scroll} > ${layout.width}`,
+      );
+    }
+    for (const selector of ['.yg-table-scroll[aria-label="Wide ledger"]', ".yg-code pre"]) {
+      const focusable = await host.locator(selector).evaluate((node) => {
+        node.focus();
+        return {
+          tabIndex: node.tabIndex,
+          focused: document.activeElement === node,
+        };
+      });
+      assert.deepEqual(
+        focusable,
+        { tabIndex: 0, focused: true },
+        `${selector} must be keyboard-focusable for horizontal scrolling`,
       );
     }
     assert(

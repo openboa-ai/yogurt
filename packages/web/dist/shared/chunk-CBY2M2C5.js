@@ -183,7 +183,7 @@ function Table({
   className,
   children
 }) {
-  return /* @__PURE__ */ jsx("section", { className: cx("yg-table-scroll", className), "aria-label": caption, children: /* @__PURE__ */ jsxs("table", { className: "yg-table", children: [
+  return /* @__PURE__ */ jsx("section", { className: cx("yg-table-scroll", className), tabIndex: 0, "aria-label": caption, children: /* @__PURE__ */ jsxs("table", { className: "yg-table", children: [
     /* @__PURE__ */ jsx("caption", { children: caption }),
     children
   ] }) });

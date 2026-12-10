@@ -793,6 +793,7 @@ type SelectTriggerRest = Omit<
 >;
 
 const SELECT_TRIGGER_FORWARDED_KEYS = new Set([
+  "ref",
   "title",
   "tabIndex",
   "style",
@@ -807,7 +808,14 @@ const SELECT_TRIGGER_FORWARDED_KEYS = new Set([
   "onClick",
   "onKeyDown",
   "onKeyUp",
+  "onMouseDown",
+  "onMouseUp",
+  "onMouseEnter",
+  "onMouseLeave",
   "onPointerDown",
+  "onPointerUp",
+  "onPointerEnter",
+  "onPointerLeave",
 ]);
 
 function pickSelectTriggerProps(source: object): SelectTriggerRest {

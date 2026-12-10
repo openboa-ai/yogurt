@@ -1,4 +1,5 @@
 const { chromium } = require("playwright-core");
+const { buildSync } = require("esbuild");
 const { pathToFileURL } = require("node:url");
 const { resolve } = require("node:path");
 const assert = require("node:assert/strict");
@@ -6,6 +7,50 @@ const brand = require("../design/tokens/brand.json");
 const { control, radius } = brand;
 
 const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/components.html")).href;
+const refBundle = buildSync({
+  stdin: {
+    resolveDir: process.cwd(),
+    loader: "jsx",
+    contents: `
+      import React, { useEffect, useRef } from "react";
+      import { createRoot } from "react-dom/client";
+      import { Select } from "./packages/web/src/controls/forms.tsx";
+      const opts = [{ id: "a", label: "Alpha" }, { id: "b", label: "Beta" }];
+      function RefProbe() {
+        const objRef = useRef(null);
+        useEffect(() => {
+          window.__selectRefProbe = {
+            hasObjRef: Boolean(objRef.current),
+            objTag: objRef.current?.tagName ?? null,
+            focusObj() {
+              objRef.current?.focus();
+              return document.activeElement === objRef.current;
+            },
+          };
+        }, []);
+        return (
+          <>
+            <Select ref={objRef} label="Object ref select" options={opts} defaultValue="a" />
+            <Select
+              ref={(node) => {
+                if (node) window.__selectCallbackRefTag = node.tagName;
+              }}
+              label="Callback ref select"
+              options={opts}
+              defaultValue="b"
+            />
+          </>
+        );
+      }
+      createRoot(document.getElementById("select-ref-probe")).render(<RefProbe />);
+    `,
+  },
+  bundle: true,
+  write: false,
+  platform: "browser",
+  format: "iife",
+  loader: { ".css": "empty", ".module.css": "empty" },
+}).outputFiles[0].text;
 
 (async () => {
   const browser = await chromium.launch({
@@ -100,6 +145,26 @@ const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/compon
         assert.match(await select.innerText(), /Yogurt/);
       }
       seen.push(metrics);
+      if (theme === "light" && !touch) {
+        await page.evaluate(() => {
+          const host = document.createElement("div");
+          host.id = "select-ref-probe";
+          host.className = "yg-root";
+          document.body.append(host);
+        });
+        await page.addScriptTag({ content: refBundle });
+        await page.waitForFunction(() => Boolean(window.__selectRefProbe?.hasObjRef));
+        const refState = await page.evaluate(() => ({
+          objTag: window.__selectRefProbe.objTag,
+          callbackTag: window.__selectCallbackRefTag,
+          focused: window.__selectRefProbe.focusObj(),
+        }));
+        assert.deepEqual(
+          refState,
+          { objTag: "BUTTON", callbackTag: "BUTTON", focused: true },
+          "Select must forward object and callback refs to its focusable trigger",
+        );
+      }
       await context.close();
     }
     assert.deepEqual(problems, []);

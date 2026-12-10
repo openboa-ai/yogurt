@@ -608,7 +608,7 @@ function CodeBlock({
       /* @__PURE__ */ jsx("span", { children: language }),
       /* @__PURE__ */ jsx(CopyButton, { value: code, onCopy, presentation: "quiet", errorLabel: "Copy failed" })
     ] }),
-    /* @__PURE__ */ jsx("pre", { children: /* @__PURE__ */ jsx("code", { children: code }) })
+    /* @__PURE__ */ jsx("pre", { tabIndex: 0, children: /* @__PURE__ */ jsx("code", { children: code }) })
   ] });
 }
 var traceStateMeta = {

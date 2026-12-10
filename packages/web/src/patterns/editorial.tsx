@@ -741,7 +741,7 @@ export function CodeBlock({
         <span>{language}</span>
         <CopyButton value={code} onCopy={onCopy} presentation="quiet" errorLabel="Copy failed" />
       </header>
-      <pre>
+      <pre tabIndex={0}>
         <code>{code}</code>
       </pre>
     </section>

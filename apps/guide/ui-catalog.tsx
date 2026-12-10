@@ -18,7 +18,15 @@ import {
   Text,
   Yogurt,
 } from "@openboa/yogurt";
-import { type ComponentType, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  type ComponentType,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import blocks from "../../catalog/blocks.json";
 import catalog from "../../catalog/components.json";
 import motion from "../../catalog/motion.json";
@@ -315,17 +323,18 @@ function SpecimenStage({
   activePreview: string | undefined;
   motionPreview?: ComponentType<{ id: string }>;
 }) {
-  const innerRef = useRef<HTMLDivElement>(null);
   const ScopedExample = scopedExamples[id];
   const motionExampleId = "examples" in entry ? entry.examples[0] : undefined;
 
-  useEffect(() => {
-    const container = innerRef.current;
-    if (!inlinePreview || !container) return;
-    const handleClick = (event: globalThis.MouseEvent) => submitPreviewForm(event, container);
-    container.addEventListener("click", handleClick);
-    return () => container.removeEventListener("click", handleClick);
-  }, [inlinePreview]);
+  const attachPreviewRef = useCallback(
+    (container: HTMLDivElement | null) => {
+      if (!inlinePreview || !container) return;
+      const handleClick = (event: globalThis.MouseEvent) => submitPreviewForm(event, container);
+      container.addEventListener("click", handleClick);
+      return () => container.removeEventListener("click", handleClick);
+    },
+    [inlinePreview],
+  );
 
   function renderPreview() {
     if (MotionPreview && activePreview) return <MotionPreview id={activePreview} />;
@@ -344,7 +353,7 @@ function SpecimenStage({
       data-layout={previewLayout(entry)}
       key={id + (activePreview ?? "")}
     >
-      <div ref={innerRef} className="specimen-inner">
+      <div ref={attachPreviewRef} className="specimen-inner">
         {renderPreview()}
       </div>
     </Yogurt>
