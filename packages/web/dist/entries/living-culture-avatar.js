@@ -2,7 +2,7 @@
 import {
   LivingCultureAvatar,
   resolveLivingCulture
-} from "../shared/chunk-R4S7HJM6.js";
+} from "../shared/chunk-CKZIOJXO.js";
 import "../shared/chunk-NB4ZIF2J.js";
 export {
   LivingCultureAvatar,

@@ -534,9 +534,7 @@ export function bindLivingCulturePlayback(
 
   const instance: CulturePlaybackInstance = {
     step(now, dt) {
-      if (!visible || isDocumentHidden()) return false;
-      if (!animated || media?.matches) {
-        applyStaticPose(curState);
+      if (!visible || isDocumentHidden() || !animated || media?.matches) {
         return false;
       }
 
@@ -558,12 +556,20 @@ export function bindLivingCulturePlayback(
     },
   };
 
+  function syncMembership() {
+    if (animated && !media?.matches) {
+      activeInstances.add(instance);
+      if (visible) wakeScheduler();
+    } else {
+      activeInstances.delete(instance);
+    }
+  }
+
   const onReducedMotionChange = () => {
     if (media?.matches) {
       applyStaticPose(curState);
-    } else {
-      wakeScheduler();
     }
+    syncMembership();
   };
   media?.addEventListener("change", onReducedMotionChange);
 
@@ -572,21 +578,20 @@ export function bindLivingCulturePlayback(
       ? null
       : new IntersectionObserver(([entry]) => {
           visible = entry ? entry.isIntersecting : true;
-          if (visible) wakeScheduler();
+          if (visible && animated && !media?.matches) wakeScheduler();
         });
   observer?.observe(svg);
 
   attachGlobalListeners();
-  activeInstances.add(instance);
   if (!animated || media?.matches) {
     applyStaticPose(curState);
-  } else {
-    wakeScheduler();
   }
+  syncMembership();
 
   return {
     update(next) {
       const stateChanged = next.state !== curState;
+      const wasAnimated = animated;
       curState = next.state;
       animated = next.animated;
       trackCursor = next.trackCursor;
@@ -596,10 +601,9 @@ export function bindLivingCulturePlayback(
         sp.sq.v += next.state === "done" ? 3.5 : 2.2;
       }
       if (!animated || media?.matches) {
-        applyStaticPose(curState);
-      } else {
-        wakeScheduler();
+        if (stateChanged || wasAnimated) applyStaticPose(curState);
       }
+      syncMembership();
     },
     poke(strength = 1) {
       if (!animated || media?.matches) return;

@@ -266,10 +266,10 @@ function CoordinateRail({
   className
 }) {
   const itemRefs = useRef([]);
-  const activeIndex = Math.max(
-    0,
-    options.findIndex((item) => item.id === value)
-  );
+  const selectedIndex = options.findIndex((item) => item.id === value);
+  const activeIndex = Math.max(0, selectedIndex);
+  const firstEnabledIndex = options.findIndex((item) => !item.disabled);
+  const tabStopIndex = selectedIndex >= 0 && !options[selectedIndex]?.disabled ? selectedIndex : firstEnabledIndex;
   function moveFocus(startIndex, step) {
     if (!options.length) return;
     let next = startIndex;
@@ -318,7 +318,7 @@ function CoordinateRail({
               className: "yg-coordinate-rail-item",
               "aria-selected": selected,
               disabled: option.disabled,
-              tabIndex: selected ? 0 : -1,
+              tabIndex: index === tabStopIndex ? 0 : -1,
               "data-selected": selected || void 0,
               onClick: () => {
                 if (!option.disabled) onValueChange(option.id);

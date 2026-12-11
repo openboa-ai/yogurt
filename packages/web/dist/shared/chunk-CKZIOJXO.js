@@ -418,9 +418,7 @@ function bindLivingCulturePlayback(svg, culture, initial) {
   }
   const instance = {
     step(now, dt) {
-      if (!visible || isDocumentHidden()) return false;
-      if (!animated || media?.matches) {
-        applyStaticPose(curState);
+      if (!visible || isDocumentHidden() || !animated || media?.matches) {
         return false;
       }
       const t = (now + culture.phaseSeed * 1e3) / 1e3;
@@ -438,29 +436,35 @@ function bindLivingCulturePlayback(svg, culture, initial) {
       return true;
     }
   };
+  function syncMembership() {
+    if (animated && !media?.matches) {
+      activeInstances.add(instance);
+      if (visible) wakeScheduler();
+    } else {
+      activeInstances.delete(instance);
+    }
+  }
   const onReducedMotionChange = () => {
     if (media?.matches) {
       applyStaticPose(curState);
-    } else {
-      wakeScheduler();
     }
+    syncMembership();
   };
   media?.addEventListener("change", onReducedMotionChange);
   const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
     visible = entry ? entry.isIntersecting : true;
-    if (visible) wakeScheduler();
+    if (visible && animated && !media?.matches) wakeScheduler();
   });
   observer?.observe(svg);
   attachGlobalListeners();
-  activeInstances.add(instance);
   if (!animated || media?.matches) {
     applyStaticPose(curState);
-  } else {
-    wakeScheduler();
   }
+  syncMembership();
   return {
     update(next) {
       const stateChanged = next.state !== curState;
+      const wasAnimated = animated;
       curState = next.state;
       animated = next.animated;
       trackCursor = next.trackCursor;
@@ -470,10 +474,9 @@ function bindLivingCulturePlayback(svg, culture, initial) {
         sp.sq.v += next.state === "done" ? 3.5 : 2.2;
       }
       if (!animated || media?.matches) {
-        applyStaticPose(curState);
-      } else {
-        wakeScheduler();
+        if (stateChanged || wasAnimated) applyStaticPose(curState);
       }
+      syncMembership();
     },
     poke(strength = 1) {
       if (!animated || media?.matches) return;

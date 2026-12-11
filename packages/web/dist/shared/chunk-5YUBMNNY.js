@@ -1,10 +1,10 @@
 "use client";
 import {
   LivingCultureAvatar
-} from "./chunk-R4S7HJM6.js";
+} from "./chunk-CKZIOJXO.js";
 import {
   KineticGlyph
-} from "./chunk-YTDXDS6O.js";
+} from "./chunk-KOQQKPNI.js";
 import {
   Button
 } from "./chunk-JYPFKERW.js";
@@ -42,8 +42,8 @@ function FreeCultureTray({
   className
 }) {
   const itemRefs = useRef([]);
-  const activeId = selectedId ?? cultures[0]?.id;
-  const activeCulture = cultures.find((item) => item.id === activeId) ?? cultures[0];
+  const activeCulture = cultures.find((item) => item.id === selectedId) ?? cultures[0];
+  const activeId = activeCulture?.id;
   function handleKeyDown(event, index) {
     const nextIndex = resolveListboxKeyIndex(event.key, index, cultures.length);
     if (nextIndex === null) return;

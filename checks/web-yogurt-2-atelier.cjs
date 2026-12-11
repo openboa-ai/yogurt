@@ -120,6 +120,16 @@ const bundle = buildSync({
               />
               <output data-plane-value>{plane}</output>
 
+              <CoordinateRail
+                label="Disabled-selected rail"
+                value="desk"
+                onValueChange={() => {}}
+                options={[
+                  { id: "desk", label: "Locked Desk", disabled: true },
+                  { id: "ledger", label: "Active Ledger" },
+                ]}
+              />
+
               <CalibratedVernier
                 label="Risk ceiling"
                 value={ceiling}
@@ -292,6 +302,26 @@ function isAchromaticRgb(str) {
         await root.locator('[aria-label="Done culture"] .yg-lc-eyes').getAttribute("data-eye-mode"),
         "smile",
       );
+      // Verify static (animated=false) avatar incurs zero per-frame DOM mutations alongside animated siblings
+      const staticMutations = await root.locator('[aria-label="Blocked culture"]').evaluate(
+        (svg) =>
+          new Promise((resolve) => {
+            let count = 0;
+            const obs = new MutationObserver((records) => {
+              count += records.length;
+            });
+            obs.observe(svg, { attributes: true, subtree: true });
+            setTimeout(() => {
+              obs.disconnect();
+              resolve(count);
+            }, 160);
+          }),
+      );
+      assert.equal(
+        staticMutations,
+        0,
+        `${mode} animated={false} LivingCultureAvatar must skip per-frame DOM mutations`,
+      );
 
       // 2. BinaryGate toggle + #EB8434 armed dot + keyboard focus-visible ring + opaque disabled gate
       const gate = root.getByRole("switch", { name: "Live execution" });
@@ -318,13 +348,27 @@ function isAchromaticRgb(str) {
         `${mode} disabled BinaryGate must not use opacity haze`,
       );
 
-      // 3. CoordinateRail keyboard roving selection
-      const deskTab = root.getByRole("tab", { name: /Desk/ });
+      // 3. CoordinateRail keyboard roving selection + disabled-selected tab-order fallback
+      const deskTab = root.getByRole("tab", { name: /Desk/ }).first();
       await deskTab.focus();
       await page.keyboard.press("ArrowRight");
       assert.equal(await root.locator("[data-plane-value]").textContent(), "ledger");
       await page.keyboard.press("End");
       assert.equal(await root.locator("[data-plane-value]").textContent(), "guard");
+
+      const disabledSelectedRail = root.getByRole("tablist", { name: "Disabled-selected rail" });
+      assert.equal(
+        await disabledSelectedRail
+          .getByRole("tab", { name: /Locked Desk/ })
+          .getAttribute("tabindex"),
+        "-1",
+      );
+      assert.equal(
+        await disabledSelectedRail
+          .getByRole("tab", { name: /Active Ledger/ })
+          .getAttribute("tabindex"),
+        "0",
+      );
 
       // 4. CalibratedVernier keyboard step + direct inline numeric edit + #EB8434 needle + fractional min precision
       const slider = root.getByRole("slider", { name: "Risk ceiling" });

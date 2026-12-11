@@ -67,8 +67,8 @@ export function FreeCultureTray({
   className,
 }: FreeCultureTrayProps) {
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const activeId = selectedId ?? cultures[0]?.id;
-  const activeCulture = cultures.find((item) => item.id === activeId) ?? cultures[0];
+  const activeCulture = cultures.find((item) => item.id === selectedId) ?? cultures[0];
+  const activeId = activeCulture?.id;
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const nextIndex = resolveListboxKeyIndex(event.key, index, cultures.length);
