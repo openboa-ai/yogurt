@@ -437,9 +437,10 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
             "+++ b/design/tokens/ui.json",
             "@@ -10,4 +10,5 @@",
             '   "z-ground": ["neutral.100", "neutral.850"],',
-            '-  "brand": ["neutral.950", "neutral.100"],',
-            '+  "brand": ["slate.600", "slate.600"],',
-            '+  "brand-ink": ["slate.600", "slate.300"],',
+            '-  "brand": ["slate.600", "slate.600"],',
+            '+  "brand": ["orange.500", "orange.500"],',
+            '+  "on-brand": ["neutral.850", "neutral.850"],',
+            '+  "brand-ink": ["orange.700", "orange.500"],',
           ].join("\n")}
         />
       );
@@ -447,12 +448,12 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
       return (
         <Y.MarkdownView
           content={[
-            "## Release 1.0 summary",
+            "## Release 2.0 summary",
             "",
             "한글과 English가 혼합된 문장에서도 단어 단위로 자연스럽게 줄바꿈됩니다.",
             "",
-            "- Unified brand primary `#2B729B` across Light & Dark",
-            "- Bidirectional overhead-light Z-axis surfaces",
+            "- Unified Matte Mandarin `#EB8434` primary paired with `#141414` Carbon ink",
+            "- Pure achromatic bidirectional overhead-light Z-axis surfaces",
           ].join("\n")}
         />
       );

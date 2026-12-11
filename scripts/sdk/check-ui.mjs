@@ -96,7 +96,7 @@ for (const [name, profile] of Object.entries(ui.motionProfiles ?? {})) {
 }
 for (const path of [
   ...Object.values(manifest.sources),
-  ...["symbol", "lockup", "wordmark"].map((k) => manifest.signature[k]),
+  ...["symbol", "geometric", "lockup", "wordmark"].map((k) => manifest.signature[k]),
 ])
   assert(existsSync(path), path);
 
@@ -233,54 +233,98 @@ for (const family of EXPECTED_CHROMATIC_FAMILIES) {
   }
 }
 
-// 2. Logo Preservation (#175174) & Unified Light/Dark Brand Primary (#2B729B) (Yogurt 1.0)
+// 2. Yogurt 2.0 (Flat Matte Atelier) Brand Primary (#EB8434), Carbon Ink (#141414) & Zero Colored Borders
 assert.equal(
-  base.color.slate["700"],
-  "#175174",
-  "OpenBoa logo primary #175174 must be preserved at slate.700",
+  base.color.orange["500"],
+  "#EB8434",
+  "Unified Day/Night Matte Mandarin primary #EB8434 must live at orange.500",
 );
 assert.equal(
-  base.color.slate["600"],
-  "#2B729B",
-  "Unified Light/Dark UI brand primary #2B729B must live at slate.600",
+  base.color.orange["600"],
+  "#D46D1F",
+  "Matte Mandarin hover/press #D46D1F must live at orange.600",
 );
-assert.equal(base.color.terracotta["600"], "#A64F3C", "canonical Light terracotta.600");
-assert.equal(base.color.terracotta["300"], "#D88F7D", "canonical Dark terracotta.300");
+assert.equal(
+  base.color.orange["700"],
+  "#A64B0C",
+  "Day AA inline Matte Mandarin ink #A64B0C must live at orange.700",
+);
+assert.equal(
+  base.color.neutral["100"],
+  "#F4F4F4",
+  "Pure achromatic Matte Alabaster Day ground #F4F4F4 must live at neutral.100",
+);
+assert.equal(
+  base.color.neutral["850"],
+  "#141414",
+  "Pure achromatic Matte Carbon Night ground & primary ink #141414 must live at neutral.850",
+);
+assert.equal(
+  base.color.terracotta["600"],
+  "#A14635",
+  "canonical Light mineral coral terracotta.600",
+);
+assert.equal(
+  base.color.terracotta["300"],
+  "#D58673",
+  "canonical Dark mineral coral terracotta.300",
+);
 assert.deepEqual(
   ui.roles.brand,
-  ["slate.600", "slate.600"],
-  "--yg-brand must unify Light & Dark to single hex slate.600 (#2B729B)",
+  ["orange.500", "orange.500"],
+  "--yg-brand must unify Day & Night to single hex orange.500 (#EB8434)",
 );
 assert.deepEqual(
   ui.roles.action,
-  ["slate.600", "slate.600"],
-  "--yg-action must unify Light & Dark to single hex slate.600 (#2B729B)",
+  ["orange.500", "orange.500"],
+  "--yg-action must unify Day & Night to single hex orange.500 (#EB8434)",
 );
 assert.deepEqual(
   ui.roles["focus-ring"],
-  ["slate.600", "slate.600"],
-  "--yg-focus-ring must unify Light & Dark to slate.600 (#2B729B)",
+  ["neutral.850", "neutral.100"],
+  "--yg-focus-ring must remain strictly pure achromatic neutral ink (zero colored focus rings)",
 );
 assert.deepEqual(
   ui.roles["signal-brand"],
-  ["slate.600", "slate.600"],
-  "--yg-signal-brand must unify Light & Dark to slate.600 (#2B729B)",
+  ["orange.500", "orange.500"],
+  "--yg-signal-brand must unify Day & Night to orange.500 (#EB8434)",
 );
 assert.deepEqual(
   ui.roles["on-brand"],
-  ["neutral.0", "neutral.0"],
-  "--yg-on-brand must use pure white ink on #2B729B",
+  ["neutral.850", "neutral.850"],
+  "--yg-on-brand must lock to Matte Carbon ink (#141414) on #EB8434 (6.92:1 AA+)",
+);
+assert.deepEqual(
+  ui.roles["on-action"],
+  ["neutral.850", "neutral.850"],
+  "--yg-on-action must lock to Matte Carbon ink (#141414) on #EB8434 (6.92:1 AA+)",
 );
 assert.deepEqual(
   ui.roles["brand-ink"],
-  ["slate.600", "slate.300"],
-  "--yg-brand-ink must adapt for AA small text on Dark",
+  ["orange.700", "orange.500"],
+  "--yg-brand-ink must adapt for AA inline text (#A64B0C Day / #EB8434 Night)",
 );
 assert.deepEqual(
   ui.roles.accent,
   ["terracotta.600", "terracotta.300"],
-  "canonical Light/Dark terracotta accent",
+  "canonical Light/Dark mineral coral accent",
 );
+for (const borderRole of [
+  "brand-border",
+  "action-border",
+  "accent-border",
+  "danger-border",
+  "success-border",
+  "warning-border",
+]) {
+  for (const spec of ui.roles[borderRole]) {
+    const token = typeof spec === "string" ? spec : spec.token;
+    assert(
+      token.startsWith("neutral."),
+      `${borderRole} must remain pure achromatic neutral (zero colored borders, got ${token})`,
+    );
+  }
+}
 
 // 3. Strict Luminance Monotonicity across ALL 21 families
 for (const hue of Object.keys(base.color)) {
@@ -312,8 +356,8 @@ for (const [k, v] of Object.entries(base.radius)) {
   if (k === "round") assert.equal(v, 999, "radius.round must be 999");
   else
     assert(
-      [4, 6, 8, 12, 16, 20].includes(v),
-      `radius.${k} (${v}) must be on the even concentric grid [4, 6, 8, 12, 16, 20]`,
+      [2, 3, 4, 6, 8].includes(v),
+      `radius.${k} (${v}) must be on the Flat Matte Atelier grid [2, 3, 4, 6, 8]`,
     );
 }
 for (const [k, v] of Object.entries(base.control)) {
@@ -424,22 +468,30 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
     );
   }
 
-  // Unified brand #2B729B contrast invariants
+  // Unified Matte Mandarin (#EB8434) + Carbon Ink (#141414) contrast invariants
   assert(
-    contrast(roles.brand[0], roles["z-ground"][0]) >= 4.5,
-    `${materialName} Light brand vs z-ground must pass AA >= 4.5`,
+    contrast(roles["on-brand"][0], roles.brand[0]) >= 6.5,
+    `${materialName} Day on-brand (#141414) vs Matte Mandarin (#EB8434) must pass AA+ >= 6.5`,
   );
   assert(
-    contrast(roles.brand[0], roles["z-raised"][0]) >= 4.5,
-    `${materialName} Light brand vs z-raised must pass AA >= 4.5`,
+    contrast(roles["on-brand"][1], roles.brand[1]) >= 6.5,
+    `${materialName} Night on-brand (#141414) vs Matte Mandarin (#EB8434) must pass AA+ >= 6.5`,
   );
   assert(
-    contrast(roles.brand[1], roles["z-ground"][1]) >= 3.0,
-    `${materialName} Dark brand vs z-ground must pass UI >= 3.0`,
+    contrast(roles["brand-ink"][0], roles["z-ground"][0]) >= 4.5,
+    `${materialName} Day brand-ink (#A64B0C) vs z-ground must pass AA >= 4.5`,
   );
   assert(
-    contrast(roles.brand[1], roles["z-raised"][1]) >= 3.0,
-    `${materialName} Dark brand vs z-raised must pass UI >= 3.0`,
+    contrast(roles["brand-ink"][0], roles["z-raised"][0]) >= 4.5,
+    `${materialName} Day brand-ink (#A64B0C) vs z-raised must pass AA >= 4.5`,
+  );
+  assert(
+    contrast(roles.brand[1], roles["z-ground"][1]) >= 4.5,
+    `${materialName} Night Matte Mandarin vs z-ground must pass AA >= 4.5`,
+  );
+  assert(
+    contrast(roles.brand[1], roles["z-raised"][1]) >= 4.5,
+    `${materialName} Night Matte Mandarin vs z-raised must pass AA >= 4.5`,
   );
 
   // WCAG AA Text (>= 4.5:1) across ALL Z-surfaces + signals + charts + deltas
@@ -599,12 +651,11 @@ const styleContents = styleFiles.map((file) => {
 const ALLOWED_RADII = new Set([
   "0",
   "0px",
+  "2px",
+  "3px",
   "4px",
   "6px",
   "8px",
-  "12px",
-  "16px",
-  "20px",
   "999px",
   "50%",
   "100%",

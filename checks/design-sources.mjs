@@ -136,9 +136,11 @@ test("multi-target token generation covers tailwind, dtcg and macOS native heade
     "DTCG 2025.10 export must use structured color objects, never CSS rgba() strings",
   );
   const dtcg = JSON.parse(dtcgRaw);
-  assert.equal(dtcg.color.slate["700"].$value.colorSpace, "srgb");
-  assert.equal(dtcg.color.slate["700"].$value.hex, "#175174");
-  assert.equal(dtcg.color.slate["600"].$value.hex, "#2b729b");
+  assert.equal(dtcg.color.orange["500"].$value.colorSpace, "srgb");
+  assert.equal(dtcg.color.orange["500"].$value.hex, "#eb8434");
+  assert.equal(dtcg.color.orange["700"].$value.hex, "#a64b0c");
+  assert.equal(dtcg.color.neutral["100"].$value.hex, "#f4f4f4");
+  assert.equal(dtcg.color.neutral["850"].$value.hex, "#141414");
   assert(
     dtcg.materials.paper && dtcg.materials.mist,
     "DTCG export must include paper and mist materials",
@@ -172,7 +174,7 @@ test("yogurt check catches consumer token fallbacks, font floor, off-scale radii
   );
   writeFileSync(
     join(srcDir, "app.css"),
-    ".panel { color: var(--yg-text); border-radius: 12px; font-size: 14px; overflow-wrap: break-word; }\n",
+    ".panel { color: var(--yg-text); border-radius: 4px; font-size: 14px; overflow-wrap: break-word; }\n",
   );
   assert.match(checkProject(consumer, kit), /1 declared surfaces/);
 

@@ -402,21 +402,10 @@
     --yg-button-text: var(--yg-brand-ink);
   }
   .yg-button[data-tone="brand"]:where([data-emphasis="filled"], :not([data-emphasis])) {
-    border-color: light-dark(transparent, color-mix(in srgb, var(--boa-color-slate-300) 56%, transparent));
+    border-color: transparent;
   }
   .yg-button[data-tone="brand"]:where([data-emphasis="filled"], :not([data-emphasis])):focus-visible {
     box-shadow: 0 0 0 1.5px var(--yg-z-ground), 0 0 0 3.5px var(--yg-focus-ring);
-  }
-  :is(.yg-dialog, .yg-sheet, .yg-popover, .yg-popup-menu, .yg-anchored-panel, .yg-activity-island-panel) {
-    --yg-focus-ring: light-dark(var(--boa-color-slate-600), var(--boa-color-slate-400));
-    --yg-focus-halo: light-dark(
-      color-mix(in srgb, var(--boa-color-slate-600) 22%, transparent),
-      color-mix(in srgb, var(--boa-color-slate-300) 34%, transparent)
-    );
-  }
-  :is(.yg-dialog, .yg-sheet, .yg-popover, .yg-popup-menu, .yg-anchored-panel, .yg-activity-island-panel)
-    .yg-button[data-tone="brand"]:where([data-emphasis="filled"], :not([data-emphasis])) {
-    border-color: light-dark(transparent, color-mix(in srgb, var(--boa-color-slate-300) 68%, transparent));
   }
   :is(.yg-dialog, .yg-sheet, .yg-popover, .yg-popup-menu, .yg-anchored-panel, .yg-activity-island-panel)
     .yg-button[data-tone="brand"]:where([data-emphasis="filled"], :not([data-emphasis])):focus-visible {
@@ -429,7 +418,7 @@
     --yg-button-press: var(--yg-danger-press);
     --yg-button-soft: var(--yg-danger-soft);
     --yg-button-soft-hover: var(--yg-danger-soft-hover);
-    --yg-button-soft-border: color-mix(in srgb, var(--yg-danger) 14%, transparent);
+    --yg-button-soft-border: var(--yg-border-subtle);
     --yg-button-quiet-hover: var(--yg-danger-soft);
     --yg-button-text: var(--yg-danger);
   }
@@ -647,8 +636,8 @@
   .yg-select[aria-invalid="true"],
   .yg-select:has([aria-invalid="true"]),
   .yg-standalone[aria-invalid="true"] {
-    background: color-mix(in srgb, var(--yg-danger) 5%, var(--yg-canvas));
-    border-color: color-mix(in srgb, var(--yg-danger) 62%, transparent);
+    background: var(--yg-danger-soft);
+    border-color: var(--yg-border-strong);
   }
   .yg-input input,
   .yg-input textarea,
@@ -997,13 +986,13 @@
   /* InputOTP */
   .yg-otp-slots > span::before {
     background: color-mix(in srgb, var(--yg-success-soft) calc(var(--yg-otp-confirm) * 100%), var(--yg-input-surface));
-    border: 1px solid color-mix(in srgb, var(--yg-success) calc(var(--yg-otp-confirm) * 100%), var(--yg-border-chrome));
+    border: 1px solid color-mix(in srgb, var(--yg-border-strong) calc(var(--yg-otp-confirm) * 100%), var(--yg-border-chrome));
     transition: background-color var(--yg-motion-settle),
       border-color var(--yg-motion-settle),
       box-shadow var(--yg-motion-settle);
   }
   .yg-otp[data-verified] .yg-otp-slots > span::before {
-    border-color: var(--yg-success);
+    border-color: var(--yg-border-strong);
     border-inline-width: 0;
   }
   .yg-otp[data-verified] .yg-otp-slots > span:first-child::before {
@@ -1880,11 +1869,11 @@
   .yg-badge[data-variant="outline"] {
     background: transparent;
     color: var(--yg-tone-fg, var(--yg-text));
-    border: 1px solid var(--yg-tone-border, var(--yg-border-chrome));
+    border: 1px solid var(--yg-border-chrome);
   }
   .yg-badge[data-variant="outline"][data-tone]:not([data-tone="neutral"]) {
     background: transparent;
-    border-color: color-mix(in srgb, var(--yg-tone-fg) 32%, transparent);
+    border-color: var(--yg-border-chrome);
   }
   .yg-signal-dot {
     display: inline-block;
@@ -2429,16 +2418,16 @@
     transform: scale(0.92);
   }
 
-  /* [aria-invalid="true"] across all selection & form controls */
+  /* [aria-invalid="true"] across all selection & form controls (achromatic border + mineral soft fill) */
   .yg-checkbox[data-invalid] [role="checkbox"],
   .yg-radio[aria-invalid="true"] [role="radio"],
   .yg-switch[data-invalid] [role="switch"],
   .yg-toggle[aria-invalid="true"] {
-    box-shadow: 0 0 0 1.5px var(--yg-danger);
-    border-color: var(--yg-danger);
+    background: var(--yg-danger-soft);
+    border-color: var(--yg-border-strong);
   }
   .yg-value-slider[data-invalid] .yg-value-slider-track {
-    box-shadow: 0 0 0 1.5px var(--yg-danger);
+    background: var(--yg-danger-soft);
   }
 
   /* Textarea character counter */

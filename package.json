@@ -12,6 +12,8 @@
     "design/tokens",
     "design/assets/fonts/rethink-sans/*.woff2",
     "design/assets/fonts/rethink-sans/OFL.txt",
+    "design/assets/logo/openboa-mark-organic.svg",
+    "design/assets/logo/openboa-mark-geometric.svg",
     "design/assets/logo/upright-9.svg",
     "design/assets/projects/*.svg",
     "design/assets/agents/*.svg",

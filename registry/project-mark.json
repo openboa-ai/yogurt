@@ -8,7 +8,7 @@
     {
       "path": "ui/project-mark.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nexport { ProjectMark } from \"@openboa/yogurt/project-mark\";\n"
+      "content": "\"use client\";\n\nexport { ProjectMark, OpenBoaMark } from \"@openboa/yogurt/project-mark\";\n"
     }
   ]
 }

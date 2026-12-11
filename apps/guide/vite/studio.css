@@ -336,7 +336,7 @@
     max-inline-size: min(82%, 30rem);
     background: var(--yg-surface);
     border: 1px solid var(--yg-border-subtle);
-    border-radius: 20px 20px 6px 20px;
+    border-radius: var(--boa-radius-feature) var(--boa-radius-feature) var(--boa-radius-small) var(--boa-radius-feature);
     padding: 11px 16px;
   }
   .studio-thread .yg-message[data-variant="sent"] .yg-message-actions { justify-content: flex-end; }

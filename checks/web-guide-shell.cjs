@@ -392,10 +392,10 @@ async function checkGuide(browser, width) {
     await page.getByText("2 agents", { exact: true }).waitFor();
 
     await page.goto(`${base}/library#emoji`);
-    const contour = page.getByRole("radiogroup", { name: "Contour at detail size" });
-    await contour.getByRole("radio", { name: "Plain" }).click();
+    const surface = page.getByRole("radiogroup", { name: "Surface" });
+    await surface.getByRole("radio", { name: "Ink" }).click();
     assert.equal(
-      await contour.getByRole("radio", { name: "Plain" }).getAttribute("aria-checked"),
+      await surface.getByRole("radio", { name: "Ink" }).getAttribute("aria-checked"),
       "true",
     );
     await chooseSelect(page.getByRole("combobox", { name: "Agent state", exact: true }), "Blocked");

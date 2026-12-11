@@ -227,16 +227,17 @@ const semanticRoleTiers = [
         key: "focus-ring",
         label: "Focus ring",
         token: "--yg-focus-ring",
-        purpose: "Unified Ink Blue keyboard :focus-visible ring (≥ 3:1)",
+        purpose:
+          "Pure achromatic Matte Carbon / Alabaster keyboard :focus-visible ring (≥ 3:1, zero colored borders)",
       },
     ],
   },
   {
     id: "tier-brand",
-    title: "Tier 4A · Monochrome ink, primary Ink Blue & secondary Terracotta",
+    title: "Tier 4A · Monochrome ink, Matte Mandarin primary & mineral accent",
     caption: "Monochrome ink, primary brand and secondary accent bindings",
     description:
-      "Monochrome Ink drives ordinary controls; OpenBoa Ink Blue carries primary brand actions and focus; muted Warm Terracotta is strictly secondary.",
+      "Monochrome Ink drives ordinary controls; Matte Mandarin (#EB8434) with Matte Carbon ink (#141414) carries one commitment action per decision zone; mineral Coral is strictly secondary.",
     roles: [
       {
         key: "inverse",
@@ -246,34 +247,35 @@ const semanticRoleTiers = [
       },
       {
         key: "action",
-        label: "Primary Ink Blue (Unified UI)",
+        label: "Primary Matte Mandarin (Unified UI)",
         token: "--yg-action",
         purpose:
-          "Unified #2B729B (slate.600) primary brand CTA fill across Light and Dark; logo marks retain #175174",
+          "Unified #EB8434 (orange.500) primary commitment fill paired strictly with #141414 Carbon Ink (6.92:1 AA+) across Day and Night",
       },
       {
         key: "brand-ink",
-        label: "Ink Blue Text & Icons",
+        label: "Matte Mandarin Text & Links",
         token: "--yg-brand-ink",
-        purpose: "Adaptive readable Ink Blue for text, links, badges, icons and charts",
+        purpose:
+          "Adaptive AA brand text (#A64B0C Day / #EB8434 Night) for links, labels and charts",
       },
       {
         key: "action-soft",
-        label: "Ink Blue soft",
+        label: "Mandarin soft well",
         token: "--yg-action-soft",
-        purpose: "Tinted brand badges and selected accents",
+        purpose: "Tinted brand badges and selected accents (zero colored border)",
       },
       {
         key: "accent",
-        label: "Secondary Terracotta",
+        label: "Secondary Mineral Coral",
         token: "--yg-accent",
-        purpose: "Secondary warm clay highlight (never primary CTA)",
+        purpose: "Secondary warm mineral highlight (never primary CTA)",
       },
       {
         key: "accent-soft",
-        label: "Terracotta soft",
+        label: "Coral soft well",
         token: "--yg-accent-soft",
-        purpose: "Warm secondary tint for subtle callouts",
+        purpose: "Warm secondary tint for subtle callouts (zero colored border)",
       },
     ],
   },

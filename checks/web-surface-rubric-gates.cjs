@@ -172,8 +172,8 @@ async function checkStudioRubric(browser, origin) {
       );
       assert.equal(
         btnColors.approveRadius,
-        "6px",
-        `J-STU-02 (${appearance}) Approve brief compact button must use 6px soft-square geometry`,
+        "2px",
+        `J-STU-02 (${appearance}) Approve brief compact button must use 2px flat-matte geometry`,
       );
 
       // J-STU-04: Active Bot Roster item clean hairline & zero shadow
@@ -250,7 +250,7 @@ async function checkStudioRubric(browser, origin) {
       });
       assert.deepEqual(
         sentStyle.corners,
-        ["20px", "20px", "6px", "20px"],
+        ["6px", "6px", "2px", "6px"],
         "J-STU-06 sent bubble radius",
       );
       assert.equal(sentStyle.bw, "1px", "J-STU-06 sent bubble border");
@@ -517,7 +517,7 @@ async function checkRecipesRubric(browser, origin) {
       return { bw: root.borderTopWidth, radius: root.borderRadius, searchH, selectH };
     });
     assert.equal(al.bw, "0px", "J-REC-05 borderless tonal folio");
-    assert.equal(al.radius, "16px", "J-REC-05 framed root 16px radius");
+    assert.equal(al.radius, "4px", "J-REC-05 framed root 4px flat-matte radius");
     assert(
       al.searchH >= 27 && al.searchH <= 32 && al.selectH >= 27 && al.selectH <= 32,
       `J-REC-05 filters 28-32px (${JSON.stringify(al)})`,
@@ -581,7 +581,7 @@ async function checkRecipesRubric(browser, origin) {
       };
     });
     assert.equal(cb.bw, "0px", "J-REC-07 borderless root");
-    assert.equal(cb.radius, "16px", "J-REC-07 root radius");
+    assert.equal(cb.radius, "4px", "J-REC-07 root radius");
     assert(
       cb.hFs >= 14 && cb.hFw >= 520 && cb.hFs > cb.rFs,
       `J-REC-07 ListHeader > ListRow (${JSON.stringify(cb)})`,
@@ -613,7 +613,7 @@ async function checkRecipesRubric(browser, origin) {
       };
     });
     assert.equal(cp.bw, "0px", "J-REC-08 borderless root");
-    assert.deepEqual(cp.sentCorners, ["20px", "20px", "6px", "20px"], "J-REC-08 sent radius");
+    assert.deepEqual(cp.sentCorners, ["6px", "6px", "2px", "6px"], "J-REC-08 sent radius");
     assert.equal(cp.sentBw, "1px", "J-REC-08 sent border");
     assert.equal(cp.sendTone, "neutral", "J-REC-08 monochrome Send");
 
@@ -638,7 +638,7 @@ async function checkRecipesRubric(browser, origin) {
       `J-REC-09 non-destructive default != danger (${JSON.stringify(dr)})`,
     );
     assert.equal(dr.bw, "0px", `J-REC-09 borderless tonal folio (${JSON.stringify(dr)})`);
-    assert.equal(dr.radius, "16px", `J-REC-09 16px card radius (${JSON.stringify(dr)})`);
+    assert.equal(dr.radius, "4px", `J-REC-09 4px flat-matte card radius (${JSON.stringify(dr)})`);
     await page.locator(".template-stage .yg-card-footer button").click();
     await page.getByRole("alertdialog").waitFor();
     const confirmTone = await page.evaluate(() => {
@@ -902,11 +902,11 @@ async function checkGuideRubric(browser, origin) {
     );
     assert.equal(cat.asideBorderR, "1px", "J-GUI-03 aside 1px right border");
     assert.equal(cat.specPad, "16px", `J-GUI-03 specimen padding 16px (${cat.specPad})`);
-    assert.equal(cat.specRadius, "16px", `J-GUI-03 specimen radius 16px (${cat.specRadius})`);
+    assert.equal(cat.specRadius, "4px", `J-GUI-03 specimen radius 4px (${cat.specRadius})`);
     if (cat.chipRadius)
       assert.equal(cat.chipRadius, "999px", `J-GUI-03 chip radius 999px (${cat.chipRadius})`);
     assert(
-      cat.text.includes("32 px high · 8 px soft-square"),
+      cat.text.includes("32 px high · 3 px flat-matte"),
       "J-GUI-04 Button live specimen label matches brand.json",
     );
     assert(
@@ -1101,15 +1101,15 @@ async function checkCoreAndTouchRubric(browser) {
       return { bw: b.borderTopWidth, radius: b.borderRadius };
     });
     assert.equal(badgeMetrics.bw, "0px", "J-CORE-09 Badge borderless");
-    assert.equal(badgeMetrics.radius, "6px", "J-CORE-09 Badge 6px soft-square radius");
+    assert.equal(badgeMetrics.radius, "2px", "J-CORE-09 Badge 2px flat-matte radius");
 
     await page.goto(`${componentsUrl}#checkbox`);
     assert.equal(
       await page.evaluate(
         () => getComputedStyle(document.querySelector('.specimen [role="checkbox"]')).borderRadius,
       ),
-      "4px",
-      "J-CORE-05 Checkbox 4px radius",
+      "2px",
+      "J-CORE-05 Checkbox 2px flat-matte radius",
     );
 
     await page.goto(`${componentsUrl}#disclosure-row`);

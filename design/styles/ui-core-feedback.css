@@ -256,7 +256,7 @@
   }
   .yg-file-drop-copy strong { font: var(--yg-font-action); }
   .yg-file-drop-copy span { color: var(--yg-muted); font: var(--yg-font-meta); overflow-wrap: break-word; }
-  .yg-file-drop[data-dragging] { background: var(--yg-hover); border-color: var(--yg-brand); }
+  .yg-file-drop[data-dragging] { background: var(--yg-hover); border-color: var(--yg-border-strong); }
   .yg-file-drop[data-dragging] .yg-file-drop-core { background: var(--yg-elevated); }
   .yg-file-drop[data-accepted] .yg-file-drop-core { background: var(--yg-signal-positive-soft); color: var(--yg-signal-positive); }
   .yg-file-drop input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }

@@ -9,7 +9,7 @@
     color: var(--yg-text);
     background: transparent;
     border: 1px solid transparent;
-    border-radius: 12px;
+    border-radius: var(--yg-radius-panel);
     font: var(--yg-font-body);
     text-align: start;
     cursor: pointer;

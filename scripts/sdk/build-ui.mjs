@@ -91,7 +91,8 @@ writeFileSync(
 );
 const art = {};
 for (const [key, file] of Object.entries({
-  openboa: "logo/upright-9.svg",
+  openboa: "logo/openboa-mark-organic.svg",
+  openboaGeometric: "logo/openboa-mark-geometric.svg",
   yogurt: "projects/yogurt.svg",
   meatball: "projects/meatball.svg",
   sourdough: "projects/sourdough.svg",

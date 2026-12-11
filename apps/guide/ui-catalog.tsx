@@ -478,7 +478,7 @@ function CatalogEntryDetail({
   const guidance =
     "guidance" in entry && typeof entry.guidance === "object" ? entry.guidance : undefined;
   const tokenLabel = {
-    button: `Regular action · ${brandTokens.control.height} px high · ${brandTokens.radius.control} px soft-square`,
+    button: `Regular action · ${brandTokens.control.height} px high · ${brandTokens.radius.control} px flat-matte`,
     "motion-spring-dropdown": `Featured picker · ${brandTokens.control.comfort} px high · ${brandTokens.radius.panel} px corners`,
   }[id];
 

@@ -32,7 +32,7 @@ const assert = require("node:assert/strict");
           };
         });
         assert.equal(geometry.padding, padding, density);
-        assert.equal(geometry.radius, 16, density);
+        assert.equal(geometry.radius, 4, density);
         assert.equal(geometry.border, 0, density);
         assert.equal(geometry.shadow, "none", density);
         if (geometry.titleSize !== null) assert.equal(geometry.titleSize, 14, density);

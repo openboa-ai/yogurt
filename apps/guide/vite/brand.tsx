@@ -39,6 +39,12 @@ const names = [
     detail:
       "A spoonful of yogurt carries its culture into the next batch. This kit carries OpenBoa’s words, type and shapes into the next product.",
   },
+  {
+    project: "coffee",
+    slogan: "wake up the studio",
+    detail:
+      "An adaptive flat-matte mug with an ochre collar and rising steam for everyday conversation surfaces.",
+  },
 ] as const;
 
 const signature = "/assets/logo/openboa-lockup.svg";
@@ -51,11 +57,20 @@ const artwork = [
     detail: "Introduce OpenBoa on a company page, a cover or a presentation.",
   },
   {
-    title: "Upright 9",
-    href: "/assets/logo/upright-9.svg",
+    title: "Organic solid mark",
+    href: "/assets/logo/openboa-mark-organic.svg",
     width: 48,
     height: 48,
-    detail: "Use the company symbol in a compact position.",
+    detail:
+      "Matte Mandarin (#EB8434) squircle with a 6-spoke negative-space asterisk for brand signatures and app icons.",
+  },
+  {
+    title: "Geometric monotone mark",
+    href: "/assets/logo/openboa-mark-geometric.svg",
+    width: 48,
+    height: 48,
+    detail:
+      "1:1 silhouette twin built from a 3-tone optical bead grid in adaptive currentColor for product chrome.",
   },
   {
     title: "Wordmark",
@@ -209,8 +224,9 @@ export function BrandPage() {
         </GuideSection>
         <GuideSection id="logo" title="Logo">
           <Text>
-            The small notch on Kai’s top edge repeats nine times around one uneven outline. It gives
-            the company and its agents a family resemblance. The company signs with Upright 9.
+            OpenBoa uses a 1:1 dual-face mark sharing one 84×84 squircle and 6-spoke empty
+            negative-space asterisk: the Matte Mandarin organic solid for brand surfaces, and the
+            adaptive monotone bead grid for quiet instrument chrome.
           </Text>
           <Stack gap={24}>
             {artwork.map((item) => (
@@ -251,8 +267,8 @@ export function BrandPage() {
                   />
                 </Surface>
                 <Text variant="help">
-                  The supplied ink-blue and dark-lettered artwork reads on paper. Use a paper
-                  surface when placing it on a dark page.
+                  The Matte Mandarin organic mark keeps its exact pigment across Day and Night,
+                  while the outlined wordmark and geometric mark adapt automatically to the surface.
                 </Text>
               </Stack>
             </Disclosure>
@@ -267,8 +283,9 @@ export function BrandPage() {
             times.
           </Text>
           <Text>
-            Upright 9 defines OpenBoa’s primary color, Ink blue (<code>slate.700</code>). Kai’s sage
-            and Sol’s terracotta come from the same numbered palette as the interface.
+            Matte Mandarin (<code>orange.500</code>, #EB8434) paired with Matte Carbon ink (
+            <code>neutral.850</code>, #141414) carries OpenBoa’s single primary commitment signal
+            across Day and Night on pure achromatic surfaces.
           </Text>
           <Inline gap={16}>
             <Link href="/tokens#type">Type scale</Link>

@@ -1273,6 +1273,9 @@
   {
     "id": "project-mark",
     "name": "ProjectMark",
+    "exports": [
+      "OpenBoaMark"
+    ],
     "family": "Identity & conversation",
     "module": "identity",
     "description": "Identify a project with its original artwork.",

@@ -44,11 +44,11 @@ import {
   AgentRelay,
   CommandBar,
   TrajectoryGraph
-} from "./shared/chunk-MPGA4NCD.js";
+} from "./shared/chunk-UG7OSIO7.js";
 import {
   AgentRow,
   RuntimePanel
-} from "./shared/chunk-2YFGXMYR.js";
+} from "./shared/chunk-HY6UNYKZ.js";
 import {
   ResourceRow,
   ThreadRow,
@@ -59,12 +59,13 @@ import {
   AgentAvatar,
   Gaze,
   Message,
+  OpenBoaMark,
   ProjectMark,
   ReadingAnchor,
   Transcript,
   agentPresenceLabels,
   getAgentFamily
-} from "./shared/chunk-TVPBZSOO.js";
+} from "./shared/chunk-LCL6FAW6.js";
 import {
   Avatar,
   Card,
@@ -265,6 +266,7 @@ export {
   MetricValue,
   Navbar,
   Notice,
+  OpenBoaMark,
   PageHeader,
   Pagination,
   Popover,

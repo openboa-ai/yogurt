@@ -61,7 +61,16 @@ const bundle = buildSync({
                   {["z-groove", "z-recessed", "z-ground", "z-raised", "z-thumb", "z-overlay"].map(z => (
                     <div key={z} data-z={z} style={{ backgroundColor: "var(--yg-" + z + ")", height: 4 }} />
                   ))}
-                  <div data-brand-fill style={{ backgroundColor: "var(--yg-brand)", color: "var(--yg-brand-ink)" }}>Brand</div>
+                  <div
+                    data-brand-fill
+                    style={{
+                      backgroundColor: "var(--yg-brand)",
+                      color: "var(--yg-brand-ink)",
+                      borderColor: "var(--yg-on-brand)",
+                    }}
+                  >
+                    Brand
+                  </div>
                 </Yogurt>
               ))
             )}
@@ -254,6 +263,7 @@ function relLuma([r, g, b]) {
           z,
           brandFill: getComputedStyle(b).backgroundColor,
           brandInk: getComputedStyle(b).color,
+          onBrand: getComputedStyle(b).borderTopColor,
           wordBreak: getComputedStyle(root).wordBreak,
           overflowWrap: getComputedStyle(root).overflowWrap,
         };
@@ -270,13 +280,18 @@ function relLuma([r, g, b]) {
       );
       assert.equal(
         data.brandFill,
-        "rgb(43, 114, 155)",
-        `${key} --yg-brand must be unified #2B729B`,
+        "rgb(235, 132, 52)",
+        `${key} --yg-brand must be unified Matte Mandarin #EB8434`,
+      );
+      assert.equal(
+        data.onBrand,
+        "rgb(20, 20, 20)",
+        `${key} --yg-on-brand must lock to Matte Carbon ink #141414`,
       );
       if (mode === "light") {
-        assert.equal(data.brandInk, "rgb(43, 114, 155)", `${key} Light --yg-brand-ink`);
+        assert.equal(data.brandInk, "rgb(166, 75, 12)", `${key} Day --yg-brand-ink (#A64B0C)`);
       } else {
-        assert.equal(data.brandInk, "rgb(121, 179, 214)", `${key} Dark --yg-brand-ink (#79B3D6)`);
+        assert.equal(data.brandInk, "rgb(235, 132, 52)", `${key} Night --yg-brand-ink (#EB8434)`);
       }
       const l = Object.fromEntries(
         Object.entries(data.z).map(([k, v]) => [k, relLuma(parseRgb(v))]),

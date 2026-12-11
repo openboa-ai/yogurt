@@ -49,7 +49,6 @@ const states = [
 
 function ProjectEmoji() {
   const [ink, setInk] = useState("paper");
-  const [contour, setContour] = useState("notch");
   return (
     <Stack gap={16}>
       <Inline gap={16}>
@@ -62,15 +61,6 @@ function ProjectEmoji() {
           value={ink}
           onValueChange={setInk}
         />
-        <SegmentedControl
-          label="Contour at detail size"
-          options={[
-            { id: "notch", label: "With notch" },
-            { id: "plain", label: "Plain" },
-          ]}
-          value={contour}
-          onValueChange={setContour}
-        />
       </Inline>
       <GuideGrid>
         {ids.map((id) => {
@@ -81,19 +71,7 @@ function ProjectEmoji() {
               <Stack gap={12}>
                 <Surface className="guide-proof" data-ink={ink === "ink" || undefined}>
                   <Stack gap={8}>
-                    {contour === "notch" ? (
-                      <ProjectMark project={id} size={96} label="" />
-                    ) : (
-                      <svg width="96" height="96" viewBox={food.viewBox} aria-hidden="true">
-                        {drawing.layers.map((layer) => (
-                          <path
-                            key={layer.name}
-                            d={layer.path}
-                            fill={`var(--boa-color-${layer.color.replace(".", "-")})`}
-                          />
-                        ))}
-                      </svg>
-                    )}
+                    <ProjectMark project={id} size={96} label="" />
                     <Inline gap={8}>
                       {[16, 24, 32].map((size) => (
                         <ProjectMark key={size} project={id} size={size} label="" />
@@ -198,9 +176,10 @@ export function DesignSources() {
       </GuideSection>
       <GuideSection id="emoji" title="Project emoji">
         <Text>
-          A peeled lid identifies yogurt. One long score identifies sourdough. Three flecks of
-          cracked pepper finish the round meatball. A porcelain cup and saucer with rising steam
-          identifies coffee.
+          Pure-2D flat-matte mineral marks identify each OpenBoa service: a mineral teal cup with a
+          peeled sage lid for yogurt, an ochre boule with two transparent diagonal scores for
+          sourdough, a coral meatball with crimson glaze and sage leaf for meatball, and an adaptive
+          matte mug with an ochre collar for coffee.
         </Text>
         <ProjectEmoji />
       </GuideSection>

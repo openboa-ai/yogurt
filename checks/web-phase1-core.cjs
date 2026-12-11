@@ -477,13 +477,13 @@ createRoot(document.getElementById("root")).render(<AuditApp />);
       if (appearance === "light") {
         assert.equal(
           surfaces.canvas,
-          "rgb(243, 243, 246)",
-          "Light ground canvas must be calibrated #F3F3F6",
+          "rgb(244, 244, 244)",
+          "Light ground canvas must be pure achromatic Matte Alabaster #F4F4F4",
         );
         assert.equal(
           surfaces.card,
-          "rgb(250, 250, 252)",
-          "Light raised card must step brighter to #FAFAFC",
+          "rgb(250, 250, 250)",
+          "Light raised card must step brighter to pure achromatic #FAFAFA",
         );
       } else {
         assert.notEqual(

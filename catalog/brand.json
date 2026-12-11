@@ -5,12 +5,13 @@
   "nameOrigin": "Business of Agents",
   "typeface": "Rethink Sans",
   "signature": {
-    "symbol": "design/assets/logo/upright-9.svg",
+    "symbol": "design/assets/logo/openboa-mark-organic.svg",
+    "geometric": "design/assets/logo/openboa-mark-geometric.svg",
     "lockup": "design/assets/logo/openboa-lockup.svg",
     "wordmark": "design/assets/logo/openboa-wordmark.svg",
     "layout": "B2",
     "wordmarkWeight": 760,
-    "color": "slate.700"
+    "color": "orange.500"
   },
   "sources": {
     "primitives": "design/tokens/brand.json",
@@ -24,18 +25,18 @@
   "rules": [
     {
       "id": "identity",
-      "title": "Sign the right surface",
-      "body": "Upright 9 signs the company. Use the food marks for projects and Kai or Sol for agents."
+      "title": "Sign with the dual-face mark",
+      "body": "OpenBoa signs company and hero surfaces with the Matte Mandarin organic mark and monotone product chrome with its 1:1 geometric bead twin. Use the pure-2D food marks for projects."
     },
     {
       "id": "type",
       "title": "Keep one type family",
-      "body": "Use Rethink Sans across product text. The B2 wordmark uses its outlined 760 master."
+      "body": "Use Rethink Sans across product text with Pretendard CJK metric alignment and JetBrains Mono for tabular indices and telemetry."
     },
     {
       "id": "color",
-      "title": "Start with one palette",
-      "body": "Bind each UI color to a numbered primitive. Default to neutral fills and ink for ordinary surfaces, hover, and selection. Use Ink blue when an action needs brand emphasis and lighter Slate on dark surfaces."
+      "title": "Hold the 97/3 matte signal line",
+      "body": "Bind every surface to pure achromatic bidirectional Z-axis neutrals. Reserve Matte Mandarin (#EB8434) with Matte Carbon ink (#141414) for one commitment action per decision zone, and keep focus rings and all borders strictly achromatic."
     },
     {
       "id": "layout",
@@ -50,7 +51,7 @@
     {
       "id": "motion",
       "title": "Move with the action",
-      "body": "Use a short press, settle the control at its current value, and respect the person’s reduced-motion preference."
+      "body": "Every motion proves causality and settles to zero idle movement. Respect reduced-motion preferences across every surface."
     }
   ],
   "companyLine": "Every limit has a shelf life."
