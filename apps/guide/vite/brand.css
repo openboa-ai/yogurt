@@ -52,12 +52,60 @@
     align-self: stretch;
     min-block-size: 16rem;
     border-radius: var(--yg-radius-panel);
-    background: var(--yg-surface);
-    border: 1px solid var(--yg-border-subtle);
+    background: var(--yg-z-recessed);
+    border: 0;
   }
   .guide-brand-artwork .yg-mark {
     inline-size: min(64%, 14rem);
     block-size: auto;
+  }
+
+  /* Continuous 2-column Flat Matte Atelier Drafting Sheet (zero floating cards) */
+  .atelier-sheet-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid var(--yg-border-subtle);
+    border-radius: 0;
+    background: var(--yg-z-ground);
+  }
+  .atelier-sheet-cell {
+    display: grid;
+    align-content: start;
+    gap: var(--boa-space-16);
+    padding: var(--boa-space-24) var(--boa-space-24);
+    border-block-end: 1px solid var(--yg-border-subtle);
+    min-inline-size: 0;
+  }
+  .atelier-sheet-cell:nth-child(odd) {
+    border-inline-end: 1px solid var(--yg-border-subtle);
+  }
+  .atelier-sheet-cell:nth-last-child(-n + 2) {
+    border-block-end: 0;
+  }
+  .atelier-plate-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--boa-space-12);
+    font-family: var(--boa-font-mono);
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.045em;
+    color: var(--yg-text-subtle);
+  }
+  @media (max-width: 56rem) {
+    .atelier-sheet-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .atelier-sheet-cell:nth-child(odd) {
+      border-inline-end: 0;
+    }
+    .atelier-sheet-cell:nth-last-child(-n + 2) {
+      border-block-end: 1px solid var(--yg-border-subtle);
+    }
+    .atelier-sheet-cell:last-child {
+      border-block-end: 0;
+    }
   }
 
   .guide-brand-body { max-inline-size: 70rem; }

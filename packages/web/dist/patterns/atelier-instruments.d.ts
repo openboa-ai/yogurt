@@ -17,19 +17,26 @@ export interface FreeCultureTrayProps {
     onSelect?: (id: string) => void;
     /** Optional normalized gaze (-1..1), e.g. coupled to CalibratedVernier drag. */
     externalGaze?: number | null;
+    /** "tray" = continuous borderless recessed matte surface; "stage" = open ground canvas with whisper rings. */
+    variant?: "tray" | "stage";
+    /** Show quiet 11px operational labels below each culture (default false for maximum breathing room). */
+    showLabels?: boolean;
     animated?: boolean;
     avatarSize?: number;
     className?: string;
 }
-export declare function FreeCultureTray({ label, cultures, selectedId, onSelect, externalGaze, animated, avatarSize, className, }: FreeCultureTrayProps): import("react/jsx-runtime").JSX.Element;
+export declare function FreeCultureTray({ label, cultures, selectedId, onSelect, externalGaze, variant, showLabels, animated, avatarSize, className, }: FreeCultureTrayProps): import("react/jsx-runtime").JSX.Element;
 export interface QuantizedLedgerRow {
     readonly id: string;
     readonly index?: string;
     readonly title: string;
+    /** Formatted right-aligned telemetry metric (e.g. "+0.4%", "14=14", "× 14m"). */
     readonly valueLabel: string;
-    /** Normalized fill ratio (0..1) mapped onto 10 monochrome quantized beads. */
+    /** Normalized 0..1 reading mapped onto the 10-bead monochrome density track. */
     readonly ratio: number;
-    readonly status?: "verified" | "pending" | "breach" | "neutral";
+    readonly status?: "verified" | "breach" | "pending" | "neutral";
+    /** Optional concise state word shown beside the mineral status glyph (e.g. "approval", "verified", "halted"). */
+    readonly stateLabel?: string;
     readonly detail?: string;
     readonly trace?: readonly string[];
 }
@@ -43,12 +50,11 @@ export declare function QuantizedLedger({ label, rows, defaultExpandedIds, class
 export interface HonestRealityTrayProps {
     title: string;
     reason: string;
-    /** Elapsed age or failure tag, e.g. "× 14m". */
+    /** Explicit elapsed age or last-known timestamp (e.g. "14m" or "× 14m"). */
     elapsedLabel?: string;
     tone?: "unavailable" | "stale" | "breach";
     retryLabel?: string;
     onRetry?: () => void;
-    pending?: boolean;
     className?: string;
 }
-export declare function HonestRealityTray({ title, reason, elapsedLabel, tone, retryLabel, onRetry, pending, className, }: HonestRealityTrayProps): import("react/jsx-runtime").JSX.Element;
+export declare function HonestRealityTray({ title, reason, elapsedLabel, tone, retryLabel, onRetry, className, }: HonestRealityTrayProps): import("react/jsx-runtime").JSX.Element;

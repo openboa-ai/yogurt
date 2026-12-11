@@ -479,27 +479,24 @@ function isAchromaticRgb(str) {
       );
       assert.match(await root.locator(".yg-culture-tray-foot").textContent(), /Waiting on input/);
 
-      // 7. QuantizedLedger expandable inline trace stem + accessible status glyph (decorative expand glyph)
+      // 7. QuantizedLedger 4-column hairline rows + left expander + accessible status glyph
       const ledgerTrigger = root.locator(".yg-ledger-trigger").first();
       assert.equal(await ledgerTrigger.getByRole("img", { name: "Verified" }).count(), 1);
-      assert.equal(
-        await ledgerTrigger.locator('.yg-ledger-end svg[aria-hidden="true"]').count(),
-        1,
-      );
+      assert.equal(await ledgerTrigger.locator('.yg-ledger-pm svg[aria-hidden="true"]').count(), 1);
       assert.equal(await ledgerTrigger.getAttribute("aria-expanded"), "false");
       assert.equal(await root.locator(".yg-ledger-stem li").count(), 0);
       await ledgerTrigger.click();
       assert.equal(await ledgerTrigger.getAttribute("aria-expanded"), "true");
       assert.equal(await root.locator(".yg-ledger-stem li").count(), 2);
 
-      // 8. HonestRealityTray 5x5 matrix, zero colored border, Retry callback
+      // 8. HonestRealityTray borderless 5x5 dot-matrix × (9 diagonal dots), zero border, Retry callback
       const reality = root.locator(".yg-reality-tray");
       assert.equal(await reality.locator(".yg-reality-cell").count(), 25);
-      const realityBorder = await reality.evaluate((el) => getComputedStyle(el).borderTopColor);
-      assert.ok(
-        isAchromaticRgb(realityBorder),
-        `${mode} HonestRealityTray must keep pure achromatic border (got ${realityBorder})`,
+      assert.equal(await reality.locator(".yg-reality-cell[data-diag]").count(), 9);
+      const realityBorderWidth = await reality.evaluate(
+        (el) => getComputedStyle(el).borderTopWidth,
       );
+      assert.equal(realityBorderWidth, "0px", `${mode} HonestRealityTray must stay borderless`);
       await reality.getByRole("button", { name: "Retry" }).click();
       assert.equal(await root.locator("[data-retry-count]").textContent(), "1");
 

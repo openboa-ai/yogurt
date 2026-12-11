@@ -11,12 +11,15 @@ import {
   Text,
 } from "@openboa/yogurt";
 import { FreeCultureTray } from "@openboa/yogurt/agent-kit";
+import { useState } from "react";
 import tokens from "../../../design/tokens/brand.json";
+import { AtelierSheetShowcase } from "../examples/atelier-examples";
 import { GuideSection } from "./guides/layout";
 import "./brand.css";
 
 const chapters = [
   ["family", "Names"],
+  ["atelier", "Atelier"],
   ["voice", "Voice"],
   ["logo", "Logo"],
   ["type", "Type and color"],
@@ -110,6 +113,7 @@ const resources = [
 ];
 
 export function BrandPage() {
+  const [selectedFamilyCulture, setSelectedFamilyCulture] = useState("culture-pear");
   return (
     <main className="guide-brand">
       <Grid className="guide-brand-opening" gap={32}>
@@ -193,6 +197,8 @@ export function BrandPage() {
           </Text>
           <FreeCultureTray
             label="OpenBoa living cultures"
+            selectedId={selectedFamilyCulture}
+            onSelect={setSelectedFamilyCulture}
             cultures={[
               {
                 id: "culture-arch",
@@ -200,6 +206,7 @@ export function BrandPage() {
                 pigment: "sage",
                 state: "working",
                 roleLabel: "Arch · Sage",
+                summary: "Reconciling 14=14 invariants across the neutral Z-axis staircase.",
               },
               {
                 id: "culture-pear",
@@ -207,6 +214,7 @@ export function BrandPage() {
                 pigment: "ochre",
                 state: "thinking",
                 roleLabel: "Pear · Ochre",
+                summary: "Proposal: raise the execution ceiling from 4.0% to 4.4%.",
               },
               {
                 id: "culture-dome",
@@ -214,6 +222,7 @@ export function BrandPage() {
                 pigment: "coral",
                 state: "waiting",
                 roleLabel: "Dome · Coral",
+                summary: "Holding release dispatch until signed host receipt seals rev #49.",
               },
               {
                 id: "culture-drop",
@@ -221,6 +230,7 @@ export function BrandPage() {
                 pigment: "teal",
                 state: "done",
                 roleLabel: "Drop · Teal",
+                summary: "All six token artifacts and 612 WCAG AA pairs verified.",
               },
               {
                 id: "culture-mound",
@@ -228,6 +238,7 @@ export function BrandPage() {
                 pigment: "violet",
                 state: "ready",
                 roleLabel: "Mound · Violet",
+                summary: "Standing by on borderless matte ground with zero idle noise.",
               },
               {
                 id: "culture-puff",
@@ -235,6 +246,7 @@ export function BrandPage() {
                 pigment: "rose",
                 state: "blocked",
                 roleLabel: "Puff · Rose",
+                summary: "Paused on upstream quote staleness rather than coercing to 0.",
               },
             ]}
           />
@@ -242,6 +254,14 @@ export function BrandPage() {
             <Link href="/library#emoji">Project emoji</Link>
             <Link href="/agents">Agent family</Link>
           </Inline>
+        </GuideSection>
+        <GuideSection id="atelier" title="Flat Matte Atelier">
+          <Text>
+            Six signature instruments arranged on one continuous hairline sheet—pure achromatic
+            neutral ground, a single Matte Mandarin (#EB8434) focal signal, zero colored borders,
+            and borderless recessed wells.
+          </Text>
+          <AtelierSheetShowcase />
         </GuideSection>
         <GuideSection id="voice" title="Voice">
           <Text>

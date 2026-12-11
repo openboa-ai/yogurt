@@ -19,19 +19,21 @@ export type KineticGlyphVariant =
   | "plus"
   | "minus"
   | "cross"
-  | "equals"
   | "asterisk"
+  | "equals"
   | "dot"
   | "one"
   | "zero";
 
+export type KineticGlyphTone = "neutral" | "brand" | "success" | "warning" | "danger";
+
 export interface KineticGlyphProps {
   variant: KineticGlyphVariant;
-  /** Optional active/focus-lock state (rotates datum `+` by 90°). */
+  /** Optional 90deg datum lock or armed micro-pulse state. */
   active?: boolean;
-  /** Square glyph size in pixels (default 14). */
   size?: number;
-  tone?: "neutral" | "brand" | "danger" | "warning" | "success";
+  tone?: KineticGlyphTone;
+  /** Accessible label. Omit when decorative inside a labeled button or row. */
   label?: string;
   className?: string;
 }
@@ -47,14 +49,14 @@ export function KineticGlyph({
   const decorative = !label;
   return (
     <svg
+      className={cx("yg-kinetic-glyph", className)}
+      viewBox="0 0 16 16"
       width={size}
       height={size}
-      viewBox="0 0 16 16"
       fill="none"
-      className={cx("yg-kinetic-glyph", className)}
       data-variant={variant}
+      data-tone={tone}
       data-active={active || undefined}
-      data-tone={tone !== "neutral" ? tone : undefined}
       role={decorative ? undefined : "img"}
       aria-hidden={decorative || undefined}
       aria-label={label}
@@ -117,24 +119,29 @@ export function KineticGlyph({
           />
         </g>
       )}
-      {variant === "dot" && <circle cx="8" cy="8" r="2.4" fill="currentColor" />}
+      {variant === "dot" && (
+        <circle className="yg-kg-dot" cx="8" cy="8" r="2.75" fill="currentColor" />
+      )}
       {variant === "one" && (
-        <g stroke="currentColor" strokeWidth="1.6" strokeLinecap="butt">
-          <line x1="8" y1="3" x2="8" y2="13" />
-          <line x1="5.6" y1="5.2" x2="8" y2="3.4" />
-          <line x1="5.5" y1="13" x2="10.5" y2="13" />
-        </g>
+        <path
+          className="yg-kg-bit"
+          d="M6.2 4.6L8.4 3.2V12.8M5.8 12.8H11"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="butt"
+          strokeLinejoin="miter"
+        />
       )}
       {variant === "zero" && (
         <rect
+          className="yg-kg-bit"
           x="4.5"
-          y="3.2"
+          y="3.4"
           width="7"
-          height="9.6"
-          rx="2"
+          height="9.2"
+          rx="2.6"
           stroke="currentColor"
-          strokeWidth="1.5"
-          fill="none"
+          strokeWidth="1.6"
         />
       )}
     </svg>
@@ -235,13 +242,13 @@ export function CausalShutter({
 }
 
 /* ============================================================================
- * 3. BinaryGate — [ 0 | •1 ] Physical Matte Gate Switch
+ * 3. BinaryGate — Machined Twin-Chamber [ 0 | •1 ] Switch
  * ========================================================================== */
 
 export interface BinaryGateProps {
   label: string;
   checked: boolean;
-  onCheckedChange: (next: boolean) => void;
+  onCheckedChange: (checked: boolean) => void;
   disabled?: boolean;
   offLabel?: string;
   onLabel?: string;
@@ -259,48 +266,66 @@ export function BinaryGate({
   description,
   className,
 }: BinaryGateProps) {
-  const descId = useId();
-  return (
-    <div className={cx("yg-binary-gate-row", className)} data-disabled={disabled || undefined}>
-      <div className="yg-binary-gate-copy">
-        <span className="yg-binary-gate-label">{label}</span>
-        {description && (
-          <span id={descId} className="yg-help">
-            {description}
-          </span>
-        )}
+  const labelId = useId();
+  const descriptionId = useId();
+  const inlineMode = !description;
+
+  const gateButton = (
+    <button
+      type="button"
+      role="switch"
+      className="yg-binary-gate"
+      aria-checked={checked}
+      aria-labelledby={labelId}
+      aria-describedby={description ? descriptionId : undefined}
+      disabled={disabled}
+      data-armed={checked || undefined}
+      onClick={() => {
+        if (!disabled) onCheckedChange(!checked);
+      }}
+    >
+      {!disabled && <span className="yg-binary-gate-carriage" aria-hidden="true" />}
+      <span className="yg-binary-gate-slot" data-active={!checked || undefined}>
+        {offLabel}
+      </span>
+      <span className="yg-binary-gate-slot" data-active={checked || undefined}>
+        <span className="yg-binary-gate-dot" aria-hidden="true" />
+        {onLabel}
+      </span>
+    </button>
+  );
+
+  if (inlineMode) {
+    return (
+      <div className={cx("yg-binary-gate-unit", className)} data-disabled={disabled || undefined}>
+        {gateButton}
+        <span id={labelId} className="yg-binary-gate-label">
+          {label}
+        </span>
       </div>
-      <button
-        type="button"
-        role="switch"
-        className="yg-binary-gate"
-        aria-checked={checked}
-        aria-label={label}
-        aria-describedby={description ? descId : undefined}
-        disabled={disabled}
-        data-armed={checked || undefined}
-        onClick={() => {
-          if (!disabled) onCheckedChange(!checked);
-        }}
-      >
-        <span className="yg-binary-gate-carriage" aria-hidden="true" />
-        <span className="yg-binary-gate-slot" data-active={!checked || undefined}>
-          {offLabel}
+    );
+  }
+
+  return (
+    <div className={cx("yg-binary-gate-field", className)} data-disabled={disabled || undefined}>
+      <div className="yg-binary-gate-copy">
+        <span id={labelId} className="yg-binary-gate-label">
+          {label}
         </span>
-        <span className="yg-binary-gate-slot" data-active={checked || undefined}>
-          <span className="yg-binary-gate-dot" aria-hidden="true" />
-          {onLabel}
+        <span id={descriptionId} className="yg-help">
+          {description}
         </span>
-      </button>
+      </div>
+      {gateButton}
     </div>
   );
 }
 
 /* ============================================================================
- * 4. CoordinateRail — 01 / 02 / 03 Hairline-Indexed Spring-Carriage Selector
+ * 4. CoordinateRail — Flush Monochrome 01 / 02 / 03 Spring-Carriage Channel
  * ========================================================================== */
 
-export interface CoordinateRailOption {
+export interface CoordinateOption {
   readonly id: string;
   readonly label: string;
   readonly index?: string;
@@ -309,9 +334,11 @@ export interface CoordinateRailOption {
 
 export interface CoordinateRailProps {
   label: string;
-  options: readonly CoordinateRailOption[];
+  options: readonly CoordinateOption[];
   value: string;
-  onValueChange: (next: string) => void;
+  onValueChange: (value: string) => void;
+  /** Stretch across the available container width (default false for compact inline channels). */
+  fullWidth?: boolean;
   className?: string;
 }
 
@@ -337,6 +364,7 @@ export function CoordinateRail({
   options,
   value,
   onValueChange,
+  fullWidth = false,
   className,
 }: CoordinateRailProps) {
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -375,6 +403,7 @@ export function CoordinateRail({
       role="tablist"
       aria-label={label}
       className={cx("yg-coordinate-rail", className)}
+      data-full={fullWidth || undefined}
       style={cssVars({
         "--yg-rail-count": Math.max(1, options.length),
         "--yg-rail-index": activeIndex,
@@ -383,7 +412,7 @@ export function CoordinateRail({
       <span className="yg-coordinate-rail-carriage" aria-hidden="true" />
       {options.map((option, index) => {
         const selected = option.id === value;
-        const code = option.index ?? String(index + 1).padStart(2, "0");
+        const code = option.index === undefined ? String(index + 1).padStart(2, "0") : option.index;
         return (
           <button
             key={option.id}
@@ -402,7 +431,7 @@ export function CoordinateRail({
             }}
             onKeyDown={(event) => handleKeyDown(event, index)}
           >
-            <span className="yg-coordinate-rail-index">{code}</span>
+            {code && <span className="yg-coordinate-rail-index">{code}</span>}
             <span className="yg-coordinate-rail-label">{option.label}</span>
           </button>
         );
@@ -412,7 +441,7 @@ export function CoordinateRail({
 }
 
 /* ============================================================================
- * 5. CalibratedVernier — Direct Edit + Monochrome Ruler + Single #EB8434 Needle
+ * 5. CalibratedVernier — Unboxed Direct-Edit Radio Dial + Single #EB8434 Needle
  * ========================================================================== */
 
 const VERNIER_TICKS: readonly {
@@ -481,12 +510,174 @@ export interface CalibratedVernierProps {
   max: number;
   step?: number;
   unit?: string;
+  /** Optional safe-band reference mark rendered directly on the scale. */
+  limit?: number;
+  /** Optional quiet status caption on the right side (auto-computed when limit is set). */
+  statusText?: string;
+  /** Show compact − / + tactile detent steppers beside the readout (default true). */
+  showSteppers?: boolean;
   disabled?: boolean;
-  onValueChange: (next: number) => void;
-  /** Emits normalized gaze (-1..1) while dragging, and null on release. */
+  onValueChange: (value: number) => void;
+  /** Normalized horizontal drag gaze (-1..1), for coupling LivingCultureAvatar eyes. */
   onGazeChange?: (norm: number | null) => void;
   formatValue?: (value: number) => string;
   className?: string;
+}
+
+function resolveVernierStatus(
+  clamped: number,
+  limit: number | undefined,
+  unit: string,
+  statusText: string | undefined,
+): { readonly text: string | null; readonly breached: boolean } {
+  if (statusText !== undefined) {
+    const breached = limit !== undefined && Number.isFinite(limit) && clamped > limit;
+    return { text: statusText, breached };
+  }
+  if (limit === undefined || !Number.isFinite(limit)) {
+    return { text: null, breached: false };
+  }
+  const breached = clamped > limit;
+  const suffix = unit ? unit : "";
+  return {
+    text: breached
+      ? `\u00d7 exceeds ${limit}${suffix} limit`
+      : `= within ${limit}${suffix} safe band`,
+    breached,
+  };
+}
+
+function resolveLimitInfo(
+  limit: number | undefined,
+  min: number,
+  max: number,
+  span: number,
+): { readonly index: number; readonly pct: number } {
+  if (limit === undefined || !Number.isFinite(limit) || limit < min || limit > max) {
+    return { index: -1, pct: 0 };
+  }
+  const ratio = (limit - min) / span;
+  return {
+    index: Math.round(ratio * (VERNIER_TICKS.length - 1)),
+    pct: Number((ratio * 100).toFixed(3)),
+  };
+}
+
+function VernierSteppers({
+  label,
+  disabled,
+  canDecrease,
+  canIncrease,
+  onDecrease,
+  onIncrease,
+}: {
+  label: string;
+  disabled: boolean;
+  canDecrease: boolean;
+  canIncrease: boolean;
+  onDecrease: () => void;
+  onIncrease: () => void;
+}) {
+  return (
+    <div className="yg-detent-pair">
+      <button
+        type="button"
+        className="yg-detent-btn"
+        disabled={disabled || !canDecrease}
+        aria-label={`Decrease ${label}`}
+        onClick={onDecrease}
+      >
+        {"\u2212"}
+      </button>
+      <button
+        type="button"
+        className="yg-detent-btn"
+        disabled={disabled || !canIncrease}
+        aria-label={`Increase ${label}`}
+        onClick={onIncrease}
+      >
+        +
+      </button>
+    </div>
+  );
+}
+
+function handleVernierEditorKey(
+  event: KeyboardEvent<HTMLInputElement>,
+  onCommit: () => void,
+  onCancel: () => void,
+) {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    onCommit();
+  } else if (event.key === "Escape") {
+    event.preventDefault();
+    onCancel();
+  }
+}
+
+function VernierFigure({
+  label,
+  editing,
+  disabled,
+  draft,
+  numberDisplay,
+  formatted,
+  unit,
+  showUnit,
+  inputRef,
+  onDraftChange,
+  onStartEdit,
+  onCommit,
+  onCancel,
+}: {
+  label: string;
+  editing: boolean;
+  disabled: boolean;
+  draft: string;
+  numberDisplay: string;
+  formatted: string;
+  unit: string;
+  showUnit: boolean;
+  inputRef: { current: HTMLInputElement | null };
+  onDraftChange: (value: string) => void;
+  onStartEdit: () => void;
+  onCommit: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <div className="yg-vernier-figure-row">
+      {editing && !disabled ? (
+        <input
+          ref={inputRef}
+          type="text"
+          inputMode="decimal"
+          className="yg-vernier-input"
+          aria-label={`Edit ${label}`}
+          disabled={disabled}
+          value={draft}
+          onChange={(event) => onDraftChange(event.target.value)}
+          onBlur={onCommit}
+          onKeyDown={(event) => handleVernierEditorKey(event, onCommit, onCancel)}
+        />
+      ) : (
+        <button
+          type="button"
+          className="yg-vernier-readout"
+          disabled={disabled}
+          aria-label={`Edit ${label}, current value ${formatted}`}
+          onClick={onStartEdit}
+        >
+          {numberDisplay}
+        </button>
+      )}
+      {showUnit && (
+        <span className="yg-vernier-unit" aria-hidden="true">
+          {unit}
+        </span>
+      )}
+    </div>
+  );
 }
 
 export function CalibratedVernier({
@@ -496,6 +687,9 @@ export function CalibratedVernier({
   max,
   step = 1,
   unit = "",
+  limit,
+  statusText,
+  showSteppers = true,
   disabled = false,
   onValueChange,
   onGazeChange,
@@ -523,12 +717,16 @@ export function CalibratedVernier({
   const clamped = Math.max(min, Math.min(max, value));
   const ratio = (clamped - min) / span;
   const pct = Number((ratio * 100).toFixed(3));
-  const formatted = formatValue ? formatValue(clamped) : `${clamped}${unit ? ` ${unit}` : ""}`;
-
+  const numberDisplay = formatValue ? formatValue(clamped) : String(clamped);
+  const formatted = formatValue ? numberDisplay : `${clamped}${unit ? ` ${unit}` : ""}`;
   const decimals = Math.min(
     15,
     Math.max(countDecimalPlaces(step), countDecimalPlaces(min), countDecimalPlaces(max)),
   );
+  const limitInfo = resolveLimitInfo(limit, min, max, span);
+  const limitTickIndex = limitInfo.index;
+  const hasLimit = limitTickIndex >= 0;
+  const status = resolveVernierStatus(clamped, limit, unit, statusText);
 
   function quantize(raw: number): number {
     const snapped = min + Math.round((raw - min) / step) * step;
@@ -599,51 +797,64 @@ export function CalibratedVernier({
     setEditing(false);
   }
 
+  function stepBy(delta: number) {
+    if (disabled) return;
+    const next = quantize(clamped + delta);
+    if (next !== clamped) onValueChange(next);
+  }
+
   return (
     <div
       className={cx("yg-vernier", className)}
       data-disabled={disabled || undefined}
-      style={cssVars({ "--yg-vernier-pct": `${pct}%` })}
+      style={cssVars({
+        "--yg-vernier-pct": `${pct}%`,
+        "--yg-vernier-limit-pct": `${limitInfo.pct}%`,
+      })}
     >
       <div className="yg-vernier-head">
-        <span id={labelId} className="yg-vernier-label">
-          {label}
-        </span>
-        {editing && !disabled ? (
-          <input
-            ref={editInputRef}
-            type="text"
-            inputMode="decimal"
-            className="yg-vernier-input"
-            aria-label={`Edit ${label}`}
+        <div className="yg-vernier-left">
+          <span id={labelId} className="yg-vernier-label">
+            {label}
+          </span>
+          <VernierFigure
+            label={label}
+            editing={editing}
             disabled={disabled}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onBlur={commitDraft}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                commitDraft();
-              } else if (event.key === "Escape") {
-                event.preventDefault();
-                setEditing(false);
-              }
-            }}
-          />
-        ) : (
-          <button
-            type="button"
-            className="yg-vernier-readout"
-            disabled={disabled}
-            aria-label={`Edit ${label}, current value ${formatted}`}
-            onClick={() => {
+            draft={draft}
+            numberDisplay={numberDisplay}
+            formatted={formatted}
+            unit={unit}
+            showUnit={Boolean(unit && !formatValue)}
+            inputRef={editInputRef}
+            onDraftChange={setDraft}
+            onStartEdit={() => {
               if (disabled) return;
               setDraft(String(clamped));
               setEditing(true);
             }}
-          >
-            {formatted}
-          </button>
+            onCommit={commitDraft}
+            onCancel={() => setEditing(false)}
+          />
+        </div>
+        {(status.text || showSteppers) && (
+          <div className="yg-vernier-right">
+            {status.text && (
+              <span className="yg-vernier-band" data-breached={status.breached || undefined}>
+                {status.text}
+              </span>
+            )}
+            {showSteppers && (
+              <VernierSteppers
+                label={label}
+                disabled={disabled}
+                canDecrease={clamped > min}
+                canIncrease={clamped < max}
+                onDecrease={() => stepBy(-step)}
+                onIncrease={() => stepBy(step)}
+              />
+            )}
+          </div>
         )}
       </div>
       <div
@@ -664,12 +875,13 @@ export function CalibratedVernier({
         onKeyDown={handleSliderKeyDown}
       >
         <div className="yg-vernier-ticks" aria-hidden="true">
-          {VERNIER_TICKS.map((tick) => (
+          {VERNIER_TICKS.map((tick, idx) => (
             <span
               key={tick.id}
               className="yg-vernier-tick"
               data-major={tick.major || undefined}
               data-passed={tick.ratio <= ratio + 0.001 || undefined}
+              data-limit={idx === limitTickIndex || undefined}
             />
           ))}
         </div>
@@ -678,11 +890,17 @@ export function CalibratedVernier({
       <div className="yg-vernier-bounds" aria-hidden="true">
         <span>
           {min}
-          {unit ? ` ${unit}` : ""}
+          {unit}
         </span>
+        {hasLimit && (
+          <span className="yg-vernier-limit-label">
+            {limit}
+            {unit} limit
+          </span>
+        )}
         <span>
           {max}
-          {unit ? ` ${unit}` : ""}
+          {unit}
         </span>
       </div>
     </div>
@@ -690,7 +908,7 @@ export function CalibratedVernier({
 }
 
 /* ============================================================================
- * 6. GuardbandTray — 16-Dot Threshold Bar + × Breach Markers (Zero Colored Borders)
+ * 6. GuardbandTray — Flush Single-Strip 16-Dot Register (Zero Colored Borders)
  * ========================================================================== */
 
 const GUARDBAND_SLOT_IDS: readonly string[] = Array.from({ length: 32 }, (_, pos) => `gb-${pos}`);
@@ -703,6 +921,9 @@ export interface GuardbandTrayProps {
   unit?: string;
   slots?: number;
   detail?: string;
+  /** Optional interactive steppers inside the recessed strip. */
+  step?: number;
+  onValueChange?: (next: number) => void;
   className?: string;
 }
 
@@ -802,6 +1023,8 @@ export function GuardbandTray({
   unit = "",
   slots = 16,
   detail,
+  step = 1,
+  onValueChange,
   className,
 }: GuardbandTrayProps) {
   const safeSlots = Math.max(4, Math.min(32, Math.round(slots)));
@@ -829,36 +1052,10 @@ export function GuardbandTray({
         </meter>
       )}
       <div className="yg-guardband-head">
-        <span className="yg-guardband-label">{label}</span>
-        <span className="yg-guardband-reading">{state.readingText}</span>
-      </div>
-      <div className="yg-guardband-bar" aria-hidden="true">
-        {activeSlots.map((slotId, idx) => {
-          const filled = idx < state.visualFilledSlots;
-          const isOver =
-            state.breached &&
-            filled &&
-            state.visualLimitSlot !== null &&
-            idx >= state.visualLimitSlot;
-          const isThreshold = state.visualLimitSlot !== null && idx === state.visualLimitSlot;
-          return (
-            <span
-              key={slotId}
-              className="yg-guardband-slot"
-              data-filled={filled || undefined}
-              data-over={isOver || undefined}
-              data-threshold={isThreshold || undefined}
-            >
-              {isOver ? (
-                <span className="yg-guardband-breach">{"\u00d7"}</span>
-              ) : (
-                <span className="yg-guardband-dot" />
-              )}
-            </span>
-          );
-        })}
-      </div>
-      <div className="yg-guardband-foot">
+        <span className="yg-guardband-label">
+          {label}
+          {detail && <span className="yg-guardband-detail"> · {detail}</span>}
+        </span>
         <span
           className="yg-guardband-status"
           data-breached={state.breached || undefined}
@@ -866,7 +1063,57 @@ export function GuardbandTray({
         >
           {state.statusText}
         </span>
-        {detail && <span className="yg-meta">{detail}</span>}
+      </div>
+      <div className="yg-guardband-tray">
+        <div className="yg-guardband-val-box">
+          <span className="yg-guardband-reading">{state.readingText}</span>
+          {onValueChange && !state.unavailable && (
+            <div className="yg-detent-pair">
+              <button
+                type="button"
+                className="yg-detent-btn"
+                aria-label={`Decrease ${label}`}
+                onClick={() => onValueChange(Math.max(0, value - step))}
+              >
+                {"\u2212"}
+              </button>
+              <button
+                type="button"
+                className="yg-detent-btn"
+                aria-label={`Increase ${label}`}
+                onClick={() => onValueChange(value + step)}
+              >
+                +
+              </button>
+            </div>
+          )}
+        </div>
+        <div className="yg-guardband-bar" aria-hidden="true">
+          {activeSlots.map((slotId, idx) => {
+            const filled = idx < state.visualFilledSlots;
+            const isOver =
+              state.breached &&
+              filled &&
+              state.visualLimitSlot !== null &&
+              idx >= state.visualLimitSlot;
+            const isThreshold = state.visualLimitSlot !== null && idx === state.visualLimitSlot;
+            return (
+              <span
+                key={slotId}
+                className="yg-guardband-slot"
+                data-filled={filled || undefined}
+                data-over={isOver || undefined}
+                data-threshold={isThreshold || undefined}
+              >
+                {isOver ? (
+                  <span className="yg-guardband-breach">{"\u00d7"}</span>
+                ) : (
+                  <span className="yg-guardband-dot" />
+                )}
+              </span>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

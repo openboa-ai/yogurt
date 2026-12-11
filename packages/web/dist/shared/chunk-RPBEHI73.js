@@ -25,14 +25,14 @@ function KineticGlyph({
   return /* @__PURE__ */ jsxs(
     "svg",
     {
+      className: cx("yg-kinetic-glyph", className),
+      viewBox: "0 0 16 16",
       width: size,
       height: size,
-      viewBox: "0 0 16 16",
       fill: "none",
-      className: cx("yg-kinetic-glyph", className),
       "data-variant": variant,
+      "data-tone": tone,
       "data-active": active || void 0,
-      "data-tone": tone !== "neutral" ? tone : void 0,
       role: decorative ? void 0 : "img",
       "aria-hidden": decorative || void 0,
       "aria-label": label,
@@ -106,23 +106,29 @@ function KineticGlyph({
             }
           )
         ] }),
-        variant === "dot" && /* @__PURE__ */ jsx("circle", { cx: "8", cy: "8", r: "2.4", fill: "currentColor" }),
-        variant === "one" && /* @__PURE__ */ jsxs("g", { stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "butt", children: [
-          /* @__PURE__ */ jsx("line", { x1: "8", y1: "3", x2: "8", y2: "13" }),
-          /* @__PURE__ */ jsx("line", { x1: "5.6", y1: "5.2", x2: "8", y2: "3.4" }),
-          /* @__PURE__ */ jsx("line", { x1: "5.5", y1: "13", x2: "10.5", y2: "13" })
-        ] }),
+        variant === "dot" && /* @__PURE__ */ jsx("circle", { className: "yg-kg-dot", cx: "8", cy: "8", r: "2.75", fill: "currentColor" }),
+        variant === "one" && /* @__PURE__ */ jsx(
+          "path",
+          {
+            className: "yg-kg-bit",
+            d: "M6.2 4.6L8.4 3.2V12.8M5.8 12.8H11",
+            stroke: "currentColor",
+            strokeWidth: "1.6",
+            strokeLinecap: "butt",
+            strokeLinejoin: "miter"
+          }
+        ),
         variant === "zero" && /* @__PURE__ */ jsx(
           "rect",
           {
+            className: "yg-kg-bit",
             x: "4.5",
-            y: "3.2",
+            y: "3.4",
             width: "7",
-            height: "9.6",
-            rx: "2",
+            height: "9.2",
+            rx: "2.6",
             stroke: "currentColor",
-            strokeWidth: "1.5",
-            fill: "none"
+            strokeWidth: "1.6"
           }
         )
       ]
@@ -219,36 +225,45 @@ function BinaryGate({
   description,
   className
 }) {
-  const descId = useId();
-  return /* @__PURE__ */ jsxs("div", { className: cx("yg-binary-gate-row", className), "data-disabled": disabled || void 0, children: [
+  const labelId = useId();
+  const descriptionId = useId();
+  const inlineMode = !description;
+  const gateButton = /* @__PURE__ */ jsxs(
+    "button",
+    {
+      type: "button",
+      role: "switch",
+      className: "yg-binary-gate",
+      "aria-checked": checked,
+      "aria-labelledby": labelId,
+      "aria-describedby": description ? descriptionId : void 0,
+      disabled,
+      "data-armed": checked || void 0,
+      onClick: () => {
+        if (!disabled) onCheckedChange(!checked);
+      },
+      children: [
+        !disabled && /* @__PURE__ */ jsx("span", { className: "yg-binary-gate-carriage", "aria-hidden": "true" }),
+        /* @__PURE__ */ jsx("span", { className: "yg-binary-gate-slot", "data-active": !checked || void 0, children: offLabel }),
+        /* @__PURE__ */ jsxs("span", { className: "yg-binary-gate-slot", "data-active": checked || void 0, children: [
+          /* @__PURE__ */ jsx("span", { className: "yg-binary-gate-dot", "aria-hidden": "true" }),
+          onLabel
+        ] })
+      ]
+    }
+  );
+  if (inlineMode) {
+    return /* @__PURE__ */ jsxs("div", { className: cx("yg-binary-gate-unit", className), "data-disabled": disabled || void 0, children: [
+      gateButton,
+      /* @__PURE__ */ jsx("span", { id: labelId, className: "yg-binary-gate-label", children: label })
+    ] });
+  }
+  return /* @__PURE__ */ jsxs("div", { className: cx("yg-binary-gate-field", className), "data-disabled": disabled || void 0, children: [
     /* @__PURE__ */ jsxs("div", { className: "yg-binary-gate-copy", children: [
-      /* @__PURE__ */ jsx("span", { className: "yg-binary-gate-label", children: label }),
-      description && /* @__PURE__ */ jsx("span", { id: descId, className: "yg-help", children: description })
+      /* @__PURE__ */ jsx("span", { id: labelId, className: "yg-binary-gate-label", children: label }),
+      /* @__PURE__ */ jsx("span", { id: descriptionId, className: "yg-help", children: description })
     ] }),
-    /* @__PURE__ */ jsxs(
-      "button",
-      {
-        type: "button",
-        role: "switch",
-        className: "yg-binary-gate",
-        "aria-checked": checked,
-        "aria-label": label,
-        "aria-describedby": description ? descId : void 0,
-        disabled,
-        "data-armed": checked || void 0,
-        onClick: () => {
-          if (!disabled) onCheckedChange(!checked);
-        },
-        children: [
-          /* @__PURE__ */ jsx("span", { className: "yg-binary-gate-carriage", "aria-hidden": "true" }),
-          /* @__PURE__ */ jsx("span", { className: "yg-binary-gate-slot", "data-active": !checked || void 0, children: offLabel }),
-          /* @__PURE__ */ jsxs("span", { className: "yg-binary-gate-slot", "data-active": checked || void 0, children: [
-            /* @__PURE__ */ jsx("span", { className: "yg-binary-gate-dot", "aria-hidden": "true" }),
-            onLabel
-          ] })
-        ]
-      }
-    )
+    gateButton
   ] });
 }
 function isElementRtl(node) {
@@ -266,6 +281,7 @@ function CoordinateRail({
   options,
   value,
   onValueChange,
+  fullWidth = false,
   className
 }) {
   const itemRefs = useRef([]);
@@ -301,6 +317,7 @@ function CoordinateRail({
       role: "tablist",
       "aria-label": label,
       className: cx("yg-coordinate-rail", className),
+      "data-full": fullWidth || void 0,
       style: cssVars({
         "--yg-rail-count": Math.max(1, options.length),
         "--yg-rail-index": activeIndex
@@ -309,7 +326,7 @@ function CoordinateRail({
         /* @__PURE__ */ jsx("span", { className: "yg-coordinate-rail-carriage", "aria-hidden": "true" }),
         options.map((option, index) => {
           const selected = option.id === value;
-          const code = option.index ?? String(index + 1).padStart(2, "0");
+          const code = option.index === void 0 ? String(index + 1).padStart(2, "0") : option.index;
           return /* @__PURE__ */ jsxs(
             "button",
             {
@@ -328,7 +345,7 @@ function CoordinateRail({
               },
               onKeyDown: (event) => handleKeyDown(event, index),
               children: [
-                /* @__PURE__ */ jsx("span", { className: "yg-coordinate-rail-index", children: code }),
+                code && /* @__PURE__ */ jsx("span", { className: "yg-coordinate-rail-index", children: code }),
                 /* @__PURE__ */ jsx("span", { className: "yg-coordinate-rail-label", children: option.label })
               ]
             },
@@ -378,6 +395,117 @@ function parseVernierDraft(raw, unit) {
   const parsed = Number(text);
   return Number.isFinite(parsed) ? parsed : null;
 }
+function resolveVernierStatus(clamped, limit, unit, statusText) {
+  if (statusText !== void 0) {
+    const breached2 = limit !== void 0 && Number.isFinite(limit) && clamped > limit;
+    return { text: statusText, breached: breached2 };
+  }
+  if (limit === void 0 || !Number.isFinite(limit)) {
+    return { text: null, breached: false };
+  }
+  const breached = clamped > limit;
+  const suffix = unit ? unit : "";
+  return {
+    text: breached ? `\xD7 exceeds ${limit}${suffix} limit` : `= within ${limit}${suffix} safe band`,
+    breached
+  };
+}
+function resolveLimitInfo(limit, min, max, span) {
+  if (limit === void 0 || !Number.isFinite(limit) || limit < min || limit > max) {
+    return { index: -1, pct: 0 };
+  }
+  const ratio = (limit - min) / span;
+  return {
+    index: Math.round(ratio * (VERNIER_TICKS.length - 1)),
+    pct: Number((ratio * 100).toFixed(3))
+  };
+}
+function VernierSteppers({
+  label,
+  disabled,
+  canDecrease,
+  canIncrease,
+  onDecrease,
+  onIncrease
+}) {
+  return /* @__PURE__ */ jsxs("div", { className: "yg-detent-pair", children: [
+    /* @__PURE__ */ jsx(
+      "button",
+      {
+        type: "button",
+        className: "yg-detent-btn",
+        disabled: disabled || !canDecrease,
+        "aria-label": `Decrease ${label}`,
+        onClick: onDecrease,
+        children: "\u2212"
+      }
+    ),
+    /* @__PURE__ */ jsx(
+      "button",
+      {
+        type: "button",
+        className: "yg-detent-btn",
+        disabled: disabled || !canIncrease,
+        "aria-label": `Increase ${label}`,
+        onClick: onIncrease,
+        children: "+"
+      }
+    )
+  ] });
+}
+function handleVernierEditorKey(event, onCommit, onCancel) {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    onCommit();
+  } else if (event.key === "Escape") {
+    event.preventDefault();
+    onCancel();
+  }
+}
+function VernierFigure({
+  label,
+  editing,
+  disabled,
+  draft,
+  numberDisplay,
+  formatted,
+  unit,
+  showUnit,
+  inputRef,
+  onDraftChange,
+  onStartEdit,
+  onCommit,
+  onCancel
+}) {
+  return /* @__PURE__ */ jsxs("div", { className: "yg-vernier-figure-row", children: [
+    editing && !disabled ? /* @__PURE__ */ jsx(
+      "input",
+      {
+        ref: inputRef,
+        type: "text",
+        inputMode: "decimal",
+        className: "yg-vernier-input",
+        "aria-label": `Edit ${label}`,
+        disabled,
+        value: draft,
+        onChange: (event) => onDraftChange(event.target.value),
+        onBlur: onCommit,
+        onKeyDown: (event) => handleVernierEditorKey(event, onCommit, onCancel)
+      }
+    ) : /* @__PURE__ */ jsx(
+      "button",
+      {
+        type: "button",
+        className: "yg-vernier-readout",
+        disabled,
+        "aria-label": `Edit ${label}, current value ${formatted}`,
+        onClick: onStartEdit,
+        children: numberDisplay
+      }
+    ),
+    showUnit && /* @__PURE__ */ jsx("span", { className: "yg-vernier-unit", "aria-hidden": "true", children: unit })
+  ] });
+}
 function CalibratedVernier({
   label,
   value,
@@ -385,6 +513,9 @@ function CalibratedVernier({
   max,
   step = 1,
   unit = "",
+  limit,
+  statusText,
+  showSteppers = true,
   disabled = false,
   onValueChange,
   onGazeChange,
@@ -410,11 +541,16 @@ function CalibratedVernier({
   const clamped = Math.max(min, Math.min(max, value));
   const ratio = (clamped - min) / span;
   const pct = Number((ratio * 100).toFixed(3));
-  const formatted = formatValue ? formatValue(clamped) : `${clamped}${unit ? ` ${unit}` : ""}`;
+  const numberDisplay = formatValue ? formatValue(clamped) : String(clamped);
+  const formatted = formatValue ? numberDisplay : `${clamped}${unit ? ` ${unit}` : ""}`;
   const decimals = Math.min(
     15,
     Math.max(countDecimalPlaces(step), countDecimalPlaces(min), countDecimalPlaces(max))
   );
+  const limitInfo = resolveLimitInfo(limit, min, max, span);
+  const limitTickIndex = limitInfo.index;
+  const hasLimit = limitTickIndex >= 0;
+  const status = resolveVernierStatus(clamped, limit, unit, statusText);
   function quantize(raw) {
     const snapped = min + Math.round((raw - min) / step) * step;
     const rounded = Number(snapped.toFixed(decimals));
@@ -477,52 +613,61 @@ function CalibratedVernier({
     }
     setEditing(false);
   }
+  function stepBy(delta) {
+    if (disabled) return;
+    const next = quantize(clamped + delta);
+    if (next !== clamped) onValueChange(next);
+  }
   return /* @__PURE__ */ jsxs(
     "div",
     {
       className: cx("yg-vernier", className),
       "data-disabled": disabled || void 0,
-      style: cssVars({ "--yg-vernier-pct": `${pct}%` }),
+      style: cssVars({
+        "--yg-vernier-pct": `${pct}%`,
+        "--yg-vernier-limit-pct": `${limitInfo.pct}%`
+      }),
       children: [
         /* @__PURE__ */ jsxs("div", { className: "yg-vernier-head", children: [
-          /* @__PURE__ */ jsx("span", { id: labelId, className: "yg-vernier-label", children: label }),
-          editing && !disabled ? /* @__PURE__ */ jsx(
-            "input",
-            {
-              ref: editInputRef,
-              type: "text",
-              inputMode: "decimal",
-              className: "yg-vernier-input",
-              "aria-label": `Edit ${label}`,
-              disabled,
-              value: draft,
-              onChange: (event) => setDraft(event.target.value),
-              onBlur: commitDraft,
-              onKeyDown: (event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  commitDraft();
-                } else if (event.key === "Escape") {
-                  event.preventDefault();
-                  setEditing(false);
-                }
+          /* @__PURE__ */ jsxs("div", { className: "yg-vernier-left", children: [
+            /* @__PURE__ */ jsx("span", { id: labelId, className: "yg-vernier-label", children: label }),
+            /* @__PURE__ */ jsx(
+              VernierFigure,
+              {
+                label,
+                editing,
+                disabled,
+                draft,
+                numberDisplay,
+                formatted,
+                unit,
+                showUnit: Boolean(unit && !formatValue),
+                inputRef: editInputRef,
+                onDraftChange: setDraft,
+                onStartEdit: () => {
+                  if (disabled) return;
+                  setDraft(String(clamped));
+                  setEditing(true);
+                },
+                onCommit: commitDraft,
+                onCancel: () => setEditing(false)
               }
-            }
-          ) : /* @__PURE__ */ jsx(
-            "button",
-            {
-              type: "button",
-              className: "yg-vernier-readout",
-              disabled,
-              "aria-label": `Edit ${label}, current value ${formatted}`,
-              onClick: () => {
-                if (disabled) return;
-                setDraft(String(clamped));
-                setEditing(true);
-              },
-              children: formatted
-            }
-          )
+            )
+          ] }),
+          (status.text || showSteppers) && /* @__PURE__ */ jsxs("div", { className: "yg-vernier-right", children: [
+            status.text && /* @__PURE__ */ jsx("span", { className: "yg-vernier-band", "data-breached": status.breached || void 0, children: status.text }),
+            showSteppers && /* @__PURE__ */ jsx(
+              VernierSteppers,
+              {
+                label,
+                disabled,
+                canDecrease: clamped > min,
+                canIncrease: clamped < max,
+                onDecrease: () => stepBy(-step),
+                onIncrease: () => stepBy(step)
+              }
+            )
+          ] })
         ] }),
         /* @__PURE__ */ jsxs(
           "div",
@@ -543,12 +688,13 @@ function CalibratedVernier({
             onPointerCancel: handlePointerEnd,
             onKeyDown: handleSliderKeyDown,
             children: [
-              /* @__PURE__ */ jsx("div", { className: "yg-vernier-ticks", "aria-hidden": "true", children: VERNIER_TICKS.map((tick) => /* @__PURE__ */ jsx(
+              /* @__PURE__ */ jsx("div", { className: "yg-vernier-ticks", "aria-hidden": "true", children: VERNIER_TICKS.map((tick, idx) => /* @__PURE__ */ jsx(
                 "span",
                 {
                   className: "yg-vernier-tick",
                   "data-major": tick.major || void 0,
-                  "data-passed": tick.ratio <= ratio + 1e-3 || void 0
+                  "data-passed": tick.ratio <= ratio + 1e-3 || void 0,
+                  "data-limit": idx === limitTickIndex || void 0
                 },
                 tick.id
               )) }),
@@ -559,11 +705,16 @@ function CalibratedVernier({
         /* @__PURE__ */ jsxs("div", { className: "yg-vernier-bounds", "aria-hidden": "true", children: [
           /* @__PURE__ */ jsxs("span", { children: [
             min,
-            unit ? ` ${unit}` : ""
+            unit
+          ] }),
+          hasLimit && /* @__PURE__ */ jsxs("span", { className: "yg-vernier-limit-label", children: [
+            limit,
+            unit,
+            " limit"
           ] }),
           /* @__PURE__ */ jsxs("span", { children: [
             max,
-            unit ? ` ${unit}` : ""
+            unit
           ] })
         ] })
       ]
@@ -635,6 +786,8 @@ function GuardbandTray({
   unit = "",
   slots = 16,
   detail,
+  step = 1,
+  onValueChange,
   className
 }) {
   const safeSlots = Math.max(4, Math.min(32, Math.round(slots)));
@@ -662,26 +815,13 @@ function GuardbandTray({
           }
         ),
         /* @__PURE__ */ jsxs("div", { className: "yg-guardband-head", children: [
-          /* @__PURE__ */ jsx("span", { className: "yg-guardband-label", children: label }),
-          /* @__PURE__ */ jsx("span", { className: "yg-guardband-reading", children: state.readingText })
-        ] }),
-        /* @__PURE__ */ jsx("div", { className: "yg-guardband-bar", "aria-hidden": "true", children: activeSlots.map((slotId, idx) => {
-          const filled = idx < state.visualFilledSlots;
-          const isOver = state.breached && filled && state.visualLimitSlot !== null && idx >= state.visualLimitSlot;
-          const isThreshold = state.visualLimitSlot !== null && idx === state.visualLimitSlot;
-          return /* @__PURE__ */ jsx(
-            "span",
-            {
-              className: "yg-guardband-slot",
-              "data-filled": filled || void 0,
-              "data-over": isOver || void 0,
-              "data-threshold": isThreshold || void 0,
-              children: isOver ? /* @__PURE__ */ jsx("span", { className: "yg-guardband-breach", children: "\xD7" }) : /* @__PURE__ */ jsx("span", { className: "yg-guardband-dot" })
-            },
-            slotId
-          );
-        }) }),
-        /* @__PURE__ */ jsxs("div", { className: "yg-guardband-foot", children: [
+          /* @__PURE__ */ jsxs("span", { className: "yg-guardband-label", children: [
+            label,
+            detail && /* @__PURE__ */ jsxs("span", { className: "yg-guardband-detail", children: [
+              " \xB7 ",
+              detail
+            ] })
+          ] }),
           /* @__PURE__ */ jsx(
             "span",
             {
@@ -690,8 +830,50 @@ function GuardbandTray({
               "data-unavailable": state.unavailable || void 0,
               children: state.statusText
             }
-          ),
-          detail && /* @__PURE__ */ jsx("span", { className: "yg-meta", children: detail })
+          )
+        ] }),
+        /* @__PURE__ */ jsxs("div", { className: "yg-guardband-tray", children: [
+          /* @__PURE__ */ jsxs("div", { className: "yg-guardband-val-box", children: [
+            /* @__PURE__ */ jsx("span", { className: "yg-guardband-reading", children: state.readingText }),
+            onValueChange && !state.unavailable && /* @__PURE__ */ jsxs("div", { className: "yg-detent-pair", children: [
+              /* @__PURE__ */ jsx(
+                "button",
+                {
+                  type: "button",
+                  className: "yg-detent-btn",
+                  "aria-label": `Decrease ${label}`,
+                  onClick: () => onValueChange(Math.max(0, value - step)),
+                  children: "\u2212"
+                }
+              ),
+              /* @__PURE__ */ jsx(
+                "button",
+                {
+                  type: "button",
+                  className: "yg-detent-btn",
+                  "aria-label": `Increase ${label}`,
+                  onClick: () => onValueChange(value + step),
+                  children: "+"
+                }
+              )
+            ] })
+          ] }),
+          /* @__PURE__ */ jsx("div", { className: "yg-guardband-bar", "aria-hidden": "true", children: activeSlots.map((slotId, idx) => {
+            const filled = idx < state.visualFilledSlots;
+            const isOver = state.breached && filled && state.visualLimitSlot !== null && idx >= state.visualLimitSlot;
+            const isThreshold = state.visualLimitSlot !== null && idx === state.visualLimitSlot;
+            return /* @__PURE__ */ jsx(
+              "span",
+              {
+                className: "yg-guardband-slot",
+                "data-filled": filled || void 0,
+                "data-over": isOver || void 0,
+                "data-threshold": isThreshold || void 0,
+                children: isOver ? /* @__PURE__ */ jsx("span", { className: "yg-guardband-breach", children: "\xD7" }) : /* @__PURE__ */ jsx("span", { className: "yg-guardband-dot" })
+              },
+              slotId
+            );
+          }) })
         ] })
       ]
     }

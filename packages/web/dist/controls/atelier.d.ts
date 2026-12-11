@@ -1,12 +1,13 @@
 import { type ReactNode } from "react";
-export type KineticGlyphVariant = "plus" | "minus" | "cross" | "equals" | "asterisk" | "dot" | "one" | "zero";
+export type KineticGlyphVariant = "plus" | "minus" | "cross" | "asterisk" | "equals" | "dot" | "one" | "zero";
+export type KineticGlyphTone = "neutral" | "brand" | "success" | "warning" | "danger";
 export interface KineticGlyphProps {
     variant: KineticGlyphVariant;
-    /** Optional active/focus-lock state (rotates datum `+` by 90°). */
+    /** Optional 90deg datum lock or armed micro-pulse state. */
     active?: boolean;
-    /** Square glyph size in pixels (default 14). */
     size?: number;
-    tone?: "neutral" | "brand" | "danger" | "warning" | "success";
+    tone?: KineticGlyphTone;
+    /** Accessible label. Omit when decorative inside a labeled button or row. */
     label?: string;
     className?: string;
 }
@@ -25,7 +26,7 @@ export declare function CausalShutter({ mode, triggerKey, progress, children, cl
 export interface BinaryGateProps {
     label: string;
     checked: boolean;
-    onCheckedChange: (next: boolean) => void;
+    onCheckedChange: (checked: boolean) => void;
     disabled?: boolean;
     offLabel?: string;
     onLabel?: string;
@@ -33,7 +34,7 @@ export interface BinaryGateProps {
     className?: string;
 }
 export declare function BinaryGate({ label, checked, onCheckedChange, disabled, offLabel, onLabel, description, className, }: BinaryGateProps): import("react/jsx-runtime").JSX.Element;
-export interface CoordinateRailOption {
+export interface CoordinateOption {
     readonly id: string;
     readonly label: string;
     readonly index?: string;
@@ -41,12 +42,14 @@ export interface CoordinateRailOption {
 }
 export interface CoordinateRailProps {
     label: string;
-    options: readonly CoordinateRailOption[];
+    options: readonly CoordinateOption[];
     value: string;
-    onValueChange: (next: string) => void;
+    onValueChange: (value: string) => void;
+    /** Stretch across the available container width (default false for compact inline channels). */
+    fullWidth?: boolean;
     className?: string;
 }
-export declare function CoordinateRail({ label, options, value, onValueChange, className, }: CoordinateRailProps): import("react/jsx-runtime").JSX.Element;
+export declare function CoordinateRail({ label, options, value, onValueChange, fullWidth, className, }: CoordinateRailProps): import("react/jsx-runtime").JSX.Element;
 export interface CalibratedVernierProps {
     label: string;
     value: number;
@@ -54,14 +57,20 @@ export interface CalibratedVernierProps {
     max: number;
     step?: number;
     unit?: string;
+    /** Optional safe-band reference mark rendered directly on the scale. */
+    limit?: number;
+    /** Optional quiet status caption on the right side (auto-computed when limit is set). */
+    statusText?: string;
+    /** Show compact − / + tactile detent steppers beside the readout (default true). */
+    showSteppers?: boolean;
     disabled?: boolean;
-    onValueChange: (next: number) => void;
-    /** Emits normalized gaze (-1..1) while dragging, and null on release. */
+    onValueChange: (value: number) => void;
+    /** Normalized horizontal drag gaze (-1..1), for coupling LivingCultureAvatar eyes. */
     onGazeChange?: (norm: number | null) => void;
     formatValue?: (value: number) => string;
     className?: string;
 }
-export declare function CalibratedVernier({ label, value, min, max, step, unit, disabled, onValueChange, onGazeChange, formatValue, className, }: CalibratedVernierProps): import("react/jsx-runtime").JSX.Element;
+export declare function CalibratedVernier({ label, value, min, max, step, unit, limit, statusText, showSteppers, disabled, onValueChange, onGazeChange, formatValue, className, }: CalibratedVernierProps): import("react/jsx-runtime").JSX.Element;
 export interface GuardbandTrayProps {
     label: string;
     value: number;
@@ -70,6 +79,9 @@ export interface GuardbandTrayProps {
     unit?: string;
     slots?: number;
     detail?: string;
+    /** Optional interactive steppers inside the recessed strip. */
+    step?: number;
+    onValueChange?: (next: number) => void;
     className?: string;
 }
-export declare function GuardbandTray({ label, value, limit, max, unit, slots, detail, className, }: GuardbandTrayProps): import("react/jsx-runtime").JSX.Element;
+export declare function GuardbandTray({ label, value, limit, max, unit, slots, detail, step, onValueChange, className, }: GuardbandTrayProps): import("react/jsx-runtime").JSX.Element;

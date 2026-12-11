@@ -180,10 +180,10 @@ async function checkGuide(browser, width) {
     assert.equal(coverMarks[0], await page.locator(".guide-identity .yg-mark").getAttribute("src"));
     assert.equal(await cover.locator(".guide-brand-title .yg-mark").count(), 0);
     const familyMarks = page.locator("#family .yg-mark");
-    assert.equal(await familyMarks.count(), 3);
+    assert.equal(await familyMarks.count(), 4);
     assert.deepEqual(
       await familyMarks.evaluateAll((marks) => marks.map((mark) => mark.getAttribute("width"))),
-      ["32", "32", "32"],
+      ["32", "32", "32", "32"],
     );
     await page.getByText("Every limit has a shelf life.", { exact: true }).waitFor();
     const primaryActions = page.getByRole("group", { name: "Explore Yogurt" });

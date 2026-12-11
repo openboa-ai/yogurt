@@ -11,7 +11,7 @@ import {
 } from "../identity/living-culture.js";
 
 /* ============================================================================
- * 1. FreeCultureTray — Partition-Free Matte Stage for Unnamed Living Cultures
+ * 1. FreeCultureTray — Uncaged Partition-Free Matte Tray for Living Cultures
  * ========================================================================== */
 
 export interface FreeCultureItem {
@@ -33,6 +33,10 @@ export interface FreeCultureTrayProps {
   onSelect?: (id: string) => void;
   /** Optional normalized gaze (-1..1), e.g. coupled to CalibratedVernier drag. */
   externalGaze?: number | null;
+  /** "tray" = continuous borderless recessed matte surface; "stage" = open ground canvas with whisper rings. */
+  variant?: "tray" | "stage";
+  /** Show quiet 11px operational labels below each culture (default false for maximum breathing room). */
+  showLabels?: boolean;
   animated?: boolean;
   avatarSize?: number;
   className?: string;
@@ -62,8 +66,10 @@ export function FreeCultureTray({
   selectedId,
   onSelect,
   externalGaze = null,
+  variant = "tray",
+  showLabels = false,
   animated = true,
-  avatarSize = 54,
+  avatarSize = 48,
   className,
 }: FreeCultureTrayProps) {
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -81,10 +87,11 @@ export function FreeCultureTray({
   }
 
   return (
-    <div className={cx("yg-culture-tray", className)}>
+    <div className={cx("yg-culture-tray", className)} data-variant={variant}>
       <div className="yg-culture-tray-stage" role="listbox" aria-label={label}>
         {cultures.map((culture, index) => {
           const selected = culture.id === activeId;
+          const stateText = CULTURE_STATE_COPY[culture.state];
           return (
             <button
               key={culture.id}
@@ -94,6 +101,7 @@ export function FreeCultureTray({
               type="button"
               role="option"
               className="yg-culture-slot"
+              aria-label={`${culture.roleLabel} — ${stateText}`}
               aria-selected={selected}
               tabIndex={selected ? 0 : -1}
               data-selected={selected || undefined}
@@ -101,27 +109,38 @@ export function FreeCultureTray({
               onClick={() => onSelect?.(culture.id)}
               onKeyDown={(event) => handleKeyDown(event, index)}
             >
-              <LivingCultureAvatar
-                seed={culture.seed ?? culture.id}
-                form={culture.form}
-                pigment={culture.pigment}
-                state={culture.state}
-                size={avatarSize}
-                animated={animated}
-                trackCursor={selected}
-                externalGaze={externalGaze}
-                label=""
-              />
-              <span className="yg-culture-role">{culture.roleLabel}</span>
-              <span className="yg-culture-state" data-state={culture.state}>
-                {CULTURE_STATE_COPY[culture.state]}
+              <span className="yg-culture-ring" data-selected={selected || undefined}>
+                <LivingCultureAvatar
+                  seed={culture.seed ?? culture.id}
+                  form={culture.form}
+                  pigment={culture.pigment}
+                  state={culture.state}
+                  size={avatarSize}
+                  animated={animated}
+                  trackCursor={selected}
+                  externalGaze={externalGaze}
+                  label=""
+                />
               </span>
+              {showLabels && (
+                <span className="yg-culture-caption">
+                  <span className="yg-culture-role">{culture.roleLabel}</span>
+                  <span className="yg-culture-state" data-state={culture.state}>
+                    {stateText}
+                  </span>
+                </span>
+              )}
             </button>
           );
         })}
       </div>
       {activeCulture?.summary && (
         <div className="yg-culture-tray-foot" role="status">
+          <span
+            className="yg-culture-foot-dot"
+            data-state={activeCulture.state}
+            aria-hidden="true"
+          />
           <span className="yg-culture-foot-role">{activeCulture.roleLabel}</span>
           <span className="yg-culture-foot-summary">{activeCulture.summary}</span>
         </div>
@@ -131,17 +150,20 @@ export function FreeCultureTray({
 }
 
 /* ============================================================================
- * 2. QuantizedLedger — Hairline Ledger with Monochrome Bead Track & Trace Stem
+ * 2. QuantizedLedger — 4-Column Hairline Ledger with Monochrome Bead Track & Left Stem
  * ========================================================================== */
 
 export interface QuantizedLedgerRow {
   readonly id: string;
   readonly index?: string;
   readonly title: string;
+  /** Formatted right-aligned telemetry metric (e.g. "+0.4%", "14=14", "× 14m"). */
   readonly valueLabel: string;
-  /** Normalized fill ratio (0..1) mapped onto 10 monochrome quantized beads. */
+  /** Normalized 0..1 reading mapped onto the 10-bead monochrome density track. */
   readonly ratio: number;
-  readonly status?: "verified" | "pending" | "breach" | "neutral";
+  readonly status?: "verified" | "breach" | "pending" | "neutral";
+  /** Optional concise state word shown beside the mineral status glyph (e.g. "approval", "verified", "halted"). */
+  readonly stateLabel?: string;
   readonly detail?: string;
   readonly trace?: readonly string[];
 }
@@ -164,22 +186,21 @@ const LEDGER_STATUS_GLYPHS: Record<
     variant: KineticGlyphVariant;
     tone: "success" | "danger" | "warning" | "neutral";
     label: string;
+    word: string;
   } | null
 > = {
-  verified: { variant: "equals", tone: "success", label: "Verified" },
-  breach: { variant: "cross", tone: "danger", label: "Breach" },
-  pending: { variant: "asterisk", tone: "warning", label: "Pending" },
+  verified: { variant: "equals", tone: "success", label: "Verified", word: "verified" },
+  breach: { variant: "cross", tone: "danger", label: "Breach", word: "halted" },
+  pending: { variant: "asterisk", tone: "warning", label: "Pending", word: "approval" },
   neutral: null,
 };
 
 function QuantizedLedgerItem({
   row,
-  indexCode,
   isOpen,
   onToggle,
 }: {
   row: QuantizedLedgerRow;
-  indexCode: string;
   isOpen: boolean;
   onToggle: () => void;
 }) {
@@ -191,8 +212,10 @@ function QuantizedLedgerItem({
       Math.round(Math.max(0, Math.min(1, row.ratio)) * BEAD_SLOTS.length),
     ),
   );
+  const anchorRank = filledBeads > 0 ? filledBeads - 1 : -1;
   const statusGlyph = row.status ? LEDGER_STATUS_GLYPHS[row.status] : null;
   const traceSteps = row.trace ?? [];
+  const stateWord = row.stateLabel ?? statusGlyph?.word ?? "\u2014";
 
   return (
     <li className="yg-ledger-item" data-open={isOpen || undefined}>
@@ -206,44 +229,54 @@ function QuantizedLedgerItem({
             if (hasTrace) onToggle();
           }}
         >
-          <span className="yg-ledger-index">{indexCode}</span>
-          <span className="yg-ledger-title">{row.title}</span>
+          <span className="yg-ledger-scope">
+            <span className="yg-ledger-pm">
+              {hasTrace ? (
+                <KineticGlyph variant={isOpen ? "minus" : "plus"} size={11} />
+              ) : (
+                <KineticGlyph variant="dot" size={11} />
+              )}
+            </span>
+            <span className="yg-ledger-title">{row.title}</span>
+          </span>
+          <span className="yg-ledger-state">
+            {statusGlyph && (
+              <KineticGlyph
+                variant={statusGlyph.variant}
+                size={11}
+                tone={statusGlyph.tone}
+                label={statusGlyph.label}
+              />
+            )}
+            <span>{stateWord}</span>
+          </span>
           <span className="yg-ledger-beads" aria-hidden="true">
             {BEAD_SLOTS.map((bead) => (
               <span
                 key={bead.id}
                 className="yg-ledger-bead"
                 data-lit={bead.rank < filledBeads || undefined}
+                data-anchor={bead.rank === anchorRank || undefined}
               />
             ))}
           </span>
           <span className="yg-ledger-value">{row.valueLabel}</span>
-          <span className="yg-ledger-end">
-            {statusGlyph && (
-              <KineticGlyph
-                variant={statusGlyph.variant}
-                size={12}
-                tone={statusGlyph.tone}
-                label={statusGlyph.label}
-              />
-            )}
-            {hasTrace && <KineticGlyph variant={isOpen ? "minus" : "plus"} size={12} />}
-          </span>
         </button>
       </div>
       {hasTrace && isOpen && (
         <div className="yg-ledger-trace">
-          {row.detail && <div className="yg-ledger-detail">{row.detail}</div>}
-          {traceSteps.length > 0 && (
-            <ol className="yg-ledger-stem">
-              {traceSteps.map((step) => (
-                <li key={`${row.id}:${step}`} className="yg-ledger-step">
-                  <span className="yg-ledger-step-dot" aria-hidden="true" />
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ol>
-          )}
+          <div className="yg-ledger-stem-wrap">
+            {row.detail && <div className="yg-ledger-detail">{row.detail}</div>}
+            {traceSteps.length > 0 && (
+              <ol className="yg-ledger-stem">
+                {traceSteps.map((step) => (
+                  <li key={`${row.id}:${step}`} className="yg-ledger-step">
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
         </div>
       )}
     </li>
@@ -264,37 +297,47 @@ export function QuantizedLedger({
 
   return (
     <section className={cx("yg-ledger", className)} aria-label={label}>
-      <ul className="yg-ledger-list">
-        {rows.map((row, idx) => (
+      <div className="yg-ledger-cols" aria-hidden="true">
+        <span>+ SCOPE</span>
+        <span>STATE</span>
+        <span>DENSITY</span>
+        <span className="yg-ledger-col-num">METRIC</span>
+      </div>
+      <ol className="yg-ledger-list">
+        {rows.map((row) => (
           <QuantizedLedgerItem
             key={row.id}
             row={row}
-            indexCode={row.index ?? String(idx + 1).padStart(2, "0")}
             isOpen={expanded.includes(row.id)}
             onToggle={() => toggleRow(row.id)}
           />
         ))}
-      </ul>
+      </ol>
     </section>
   );
 }
 
 /* ============================================================================
- * 3. HonestRealityTray — 5x5 × Unavailability Matrix + Elapsed Age + Retry
+ * 3. HonestRealityTray — Borderless Matte Tray + 5x5 Geometric Dot-Matrix ×
  * ========================================================================== */
 
-const REALITY_MATRIX_CELLS: readonly { readonly id: string; readonly center: boolean }[] =
-  Array.from({ length: 25 }, (_, pos) => ({ id: `rm-${pos}`, center: pos === 12 }));
+const REALITY_CELLS: readonly { readonly id: string; readonly diag: boolean }[] = Array.from(
+  { length: 25 },
+  (_, pos) => {
+    const r = Math.floor(pos / 5);
+    const c = pos % 5;
+    return { id: `rx-${pos}`, diag: r === c || r + c === 4 };
+  },
+);
 
 export interface HonestRealityTrayProps {
   title: string;
   reason: string;
-  /** Elapsed age or failure tag, e.g. "× 14m". */
+  /** Explicit elapsed age or last-known timestamp (e.g. "14m" or "× 14m"). */
   elapsedLabel?: string;
   tone?: "unavailable" | "stale" | "breach";
   retryLabel?: string;
   onRetry?: () => void;
-  pending?: boolean;
   className?: string;
 }
 
@@ -305,37 +348,33 @@ export function HonestRealityTray({
   tone = "unavailable",
   retryLabel = "Retry",
   onRetry,
-  pending = false,
   className,
 }: HonestRealityTrayProps) {
+  const glyphTone = tone === "stale" ? "warning" : "danger";
+  const glyphVariant = tone === "stale" ? "asterisk" : "cross";
   return (
-    <section
-      className={cx("yg-reality-tray", className)}
-      data-tone={tone}
-      role="status"
-      aria-live="polite"
-    >
+    <div className={cx("yg-reality-tray", className)} data-tone={tone} role="status">
       <div className="yg-reality-matrix" aria-hidden="true">
-        {REALITY_MATRIX_CELLS.map((cell) => (
-          <span key={cell.id} className="yg-reality-cell" data-center={cell.center || undefined}>
-            {"\u00d7"}
-          </span>
+        {REALITY_CELLS.map((cell) => (
+          <span key={cell.id} className="yg-reality-cell" data-diag={cell.diag || undefined} />
         ))}
       </div>
       <div className="yg-reality-body">
         <div className="yg-reality-head">
-          <strong className="yg-reality-title">{title}</strong>
-          {elapsedLabel && <span className="yg-reality-elapsed">{elapsedLabel}</span>}
+          <KineticGlyph variant={glyphVariant} size={11} tone={glyphTone} />
+          <span className="yg-reality-title">{title}</span>
+          {elapsedLabel && <span className="yg-reality-elapsed">· {elapsedLabel}</span>}
         </div>
-        <span className="yg-reality-reason">{reason}</span>
+        <div className="yg-reality-reason">{reason}</div>
       </div>
       {onRetry && (
         <div className="yg-reality-action">
-          <Button emphasis="soft" size="compact" pending={pending} onClick={onRetry}>
+          <Button emphasis="soft" size="compact" onClick={onRetry}>
             {retryLabel}
+            <span aria-hidden="true"> {"\u2197"}</span>
           </Button>
         </div>
       )}
-    </section>
+    </div>
   );
 }
