@@ -163,6 +163,9 @@
   .yg-binary-gate[data-armed] .yg-binary-gate-carriage {
     transform: translateX(100%);
   }
+  .yg-binary-gate[data-armed]:dir(rtl) .yg-binary-gate-carriage {
+    transform: translateX(-100%);
+  }
   .yg-binary-gate:disabled .yg-binary-gate-carriage {
     background: var(--yg-z-recessed);
   }
@@ -219,6 +222,9 @@
     border: 1px solid var(--yg-border-subtle);
     transform: translateX(calc(var(--yg-rail-index, 0) * 100%));
     pointer-events: none;
+  }
+  .yg-coordinate-rail:dir(rtl) .yg-coordinate-rail-carriage {
+    transform: translateX(calc(var(--yg-rail-index, 0) * -100%));
   }
   .yg-coordinate-rail-item {
     position: relative;

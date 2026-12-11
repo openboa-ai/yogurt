@@ -1,7 +1,7 @@
 "use client";
 import {
   LivingCultureAvatar
-} from "./chunk-CKZIOJXO.js";
+} from "./chunk-LAHKLBUS.js";
 import {
   KineticGlyph
 } from "./chunk-KOQQKPNI.js";

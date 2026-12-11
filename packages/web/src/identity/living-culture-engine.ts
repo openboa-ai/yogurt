@@ -559,9 +559,11 @@ export function bindLivingCulturePlayback(
   function syncMembership() {
     if (animated && !media?.matches) {
       activeInstances.add(instance);
+      attachGlobalListeners();
       if (visible) wakeScheduler();
     } else {
       activeInstances.delete(instance);
+      detachGlobalListenersIfIdle();
     }
   }
 
@@ -582,7 +584,6 @@ export function bindLivingCulturePlayback(
         });
   observer?.observe(svg);
 
-  attachGlobalListeners();
   if (!animated || media?.matches) {
     applyStaticPose(curState);
   }

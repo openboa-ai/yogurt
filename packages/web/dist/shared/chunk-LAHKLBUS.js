@@ -439,9 +439,11 @@ function bindLivingCulturePlayback(svg, culture, initial) {
   function syncMembership() {
     if (animated && !media?.matches) {
       activeInstances.add(instance);
+      attachGlobalListeners();
       if (visible) wakeScheduler();
     } else {
       activeInstances.delete(instance);
+      detachGlobalListenersIfIdle();
     }
   }
   const onReducedMotionChange = () => {
@@ -456,7 +458,6 @@ function bindLivingCulturePlayback(svg, culture, initial) {
     if (visible && animated && !media?.matches) wakeScheduler();
   });
   observer?.observe(svg);
-  attachGlobalListeners();
   if (!animated || media?.matches) {
     applyStaticPose(curState);
   }

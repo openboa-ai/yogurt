@@ -239,6 +239,20 @@ const bundle = buildSync({
                 onRetry={() => setRetries(r => r + 1)}
               />
               <output data-retry-count>{retries}</output>
+
+              <div dir="rtl" data-rtl-probe>
+                <BinaryGate label="RTL armed gate" checked={true} onCheckedChange={() => {}} />
+                <CoordinateRail
+                  label="RTL rail"
+                  value="ledger"
+                  onValueChange={() => {}}
+                  options={[
+                    { id: "desk", label: "Desk" },
+                    { id: "ledger", label: "Ledger" },
+                    { id: "guard", label: "Guardbands" },
+                  ]}
+                />
+              </div>
             </Stack>
           </Yogurt>
         );
@@ -492,6 +506,26 @@ function isAchromaticRgb(str) {
       assert.equal(await root.locator(".yg-shutter-veil").count(), 0);
       await root.getByRole("button", { name: "Toggle bayer" }).click();
       assert.equal(await root.locator(".yg-bayer-cell[data-lit]").count(), 8);
+
+      // 9b. RTL carriage alignment: BinaryGate & CoordinateRail carriages stay inside their tracks over active options
+      const rtlCheck = await root.locator("[data-rtl-probe]").evaluate((box) => {
+        const gateEl = box.querySelector(".yg-binary-gate");
+        const gateCarriage = gateEl.querySelector(".yg-binary-gate-carriage");
+        const gRect = gateEl.getBoundingClientRect();
+        const gcRect = gateCarriage.getBoundingClientRect();
+        const railEl = box.querySelector(".yg-coordinate-rail");
+        const railCarriage = railEl.querySelector(".yg-coordinate-rail-carriage");
+        const selectedTab = railEl.querySelector('[aria-selected="true"]');
+        const rRect = railEl.getBoundingClientRect();
+        const rcRect = railCarriage.getBoundingClientRect();
+        const stRect = selectedTab.getBoundingClientRect();
+        return {
+          gateInside: gcRect.left >= gRect.left - 1 && gcRect.right <= gRect.right + 1,
+          railInside: rcRect.left >= rRect.left - 1 && rcRect.right <= rRect.right + 1,
+          railAligned: Math.abs(rcRect.left - stRect.left) < 4,
+        };
+      });
+      assert.deepEqual(rtlCheck, { gateInside: true, railInside: true, railAligned: true });
     }
 
     // 10. Reduced-motion instant settle: shutter veil stays silent under prefers-reduced-motion: reduce
