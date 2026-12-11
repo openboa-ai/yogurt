@@ -1,0 +1,305 @@
+@layer components.yg-patterns {
+  /* LivingCultureAvatar — soft-body eye states */
+  .yg-living-culture {
+    display: inline-block;
+    flex: none;
+    vertical-align: middle;
+    cursor: pointer;
+    overflow: visible;
+  }
+  .yg-living-culture .yg-lc-dot,
+  .yg-living-culture .yg-lc-smile,
+  .yg-living-culture .yg-lc-cross {
+    opacity: 0;
+  }
+  .yg-living-culture .yg-lc-eyes[data-eye-mode="round"] .yg-lc-dot { opacity: 1; }
+  .yg-living-culture .yg-lc-eyes[data-eye-mode="smile"] .yg-lc-smile { opacity: 1; }
+  .yg-living-culture .yg-lc-eyes[data-eye-mode="cross"] .yg-lc-cross { opacity: 1; }
+
+  /* FreeCultureTray — partition-free living culture tray */
+  .yg-culture-tray {
+    display: grid;
+    gap: 0;
+    border: 1px solid var(--yg-border-subtle);
+    border-radius: var(--yg-radius-panel);
+    background: var(--yg-z-recessed);
+    box-shadow: var(--yg-optical-recess);
+    overflow: hidden;
+    min-inline-size: 0;
+  }
+  .yg-culture-tray-stage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: var(--boa-space-12);
+    padding: var(--boa-space-16) var(--boa-space-16) var(--boa-space-12);
+    min-inline-size: 0;
+  }
+  .yg-culture-slot {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: var(--boa-space-4);
+    padding: var(--boa-space-8) var(--boa-space-10);
+    border: 0;
+    border-radius: var(--yg-radius-control);
+    background: transparent;
+    color: var(--yg-text);
+    cursor: pointer;
+    min-inline-size: 76px;
+  }
+  .yg-culture-slot:hover {
+    background: var(--yg-state-hover);
+  }
+  .yg-culture-slot[data-selected] {
+    background: var(--yg-z-raised);
+  }
+  .yg-culture-slot[data-selected]::after {
+    content: "";
+    position: absolute;
+    inset-inline: var(--boa-space-12);
+    inset-block-end: 0;
+    block-size: 2px;
+    background: var(--yg-text);
+  }
+  .yg-culture-role {
+    font: var(--yg-font-compact);
+    letter-spacing: var(--yg-tracking-compact);
+    color: var(--yg-text);
+  }
+  .yg-culture-state {
+    font-family: var(--boa-font-mono);
+    font-size: 11px;
+    line-height: 16px;
+    color: var(--yg-text-subtle);
+  }
+  .yg-culture-state[data-state="blocked"] { color: var(--yg-danger); }
+  .yg-culture-state[data-state="done"] { color: var(--yg-success); }
+  .yg-culture-state[data-state="waiting"] { color: var(--yg-warning); }
+  .yg-culture-tray-foot {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--boa-space-8);
+    padding: var(--boa-space-8) var(--boa-space-16);
+    border-block-start: 1px solid var(--yg-border-subtle);
+    background: var(--yg-z-ground);
+    font: var(--yg-font-help);
+    color: var(--yg-muted);
+  }
+  .yg-culture-foot-role {
+    font-family: var(--boa-font-mono);
+    font-size: 11px;
+    line-height: 16px;
+    color: var(--yg-text);
+    text-transform: uppercase;
+    letter-spacing: var(--yg-tracking-cap);
+  }
+
+  /* QuantizedLedger — continuous hairline ledger with monochrome bead track & trace stem */
+  .yg-ledger {
+    border-block-start: 1px solid var(--yg-border-subtle);
+    min-inline-size: 0;
+  }
+  .yg-ledger-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .yg-ledger-item {
+    border-block-end: 1px solid var(--yg-border-subtle);
+  }
+  .yg-ledger-trigger {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto auto auto;
+    align-items: center;
+    gap: var(--boa-space-12);
+    inline-size: 100%;
+    min-block-size: var(--yg-size-row);
+    padding: var(--boa-space-6) var(--boa-space-4);
+    border: 0;
+    background: transparent;
+    color: var(--yg-text);
+    text-align: start;
+    cursor: pointer;
+  }
+  .yg-ledger-trigger:hover:not(:disabled) {
+    background: var(--yg-state-hover);
+  }
+  .yg-ledger-trigger:disabled {
+    cursor: default;
+  }
+  .yg-ledger-index {
+    font-family: var(--boa-font-mono);
+    font-size: 11px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    color: var(--yg-text-subtle);
+  }
+  .yg-ledger-title {
+    font: var(--yg-font-body);
+    color: var(--yg-text);
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
+  .yg-ledger-beads {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .yg-ledger-bead {
+    inline-size: 4px;
+    block-size: 4px;
+    border-radius: 50%;
+    background: var(--yg-border-chrome);
+  }
+  .yg-ledger-bead[data-lit] {
+    background: var(--yg-text);
+  }
+  .yg-ledger-value {
+    font-family: var(--boa-font-mono);
+    font-size: 12px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    color: var(--yg-text);
+    text-align: end;
+    min-inline-size: 48px;
+  }
+  .yg-ledger-end {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--boa-space-6);
+    color: var(--yg-text-subtle);
+  }
+  .yg-ledger-trace {
+    padding: var(--boa-space-4) var(--boa-space-12) var(--boa-space-12) 40px;
+    display: grid;
+    gap: var(--boa-space-6);
+  }
+  .yg-ledger-detail {
+    font: var(--yg-font-help);
+    color: var(--yg-muted);
+  }
+  .yg-ledger-stem {
+    margin: 0;
+    padding: 0 0 0 var(--boa-space-12);
+    list-style: none;
+    border-inline-start: 1px solid var(--yg-border-chrome);
+    display: grid;
+    gap: var(--boa-space-6);
+  }
+  .yg-ledger-step {
+    position: relative;
+    font-family: var(--boa-font-mono);
+    font-size: 11px;
+    line-height: 16px;
+    color: var(--yg-muted);
+  }
+  .yg-ledger-step-dot {
+    position: absolute;
+    inset-inline-start: -15px;
+    inset-block-start: 6px;
+    inline-size: 5px;
+    block-size: 5px;
+    border-radius: 50%;
+    background: var(--yg-text-subtle);
+  }
+
+  /* HonestRealityTray — 5x5 × matrix + elapsed age + Retry (0% colored borders) */
+  .yg-reality-tray {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--boa-space-12);
+    padding: var(--boa-space-12) var(--boa-space-16);
+    border: 1px solid var(--yg-border-subtle);
+    border-radius: var(--yg-radius-panel);
+    background: var(--yg-z-recessed);
+    min-inline-size: 0;
+  }
+  .yg-reality-tray[data-tone="breach"] {
+    background: var(--yg-danger-soft);
+  }
+  .yg-reality-tray[data-tone="stale"] {
+    background: var(--yg-warning-soft);
+  }
+  .yg-reality-matrix {
+    display: grid;
+    grid-template-columns: repeat(5, 11px);
+    grid-template-rows: repeat(5, 11px);
+    place-items: center;
+    font-family: var(--boa-font-mono);
+    font-size: 11px;
+    line-height: 11px;
+    color: var(--yg-text-subtle);
+    flex: none;
+  }
+  .yg-reality-cell[data-center] {
+    color: var(--yg-danger);
+    font-weight: 700;
+  }
+  .yg-reality-tray[data-tone="stale"] .yg-reality-cell[data-center] {
+    color: var(--yg-warning);
+  }
+  .yg-reality-body {
+    display: grid;
+    gap: var(--boa-space-2);
+    min-inline-size: 0;
+  }
+  .yg-reality-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--boa-space-8);
+  }
+  .yg-reality-title {
+    font: var(--yg-font-action);
+    color: var(--yg-text);
+  }
+  .yg-reality-elapsed {
+    font-family: var(--boa-font-mono);
+    font-size: 11px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    color: var(--yg-danger);
+  }
+  .yg-reality-tray[data-tone="stale"] .yg-reality-elapsed {
+    color: var(--yg-warning);
+  }
+  .yg-reality-reason {
+    font: var(--yg-font-help);
+    color: var(--yg-muted);
+    overflow-wrap: break-word;
+  }
+  .yg-reality-action {
+    flex: none;
+  }
+
+  @media (max-width: 34rem) {
+    .yg-ledger-trigger {
+      grid-template-columns: 24px minmax(0, 1fr) auto auto;
+    }
+    .yg-ledger-beads {
+      display: none;
+    }
+    .yg-reality-tray {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .yg-reality-matrix {
+      justify-self: start;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .yg-culture-slot,
+    .yg-ledger-trigger {
+      transition: background-color var(--yg-press) var(--yg-settle);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .yg-culture-slot,
+    .yg-ledger-trigger {
+      transition: none;
+    }
+  }
+}

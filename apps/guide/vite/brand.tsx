@@ -10,6 +10,7 @@ import {
   Surface,
   Text,
 } from "@openboa/yogurt";
+import { FreeCultureTray } from "@openboa/yogurt/agent-kit";
 import tokens from "../../../design/tokens/brand.json";
 import { GuideSection } from "./guides/layout";
 import "./brand.css";
@@ -186,9 +187,57 @@ export function BrandPage() {
             ))}
           </Grid>
           <Text>
-            Kai and Sol each have a familiar silhouette. Use the name and silhouette together where
-            someone chooses or returns to an agent.
+            Autonomous workers resolve deterministically across six organic living-culture forms and
+            six mineral pigments—never hardcoded character names—breathing freely on one recessed
+            matte tray.
           </Text>
+          <FreeCultureTray
+            label="OpenBoa living cultures"
+            cultures={[
+              {
+                id: "culture-arch",
+                form: "arch",
+                pigment: "sage",
+                state: "working",
+                roleLabel: "Arch · Sage",
+              },
+              {
+                id: "culture-pear",
+                form: "pear",
+                pigment: "ochre",
+                state: "thinking",
+                roleLabel: "Pear · Ochre",
+              },
+              {
+                id: "culture-dome",
+                form: "dome",
+                pigment: "coral",
+                state: "waiting",
+                roleLabel: "Dome · Coral",
+              },
+              {
+                id: "culture-drop",
+                form: "drop",
+                pigment: "teal",
+                state: "done",
+                roleLabel: "Drop · Teal",
+              },
+              {
+                id: "culture-mound",
+                form: "mound",
+                pigment: "violet",
+                state: "ready",
+                roleLabel: "Mound · Violet",
+              },
+              {
+                id: "culture-puff",
+                form: "puff",
+                pigment: "rose",
+                state: "blocked",
+                roleLabel: "Puff · Rose",
+              },
+            ]}
+          />
           <Inline gap={16}>
             <Link href="/library#emoji">Project emoji</Link>
             <Link href="/agents">Agent family</Link>

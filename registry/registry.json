@@ -1433,6 +1433,146 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "kinetic-glyph",
+      "type": "registry:ui",
+      "title": "KineticGlyph",
+      "description": "Vector 8-glyph causal instrument (. + − = × * 1 0) with deterministic state morphs.",
+      "files": [
+        {
+          "path": "ui/kinetic-glyph.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { KineticGlyph } from \"@openboa/yogurt/kinetic-glyph\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "causal-shutter",
+      "type": "registry:ui",
+      "title": "CausalShutter",
+      "description": "Directional optical glyph shutter and 4x4 Matte Mandarin Bayer commitment sweep with zero idle motion.",
+      "files": [
+        {
+          "path": "ui/causal-shutter.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { CausalShutter } from \"@openboa/yogurt/causal-shutter\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "binary-gate",
+      "type": "registry:ui",
+      "title": "BinaryGate",
+      "description": "Physical flat-matte [ 0 | •1 ] armed switch with spring carriage and Matte Mandarin armed dot.",
+      "files": [
+        {
+          "path": "ui/binary-gate.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { BinaryGate } from \"@openboa/yogurt/binary-gate\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "coordinate-rail",
+      "type": "registry:ui",
+      "title": "CoordinateRail",
+      "description": "Hairline-indexed 01 / 02 / 03 spring-carriage selector for two to four direct choices.",
+      "files": [
+        {
+          "path": "ui/coordinate-rail.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { CoordinateRail } from \"@openboa/yogurt/coordinate-rail\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "calibrated-vernier",
+      "type": "registry:ui",
+      "title": "CalibratedVernier",
+      "description": "Direct-editable numeric readout fused with a monochrome tick ruler and single Matte Mandarin needle.",
+      "files": [
+        {
+          "path": "ui/calibrated-vernier.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { CalibratedVernier } from \"@openboa/yogurt/calibrated-vernier\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "guardband-tray",
+      "type": "registry:ui",
+      "title": "GuardbandTray",
+      "description": "Borderless 16-dot threshold gauge with Oxide Crimson × breach markers and honest headroom readout.",
+      "files": [
+        {
+          "path": "ui/guardband-tray.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { GuardbandTray } from \"@openboa/yogurt/guardband-tray\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "living-culture-avatar",
+      "type": "registry:ui",
+      "title": "LivingCultureAvatar",
+      "description": "Unnamed composable 6x6 organic living culture avatar with soft-body physics and six causal states.",
+      "files": [
+        {
+          "path": "ui/living-culture-avatar.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { LivingCultureAvatar, resolveLivingCulture } from \"@openboa/yogurt/living-culture-avatar\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "free-culture-tray",
+      "type": "registry:ui",
+      "title": "FreeCultureTray",
+      "description": "Partition-free recessed matte stage hosting unnamed living cultures with roving keyboard selection.",
+      "files": [
+        {
+          "path": "ui/free-culture-tray.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { FreeCultureTray } from \"@openboa/yogurt/free-culture-tray\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "quantized-ledger",
+      "type": "registry:ui",
+      "title": "QuantizedLedger",
+      "description": "Hairline-divided ledger with embedded 10-bead monochrome magnitude tracks and inline causal trace stems.",
+      "files": [
+        {
+          "path": "ui/quantized-ledger.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { QuantizedLedger } from \"@openboa/yogurt/quantized-ledger\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "honest-reality-tray",
+      "type": "registry:ui",
+      "title": "HonestRealityTray",
+      "description": "Borderless 5x5 × unavailable or stale reality tray with elapsed age and immediate recovery action.",
+      "files": [
+        {
+          "path": "ui/honest-reality-tray.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { HonestRealityTray } from \"@openboa/yogurt/honest-reality-tray\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "project-settings",
       "type": "registry:block",
       "title": "ProjectSettings",

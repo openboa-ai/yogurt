@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "coordinate-rail",
+  "type": "registry:ui",
+  "title": "CoordinateRail",
+  "description": "Hairline-indexed 01 / 02 / 03 spring-carriage selector for two to four direct choices.",
+  "files": [
+    {
+      "path": "ui/coordinate-rail.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { CoordinateRail } from \"@openboa/yogurt/coordinate-rail\";\n"
+    }
+  ]
+}

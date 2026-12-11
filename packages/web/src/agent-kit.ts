@@ -10,6 +10,17 @@ export {
   Transcript,
 } from "./identity/identity.js";
 export {
+  LIVING_CULTURE_FORMS,
+  LIVING_CULTURE_PIGMENTS,
+  LivingCultureAvatar,
+  type LivingCultureAvatarProps,
+  type LivingCultureForm,
+  type LivingCulturePigment,
+  type LivingCultureState,
+  type ResolvedLivingCulture,
+  resolveLivingCulture,
+} from "./identity/living-culture.js";
+export {
   AgentGlyph,
   type AgentGlyphProps,
   AgentMesh,
@@ -37,6 +48,16 @@ export {
   RuntimePanel,
   type RuntimeState,
 } from "./patterns/agent-workspace.js";
+export {
+  type FreeCultureItem,
+  FreeCultureTray,
+  type FreeCultureTrayProps,
+  HonestRealityTray,
+  type HonestRealityTrayProps,
+  QuantizedLedger,
+  type QuantizedLedgerProps,
+  type QuantizedLedgerRow,
+} from "./patterns/atelier-instruments.js";
 export {
   Composer,
   type ComposerContextChip,

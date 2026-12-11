@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "living-culture-avatar",
+  "type": "registry:ui",
+  "title": "LivingCultureAvatar",
+  "description": "Unnamed composable 6x6 organic living culture avatar with soft-body physics and six causal states.",
+  "files": [
+    {
+      "path": "ui/living-culture-avatar.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { LivingCultureAvatar, resolveLivingCulture } from \"@openboa/yogurt/living-culture-avatar\";\n"
+    }
+  ]
+}

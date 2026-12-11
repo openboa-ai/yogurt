@@ -23,5 +23,8 @@ export * from "./patterns/motion-confirm.js";
 export * from "./patterns/motion-inputs.js";
 export * from "./patterns/motion-conversation.js";
 export * from "./patterns/motion-task-list.js";
+export * from "./controls/atelier.js";
+export * from "./identity/living-culture.js";
+export * from "./patterns/atelier-instruments.js";
 export { words } from "./foundation/words.js";
 export { MINUS_SIGN, normalizeMinusSign, formatNumber, formatCurrencyParts, formatDelta, type FormattedCurrencyParts } from "./foundation/format.js";

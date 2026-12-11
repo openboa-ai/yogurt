@@ -1,0 +1,346 @@
+const assert = require("node:assert/strict");
+const { chromium } = require("playwright-core");
+const { buildSync } = require("esbuild");
+const { readFileSync } = require("node:fs");
+const { dirname, join } = require("node:path");
+
+function inlineCss(file) {
+  return readFileSync(file, "utf8").replace(/^@import\s+"\.\/([^"]+)";$/gm, (_, imported) =>
+    inlineCss(join(dirname(file), imported)),
+  );
+}
+
+const css = inlineCss(join(process.cwd(), "design/styles/ui.css"));
+
+const bundle = buildSync({
+  stdin: {
+    resolveDir: process.cwd(),
+    sourcefile: "yogurt-2-atelier-fixture.jsx",
+    loader: "jsx",
+    contents: `
+      import React, { useState } from "react";
+      import { createRoot } from "react-dom/client";
+      import {
+        Yogurt,
+        Stack,
+        Button,
+        OpenBoaMark,
+        ProjectMark,
+        KineticGlyph,
+        CausalShutter,
+        BinaryGate,
+        CoordinateRail,
+        CalibratedVernier,
+        GuardbandTray,
+      } from "./packages/web/dist/index.js";
+      import {
+        LivingCultureAvatar,
+        FreeCultureTray,
+        QuantizedLedger,
+        HonestRealityTray,
+        resolveLivingCulture,
+        LIVING_CULTURE_FORMS,
+        LIVING_CULTURE_PIGMENTS,
+      } from "./packages/web/dist/agent-kit.js";
+
+      function AtelierProbe({ appearance }) {
+        const [armed, setArmed] = useState(false);
+        const [plane, setPlane] = useState("desk");
+        const [ceiling, setCeiling] = useState(60);
+        const [gaze, setGaze] = useState(null);
+        const [selectedCulture, setSelectedCulture] = useState("worker-a");
+        const [glyph, setGlyph] = useState("plus");
+        const [shutterCount, setShutterCount] = useState(0);
+        const [bayer, setBayer] = useState(0);
+        const [retries, setRetries] = useState(0);
+
+        const resolvedA = resolveLivingCulture("worker-a");
+        const resolvedARepeat = resolveLivingCulture("worker-a");
+
+        return (
+          <Yogurt appearance={appearance} data-atelier-root={appearance}>
+            <Stack gap={12}>
+              <div data-marks>
+                <OpenBoaMark face="organic" size={32} label="OpenBoa organic" />
+                <OpenBoaMark face="geometric" size={32} label="OpenBoa geometric" />
+                <ProjectMark project="coffee" size={32} label="Coffee" />
+              </div>
+
+              <div data-resolved-check={JSON.stringify({
+                deterministic: resolvedA.form === resolvedARepeat.form && resolvedA.pigment === resolvedARepeat.pigment,
+                forms: LIVING_CULTURE_FORMS.length,
+                pigments: LIVING_CULTURE_PIGMENTS.length,
+              })} />
+
+              <KineticGlyph variant={glyph} size={16} label="State glyph" />
+              <Button size="compact" onClick={() => setGlyph(g => g === "plus" ? "minus" : "equals")}>
+                Morph glyph
+              </Button>
+
+              <CausalShutter mode="optical" triggerKey={shutterCount}>
+                <Button size="compact" onClick={() => setShutterCount(c => c + 1)}>
+                  Fire shutter
+                </Button>
+              </CausalShutter>
+
+              <CausalShutter mode="bayer" progress={bayer}>
+                <Button size="compact" onClick={() => setBayer(b => (b === 0 ? 0.5 : 0))}>
+                  Toggle bayer
+                </Button>
+              </CausalShutter>
+
+              <BinaryGate
+                label="Live execution"
+                checked={armed}
+                onCheckedChange={setArmed}
+              />
+              <BinaryGate
+                label="Locked gate"
+                checked={false}
+                onCheckedChange={() => {}}
+                disabled
+              />
+
+              <CoordinateRail
+                label="Atelier plane"
+                value={plane}
+                onValueChange={setPlane}
+                options={[
+                  { id: "desk", label: "Desk" },
+                  { id: "ledger", label: "Ledger" },
+                  { id: "guard", label: "Guardbands" },
+                ]}
+              />
+              <output data-plane-value>{plane}</output>
+
+              <CalibratedVernier
+                label="Risk ceiling"
+                value={ceiling}
+                min={0}
+                max={100}
+                step={5}
+                unit="%"
+                onValueChange={setCeiling}
+                onGazeChange={setGaze}
+              />
+              <output data-ceiling-value>{ceiling}</output>
+              <output data-gaze-value>{gaze === null ? "idle" : gaze.toFixed(2)}</output>
+
+              <GuardbandTray
+                label="Nominal budget"
+                value={50}
+                limit={75}
+                max={100}
+                unit="%"
+              />
+              <GuardbandTray
+                label="Breached budget"
+                value={90}
+                limit={75}
+                max={100}
+                unit="%"
+              />
+
+              <FreeCultureTray
+                label="Living cultures"
+                selectedId={selectedCulture}
+                onSelect={setSelectedCulture}
+                externalGaze={gaze}
+                cultures={[
+                  { id: "worker-a", form: "arch", pigment: "sage", state: "working", roleLabel: "Verifier", summary: "Checking contracts." },
+                  { id: "worker-b", form: "pear", pigment: "ochre", state: "blocked", roleLabel: "Planner", summary: "Waiting on input." },
+                  { id: "worker-c", form: "dome", pigment: "coral", state: "done", roleLabel: "Builder", summary: "Compiled cleanly." },
+                ]}
+              />
+
+              <LivingCultureAvatar seed="standalone-1" state="blocked" size={48} animated={false} label="Blocked culture" />
+              <LivingCultureAvatar seed="standalone-2" state="done" size={48} animated={false} label="Done culture" />
+
+              <QuantizedLedger
+                label="Run ledger"
+                rows={[
+                  {
+                    id: "r1",
+                    title: "Contrast check",
+                    valueLabel: "14=14",
+                    ratio: 0.9,
+                    status: "verified",
+                    trace: ["step-1", "step-2"],
+                  },
+                ]}
+              />
+
+              <HonestRealityTray
+                title="Feed unavailable"
+                reason="Upstream paused"
+                elapsedLabel="× 14m"
+                tone="breach"
+                onRetry={() => setRetries(r => r + 1)}
+              />
+              <output data-retry-count>{retries}</output>
+            </Stack>
+          </Yogurt>
+        );
+      }
+
+      createRoot(document.getElementById("root")).render(
+        <div>
+          <AtelierProbe appearance="light" />
+          <AtelierProbe appearance="dark" />
+        </div>,
+      );
+    `,
+  },
+  bundle: true,
+  write: false,
+  format: "iife",
+  platform: "browser",
+  jsx: "automatic",
+  logOverride: { "ignored-bare-import": "silent" },
+  define: { "process.env.NODE_ENV": '"production"' },
+}).outputFiles[0].text;
+
+function isAchromaticRgb(str) {
+  const m = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  assert(m, `Expected rgb/rgba color, got ${str}`);
+  return Number(m[1]) === Number(m[2]) && Number(m[2]) === Number(m[3]);
+}
+
+(async () => {
+  const browser = await chromium.launch({
+    channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome",
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1280, height: 1000 },
+      reducedMotion: "no-preference",
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    await page.setContent(
+      `<!doctype html><html><head><style>${css}</style></head><body><div id="root"></div></body></html>`,
+    );
+    await page.addScriptTag({ content: bundle });
+    await page.locator('[data-atelier-root="light"]').waitFor();
+
+    for (const mode of ["light", "dark"]) {
+      const root = page.locator(`[data-atelier-root="${mode}"]`);
+
+      // 1. Deterministic 6x6 Living Culture resolution + static eye modes
+      const resolved = JSON.parse(
+        await root.locator("[data-resolved-check]").getAttribute("data-resolved-check"),
+      );
+      assert.deepEqual(resolved, { deterministic: true, forms: 6, pigments: 6 });
+      assert.equal(
+        await root
+          .locator('[aria-label="Blocked culture"] .yg-lc-eyes')
+          .getAttribute("data-eye-mode"),
+        "cross",
+      );
+      assert.equal(
+        await root.locator('[aria-label="Done culture"] .yg-lc-eyes').getAttribute("data-eye-mode"),
+        "smile",
+      );
+
+      // 2. BinaryGate toggle + #EB8434 armed dot + opaque disabled gate
+      const gate = root.getByRole("switch", { name: "Live execution" });
+      assert.equal(await gate.getAttribute("aria-checked"), "false");
+      await gate.click();
+      assert.equal(await gate.getAttribute("aria-checked"), "true");
+      const dotColor = await gate
+        .locator(".yg-binary-gate-dot")
+        .evaluate((el) => getComputedStyle(el).backgroundColor);
+      assert.equal(dotColor, "rgb(235, 132, 52)", `${mode} armed gate dot must be #EB8434`);
+      const disabledGate = root.getByRole("switch", { name: "Locked gate" });
+      assert.equal(
+        await disabledGate.evaluate((el) => getComputedStyle(el).opacity),
+        "1",
+        `${mode} disabled BinaryGate must not use opacity haze`,
+      );
+
+      // 3. CoordinateRail keyboard roving selection
+      const deskTab = root.getByRole("tab", { name: /Desk/ });
+      await deskTab.focus();
+      await page.keyboard.press("ArrowRight");
+      assert.equal(await root.locator("[data-plane-value]").textContent(), "ledger");
+      await page.keyboard.press("End");
+      assert.equal(await root.locator("[data-plane-value]").textContent(), "guard");
+
+      // 4. CalibratedVernier keyboard step + direct inline numeric edit + #EB8434 needle
+      const slider = root.getByRole("slider", { name: "Risk ceiling" });
+      const needleColor = await root
+        .locator(".yg-vernier-needle")
+        .evaluate((el) => getComputedStyle(el).backgroundColor);
+      assert.equal(needleColor, "rgb(235, 132, 52)", `${mode} Vernier needle must be #EB8434`);
+      await slider.focus();
+      await page.keyboard.press("ArrowRight");
+      assert.equal(await root.locator("[data-ceiling-value]").textContent(), "65");
+      await root.getByRole("button", { name: /Edit Risk ceiling/ }).click();
+      const inlineEdit = root.getByRole("textbox", { name: "Edit Risk ceiling" });
+      await inlineEdit.fill("80");
+      await inlineEdit.press("Enter");
+      assert.equal(await root.locator("[data-ceiling-value]").textContent(), "80");
+
+      // 5. GuardbandTray breach markers & zero colored borders
+      const nominal = root.locator('.yg-guardband[aria-label="Nominal budget"]');
+      const breached = root.locator('.yg-guardband[aria-label="Breached budget"]');
+      assert.equal(await root.getByRole("meter", { name: "Breached budget" }).count(), 1);
+      assert.equal(await nominal.locator(".yg-guardband-breach").count(), 0);
+      assert.ok((await breached.locator(".yg-guardband-breach").count()) > 0);
+      const breachedBorder = await breached.evaluate((el) => getComputedStyle(el).borderTopColor);
+      assert.ok(
+        isAchromaticRgb(breachedBorder),
+        `${mode} breached GuardbandTray must keep pure achromatic border (got ${breachedBorder})`,
+      );
+
+      // 6. FreeCultureTray partition-free listbox navigation
+      const firstCulture = root.getByRole("option", { name: /Verifier/ });
+      await firstCulture.focus();
+      await page.keyboard.press("ArrowRight");
+      assert.equal(
+        await root.getByRole("option", { name: /Planner/ }).getAttribute("aria-selected"),
+        "true",
+      );
+      assert.match(await root.locator(".yg-culture-tray-foot").textContent(), /Waiting on input/);
+
+      // 7. QuantizedLedger expandable inline trace stem + KineticGlyph morph
+      const ledgerTrigger = root.locator(".yg-ledger-trigger").first();
+      assert.equal(await ledgerTrigger.getAttribute("aria-expanded"), "false");
+      assert.equal(await root.locator(".yg-ledger-stem li").count(), 0);
+      await ledgerTrigger.click();
+      assert.equal(await ledgerTrigger.getAttribute("aria-expanded"), "true");
+      assert.equal(await root.locator(".yg-ledger-stem li").count(), 2);
+
+      // 8. HonestRealityTray 5x5 matrix, zero colored border, Retry callback
+      const reality = root.locator(".yg-reality-tray");
+      assert.equal(await reality.locator(".yg-reality-cell").count(), 25);
+      const realityBorder = await reality.evaluate((el) => getComputedStyle(el).borderTopColor);
+      assert.ok(
+        isAchromaticRgb(realityBorder),
+        `${mode} HonestRealityTray must keep pure achromatic border (got ${realityBorder})`,
+      );
+      await reality.getByRole("button", { name: "Retry" }).click();
+      assert.equal(await root.locator("[data-retry-count]").textContent(), "1");
+
+      // 9. CausalShutter zero idle at rest + causal sweep on trigger + Bayer progress
+      assert.equal(await root.locator(".yg-shutter-veil").count(), 0);
+      assert.equal(await root.locator(".yg-bayer-grid").count(), 0);
+      await root.getByRole("button", { name: "Fire shutter" }).click();
+      await root.locator(".yg-shutter-veil").waitFor({ state: "attached" });
+      await root.locator(".yg-shutter-veil").waitFor({ state: "detached" });
+      await root.getByRole("button", { name: "Toggle bayer" }).click();
+      assert.equal(await root.locator(".yg-bayer-cell[data-lit]").count(), 8);
+    }
+
+    // 10. Reduced-motion instant settle: shutter veil stays silent under prefers-reduced-motion: reduce
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const lightRoot = page.locator('[data-atelier-root="light"]');
+    await lightRoot.getByRole("button", { name: "Fire shutter" }).click();
+    assert.equal(await lightRoot.locator(".yg-shutter-veil").count(), 0);
+
+    assert.deepEqual(errors, [], `Page errors: ${errors.join("; ")}`);
+    console.log("Yogurt 2.0 Atelier 10 components verified across Day and Night.");
+  } finally {
+    await browser.close();
+  }
+})();

@@ -510,6 +510,56 @@
     "treatment": "Track active step progress and animate verified checkmarks on completion."
   },
   {
+    "id": "kinetic-glyph",
+    "role": "Direct",
+    "treatment": "Morph vector strokes deterministically across + / − / × / * / = and settle cleanly under reduced motion."
+  },
+  {
+    "id": "causal-shutter",
+    "role": "Outcome",
+    "treatment": "Fire a single directional optical shutter or progress-bound 4x4 Bayer sweep with zero idle loops."
+  },
+  {
+    "id": "binary-gate",
+    "role": "Selection",
+    "treatment": "Glide the matte carriage between 0 and armed •1 with crisp indicator spring timing."
+  },
+  {
+    "id": "coordinate-rail",
+    "role": "Selection",
+    "treatment": "Track the selected indexed coordinate with a single monochrome spring carriage."
+  },
+  {
+    "id": "calibrated-vernier",
+    "role": "Direct",
+    "treatment": "Follow pointer and keyboard input immediately with the single Matte Mandarin needle and commit inline edits cleanly."
+  },
+  {
+    "id": "guardband-tray",
+    "role": "Still",
+    "treatment": "Keep quantized slots stable and swap only breached positions to Oxide Crimson × markers."
+  },
+  {
+    "id": "living-culture-avatar",
+    "role": "Presence",
+    "treatment": "Drive volume-preserving soft-body contour and secondary eye-lag across six causal states, pausing offscreen and under reduced motion."
+  },
+  {
+    "id": "free-culture-tray",
+    "role": "Presence",
+    "treatment": "Coordinate living culture selection and optional external gaze on one partition-free matte tray."
+  },
+  {
+    "id": "quantized-ledger",
+    "role": "Layer",
+    "treatment": "Toggle inline causal trace stems with a + to − glyph morph without shifting neighboring columns."
+  },
+  {
+    "id": "honest-reality-tray",
+    "role": "Outcome",
+    "treatment": "Hold the 5x5 × unavailable matrix still until the host confirms recovery from Retry."
+  },
+  {
     "id": "project-settings",
     "treatment": "Keep settings stable during save, preserve draft after errors and show host-confirmed success.",
     "role": "Composition"

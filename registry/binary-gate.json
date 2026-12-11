@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "binary-gate",
+  "type": "registry:ui",
+  "title": "BinaryGate",
+  "description": "Physical flat-matte [ 0 | •1 ] armed switch with spring carriage and Matte Mandarin armed dot.",
+  "files": [
+    {
+      "path": "ui/binary-gate.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { BinaryGate } from \"@openboa/yogurt/binary-gate\";\n"
+    }
+  ]
+}

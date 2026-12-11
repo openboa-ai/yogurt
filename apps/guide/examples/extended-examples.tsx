@@ -2,6 +2,7 @@ import * as Y from "@openboa/yogurt";
 import { useState } from "react";
 import samples from "../../../catalog/specimens/components.json";
 import { sectionHref } from "../routing";
+import { AtelierExample } from "./atelier-examples";
 import { MatrixRow, SpecimenMatrix } from "./ui-examples";
 
 const projects: { id: Y.Project; label: string }[] = [
@@ -522,6 +523,17 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
           ]}
         />
       );
+    case "kinetic-glyph":
+    case "causal-shutter":
+    case "binary-gate":
+    case "coordinate-rail":
+    case "calibrated-vernier":
+    case "guardband-tray":
+    case "living-culture-avatar":
+    case "free-culture-tray":
+    case "quantized-ledger":
+    case "honest-reality-tray":
+      return <AtelierExample id={id} />;
     default:
       throw new Error(`Missing example for ${id}`);
   }

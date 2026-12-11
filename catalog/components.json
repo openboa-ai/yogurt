@@ -2481,5 +2481,251 @@
     "status": "stable",
     "zRole": "z-raised",
     "densitySupport": true
+  },
+  {
+    "id": "kinetic-glyph",
+    "name": "KineticGlyph",
+    "family": "Foundations",
+    "module": "atelier",
+    "description": "Vector 8-glyph causal instrument (. + − = × * 1 0) with deterministic state morphs.",
+    "guidance": {
+      "useWhen": "Signal expansion (+ to −), dismissal (+ to ×), receipt verification (* to =), or datum focus lock using one geometric vector glyph.",
+      "combineWith": [
+        "button",
+        "quantized-ledger"
+      ],
+      "avoid": "Do not tile decorative glyphs as background wallpaper or pair more than one glyph per UI slot.",
+      "verify": [
+        "state morph",
+        "reduced motion",
+        "accessible label when standalone"
+      ]
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
+  },
+  {
+    "id": "causal-shutter",
+    "name": "CausalShutter",
+    "family": "Foundations",
+    "module": "atelier",
+    "description": "Directional optical glyph shutter and 4x4 Matte Mandarin Bayer commitment sweep with zero idle motion.",
+    "guidance": {
+      "useWhen": "Mark a deliberate view polarity switch with a brief directional glyph shutter or track physical hold commitment with a 4x4 Bayer sweep.",
+      "combineWith": [
+        "coordinate-rail",
+        "hold-button"
+      ],
+      "avoid": "Do not run idle looping sweeps when no transition or commitment is in progress.",
+      "verify": [
+        "zero idle motion",
+        "trigger sweep",
+        "bayer progress",
+        "reduced motion"
+      ]
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-ground",
+    "densitySupport": true
+  },
+  {
+    "id": "binary-gate",
+    "name": "BinaryGate",
+    "family": "Forms",
+    "module": "atelier",
+    "description": "Physical flat-matte [ 0 | •1 ] armed switch with spring carriage and Matte Mandarin armed dot.",
+    "guidance": {
+      "useWhen": "Arm or disarm a consequential binary state using crisp 0/1 physical matte feedback instead of an oval pill toggle.",
+      "combineWith": [
+        "calibrated-vernier",
+        "guardband-tray"
+      ],
+      "avoid": "Do not use for multi-option selection; use CoordinateRail when choosing among two to four named modes.",
+      "verify": [
+        "checked and unchecked",
+        "keyboard toggle",
+        "disabled recess"
+      ]
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-recessed",
+    "densitySupport": true
+  },
+  {
+    "id": "coordinate-rail",
+    "name": "CoordinateRail",
+    "family": "Navigation",
+    "module": "atelier",
+    "description": "Hairline-indexed 01 / 02 / 03 spring-carriage selector for two to four direct choices.",
+    "guidance": {
+      "useWhen": "Expose two to four primary modes or views directly on the surface with tabular indices and pure monochrome selection.",
+      "combineWith": [
+        "causal-shutter",
+        "binary-gate"
+      ],
+      "avoid": "Do not flood the active carriage with brand orange or cram more than five choices into one rail.",
+      "verify": [
+        "roving arrow keys",
+        "disabled option",
+        "spring carriage alignment"
+      ]
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-recessed",
+    "densitySupport": true
+  },
+  {
+    "id": "calibrated-vernier",
+    "name": "CalibratedVernier",
+    "family": "Forms",
+    "module": "atelier",
+    "description": "Direct-editable numeric readout fused with a monochrome tick ruler and single Matte Mandarin needle.",
+    "guidance": {
+      "useWhen": "Tune a bounded threshold, ceiling, or allocation where both tactile sweeping and exact numeric entry matter.",
+      "combineWith": [
+        "guardband-tray",
+        "free-culture-tray"
+      ],
+      "avoid": "Do not separate the numeric input and slider into redundant stacked fields.",
+      "verify": [
+        "pointer drag",
+        "keyboard stepping",
+        "inline direct edit",
+        "disabled state"
+      ]
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-recessed",
+    "densitySupport": true
+  },
+  {
+    "id": "guardband-tray",
+    "name": "GuardbandTray",
+    "family": "Data",
+    "module": "atelier",
+    "description": "Borderless 16-dot threshold gauge with Oxide Crimson × breach markers and honest headroom readout.",
+    "guidance": {
+      "useWhen": "Compare an observed metric against an operational limit without colored alert borders.",
+      "combineWith": [
+        "calibrated-vernier",
+        "honest-reality-tray"
+      ],
+      "avoid": "Do not add colored borders or fabricate a zero reading when data is unavailable.",
+      "verify": [
+        "within limit",
+        "breached markers",
+        "zero colored borders"
+      ]
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-recessed",
+    "densitySupport": true
+  },
+  {
+    "id": "living-culture-avatar",
+    "name": "LivingCultureAvatar",
+    "exports": [
+      "resolveLivingCulture"
+    ],
+    "family": "Identity & conversation",
+    "module": "living-culture",
+    "description": "Unnamed composable 6x6 organic living culture avatar with soft-body physics and six causal states.",
+    "guidance": {
+      "useWhen": "Represent an autonomous worker deterministically across the 6 organic forms and 6 mineral pigments with live state choreography.",
+      "combineWith": [
+        "free-culture-tray",
+        "calibrated-vernier"
+      ],
+      "avoid": "Do not hardcode fixed character names into host UI or trap individual avatars inside bordered cards.",
+      "verify": [
+        "deterministic seed resolution",
+        "all six causal states",
+        "reduced motion",
+        "offscreen pause"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
+  },
+  {
+    "id": "free-culture-tray",
+    "name": "FreeCultureTray",
+    "family": "Agent orchestration",
+    "module": "atelier-instruments",
+    "description": "Partition-free recessed matte stage hosting unnamed living cultures with roving keyboard selection.",
+    "guidance": {
+      "useWhen": "Present active autonomous workers side by side on one recessed matte surface without individual avatar boxes.",
+      "combineWith": [
+        "living-culture-avatar",
+        "calibrated-vernier"
+      ],
+      "avoid": "Do not draw card partitions between living cultures or omit plain operational state labels.",
+      "verify": [
+        "keyboard listbox navigation",
+        "selection status line",
+        "external gaze coupling"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-recessed",
+    "densitySupport": true
+  },
+  {
+    "id": "quantized-ledger",
+    "name": "QuantizedLedger",
+    "family": "Data",
+    "module": "atelier-instruments",
+    "description": "Hairline-divided ledger with embedded 10-bead monochrome magnitude tracks and inline causal trace stems.",
+    "guidance": {
+      "useWhen": "Present observed items with relative magnitude and expandable provenance steps without heavy table chrome or pill badges.",
+      "combineWith": [
+        "kinetic-glyph",
+        "guardband-tray"
+      ],
+      "avoid": "Do not wrap rows in nested cards or hide primary numbers inside collapsed traces.",
+      "verify": [
+        "bead quantization",
+        "inline trace expand and collapse",
+        "narrow viewport layout"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-ground",
+    "densitySupport": true
+  },
+  {
+    "id": "honest-reality-tray",
+    "name": "HonestRealityTray",
+    "family": "Feedback",
+    "module": "atelier-instruments",
+    "description": "Borderless 5x5 × unavailable or stale reality tray with elapsed age and immediate recovery action.",
+    "guidance": {
+      "useWhen": "Communicate unavailable, stale, or breached telemetry honestly alongside elapsed time and a direct Retry action.",
+      "combineWith": [
+        "guardband-tray",
+        "quantized-ledger"
+      ],
+      "avoid": "Do not coerce missing telemetry into a reassuring zero or draw red alert borders.",
+      "verify": [
+        "unavailable and stale tones",
+        "retry callback",
+        "zero colored borders"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-recessed",
+    "densitySupport": true
   }
 ]

@@ -65,6 +65,7 @@ const checks = [
   "checks/web-phase23-verify.cjs",
   "checks/web-surface-rubric-gates.cjs",
   "checks/web-v1-foundation.cjs",
+  "checks/web-yogurt-2-atelier.cjs",
 ];
 
 const filters = process.argv.slice(2);
