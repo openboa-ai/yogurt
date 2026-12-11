@@ -50,6 +50,7 @@ const bundle = buildSync({
         const [gaze, setGaze] = useState(null);
         const [fracValue, setFracValue] = useState(0.5);
         const [sciValue, setSciValue] = useState(1e-7);
+        const [rtlVernier, setRtlVernier] = useState(50);
         const [lockCeiling, setLockCeiling] = useState(false);
         const [selectedCulture, setSelectedCulture] = useState("worker-a");
         const [glyph, setGlyph] = useState("plus");
@@ -252,6 +253,15 @@ const bundle = buildSync({
                     { id: "guard", label: "Guardbands" },
                   ]}
                 />
+                <CalibratedVernier
+                  label="RTL vernier"
+                  value={rtlVernier}
+                  min={0}
+                  max={100}
+                  step={5}
+                  onValueChange={setRtlVernier}
+                />
+                <output data-rtl-vernier>{rtlVernier}</output>
               </div>
             </Stack>
           </Yogurt>
@@ -526,6 +536,17 @@ function isAchromaticRgb(str) {
         };
       });
       assert.deepEqual(rtlCheck, { gateInside: true, railInside: true, railAligned: true });
+
+      // RTL CalibratedVernier pointer click on right end hits minimum (0), left end hits maximum (100)
+      const rtlTrack = root
+        .locator("[data-rtl-probe]")
+        .getByRole("slider", { name: "RTL vernier" });
+      await rtlTrack.scrollIntoViewIfNeeded();
+      const rtlBox = await rtlTrack.boundingBox();
+      await page.mouse.click(rtlBox.x + rtlBox.width - 2, rtlBox.y + rtlBox.height / 2);
+      assert.equal(await root.locator("[data-rtl-vernier]").textContent(), "0");
+      await page.mouse.click(rtlBox.x + 2, rtlBox.y + rtlBox.height / 2);
+      assert.equal(await root.locator("[data-rtl-vernier]").textContent(), "100");
     }
 
     // 10. Reduced-motion instant settle: shutter veil stays silent under prefers-reduced-motion: reduce

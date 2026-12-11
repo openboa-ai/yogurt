@@ -362,6 +362,9 @@
     transform: translateX(-50%);
     pointer-events: none;
   }
+  .yg-vernier:dir(rtl) .yg-vernier-needle {
+    transform: translateX(50%);
+  }
   .yg-vernier[data-disabled] .yg-vernier-needle {
     background: var(--yg-state-disabled-fg);
   }

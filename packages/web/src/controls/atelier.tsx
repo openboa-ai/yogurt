@@ -315,9 +315,18 @@ export interface CoordinateRailProps {
   className?: string;
 }
 
-function railKeyStep(key: string): "next" | "prev" | "first" | "last" | null {
-  if (key === "ArrowRight" || key === "ArrowDown") return "next";
-  if (key === "ArrowLeft" || key === "ArrowUp") return "prev";
+function isElementRtl(node: Element | null): boolean {
+  return (
+    node !== null &&
+    typeof window !== "undefined" &&
+    typeof window.getComputedStyle === "function" &&
+    window.getComputedStyle(node).direction === "rtl"
+  );
+}
+
+function railKeyStep(key: string, rtl: boolean): "next" | "prev" | "first" | "last" | null {
+  if (key === "ArrowDown" || (rtl ? key === "ArrowLeft" : key === "ArrowRight")) return "next";
+  if (key === "ArrowUp" || (rtl ? key === "ArrowRight" : key === "ArrowLeft")) return "prev";
   if (key === "Home") return "first";
   if (key === "End") return "last";
   return null;
@@ -352,7 +361,7 @@ export function CoordinateRail({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const action = railKeyStep(event.key);
+    const action = railKeyStep(event.key, isElementRtl(event.currentTarget));
     if (!action) return;
     event.preventDefault();
     if (action === "next") moveFocus(index, 1);
@@ -423,25 +432,19 @@ function resolveVernierKeyValue(
   max: number,
   step: number,
   largeStep: number,
+  rtl: boolean,
 ): number | null {
-  switch (key) {
-    case "ArrowRight":
-    case "ArrowUp":
-      return clamped + step;
-    case "ArrowLeft":
-    case "ArrowDown":
-      return clamped - step;
-    case "PageUp":
-      return clamped + largeStep;
-    case "PageDown":
-      return clamped - largeStep;
-    case "Home":
-      return min;
-    case "End":
-      return max;
-    default:
-      return null;
+  if (key === "ArrowUp" || (rtl ? key === "ArrowLeft" : key === "ArrowRight")) {
+    return clamped + step;
   }
+  if (key === "ArrowDown" || (rtl ? key === "ArrowRight" : key === "ArrowLeft")) {
+    return clamped - step;
+  }
+  if (key === "PageUp") return clamped + largeStep;
+  if (key === "PageDown") return clamped - largeStep;
+  if (key === "Home") return min;
+  if (key === "End") return max;
+  return null;
 }
 
 const NUMERIC_DRAFT_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
@@ -538,10 +541,11 @@ export function CalibratedVernier({
     if (!track) return;
     const rect = track.getBoundingClientRect();
     if (rect.width <= 0) return;
-    const norm = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const screenNorm = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const norm = isElementRtl(track) ? 1 - screenNorm : screenNorm;
     const next = quantize(min + norm * span);
     if (next !== clamped) onValueChange(next);
-    onGazeChange?.(norm * 2 - 1);
+    onGazeChange?.(screenNorm * 2 - 1);
   }
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
@@ -569,7 +573,15 @@ export function CalibratedVernier({
   function handleSliderKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (disabled) return;
     const largeStep = Math.max(step, quantize(min + span * 0.1) - min);
-    const raw = resolveVernierKeyValue(event.key, clamped, min, max, step, largeStep);
+    const raw = resolveVernierKeyValue(
+      event.key,
+      clamped,
+      min,
+      max,
+      step,
+      largeStep,
+      isElementRtl(trackRef.current),
+    );
     if (raw === null) return;
     event.preventDefault();
     const next = quantize(raw);

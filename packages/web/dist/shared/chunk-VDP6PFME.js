@@ -251,9 +251,12 @@ function BinaryGate({
     )
   ] });
 }
-function railKeyStep(key) {
-  if (key === "ArrowRight" || key === "ArrowDown") return "next";
-  if (key === "ArrowLeft" || key === "ArrowUp") return "prev";
+function isElementRtl(node) {
+  return node !== null && typeof window !== "undefined" && typeof window.getComputedStyle === "function" && window.getComputedStyle(node).direction === "rtl";
+}
+function railKeyStep(key, rtl) {
+  if (key === "ArrowDown" || (rtl ? key === "ArrowLeft" : key === "ArrowRight")) return "next";
+  if (key === "ArrowUp" || (rtl ? key === "ArrowRight" : key === "ArrowLeft")) return "prev";
   if (key === "Home") return "first";
   if (key === "End") return "last";
   return null;
@@ -284,7 +287,7 @@ function CoordinateRail({
     }
   }
   function handleKeyDown(event, index) {
-    const action = railKeyStep(event.key);
+    const action = railKeyStep(event.key, isElementRtl(event.currentTarget));
     if (!action) return;
     event.preventDefault();
     if (action === "next") moveFocus(index, 1);
@@ -341,25 +344,18 @@ var VERNIER_TICKS = Array.from({ length: 25 }, (_, pos) => ({
   ratio: pos / 24,
   major: pos % 6 === 0
 }));
-function resolveVernierKeyValue(key, clamped, min, max, step, largeStep) {
-  switch (key) {
-    case "ArrowRight":
-    case "ArrowUp":
-      return clamped + step;
-    case "ArrowLeft":
-    case "ArrowDown":
-      return clamped - step;
-    case "PageUp":
-      return clamped + largeStep;
-    case "PageDown":
-      return clamped - largeStep;
-    case "Home":
-      return min;
-    case "End":
-      return max;
-    default:
-      return null;
+function resolveVernierKeyValue(key, clamped, min, max, step, largeStep, rtl) {
+  if (key === "ArrowUp" || (rtl ? key === "ArrowLeft" : key === "ArrowRight")) {
+    return clamped + step;
   }
+  if (key === "ArrowDown" || (rtl ? key === "ArrowRight" : key === "ArrowLeft")) {
+    return clamped - step;
+  }
+  if (key === "PageUp") return clamped + largeStep;
+  if (key === "PageDown") return clamped - largeStep;
+  if (key === "Home") return min;
+  if (key === "End") return max;
+  return null;
 }
 var NUMERIC_DRAFT_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
 function countDecimalPlaces(num) {
@@ -429,10 +425,11 @@ function CalibratedVernier({
     if (!track) return;
     const rect = track.getBoundingClientRect();
     if (rect.width <= 0) return;
-    const norm = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const screenNorm = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const norm = isElementRtl(track) ? 1 - screenNorm : screenNorm;
     const next = quantize(min + norm * span);
     if (next !== clamped) onValueChange(next);
-    onGazeChange?.(norm * 2 - 1);
+    onGazeChange?.(screenNorm * 2 - 1);
   }
   function handlePointerDown(event) {
     if (disabled) return;
@@ -456,7 +453,15 @@ function CalibratedVernier({
   function handleSliderKeyDown(event) {
     if (disabled) return;
     const largeStep = Math.max(step, quantize(min + span * 0.1) - min);
-    const raw = resolveVernierKeyValue(event.key, clamped, min, max, step, largeStep);
+    const raw = resolveVernierKeyValue(
+      event.key,
+      clamped,
+      min,
+      max,
+      step,
+      largeStep,
+      isElementRtl(trackRef.current)
+    );
     if (raw === null) return;
     event.preventDefault();
     const next = quantize(raw);
