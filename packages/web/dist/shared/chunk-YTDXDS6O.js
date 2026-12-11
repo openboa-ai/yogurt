@@ -361,6 +361,7 @@ function resolveVernierKeyValue(key, clamped, min, max, step, largeStep) {
       return null;
   }
 }
+var NUMERIC_DRAFT_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
 function countDecimalPlaces(num) {
   if (!Number.isFinite(num)) return 0;
   const text = num.toString().toLowerCase();
@@ -370,6 +371,16 @@ function countDecimalPlaces(num) {
     return frac + Number.parseInt(expPart, 10);
   }
   return text.includes(".") ? text.split(".")[1]?.length ?? 0 : 0;
+}
+function parseVernierDraft(raw, unit) {
+  let text = raw.trim().replace(/\u2212/g, "-").replace(/,/g, "");
+  const trimmedUnit = unit.trim();
+  if (trimmedUnit && text.toLowerCase().endsWith(trimmedUnit.toLowerCase())) {
+    text = text.slice(0, -trimmedUnit.length).trim();
+  }
+  if (!NUMERIC_DRAFT_RE.test(text)) return null;
+  const parsed = Number(text);
+  return Number.isFinite(parsed) ? parsed : null;
 }
 function CalibratedVernier({
   label,
@@ -391,17 +402,21 @@ function CalibratedVernier({
   const [draft, setDraft] = useState("");
   const labelId = useId();
   useEffect(() => {
+    if (disabled) {
+      setEditing(false);
+      return;
+    }
     if (!editing) return;
     editInputRef.current?.focus();
     editInputRef.current?.select();
-  }, [editing]);
+  }, [disabled, editing]);
   const span = Math.max(step, max - min);
   const clamped = Math.max(min, Math.min(max, value));
   const ratio = (clamped - min) / span;
   const pct = Number((ratio * 100).toFixed(3));
   const formatted = formatValue ? formatValue(clamped) : `${clamped}${unit ? ` ${unit}` : ""}`;
   const decimals = Math.min(
-    10,
+    15,
     Math.max(countDecimalPlaces(step), countDecimalPlaces(min), countDecimalPlaces(max))
   );
   function quantize(raw) {
@@ -448,9 +463,12 @@ function CalibratedVernier({
     if (next !== clamped) onValueChange(next);
   }
   function commitDraft() {
-    const parsed = Number.parseFloat(draft.replace(/[^0-9.-]/g, ""));
-    if (Number.isFinite(parsed)) {
-      onValueChange(quantize(parsed));
+    if (!disabled) {
+      const parsed = parseVernierDraft(draft, unit);
+      if (parsed !== null) {
+        const next = quantize(parsed);
+        if (next !== clamped) onValueChange(next);
+      }
     }
     setEditing(false);
   }
@@ -463,7 +481,7 @@ function CalibratedVernier({
       children: [
         /* @__PURE__ */ jsxs("div", { className: "yg-vernier-head", children: [
           /* @__PURE__ */ jsx("span", { id: labelId, className: "yg-vernier-label", children: label }),
-          editing ? /* @__PURE__ */ jsx(
+          editing && !disabled ? /* @__PURE__ */ jsx(
             "input",
             {
               ref: editInputRef,
@@ -471,6 +489,7 @@ function CalibratedVernier({
               inputMode: "decimal",
               className: "yg-vernier-input",
               "aria-label": `Edit ${label}`,
+              disabled,
               value: draft,
               onChange: (event) => setDraft(event.target.value),
               onBlur: commitDraft,
@@ -547,6 +566,62 @@ function CalibratedVernier({
   );
 }
 var GUARDBAND_SLOT_IDS = Array.from({ length: 32 }, (_, pos) => `gb-${pos}`);
+function resolveGuardbandScale(value, limit, max) {
+  if (Number.isFinite(max) && max > 0) return max;
+  const maxLimit = Number.isFinite(limit) && limit > 0 ? limit : 0;
+  const maxValue = Number.isFinite(value) && value > 0 ? value : 0;
+  return Math.max(1, maxLimit, maxValue);
+}
+function buildUnavailableGuardband(value, limit, safeMax, safeSlots, suffix) {
+  const hasValue = Number.isFinite(value);
+  const hasLimit = Number.isFinite(limit);
+  const clampedLimit = hasLimit ? Math.max(0, Math.min(safeMax, limit)) : 0;
+  const limitSlot = hasLimit ? Math.round(clampedLimit / safeMax * safeSlots) : null;
+  const valueLabel = hasValue ? `${value}${suffix}` : "\xD7 unavailable";
+  const limitLabel = hasLimit ? `${limit}${suffix}` : "\xD7 unavailable";
+  return {
+    unavailable: true,
+    breached: false,
+    safeMax,
+    clampedValue: 0,
+    clampedLimit,
+    visualFilledSlots: 0,
+    visualLimitSlot: limitSlot,
+    readingText: `${valueLabel} / ${limitLabel}`,
+    statusText: "\xD7 reading unavailable",
+    meterText: `Reading unavailable (${valueLabel} of ${limitLabel} limit)`
+  };
+}
+function resolveGuardbandState(value, limit, max, safeSlots, suffix) {
+  const safeMax = resolveGuardbandScale(value, limit, max);
+  if (!Number.isFinite(value) || !Number.isFinite(limit)) {
+    return buildUnavailableGuardband(value, limit, safeMax, safeSlots, suffix);
+  }
+  const clampedValue = Math.max(0, Math.min(safeMax, value));
+  const clampedLimit = Math.max(0, Math.min(safeMax, limit));
+  const filledSlots = Math.round(clampedValue / safeMax * safeSlots);
+  const limitSlot = Math.round(clampedLimit / safeMax * safeSlots);
+  const breached = value > limit;
+  const visualLimitSlot = breached ? Math.min(limitSlot, safeSlots - 1) : limitSlot;
+  const visualFilledSlots = breached ? Math.max(filledSlots, visualLimitSlot + 1) : filledSlots;
+  const deltaDecimals = Math.min(
+    15,
+    Math.max(4, countDecimalPlaces(value), countDecimalPlaces(limit))
+  );
+  const delta = Number(Math.abs(value - limit).toFixed(deltaDecimals));
+  return {
+    unavailable: false,
+    breached,
+    safeMax,
+    clampedValue,
+    clampedLimit,
+    visualFilledSlots,
+    visualLimitSlot,
+    readingText: `${value}${suffix} / ${limit}${suffix}`,
+    statusText: breached ? `\xD7 +${delta}${suffix} over guardband` : `= ${delta}${suffix} headroom`,
+    meterText: `${value}${suffix} of ${limit}${suffix} limit`
+  };
+}
 function GuardbandTray({
   label,
   value,
@@ -557,54 +632,38 @@ function GuardbandTray({
   detail,
   className
 }) {
-  const safeMax = Math.max(1, max);
   const safeSlots = Math.max(4, Math.min(32, Math.round(slots)));
-  const actualValue = Number.isFinite(value) ? value : 0;
-  const actualLimit = Number.isFinite(limit) ? limit : 0;
-  const clampedValue = Math.max(0, Math.min(safeMax, actualValue));
-  const clampedLimit = Math.max(0, Math.min(safeMax, actualLimit));
-  const filledSlots = Math.round(clampedValue / safeMax * safeSlots);
-  const limitSlot = Math.round(clampedLimit / safeMax * safeSlots);
-  const breached = actualValue > actualLimit;
-  const visualLimitSlot = breached ? Math.min(limitSlot, safeSlots - 1) : limitSlot;
-  const visualFilledSlots = breached ? Math.max(filledSlots, visualLimitSlot + 1) : filledSlots;
   const suffix = unit ? ` ${unit}` : "";
-  const delta = Number(Math.abs(actualValue - actualLimit).toFixed(4));
-  const statusText = breached ? `\xD7 +${delta}${suffix} over guardband` : `= ${delta}${suffix} headroom`;
+  const state = resolveGuardbandState(value, limit, max, safeSlots, suffix);
   const activeSlots = GUARDBAND_SLOT_IDS.slice(0, safeSlots);
   return /* @__PURE__ */ jsxs(
     "section",
     {
       className: cx("yg-guardband", className),
-      "data-breached": breached || void 0,
+      "data-breached": state.breached || void 0,
+      "data-unavailable": state.unavailable || void 0,
       "aria-label": label,
       children: [
-        /* @__PURE__ */ jsx(
+        !state.unavailable && /* @__PURE__ */ jsx(
           "meter",
           {
             className: "yg-guardband-meter",
             "aria-label": label,
             min: 0,
-            max: safeMax,
-            high: clampedLimit,
-            value: clampedValue,
-            children: `${actualValue}${suffix} of ${actualLimit}${suffix} limit`
+            max: state.safeMax,
+            high: state.clampedLimit,
+            value: state.clampedValue,
+            children: state.meterText
           }
         ),
         /* @__PURE__ */ jsxs("div", { className: "yg-guardband-head", children: [
           /* @__PURE__ */ jsx("span", { className: "yg-guardband-label", children: label }),
-          /* @__PURE__ */ jsxs("span", { className: "yg-guardband-reading", children: [
-            actualValue,
-            suffix,
-            " / ",
-            actualLimit,
-            suffix
-          ] })
+          /* @__PURE__ */ jsx("span", { className: "yg-guardband-reading", children: state.readingText })
         ] }),
         /* @__PURE__ */ jsx("div", { className: "yg-guardband-bar", "aria-hidden": "true", children: activeSlots.map((slotId, idx) => {
-          const filled = idx < visualFilledSlots;
-          const isOver = breached && filled && idx >= visualLimitSlot;
-          const isThreshold = idx === visualLimitSlot;
+          const filled = idx < state.visualFilledSlots;
+          const isOver = state.breached && filled && state.visualLimitSlot !== null && idx >= state.visualLimitSlot;
+          const isThreshold = state.visualLimitSlot !== null && idx === state.visualLimitSlot;
           return /* @__PURE__ */ jsx(
             "span",
             {
@@ -618,7 +677,15 @@ function GuardbandTray({
           );
         }) }),
         /* @__PURE__ */ jsxs("div", { className: "yg-guardband-foot", children: [
-          /* @__PURE__ */ jsx("span", { className: "yg-guardband-status", "data-breached": breached || void 0, children: statusText }),
+          /* @__PURE__ */ jsx(
+            "span",
+            {
+              className: "yg-guardband-status",
+              "data-breached": state.breached || void 0,
+              "data-unavailable": state.unavailable || void 0,
+              children: state.statusText
+            }
+          ),
           detail && /* @__PURE__ */ jsx("span", { className: "yg-meta", children: detail })
         ] })
       ]

@@ -133,6 +133,16 @@
     color: var(--yg-text-subtle);
     cursor: pointer;
   }
+  .yg-binary-gate:focus-visible {
+    box-shadow: var(--yg-optical-recess), 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
+  }
+  @media (forced-colors: active) {
+    .yg-binary-gate:focus-visible {
+      outline: var(--boa-stroke-focus) solid CanvasText;
+      outline-offset: 2px;
+      box-shadow: none;
+    }
+  }
   .yg-binary-gate:disabled {
     background: var(--yg-state-disabled-bg);
     color: var(--yg-state-disabled-fg);
@@ -449,6 +459,9 @@
   }
   .yg-guardband-status[data-breached] {
     color: var(--yg-danger);
+  }
+  .yg-guardband-status[data-unavailable] {
+    color: var(--yg-warning);
   }
 
   @keyframes yg-shutter-sweep {

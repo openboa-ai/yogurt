@@ -49,6 +49,8 @@ const bundle = buildSync({
         const [ceiling, setCeiling] = useState(60);
         const [gaze, setGaze] = useState(null);
         const [fracValue, setFracValue] = useState(0.5);
+        const [sciValue, setSciValue] = useState(1e-7);
+        const [lockCeiling, setLockCeiling] = useState(false);
         const [selectedCulture, setSelectedCulture] = useState("worker-a");
         const [glyph, setGlyph] = useState("plus");
         const [shutterCount, setShutterCount] = useState(0);
@@ -125,9 +127,13 @@ const bundle = buildSync({
                 max={100}
                 step={5}
                 unit="%"
+                disabled={lockCeiling}
                 onValueChange={setCeiling}
                 onGazeChange={setGaze}
               />
+              <Button size="compact" onMouseDown={(e) => { e.preventDefault(); setLockCeiling(v => !v); }}>
+                Toggle ceiling lock
+              </Button>
               <output data-ceiling-value>{ceiling}</output>
               <output data-gaze-value>{gaze === null ? "idle" : gaze.toFixed(2)}</output>
 
@@ -140,6 +146,16 @@ const bundle = buildSync({
                 onValueChange={setFracValue}
               />
               <output data-frac-value>{fracValue}</output>
+
+              <CalibratedVernier
+                label="Scientific vernier"
+                value={sciValue}
+                min={0}
+                max={1}
+                step={1e-7}
+                onValueChange={setSciValue}
+              />
+              <output data-sci-value>{String(sciValue)}</output>
 
               <GuardbandTray
                 label="Nominal budget"
@@ -159,6 +175,19 @@ const bundle = buildSync({
                 label="Over-max budget"
                 value={120}
                 limit={100}
+                max={100}
+                unit="%"
+              />
+              <GuardbandTray
+                label="Fractional budget"
+                value={0.05}
+                limit={0.075}
+                max={0.1}
+              />
+              <GuardbandTray
+                label="Unavailable budget"
+                value={Number.NaN}
+                limit={75}
                 max={100}
                 unit="%"
               />
@@ -264,11 +293,20 @@ function isAchromaticRgb(str) {
         "smile",
       );
 
-      // 2. BinaryGate toggle + #EB8434 armed dot + opaque disabled gate
+      // 2. BinaryGate toggle + #EB8434 armed dot + keyboard focus-visible ring + opaque disabled gate
       const gate = root.getByRole("switch", { name: "Live execution" });
       assert.equal(await gate.getAttribute("aria-checked"), "false");
+      const unfocusedShadow = await gate.evaluate((el) => getComputedStyle(el).boxShadow);
       await gate.click();
       assert.equal(await gate.getAttribute("aria-checked"), "true");
+      await root.getByRole("button", { name: "Toggle bayer" }).focus();
+      await page.keyboard.press("Tab");
+      const focusedShadow = await gate.evaluate((el) => getComputedStyle(el).boxShadow);
+      assert.notEqual(
+        focusedShadow,
+        unfocusedShadow,
+        `${mode} focused BinaryGate must expose focus-visible ring shadow`,
+      );
       const dotColor = await gate
         .locator(".yg-binary-gate-dot")
         .evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -313,10 +351,27 @@ function isAchromaticRgb(str) {
       await page.keyboard.press("End");
       assert.equal(await root.locator("[data-frac-value]").textContent(), "5.5");
 
-      // 5. GuardbandTray breach markers, actual over-max readings, & zero colored borders
+      // Scientific notation preservation on open + blur
+      await root.getByRole("button", { name: /Edit Scientific vernier/ }).click();
+      const sciEdit = root.getByRole("textbox", { name: "Edit Scientific vernier" });
+      await sciEdit.blur();
+      assert.equal(await root.locator("[data-sci-value]").textContent(), "1e-7");
+
+      // Disabling a vernier while its inline editor is open closes and locks it
+      await root.getByRole("button", { name: /Edit Risk ceiling/ }).click();
+      const ceilingEditor = root.getByRole("textbox", { name: "Edit Risk ceiling" });
+      await ceilingEditor.fill("10");
+      await root.getByRole("button", { name: "Toggle ceiling lock" }).click();
+      assert.equal(await root.getByRole("textbox", { name: "Edit Risk ceiling" }).count(), 0);
+      assert.equal(await root.locator("[data-ceiling-value]").textContent(), "80");
+      await root.getByRole("button", { name: "Toggle ceiling lock" }).click();
+
+      // 5. GuardbandTray breach markers, over-max readings, fractional scale, unavailable honesty, & zero colored borders
       const nominal = root.locator('.yg-guardband[aria-label="Nominal budget"]');
       const breached = root.locator('.yg-guardband[aria-label="Breached budget"]');
       const overMax = root.locator('.yg-guardband[aria-label="Over-max budget"]');
+      const fractional = root.locator('.yg-guardband[aria-label="Fractional budget"]');
+      const unavailable = root.locator('.yg-guardband[aria-label="Unavailable budget"]');
       assert.equal(await root.getByRole("meter", { name: "Breached budget" }).count(), 1);
       assert.equal(await nominal.locator(".yg-guardband-breach").count(), 0);
       assert.ok((await breached.locator(".yg-guardband-breach").count()) > 0);
@@ -327,6 +382,19 @@ function isAchromaticRgb(str) {
         /\u00d7 \+20 % over guardband/,
       );
       assert.ok((await overMax.locator(".yg-guardband-breach").count()) > 0);
+      assert.equal(await fractional.locator("meter").getAttribute("max"), "0.1");
+      assert.equal(await fractional.locator(".yg-guardband-slot[data-filled]").count(), 8);
+      assert.match(
+        await fractional.locator(".yg-guardband-status").textContent(),
+        /= 0\.025 headroom/,
+      );
+      assert.equal(await unavailable.getAttribute("data-unavailable"), "true");
+      assert.equal(await unavailable.locator("meter").count(), 0);
+      assert.equal(await unavailable.locator(".yg-guardband-slot[data-filled]").count(), 0);
+      assert.match(
+        await unavailable.locator(".yg-guardband-status").textContent(),
+        /reading unavailable/,
+      );
       const breachedBorder = await breached.evaluate((el) => getComputedStyle(el).borderTopColor);
       assert.ok(
         isAchromaticRgb(breachedBorder),
