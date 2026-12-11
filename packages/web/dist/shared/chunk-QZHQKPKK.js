@@ -158,14 +158,24 @@ function CausalShutter({
   const [sweeping, setSweeping] = useState(false);
   const previousKey = useRef(triggerKey);
   useLayoutEffect(() => {
-    if (mode !== "optical") return;
+    if (mode !== "optical") {
+      previousKey.current = triggerKey;
+      setSweeping(false);
+      return;
+    }
     if (previousKey.current === triggerKey) return;
     previousKey.current = triggerKey;
     const reduced = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
+    if (reduced) {
+      setSweeping(false);
+      return;
+    }
     setSweeping(true);
     const timer = setTimeout(() => setSweeping(false), 260);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      setSweeping(false);
+    };
   }, [mode, triggerKey]);
   const clamped = Math.max(0, Math.min(1, progress));
   const bayerActive = mode === "bayer" && clamped > 0;
@@ -351,6 +361,16 @@ function resolveVernierKeyValue(key, clamped, min, max, step, largeStep) {
       return null;
   }
 }
+function countDecimalPlaces(num) {
+  if (!Number.isFinite(num)) return 0;
+  const text = num.toString().toLowerCase();
+  if (text.includes("e-")) {
+    const [mantissa = "", expPart = "0"] = text.split("e-");
+    const frac = mantissa.includes(".") ? mantissa.split(".")[1]?.length ?? 0 : 0;
+    return frac + Number.parseInt(expPart, 10);
+  }
+  return text.includes(".") ? text.split(".")[1]?.length ?? 0 : 0;
+}
 function CalibratedVernier({
   label,
   value,
@@ -380,11 +400,14 @@ function CalibratedVernier({
   const ratio = (clamped - min) / span;
   const pct = Number((ratio * 100).toFixed(3));
   const formatted = formatValue ? formatValue(clamped) : `${clamped}${unit ? ` ${unit}` : ""}`;
+  const decimals = Math.min(
+    10,
+    Math.max(countDecimalPlaces(step), countDecimalPlaces(min), countDecimalPlaces(max))
+  );
   function quantize(raw) {
     const snapped = min + Math.round((raw - min) / step) * step;
-    const decimals = String(step).includes(".") ? String(step).split(".")[1]?.length ?? 0 : 0;
-    const bounded = Math.max(min, Math.min(max, snapped));
-    return Number(bounded.toFixed(decimals));
+    const rounded = Number(snapped.toFixed(decimals));
+    return Math.max(min, Math.min(max, rounded));
   }
   function updateFromClientX(clientX) {
     const track = trackRef.current;
@@ -536,13 +559,17 @@ function GuardbandTray({
 }) {
   const safeMax = Math.max(1, max);
   const safeSlots = Math.max(4, Math.min(32, Math.round(slots)));
-  const clampedValue = Math.max(0, Math.min(safeMax, value));
-  const clampedLimit = Math.max(0, Math.min(safeMax, limit));
+  const actualValue = Number.isFinite(value) ? value : 0;
+  const actualLimit = Number.isFinite(limit) ? limit : 0;
+  const clampedValue = Math.max(0, Math.min(safeMax, actualValue));
+  const clampedLimit = Math.max(0, Math.min(safeMax, actualLimit));
   const filledSlots = Math.round(clampedValue / safeMax * safeSlots);
   const limitSlot = Math.round(clampedLimit / safeMax * safeSlots);
-  const breached = clampedValue > clampedLimit;
+  const breached = actualValue > actualLimit;
+  const visualLimitSlot = breached ? Math.min(limitSlot, safeSlots - 1) : limitSlot;
+  const visualFilledSlots = breached ? Math.max(filledSlots, visualLimitSlot + 1) : filledSlots;
   const suffix = unit ? ` ${unit}` : "";
-  const delta = Math.abs(clampedValue - clampedLimit);
+  const delta = Number(Math.abs(actualValue - actualLimit).toFixed(4));
   const statusText = breached ? `\xD7 +${delta}${suffix} over guardband` : `= ${delta}${suffix} headroom`;
   const activeSlots = GUARDBAND_SLOT_IDS.slice(0, safeSlots);
   return /* @__PURE__ */ jsxs(
@@ -561,23 +588,23 @@ function GuardbandTray({
             max: safeMax,
             high: clampedLimit,
             value: clampedValue,
-            children: `${clampedValue}${suffix} of ${clampedLimit}${suffix} limit`
+            children: `${actualValue}${suffix} of ${actualLimit}${suffix} limit`
           }
         ),
         /* @__PURE__ */ jsxs("div", { className: "yg-guardband-head", children: [
           /* @__PURE__ */ jsx("span", { className: "yg-guardband-label", children: label }),
           /* @__PURE__ */ jsxs("span", { className: "yg-guardband-reading", children: [
-            clampedValue,
+            actualValue,
             suffix,
             " / ",
-            clampedLimit,
+            actualLimit,
             suffix
           ] })
         ] }),
         /* @__PURE__ */ jsx("div", { className: "yg-guardband-bar", "aria-hidden": "true", children: activeSlots.map((slotId, idx) => {
-          const filled = idx < filledSlots;
-          const isOver = filled && idx >= limitSlot;
-          const isThreshold = idx === limitSlot;
+          const filled = idx < visualFilledSlots;
+          const isOver = breached && filled && idx >= visualLimitSlot;
+          const isThreshold = idx === visualLimitSlot;
           return /* @__PURE__ */ jsx(
             "span",
             {

@@ -4,7 +4,7 @@ import {
 } from "./chunk-R4S7HJM6.js";
 import {
   KineticGlyph
-} from "./chunk-ZLSOBGLV.js";
+} from "./chunk-QZHQKPKK.js";
 import {
   Button
 } from "./chunk-JYPFKERW.js";
@@ -104,9 +104,9 @@ var BEAD_SLOTS = Array.from(
   (_, rank) => ({ id: `bead-${rank}`, rank })
 );
 var LEDGER_STATUS_GLYPHS = {
-  verified: { variant: "equals", tone: "success" },
-  breach: { variant: "cross", tone: "danger" },
-  pending: { variant: "asterisk", tone: "warning" },
+  verified: { variant: "equals", tone: "success", label: "Verified" },
+  breach: { variant: "cross", tone: "danger", label: "Breach" },
+  pending: { variant: "asterisk", tone: "warning", label: "Pending" },
   neutral: null
 };
 function QuantizedLedgerItem({
@@ -149,7 +149,15 @@ function QuantizedLedgerItem({
           )) }),
           /* @__PURE__ */ jsx("span", { className: "yg-ledger-value", children: row.valueLabel }),
           /* @__PURE__ */ jsxs("span", { className: "yg-ledger-end", children: [
-            statusGlyph && /* @__PURE__ */ jsx(KineticGlyph, { variant: statusGlyph.variant, size: 12, tone: statusGlyph.tone }),
+            statusGlyph && /* @__PURE__ */ jsx(
+              KineticGlyph,
+              {
+                variant: statusGlyph.variant,
+                size: 12,
+                tone: statusGlyph.tone,
+                label: statusGlyph.label
+              }
+            ),
             hasTrace && /* @__PURE__ */ jsx(KineticGlyph, { variant: isOpen ? "minus" : "plus", size: 12 })
           ] })
         ]

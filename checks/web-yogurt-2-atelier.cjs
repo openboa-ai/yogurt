@@ -48,9 +48,11 @@ const bundle = buildSync({
         const [plane, setPlane] = useState("desk");
         const [ceiling, setCeiling] = useState(60);
         const [gaze, setGaze] = useState(null);
+        const [fracValue, setFracValue] = useState(0.5);
         const [selectedCulture, setSelectedCulture] = useState("worker-a");
         const [glyph, setGlyph] = useState("plus");
         const [shutterCount, setShutterCount] = useState(0);
+        const [shutterMode, setShutterMode] = useState("optical");
         const [bayer, setBayer] = useState(0);
         const [retries, setRetries] = useState(0);
 
@@ -77,9 +79,12 @@ const bundle = buildSync({
                 Morph glyph
               </Button>
 
-              <CausalShutter mode="optical" triggerKey={shutterCount}>
+              <CausalShutter mode={shutterMode} triggerKey={shutterCount} progress={0}>
                 <Button size="compact" onClick={() => setShutterCount(c => c + 1)}>
                   Fire shutter
+                </Button>
+                <Button size="compact" onClick={() => setShutterMode(m => (m === "optical" ? "bayer" : "optical"))}>
+                  Switch shutter mode
                 </Button>
               </CausalShutter>
 
@@ -126,6 +131,16 @@ const bundle = buildSync({
               <output data-ceiling-value>{ceiling}</output>
               <output data-gaze-value>{gaze === null ? "idle" : gaze.toFixed(2)}</output>
 
+              <CalibratedVernier
+                label="Fractional vernier"
+                value={fracValue}
+                min={0.5}
+                max={5.5}
+                step={1}
+                onValueChange={setFracValue}
+              />
+              <output data-frac-value>{fracValue}</output>
+
               <GuardbandTray
                 label="Nominal budget"
                 value={50}
@@ -137,6 +152,13 @@ const bundle = buildSync({
                 label="Breached budget"
                 value={90}
                 limit={75}
+                max={100}
+                unit="%"
+              />
+              <GuardbandTray
+                label="Over-max budget"
+                value={120}
+                limit={100}
                 max={100}
                 unit="%"
               />
@@ -266,10 +288,11 @@ function isAchromaticRgb(str) {
       await page.keyboard.press("End");
       assert.equal(await root.locator("[data-plane-value]").textContent(), "guard");
 
-      // 4. CalibratedVernier keyboard step + direct inline numeric edit + #EB8434 needle
+      // 4. CalibratedVernier keyboard step + direct inline numeric edit + #EB8434 needle + fractional min precision
       const slider = root.getByRole("slider", { name: "Risk ceiling" });
       const needleColor = await root
         .locator(".yg-vernier-needle")
+        .first()
         .evaluate((el) => getComputedStyle(el).backgroundColor);
       assert.equal(needleColor, "rgb(235, 132, 52)", `${mode} Vernier needle must be #EB8434`);
       await slider.focus();
@@ -281,12 +304,29 @@ function isAchromaticRgb(str) {
       await inlineEdit.press("Enter");
       assert.equal(await root.locator("[data-ceiling-value]").textContent(), "80");
 
-      // 5. GuardbandTray breach markers & zero colored borders
+      const fracSlider = root.getByRole("slider", { name: "Fractional vernier" });
+      await fracSlider.focus();
+      await page.keyboard.press("ArrowRight");
+      assert.equal(await root.locator("[data-frac-value]").textContent(), "1.5");
+      await page.keyboard.press("Home");
+      assert.equal(await root.locator("[data-frac-value]").textContent(), "0.5");
+      await page.keyboard.press("End");
+      assert.equal(await root.locator("[data-frac-value]").textContent(), "5.5");
+
+      // 5. GuardbandTray breach markers, actual over-max readings, & zero colored borders
       const nominal = root.locator('.yg-guardband[aria-label="Nominal budget"]');
       const breached = root.locator('.yg-guardband[aria-label="Breached budget"]');
+      const overMax = root.locator('.yg-guardband[aria-label="Over-max budget"]');
       assert.equal(await root.getByRole("meter", { name: "Breached budget" }).count(), 1);
       assert.equal(await nominal.locator(".yg-guardband-breach").count(), 0);
       assert.ok((await breached.locator(".yg-guardband-breach").count()) > 0);
+      assert.equal(await overMax.getAttribute("data-breached"), "true");
+      assert.match(await overMax.locator(".yg-guardband-reading").textContent(), /120 % \/ 100 %/);
+      assert.match(
+        await overMax.locator(".yg-guardband-status").textContent(),
+        /\u00d7 \+20 % over guardband/,
+      );
+      assert.ok((await overMax.locator(".yg-guardband-breach").count()) > 0);
       const breachedBorder = await breached.evaluate((el) => getComputedStyle(el).borderTopColor);
       assert.ok(
         isAchromaticRgb(breachedBorder),
@@ -303,8 +343,13 @@ function isAchromaticRgb(str) {
       );
       assert.match(await root.locator(".yg-culture-tray-foot").textContent(), /Waiting on input/);
 
-      // 7. QuantizedLedger expandable inline trace stem + KineticGlyph morph
+      // 7. QuantizedLedger expandable inline trace stem + accessible status glyph (decorative expand glyph)
       const ledgerTrigger = root.locator(".yg-ledger-trigger").first();
+      assert.equal(await ledgerTrigger.getByRole("img", { name: "Verified" }).count(), 1);
+      assert.equal(
+        await ledgerTrigger.locator('.yg-ledger-end svg[aria-hidden="true"]').count(),
+        1,
+      );
       assert.equal(await ledgerTrigger.getAttribute("aria-expanded"), "false");
       assert.equal(await root.locator(".yg-ledger-stem li").count(), 0);
       await ledgerTrigger.click();
@@ -322,12 +367,17 @@ function isAchromaticRgb(str) {
       await reality.getByRole("button", { name: "Retry" }).click();
       assert.equal(await root.locator("[data-retry-count]").textContent(), "1");
 
-      // 9. CausalShutter zero idle at rest + causal sweep on trigger + Bayer progress
+      // 9. CausalShutter zero idle at rest + causal sweep + mode switch reset + Bayer progress
       assert.equal(await root.locator(".yg-shutter-veil").count(), 0);
       assert.equal(await root.locator(".yg-bayer-grid").count(), 0);
       await root.getByRole("button", { name: "Fire shutter" }).click();
       await root.locator(".yg-shutter-veil").waitFor({ state: "attached" });
       await root.locator(".yg-shutter-veil").waitFor({ state: "detached" });
+      await root.getByRole("button", { name: "Fire shutter" }).click();
+      await root.locator(".yg-shutter-veil").waitFor({ state: "attached" });
+      await root.getByRole("button", { name: "Switch shutter mode" }).click();
+      await root.getByRole("button", { name: "Switch shutter mode" }).click();
+      assert.equal(await root.locator(".yg-shutter-veil").count(), 0);
       await root.getByRole("button", { name: "Toggle bayer" }).click();
       assert.equal(await root.locator(".yg-bayer-cell[data-lit]").count(), 8);
     }

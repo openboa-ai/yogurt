@@ -160,11 +160,15 @@ const BEAD_SLOTS: readonly { readonly id: string; readonly rank: number }[] = Ar
 
 const LEDGER_STATUS_GLYPHS: Record<
   NonNullable<QuantizedLedgerRow["status"]>,
-  { variant: KineticGlyphVariant; tone: "success" | "danger" | "warning" | "neutral" } | null
+  {
+    variant: KineticGlyphVariant;
+    tone: "success" | "danger" | "warning" | "neutral";
+    label: string;
+  } | null
 > = {
-  verified: { variant: "equals", tone: "success" },
-  breach: { variant: "cross", tone: "danger" },
-  pending: { variant: "asterisk", tone: "warning" },
+  verified: { variant: "equals", tone: "success", label: "Verified" },
+  breach: { variant: "cross", tone: "danger", label: "Breach" },
+  pending: { variant: "asterisk", tone: "warning", label: "Pending" },
   neutral: null,
 };
 
@@ -216,7 +220,12 @@ function QuantizedLedgerItem({
           <span className="yg-ledger-value">{row.valueLabel}</span>
           <span className="yg-ledger-end">
             {statusGlyph && (
-              <KineticGlyph variant={statusGlyph.variant} size={12} tone={statusGlyph.tone} />
+              <KineticGlyph
+                variant={statusGlyph.variant}
+                size={12}
+                tone={statusGlyph.tone}
+                label={statusGlyph.label}
+              />
             )}
             {hasTrace && <KineticGlyph variant={isOpen ? "minus" : "plus"} size={12} />}
           </span>
