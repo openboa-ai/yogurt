@@ -217,6 +217,16 @@ const bundle = buildSync({
                   onLimitChange={() => {}}
                 />
               </div>
+              <div data-test="nan-guardband">
+                <BudgetGuardband
+                  label="Unavailable telemetry guardband"
+                  used={Number.NaN}
+                  limit={100}
+                  max={120}
+                  step={10}
+                  onLimitChange={() => {}}
+                />
+              </div>
               <div data-test="failing-folio">
                 <ApprovalFolio
                   id="dec-fail"
@@ -386,6 +396,18 @@ const bundle = buildSync({
       await overBudget.getByRole("button", { name: /Decrease/ }).isDisabled(),
       true,
       "Over-budget Decrease step must be disabled",
+    );
+
+    const nanBudget = page.locator('[data-test="nan-guardband"]');
+    assert.equal(
+      (await nanBudget.locator(".yg-vernier-readout").textContent())?.trim(),
+      "100",
+      "Unavailable telemetry must not render NaN ceiling readout",
+    );
+    assert.equal(
+      await nanBudget.locator(".yg-vernier-readout").isDisabled(),
+      true,
+      "Unavailable telemetry must disable budget ceiling editor",
     );
 
     // Moment 4: Stale irreversible ApprovalFolio locks Bayer HoldButton; live ApprovalFolio transitions to Receipt

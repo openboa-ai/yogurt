@@ -1,7 +1,7 @@
 "use client";
 import {
   ApprovalFolio
-} from "../shared/chunk-VG2DMF2R.js";
+} from "../shared/chunk-HVMEFLPC.js";
 import "../shared/chunk-P2FXJDDA.js";
 import "../shared/chunk-5LHRVM4C.js";
 import "../shared/chunk-BM5DWGOO.js";

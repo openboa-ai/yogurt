@@ -595,6 +595,23 @@ export interface BudgetGuardbandProps {
   className?: string;
 }
 
+function resolveGuardbandVernier(used: number, limit: number, max: number, step: number) {
+  const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
+  const validRange =
+    Number.isFinite(used) && Number.isFinite(limit) && Number.isFinite(max) && max > 0;
+  if (!validRange) {
+    const fallbackMax = Number.isFinite(max) && max > 0 ? max : safeStep;
+    const fallbackVal = Number.isFinite(limit) ? Math.max(0, Math.min(fallbackMax, limit)) : 0;
+    return { safeStep, min: 0, max: fallbackMax, value: fallbackVal, disabled: true };
+  }
+  const minCeiling = Math.max(safeStep, Math.ceil(Math.max(0, used) / safeStep) * safeStep);
+  const exhausted = minCeiling > max;
+  const vernierMin = exhausted ? Math.min(limit, max) : minCeiling;
+  const vernierMax = Math.max(vernierMin, max);
+  const vernierValue = Math.max(vernierMin, Math.min(vernierMax, limit));
+  return { safeStep, min: vernierMin, max: vernierMax, value: vernierValue, disabled: exhausted };
+}
+
 export function BudgetGuardband({
   label = "Autonomous budget",
   used,
@@ -608,12 +625,7 @@ export function BudgetGuardband({
   onAutoContinueChange,
   className,
 }: BudgetGuardbandProps) {
-  const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
-  const minCeiling = Math.max(safeStep, Math.ceil(used / safeStep) * safeStep);
-  const ceilingExhausted = minCeiling > max;
-  const vernierMin = ceilingExhausted ? Math.min(limit, max) : minCeiling;
-  const vernierMax = Math.max(vernierMin, max);
-  const vernierValue = Math.max(vernierMin, Math.min(vernierMax, limit));
+  const vernier = resolveGuardbandVernier(used, limit, max, step);
 
   return (
     <section className={cx("yg-budget-guardband", className)} aria-label={label}>
@@ -628,12 +640,12 @@ export function BudgetGuardband({
       {onLimitChange && (
         <CalibratedVernier
           label={`${label} ceiling`}
-          value={vernierValue}
-          min={vernierMin}
-          max={vernierMax}
-          step={safeStep}
+          value={vernier.value}
+          min={vernier.min}
+          max={vernier.max}
+          step={vernier.safeStep}
           unit={unit}
-          disabled={ceilingExhausted}
+          disabled={vernier.disabled}
           onValueChange={onLimitChange}
         />
       )}

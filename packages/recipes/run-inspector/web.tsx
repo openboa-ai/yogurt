@@ -207,7 +207,7 @@ function RunDetailCard({
             steps={toToolSteps(run.steps)}
             streamState={resolveRunStreamState(run.state)}
             unavailableReason={resolveUnavailableReason(run.state)}
-            onRetryStream={showRetry && onRetry ? () => onRetry(run.id) : undefined}
+            onRetryStream={showRetry && onRetry && !run.pending ? () => onRetry(run.id) : undefined}
           />
         )}
         {(run.result != null || renderResult) && (
