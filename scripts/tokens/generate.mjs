@@ -19,6 +19,11 @@ export function generateTokens({ root = repository, check = false, target = "all
   if (target !== "brand") {
     const ui = readJson(sources.roles);
     outputs.set("design/styles/ui-tokens.css", uiTokens(brand, ui));
+    const cells = Object.entries(ui.motionCell).map(([role, px]) => `  ${role}: ${px},`);
+    outputs.set(
+      "packages/web/src/foundation/motion-cells.ts",
+      `// Generated from design/tokens/ui.json. CSS pixels between cell centers.\nexport const motionCell = {\n${cells.join("\n")}\n} as const;\nexport const SWEEP_DURATION_MS = ${ui.motion.sweep};\n`,
+    );
     if (target === "all") {
       outputs.set("design/styles/tailwind-theme.css", tailwindThemeCss(brand, ui));
       outputs.set("design/tokens/tokens.dtcg.json", dtcgTokens(brand, ui));

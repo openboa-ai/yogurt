@@ -74,6 +74,18 @@ const assert = require("node:assert/strict");
         standaloneSizes.length > 27 &&
           standaloneSizes.every((day) => day.width >= 44 && day.height >= 44),
       );
+      await touchDay.press("ArrowRight");
+      const saturday = standaloneCalendar.locator(".yg-calendar-day:focus");
+      await saturday.waitFor();
+      assert.equal(await saturday.innerText(), "21");
+      assert.equal(await touchDay.innerText(), "20", "moving focus preserves the selected date");
+      const gridBounds = await standaloneCalendar.boundingBox();
+      const dayBounds = await saturday.boundingBox();
+      assert(
+        dayBounds.x >= gridBounds.x &&
+          dayBounds.x + dayBounds.width <= gridBounds.x + gridBounds.width,
+        "moving right from Friday reveals the entire Saturday cell without a pointer",
+      );
       await standaloneDays.last().focus();
       const focusedBounds = await standaloneCalendar.evaluate((el) => {
         const outer = el.getBoundingClientRect();

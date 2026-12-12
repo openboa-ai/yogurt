@@ -20,8 +20,10 @@ import {
   paintBayerFill,
   prefersReducedMotion,
   runCanvasSweep,
+  sampleSurfaces,
 } from "../foundation/bayer-shutter.js";
 import { cssVars, cx } from "../foundation/foundation.js";
+import { watchInkActivity } from "../foundation/ink-arrival.js";
 import { playSprings, type Spring, snap, springPreset } from "../foundation/spring-motion.js";
 
 /* ============================================================================
@@ -168,13 +170,13 @@ export function KineticGlyph({
 export type CausalShutterMode = "optical" | "dither" | "bayer";
 
 export interface CausalShutterProps {
-  /** "optical" = 14px diagonal 8-glyph curtain (260ms); "dither" = 7px 4x4 Bayer halftone wipe (270ms); "bayer" = 4px progressive Matte Orange fill driven by progress (0..1). */
+  /** Optical and dither reveal content. Bayer fills reflect deliberate hold progress. */
   mode?: CausalShutterMode;
   /** Increment or change this key to fire a single bounded causal canvas sweep. */
   triggerKey?: string | number;
   /** Normalized progress (0..1) for mode="bayer". At 0 the canvas stays unmounted and quiet. */
   progress?: number;
-  /** Synchronize background text nodes with quantized 0/1/8-glyph decode along the wavefront (default true in sweep modes). */
+  /** Opt in only for decorative lettering. Keep labels, values and instructions stable. */
   decodeText?: boolean;
   children?: ReactNode;
   className?: string;
@@ -184,12 +186,14 @@ function CausalShutterSweepCanvas({
   mode,
   hostRef,
   contentRef,
+  changedSurfaces,
   decodeText,
   onComplete,
 }: {
   mode: "optical" | "dither";
   hostRef: { current: HTMLDivElement | null };
   contentRef: { current: HTMLDivElement | null };
+  changedSurfaces: ReturnType<typeof sampleSurfaces>["changed"];
   decodeText: boolean;
   onComplete: () => void;
 }) {
@@ -200,12 +204,26 @@ function CausalShutterSweepCanvas({
   useLayoutEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    return runCanvasSweep(canvas, mode, () => doneRef.current(), {
+    const contentEl = contentRef.current;
+    const done = () => doneRef.current();
+    const cancel = runCanvasSweep(canvas, mode, done, {
       hostEl: hostRef.current,
-      contentEl: contentRef.current,
+      contentEl,
+      changedSurfaces,
       decodeText,
     });
-  }, [mode, hostRef, contentRef, decodeText]);
+    const unsubscribe =
+      mode === "optical" && contentEl && !decodeText
+        ? watchInkActivity(contentEl, () => {
+            cancel();
+            done();
+          })
+        : undefined;
+    return () => {
+      unsubscribe?.();
+      cancel();
+    };
+  }, [mode, hostRef, contentRef, changedSurfaces, decodeText]);
 
   return <canvas ref={ref} className="yg-shutter-veil" />;
 }
@@ -214,7 +232,7 @@ export function CausalShutter({
   mode = "optical",
   triggerKey = 0,
   progress = 0,
-  decodeText = true,
+  decodeText = false,
   children,
   className,
 }: CausalShutterProps) {
@@ -223,9 +241,13 @@ export function CausalShutter({
   const hostRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const bayerCanvasRef = useRef<HTMLCanvasElement>(null);
+  const surfaces = useRef<ReturnType<typeof sampleSurfaces>>({ paints: new Map(), changed: [] });
   const isSweepMode = mode === "optical" || mode === "dither";
 
   useLayoutEffect(() => {
+    if (mode === "optical" && hostRef.current && !prefersReducedMotion()) {
+      surfaces.current = sampleSurfaces(hostRef.current, surfaces.current.paints);
+    }
     if (!isSweepMode) {
       previousKey.current = triggerKey;
       setSweepRun((prev) => (prev.active ? { id: prev.id, active: false } : prev));
@@ -238,7 +260,7 @@ export function CausalShutter({
       return;
     }
     setSweepRun((prev) => ({ id: prev.id + 1, active: true }));
-  }, [isSweepMode, triggerKey]);
+  }, [isSweepMode, triggerKey, mode]);
 
   const handleSweepComplete = useCallback(() => {
     setSweepRun((prev) => (prev.active ? { id: prev.id, active: false } : prev));
@@ -279,6 +301,7 @@ export function CausalShutter({
           mode={mode}
           hostRef={hostRef}
           contentRef={contentRef}
+          changedSurfaces={surfaces.current.changed}
           decodeText={decodeText}
           onComplete={handleSweepComplete}
         />

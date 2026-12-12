@@ -59,21 +59,21 @@
       }
     },
     {
-      "id": "disclosure-row",
-      "name": "Disclosure row",
+      "id": "accordion",
+      "name": "Accordion",
       "web": "web-css",
       "source": "system.html#controls",
-      "use": "Keep the row label visible when it opens. Announce whether the details are expanded and keep focus on the same control.",
+      "use": "Use DisclosureRow for one detail or Accordion for related sections. Keep the label and focus on the trigger and expose its expanded state.",
       "webBinding": {
-        "markup": "details > summary",
-        "selector": ".yg-row",
+        "markup": "button[aria-expanded]",
+        "selector": ".yg-accordion, .yg-disclosure",
         "entry": "@openboa/yogurt/core.css",
         "surface": ".yg-root"
       },
       "sdk": {
         "web": {
-          "entry": "@openboa/yogurt/disclosure-row",
-          "registry": "registry/disclosure-row.json"
+          "entry": "@openboa/yogurt/accordion",
+          "registry": "registry/accordion.json"
         }
       }
     },
@@ -457,7 +457,7 @@
         }
       ],
       "copy": "“No matches” belongs to a filter. An empty collection needs its own next step.",
-      "keyboard": "Keep a visible search label and a logical route back to the query. Enter or Space expands a native disclosure.",
+      "keyboard": "Keep a visible search label and a logical route back to the query. Enter or Space toggles the focused disclosure.",
       "support": {
         "web": {
           "level": "web-example",

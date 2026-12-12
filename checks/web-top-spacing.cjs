@@ -20,10 +20,10 @@ const assert = require("node:assert/strict");
           gaps: boxes.slice(1).map((box, i) => box.top - boxes[i].bottom),
         };
       });
-      assert.equal(geometry.gap, 6);
+      assert.equal(geometry.gap, 4);
       assert(geometry.gaps.length >= 2);
       assert(
-        geometry.gaps.every((gap) => gap >= 6),
+        geometry.gaps.every((gap) => gap === geometry.gap),
         "header lines must have visible separation",
       );
       await page.close();

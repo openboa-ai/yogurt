@@ -683,7 +683,7 @@ const demos: { title: string; id: string; items: Demo[] }[] = [
         body: <CommandExample kind="palette" />,
       },
       { id: "dynamic-menu", title: "Dynamic menu", body: <CommandExample kind="menu" /> },
-      { id: "tab-pill", title: "Tab pill", body: <TabsExample /> },
+      { id: "tab-pill", title: "Solid tabs", body: <TabsExample /> },
       { id: "smooth-tabs", title: "Smooth tabs", body: <TabsExample smooth /> },
       { id: "segmented-control", title: "Segmented control", body: <SegmentsExample /> },
       { id: "bottom-bar", title: "Bottom bar", body: <BottomBarExample /> },

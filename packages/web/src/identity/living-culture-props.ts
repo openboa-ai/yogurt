@@ -1,6 +1,6 @@
+import { describeOpticalOperator, type OpticalOperatorGlyph } from "../foundation/optical.js";
 import { type LivingCultureProp, PROP_ANCHOR_COORDS } from "./living-culture-objects.js";
 import type { LivingCultureState } from "./living-culture-shapes.js";
-import { describeOpticalOperator, type OpticalOperatorGlyph } from "./optical-operators.js";
 
 export const LIVING_CULTURE_PROP_SLOTS = 12;
 

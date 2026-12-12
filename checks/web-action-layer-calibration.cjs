@@ -58,7 +58,7 @@ const bundle = buildSync({
       });
       await page.addScriptTag({ content: bundle });
       const host = page.locator("#calibration-fixture");
-      const sizes = { compact: 28, regular: 32, comfortable: 36, spacious: 44, touch: 44 };
+      const sizes = { compact: 24, regular: 28, comfortable: 32, spacious: 44, touch: 44 };
       for (const [size, expected] of Object.entries(sizes)) {
         const button = host.getByRole("button", { name: `${size} icon` });
         const box = await button.boundingBox();

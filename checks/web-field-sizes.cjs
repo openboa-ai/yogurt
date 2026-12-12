@@ -17,9 +17,9 @@ const assert = require("node:assert/strict");
       );
       const section = page.locator(".variation .specimen");
       for (const [label, height] of Object.entries({
-        Compact: 28,
-        Regular: 32,
-        Comfortable: 36,
+        Compact: 24,
+        Regular: 28,
+        Comfortable: 32,
         Spacious: 44,
         Touch: 44,
       })) {
@@ -36,9 +36,9 @@ const assert = require("node:assert/strict");
       );
       const searches = page.locator(".variation .specimen");
       for (const [label, height] of Object.entries({
-        Compact: 28,
-        Regular: 32,
-        Comfortable: 36,
+        Compact: 24,
+        Regular: 28,
+        Comfortable: 32,
         Spacious: 44,
         Touch: 44,
       })) {
@@ -60,9 +60,9 @@ const assert = require("node:assert/strict");
       );
       const selects = page.locator(".variation .specimen");
       for (const [label, height] of Object.entries({
-        Compact: 28,
-        Regular: 32,
-        Comfortable: 36,
+        Compact: 24,
+        Regular: 28,
+        Comfortable: 32,
         Spacious: 44,
         Touch: 44,
       })) {

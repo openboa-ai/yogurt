@@ -39,7 +39,6 @@
   }
   .yg-relay-node-btn {
     cursor: pointer;
-    transition: background-color var(--yg-press) var(--yg-settle);
   }
   @media (hover: hover) {
     .yg-relay-node-btn:hover {
@@ -94,6 +93,7 @@
     block-size: 16px;
     overflow: visible;
   }
+  .yg-relay-link:dir(rtl) .yg-relay-svg { transform: scaleX(-1); transform-origin: center; }
   .yg-relay-filament {
     fill: none;
     stroke: currentColor;
@@ -118,7 +118,7 @@
   }
   .yg-relay-bead {
     fill: var(--yg-inverse);
-    transform: translateX(40px);
+    transform: translateX(74px);
     opacity: 0.9;
   }
 
@@ -159,14 +159,10 @@
     color: var(--yg-text);
     text-align: center;
     cursor: pointer;
-    transition: background-color var(--yg-press) var(--yg-settle),
-      opacity var(--yg-motion-settle),
-      transform var(--yg-motion-settle);
   }
   @media (hover: hover) {
     .yg-ensemble-node:hover {
       background: var(--yg-surface);
-      transform: translateY(-2px);
     }
   }
   .yg-ensemble-node[data-dimmed="true"] {
@@ -263,7 +259,6 @@
     stroke-width: 1.15;
     stroke-opacity: 0.14;
     stroke-linecap: round;
-    transition: stroke-opacity var(--yg-motion-settle), stroke-width var(--yg-motion-settle);
   }
   .yg-mesh-edge[data-kind="authority"] {
     stroke-opacity: 0.11;
@@ -315,10 +310,6 @@
     color: var(--yg-text);
     cursor: pointer;
     text-align: center;
-    transition: opacity var(--yg-motion-settle), transform var(--yg-motion-settle);
-  }
-  .yg-mesh-node:hover {
-    transform: translate(-50%, calc(-50% - 2px));
   }
   .yg-mesh-node[data-dimmed="true"] {
     opacity: 0.24;
@@ -330,7 +321,6 @@
     border-radius: var(--boa-radius-round);
     border: 0;
     background: transparent;
-    transition: background-color var(--yg-motion-settle);
   }
   .yg-mesh-halo[data-board="true"] {
     border-radius: var(--yg-radius-panel);
@@ -439,7 +429,6 @@
     stroke: var(--yg-text);
     stroke-width: 1.2;
     stroke-opacity: 0.2;
-    transition: stroke-opacity var(--yg-motion-settle), stroke-width var(--yg-motion-settle);
   }
   .yg-trajectory-edge[data-kind="blocks"] {
     stroke-dasharray: 5 4;
@@ -476,8 +465,6 @@
     background: transparent;
     color: var(--yg-text);
     cursor: pointer;
-    transition: background-color var(--yg-press) var(--yg-settle),
-      opacity var(--yg-motion-settle);
   }
   .yg-trajectory-node:hover,
   .yg-trajectory-node[data-selected="true"] {
@@ -556,11 +543,80 @@
     font: var(--yg-font-compact);
     cursor: pointer;
     flex: none;
-    transition: color var(--yg-press) var(--yg-settle), background-color var(--yg-press) var(--yg-settle);
   }
   .yg-trajectory-open:hover {
     color: var(--yg-text);
     background: var(--yg-hover);
+  }
+
+  .yg-agent-mesh,
+  .yg-trajectory-shell {
+    container-type: inline-size;
+    container-name: yg-graph;
+  }
+  .yg-stacked-links { display: none; }
+  @container yg-graph (width < 38rem) {
+    .yg-agent-mesh .yg-mesh-canvas,
+    .yg-agent-mesh[data-density="compact"] .yg-mesh-canvas {
+      display: block;
+      min-block-size: 0;
+      padding: var(--yg-gap-inline);
+    }
+    .yg-mesh-stage,
+    .yg-trajectory-stage {
+      display: grid;
+      grid-auto-rows: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      inline-size: auto;
+      block-size: auto;
+    }
+    :is(.yg-mesh-stage, .yg-trajectory-stage):has(> .yg-stacked-links) {
+      padding-inline-start: var(--boa-space-24);
+    }
+    .yg-mesh-svg,
+    .yg-trajectory-svg { display: none; }
+    .yg-stacked-links {
+      display: block;
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      inline-size: var(--boa-space-24);
+      block-size: 100%;
+      pointer-events: none;
+    }
+    .yg-stacked-links:dir(rtl) { transform: scaleX(-1); }
+    .yg-mesh-stage > button.yg-mesh-node,
+    .yg-trajectory-stage .yg-trajectory-node {
+      position: static;
+      inline-size: 100%;
+      min-inline-size: 0;
+      min-block-size: var(--yg-size-touch);
+      transform: none;
+      align-items: center;
+      padding: var(--yg-gap-inline);
+    }
+    .yg-mesh-stage .yg-mesh-node {
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr);
+      text-align: start;
+    }
+    .yg-mesh-halo { justify-self: center; }
+    .yg-mesh-node-copy { align-items: start; }
+    .yg-mesh-whisper {
+      position: static;
+      grid-column: 2;
+      grid-row: 2;
+      justify-self: start;
+      transform: none;
+    }
+    .yg-mesh-whisper,
+    .yg-mesh-node-name,
+    .yg-mesh-node-role,
+    .yg-mesh-node-model {
+      white-space: normal;
+      max-inline-size: 100%;
+      overflow-wrap: break-word;
+    }
   }
 
   /* Compact Causal Spine Mode */
@@ -596,6 +652,7 @@
    * 5. CommandBar — Concentric 12px Bottom-Anchored Executive Bar
    * --------------------------------------------------------------------- */
   .yg-command-bar-wrap {
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -606,21 +663,19 @@
   }
   .yg-command-bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--boa-space-6);
     inline-size: 100%;
-    min-block-size: 42px;
-    padding: 4px;
+    padding: var(--yg-gap-tight);
     border: 0;
     border-radius: var(--yg-radius-panel);
-    background: var(--yg-surface);
+    background: var(--yg-z-recessed);
     color: var(--yg-text);
-    transition: background-color var(--yg-motion-settle),
-      box-shadow var(--yg-motion-settle);
   }
   .yg-command-bar:focus-within {
     background: var(--yg-elevated);
-    box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
+    box-shadow: none;
   }
   .yg-command-bar-leading {
     display: inline-flex;
@@ -629,7 +684,7 @@
     padding-inline-start: var(--boa-space-4);
   }
   .yg-command-bar-input {
-    flex: 1;
+    flex: 1 1 12rem;
     min-inline-size: 0;
     border: 0;
     outline: 0;
@@ -649,20 +704,23 @@
   }
   .yg-command-bar-modes {
     display: inline-flex;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+    max-inline-size: 100%;
     align-items: center;
     gap: var(--boa-space-2);
     flex: none;
   }
   .yg-command-bar-mode {
     border: 0;
-    height: 30px;
+    min-block-size: var(--yg-size-regular);
+    overflow-wrap: break-word;
     padding: 0 var(--boa-space-10);
     border-radius: var(--yg-radius-control);
     background: transparent;
     color: var(--yg-muted);
     font: var(--yg-font-compact);
     cursor: pointer;
-    transition: background-color var(--yg-press) var(--yg-settle), color var(--yg-press) var(--yg-settle);
   }
   .yg-command-bar-mode:hover {
     color: var(--yg-text);
@@ -679,15 +737,14 @@
   .yg-command-bar-submit {
     display: inline-grid;
     place-items: center;
-    inline-size: 32px;
-    block-size: 32px;
+    inline-size: var(--yg-size-regular);
+    block-size: var(--yg-size-regular);
     flex: none;
     border: 0;
     border-radius: var(--yg-radius-control);
     background: var(--yg-inverse);
     color: var(--yg-on-inverse);
     cursor: pointer;
-    transition: background-color var(--yg-press) var(--yg-settle), opacity var(--yg-press) var(--yg-settle);
   }
   .yg-command-bar-submit:disabled {
     background: var(--yg-surface);
@@ -696,6 +753,7 @@
   }
   .yg-command-bar-shortcut {
     border: 0;
+    min-block-size: var(--yg-size-regular);
     padding: 3px var(--boa-space-6);
     border-radius: var(--yg-radius-inset);
     background: var(--yg-canvas);
@@ -709,6 +767,21 @@
     color: var(--yg-text);
     background: var(--yg-hover);
   }
+  @container (width < 30rem) {
+    .yg-command-bar:has(.yg-command-bar-modes) {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+    }
+    .yg-command-bar-input { grid-column: 2 / -1; }
+    .yg-command-bar-modes { grid-column: 1 / 3; }
+  }
+  @media (pointer: coarse) {
+    .yg-command-bar > :is(input, button),
+    .yg-command-bar-mode {
+      min-inline-size: var(--yg-size-touch);
+      min-block-size: var(--yg-size-touch);
+    }
+  }
   .yg-command-bar-receipt {
     font-family: var(--boa-font-mono);
     font-size: 11px;
@@ -716,13 +789,60 @@
     color: var(--yg-muted);
   }
 
-  @media (prefers-reduced-motion: reduce) {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    /* The active link mounts its bead at x=12. Stop at x=86, before the arrowhead. */
+    .yg-relay-link[data-active="true"] .yg-relay-bead {
+      transition: transform var(--yg-motion-expand);
+    }
+    @starting-style {
+      .yg-relay-link[data-active="true"] .yg-relay-bead { transform: translateX(0); }
+    }
+    .yg-relay-node-btn,
+    .yg-trajectory-unblocks {
+      transition: background-color var(--yg-motion-press);
+    }
+    .yg-relay-edge-cap,
+    .yg-ensemble-status {
+      transition: color var(--yg-motion-settle);
+    }
+    .yg-relay-filament,
+    .yg-relay-arrow {
+      transition: stroke-opacity var(--yg-motion-settle);
+    }
+    .yg-mesh-edge,
+    .yg-trajectory-edge {
+      transition: stroke-opacity var(--yg-motion-settle), stroke-width var(--yg-motion-settle);
+    }
+    .yg-ensemble-node,
+    .yg-mesh-node,
+    .yg-trajectory-node {
+      transition: background-color var(--yg-motion-press), opacity var(--yg-motion-settle),
+        transform var(--yg-motion-settle);
+    }
+    .yg-ensemble-dot,
+    .yg-mesh-halo,
+    .yg-command-bar {
+      transition: background-color var(--yg-motion-settle);
+    }
+    .yg-mesh-node-model,
+    .yg-mesh-whisper {
+      transition: background-color var(--yg-motion-settle), color var(--yg-motion-settle);
+    }
+    .yg-trajectory-open,
+    .yg-command-bar-mode,
+    .yg-command-bar-submit,
+    .yg-command-bar-shortcut {
+      transition: background-color var(--yg-motion-press), color var(--yg-motion-press);
+    }
+    @media (hover: hover) {
+      .yg-ensemble-node:hover { transform: translateY(-2px); }
+      .yg-mesh-node:hover { transform: translate(-50%, calc(-50% - 2px)); }
+    }
+  }
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
     .yg-relay-bead,
     .yg-mesh-photon {
       animation: none;
-    }
-    .yg-relay-bead,
-    .yg-mesh-photon {
       display: none;
     }
   }

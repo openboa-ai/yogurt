@@ -44,12 +44,12 @@
     "inverse-hover": ["neutral.750", "neutral.200"],
     "inverse-press": ["neutral.700", "neutral.300"],
     "border-subtle": [
-      { "token": "neutral.850", "alpha": 0.1 },
-      { "token": "neutral.0", "alpha": 0.1 }
+      { "token": "neutral.850", "alpha": 0.08 },
+      { "token": "neutral.0", "alpha": 0.08 }
     ],
     "border-chrome": [
-      { "token": "neutral.850", "alpha": 0.16 },
-      { "token": "neutral.0", "alpha": 0.16 }
+      { "token": "neutral.850", "alpha": 0.12 },
+      { "token": "neutral.0", "alpha": 0.12 }
     ],
     "border-control": [
       { "token": "neutral.850", "alpha": 0.5 },
@@ -225,8 +225,8 @@
         { "token": "paper.0", "alpha": 0.08 }
       ],
       "border-chrome": [
-        { "token": "paper.950", "alpha": 0.14 },
-        { "token": "paper.0", "alpha": 0.14 }
+        { "token": "paper.950", "alpha": 0.12 },
+        { "token": "paper.0", "alpha": 0.12 }
       ],
       "border-control": [
         { "token": "paper.950", "alpha": 0.48 },
@@ -291,8 +291,8 @@
         { "token": "mist.0", "alpha": 0.08 }
       ],
       "border-chrome": [
-        { "token": "mist.950", "alpha": 0.14 },
-        { "token": "mist.0", "alpha": 0.14 }
+        { "token": "mist.950", "alpha": 0.12 },
+        { "token": "mist.0", "alpha": 0.12 }
       ],
       "border-control": [
         { "token": "mist.950", "alpha": 0.48 },
@@ -338,22 +338,22 @@
     "container-wide": "container.wide",
     "inset-layer": "space.4",
     "inset-compact": "space.10",
-    "inset-regular": "space.12",
+    "inset-regular": "space.10",
     "inset-row": "space.12",
     "inset-roomy": "space.16",
-    "inset-panel": "space.16",
-    "inset-sheet": "space.20",
+    "inset-panel": "space.12",
+    "inset-sheet": "space.16",
     "gap-tight": "space.4",
-    "gap-control": "space.6",
+    "gap-control": "space.4",
     "gap-inline": "space.8",
     "gap-row": "space.8",
-    "gap-stack": "space.10",
-    "gap-panel": "space.16",
-    "gap-section": "space.20",
+    "gap-stack": "space.8",
+    "gap-panel": "space.12",
+    "gap-section": "space.16",
     "gap-card-copy": "space.4",
     "offset-layer": "space.6",
     "layer-shift": "space.4",
-    "menu-row": "control.compact",
+    "menu-row": "control.height",
     "anchored-menu-min-width": 176,
     "dialog-width": 400,
     "composer-measure": 640,
@@ -370,37 +370,39 @@
     "otp-slot-height": 40,
     "otp-slot-gap": 8,
     "otp-slot-radius": "radius.panel",
-    "tab-pill-padding": 3,
+    "tab-pill-padding": "space.2",
     "tab-pill-height": "control.compact",
-    "segment-track-padding": 3,
+    "segment-track-padding": "space.2",
     "segment-option-gap": "space.2",
-    "segment-option-inset-inline": "space.12",
-    "segment-option-height": 26,
+    "segment-option-inset-inline": "space.10",
+    "segment-option-height": "control.compact",
     "segment-track-radius": "radius.panel",
     "segment-option-radius": "radius.control",
     "slider-track-height": 4,
     "slider-thumb-size": 16,
-    "slider-hit-height": "control.height",
+    "slider-hit-height": "control.row",
     "slider-tip-height": "control.compact",
     "slider-tip-lift": "space.16",
     "slider-card-width": 320,
     "list-row-height": "control.row",
-    "list-row-gap": "space.10",
-    "list-row-inset": "space.10",
+    "list-row-gap": "space.8",
+    "list-row-inset": "space.8",
     "card-corner": "radius.card",
     "composer-corner": "radius.feature",
-    "card-inset-compact": "space.12",
-    "card-inset-regular": "space.16",
-    "card-inset-spacious": "space.20",
+    "card-inset-compact": "space.10",
+    "card-inset-regular": "space.12",
+    "card-inset-spacious": "space.16",
     "action-glyph-compact": 14,
     "action-glyph-regular": "control.glyph",
     "action-glyph-large": "space.20",
     "button-radius": "radius.control",
     "button-pill-radius": "radius.round",
     "button-compact-radius": "radius.small",
-    "button-inline-inset": "space.16",
-    "button-compact-inset": "space.12",
-    "button-touch-inset": "space.20",
+    "button-inline-inset": "space.10",
+    "button-compact-inset": "space.8",
+    "button-touch-inset": "space.12",
+    "button-face-inset": "space.2",
+    "button-touch-face-inset": "space.6",
     "button-size-compact": "control.compact",
     "button-size-regular": "control.height",
     "button-size-comfort": "control.comfort",
@@ -438,20 +440,20 @@
       "radius-panel": "radius.control",
       "radius-card": "radius.control",
       "card-corner": "radius.control",
-      "card-inset-compact": "space.10",
-      "card-inset-regular": "space.12",
-      "card-inset-spacious": "space.16",
-      "inset-regular": "space.10",
-      "inset-panel": "space.12",
+      "card-inset-compact": "space.8",
+      "card-inset-regular": "space.10",
+      "card-inset-spacious": "space.12",
+      "inset-regular": "space.8",
+      "inset-panel": "space.10",
       "gap-inline": "space.6",
       "gap-row": "space.6",
-      "gap-stack": "space.8",
-      "gap-panel": "space.12",
-      "gap-section": "space.16",
+      "gap-stack": "space.6",
+      "gap-panel": "space.10",
+      "gap-section": "space.12",
       "list-row-height": "control.height",
-      "list-row-inset": "space.8",
+      "list-row-inset": "space.6",
       "segment-option-height": 22,
-      "segment-option-inset-inline": "space.10"
+      "segment-option-inset-inline": "space.8"
     },
     "comfortable": {
       "size-compact": "control.height",
@@ -541,6 +543,12 @@
     "thumb": "0 1px 2px var(--yg-shadow-thumb), inset 0 1px 0 var(--yg-shadow-lip)",
     "lip": "inset 0 1px 0 var(--yg-shadow-lip)"
   },
+  "motionCell": {
+    "detail": 2,
+    "control": 4,
+    "surface": 8,
+    "optical": 12
+  },
   "motion": {
     "instant": 0,
     "fast": 100,
@@ -553,7 +561,8 @@
     "expand": 240,
     "busy": 800,
     "placeholder-sweep": 1000,
-    "reveal": 300
+    "reveal": 300,
+    "sweep": 440
   },
   "motionProfiles": {
     "press": {

@@ -61,9 +61,9 @@ const sw = [
   { name: "Raised", var: "--yg-raised" },
   { name: "Field", var: "--yg-field" },
   { name: "Hover", var: "--yg-hover" },
-  { name: "Warm Ink", var: "--yg-inverse" },
-  { name: "Ink Blue", var: "--yg-action" },
-  { name: "Ink Hover", var: "--yg-action-hover" },
+  { name: "Inverse", var: "--yg-inverse" },
+  { name: "Matte Orange", var: "--yg-action" },
+  { name: "Action Hover", var: "--yg-action-hover" },
   { name: "Border Ctrl", var: "--yg-border-control" },
   { name: "Focus Ring", var: "--yg-focus-ring" },
 ];
@@ -101,7 +101,7 @@ function AuditApp() {
               Yogurt 0.2.0 · Phase 1 Core 20 Audit ({appearance === "dark" ? "Dark" : "Light"})
             </Heading>
             <Text id="audit-subtitle" variant="help">
-              Warm Neutral default · Warm Ink controls + scoped Ink Blue CTA &amp; focus ring · Soft-Precision geometry · 5-layer CSS @layer
+              Matte neutral surfaces · Monochrome controls and focus ring · Matte Orange CTA
             </Text>
           </Stack>
           <Inline gap={8}>
@@ -120,7 +120,7 @@ function AuditApp() {
         </section>
 
         <div className="audit-grid">
-          <Card title="Buttons & Stack Flex" description="Warm Ink monochrome, scoped Ink Blue CTA, crisp disabled hierarchy, intrinsic Stack sizing.">
+          <Card title="Buttons & Stack Flex" description="Monochrome controls, scoped Matte Orange CTA, crisp disabled hierarchy, intrinsic Stack sizing.">
             <Stack gap={12}>
               <Inline gap={8}>
                 <Button id="btn-neutral" emphasis="filled" tone="neutral">Primary</Button>
@@ -157,7 +157,7 @@ function AuditApp() {
             </Stack>
           </Card>
 
-          <Card title="Fields, Inputs & Unified Select" description="WCAG 3:1 resting control borders, custom @ui-sdk/react Select, FormRow baseline alignment.">
+          <Card title="Fields, Inputs & Unified Select" description="Inset fields, local focus indicators, custom @ui-sdk/react Select and FormRow baseline alignment.">
             <form id="audit-form" onSubmit={(e) => e.preventDefault()}>
             <Stack gap={12}>
               <FormRow>
@@ -188,9 +188,9 @@ function AuditApp() {
             </form>
           </Card>
 
-          <Card title="Switch, Checkbox, Radio & InputOTP" description="Warm Ink active controls (no green switch), crisp resting borders, unified focus ring.">
+          <Card title="Switch, Checkbox, Radio & InputOTP" description="Monochrome fills, visible keyboard focus and one active digit.">
             <Stack gap={12}>
-              <Switch id="sw-on" label="Auto-approve paper runs" help="Warm Ink ON state" checked={sw1} onCheckedChange={setSw1} />
+              <Switch id="sw-on" label="Auto-approve paper runs" help="Inverse ON state" checked={sw1} onCheckedChange={setSw1} />
               <Switch id="sw-off" label="Require manual sign-off" checked={sw2} onCheckedChange={setSw2} />
               <Switch id="sw-inset" presentation="inset" label="Inset switch surface" help="Hover works cleanly" checked={swInset} onCheckedChange={setSwInset} />
               <Divider />
@@ -459,7 +459,7 @@ createRoot(document.getElementById("root")).render(<AuditApp />);
         }
       }
 
-      // 1. Warm Neutral surface: zero pure white #FFFFFF & Text variants render muted
+      // 1. Neutral ground and raised surface colors, plus muted text
       const surfaces = await page.evaluate(() => {
         const root = document.querySelector(".yg-root");
         const card = document.querySelector(".yg-card");
@@ -477,24 +477,24 @@ createRoot(document.getElementById("root")).render(<AuditApp />);
       if (appearance === "light") {
         assert.equal(
           surfaces.canvas,
-          "rgb(244, 244, 244)",
-          "Light ground canvas must be pure achromatic Matte Alabaster #F4F4F4",
+          "rgb(236, 236, 233)",
+          "Light ground canvas must use neutral.100 (#ECECE9)",
         );
         assert.equal(
           surfaces.card,
-          "rgb(250, 250, 250)",
-          "Light raised card must step brighter to pure achromatic #FAFAFA",
+          "rgb(242, 242, 240)",
+          "Light raised card must use neutral.50 (#F2F2F0)",
         );
       } else {
-        assert.notEqual(
+        assert.equal(
           surfaces.canvas,
-          "rgb(255, 255, 255)",
-          "Dark canvas must not be pure #FFFFFF",
+          "rgb(26, 26, 24)",
+          "Dark ground canvas must use neutral.850 (#1A1A18)",
         );
-        assert.notEqual(
+        assert.equal(
           surfaces.card,
-          "rgb(255, 255, 255)",
-          "Dark raised card must not be pure #FFFFFF",
+          "rgb(34, 34, 32)",
+          "Dark raised card must use neutral.800 (#222220)",
         );
       }
       assert.equal(surfaces.subtitleSize, "12px", "Text variant=help must render at 12px");
@@ -586,7 +586,7 @@ createRoot(document.getElementById("root")).render(<AuditApp />);
         `Button transition missing scale: ${btnStates.transition}`,
       );
 
-      // 4. Switch: Warm Ink ON (no green) & inset hover works
+      // 4. Switch: monochrome ON state and inset hover
       const swInfo = await page.evaluate(() => {
         const sw = document.querySelector("#sw-on");
         const bg = getComputedStyle(sw).backgroundColor;
@@ -618,9 +618,9 @@ createRoot(document.getElementById("root")).render(<AuditApp />);
         regular: parseFloat(getComputedStyle(document.querySelector("#surf-regular")).paddingTop),
         spacious: parseFloat(getComputedStyle(document.querySelector("#surf-spacious")).paddingTop),
       }));
-      assert.equal(pads.compact, 12);
-      assert.equal(pads.regular, 16);
-      assert.equal(pads.spacious, 20);
+      assert.equal(pads.compact, 10);
+      assert.equal(pads.regular, 12);
+      assert.equal(pads.spacious, 16);
 
       // 6. SegmentedControl mounts indicator directly on active option with zero fly-in
       const segMetrics = await page.evaluate(() => {
@@ -727,7 +727,25 @@ createRoot(document.getElementById("root")).render(<AuditApp />);
       );
       await page.keyboard.press("Escape");
 
-      // 12. Unified :focus-visible ring across Core 20 interactive controls (including partial & verified InputOTP)
+      // Text inputs keep focus in the inset without framing the entire row.
+      const field = page.locator("#fld-email");
+      await field.click();
+      const focusPoint = await field.evaluate(async (el) => {
+        const shell = el.closest(".yg-input");
+        await Promise.all(shell.getAnimations().map((a) => a.finished));
+        const point = getComputedStyle(shell, "::before");
+        const surface = getComputedStyle(shell);
+        return [
+          surface.borderWidth,
+          surface.outlineStyle,
+          surface.boxShadow,
+          point.opacity,
+          point.backgroundColor !== surface.backgroundColor,
+        ];
+      });
+      assert.deepEqual(focusPoint, ["0px", "none", "none", "1", true]);
+
+      // 12. Visible keyboard focus on controls, the active digit and the verified group.
       const focusTargets = [
         "#btn-brand",
         "#sel-main",
@@ -760,22 +778,43 @@ createRoot(document.getElementById("root")).render(<AuditApp />);
       }
       for (const wrapId of ["otp-partial-wrap", "otp-verified-wrap"]) {
         await page.keyboard.press("Tab");
-        const otpStyle = await page.evaluate((id) => {
+        const otpStyle = await page.evaluate(async (id) => {
           const input = document.querySelector(`#${id} input`);
           input.focus({ focusVisible: true });
           const otp = input.closest(".yg-otp");
+          await new Promise(requestAnimationFrame);
           const active = otp.querySelector("[data-active]");
           const slots = otp.querySelector(".yg-otp-slots");
+          await Promise.all(
+            slots.getAnimations({ subtree: true }).map((animation) => animation.finished),
+          );
           return {
-            activeShadow: active ? getComputedStyle(active, "::before").boxShadow : "none",
+            active: active && {
+              fill: getComputedStyle(active, "::before").backgroundColor,
+              ink: getComputedStyle(active).color,
+              border: getComputedStyle(active, "::before").borderWidth,
+              shadow: getComputedStyle(active, "::before").boxShadow,
+            },
+            point: getComputedStyle(
+              active && !otp.hasAttribute("data-verified") ? active : slots,
+              "::after",
+            ).opacity,
             slotsShadow: getComputedStyle(slots).boxShadow,
           };
         }, wrapId);
-        assert(
-          (otpStyle.activeShadow && otpStyle.activeShadow !== "none") ||
-            (otpStyle.slotsShadow && otpStyle.slotsShadow !== "none"),
-          `InputOTP #${wrapId} missing visible focus ring: ${JSON.stringify(otpStyle)}`,
+        assert.equal(
+          otpStyle.point,
+          "1",
+          "Keyboard focus must remain visible throughout entry and verification",
         );
+        assert.equal(otpStyle.slotsShadow, "none");
+        if (wrapId === "otp-partial-wrap") {
+          assert(otpStyle.active, "One digit must identify the editing position");
+          assert.equal(otpStyle.active.border, "0px");
+          assert.equal(otpStyle.active.shadow, "none");
+          assert.notEqual(otpStyle.active.fill, "rgba(0, 0, 0, 0)");
+          assert.notEqual(otpStyle.active.fill, otpStyle.active.ink);
+        }
       }
 
       // Clear any stray hover and focus Brand CTA visibly before capturing audit sheet

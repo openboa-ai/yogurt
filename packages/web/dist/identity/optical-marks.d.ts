@@ -19,7 +19,6 @@ export interface ServiceOrganicSpec {
     readonly layers: readonly ServiceOrganicLayer[];
     readonly cutouts?: readonly string[];
 }
-export declare const OPTICAL_SWEEP_GLYPHS: readonly ["·", "+", "−", "=", "×", "*", "1", "0"];
 export declare const OPENBOA_GEOMETRIC_BEADS: readonly (readonly [number, number, number, number])[];
 export declare function gridCoord(index: number): number;
 export declare const SERVICE_OPTICAL_CELLS: Record<ServiceProject, readonly OpticalCell[]>;

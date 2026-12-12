@@ -201,7 +201,7 @@ function ListRowEnd({
 }) {
   return (
     <span className="yg-row-end">
-      {value && <span className="yg-row-value">{value}</span>}
+      {value != null && <span className="yg-row-value">{value}</span>}
       {trailing && <span className="yg-trailing">{trailing}</span>}
       {actions && <span className="yg-row-actions">{actions}</span>}
     </span>
@@ -240,7 +240,7 @@ export function ListRow({
   className?: string;
 }) {
   const isCurrent = current ?? selected;
-  const hasSiblingEnd = Boolean(value || actions);
+  const hasSiblingEnd = value != null || Boolean(actions);
   const mainContents = (
     <ListRowMain
       title={title}

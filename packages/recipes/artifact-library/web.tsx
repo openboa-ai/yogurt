@@ -3,6 +3,7 @@
 import {
   Button,
   Card,
+  CausalShutter,
   EmptyResult,
   FormRow,
   Heading,
@@ -134,12 +135,14 @@ export function ArtifactLibrary({
             {selected && (
               <section className="yg-artifact-preview" aria-label={`${selected.name} preview`}>
                 <Stack gap={10}>
-                  <header className="yg-artifact-preview-head">
-                    <Heading level={3}>{selected.name}</Heading>
-                    {selected.source && (
-                      <ProvenanceBadge source={selected.source} asOf={selected.asOf} />
-                    )}
-                  </header>
+                  <CausalShutter triggerKey={selected.id}>
+                    <header className="yg-artifact-preview-head">
+                      <Heading level={3}>{selected.name}</Heading>
+                      {selected.source && (
+                        <ProvenanceBadge source={selected.source} asOf={selected.asOf} />
+                      )}
+                    </header>
+                  </CausalShutter>
                   <div>
                     {selected.preview ?? (
                       <Text variant="help">{selected.detail ?? "Preview unavailable."}</Text>

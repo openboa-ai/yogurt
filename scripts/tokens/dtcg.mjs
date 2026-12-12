@@ -123,6 +123,7 @@ export function dtcgTokens(brand, ui) {
         letterSpacing,
       },
       motion: {
+        cell: dimensionGroup(ui.motionCell),
         duration,
         easing,
       },

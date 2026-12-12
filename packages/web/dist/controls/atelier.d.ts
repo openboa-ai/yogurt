@@ -14,13 +14,13 @@ export interface KineticGlyphProps {
 export declare function KineticGlyph({ variant, active, size, tone, label, className, }: KineticGlyphProps): import("react/jsx-runtime").JSX.Element;
 export type CausalShutterMode = "optical" | "dither" | "bayer";
 export interface CausalShutterProps {
-    /** "optical" = 14px diagonal 8-glyph curtain (260ms); "dither" = 7px 4x4 Bayer halftone wipe (270ms); "bayer" = 4px progressive Matte Orange fill driven by progress (0..1). */
+    /** Optical and dither reveal content. Bayer fills reflect deliberate hold progress. */
     mode?: CausalShutterMode;
     /** Increment or change this key to fire a single bounded causal canvas sweep. */
     triggerKey?: string | number;
     /** Normalized progress (0..1) for mode="bayer". At 0 the canvas stays unmounted and quiet. */
     progress?: number;
-    /** Synchronize background text nodes with quantized 0/1/8-glyph decode along the wavefront (default true in sweep modes). */
+    /** Opt in only for decorative lettering. Keep labels, values and instructions stable. */
     decodeText?: boolean;
     children?: ReactNode;
     className?: string;

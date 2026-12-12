@@ -67,7 +67,7 @@
   }
   .guide-brand-intro {
     grid-area: intro;
-    padding-block: var(--boa-space-16) clamp(var(--boa-space-24), 4vi, var(--boa-space-36));
+    padding-block: var(--boa-space-16) clamp(var(--boa-space-24), 4vi, var(--boa-space-32));
     padding-inline-end: clamp(var(--boa-space-16), 3vi, var(--boa-space-40));
     min-inline-size: 0;
   }
@@ -98,7 +98,7 @@
   .brand-principle-readout {
     display: grid;
     gap: var(--boa-space-4);
-    padding: var(--boa-space-12) var(--boa-space-14);
+    padding: var(--boa-space-12) var(--boa-space-12);
     border-radius: var(--yg-radius-small);
     background: var(--yg-z-recessed);
   }
@@ -114,8 +114,8 @@
     display: grid;
     grid-template-rows: auto 1fr auto;
     align-self: stretch;
-    gap: var(--boa-space-14);
-    padding: clamp(var(--boa-space-20), 3vi, var(--boa-space-28));
+    gap: var(--boa-space-12);
+    padding: clamp(var(--boa-space-20), 3vi, var(--boa-space-24));
     padding-inline-end: 0;
     border-inline-start: 1px solid var(--yg-border-subtle);
     background: transparent;
@@ -136,7 +136,6 @@
     position: relative;
     inline-size: 100%;
     min-block-size: 16.5rem;
-    border-radius: var(--yg-radius-control);
     background: var(--yg-z-recessed);
     display: grid;
     place-items: center;
@@ -161,27 +160,26 @@
   }
   .brand-hero-crosshair {
     position: absolute;
-    inset-block-start: var(--boa-space-10);
-    inset-inline-start: var(--boa-space-12);
-    font-family: var(--boa-font-mono);
-    font-size: 11px;
-    line-height: 1;
-    color: var(--yg-text-subtle);
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: grid;
+    margin: calc(-1 * var(--boa-space-8));
+    z-index: 1;
     pointer-events: none;
   }
   .brand-hero-crosshair-tr {
     inset-inline-start: auto;
-    inset-inline-end: var(--boa-space-12);
+    inset-inline-end: 0;
   }
   .brand-hero-crosshair-bl {
     inset-block-start: auto;
-    inset-block-end: var(--boa-space-10);
+    inset-block-end: 0;
   }
   .brand-hero-crosshair-br {
     inset-block-start: auto;
     inset-inline-start: auto;
-    inset-block-end: var(--boa-space-10);
-    inset-inline-end: var(--boa-space-12);
+    inset-block-end: 0;
+    inset-inline-end: 0;
   }
   .brand-drafting-controls {
     display: flex;
@@ -217,7 +215,7 @@
   .brand-band {
     display: grid;
     gap: var(--boa-space-20);
-    padding-block: clamp(var(--boa-space-28), 4vi, var(--boa-space-40));
+    padding-block: clamp(var(--boa-space-24), 4vi, var(--boa-space-40));
     border-block-end: 1px solid var(--yg-border-subtle);
     min-inline-size: 0;
   }
@@ -272,7 +270,7 @@
     color: var(--yg-text);
   }
   .brand-manifesto-copy {
-    padding: var(--boa-space-24) 0 var(--boa-space-16) clamp(var(--boa-space-20), 3vi, var(--boa-space-36));
+    padding: var(--boa-space-24) 0 var(--boa-space-16) clamp(var(--boa-space-20), 3vi, var(--boa-space-32));
     justify-content: center;
   }
   .brand-manifesto-copy h2 {

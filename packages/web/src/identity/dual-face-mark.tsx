@@ -1,27 +1,20 @@
 "use client";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
+import { OPTICAL_SWEEP_GLYPHS, QUANTIZE_STEPS, SWEEP_DURATION_MS } from "../foundation/optical.js";
 import {
   type DualFace,
   gridCoord,
-  OPTICAL_SWEEP_GLYPHS,
   type OpticalCell,
   type ServiceOrganicSpec,
 } from "./optical-marks.js";
 import { renderOpticalOperator } from "./optical-operators.js";
 
-const SWEEP_DURATION_MS = 460;
 const CELL_WINDOW = 0.18;
-const QUANTIZE_STEPS = 32;
 
 interface GridTile {
-  readonly gx: number;
-  readonly gy: number;
+  readonly path: string;
   readonly cx: number;
   readonly cy: number;
-  readonly x: number;
-  readonly y: number;
-  readonly w: number;
-  readonly h: number;
   readonly tStart: number;
   readonly seed: number;
 }
@@ -38,24 +31,16 @@ const SWEEP_TILES: readonly GridTile[] = Array.from({ length: 11 }, (_, gy) =>
     const jitter = (((gx * 7 + gy * 13 + gx * gy * 3) % 7) - 3) * 0.024;
     const tStart = Math.max(0, Math.min(0.68, diag * 0.64 + jitter));
     return {
-      gx,
-      gy,
+      path: `M${x} ${y}H${xEnd}V${yEnd}H${x}Z`,
       cx,
       cy,
-      x,
-      y,
-      w: Number((xEnd - x).toFixed(2)),
-      h: Number((yEnd - y).toFixed(2)),
       tStart,
       seed: gx * 5 + gy * 11,
     };
   }),
 ).flat();
 
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
+const SWEEP_SPAN = Math.max(...SWEEP_TILES.map((tile) => tile.tStart)) + CELL_WINDOW;
 
 export function renderOpticalCell(cell: OpticalCell) {
   const { cx, cy, kind, r, opacity } = cell;
@@ -190,36 +175,30 @@ export interface DualFaceSweepOptions {
 }
 
 function startQuantizedSweep(
-  from: DualFace,
-  to: DualFace,
+  sweep: SweepState,
+  target: DualFace,
   onFrame: (state: SweepState | null) => void,
 ): () => void {
-  let frame = 0;
-  let lastBucket = -1;
+  const direction = target === sweep.to ? 1 : -1;
+  const origin = Math.round(sweep.progress * QUANTIZE_STEPS);
   const start = performance.now();
+  let lastStep = origin;
+  let frame = 0;
   const tick = (now: number) => {
-    const linear = Math.min(1, (now - start) / SWEEP_DURATION_MS);
-    if (linear >= 1) {
-      onFrame(null);
-      return;
-    }
-    const bucket = Math.floor(linear * QUANTIZE_STEPS);
-    if (bucket !== lastBucket) {
-      lastBucket = bucket;
-      const raw = (bucket + 0.5) / QUANTIZE_STEPS;
-      const eased = 1 - (1 - raw) ** 1.45;
-      onFrame({ from, to, progress: eased });
+    const elapsed = Math.max(0, now - start);
+    const step = origin + direction * Math.floor((elapsed * QUANTIZE_STEPS) / SWEEP_DURATION_MS);
+    if (step !== lastStep) {
+      if (step <= 0 || step >= QUANTIZE_STEPS) {
+        onFrame(null);
+        return;
+      }
+      lastStep = step;
+      onFrame({ ...sweep, progress: step / QUANTIZE_STEPS });
     }
     frame = requestAnimationFrame(tick);
   };
-  onFrame({ from, to, progress: 0.02 });
   frame = requestAnimationFrame(tick);
   return () => cancelAnimationFrame(frame);
-}
-
-function shouldRunEntrySweep(face: DualFace, options?: DualFaceSweepOptions): boolean {
-  if (typeof window === "undefined" || prefersReducedMotion()) return false;
-  return options?.entrySweep ?? face === "geometric";
 }
 
 function observeEntryVisibility(
@@ -227,11 +206,6 @@ function observeEntryVisibility(
   onVisible: () => void,
 ): (() => void) | null {
   if (!node || typeof IntersectionObserver === "undefined") {
-    onVisible();
-    return null;
-  }
-  const rect = node.getBoundingClientRect();
-  if (rect.height > 0 && rect.top < window.innerHeight && rect.bottom > 0) {
     onVisible();
     return null;
   }
@@ -248,82 +222,120 @@ function observeEntryVisibility(
   return () => observer.disconnect();
 }
 
+function scheduleSweep(
+  sweep: SweepState,
+  face: DualFace,
+  entry: DualFaceSweepOptions | undefined,
+  setSweep: (next: SweepState | null) => void,
+): () => void {
+  const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  const node = entry?.targetRef?.current ?? null;
+  let timer = 0;
+  let stopObserver: (() => void) | null = null;
+  let stopFrame: (() => void) | null = null;
+  let stopped = false;
+
+  function cancel() {
+    stopped = true;
+    media?.removeEventListener("change", settle);
+    window.clearTimeout(timer);
+    stopObserver?.();
+    stopFrame?.();
+  }
+  function settle() {
+    cancel();
+    setSweep(null);
+  }
+  function play() {
+    if (stopped) return;
+    if (media?.matches || node?.closest(".yg-causal-shutter[data-sweeping]")) {
+      settle();
+      return;
+    }
+    stopFrame = startQuantizedSweep(sweep, face, (next) => {
+      if (next) setSweep(next);
+      else settle();
+    });
+  }
+  function enter() {
+    if (stopped) return;
+    if (node?.closest(".yg-causal-shutter[data-sweeping]")) {
+      settle();
+      return;
+    }
+    timer = window.setTimeout(play, entry?.entryDelayMs);
+  }
+
+  if (
+    media?.matches ||
+    node?.closest('[role="tabpanel"] .yg-causal-shutter[data-mode="optical"]')
+  ) {
+    settle();
+    return cancel;
+  }
+  media?.addEventListener("change", settle);
+  setSweep(sweep);
+  if (entry) stopObserver = observeEntryVisibility(node, enter);
+  else play();
+  return cancel;
+}
+
+function sweepFromVisibleFace(current: SweepState | null, face: DualFace): SweepState | null {
+  if (!current) {
+    return { from: face === "geometric" ? "organic" : "geometric", to: face, progress: 0 };
+  }
+  return current.progress === 0 && current.from === face ? null : current;
+}
+
 export function useDualFaceSweep(
   face: DualFace,
   sweepNonce?: number,
   options?: DualFaceSweepOptions,
 ): SweepState | null {
-  const entrySweepOption = options?.entrySweep;
+  const entrySweep = options?.entrySweep ?? face === "geometric";
   const entryDelayMs = options?.entryDelayMs ?? 340;
   const targetRef = options?.targetRef;
-  const prevFaceRef = useRef<DualFace>(face);
-  const prevNonceRef = useRef<number | undefined>(sweepNonce);
-  const entryDoneRef = useRef(false);
+  const previous = useRef({ face, sweepNonce, initial: true });
   const [sweep, setSweep] = useState<SweepState | null>(null);
+  const visible = useRef<SweepState | null>(null);
+  useLayoutEffect(() => {
+    visible.current = sweep;
+  }, [sweep]);
 
-  useEffect(() => {
-    if (entryDoneRef.current) return;
-    if (!shouldRunEntrySweep(face, { entrySweep: entrySweepOption })) {
-      entryDoneRef.current = true;
-      return;
-    }
-    const fromFace: DualFace = face === "geometric" ? "organic" : "geometric";
-    setSweep({ from: fromFace, to: face, progress: -1 });
-    let timerId = 0;
-    let stopSweep: (() => void) | null = null;
-    let started = false;
-
-    const trigger = () => {
-      if (started || entryDoneRef.current) return;
-      started = true;
-      timerId = window.setTimeout(() => {
-        if (entryDoneRef.current) return;
-        entryDoneRef.current = true;
-        stopSweep = startQuantizedSweep(fromFace, face, setSweep);
-      }, entryDelayMs);
-    };
-
-    const stopObserver = observeEntryVisibility(targetRef?.current ?? null, trigger);
-    return () => {
-      stopObserver?.();
-      if (timerId) window.clearTimeout(timerId);
-      stopSweep?.();
-    };
-  }, [entrySweepOption, entryDelayMs, face, targetRef]);
-
-  useEffect(() => {
-    const faceChanged = prevFaceRef.current !== face;
-    const nonceChanged = sweepNonce !== undefined && prevNonceRef.current !== sweepNonce;
-    const fromFace: DualFace = faceChanged
-      ? prevFaceRef.current
-      : face === "organic"
-        ? "geometric"
-        : "organic";
-    prevFaceRef.current = face;
-    prevNonceRef.current = sweepNonce;
-
-    if (!faceChanged && !nonceChanged) return;
-    entryDoneRef.current = true;
-    if (prefersReducedMotion()) {
+  useLayoutEffect(() => {
+    const prior = previous.current;
+    const changed = prior.face !== face;
+    const replay = sweepNonce !== undefined && prior.sweepNonce !== sweepNonce;
+    const requested = changed || replay;
+    const initial = prior.initial && !requested;
+    const request = { face, sweepNonce, initial: initial && entrySweep };
+    previous.current = request;
+    if (!initial && !requested && !visible.current) return;
+    const start = sweepFromVisibleFace(visible.current, face);
+    if ((initial && !entrySweep) || !start) {
       setSweep(null);
       return;
     }
-    return startQuantizedSweep(fromFace, face, setSweep);
-  }, [face, sweepNonce]);
+    const entry = initial ? { entryDelayMs, targetRef } : undefined;
+    return scheduleSweep(start, face, entry, (next) => {
+      request.initial = initial && next?.progress === 0;
+      setSweep(next);
+    });
+  }, [face, sweepNonce, entrySweep, entryDelayMs, targetRef]);
 
   return sweep;
 }
 
 function partitionSweepTiles(progress: number) {
-  const aheadTiles: GridTile[] = [];
-  const behindTiles: GridTile[] = [];
+  let aheadTiles = "";
+  let behindTiles = "";
   const shutterTiles: { readonly tile: GridTile; readonly tick: number }[] = [];
   for (const tile of SWEEP_TILES) {
     const local = (progress - tile.tStart) / CELL_WINDOW;
     if (local < 0) {
-      aheadTiles.push(tile);
+      aheadTiles += tile.path;
     } else if (local >= 1) {
-      behindTiles.push(tile);
+      behindTiles += tile.path;
     } else {
       shutterTiles.push({ tile, tick: Math.min(3, Math.floor(local * 4)) });
     }
@@ -335,9 +347,8 @@ function renderShutterTile(tile: GridTile, tick: number, toFace: DualFace) {
   const glyphIndex =
     (tile.seed + tick * 3 + (toFace === "geometric" ? 1 : 5)) % OPTICAL_SWEEP_GLYPHS.length;
   const glyph = OPTICAL_SWEEP_GLYPHS[glyphIndex] ?? "+";
-  const color = tick === 0 ? "var(--yg-brand)" : "currentColor";
   const opacity = tick === 0 ? 0.88 : tick === 1 ? 0.92 : tick === 2 ? 0.65 : 0.42;
-  return renderOpticalOperator(glyph, tile.cx, tile.cy, color, opacity);
+  return renderOpticalOperator(glyph, tile.cx, tile.cy, "currentColor", opacity);
 }
 
 export function DualFaceSweepGroup({
@@ -361,7 +372,9 @@ export function DualFaceSweepGroup({
     return <>{sweep.from === "geometric" ? geometric : organic}</>;
   }
 
-  const { aheadTiles, behindTiles, shutterTiles } = partitionSweepTiles(sweep.progress);
+  const { aheadTiles, behindTiles, shutterTiles } = partitionSweepTiles(
+    sweep.progress * SWEEP_SPAN,
+  );
   const behindFace = sweep.to === "geometric" ? geometric : organic;
   const aheadFace = sweep.from === "geometric" ? geometric : organic;
 
@@ -374,15 +387,11 @@ export function DualFaceSweepGroup({
       <defs>
         <mask id={aheadMaskId} shapeRendering="crispEdges">
           <rect width="100" height="100" fill="#000" />
-          {aheadTiles.map((t) => (
-            <rect key={`${t.gx}-${t.gy}`} x={t.x} y={t.y} width={t.w} height={t.h} fill="#fff" />
-          ))}
+          <path d={aheadTiles} fill="#fff" />
         </mask>
         <mask id={behindMaskId} shapeRendering="crispEdges">
           <rect width="100" height="100" fill="#000" />
-          {behindTiles.map((t) => (
-            <rect key={`${t.gx}-${t.gy}`} x={t.x} y={t.y} width={t.w} height={t.h} fill="#fff" />
-          ))}
+          <path d={behindTiles} fill="#fff" />
         </mask>
         <mask id={silId}>{silhouetteMask}</mask>
       </defs>

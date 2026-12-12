@@ -62,13 +62,18 @@
     place-items: center;
     padding: var(--boa-space-6);
     border-radius: 50%;
-    border: 1px solid transparent;
+    background: transparent;
   }
-  .yg-culture-slot:hover .yg-culture-ring {
-    border-color: var(--yg-border-subtle);
+  @media (hover: hover) {
+    .yg-culture-slot:hover .yg-culture-ring:not([data-selected]) {
+      background: var(--yg-z-ground);
+    }
   }
   .yg-culture-ring[data-selected] {
-    border-color: var(--yg-border-control);
+    background: var(--yg-z-thumb);
+  }
+  @media (forced-colors: active) {
+    .yg-culture-ring[data-selected] { outline: var(--boa-stroke-focus) solid Highlight; }
   }
   .yg-culture-caption {
     display: grid;
@@ -93,9 +98,6 @@
     align-items: center;
     flex-wrap: wrap;
     gap: var(--boa-space-8);
-    padding: var(--boa-space-8) 0;
-    border-block-start: 1px solid var(--yg-border-subtle);
-    border-block-end: 1px solid var(--yg-border-subtle);
     background: transparent;
     font: var(--yg-font-help);
     color: var(--yg-muted);
@@ -120,16 +122,16 @@
     letter-spacing: var(--yg-tracking-cap);
   }
 
-  /* QuantizedLedger — 4-column architectural hairline ledger with left stem */
+  /* QuantizedLedger */
   .yg-ledger {
+    --yg-ledger-columns: minmax(0, 1.35fr) minmax(0, 0.9fr) 80px minmax(56px, auto);
     min-inline-size: 0;
   }
   .yg-ledger-cols {
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr) auto minmax(56px, auto);
+    grid-template-columns: var(--yg-ledger-columns);
     gap: var(--boa-space-12);
     padding: 0 var(--boa-space-4) var(--boa-space-8);
-    border-block-end: 1px solid var(--yg-border-chrome);
     font-family: var(--boa-font-mono);
     font-size: 11px;
     line-height: 16px;
@@ -144,12 +146,9 @@
     padding: 0;
     list-style: none;
   }
-  .yg-ledger-item {
-    border-block-end: 1px solid var(--yg-border-subtle);
-  }
   .yg-ledger-trigger {
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr) auto minmax(56px, auto);
+    grid-template-columns: var(--yg-ledger-columns);
     align-items: center;
     gap: var(--boa-space-12);
     inline-size: 100%;
@@ -243,9 +242,7 @@
   }
   .yg-ledger-stem-wrap {
     margin-block-end: var(--boa-space-12);
-    margin-inline-start: 6px;
-    padding: var(--boa-space-4) var(--boa-space-4) var(--boa-space-4) var(--boa-space-16);
-    border-inline-start: 1px solid var(--yg-border-chrome);
+    padding-inline: var(--boa-space-24) var(--boa-space-4);
     display: grid;
     gap: var(--boa-space-6);
   }
@@ -338,37 +335,41 @@
       grid-auto-flow: row;
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+    .yg-ledger {
+      --yg-ledger-columns: minmax(0, 1fr) minmax(76px, auto) minmax(46px, auto);
+    }
     .yg-ledger-cols,
     .yg-ledger-trigger {
-      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: var(--yg-gap-inline);
     }
     .yg-ledger-beads,
     .yg-ledger-cols > :nth-child(3) {
       display: none;
     }
     .yg-reality-tray {
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+      padding: var(--yg-inset-regular);
     }
-    .yg-reality-matrix {
-      justify-self: start;
-    }
+    .yg-reality-action { grid-column: 2; }
   }
-  @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     .yg-culture-ring {
-      transition: border-color var(--yg-press) var(--yg-settle);
+      transition: background-color var(--yg-motion-press);
     }
     .yg-ledger-trigger {
-      transition: background-color var(--yg-press) var(--yg-settle);
+      transition: background-color var(--yg-motion-press);
+    }
+    .yg-culture-state,
+    .yg-ledger-pm {
+      transition: color var(--yg-motion-settle);
+    }
+    .yg-culture-foot-dot,
+    .yg-ledger-bead {
+      transition: background-color var(--yg-motion-settle);
     }
     .yg-ledger-trace {
-      transition: grid-template-rows 210ms var(--yg-settle);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .yg-culture-ring,
-    .yg-ledger-trigger,
-    .yg-ledger-trace {
-      transition: none;
+      transition: grid-template-rows var(--yg-motion-expand);
     }
   }
 }

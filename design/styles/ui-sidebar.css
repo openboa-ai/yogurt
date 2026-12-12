@@ -138,7 +138,7 @@
     padding-inline-end: var(--boa-space-2);
   }
   .yg-sidebar-item-row:has(> .yg-sidebar-item-action):has(> .yg-sidebar-item[aria-current="page"]) {
-    background: var(--yg-field);
+    background: var(--yg-z-raised);
   }
   .yg-sidebar-item-row:has(> .yg-sidebar-item-action) > .yg-sidebar-item[aria-current="page"] {
     background: transparent;
@@ -176,7 +176,6 @@
     background: var(--yg-z-raised);
     color: var(--yg-text);
     font-weight: 560;
-    box-shadow: none;
   }
   @media (hover: hover) {
     .yg-sidebar-item:hover:not(:disabled, [aria-current="page"]) {
@@ -214,10 +213,12 @@
   .yg-sidebar-submenu-content {
     display: grid;
     grid-template-rows: 0fr;
-    margin-inline-start: var(--boa-space-8);
-    padding-inline-start: var(--boa-space-4);
-    border-inline-start: 1px solid var(--yg-border-subtle);
+    margin-inline-start: var(--boa-space-12);
     opacity: 0;
+  }
+  /* Align child labels with the parent text while keeping the row hit area wide. */
+  .yg-sidebar-item:has(> .yg-sidebar-icon) + .yg-sidebar-submenu-content > div > .yg-causal-shutter-content > .yg-sidebar-item-row > .yg-sidebar-item {
+    padding-inline-start: calc(var(--boa-space-10) + var(--boa-space-4) + var(--yg-gap-inline));
   }
   .yg-sidebar-submenu-content[data-expanded="true"] { grid-template-rows: 1fr; opacity: 1; }
   .yg-sidebar-submenu-content > div { min-block-size: 0; overflow: hidden; }
@@ -285,10 +286,23 @@
   }
   @media (pointer: coarse) {
     .yg-sidebar-item, .yg-sidebar-close > button { min-block-size: var(--yg-size-touch); }
+    .yg-sidebar-layout[data-panel="rail"] > .yg-sidebar-panel { padding-inline: var(--boa-space-4); }
+    .yg-sidebar-layout[data-panel="rail"] .yg-sidebar-item {
+      inline-size: var(--yg-size-touch);
+      min-block-size: var(--yg-size-touch);
+    }
   }
 
-  .yg-sidebar-item:focus-visible { outline: none; box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo); }
-  .yg-sidebar-layout[data-panel="rail"] .yg-sidebar-submenu-content { margin: 0; padding: 0; border: 0; }
+  @media (forced-colors: none) {
+    .yg-sidebar-item:focus-visible { outline: none; box-shadow: var(--yg-keyboard-focus); }
+  }
+  @media (forced-colors: active) {
+    .yg-sidebar-item:focus-visible {
+      outline: var(--boa-stroke-focus) solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+  .yg-sidebar-layout[data-panel="rail"] .yg-sidebar-submenu-content { margin: 0; }
 
   .yg-sidebar-item-copy {
     display: grid;
@@ -306,18 +320,24 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .yg-sidebar-item-row:has(> .yg-sidebar-item-action) {
+      transition: background-color var(--yg-motion-settle);
+    }
     .yg-sidebar-item {
       transition: background-color var(--yg-motion-settle), color var(--yg-motion-settle);
     }
+    .yg-sidebar-item:active:not(:disabled) {
+      transition: background-color var(--yg-motion-press), color var(--yg-motion-settle);
+    }
     .yg-sidebar-chevron {
-      transition: rotate var(--yg-motion-layer);
+      transition: rotate var(--yg-motion-expand);
     }
     .yg-sidebar-layout[data-compact="false"][data-edge] {
       transition: grid-template-columns var(--yg-motion-expand), gap var(--yg-motion-expand);
     }
     .yg-sidebar-layout[data-compact="false"] > .yg-sidebar-panel {
       overflow: clip;
-      transition: opacity var(--yg-motion-settle), padding-inline var(--yg-motion-expand);
+      transition: opacity var(--yg-motion-settle), padding var(--yg-motion-expand);
     }
     .yg-sidebar-submenu-content,
     .yg-sidebar > nav {
@@ -325,7 +345,7 @@
     }
     .yg-sidebar-drawer[open] {
       --yg-enter-x: calc(-1 * var(--boa-space-16));
-      animation: yg-enter var(--yg-panel) var(--yg-arrive);
+      animation: yg-enter var(--yg-motion-expand);
     }
     .yg-sidebar-layout[data-edge="end"]:dir(ltr) .yg-sidebar-drawer[open],
     .yg-sidebar-layout[data-edge="start"]:dir(rtl) .yg-sidebar-drawer[open] {

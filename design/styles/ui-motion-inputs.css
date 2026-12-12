@@ -12,12 +12,11 @@
     gap: var(--boa-space-8);
     padding: var(--boa-space-12) var(--boa-space-16);
     border: 0;
-    box-shadow: inset 0 0 0 1px var(--yg-border-subtle);
     border-radius: var(--yg-radius-panel);
     background: var(--yg-z-recessed);
   }
   .yg-mention-surface:focus-within {
-    box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
+    background: var(--yg-z-thumb);
   }
   @media (forced-colors: active) {
     .yg-mention-surface:focus-within { outline: var(--boa-stroke-focus) solid Highlight; box-shadow: none; }
@@ -139,22 +138,9 @@
     .yg-mention textarea { font: var(--yg-font-touch); }
   }
   @media (prefers-reduced-motion: no-preference) {
+    .yg-mention-surface { transition: background-color var(--yg-motion-settle); }
     .yg-mention-layer { transition: block-size var(--yg-motion-expand), opacity var(--yg-motion-layer); }
-    .yg-mention-layer[data-open="true"] button {
-      animation: yg-mention-row var(--yg-motion-layer) both;
-      animation-delay: calc(min(var(--yg-mention-index), 5) * 25ms);
-    }
-    .yg-mention-list button { transition: background-color 160ms var(--yg-settle); }
-    .yg-mention-list button > span { transition: transform 160ms var(--yg-settle), background-color 160ms var(--yg-settle); }
+    .yg-mention-list button > span { transition: transform var(--yg-motion-press); }
     .yg-mention-list button[aria-selected="true"] > span { transform: scale(1.08); }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .yg-mention-layer,
-    .yg-mention-list button,
-    .yg-mention-list button > span {
-      animation: none;
-      transition: none;
-    }
-  }
-  @keyframes yg-mention-row { from { opacity: 0; translate: 0 -8px; } }
 }

@@ -4,6 +4,8 @@
     flex-direction: column;
     align-items: flex-start;
     gap: var(--boa-space-4);
+    min-inline-size: min(168px, 100%);
+    max-inline-size: 100%;
   }
   .yg-hold-wrap[data-full] {
     display: flex;
@@ -20,11 +22,12 @@
     place-items: center;
     box-sizing: border-box;
     overflow: hidden;
-    min-inline-size: 168px;
-    block-size: var(--yg-size-comfort);
+    min-inline-size: min(168px, 100%);
+    max-inline-size: 100%;
+    min-block-size: var(--yg-size-comfort);
     border: 0;
     border-radius: var(--yg-radius-control);
-    padding: 0 var(--yg-inset-roomy);
+    padding: var(--boa-space-4) var(--yg-inset-roomy);
     background: color-mix(in srgb, var(--yg-text) 7%, transparent);
     color: var(--yg-text);
     font: var(--yg-font-action);
@@ -54,7 +57,8 @@
     box-shadow: none;
   }
 
-  .yg-hold-confirm:disabled {
+  .yg-hold-confirm[data-pending] { cursor: progress; }
+  .yg-hold-confirm:disabled:not([data-pending]) {
     background: var(--yg-state-disabled-bg);
     color: var(--yg-state-disabled-fg);
     cursor: default;
@@ -63,7 +67,7 @@
 
   .yg-hold-confirm:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
+    box-shadow: var(--yg-keyboard-focus);
   }
 
   .yg-confirm-fill {
@@ -74,6 +78,7 @@
     transform-origin: left center;
     pointer-events: none;
   }
+  .yg-hold-confirm:dir(rtl) .yg-confirm-fill { transform-origin: right center; }
 
   .yg-confirm-label {
     position: relative;
@@ -81,6 +86,7 @@
     align-items: center;
     gap: var(--yg-gap-inline);
     text-align: center;
+    overflow-wrap: break-word;
     pointer-events: none;
   }
 
@@ -105,33 +111,27 @@
 
   /* Flat Matte Atelier 4px Bayer hold variant (placed after tone/state rules for deterministic cascade). */
   .yg-hold-confirm[data-variant="bayer"] {
-    background: var(--yg-z-raised);
+    background: var(--yg-z-recessed);
     color: var(--yg-text);
-    box-shadow: inset 0 0 0 1px var(--yg-border-subtle);
-    padding: 0 var(--boa-space-12);
-    border-radius: var(--yg-radius-small);
+    padding: var(--boa-space-4) var(--yg-inset-row);
   }
   @media (hover: hover) {
     .yg-hold-confirm[data-variant="bayer"]:not(:disabled, [data-done]):hover {
-      background: color-mix(in srgb, var(--yg-text) 4%, var(--yg-z-raised));
+      background: var(--yg-z-groove);
     }
   }
   .yg-hold-confirm[data-variant="bayer"][data-done] {
     background: var(--yg-brand);
     color: var(--yg-on-brand);
-    box-shadow: none;
   }
   .yg-hold-confirm[data-variant="bayer"][data-tone="danger"][data-done] {
     background: var(--yg-danger-fill);
     color: var(--yg-on-danger-fill);
   }
-  .yg-hold-confirm[data-variant="bayer"]:disabled {
+  .yg-hold-confirm[data-variant="bayer"]:disabled:not([data-pending]) {
     background: var(--yg-state-disabled-bg);
     color: var(--yg-state-disabled-fg);
     box-shadow: none;
-  }
-  .yg-hold-confirm[data-variant="bayer"]:focus-visible {
-    box-shadow: inset 0 0 0 1px var(--yg-border-subtle), 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
   }
   .yg-bayer-hold-canvas {
     position: absolute;
@@ -151,7 +151,7 @@
     inset: 0;
     display: inline-flex;
     align-items: center;
-    padding: 0 var(--boa-space-12);
+    padding: var(--boa-space-4) var(--yg-inset-row);
     color: var(--yg-on-brand);
     clip-path: inset(0 calc((1 - var(--yg-confirm-progress, 0)) * 100%) 0 0);
     pointer-events: none;
@@ -175,6 +175,7 @@
     align-items: center;
     gap: var(--boa-space-8);
     min-inline-size: 0;
+    text-align: start;
   }
   .yg-hold-confirm[data-variant="bayer"]:not(:disabled, [data-done]) .yg-confirm-label-base .yg-kinetic-glyph {
     color: var(--yg-brand-ink);
@@ -187,24 +188,20 @@
     color: currentColor;
   }
   .yg-hold-bayer-timer {
-    font-family: var(--boa-font-mono);
-    font-size: 11px;
-    line-height: 16px;
+    font: var(--yg-font-mono-xs);
     font-variant-numeric: tabular-nums;
-    opacity: 0.78;
     flex: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .yg-hold-confirm {
-      transition: background-color var(--yg-change) var(--yg-settle),
-        color var(--yg-change) var(--yg-settle);
+    .yg-hold-confirm:not([data-done], :disabled) {
+      transition: background-color var(--yg-motion-press);
     }
     .yg-hold-confirm .yg-confirm-fill {
-      transition: opacity var(--yg-change) var(--yg-settle);
+      transition: opacity var(--yg-motion-settle);
     }
     .yg-hold-confirm:not([data-variant="bayer"]):is([data-holding], [data-done]) .yg-confirm-label {
-      animation: yg-hold-label var(--yg-panel) var(--yg-arrive) both;
+      animation: yg-hold-label var(--yg-motion-settle) both;
     }
   }
 
@@ -220,14 +217,20 @@
 
   @keyframes yg-hold-label {
     from {
-      opacity: 0;
-      translate: 0 6px;
+      translate: 0 var(--yg-cell-detail);
     }
   }
 
   @media (forced-colors: active) {
     .yg-hold-confirm {
-      box-shadow: inset 0 0 0 1px ButtonText;
+      outline: 1px solid ButtonText;
     }
+    .yg-hold-confirm:focus-visible {
+      outline: var(--boa-stroke-focus) solid Highlight;
+      outline-offset: 3px;
+    }
+  }
+  @media (pointer: coarse) {
+    .yg-hold-confirm { min-block-size: var(--yg-size-touch); }
   }
 }

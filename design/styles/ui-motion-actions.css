@@ -1,3 +1,15 @@
+@property --yg-line-front {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --yg-otp-confirm {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 @layer components.yg {
   .yg-button .yg-button-label {
     position: relative;
@@ -18,8 +30,8 @@
     max-inline-size: 100%;
   }
 
-  .yg-button-pending .yg-spinner {
-    flex: none;
+  .yg-button-pending .yg-kinetic-glyph {
+    color: inherit;
   }
 
   .yg-button-pending:not([data-has-label]) {
@@ -27,14 +39,12 @@
     inset: 0;
   }
 
-  .yg-button:not([aria-busy="true"]) .yg-button-pending {
+  .yg-button:not([aria-busy="true"]) .yg-button-label:not([data-outcome]) .yg-button-pending {
     visibility: hidden;
+    opacity: 0;
   }
 
-  .yg-button:not([aria-busy="true"]) .yg-button-pending .yg-spinner {
-    animation: none;
-  }
-
+  .yg-button-label[data-outcome] .yg-button-content,
   .yg-button[aria-busy="true"] .yg-button-content {
     opacity: 0;
   }
@@ -47,24 +57,23 @@
   }
   .yg-progress > span { min-inline-size: 0; flex-wrap: wrap; overflow-wrap: break-word; }
   @media (prefers-reduced-motion: no-preference) {
-    .yg-pagination-value { animation: yg-pagination-arrive var(--yg-motion-indicator) both; }
-    @keyframes yg-pagination-arrive {
-      from { opacity: .72; translate: 0 var(--boa-space-4); }
-      to { opacity: 1; translate: 0 0; }
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
     :is(.yg-input, .yg-select, .yg-standalone) {
       transition: background-color var(--yg-motion-settle);
     }
     .yg-switch [role="switch"] { transition: background-color var(--yg-motion-settle); }
     .yg-switch [role="switch"] > span {
-      transition: transform var(--yg-motion-settle), background-color var(--yg-motion-settle);
+      transition: transform var(--yg-motion-settle), width var(--yg-motion-press),
+        background-color var(--yg-motion-settle);
+    }
+    /* The resting end stays pinned while the thumb takes up the press. */
+    .yg-switch:not([data-disabled]) [role="switch"]:active > span {
+      width: calc(var(--yg-thumb-size) + var(--boa-space-2));
     }
     .yg-radio [role="radio"] {
-      transition: background-color var(--yg-change) var(--yg-settle), color var(--yg-change) var(--yg-settle);
+      transition: background-color var(--yg-motion-settle), border-color var(--yg-motion-settle),
+        color var(--yg-motion-settle), transform var(--yg-motion-press);
     }
+    .yg-radio [role="radio"]:active:not(:disabled) { transform: scale(.92); }
     .yg-radio [role="radio"] > span {
       transition: opacity var(--yg-motion-press), scale var(--yg-motion-press);
     }
@@ -80,16 +89,24 @@
       stroke-dashoffset: 0;
     }
     .yg-checkbox [role="checkbox"] {
-      transition: background-color var(--yg-motion-settle), transform var(--yg-press) var(--yg-settle);
+      transition: background-color var(--yg-motion-settle), transform var(--yg-motion-press);
     }
     .yg-checkbox-check, .yg-checkbox-mixed { transition: stroke-dashoffset var(--yg-motion-settle); }
+    .yg-otp { transition: --yg-otp-confirm var(--yg-motion-settle); }
+    .yg-otp-digit { transition: opacity var(--yg-motion-press), translate var(--yg-motion-press); }
+    @starting-style {
+      .yg-otp:focus-within:not([data-verified]) .yg-otp-digit {
+        opacity: .6;
+        translate: 0 var(--yg-cell-detail);
+      }
+    }
     .yg-otp-slots > span::before {
-      transition: background-color var(--yg-press) var(--yg-settle);
+      transition: background-color var(--yg-motion-press);
     }
     .yg-input:not(.yg-input-group):has(> input[type="search"]) > .yg-icon-button {
       animation: yg-search-clear-arrive var(--yg-motion-press) both;
     }
-    .yg-field > .yg-error {
+    :is(.yg-field, .yg-field-control-col) > .yg-error {
       animation: yg-field-error-arrive var(--yg-motion-settle) both;
     }
     @keyframes yg-search-clear-arrive {
@@ -109,8 +126,10 @@
     }
   }
 
+  .yg-root { --yg-solid-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3Crect width='1' height='1'/%3E%3C/svg%3E"); }
   .yg-progress {
     position: relative;
+    --yg-progress-cell: var(--yg-cell-detail);
   }
 
   .yg-progress progress {
@@ -131,7 +150,7 @@
   .yg-progress > .yg-progress-segments {
     display: grid;
     grid-template-columns: repeat(var(--yg-progress-segments, 16), minmax(0, 1fr));
-    gap: 2px;
+    gap: var(--yg-progress-cell);
     block-size: 6px;
   }
 
@@ -140,7 +159,6 @@
     block-size: 100%;
     border-radius: var(--boa-radius-round);
     background: light-dark(var(--yg-hover), var(--yg-border-chrome));
-    transition: background-color var(--yg-change) var(--yg-settle);
   }
 
   .yg-progress-segment[data-state="filled"] {
@@ -158,29 +176,48 @@
     background: var(--yg-inverse);
     transform: scaleX(var(--yg-progress-completion, 0));
     transform-origin: left center;
-    transition: transform var(--yg-change, var(--yg-travel)) var(--yg-settle);
   }
 
-  .yg-progress-track:dir(rtl) > span {
-    transform-origin: right center;
+  .yg-progress > :is(.yg-progress-track, .yg-progress-segments):dir(rtl) {
+    direction: ltr;
+    scale: -1 1;
   }
 
-  .yg-progress progress:not([value]) + .yg-progress-track > span {
-    inline-size: 33.333%;
+  /* Keep the cells at screen size. Cut into the last part of the reported
+     fill on the unscaled track, leaving zero and completion entirely solid. */
+  .yg-progress progress[value] + .yg-progress-track,
+  .yg-progress-segment[data-state="active"] {
+    --yg-end: var(--yg-progress-completion, 1);
+    --yg-tail: min(calc(8 * var(--yg-progress-cell)), calc(50% * var(--yg-end)));
+    mask-image: var(--yg-solid-mask), var(--yg-inline-edge), var(--yg-solid-mask);
+    mask-repeat: no-repeat, repeat-y, no-repeat;
+    mask-size: calc(100% * var(--yg-end) - var(--yg-tail)) 100%,
+      auto calc(4 * var(--yg-progress-cell)), calc(100% * (1 - var(--yg-end))) 100%;
+    mask-position: left, calc(var(--yg-end) * (100% + 40 * var(--yg-progress-cell)) - 24 * var(--yg-progress-cell)) top, right;
+  }
+  .yg-progress progress[value] + .yg-progress-track {
+    --yg-tail: min(calc(8 * var(--yg-progress-cell)), calc(50% * var(--yg-end)), calc(100% * (1 - var(--yg-end))));
+  }
+
+  .yg-progress progress:not([value]) + .yg-progress-segments > .yg-progress-segment {
+    background: var(--yg-inverse);
+  }
+  .yg-progress progress:not([value]) + .yg-progress-track > span,
+  .yg-progress progress:not([value]) + .yg-progress-segments {
     transform: none;
-    animation: yg-progress-sweep calc(2 * var(--yg-busy, 750ms)) var(--yg-settle) infinite alternate;
+    mask: var(--yg-bayer-band) center / auto calc(4 * var(--yg-progress-cell)) no-repeat;
+    animation: yg-progress-sweep calc(2 * var(--yg-busy)) var(--yg-settle) infinite alternate;
   }
-
-  .yg-progress progress:not([value]) + .yg-progress-track:dir(rtl) > span {
-    animation-name: yg-progress-sweep-rtl;
+  /* Mask the actual segments so the moving band never paints their gaps.
+     Keep a faint impression of the track beneath the band. */
+  .yg-progress progress:not([value]) + .yg-progress-segments {
+    mask-image: var(--yg-bayer-band), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3Crect width='1' height='1' opacity='.12'/%3E%3C/svg%3E");
+    mask-size: auto calc(4 * var(--yg-progress-cell)), 100% 100%;
   }
 
   @keyframes yg-progress-sweep {
-    to { transform: translateX(200%); }
-  }
-
-  @keyframes yg-progress-sweep-rtl {
-    to { transform: translateX(-200%); }
+    from { mask-position: left center; }
+    to { mask-position: right center; }
   }
 
   .yg-toast {
@@ -202,7 +239,8 @@
       appearance: auto;
     }
 
-    .yg-progress > .yg-progress-track {
+    .yg-progress > .yg-progress-track,
+    .yg-progress > .yg-progress-segments {
       display: none;
     }
   }
@@ -221,11 +259,8 @@
       transition: none;
     }
 
-    .yg-progress progress:not([value]) + .yg-progress-track > span {
-      margin-inline: auto;
-    }
-
     .yg-progress progress:not([value]) + .yg-progress-track > span,
+    .yg-progress progress:not([value]) + .yg-progress-segments,
     .yg-toast {
       animation: none;
     }
@@ -241,60 +276,212 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .yg-progress progress[value] + .yg-progress-track {
+      transition: mask-size var(--yg-motion-settle), mask-position var(--yg-motion-settle);
+    }
+    .yg-progress-segment { transition: background-color var(--yg-motion-settle); }
     .yg-progress progress[value] + .yg-progress-track > span {
       transition: transform var(--yg-motion-settle);
     }
     .yg-toast {
       animation: yg-toast-arrive var(--yg-change) var(--yg-arrive);
     }
-    .yg-button[aria-busy="true"] .yg-button-pending, .yg-result {
+    .yg-button-content, .yg-button-pending {
+      transition: opacity var(--yg-change) var(--yg-settle), visibility var(--yg-change);
+    }
+    @starting-style {
+      .yg-button[aria-busy="true"] .yg-button-pending { opacity: 0; }
+    }
+    /* A fixed optical cell opens from a point to a minus, plus and asterisk.
+       Only visible work animates. Hidden pending labels reserve space at rest. */
+    :is(
+      .yg-spinner,
+      .yg-button[aria-busy="true"] .yg-button-pending,
+      .yg-streaming-status[data-status="streaming"],
+      .yg-tool-step[data-state="running"] .yg-tool-step-glyph,
+      .yg-run-control-state[data-running]
+    ) {
+      .yg-kg-arm-a { animation: yg-optical-stem var(--yg-busy) var(--yg-control-settle) infinite; }
+      :is(.yg-kg-arm-b, .yg-kg-arm-c) {
+        animation: yg-optical-open var(--yg-busy) var(--yg-control-settle) infinite;
+      }
+      .yg-kg-arm-c { --yg-optical-angle: 120deg; }
+    }
+    @keyframes yg-optical-stem {
+      0%, 100% { transform: scaleX(.2); }
+      24%, 78% { transform: scaleX(1); }
+    }
+    @keyframes yg-optical-open {
+      0%, 18%, 92%, 100% { transform: rotate(90deg) scaleX(0); }
+      35%, 76% { transform: rotate(90deg) scaleX(1); }
+      52%, 60% { transform: rotate(var(--yg-optical-angle, 60deg)); }
+    }
+    .yg-result {
       animation: yg-result-arrive var(--yg-motion-layer) both;
     }
 
-    .yg-skeleton span { animation: yg-skeleton-breathe var(--yg-placeholder-sweep) var(--yg-control-settle) infinite alternate; }
+    @media (forced-colors: none) {
+      .yg-skeleton span {
+        animation: yg-skeleton-breathe calc(2 * var(--yg-placeholder-sweep)) linear infinite;
+      }
+      /* Shift by whole Bayer tiles. The density changes but the pixels keep
+         their row and column even on lines with fractional container widths. */
+      .yg-skeleton span::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        --yg-tile: calc(4 * var(--yg-cell-detail));
+        background: currentColor;
+        opacity: .16;
+        mask: var(--yg-bayer-line) var(--yg-line-front) 0 / auto var(--yg-tile) repeat-y;
+        mask-position: round(nearest, var(--yg-line-front), var(--yg-tile)) 0;
+        animation: inherit;
+        animation-name: yg-line-pass;
+        animation-fill-mode: backwards;
+      }
+      .yg-skeleton span:nth-child(3n+2) { animation-delay: var(--yg-fast); }
+      .yg-skeleton span:nth-child(3n) { animation-delay: var(--yg-travel); }
+    }
 
     :is(.yg-status, .yg-badge)[data-tone] {
-      transition: color var(--yg-press) var(--yg-settle),
-        background-color var(--yg-press) var(--yg-settle);
+      transition: color var(--yg-motion-press),
+        background-color var(--yg-motion-press);
     }
 
-    :is(.yg-row, .yg-workspace-row-body, .yg-agent-row, .yg-nav-list a, .yg-attachment,
-        .yg-sidebar-item-row a, .yg-sidebar-item-row button, .yg-table-sort) {
-      transition: background-color var(--yg-press) var(--yg-settle),
-        border-color var(--yg-press) var(--yg-settle);
+    :is(.yg-row, .yg-row-trigger, .yg-disclosure-trigger, [data-yg-accordion-id], .yg-workspace-row-body, .yg-agent-row, .yg-nav-list a, .yg-attachment,
+        .yg-sidebar-item-row a, .yg-sidebar-item-row button) {
+      transition: background-color var(--yg-motion-press),
+        border-color var(--yg-motion-press);
     }
 
-    .yg-accordion-content {
-      height: var(--accordion-panel-height);
+    .yg-accordion-content { height: var(--accordion-panel-height); }
+    .yg-disclosure-content { height: var(--collapsible-panel-height); }
+    :is(.yg-accordion-content, .yg-disclosure-content) {
       overflow: clip;
-      transition: height var(--yg-motion-expand), opacity var(--yg-motion-settle);
+      transition: height var(--yg-motion-expand);
     }
-    :is(.yg-accordion h3 button, .yg-disclosure summary) > .yg-icon {
-      transition: rotate var(--yg-travel) var(--yg-settle);
-    }
-    .yg-accordion-content:is([data-starting-style], [data-ending-style]) {
+    :is(.yg-accordion-content, .yg-disclosure-content):is([data-starting-style], [data-ending-style]) {
       height: 0;
-      opacity: 0;
     }
   }
 
-  .yg-accordion-content { padding-block: 0; }
-  .yg-accordion-inner { padding-block-end: var(--boa-space-12); padding-inline: var(--boa-space-8); }
-
-  @supports (interpolate-size: allow-keywords) {
-    @media (prefers-reduced-motion: no-preference) {
-      .yg-disclosure { interpolate-size: allow-keywords; }
-      .yg-disclosure::details-content {
-        block-size: 0;
-        overflow: clip;
-        transition: block-size var(--yg-motion-expand),
-          content-visibility var(--yg-panel) allow-discrete;
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    @supports (mask-position: 0 0) {
+      /* Anchor the ordered cells to the moving edge. At rest the solid layer
+         covers the entire panel, including the last line and focus ring. */
+      :is(.yg-action-menu-options, .yg-storage-reveal) {
+        mask-image: var(--yg-solid-mask), var(--yg-panel-edge);
+        mask-position: top, bottom;
+        --yg-edge-depth: calc(6 * var(--yg-cell-detail));
+        mask-size: 100% 100%, auto var(--yg-edge-depth);
+        mask-repeat: no-repeat, repeat-x;
       }
-      .yg-disclosure[open]::details-content { block-size: auto; }
+      .yg-storage-reveal { transition-property: grid-template-rows, mask-size; }
+      .yg-action-menu-options { transition: mask-size var(--yg-motion-expand); }
+      .yg-storage-reveal[inert],
+      .yg-action-menu-expanding:not([data-open="true"]) .yg-action-menu-options {
+        mask-size: 100% max(0px, calc(100% - var(--yg-edge-depth))), auto var(--yg-edge-depth);
+      }
+
+      /* Move the eight-column front from just outside one end to the
+         other. Keep the 16-cell solid stop independent of the ink width. */
+      .yg-switch:not([data-disabled], [data-invalid]) [role="switch"] {
+        --yg-choice-rest: var(--yg-switch-off, var(--yg-off));
+        --yg-choice-selected: var(--yg-switch-on, var(--yg-inverse));
+        --yg-edge-cell: var(--yg-cell-control);
+        background: var(--yg-choice-rest);
+      }
+      .yg-checkbox:not([data-disabled], [data-invalid]) [role="checkbox"],
+      .yg-radio:not([aria-invalid="true"]) label:not([data-disabled]) [role="radio"] {
+        --yg-edge-cell: var(--yg-cell-detail);
+        background: var(--yg-choice-rest);
+        isolation: isolate;
+      }
+      :is(.yg-switch, .yg-checkbox):not([data-disabled], [data-invalid]) :is([role="switch"], [role="checkbox"])::after,
+      .yg-radio:not([aria-invalid="true"]) label:not([data-disabled]) [role="radio"]::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: var(--yg-choice-selected);
+        pointer-events: none;
+      }
+      .yg-otp:not([data-verified], [data-disabled]) .yg-otp-slots > span {
+        --yg-edge-cell: var(--yg-cell-control);
+        background: var(--yg-otp-rest);
+      }
+      .yg-otp:not([data-verified], [data-disabled]) .yg-otp-slots > span::before,
+      :is(.yg-switch, .yg-checkbox, .yg-radio) [aria-checked]::after {
+        --yg-edge-stop: calc(24 * var(--yg-edge-cell));
+        mask-image: var(--yg-inline-edge);
+        mask-size: auto calc(4 * var(--yg-edge-cell));
+        mask-repeat: repeat-y;
+        mask-position: calc(-1 * var(--yg-edge-stop)) 0;
+        transition: mask-position var(--yg-motion-settle), background-color var(--yg-motion-settle);
+      }
+      .yg-otp:not([data-verified], [data-disabled]) .yg-otp-slots > span[data-active]::before,
+      :is(.yg-switch, .yg-checkbox, .yg-radio) :is([aria-checked="true"], [aria-checked="mixed"])::after {
+        mask-position: calc(100% + var(--yg-edge-stop)) 0;
+      }
+      :is(.yg-switch, .yg-checkbox, .yg-radio) [aria-checked]:dir(rtl)::after,
+      .yg-otp:not([data-verified]) .yg-otp-slots > span:dir(rtl)::before { transform: scaleX(-1); }
+
+      /* One short pass inside the changing face. Both resting stops are
+         outside the paint, so mounting and hovering never start a pass. */
+      :is(.yg-toggle, .yg-toggle-item, .yg-calendar-day, .yg-button[data-emphasis="filled"], .yg-copy-button) {
+        position: relative;
+        isolation: isolate;
+      }
+      :is(.yg-toggle, .yg-toggle-item, .yg-calendar-day, .yg-button[data-emphasis="filled"], .yg-copy-button)::before {
+        --yg-pass-width: calc(16 * var(--yg-cell-detail));
+        content: "";
+        position: absolute;
+        pointer-events: none;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: currentColor;
+        opacity: .15;
+        mask: var(--yg-bayer-band) calc(-1 * var(--yg-pass-width)) 0 / auto calc(4 * var(--yg-cell-detail)) repeat-y;
+        transition: mask-position var(--yg-motion-expand);
+      }
+      :is(.yg-toggle[aria-pressed="true"], .yg-toggle-item[data-state="on"], .yg-calendar-day[aria-selected="true"], .yg-calendar-day[data-selected], .yg-button[aria-busy="true"], .yg-copy-button[data-outcome="success"])::before {
+        mask-position: calc(100% + var(--yg-pass-width)) 0;
+      }
+      :is(.yg-toggle, .yg-toggle-item, .yg-calendar-day, .yg-button[data-emphasis="filled"], .yg-copy-button):dir(rtl)::before {
+        transform: scaleX(-1);
+      }
+
+      /* Keep the optical cue below the numeral and settle to the focus point. */
+      .yg-otp:not([data-verified]) .yg-otp-slots > span[data-active]::after {
+        animation: yg-optical-point var(--yg-motion-settle);
+      }
+      @keyframes yg-optical-point {
+        0%, 28% {
+          scale: 2;
+          clip-path: var(--yg-optical-cross);
+        }
+        to {
+          scale: 1;
+          clip-path: polygon(0 0,100% 0,100% 0,100% 0,100% 100%,100% 100%,100% 100%,0 100%,0 100%,0 100%,0 0,0 0);
+        }
+      }
     }
   }
 
-  @keyframes yg-skeleton-breathe { from { opacity: 1; } to { opacity: .5; } }
+  @keyframes yg-skeleton-breathe {
+    0%, 72%, 100% { opacity: .84; }
+    36% { opacity: 1; }
+  }
+  @keyframes yg-line-pass {
+    from { --yg-line-front: calc(-8 * var(--yg-tile)); }
+    72%, to { --yg-line-front: calc(100% + 9 * var(--yg-tile)); }
+  }
+  @keyframes yg-placeholder-pass {
+    from { mask-position: calc(-16 * var(--yg-cell-control)) 0; }
+    72%, to { mask-position: calc(100% + 16 * var(--yg-cell-control)) 0; }
+  }
 
   @keyframes yg-result-arrive {
     from { translate: 0 var(--boa-space-4); }
@@ -321,9 +508,9 @@
   .yg-field:has(> .yg-otp) { min-inline-size: 0; max-inline-size: 100%; grid-template-columns: minmax(0, 1fr); }
   .yg-field:has(> .yg-otp) > .yg-label { font: var(--yg-font-help); }
   .yg-otp {
+    --yg-otp-rest: light-dark(color-mix(in srgb, var(--yg-z-ground), var(--yg-field)), var(--yg-field));
     --yg-otp-size: var(--yg-otp-slot-width);
     --yg-otp-gap: var(--yg-otp-slot-gap);
-    --yg-otp-merge: 0;
     --yg-otp-confirm: 0;
     inline-size: clamp(0px, calc(var(--yg-digits) * var(--yg-otp-size) + (var(--yg-digits) - 1) * var(--yg-otp-gap)), var(--yg-otp-control-max-width));
     max-inline-size: 100%;
@@ -333,16 +520,16 @@
   .yg-otp-slots {
     grid-template-columns: repeat(var(--yg-digits), minmax(0, min(var(--yg-otp-size),
       calc((100% - (var(--yg-digits) - 1) * var(--yg-otp-gap)) / var(--yg-digits)))));
-    gap: calc(var(--yg-otp-gap) * (1 - var(--yg-otp-merge)));
+    gap: calc(var(--yg-otp-gap) * (1 - var(--yg-otp-confirm)));
     justify-content: center;
   }
   .yg-otp-slots > span {
     position: relative;
     min-inline-size: 0;
-    --yg-otp-join: calc((1px + var(--yg-otp-gap)) * var(--yg-otp-merge));
+    --yg-otp-join: calc((1px + var(--yg-otp-gap)) * var(--yg-otp-confirm));
     min-block-size: var(--yg-otp-slot-height);
     border: 0;
-    border-radius: calc(var(--yg-otp-slot-radius) * (1 - var(--yg-otp-merge)));
+    border-radius: calc(var(--yg-otp-slot-radius) * (1 - var(--yg-otp-confirm)));
     background: transparent;
     font: var(--yg-font-heading);
     font-variant-numeric: tabular-nums;
@@ -355,13 +542,13 @@
     inset-inline-start: 0;
     inline-size: calc(100% + var(--yg-otp-join));
     border-radius: inherit;
-    background: color-mix(in srgb, var(--yg-signal-positive-soft) calc(var(--yg-otp-confirm) * 100%), var(--yg-field));
+    background: color-mix(in srgb, var(--yg-signal-positive-soft) calc(var(--yg-otp-confirm) * 100%), var(--yg-otp-rest));
   }
   .yg-otp-slots > span:first-child { border-start-start-radius: var(--yg-otp-slot-radius); border-end-start-radius: var(--yg-otp-slot-radius); }
   .yg-otp-slots > span:last-child { --yg-otp-join: 0px; border-start-end-radius: var(--yg-otp-slot-radius); border-end-end-radius: var(--yg-otp-slot-radius); }
-  .yg-otp[data-verified] { --yg-otp-merge: 1; --yg-otp-confirm: 1; }
+  .yg-otp[data-verified] { --yg-otp-confirm: 1; }
   .yg-otp input:focus-visible { outline: none; box-shadow: none; }
-  .yg-otp:not([data-verified]) [data-active]::before { background: var(--yg-hover); }
+  .yg-otp:not([data-verified]) [data-active]::before { background: var(--yg-z-thumb); }
   .yg-otp-ink { position: relative; inset-inline-start: calc(var(--yg-otp-join) / 2); opacity: calc(1 - var(--yg-otp-confirm)); }
   .yg-otp-digit { display: block; }
   .yg-otp-confirmation {
@@ -404,7 +591,7 @@
   .yg-action-menu-fold { display: grid; grid-template-rows: 0fr; }
   .yg-action-menu-expanding[data-open="true"] .yg-action-menu-fold { grid-template-rows: 1fr; }
   .yg-action-menu-options { min-block-size: 0; overflow: clip; }
-  .yg-action-menu-options > button {
+  .yg-action-menu-rows > button {
     display: block;
     inline-size: calc(100% - 10px);
     min-block-size: var(--yg-size-regular);
@@ -418,10 +605,10 @@
     text-align: start;
     cursor: pointer;
   }
-  .yg-action-menu-options > button:first-child { margin-block-start: 5px; }
-  .yg-action-menu-options > button:last-child { margin-block-end: 5px; }
-  .yg-action-menu-options > button:is(:hover, :focus-visible) { background: var(--yg-hover); }
-  .yg-action-menu-options > [aria-disabled="true"] { color: var(--yg-state-disabled-fg); cursor: not-allowed; }
+  .yg-action-menu-rows > button:first-child { margin-block-start: 5px; }
+  .yg-action-menu-rows > button:last-of-type { margin-block-end: 5px; }
+  .yg-action-menu-rows > button:is(:hover, :focus-visible) { background: var(--yg-hover); }
+  .yg-action-menu-rows > [aria-disabled="true"] { color: var(--yg-state-disabled-fg); cursor: not-allowed; }
   .yg-action-menu-glyph {
     position: absolute;
     inset-block-start: 50%;
@@ -446,20 +633,14 @@
   .yg-action-menu-expanding[data-open="true"] .yg-action-menu-glyph i:last-child { translate: 0 0; rotate: -45deg; }
   @media (pointer: coarse) {
     .yg-action-menu-expanding > .yg-button,
-    .yg-action-menu-options > button { min-block-size: var(--yg-size-touch); }
+    .yg-action-menu-rows > button { min-block-size: var(--yg-size-touch); }
   }
   @media (prefers-reduced-motion: no-preference) {
     .yg-action-menu-expanding { transition: inline-size var(--yg-motion-layer), border-radius var(--yg-motion-layer); }
     .yg-action-menu-fold { transition: grid-template-rows var(--yg-motion-expand); }
     .yg-action-menu-glyph i { transition: translate var(--yg-motion-indicator), rotate var(--yg-motion-indicator); }
-    .yg-action-menu-options > button {
-      opacity: 0;
-      translate: 0 var(--boa-space-8);
-      transition: opacity var(--yg-change) var(--yg-settle), translate var(--yg-motion-layer);
-    }
-    .yg-action-menu-expanding[data-open="true"] .yg-action-menu-options > button {
-      opacity: 1;
-      translate: 0 0;
+    .yg-action-menu-rows > button {
+      transition: background-color var(--yg-motion-press), color var(--yg-motion-press);
     }
   }
   @media (forced-colors: active) {

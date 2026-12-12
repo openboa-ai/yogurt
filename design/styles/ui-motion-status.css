@@ -17,7 +17,7 @@
     letter-spacing: var(--yg-tracking-action);
     cursor: pointer;
     box-shadow: var(--yg-optical-thumb);
-    transition: background-color var(--yg-press) var(--yg-settle);
+    transition: background-color var(--yg-motion-press);
   }
   .yg-activity-island-trigger[data-compact] {
     min-block-size: var(--yg-size-compact);
@@ -35,22 +35,25 @@
   }
   .yg-activity-island-trigger:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
+    box-shadow: var(--yg-keyboard-focus);
   }
   .yg-activity-island-trigger[aria-expanded="true"] .yg-island-chevron {
     rotate: 180deg;
   }
   .yg-island-chevron {
-    transition: rotate var(--yg-change) var(--yg-arrive);
+    transition: rotate var(--yg-motion-expand);
   }
-  .yg-island-label {
-    white-space: nowrap;
+  .yg-activity-island-trigger > :is(.yg-status, .yg-island-chevron) { flex: none; }
+  .yg-island-label,
+  .yg-island-summary {
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+    text-align: start;
   }
   .yg-island-summary {
     color: var(--yg-muted);
     font: var(--yg-font-meta);
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
   }
   .yg-activity-island-panel {
     min-inline-size: min(20rem, 88vw);
@@ -69,6 +72,7 @@
   }
 
   .yg-task-list {
+    --yg-task-size: var(--boa-space-16);
     display: grid;
     inline-size: 100%;
     gap: var(--yg-gap-control);
@@ -92,20 +96,47 @@
     font-variant-numeric: tabular-nums;
   }
   .yg-task-list ol { list-style: none; margin: 0; padding: 0; }
-  .yg-task-list > ol > li { position: relative; }
+  .yg-task-list li {
+    --yg-task-mark: var(--yg-muted);
+    --yg-task-fill: var(--yg-z-recessed);
+    --yg-task-edge: transparent;
+  }
+  .yg-task-list [data-state="queued"] { --yg-task-edge: var(--yg-border-control); }
   .yg-task-line {
     position: relative;
     display: grid;
-    grid-template-columns: 14px minmax(0, 1fr) auto;
+    grid-template-columns: var(--yg-task-size) minmax(0, 1fr) fit-content(42%);
     align-items: start;
     gap: var(--yg-gap-inline);
     padding: var(--boa-space-4) 0;
   }
-  summary.yg-task-line { cursor: pointer; list-style: none; }
+  summary.yg-task-line {
+    cursor: pointer;
+    list-style: none;
+    padding-inline-end: calc(var(--yg-task-size) + var(--yg-gap-tight));
+    border-radius: var(--yg-radius-control);
+  }
+  summary.yg-task-line::before,
+  summary.yg-task-line::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: var(--boa-space-4);
+    inset-block-start: 50%;
+    inline-size: var(--boa-space-10);
+    border-block-start: var(--boa-stroke-rule) solid currentColor;
+    color: var(--yg-muted);
+    pointer-events: none;
+  }
+  summary.yg-task-line::after { transform: rotate(90deg); }
+  details[open] > summary.yg-task-line::after { transform: rotate(90deg) scaleX(0); }
+  @media (hover: hover) {
+    summary.yg-task-line:hover { background: var(--yg-state-hover); }
+  }
+  summary.yg-task-line:active { background: var(--yg-state-active); }
   summary.yg-task-line::-webkit-details-marker { display: none; }
   summary.yg-task-line:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
+    box-shadow: var(--yg-keyboard-focus);
   }
   .yg-task-copy { min-inline-size: 0; overflow-wrap: break-word; }
   .yg-task-copy strong { font: var(--yg-font-help); }
@@ -113,75 +144,71 @@
     position: relative;
     display: grid;
     place-items: center;
-    inline-size: 16px;
-    block-size: 16px;
-    margin-block-start: 1px;
+    inline-size: var(--yg-task-size);
+    block-size: var(--yg-task-size);
     border: 0;
     border-radius: var(--yg-radius-inset);
-    background: var(--yg-z-recessed);
-    box-shadow: inset 0 0 0 1px var(--yg-border-control);
-    color: var(--yg-task-mark, var(--yg-muted));
+    background: var(--yg-task-fill);
+    box-shadow: inset 0 0 0 1px var(--yg-task-edge);
+    color: var(--yg-task-mark);
   }
-  .yg-task-marker svg { inline-size: 11px; block-size: 11px; }
+  .yg-task-marker svg { inline-size: var(--yg-glyph-small); block-size: var(--yg-glyph-small); }
   .yg-task-marker path {
     stroke: currentColor;
     stroke-width: 1.85;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .yg-task-list [data-state="running"] { --yg-task-mark: var(--yg-brand-ink); }
-  .yg-task-list [data-state="done"] { --yg-task-mark: var(--yg-success); }
-  .yg-task-list [data-state="failed"] { --yg-task-mark: var(--yg-danger); }
-  .yg-task-list [data-state="running"] .yg-task-marker {
-    background: var(--yg-brand-soft);
-    box-shadow: none;
+  .yg-task-list [data-state="running"] {
+    --yg-task-mark: var(--yg-text);
+    --yg-task-fill: var(--yg-state-active);
   }
-  .yg-task-list [data-state="running"] .yg-task-marker::after {
-    content: "";
-    inline-size: 5px;
-    block-size: 5px;
-    border-radius: 50%;
-    background: var(--yg-brand);
+  .yg-task-list [data-state="done"] {
+    --yg-task-mark: var(--yg-success);
+    --yg-task-fill: var(--yg-success-soft);
   }
-  .yg-task-list [data-state="done"] .yg-task-marker {
-    background: var(--yg-success-soft);
-    box-shadow: none;
+  .yg-task-list [data-state="failed"] {
+    --yg-task-mark: var(--yg-danger);
+    --yg-task-fill: var(--yg-danger-soft);
   }
-  .yg-task-list [data-state="failed"] .yg-task-marker {
-    background: var(--yg-danger-soft);
-    box-shadow: none;
-  }
-  .yg-task-list [data-state="done"] > .yg-task-line .yg-task-copy,
-  .yg-task-list [data-state="done"] > details > .yg-task-line .yg-task-copy { color: var(--yg-muted); }
-  .yg-task-meta { text-align: end; }
-  .yg-task-state { color: var(--yg-task-mark, var(--yg-muted)); }
-  .yg-task-list .yg-task-children { padding-inline-start: var(--boa-space-20); }
-  .yg-task-sr {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .yg-task-list [data-active] > .yg-task-line::after,
-    .yg-task-list [data-active] > details > .yg-task-line::after {
-      content: "";
-      position: absolute;
-      inset-inline: 0;
-      inset-block-end: 0;
-      block-size: 1px;
-      background: var(--yg-border-strong);
-      opacity: .72;
-      pointer-events: none;
-    }
+  .yg-task-list [data-state="done"] > .yg-task-copy,
+  .yg-task-list [data-state="done"] > .yg-task-line > .yg-task-copy,
+  .yg-task-list [data-state="done"] > details > .yg-task-line > .yg-task-copy { color: var(--yg-muted); }
+  .yg-task-meta { text-align: end; overflow-wrap: break-word; }
+  .yg-task-state { color: var(--yg-task-mark); }
+  .yg-task-list .yg-task-children { padding-inline-start: calc(var(--yg-task-size) + var(--yg-gap-inline)); }
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    summary.yg-task-line { transition: background-color var(--yg-motion-press); }
+    summary.yg-task-line::after { transition: transform var(--yg-motion-expand); }
+    .yg-task-marker { transition: background-color var(--yg-motion-press); }
     .yg-task-marker path[pathLength] {
       stroke-dasharray: 1;
-      animation: yg-task-check 200ms cubic-bezier(.23, 1, .32, 1) both;
+      animation: yg-task-check var(--yg-motion-settle) both;
     }
-    .yg-task-list details[open] > .yg-task-children {
-      animation: yg-task-disclose var(--yg-travel) var(--yg-arrive) both;
+    @supports selector(::details-content) and (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
+      /* Share the moving edge across native disclosures, including chart data. */
+      :is(.yg-task-list li > details, details.yg-tool-step, .yg-chart > details)::details-content {
+        interpolate-size: allow-keywords;
+        overflow: clip;
+        block-size: 0;
+        transition: block-size var(--yg-motion-expand),
+          mask-size var(--yg-motion-expand),
+          content-visibility var(--yg-motion-expand) allow-discrete;
+        --yg-edge-depth: calc(6 * var(--yg-cell-detail));
+        mask-image: var(--yg-solid-mask), var(--yg-panel-edge);
+        mask-position: top, bottom;
+        mask-size: 100% max(0px, calc(100% - var(--yg-edge-depth))), auto var(--yg-edge-depth);
+        mask-repeat: no-repeat, repeat-x;
+        pointer-events: none;
+      }
+      :is(.yg-task-list li > details, details.yg-tool-step, .yg-chart > details)[open]::details-content {
+        block-size: auto;
+        mask-size: 100% 100%, auto var(--yg-edge-depth);
+        pointer-events: auto;
+      }
+      details.yg-tool-step[open]:has(> .yg-tool-step-body:focus-within)::details-content {
+        transition: none;
+      }
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -190,9 +217,17 @@
       transition: none;
     }
   }
-  @keyframes yg-task-check { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-  @keyframes yg-task-disclose { from { translate: 0 -4px; } }
+  @keyframes yg-task-check { from { stroke-dashoffset: .35; } to { stroke-dashoffset: 0; } }
+  @media (forced-colors: active) {
+    .yg-task-marker { outline: 1px solid CanvasText; }
+    .yg-activity-island-trigger:focus-visible,
+    summary.yg-task-line:focus-visible {
+      outline: var(--boa-stroke-focus) solid Highlight;
+      outline-offset: 3px;
+      box-shadow: none;
+    }
+  }
   @media (pointer: coarse) {
-    summary.yg-task-line { min-block-size: 44px; align-items: center; }
+    summary.yg-task-line { min-block-size: var(--yg-size-touch); align-items: center; }
   }
 }

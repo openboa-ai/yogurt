@@ -45,14 +45,28 @@ const boundsMatch = (a, b) =>
       blocked: "cross",
       done: "smile",
     };
+    // A done expression briefly compresses before smiling. A resolved
+    // locator can change pose before a second browser call reads its attributes.
+    const readPose = async (state) => {
+      const sample = await page.waitForFunction(
+        ({ state, mode }) => {
+          const eye = document.querySelector(
+            '.specimen[data-component="agent-avatar"] .yg-agent-avatar .yg-eyes',
+          );
+          if (eye?.dataset.gaze === state && eye.dataset.eyeMode === mode)
+            return [eye.dataset.gaze, eye.dataset.eyeMode];
+          return false;
+        },
+        { state, mode: expectedEyeModes[state] },
+        { timeout: 2000 },
+      );
+      return sample.jsonValue();
+    };
     for (const [state, clip] of Object.entries(states)) {
       await chooseState(select, state);
-      await svg
-        .locator(`.yg-eyes[data-eye-mode="${expectedEyeModes[state]}"]`)
-        .waitFor({ state: "attached", timeout: 2000 });
+      const pose = await readPose(state);
       assert.equal(await agent.getByRole("status").textContent(), clip.label);
-      assert.equal(await eyes.getAttribute("data-gaze"), state);
-      assert.equal(await eyes.getAttribute("data-eye-mode"), expectedEyeModes[state]);
+      assert.deepEqual(pose, [state, expectedEyeModes[state]]);
       assert.ok((await shape.getAttribute("d")).length > 20);
       assert(boundsMatch(await svg.boundingBox(), rect));
       assert.equal(
@@ -94,10 +108,7 @@ const boundsMatch = (a, b) =>
     if (capture) await agent.screenshot({ path: join(capture, "motion-agent-blocked.png") });
 
     await chooseState(select, "done");
-    await svg
-      .locator('.yg-eyes[data-eye-mode="smile"]')
-      .waitFor({ state: "attached", timeout: 2000 });
-    assert.equal(await eyes.getAttribute("data-eye-mode"), "smile");
+    assert.deepEqual(await readPose("done"), ["done", "smile"]);
     assert.equal(await agent.getByRole("status").textContent(), states.done.label);
     if (capture) await agent.screenshot({ path: join(capture, "motion-agent-finished.png") });
 
@@ -141,12 +152,14 @@ const boundsMatch = (a, b) =>
     assert.equal(await last.getAttribute("data-state"), "on");
     assert(boundsMatch(await marker.boundingBox(), await last.boundingBox()));
 
-    for (const id of ["dialog", "sheet"]) {
-      const layer = await open(id);
+    const dialog = await open("dialog");
+    const sheet = page.locator('.specimen[data-variant-component="dialog"]');
+    for (const layer of [dialog, sheet]) {
       const trigger = layer.getByRole("button", { name: "Edit view", exact: true });
       await trigger.click();
       const modal = layer.getByRole("dialog", { name: "Edit view" });
       await modal.waitFor();
+      assert.equal(await modal.evaluate((el) => el.matches(".yg-sheet")), layer === sheet);
       await modal.evaluate(promiseToSettle);
       assert.equal(await modal.evaluate((el) => getComputedStyle(el).opacity), "1");
       assert(await modal.isVisible());

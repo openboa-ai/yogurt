@@ -61,6 +61,10 @@ async function verifyTween(root, selector, property, reduced, id) {
   } else {
     assert(result && result.duration > 0, `${id} should play a ${property} transition`);
     assert.equal(new Set(result.samples).size, 3, `${id} must have a distinct intermediate frame`);
+    if (id === "action-menu") {
+      const [start, middle, end] = result.samples.map(Number);
+      assert(start === 0 && middle > start && middle < end && end === 1, "Menu must enter once");
+    }
     if (capture) await root.screenshot({ path: join(capture, `${id}-intermediate.png`) });
     await node.evaluate((el, prop) => {
       el.getAnimations()
@@ -68,6 +72,99 @@ async function verifyTween(root, selector, property, reduced, id) {
         ?.finish();
     }, result.property);
   }
+}
+
+function switchProgress(position) {
+  // The 40-column mask moves from -24 cells to 100% + 24 cells.
+  const x = position.replace(/\s+0(?:px|%)?$/, "").replaceAll(" ", "");
+  const progress = Number.parseFloat(x.match(/[\d.]+%/)?.[0] ?? "0") / 100;
+  const shift = Number.parseFloat(x.match(/[+-]?[\d.]+px/)?.[0] ?? "0");
+  assert(Math.abs(shift - (2 * progress - 1) * 96) < 0.01, position);
+  return progress;
+}
+
+async function checkSwitchSweep(toggle, reduced) {
+  const probe = await toggle.evaluate((el) => {
+    const animations = el.getAnimations({ subtree: true });
+    const thumb = animations.find((a) => a.transitionProperty === "transform");
+    const fill = animations.find((a) => a.transitionProperty?.includes("mask-position"));
+    const mask = () => getComputedStyle(el, "::after");
+    const duration = fill?.effect.getTiming().duration;
+    const samples = [];
+    if (fill && thumb) {
+      fill.pause();
+      thumb.pause();
+      for (const fraction of [0, 0.25, 0.5, 1]) {
+        fill.currentTime = duration * fraction;
+        thumb.currentTime = duration * fraction;
+        const style = getComputedStyle(el.querySelector("span"));
+        const travel =
+          el.clientWidth -
+          Number.parseFloat(style.width) -
+          2 * Number.parseFloat(style.insetInlineStart);
+        const offset = Math.abs(new DOMMatrixReadOnly(style.transform).m41);
+        samples.push({ position: mask().maskPosition, thumb: offset / travel });
+      }
+      fill.currentTime = duration / 4;
+      thumb.currentTime = duration / 4;
+    }
+    return {
+      duration,
+      thumb: thumb?.effect.getTiming().duration,
+      image: mask().maskImage,
+      size: mask().maskSize,
+      samples,
+    };
+  });
+  if (reduced) {
+    assert.equal(probe.image, "none");
+    assert.equal(probe.duration, undefined);
+    assert.equal(probe.thumb, undefined);
+  } else {
+    assert.match(decodeURIComponent(probe.image), /viewBox=['"]0 0 40 4['"]/);
+    assert.equal(probe.size, "auto 16px");
+    assert(probe.duration > 0 && probe.duration === probe.thumb, "Fill must travel with the thumb");
+    const progress = probe.samples.map(({ position, thumb }) => {
+      const fill = switchProgress(position);
+      assert(Math.abs(fill - thumb) < 0.01, JSON.stringify({ position, thumb }));
+      return fill;
+    });
+    const on = (await toggle.getAttribute("aria-checked")) === "true";
+    if (!on) progress.reverse();
+    assert.deepEqual([progress[0], progress.at(-1)], [0, 1]);
+    assert(
+      progress.slice(1).every((value, i) => value > progress[i]),
+      JSON.stringify(progress),
+    );
+    if (capture)
+      await toggle.screenshot({ path: join(capture, `switch-${on ? "on" : "off"}.png`) });
+    await toggle.evaluate((el) => {
+      for (const animation of el.getAnimations({ subtree: true })) {
+        if (animation.playState === "paused") animation.play();
+      }
+    });
+  }
+}
+
+async function checkSwitchRest(toggle, reduced) {
+  const state = await toggle.evaluate(async (el) => {
+    await Promise.allSettled(el.getAnimations({ subtree: true }).map((a) => a.finished));
+    return {
+      on: el.getAttribute("aria-checked") === "true",
+      fill: getComputedStyle(el, "::after").maskPosition,
+      symbols: el.querySelectorAll(".yg-kinetic-glyph").length,
+      offset: Math.abs(
+        new DOMMatrixReadOnly(getComputedStyle(el.querySelector("span")).transform).m41,
+      ),
+      travel:
+        el.clientWidth -
+        el.querySelector("span").offsetWidth -
+        2 * Number.parseFloat(getComputedStyle(el.querySelector("span")).insetInlineStart),
+    };
+  });
+  if (!reduced) assert.equal(switchProgress(state.fill), state.on ? 1 : 0);
+  assert.equal(state.symbols, 0);
+  assert.equal(state.offset, state.on ? state.travel : 0);
 }
 
 (async () => {
@@ -89,10 +186,33 @@ async function verifyTween(root, selector, property, reduced, id) {
       const startingValue = await toggle.getAttribute("aria-checked");
       await toggle.press("Space");
       assert.notEqual(await toggle.getAttribute("aria-checked"), startingValue);
+      await checkSwitchSweep(toggle, reduced);
       await verifyTween(root, "[role=switch] > span", "transform", reduced, "switch");
+      await checkSwitchRest(toggle, reduced);
       await toggle.press("Space");
+      await checkSwitchSweep(toggle, reduced);
       await toggle.press("Space");
       assert.notEqual(await toggle.getAttribute("aria-checked"), startingValue);
+      await checkSwitchRest(toggle, reduced);
+
+      await toggle.scrollIntoViewIfNeeded();
+      const thumb = toggle.locator(":scope > span");
+      const before = await thumb.boundingBox();
+      const track = await toggle.boundingBox();
+      await page.mouse.move(track.x + track.width / 2, track.y + track.height / 2);
+      await page.mouse.down();
+      await thumb.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+      const down = await thumb.boundingBox();
+      assert.equal(down.width, before.width + (reduced ? 0 : 2));
+      const end = (await toggle.getAttribute("aria-checked")) === "true";
+      const anchor = (box) => (end ? box.x + box.width : box.x);
+      assert(
+        Math.abs(anchor(down) - anchor(before)) < 0.25,
+        "Press must keep the resting end fixed",
+      );
+      await page.mouse.up();
+      await checkSwitchRest(toggle, reduced);
+      assert.equal(await toggle.getAttribute("aria-checked"), startingValue);
 
       root = await openSpecimen(page, "checkbox");
       await root.getByRole("checkbox", { name: "Include archived views" }).press("Space");

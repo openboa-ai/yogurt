@@ -570,14 +570,14 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
       assert.equal(accessMetrics.ownerBadgeText, "Owner", "Maya Chen must have inline Owner badge");
       assert.equal(accessMetrics.inviteTone, "brand", "Invite button must use tone=brand");
       assert(
-        Math.abs(accessMetrics.inviteBtnH - 32) <= 1.5 &&
-          Math.abs(accessMetrics.inviteSelectH - 32) <= 1.5,
-        `Invite bar height must be 32px: ${JSON.stringify(accessMetrics)}`,
+        Math.abs(accessMetrics.inviteBtnH - 28) <= 1.5 &&
+          Math.abs(accessMetrics.inviteSelectH - 28) <= 1.5,
+        `Invite bar height must be 28px: ${JSON.stringify(accessMetrics)}`,
       );
       assert(
-        Math.abs(accessMetrics.memberSelectH - 28) <= 1.5 &&
-          Math.abs(accessMetrics.moreBtnH - 28) <= 1.5,
-        `Member controls must be 28px compact: ${JSON.stringify(accessMetrics)}`,
+        Math.abs(accessMetrics.memberSelectH - 24) <= 1.5 &&
+          Math.abs(accessMetrics.moreBtnH - 24) <= 1.5,
+        `Member controls must be 24px compact: ${JSON.stringify(accessMetrics)}`,
       );
       assert(
         Math.abs(accessMetrics.inviteSelectW - accessMetrics.memberSelectW) <= 1.5,

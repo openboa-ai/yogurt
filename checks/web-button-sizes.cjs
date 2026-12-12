@@ -5,9 +5,14 @@ const assert = require("node:assert/strict");
 (async () => {
   const b = await chromium.launch({ channel: "chrome" });
   try {
-    for (const width of [320, 1440]) {
+    for (const [width, hasTouch] of [
+      [320, false],
+      [1440, false],
+      [320, true],
+    ]) {
       const page = await b.newPage({
         viewport: { width, height: 950 },
+        hasTouch,
         colorScheme: width === 320 ? "dark" : "light",
       });
       await page.goto(
@@ -15,11 +20,27 @@ const assert = require("node:assert/strict");
       );
       const section = page.locator(".variation .specimen");
       await section.waitFor();
-      const sizes = { Compact: 28, Regular: 32, Comfortable: 36, Spacious: 44, Touch: 44 };
+      const sizes = { Compact: 24, Regular: 28, Comfortable: 32, Spacious: 44, Touch: 44 };
       for (const [label, height] of Object.entries(sizes)) {
         const button = section.getByRole("button", { name: label, exact: true });
         await button.waitFor();
-        assert.equal(Math.round((await button.boundingBox()).height), height, label);
+        await button.scrollIntoViewIfNeeded();
+        const [target, face, clip, top, bottom] = await button.evaluate((node) => {
+          const rect = node.getBoundingClientRect();
+          const hits = (y) => node.contains(document.elementFromPoint(rect.x + rect.width / 2, y));
+          return [
+            rect.height,
+            node.clientHeight,
+            getComputedStyle(node).backgroundClip,
+            hits(rect.top + 1),
+            hits(rect.bottom - 1),
+          ];
+        });
+        const faceHeight = hasTouch ? Math.min(36, height + 4) : height - (height === 44 ? 8 : 4);
+        assert.equal(target, hasTouch ? 44 : height, label);
+        assert.equal(face, faceHeight, label);
+        assert.equal(clip, "padding-box");
+        assert(top && bottom, `${label} must accept a press above and below its face`);
         await button.click();
         await section
           .getByRole("status")
@@ -36,9 +57,9 @@ const assert = require("node:assert/strict");
       );
       const iconSpecimen = page.locator(".variation .specimen");
       for (const [name, height, glyphWidth] of [
-        ["Find a view", 28, 14],
-        ["Add a view", 32, 16],
-        ["Copy a view", 36, 20],
+        ["Find a view", 24, 14],
+        ["Add a view", 28, 16],
+        ["Copy a view", 32, 20],
         ["Save a view", 44, 20],
         ["Close views", 44, 20],
       ]) {
@@ -54,7 +75,9 @@ const assert = require("node:assert/strict");
             Math.abs(button.y + button.height / 2 - icon.y - icon.height / 2),
           ];
         });
-        assert.deepEqual(geometry, [height, height, glyphWidth, 0, 0], name);
+        const target = hasTouch ? 44 : height;
+        assert.deepEqual(geometry, [target, target, glyphWidth, 0, 0], name);
+        assert.equal(await button.evaluate((node) => node.clientHeight === node.clientWidth), true);
       }
       await iconSpecimen.getByRole("button", { name: "Copy a view" }).press("Enter");
       await iconSpecimen.getByRole("status").filter({ hasText: "View copied." }).waitFor();

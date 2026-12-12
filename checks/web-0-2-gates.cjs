@@ -100,7 +100,7 @@ async function checkFocusVisible(page) {
       probe.focus();
     });
     await page.keyboard.press("Tab");
-    const ring = await control.evaluate((node) => {
+    const cue = await control.evaluate(async (node) => {
       const probe = document.getElementById("__focus_probe__");
       if (probe) probe.remove();
       const active = document.activeElement;
@@ -119,21 +119,62 @@ async function checkFocusVisible(page) {
           ok: outlineVisible || shadowVisible,
         };
       };
-      const otpSlot = node.closest(".yg-otp")?.querySelector("[data-active]");
+      const field = node.closest(".yg-input");
+      const otp = node.closest(".yg-otp");
+      if (otp || field) {
+        await new Promise(requestAnimationFrame);
+        const target = field || otp.querySelector("[data-active]");
+        if (!target) return { focused: active === node, anyVisible: false };
+        await Promise.all(
+          target.getAnimations({ subtree: true }).map((animation) => animation.finished),
+        );
+        await new Promise(requestAnimationFrame);
+        const indicator = getComputedStyle(target, field ? "::before" : "::after");
+        const surface = field ? getComputedStyle(target) : getComputedStyle(target, "::before");
+        // Verify the painted focus point or active digit against its actual adjacent color.
+        const luminance = (color) => {
+          const ctx = document.createElement("canvas").getContext("2d");
+          ctx.fillStyle = color;
+          ctx.fillRect(0, 0, 1, 1);
+          const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, (n) => {
+            const c = n / 255;
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          });
+          return r * 0.2126 + g * 0.7152 + b * 0.0722;
+        };
+        const foreground = indicator.backgroundColor;
+        const background = surface.backgroundColor;
+        const a = luminance(foreground);
+        const b = luminance(background);
+        const contrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        const anyVisible =
+          indicator.content !== "none" &&
+          indicator.visibility === "visible" &&
+          Number(indicator.opacity) === 1 &&
+          parseFloat(indicator.width) >= 4 &&
+          parseFloat(indicator.height) >= 4 &&
+          foreground !== "rgba(0, 0, 0, 0)" &&
+          background !== "rgba(0, 0, 0, 0)" &&
+          contrast >= (field ? 3 : 4.5);
+        return {
+          focused: active === node && node.matches(":focus-visible"),
+          anyVisible,
+          foreground,
+          background,
+          contrast,
+        };
+      }
       const candidates = [
         [active],
         [node],
-        [node.closest(".yg-input")],
         [node.closest(".yg-value-slider")?.querySelector("[data-slot='slider-thumb']")],
-        [otpSlot],
-        [otpSlot, "::before"],
       ].filter(([el]) => Boolean(el));
       const checked = candidates.map(([el, pseudo]) => checkEl(el, pseudo));
       const focused = active === node || node.contains(active) || Boolean(widget?.contains(active));
       return { focused, anyVisible: checked.some((c) => c?.ok), checked };
     });
-    assert(ring.focused, `${id}: keyboard Tab must focus control (${JSON.stringify(ring)})`);
-    assert(ring.anyVisible, `${id}: visible :focus-visible ring missing (${JSON.stringify(ring)})`);
+    assert(cue.focused, `${id}: keyboard Tab must focus control (${JSON.stringify(cue)})`);
+    assert(cue.anyVisible, `${id}: visible keyboard focus missing (${JSON.stringify(cue)})`);
   }
 }
 
@@ -241,7 +282,7 @@ async function checkProjectAccessGeometry(page, origin) {
   );
   assert.deepEqual(
     metrics.inviteHeights,
-    [32, 32, 32],
+    [28, 28, 28],
     `Invite bar height parity (${JSON.stringify(metrics)})`,
   );
   assert(
@@ -258,13 +299,13 @@ async function checkProjectAccessGeometry(page, origin) {
   );
   assert.equal(
     metrics.memberSelectHeight,
-    28,
-    `Member role select must be 28px compact (${JSON.stringify(metrics)})`,
+    24,
+    `Member role select must be 24px compact (${JSON.stringify(metrics)})`,
   );
   assert.equal(
     metrics.memberMenuHeight,
-    28,
-    `Member action menu must be 28px compact (${JSON.stringify(metrics)})`,
+    24,
+    `Member action menu must be 24px compact (${JSON.stringify(metrics)})`,
   );
   assert(
     metrics.memberHeightDiff <= 1.5 && metrics.memberCenterDiff <= 2,

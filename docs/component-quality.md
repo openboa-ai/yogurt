@@ -8,6 +8,8 @@ A person should be able to see what their input did, where the interface moved a
 | Segmented control | After rapid changes, match the visible indicator and content to the last selected key. |
 | Pending action | Preserve the label footprint and reflect the result the host actually reports. |
 
+Use the [UI quality criteria](design-system-rules.md#ui-quality-criteria) to judge the whole task. Use these checks to isolate the frame or event that breaks it.
+
 ## Review the frames a person actually sees
 
 | Moment | Look for | Reject the candidate when |

@@ -1,14 +1,15 @@
-export const BAYER_4X4: readonly (readonly number[])[] = [
-  [0, 8, 2, 10],
-  [12, 4, 14, 6],
-  [3, 11, 1, 9],
-  [15, 7, 13, 5],
-];
+import { BAYER_4X4, bayerThreshold } from "./bayer.js";
+import { motionCell } from "./motion-cells.js";
+import {
+  describeOpticalOperator,
+  OPTICAL_SWEEP_GLYPHS,
+  QUANTIZE_STEPS,
+  SWEEP_DURATION_MS,
+  SWEEP_STEP_MS,
+} from "./optical.js";
 
-const OPTICAL_GLYPHS = [".", "+", "\u2212", "=", "\u00d7", "*", "1", "0"] as const;
 const MAX_DPR = 2;
 const MAX_GRID_DIM = 240;
-const SWEEP_STEP_MS = 20;
 const MAX_DECODE_NODES = 12;
 const MAX_DECODE_CHARS = 220;
 const SKIP_DECODE_TAGS = new Set([
@@ -22,14 +23,23 @@ const SKIP_DECODE_TAGS = new Set([
   "STYLE",
   "SVG",
 ]);
-export const OPTICAL_SWEEP_MS = 270;
-export const DITHER_SWEEP_MS = 280;
 
 export type CanvasSweepKind = "optical" | "dither";
+
+interface Paint {
+  readonly color: string;
+  readonly image: string;
+}
+interface SurfaceChange {
+  readonly element: Element;
+  readonly from: Paint;
+  readonly to: Paint;
+}
 
 export interface CanvasSweepOptions {
   readonly hostEl?: HTMLElement | null;
   readonly contentEl?: HTMLElement | null;
+  readonly changedSurfaces?: readonly SurfaceChange[];
   readonly decodeText?: boolean;
 }
 
@@ -66,18 +76,7 @@ export function resolveCanvasTokenColor(node: Element, tokenName: string): strin
   return resolved || styles.color || "currentColor";
 }
 
-function bayerThreshold(row: number, col: number): number {
-  const rowArr = BAYER_4X4[row & 3];
-  const rank = rowArr ? (rowArr[col & 3] ?? 0) : 0;
-  return (rank + 0.5) / 16;
-}
-
-function prepareCanvas(canvas: HTMLCanvasElement): {
-  readonly ctx: CanvasRenderingContext2D;
-  readonly width: number;
-  readonly height: number;
-} | null {
-  const rect = canvas.getBoundingClientRect();
+function prepareCanvas(canvas: HTMLCanvasElement, rect = canvas.getBoundingClientRect()) {
   if (rect.width <= 0 || rect.height <= 0) return null;
   const dpr = Math.min(typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1, MAX_DPR);
   const pixelWidth = Math.max(1, Math.round(rect.width * dpr));
@@ -106,9 +105,8 @@ export function clearCanvas(canvas: HTMLCanvasElement | null): void {
 function isSkippableTextParent(parent: Element | null): boolean {
   if (!parent) return true;
   if (SKIP_DECODE_TAGS.has(parent.tagName)) return true;
-  return Boolean(
-    parent.closest("input, textarea, select, code, pre, svg, [contenteditable='true']"),
-  );
+  if (parent instanceof HTMLElement && parent.isContentEditable) return true;
+  return Boolean(parent.closest("input, textarea, select, code, pre, svg, [role=log]"));
 }
 
 function collectTextTargets(container: HTMLElement | null | undefined): DecodedTextEntry[] {
@@ -142,7 +140,7 @@ function collectTextTargets(container: HTMLElement | null | undefined): DecodedT
 
 function resolveGlyphForChar(ch: string, index: number, tick: number): string {
   if (ch >= "0" && ch <= "9") return ((tick + index) & 1) === 0 ? "0" : "1";
-  return OPTICAL_GLYPHS[(tick * 3 + index * 5) & 7] ?? "*";
+  return OPTICAL_SWEEP_GLYPHS[(tick * 3 + index * 5) & 7] ?? "*";
 }
 
 function buildDecodedString(
@@ -198,90 +196,270 @@ function restoreDecodedText(entries: readonly DecodedTextEntry[]): void {
   }
 }
 
-function paintOpticalCell(
-  ctx: CanvasRenderingContext2D,
-  r: number,
-  c: number,
-  cols: number,
-  rows: number,
-  cell: number,
-  bandCenter: number,
-  bandHalf: number,
-  color: string,
-  accentColor: string,
-  rtl: boolean,
-): void {
-  const colNorm = rtl ? 1 - c / cols : c / cols;
-  const nx = colNorm * 0.88 + (r / Math.max(1, rows)) * 0.12;
-  const dist = Math.abs(nx - bandCenter);
-  if (dist > bandHalf) return;
-  const intensity = 1 - dist / bandHalf;
-  if (intensity <= bayerThreshold(r, c)) return;
-  const rawIdx = Math.floor((intensity * 0.85 + ((r + c) & 3) * 0.08) * OPTICAL_GLYPHS.length);
-  const glyph = OPTICAL_GLYPHS[Math.min(OPTICAL_GLYPHS.length - 1, Math.max(0, rawIdx))] ?? "*";
-  const isLeadingSpark = nx > bandCenter + bandHalf * 0.35 && (r * 3 + c * 5) % 6 === 0;
-  ctx.fillStyle = isLeadingSpark ? accentColor : color;
-  ctx.globalAlpha = isLeadingSpark ? Math.min(0.72, intensity * 0.82) : intensity * 0.46;
-  ctx.fillText(glyph, c * cell + cell * 0.5, r * cell + cell * 0.52);
+// The prior sample owns its color animation. A reversal must start at the
+// visible color and read the next committed color without that animation.
+const playingColors = new WeakMap<Paint, Animation>();
+
+function visiblePaint(element: Element, previous: Paint | undefined) {
+  if (!previous) return;
+  const animation = playingColors.get(previous);
+  if (
+    !animation ||
+    animation.playState === "idle" ||
+    !(animation.effect instanceof KeyframeEffect) ||
+    animation.effect.target !== element
+  )
+    return previous;
+  const color = getComputedStyle(element).backgroundColor;
+  animation.cancel();
+  return { ...previous, color };
 }
 
-function paintOpticalFrame(
+// A background belongs to an optical reveal only when its paint changes.
+// Compare bounded, local paint samples at commits, never in the frame loop.
+export function sampleSurfaces(host: HTMLElement, previous: ReadonlyMap<string, Paint>) {
+  const paints = new Map<string, Paint>();
+  const changed: SurfaceChange[] = [];
+  const queue: Array<{ element: Element; key: string }> = [{ element: host, key: "root" }];
+  for (const { element, key } of queue) {
+    const style = getComputedStyle(element);
+    if (style.display === "none" || element instanceof SVGElement) continue;
+    const from = visiblePaint(element, previous.get(key));
+    const to = { color: style.backgroundColor, image: style.backgroundImage };
+    paints.set(key, to);
+    if (from && (from.color !== to.color || from.image !== to.image))
+      changed.push({ element, from, to });
+    for (let j = 0; j < element.children.length && queue.length < 256; j++) {
+      const child = element.children[j];
+      if (child && !child.matches(".yg-shutter-veil")) {
+        queue.push({ element: child, key: `${key}.${j}` });
+      }
+    }
+  }
+  return { paints, changed };
+}
+
+// Each sweep owns only its own ranges. The actual text, inline styles,
+// selection, accessible name and line breaks stay intact throughout.
+const INCOMING_INK = "yg-incoming";
+let graphemes: Intl.Segmenter | undefined;
+
+function slotColor(node: Node, bounds: DOMRect, selection: Selection | null) {
+  const parent = node.parentElement;
+  if (!parent || !node.nodeValue?.trim() || isSkippableTextParent(parent)) return;
+  if (
+    parent.closest(
+      '[hidden], [inert], [aria-hidden="true"], [role="status"], [role="alert"], .yg-sr-only, kbd, meter, progress',
+    )
+  )
+    return;
+  if (selection && !selection.isCollapsed && selection.containsNode(node, true)) return;
+  if (parent.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) === false)
+    return;
+  const box = parent.getBoundingClientRect();
+  if (box.bottom <= bounds.top || box.top >= bounds.bottom) return;
+  return getComputedStyle(parent).color;
+}
+
+function measureSlot(range: Range, bounds: DOMRect) {
+  const rect = range.getBoundingClientRect();
+  const x = rect.left + rect.width / 2 - bounds.left;
+  const y = rect.top + rect.height / 2 - bounds.top;
+  if (rect.width < 2 || rect.height < 4 || x < 0 || x > bounds.width || y < 0 || y > bounds.height)
+    return;
+  return { range, x, y, width: rect.width, height: rect.height };
+}
+
+function* visibleSlots(content: HTMLElement, bounds: DOMRect) {
+  graphemes ??= new Intl.Segmenter(undefined, { granularity: "grapheme" });
+  const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+  const selection = document.getSelection();
+  let budget = 320;
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const color = slotColor(node, bounds, selection);
+    if (!color) continue;
+    const text = node.nodeValue ?? "";
+    for (const { index, segment } of graphemes.segment(text)) {
+      if (budget-- <= 0) return;
+      if (!segment.trim()) continue;
+      const range = document.createRange();
+      range.setStart(node, index);
+      range.setEnd(node, index + segment.length);
+      const slot = measureSlot(range, bounds);
+      if (slot) yield { ...slot, color };
+    }
+  }
+}
+
+function stageInk(content: HTMLElement, bounds: DOMRect, rtl: boolean) {
+  if (typeof Highlight === "undefined" || !CSS.highlights || typeof Intl.Segmenter !== "function")
+    return;
+  const slots = Array.from(visibleSlots(content, bounds));
+  if (!slots.length) return;
+  const left = Math.min(...slots.map((s) => s.x));
+  const span = Math.max(1, Math.max(...slots.map((s) => s.x)) - left);
+  const highlight = CSS.highlights.get(INCOMING_INK) ?? new Highlight();
+  // Sample only at the start. A skipped frame jumps to the same slot phase.
+  const keys = slots
+    .map((slot) => {
+      const x = (slot.x - left) / span;
+      const along = (rtl ? 1 - x : x) * 0.86 + (slot.y / bounds.height) * 0.14;
+      const lock = Math.round(QUANTIZE_STEPS * (0.22 + 0.6 * along + 0.14 * Math.random()));
+      const seed = Math.floor(Math.random() * 8);
+      const stride = 1 + 2 * Math.floor(Math.random() * 4);
+      highlight.add(slot.range);
+      return { ...slot, lock, seed, stride };
+    })
+    .sort((a, b) => b.lock - a.lock);
+  CSS.highlights.set(INCOMING_INK, highlight);
+
+  function release(step: number) {
+    while (keys.length && (keys.at(-1)?.lock ?? 0) <= step) {
+      const key = keys.pop();
+      if (key) highlight.delete(key.range);
+    }
+    if (!highlight.size && CSS.highlights.get(INCOMING_INK) === highlight)
+      CSS.highlights.delete(INCOMING_INK);
+  }
+  function paint(ctx: CanvasRenderingContext2D, step: number) {
+    release(step);
+    for (const key of keys) {
+      const remaining = key.lock - step;
+      const turns = Math.min(remaining, 7);
+      const index = (key.seed + key.stride * Math.ceil(turns / 2)) % OPTICAL_SWEEP_GLYPHS.length;
+      const scale = Math.min(key.width / 7.5, key.height / 11);
+      ctx.fillStyle = key.color;
+      ctx.strokeStyle = key.color;
+      ctx.globalAlpha = remaining > 7 ? 0.32 : 0.82;
+      // Compress on the beat, then open the next face in the same advance.
+      drawOperator(ctx, index, key.x, key.y, scale, turns % 2 === 0 ? 0.52 : 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+  return { paint, clear: () => release(Infinity) };
+}
+
+// Background motion is independent of letter replacement. Clear its ink under
+// every text run so the final letters can never acquire a second foreground.
+function surfaceMask(content: HTMLElement, bounds: DOMRect, changed: readonly SurfaceChange[]) {
+  if (!changed.length) return;
+  const clip = new Path2D();
+  for (const { element } of changed) {
+    const r = element.getBoundingClientRect();
+    clip.rect(r.left - bounds.left, r.top - bounds.top, r.width, r.height);
+  }
+  const text = new Path2D();
+  const range = document.createRange();
+  const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+  let budget = 512;
+  for (let node = walker.nextNode(); node && budget-- > 0; node = walker.nextNode()) {
+    if (!node.nodeValue?.trim()) continue;
+    range.selectNodeContents(node);
+    for (const r of range.getClientRects()) {
+      text.rect(r.left - bounds.left, r.top - bounds.top, r.width, r.height);
+    }
+  }
+  return { clip, text };
+}
+
+type Surface = NonNullable<ReturnType<typeof prepareCanvas>>;
+
+function sweepCenter(progress: number) {
+  return progress * 1.3 - 0.15;
+}
+
+// Compile the same vector operators used in the mark once per realm.
+// Deferring construction also keeps the module safe to load on a server.
+function compileOperators() {
+  return OPTICAL_SWEEP_GLYPHS.map((glyph) => {
+    const spec = describeOpticalOperator(glyph, 0, 0, 2.3);
+    const path = new Path2D(spec.d ?? "");
+    if (spec.kind === "dot") path.arc(0, 0, spec.r ?? 0, 0, Math.PI * 2);
+    if (spec.kind === "rect")
+      path.roundRect(
+        spec.rectX ?? 0,
+        spec.rectY ?? 0,
+        spec.rectW ?? 0,
+        spec.rectH ?? 0,
+        spec.rectRx,
+      );
+    return { path, stroke: spec.strokeWidth };
+  });
+}
+
+let operators: ReturnType<typeof compileOperators> | undefined;
+
+function paintOperator(
   ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
+  row: number,
+  col: number,
+  cell: number,
+  phase: number,
+) {
+  const index = (row * 3 + col * 5 + Math.floor(phase * 4)) % OPTICAL_SWEEP_GLYPHS.length;
+  drawOperator(ctx, index, (col + 0.5) * cell, (row + 0.5) * cell);
+}
+
+function drawOperator(
+  ctx: CanvasRenderingContext2D,
+  index: number,
+  x: number,
+  y: number,
+  scale = 1,
+  fold = 1,
+) {
+  operators ??= compileOperators();
+  const op = operators[index];
+  if (!op) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale * fold);
+  if (op.stroke) {
+    ctx.lineWidth = op.stroke;
+    ctx.stroke(op.path);
+  } else ctx.fill(op.path);
+  ctx.restore();
+}
+
+function paintDitherCell(ctx: CanvasRenderingContext2D, row: number, col: number, cell: number) {
+  ctx.fillRect(col * cell + 1, row * cell + 1, cell - 2, cell - 2);
+}
+
+const sweepStyles = {
+  optical: { cellSize: motionCell.optical, opacity: 0.38, draw: paintOperator },
+  dither: { cellSize: motionCell.surface, opacity: 0.46, draw: paintDitherCell },
+};
+
+function paintSweep(
+  { ctx, width, height }: Surface,
+  kind: CanvasSweepKind,
   progress: number,
   color: string,
-  accentColor: string,
   rtl: boolean,
 ): void {
-  ctx.clearRect(0, 0, width, height);
-  const cell = boundedCellSize(width, height, 12);
+  const { cellSize, opacity, draw } = sweepStyles[kind];
+  const cell = boundedCellSize(width, height, cellSize);
   const cols = Math.ceil(width / cell);
   const rows = Math.ceil(height / cell);
-  const eased = 1 - (1 - progress) ** 1.75;
-  const bandCenter = eased * 1.3 - 0.15;
-  const bandHalf = 0.15;
-  const fontSize = Math.max(9, Math.round(cell * 0.68));
-
-  ctx.font = `500 ${fontSize}px "JetBrains Mono", ui-monospace, monospace`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-
-  for (let r = 0; r < rows; r += 1) {
-    for (let c = 0; c < cols; c += 1) {
-      paintOpticalCell(ctx, r, c, cols, rows, cell, bandCenter, bandHalf, color, accentColor, rtl);
+  const center = sweepCenter(progress);
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = color;
+  ctx.strokeStyle = ctx.fillStyle;
+  const direction = rtl ? -1 : 1;
+  for (let r = 0; r < rows; r++) {
+    const front = (center - ((r + 0.5) / rows) * 0.12) / 0.88;
+    const middle = (rtl ? 1 - front : front) * cols;
+    const radius = (0.15 / 0.88) * cols;
+    const end = Math.min(cols, Math.ceil(middle + radius));
+    for (let c = Math.max(0, Math.floor(middle - radius)); c < end; c++) {
+      const distance = ((middle - c - 0.5) / radius) * direction;
+      const intensity = 1 - Math.abs(distance);
+      if (intensity <= bayerThreshold(r, c)) continue;
+      ctx.globalAlpha = intensity * opacity;
+      draw(ctx, r, c, cell, (distance + 1) / 2);
     }
   }
   ctx.globalAlpha = 1;
-}
-
-function paintDitherFrame(
-  ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  progress: number,
-  color: string,
-  rtl: boolean,
-): void {
-  ctx.clearRect(0, 0, width, height);
-  const cell = boundedCellSize(width, height, 7);
-  const cols = Math.ceil(width / cell);
-  const rows = Math.ceil(height / cell);
-  const bandCenter = progress * 1.35 - 0.17;
-  const bandHalf = 0.2;
-  const dotSize = Math.max(2, cell - 2.4);
-
-  ctx.fillStyle = color;
-  for (let r = 0; r < rows; r += 1) {
-    for (let c = 0; c < cols; c += 1) {
-      const nx = rtl ? 1 - c / cols : c / cols;
-      const dist = Math.abs(nx - bandCenter);
-      if (dist > bandHalf) continue;
-      const intensity = 1 - dist / bandHalf;
-      if (intensity <= bayerThreshold(r, c)) continue;
-      ctx.fillRect(c * cell + 1, r * cell + 1, dotSize, dotSize);
-    }
-  }
 }
 
 function paintBayerRow(
@@ -319,7 +497,7 @@ export function paintBayerFill(
   const { ctx, width, height } = surface;
   ctx.clearRect(0, 0, width, height);
 
-  const cell = boundedCellSize(width, height, 4);
+  const cell = boundedCellSize(width, height, motionCell.control);
   const cols = Math.ceil(width / cell);
   const rows = Math.ceil(height / cell);
   const rtl = isNodeRtl(canvas);
@@ -331,29 +509,43 @@ export function paintBayerFill(
   }
 }
 
-function paintSweepKind(
+// Keep the backing store within the viewport even on long, scrollable routes.
+function prepareSweep(
   canvas: HTMLCanvasElement,
+  options: CanvasSweepOptions,
   kind: CanvasSweepKind,
-  progress: number,
-  color: string,
-  accentColor: string,
-  rtl: boolean,
-): void {
-  const surface = prepareCanvas(canvas);
-  if (!surface) return;
-  if (kind === "optical") {
-    paintOpticalFrame(
-      surface.ctx,
-      surface.width,
-      surface.height,
-      progress,
-      color,
-      accentColor,
-      rtl,
+) {
+  const bounds = canvas.getBoundingClientRect();
+  const top = Math.max(0, -bounds.top);
+  const height = Math.min(bounds.height - top, window.innerHeight - bounds.top - top);
+  if (height <= 0 || bounds.width <= 0) return null;
+  const rect = new DOMRect(bounds.left, bounds.top + top, bounds.width, height);
+  const content = options.contentEl;
+  const hasContent = kind === "optical" && !!content;
+  // Keep the backing pixels at their measured advance while the menu widens.
+  if (hasContent) canvas.style.inlineSize = `${canvas.offsetWidth}px`;
+  canvas.style.insetBlockStart = `${top}px`;
+  canvas.style.blockSize = `${height}px`;
+  const surface = prepareCanvas(canvas, rect);
+  if (!surface) return null;
+  const background = hasContent && surfaceMask(content, rect, options.changedSurfaces ?? []);
+  const ink =
+    hasContent && !options.decodeText ? stageInk(content, rect, isNodeRtl(canvas)) : undefined;
+  return { ...surface, ink, background, hasContent };
+}
+
+function settleColors(changes: readonly SurfaceChange[] = []) {
+  const animations = [];
+  for (const { element, from, to } of changes) {
+    if (from.color === to.color || !element.animate) continue;
+    const animation = element.animate(
+      { backgroundColor: [from.color, to.color] },
+      { duration: SWEEP_DURATION_MS, easing: "ease-out" },
     );
-  } else {
-    paintDitherFrame(surface.ctx, surface.width, surface.height, progress, color, rtl);
+    playingColors.set(to, animation);
+    animations.push({ animation, to });
   }
+  return animations;
 }
 
 export function runCanvasSweep(
@@ -363,58 +555,90 @@ export function runCanvasSweep(
   options: CanvasSweepOptions = {},
 ): () => void {
   const hostEl = options.hostEl ?? null;
-  if (prefersReducedMotion() || typeof requestAnimationFrame === "undefined") {
+  if (
+    prefersReducedMotion() ||
+    typeof requestAnimationFrame === "undefined" ||
+    window.matchMedia?.("(forced-colors: active)").matches
+  ) {
     clearCanvas(canvas);
     hostEl?.style.removeProperty("--yg-shutter-progress");
     onDone();
     return () => undefined;
   }
 
-  const duration = kind === "optical" ? OPTICAL_SWEEP_MS : DITHER_SWEEP_MS;
-  const color = resolveCanvasTokenColor(canvas, kind === "optical" ? "--yg-text" : "--yg-brand");
-  const accentColor = resolveCanvasTokenColor(canvas, "--yg-brand");
+  const surface = prepareSweep(canvas, options, kind);
+  if (!surface) {
+    onDone();
+    return () => undefined;
+  }
+  const colors = kind === "optical" ? settleColors(options.changedSurfaces) : [];
+  const duration = SWEEP_DURATION_MS;
+  const color = resolveCanvasTokenColor(canvas, "--yg-text");
   const rtl = isNodeRtl(canvas);
-  const textTargets = options.decodeText !== false ? collectTextTargets(options.contentEl) : [];
+  const textTargets = options.decodeText ? collectTextTargets(options.contentEl) : [];
   const startedAt = typeof performance !== "undefined" ? performance.now() : 0;
-  let lastPaintAt = -SWEEP_STEP_MS;
-  let tickIndex = 0;
+  let lastStep = -1;
   let rafId = 0;
   let cancelled = false;
 
-  hostEl?.style.setProperty("--yg-shutter-progress", "0.06");
+  if (kind === "dither") hostEl?.style.setProperty("--yg-shutter-progress", "-0.15");
 
   const finalize = () => {
     clearCanvas(canvas);
     restoreDecodedText(textTargets);
+    for (const { animation, to } of colors) {
+      animation.cancel();
+      if (playingColors.get(to) === animation) playingColors.delete(to);
+    }
+    surface.ink?.clear();
     hostEl?.style.removeProperty("--yg-shutter-progress");
+  };
+
+  const drawFrame = (progress: number, step: number) => {
+    if (!surface.hasContent) paintSweep(surface, kind, progress, color, rtl);
+    else {
+      const { ctx, width, height, background, ink } = surface;
+      ctx.clearRect(0, 0, width, height);
+      if (background) {
+        ctx.save();
+        ctx.clip(background.clip);
+        paintSweep(surface, kind, progress, color, rtl);
+        ctx.clip(background.text);
+        ctx.clearRect(0, 0, width, height);
+        ctx.restore();
+      }
+      ink?.paint(ctx, step);
+    }
   };
 
   const tick = (now: number) => {
     if (cancelled) return;
-    const progress = Math.min(1, Math.max(0, (now - startedAt) / duration));
-    if (progress < 1 && now - lastPaintAt < SWEEP_STEP_MS) {
-      rafId = requestAnimationFrame(tick);
-      return;
-    }
-    lastPaintAt = now;
-    tickIndex += 1;
-    hostEl?.style.setProperty(
-      "--yg-shutter-progress",
-      Math.min(1, progress * 1.08 + 0.06).toFixed(3),
-    );
-    paintSweepKind(canvas, kind, progress, color, accentColor, rtl);
-    if (textTargets.length > 0) {
-      applyDecodedText(textTargets, progress, tickIndex, rtl);
-    }
-    if (progress < 1) {
-      rafId = requestAnimationFrame(tick);
-    } else {
+    const elapsed = Math.max(0, now - startedAt);
+    const step = Math.floor(elapsed / SWEEP_STEP_MS);
+    if (
+      elapsed >= duration ||
+      prefersReducedMotion() ||
+      window.matchMedia?.("(forced-colors: active)").matches
+    ) {
       finalize();
       onDone();
+      return;
+    }
+    rafId = requestAnimationFrame(tick);
+    if (step === lastStep) return;
+    lastStep = step;
+    const fraction = (step * SWEEP_STEP_MS) / duration;
+    const progress = fraction + 0.5 * fraction * (1 - fraction) * (2 * fraction - 1);
+    if (kind === "dither")
+      hostEl?.style.setProperty("--yg-shutter-progress", sweepCenter(progress).toFixed(3));
+    drawFrame(progress, step);
+    if (textTargets.length > 0) {
+      applyDecodedText(textTargets, progress, step, rtl);
     }
   };
 
-  rafId = requestAnimationFrame(tick);
+  // Register the replacement and paint it in one frame.
+  tick(startedAt);
   return () => {
     cancelled = true;
     if (rafId) cancelAnimationFrame(rafId);
@@ -427,12 +651,12 @@ export interface ViewportShutterOptions {
   readonly durationMs?: number;
 }
 
-const WIPE_SVG_WIDTH = 6400;
-const WIPE_TILE_HEIGHT = 16;
-const WIPE_CELL = 4;
+const WIPE_CELL = motionCell.control;
+const WIPE_TILE_HEIGHT = WIPE_CELL * BAYER_4X4.length;
 const WIPE_FRONTIER_COLS = 80;
 const WIPE_SOLID_EDGE = 3040;
 const WIPE_EMPTY_EDGE = WIPE_SOLID_EDGE + WIPE_FRONTIER_COLS * WIPE_CELL;
+const WIPE_SVG_WIDTH = WIPE_SOLID_EDGE + WIPE_EMPTY_EDGE;
 const wipeMaskCache: Partial<Record<"ltr" | "rtl", string>> = {};
 
 function buildBayerWipeMaskUri(direction: "ltr" | "rtl"): string {
@@ -455,7 +679,7 @@ function buildBayerWipeMaskUri(direction: "ltr" | "rtl"): string {
     const raw = direction === "ltr" ? 1 - t : t;
     const density = raw * raw * (3 - 2 * raw);
     const cx = WIPE_SOLID_EDGE + col * WIPE_CELL + WIPE_CELL / 2;
-    const radius = (0.85 + density * 1.35).toFixed(2);
+    const radius = (WIPE_CELL * (0.21 + density * 0.34)).toFixed(2);
     for (let row = 0; row < 4; row += 1) {
       if (density < bayerThreshold(row, col)) continue;
       const cy = row * WIPE_CELL + WIPE_CELL / 2;
@@ -468,8 +692,12 @@ function buildBayerWipeMaskUri(direction: "ltr" | "rtl"): string {
   return uri;
 }
 
-function runFallbackViewportShutter(commit: () => void, durationMs: number): void {
+// Finish a pending change in input order before a new wipe can own the viewport.
+let finishFallback: (() => void) | undefined;
+
+function runFallbackViewportShutter(commit: () => void, durationMs: number, rtl: boolean): void {
   if (typeof document === "undefined" || !document.body) {
+    finishFallback?.();
     commit();
     return;
   }
@@ -477,28 +705,42 @@ function runFallbackViewportShutter(commit: () => void, durationMs: number): voi
   canvas.className = "yg-viewport-shutter";
   document.body.appendChild(canvas);
   const color = resolveCanvasTokenColor(document.documentElement, "--yg-text");
-  const accentColor = resolveCanvasTokenColor(document.documentElement, "--yg-brand");
-  const rtl = isNodeRtl(document.documentElement);
   const startedAt = typeof performance !== "undefined" ? performance.now() : 0;
+  let frame = 0;
   let committed = false;
-  let lastPaint = -SWEEP_STEP_MS;
+  function apply() {
+    if (committed) return;
+    committed = true;
+    commit();
+  }
+  function finish() {
+    cancelAnimationFrame(frame);
+    canvas.remove();
+    if (finishFallback === finish) finishFallback = undefined;
+    apply();
+  }
+  const surface = prepareCanvas(canvas);
+  let lastPaint = -1;
   const tick = (now: number) => {
-    const progress = Math.min(1, Math.max(0, (now - startedAt) / durationMs));
-    if (!committed && progress >= 0.45) {
-      committed = true;
-      commit();
+    const progress = prefersReducedMotion()
+      ? 1
+      : Math.min(1, Math.max(0, (now - startedAt) / durationMs));
+    if (progress >= 1) return finish();
+    if (progress >= 0.45) apply();
+    if (finishFallback !== finish) return;
+    const step = Math.floor((now - startedAt) / SWEEP_STEP_MS);
+    if (surface && step !== lastPaint) {
+      lastPaint = step;
+      paintSweep(surface, "dither", progress, color, rtl);
     }
-    if (progress >= 1) {
-      canvas.remove();
-      return;
-    }
-    if (now - lastPaint >= SWEEP_STEP_MS) {
-      lastPaint = now;
-      paintSweepKind(canvas, "optical", progress, color, accentColor, rtl);
-    }
-    requestAnimationFrame(tick);
+    frame = requestAnimationFrame(tick);
   };
-  requestAnimationFrame(tick);
+  // A displaced callback can synchronously request another change. Give
+  // that request a complete, cancellable owner before invoking the callback.
+  const previous = finishFallback;
+  finishFallback = finish;
+  frame = requestAnimationFrame(tick);
+  previous?.();
 }
 
 interface ViewTransitionLike {
@@ -512,24 +754,30 @@ function getStartViewTransition(): ((update: () => void) => ViewTransitionLike) 
   return (update: () => void) => candidate.call(document, update);
 }
 
+let activeWipe: symbol | undefined;
+
 export function runViewportShutter(commit: () => void, options: ViewportShutterOptions = {}): void {
   if (typeof document === "undefined" || typeof window === "undefined" || prefersReducedMotion()) {
+    finishFallback?.();
     commit();
     return;
   }
-  const durationMs = options.durationMs ?? 460;
+  const durationMs = options.durationMs ?? SWEEP_DURATION_MS;
   const direction = options.direction ?? "rtl";
   const startViewTransition = getStartViewTransition();
   if (!startViewTransition) {
-    runFallbackViewportShutter(commit, durationMs);
+    runFallbackViewportShutter(commit, durationMs, direction === "rtl");
     return;
   }
+  finishFallback?.();
   const root = document.documentElement;
   const vw = Math.max(320, Math.min(WIPE_SOLID_EDGE, Math.round(window.innerWidth)));
   const fromPos =
     direction === "rtl" ? `${vw - WIPE_SOLID_EDGE}px 0px` : `${-WIPE_EMPTY_EDGE}px 0px`;
   const toPos = direction === "rtl" ? `${-WIPE_EMPTY_EDGE}px 0px` : `${vw - WIPE_SOLID_EDGE}px 0px`;
 
+  const wipe = Symbol();
+  activeWipe = wipe;
   root.dataset.ygViewportWipe = direction;
   root.style.setProperty("--yg-wipe-mask", buildBayerWipeMaskUri(direction));
   root.style.setProperty("--yg-wipe-from", fromPos);
@@ -537,6 +785,9 @@ export function runViewportShutter(commit: () => void, options: ViewportShutterO
   root.style.setProperty("--yg-wipe-duration", `${durationMs}ms`);
 
   const clearWipeVars = () => {
+    // A skipped transition may finish after the next one has claimed the root.
+    if (activeWipe !== wipe) return;
+    activeWipe = undefined;
     delete root.dataset.ygViewportWipe;
     root.style.removeProperty("--yg-wipe-mask");
     root.style.removeProperty("--yg-wipe-from");

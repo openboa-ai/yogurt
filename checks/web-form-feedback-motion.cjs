@@ -19,14 +19,14 @@ const fixture = buildSync({
     function App() {
       const [query,setQuery] = useState('');
       const [error,setError] = useState(false);
-      const [mixed,setMixed] = useState(false);
+      const [checked,setChecked] = useState(false);
       const [radio,setRadio] = useState('a');
       return <div style={{width:'min(280px,100%)'}}>
         <SearchField label="Search records" value={query} onValueChange={setQuery} />
         <TextField label="Title" error={error ? 'A title is required.' : undefined} />
         <button type="button" onClick={() => setError(!error)}>Toggle error</button>
-        <Checkbox label="Include records" checked={mixed ? 'indeterminate' : false} onCheckedChange={() => {}} />
-        <button type="button" onClick={() => setMixed(!mixed)}>Toggle mixed</button>
+        <Checkbox label="Include records" checked={checked} onCheckedChange={setChecked} />
+        <button type="button" onClick={() => setChecked(checked ? false : 'indeterminate')}>Toggle mixed</button>
         <RadioGroup label="Order" value={radio} onValueChange={setRadio} options={[{id:'a',label:'First'},{id:'b',label:'Second'}]} />
       </div>;
     }
@@ -41,6 +41,44 @@ const fixture = buildSync({
   format: "iife",
   loader: { ".css": "empty", ".module.css": "empty" },
 }).outputFiles[0].text;
+
+async function checkChoiceSweep(control, state, reducedMotion) {
+  const probe = await control.evaluate((el) => {
+    const mask = () => getComputedStyle(el, "::after");
+    const fill = el
+      .getAnimations({ subtree: true })
+      .find((a) => a.transitionProperty?.includes("mask-position"));
+    const samples = [];
+    if (fill) {
+      fill.pause();
+      for (const fraction of [0, 0.25, 1]) {
+        fill.currentTime = fill.effect.getTiming().duration * fraction;
+        samples.push(mask().maskPosition.replace(/\s+0(?:px|%)?$/, ""));
+      }
+      fill.finish();
+    }
+    return {
+      state: el.getAttribute("aria-checked"),
+      image: mask().maskImage,
+      size: mask().maskSize,
+      samples,
+    };
+  });
+  assert.equal(probe.state, state);
+  if (reducedMotion === "reduce") {
+    assert.equal(probe.image, "none");
+    assert.deepEqual(probe.samples, []);
+    return;
+  }
+  assert.match(decodeURIComponent(probe.image), /viewBox=['"]0 0 40 4['"]/);
+  assert.equal(probe.size, "auto 8px");
+  if (state === "false") probe.samples.reverse();
+  const [off, moving, on] = probe.samples;
+  assert.match(off, /^(?:-48px|calc\(0% - 48px\))$/);
+  assert.match(on, /^calc\(100% \+ 48px\)$/);
+  const progress = Number.parseFloat(moving.match(/[\d.]+%/)?.[0]);
+  assert(progress > 0 && progress < 100, moving);
+}
 
 (async () => {
   const browser = await chromium.launch({ channel: "chrome" });
@@ -75,15 +113,23 @@ const fixture = buildSync({
 
         await host.getByRole("button", { name: "Toggle mixed", exact: true }).click();
         const checkbox = host.getByRole("checkbox", { name: "Include records", exact: true });
-        assert.equal(await checkbox.getAttribute("aria-checked"), "mixed");
+        await checkChoiceSweep(checkbox, "mixed", reducedMotion);
         const mixed = host.locator(".yg-checkbox-mixed");
         assert.equal(await mixed.evaluate((node) => getComputedStyle(node).opacity), "1");
         await host.getByRole("button", { name: "Toggle mixed", exact: true }).click();
-        assert.equal(await checkbox.getAttribute("aria-checked"), "false");
+        await checkChoiceSweep(checkbox, "false", reducedMotion);
+        await checkbox.press("Space");
+        await checkChoiceSweep(checkbox, "true", reducedMotion);
+        await checkbox.press("Space");
+        await checkChoiceSweep(checkbox, "false", reducedMotion);
 
+        const first = host.getByRole("radio", { name: "First", exact: true });
         const second = host.getByRole("radio", { name: "Second", exact: true });
         await second.click();
-        assert.equal(await second.getAttribute("aria-checked"), "true");
+        await Promise.all([
+          checkChoiceSweep(second, "true", reducedMotion),
+          checkChoiceSweep(first, "false", reducedMotion),
+        ]);
         const dot = second.locator(":scope > span");
         await dot.waitFor();
         assert.equal(await dot.isVisible(), true);

@@ -8,14 +8,14 @@ import {
   SidebarLayout,
   SidebarSubmenu,
   SidebarTrigger
-} from "./shared/chunk-ILLXCZ6H.js";
+} from "./shared/chunk-VMYE7WSO.js";
 import {
   InputGroup,
   InputOTP,
   Slider,
   Toggle,
   ToggleGroup
-} from "./shared/chunk-YMQBCWR7.js";
+} from "./shared/chunk-PDLEJ6CF.js";
 import {
   Accordion,
   Calendar,
@@ -23,21 +23,16 @@ import {
   ContextMenu,
   Navbar,
   Tree
-} from "./shared/chunk-5BNHLLJK.js";
+} from "./shared/chunk-VNU3STNY.js";
 import {
   Chart,
   DataTable,
   Legend,
-  MINUS_SIGN,
   MetricCard,
   MetricValue,
   RecordFacts,
-  Table,
-  formatCurrencyParts,
-  formatDelta,
-  formatNumber,
-  normalizeMinusSign
-} from "./shared/chunk-IG3LBTDJ.js";
+  Table
+} from "./shared/chunk-6IL3KWKG.js";
 import {
   ApprovalFolio,
   BudgetGuardband,
@@ -46,38 +41,38 @@ import {
   FleetStrip,
   ProvenanceBadge,
   ToolStep
-} from "./shared/chunk-LJGW3MCN.js";
+} from "./shared/chunk-T266MGGE.js";
 import {
   ActivityIsland
-} from "./shared/chunk-LYNZRS32.js";
+} from "./shared/chunk-QFNWQEJ6.js";
 import {
   StreamingReply
-} from "./shared/chunk-RWHW2N75.js";
+} from "./shared/chunk-RD5YW63V.js";
 import {
   TaskList
-} from "./shared/chunk-GZVPFMRO.js";
+} from "./shared/chunk-EF6C6RQD.js";
 import {
   DiffViewer,
   MarkdownView,
   extractMarkdownToc,
   parseUnifiedDiff
-} from "./shared/chunk-KTG7IDP6.js";
+} from "./shared/chunk-H7FFTZS4.js";
 import {
   Composer,
   MentionPicker,
   VoiceControl
-} from "./shared/chunk-CZQWZCOD.js";
+} from "./shared/chunk-HKRN6EBY.js";
 import {
   AgentMesh,
   AgentRelay,
   CommandBar,
   TrajectoryGraph
-} from "./shared/chunk-5QKMDUZ7.js";
+} from "./shared/chunk-UCTQTG5D.js";
 import {
   AgentRow,
   RuntimePanel,
   agentPresenceLabels
-} from "./shared/chunk-55V4Y2O4.js";
+} from "./shared/chunk-FGUNOK4A.js";
 import {
   Avatar,
   Card,
@@ -85,19 +80,27 @@ import {
   PageHeader,
   Spinner,
   Trace
-} from "./shared/chunk-P2FXJDDA.js";
+} from "./shared/chunk-6Y454VYI.js";
+import "./shared/chunk-Z74NEBNO.js";
+import {
+  MINUS_SIGN,
+  formatCurrencyParts,
+  formatDelta,
+  formatNumber,
+  normalizeMinusSign
+} from "./shared/chunk-ZPAPWPNG.js";
 import {
   ConfirmDialog,
   Receipt
-} from "./shared/chunk-5LHRVM4C.js";
+} from "./shared/chunk-HJYTJAWP.js";
 import {
   FreeCultureTray,
   HonestRealityTray,
   QuantizedLedger
-} from "./shared/chunk-BM5DWGOO.js";
+} from "./shared/chunk-6GZ6ML7G.js";
 import {
   HoldButton
-} from "./shared/chunk-I6ZH45SP.js";
+} from "./shared/chunk-QRVXLWFZ.js";
 import {
   Activity,
   AgentAvatar,
@@ -110,7 +113,7 @@ import {
   SERVICE_OPTICAL_CELLS,
   Transcript,
   getAgentFamily
-} from "./shared/chunk-IJRR5SAO.js";
+} from "./shared/chunk-2GCQCNQV.js";
 import {
   LIVING_CULTURE_FORMS,
   LIVING_CULTURE_PIGMENTS,
@@ -118,7 +121,7 @@ import {
   LIVING_CULTURE_PROP_LABELS,
   LivingCultureAvatar,
   resolveLivingCulture
-} from "./shared/chunk-AKGZDOR5.js";
+} from "./shared/chunk-REE5WRAE.js";
 import {
   EmptyResult,
   FilterBar,
@@ -130,11 +133,11 @@ import {
   SelectionList,
   ThreadRow,
   resourceLabels
-} from "./shared/chunk-LQSVPG2O.js";
+} from "./shared/chunk-QLNSFULA.js";
 import {
   RoutineRow,
   WorkEvent
-} from "./shared/chunk-BJ7JVGRZ.js";
+} from "./shared/chunk-PFIOOOO5.js";
 import {
   Badge,
   Meter,
@@ -146,14 +149,14 @@ import {
   ToastViewport,
   createToaster,
   toast
-} from "./shared/chunk-BOEHGWN5.js";
+} from "./shared/chunk-BF4ZITZM.js";
 import {
   Breadcrumb,
   Link,
   Pagination,
   SegmentedControl,
   Tabs
-} from "./shared/chunk-JRKIRKOU.js";
+} from "./shared/chunk-J2ZZ4Z5L.js";
 import {
   ActionMenu,
   Dialog,
@@ -165,7 +168,7 @@ import {
   Sheet,
   Tooltip,
   TooltipArrow
-} from "./shared/chunk-Y74Y2JRE.js";
+} from "./shared/chunk-WQ5WHMGT.js";
 import {
   Checkbox,
   Combobox,
@@ -183,15 +186,7 @@ import {
   TextField,
   Textarea,
   TokenInput
-} from "./shared/chunk-PSJRTJQH.js";
-import {
-  BinaryGate,
-  CalibratedVernier,
-  CausalShutter,
-  CoordinateRail,
-  GuardbandTray,
-  KineticGlyph
-} from "./shared/chunk-MZ5OPZB5.js";
+} from "./shared/chunk-KPALCJU7.js";
 import {
   words
 } from "./shared/chunk-5GJUJT3P.js";
@@ -201,7 +196,16 @@ import {
   ButtonGroup,
   CopyButton,
   IconButton
-} from "./shared/chunk-EKDQ5OA4.js";
+} from "./shared/chunk-PGXFRSCT.js";
+import {
+  BinaryGate,
+  CalibratedVernier,
+  CausalShutter,
+  CoordinateRail,
+  GuardbandTray,
+  KineticGlyph
+} from "./shared/chunk-SH5BXIOQ.js";
+import "./shared/chunk-HYAC6AT3.js";
 import {
   Divider,
   Grid,
@@ -222,7 +226,7 @@ import {
   snap,
   spring,
   springPreset
-} from "./shared/chunk-XS6O3APU.js";
+} from "./shared/chunk-B2YHVBVQ.js";
 export {
   Accordion,
   ActionMenu,

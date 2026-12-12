@@ -179,12 +179,24 @@ async function run(browser) {
         const style = getComputedStyle(node);
         return {
           height: style.minBlockSize,
+          face: node.clientHeight,
+          clip: style.backgroundClip,
           corner: style.borderTopLeftRadius,
+          inset: [style.borderInlineStartWidth, style.borderBlockStartWidth],
           font: style.fontSize,
           weight: style.fontWeight,
         };
       });
-    assert.deepEqual(primarySize, { height: "32px", corner: "3px", font: "13px", weight: "500" });
+    // The transparent 2px block inset leaves a 3px circular corner at the paint edge.
+    assert.deepEqual(primarySize, {
+      height: "28px",
+      face: 24,
+      clip: "padding-box",
+      corner: "3px 5px",
+      inset: ["0px", "2px"],
+      font: "13px",
+      weight: "500",
+    });
 
     const pillTabs = await demo("tab-pill");
     const overviewTab = pillTabs.getByRole("tab", { name: "Overview" });
@@ -486,7 +498,31 @@ async function checkColorRoles(browser, colorScheme) {
     await expectRole(wifi, "inverse");
     await expectRole(wifi.locator("span").first(), "on-inverse");
     await wifi.press("Space");
-    await expectRole(wifi, "off");
+    await expectRole(wifi, "switch-off");
+    const contrasts = await wifi.evaluate((el) => {
+      const ctx = document.createElement("canvas").getContext("2d");
+      const lightness = (color) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, (v) => {
+          const c = v / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
+      };
+      const thumb = lightness(getComputedStyle(el.querySelector("span")).backgroundColor);
+      const off = lightness(getComputedStyle(el).backgroundColor);
+      const sample = document.createElement("span");
+      sample.style.color = "var(--yg-off)";
+      el.parentElement.append(sample);
+      const full = lightness(getComputedStyle(sample).color);
+      sample.remove();
+      return [off, full].map((v) => Math.max(v / thumb, thumb / v));
+    });
+    assert(
+      contrasts[0] >= 3 && contrasts[0] < contrasts[1],
+      `Quiet off track must keep thumb contrast: ${contrasts}`,
+    );
     await expectRole(wifi.locator("span").first(), "thumb");
     await wifi.press("Space");
     await expectRole(wifi, "inverse");

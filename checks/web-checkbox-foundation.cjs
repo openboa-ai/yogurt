@@ -12,10 +12,10 @@ const checkboxSize = require("../design/tokens/ui.json").geometry["checkbox-size
         viewport: { width, height: 900 },
         colorScheme: width === 320 ? "dark" : "light",
       });
-      await page.goto(
-        pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href +
-          "#checkbox",
-      );
+      const gallery = pathToFileURL(
+        join(process.cwd(), "apps/guide/generated/components.html"),
+      ).href;
+      await page.goto(`${gallery}#checkbox`);
       const control = page
         .locator('.specimen[data-component="checkbox"]')
         .getByRole("checkbox", { name: "Include archived views" });
@@ -23,7 +23,17 @@ const checkboxSize = require("../design/tokens/ui.json").geometry["checkbox-size
       const box = await control.boundingBox();
       assert.equal(box.width, checkboxSize);
       assert.equal(box.height, checkboxSize);
-      assert.equal(await control.evaluate((el) => getComputedStyle(el).borderWidth), "1px");
+      const frame = () =>
+        control.evaluate((el) => {
+          const style = getComputedStyle(el);
+          return [style.borderWidth, style.outlineStyle, style.backgroundColor];
+        });
+      const [border, outline, fill] = await frame();
+      assert.equal(border, "0px");
+      assert.equal(outline, "none");
+      assert.notEqual(fill, "rgba(0, 0, 0, 0)");
+      await control.hover();
+      assert.equal((await frame())[0], "0px");
       const before = await control.getAttribute("aria-checked");
       await control.focus();
       await page.keyboard.press("Space");
@@ -52,6 +62,41 @@ const checkboxSize = require("../design/tokens/ui.json").geometry["checkbox-size
         "mixed",
       );
       assert(await variation.getByRole("checkbox", { name: "Unavailable option" }).isDisabled());
+      await page.mouse.move(0, 0);
+      for (const [id, role] of [
+        ["checkbox", "checkbox"],
+        ["radio-group", "radio"],
+      ]) {
+        await page.goto(`${gallery}#${id}`);
+        const rest = page
+          .locator(
+            `.specimen[data-component="${id}"] [role="${role}"][aria-checked="false"]:not(:disabled)`,
+          )
+          .first();
+        const ratio = await rest.evaluate((node) => {
+          const ctx = document.createElement("canvas").getContext("2d");
+          const luminance = () => {
+            const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, (n) => {
+              const c = n / 255;
+              return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+            });
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          };
+          const layers = [];
+          for (let el = node; el; el = el.parentElement)
+            layers.unshift(getComputedStyle(el).backgroundColor);
+          for (const color of layers.slice(0, -1)) {
+            ctx.fillStyle = color;
+            ctx.fillRect(0, 0, 1, 1);
+          }
+          const surface = luminance();
+          ctx.fillStyle = layers.at(-1);
+          ctx.fillRect(0, 0, 1, 1);
+          const face = luminance();
+          return (Math.max(face, surface) + 0.05) / (Math.min(face, surface) + 0.05);
+        });
+        assert(ratio >= 3, `${id} at ${width}px needs a distinct resting face, got ${ratio}`);
+      }
       await page.close();
     }
     console.log("Checkbox dimensions, keyboard and forced colors verified at 320 and 1440 px.");

@@ -75,6 +75,7 @@ const { renderToStaticMarkup } = require("react-dom/server");
         await chart.locator("summary").click();
         const rows = chart.locator("tbody tr");
         assert.equal(await rows.count(), 3);
+        await rows.last().waitFor({ state: "visible", timeout: 2000 });
         assert.match(await rows.nth(0).innerText(), /First\s+0/);
         assert.match(await rows.nth(1).innerText(), /Missing\s+No reading/);
         assert.match(await rows.nth(2).innerText(), /Last\s+3/);

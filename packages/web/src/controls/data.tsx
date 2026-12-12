@@ -1,7 +1,7 @@
 "use client";
 import { type ReactNode, useId, useState } from "react";
 import { formatCurrencyParts, formatDelta, formatNumber } from "../foundation/format.js";
-import { cssVars, cx, Heading, Stack } from "../foundation/foundation.js";
+import { cssVars, cx, Heading, Icon, Stack } from "../foundation/foundation.js";
 
 export interface Fact {
   id: string;
@@ -151,11 +151,6 @@ function headerAriaSort(
   return sort.descending ? "descending" : "ascending";
 }
 
-function headerSortSymbol(columnId: string, sort: TableSort | undefined) {
-  if (sort?.id !== columnId) return "↕";
-  return sort.descending ? "↓" : "↑";
-}
-
 export function DataTable({
   caption,
   columns,
@@ -206,7 +201,10 @@ export function DataTable({
                     }
                   >
                     {c.label}
-                    <span aria-hidden="true">{headerSortSymbol(c.id, sort)}</span>
+                    <span className="yg-table-sort-glyph" aria-hidden="true">
+                      <Icon name="up" size={14} />
+                      <Icon name="down" size={14} />
+                    </span>
                   </button>
                 ) : (
                   c.label

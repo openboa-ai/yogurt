@@ -586,11 +586,11 @@ export function BrandPage() {
     <main className="guide-brand">
       <div className="brand-telemetry-strip" aria-hidden="true">
         <span className="brand-telemetry-item">
-          <KineticGlyph variant="asterisk" size={10} tone="brand" />
+          <KineticGlyph variant="asterisk" size={10} />
           OPENBOA · YOGURT 2.0 FLAT MATTE ATELIER
         </span>
         <span className="brand-telemetry-item">
-          97% MONOCHROME · 3% {BRAND_ORANGE} · 111 COMPONENTS · 96 LIVING CULTURES
+          97% MONOCHROME · 3% {BRAND_ORANGE} · 94 COMPONENTS · 96 LIVING CULTURES
         </span>
       </div>
 
@@ -650,10 +650,10 @@ export function BrandPage() {
           </div>
           <div className="brand-hero-well">
             <span className="brand-hero-crosshair" aria-hidden="true">
-              +
+              <KineticGlyph variant="plus" size={16} />
             </span>
             <span className="brand-hero-crosshair brand-hero-crosshair-tr" aria-hidden="true">
-              +
+              <KineticGlyph variant="plus" size={16} />
             </span>
             <Button
               emphasis="quiet"
@@ -671,10 +671,10 @@ export function BrandPage() {
               />
             </Button>
             <span className="brand-hero-crosshair brand-hero-crosshair-bl" aria-hidden="true">
-              +
+              <KineticGlyph variant="plus" size={16} />
             </span>
             <span className="brand-hero-crosshair brand-hero-crosshair-br" aria-hidden="true">
-              +
+              <KineticGlyph variant="plus" size={16} />
             </span>
           </div>
           <Text variant="meta" className="brand-drafting-foot">
@@ -794,7 +794,7 @@ export function BrandPage() {
           </Grid>
           <CausalShutter mode="optical" triggerKey={activeService ?? "monotone"}>
             <div className="brand-service-foot">
-              <KineticGlyph variant="equals" size={11} tone="brand" />
+              <KineticGlyph variant="equals" size={11} />
               <Text variant="meta">
                 {activeService
                   ? `${currentService.code} / ${currentService.project.toUpperCase()} · ${currentService.role} · solid spotlight`

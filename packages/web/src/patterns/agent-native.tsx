@@ -11,7 +11,9 @@ import {
   type KineticGlyphVariant,
 } from "../controls/atelier.js";
 import { Badge } from "../controls/feedback.js";
+import { formatNumber } from "../foundation/format.js";
 import { cx, Heading, Icon, Stack, type Tone } from "../foundation/foundation.js";
+import { InkArrival } from "../foundation/ink-arrival.js";
 import type {
   LivingCultureForm,
   LivingCulturePigment,
@@ -19,6 +21,7 @@ import type {
 } from "../identity/living-culture.js";
 import { type FreeCultureItem, FreeCultureTray, HonestRealityTray } from "./atelier-instruments.js";
 import { Receipt, type ReceiptRecord } from "./decisions.js";
+import { DetailInk } from "./detail-ink.js";
 import { HoldButton } from "./motion-confirm.js";
 
 export { Trace, type TraceEvent } from "./editorial.js";
@@ -225,38 +228,42 @@ export function FleetStrip({
           />
         )}
       >
-        <Stack gap={12}>
-          {cultures.length > 0 && (
-            <FreeCultureTray
-              label={`${label} living cultures`}
-              cultures={cultures}
-              selectedId={selectedRunId ?? visibleRuns[0]?.id}
-              onSelect={onSelectRun}
-              avatarSize={38}
-              showLabels
-            />
-          )}
-          <ul className="yg-fleet-run-list" aria-label={`${label} runs`}>
-            {visibleRuns.map((run) => (
-              <li key={run.id}>
-                <button
-                  type="button"
-                  className="yg-fleet-run-item"
-                  aria-current={run.id === selectedRunId ? "true" : undefined}
-                  data-state={run.state}
-                  onClick={() => onSelectRun?.(run.id)}
-                >
-                  <span className="yg-fleet-run-head">
-                    <strong>{run.name}</strong>
-                    {run.elapsed && <span className="yg-meta">{run.elapsed}</span>}
-                  </span>
-                  <span className="yg-fleet-run-summary">{run.summary}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          {footer}
-        </Stack>
+        {({ open }) => (
+          <InkArrival active={open}>
+            <Stack gap={12}>
+              {cultures.length > 0 && (
+                <FreeCultureTray
+                  label={`${label} living cultures`}
+                  cultures={cultures}
+                  selectedId={selectedRunId ?? visibleRuns[0]?.id}
+                  onSelect={onSelectRun}
+                  avatarSize={38}
+                  showLabels
+                />
+              )}
+              <ul className="yg-fleet-run-list" aria-label={`${label} runs`}>
+                {visibleRuns.map((run) => (
+                  <li key={run.id}>
+                    <button
+                      type="button"
+                      className="yg-fleet-run-item"
+                      aria-current={run.id === selectedRunId ? "true" : undefined}
+                      data-state={run.state}
+                      onClick={() => onSelectRun?.(run.id)}
+                    >
+                      <span className="yg-fleet-run-head">
+                        <strong>{run.name}</strong>
+                        {run.elapsed && <span className="yg-meta">{run.elapsed}</span>}
+                      </span>
+                      <span className="yg-fleet-run-summary">{run.summary}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {footer}
+            </Stack>
+          </InkArrival>
+        )}
       </PopoverContent>
     </SDKPopover>
   );
@@ -312,6 +319,11 @@ function hasToolStepDetail(step: ToolStepRecord): boolean {
   );
 }
 
+function revealStep(step: ToolStepRecord) {
+  if (step.state === "failed" || step.stderr || step.exitCode) return false;
+  return step.detail == null || typeof step.detail === "string";
+}
+
 export function ToolStep({
   step,
   defaultOpen = false,
@@ -356,51 +368,51 @@ export function ToolStep({
   }
 
   return (
-    <details
+    <DetailInk
       className={cx("yg-tool-step", className)}
       data-state={step.state}
       open={defaultOpen || undefined}
+      summary={<summary className="yg-tool-step-summary">{summaryBody}</summary>}
+      bodyClassName="yg-tool-step-body"
+      reveal={revealStep(step)}
     >
-      <summary className="yg-tool-step-summary">{summaryBody}</summary>
-      <div className="yg-tool-step-body">
-        {step.args && (
-          <div className="yg-tool-step-block">
-            <span className="yg-tool-step-kicker">Args</span>
-            <pre className="yg-tool-step-pre">{step.args}</pre>
-          </div>
-        )}
-        {step.stdout && (
-          <div className="yg-tool-step-block">
-            <span className="yg-tool-step-kicker">Output</span>
-            <pre className="yg-tool-step-pre">{step.stdout}</pre>
-          </div>
-        )}
-        {step.stderr && (
-          <div className="yg-tool-step-block" data-tone="danger">
-            <span className="yg-tool-step-kicker">Stderr</span>
-            <pre className="yg-tool-step-pre">{step.stderr}</pre>
-          </div>
-        )}
-        {step.detail != null && <div className="yg-tool-step-block">{step.detail}</div>}
-        {step.artifacts && step.artifacts.length > 0 && (
-          <div className="yg-tool-step-artifacts">
-            {step.artifacts.map((art) => (
-              <button
-                key={art.id}
-                type="button"
-                className="yg-tool-artifact-chip"
-                onClick={() => onOpenArtifact?.(art.id)}
-              >
-                <Icon name="file" size={14} />
-                <span>{art.label}</span>
-                {art.kind && <span className="yg-meta">{art.kind}</span>}
-              </button>
-            ))}
-          </div>
-        )}
-        {step.source && <ProvenanceBadge source={step.source} asOf={step.asOf} />}
-      </div>
-    </details>
+      {step.args && (
+        <div className="yg-tool-step-block">
+          <span className="yg-tool-step-kicker">Args</span>
+          <pre className="yg-tool-step-pre">{step.args}</pre>
+        </div>
+      )}
+      {step.stdout && (
+        <div className="yg-tool-step-block">
+          <span className="yg-tool-step-kicker">Output</span>
+          <pre className="yg-tool-step-pre">{step.stdout}</pre>
+        </div>
+      )}
+      {step.stderr && (
+        <div className="yg-tool-step-block" data-tone="danger">
+          <span className="yg-tool-step-kicker">Stderr</span>
+          <pre className="yg-tool-step-pre">{step.stderr}</pre>
+        </div>
+      )}
+      {step.detail != null && <div className="yg-tool-step-block">{step.detail}</div>}
+      {step.artifacts && step.artifacts.length > 0 && (
+        <div className="yg-tool-step-artifacts">
+          {step.artifacts.map((art) => (
+            <button
+              key={art.id}
+              type="button"
+              className="yg-tool-artifact-chip"
+              onClick={() => onOpenArtifact?.(art.id)}
+            >
+              <Icon name="file" size={14} />
+              <span>{art.label}</span>
+              {art.kind && <span className="yg-meta">{art.kind}</span>}
+            </button>
+          ))}
+        </div>
+      )}
+      {step.source && <ProvenanceBadge source={step.source} asOf={step.asOf} />}
+    </DetailInk>
   );
 }
 
@@ -496,30 +508,36 @@ export interface ContextScopeBarProps {
   className?: string;
 }
 
-function formatTokenWeight(tokens: number): string {
-  if (tokens >= 1000) return `${(tokens / 1000).toFixed(1)}k`;
-  return String(Math.round(tokens));
+function isTokenCount(tokens: number | undefined): tokens is number {
+  return tokens !== undefined && Number.isSafeInteger(tokens) && tokens >= 0;
+}
+
+function formatTokenWeight(tokens: number, compact = true): string {
+  if (!isTokenCount(tokens)) return "—";
+  if (compact && tokens >= 1000 && tokens % 100 === 0) return `${(tokens / 1000).toFixed(1)}k`;
+  return formatNumber(tokens, { locale: "en-US" });
 }
 
 function summarizeScopeWeight(items: readonly ContextScopeItem[], maxTokens?: number) {
   let knownTokens = 0;
   let knownCount = 0;
   for (const item of items) {
-    if (item.tokens !== undefined && Number.isFinite(item.tokens) && item.tokens >= 0) {
+    if (isTokenCount(item.tokens)) {
       knownTokens += item.tokens;
       knownCount += 1;
     }
   }
   const missingCount = items.length - knownCount;
   const partial = items.length > 0 && missingCount > 0;
-  const overBudget = maxTokens !== undefined && maxTokens > 0 && knownTokens > maxTokens;
-  const budgetTail = maxTokens ? ` / ${formatTokenWeight(maxTokens)} tok` : " tok";
+  const hasLimit = isTokenCount(maxTokens);
+  const overBudget = hasLimit && knownTokens > maxTokens;
+  const compact = !hasLimit || (knownTokens % 100 === 0 && maxTokens % 100 === 0);
+  const budgetTail = hasLimit ? ` / ${formatTokenWeight(maxTokens, compact)} tok` : " tok";
   let text: string | null = null;
   if (knownCount > 0) {
-    text = partial
-      ? `${formatTokenWeight(knownTokens)}+${budgetTail} · partial`
-      : `${formatTokenWeight(knownTokens)}${budgetTail}`;
-  } else if (items.length > 0 && maxTokens) {
+    const weight = formatTokenWeight(knownTokens, compact);
+    text = partial ? `${weight}+${budgetTail} · partial` : `${weight}${budgetTail}`;
+  } else if (items.length > 0 && hasLimit) {
     text = `Weight unavailable${budgetTail}`;
   }
   return { text, overBudget, partial };
@@ -624,19 +642,19 @@ export interface BudgetGuardbandProps {
 
 function resolveGuardbandVernier(used: number, limit: number, max: number, step: number) {
   const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
-  const validRange =
-    Number.isFinite(used) && Number.isFinite(limit) && Number.isFinite(max) && max > 0;
-  if (!validRange) {
-    const fallbackMax = Number.isFinite(max) && max > 0 ? max : safeStep;
-    const fallbackVal = Number.isFinite(limit) ? Math.max(0, Math.min(fallbackMax, limit)) : 0;
-    return { safeStep, min: 0, max: fallbackMax, value: fallbackVal, disabled: true };
+  const validRange = Number.isFinite(max) && max > 0 && limit >= 0 && limit <= max;
+  if (!Number.isFinite(used) || !validRange) {
+    return { safeStep, min: 0, max: validRange ? max : limit, minCeiling: 0, disabled: true };
   }
   const minCeiling = Math.max(safeStep, Math.ceil(Math.max(0, used) / safeStep) * safeStep);
-  const exhausted = minCeiling > max;
-  const vernierMin = exhausted ? Math.min(limit, max) : minCeiling;
-  const vernierMax = Math.max(vernierMin, max);
-  const vernierValue = Math.max(vernierMin, Math.min(vernierMax, limit));
-  return { safeStep, min: vernierMin, max: vernierMax, value: vernierValue, disabled: exhausted };
+  // Keep the committed limit visible even when only a higher ceiling can be requested.
+  return {
+    safeStep,
+    min: Math.min(limit, minCeiling),
+    max,
+    minCeiling,
+    disabled: minCeiling > max,
+  };
 }
 
 export function BudgetGuardband({
@@ -664,16 +682,16 @@ export function BudgetGuardband({
         unit={unit}
         detail={detail}
       />
-      {onLimitChange && (
+      {onLimitChange && Number.isFinite(limit) && limit >= 0 && (
         <CalibratedVernier
           label={`${label} ceiling`}
-          value={vernier.value}
+          value={limit}
           min={vernier.min}
           max={vernier.max}
           step={vernier.safeStep}
           unit={unit}
           disabled={vernier.disabled}
-          onValueChange={onLimitChange}
+          onValueChange={(next) => onLimitChange(Math.max(next, vernier.minCeiling))}
         />
       )}
       {onAutoContinueChange && (
@@ -720,7 +738,7 @@ export interface ApprovalFolioProps {
 const RISK_COPY: Record<RiskTier, { label: string; tone: Tone }> = {
   "tier-1": { label: "Tier 1 · Low risk", tone: "neutral" },
   "tier-2": { label: "Tier 2 · Review", tone: "warning" },
-  "tier-3": { label: "Tier 3 · Irreversible", tone: "danger" },
+  "tier-3": { label: "Tier 3 · High risk", tone: "danger" },
 };
 
 function ApprovalFolioActions({

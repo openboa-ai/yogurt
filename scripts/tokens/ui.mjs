@@ -1,3 +1,29 @@
+import { bayerThreshold } from "../../packages/web/src/foundation/bayer.ts";
+
+// Size the mask in cells. Solid and empty lengths are independent of the
+// control width, so an OTP slot and a switch keep the same square lattice.
+function edgeMask(axis, steps) {
+  const across = axis !== "block";
+  const band = axis === "band";
+  const stop = axis === "inline" ? 16 : 0;
+  const extent = steps + 2 * stop;
+  const size = across ? `${extent} 4` : `4 ${extent}`;
+  let path = stop ? `M0 0h${stop}v4H0Z` : "";
+  for (let step = 0; step < steps; step++) {
+    // Sample the original rank on both sides of a band. Mirroring the path
+    // would change the Bayer phase as the center passed a stationary cell.
+    const fraction = (step + 0.5) / steps;
+    const coverage = band ? 1 - Math.abs(2 * fraction - 1) : 1 - fraction;
+    for (let lane = 0; lane < 4; lane++) {
+      if (bayerThreshold(lane, step) >= coverage) continue;
+      const point = across ? `${step + stop} ${lane}` : `${lane} ${step}`;
+      path += `M${point}h1v1h-1Z`;
+    }
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size}" preserveAspectRatio="xMinYMin meet"><path d="${path}" shape-rendering="crispEdges"/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
 function webTokens(ui, types, palette, brand) {
   const { lineHeightScale, tracking } = ui.typeMetrics;
   const variable = (p) => `var(--boa-color-${p.replace(".", "-")})`;
@@ -45,6 +71,10 @@ function webTokens(ui, types, palette, brand) {
     "  :root, .yg-root {",
     ...roleRules(ui.roles),
     ...geometryRules(ui.geometry),
+    `    --yg-inline-edge: ${edgeMask("inline", 8)};`,
+    `    --yg-panel-edge: ${edgeMask("block", 6)};`,
+    `    --yg-bayer-band: ${edgeMask("band", 16)};`,
+    `    --yg-bayer-line: ${edgeMask("band", 32)};`,
   ];
 
   for (const k of Object.keys(brand.layer ?? {})) {
@@ -52,6 +82,10 @@ function webTokens(ui, types, palette, brand) {
   }
   for (const [k, v] of Object.entries(ui.opacity)) {
     css.push(`    --yg-${k}: ${v}%;`);
+  }
+  for (const [role, size] of Object.entries(ui.motionCell)) {
+    if (!Number.isSafeInteger(size) || size < 1) throw Error(`Invalid motion cell ${role}`);
+    css.push(`    --yg-cell-${role}: ${size}px;`);
   }
   for (const [k, v] of Object.entries(ui.motion)) {
     css.push(`    --yg-${k}: ${v}ms;`);

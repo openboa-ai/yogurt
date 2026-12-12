@@ -61,8 +61,8 @@
     inset-block-start: 50%;
     translate: -50% -50%;
     border-radius: var(--yg-radius-pill);
-    background: var(--yg-thumb);
-    border: 1.5px solid var(--yg-inverse);
+    background: var(--yg-inverse);
+    border: 0;
     box-shadow: 0 1px 2px color-mix(in srgb, var(--yg-overlay-ink) 16%, transparent);
     cursor: grab;
   }
@@ -71,7 +71,7 @@
   .yg-value-slider-thumb:has(:focus-visible),
   .yg-value-slider-thumb:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
+    box-shadow: var(--yg-keyboard-focus);
     z-index: 2;
   }
   .yg-value-slider-thumb :focus-visible { outline: none; box-shadow: none; }
@@ -88,8 +88,7 @@
     background: var(--yg-state-disabled-fg);
   }
   .yg-value-slider[data-disabled] .yg-value-slider-thumb {
-    background: var(--yg-state-disabled-bg);
-    border-color: var(--yg-state-disabled-fg);
+    background: var(--yg-state-disabled-fg);
     box-shadow: none;
   }
   .yg-value-slider[data-disabled] :is(.yg-value-slider-control, .yg-value-slider-thumb) { cursor: default; }
@@ -165,12 +164,31 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .yg-value-slider-tip {
-      transition: opacity var(--yg-change) var(--yg-settle),
+      transition: opacity var(--yg-motion-layer),
         translate var(--yg-motion-layer), scale var(--yg-motion-layer);
     }
-    .yg-value-slider-thumb { transition: scale var(--yg-motion-layer); }
+    .yg-value-slider-thumb { transition: scale var(--yg-motion-press); }
     .yg-value-slider-thumb[data-dragging] { scale: .92; }
     .yg-value-slider-tip::before { transition: scale var(--yg-motion-layer); }
+  }
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    @supports (mask-position: 0 0) {
+      /* Only the band trails a keyboard step. Both ends rest beneath their thumbs. */
+      .yg-value-slider:has(:focus-visible):not([data-dragging], [data-disabled]) .yg-value-slider-track::after {
+        content: "";
+        position: absolute;
+        pointer-events: none;
+        inset-block: 0;
+        inset-inline: calc(var(--yg-slider-thumb-size) / -2);
+        background: color-mix(in srgb, var(--yg-inverse) 45%, var(--yg-field));
+        mask-image: var(--yg-bayer-band), var(--yg-bayer-band);
+        mask-size: var(--yg-slider-thumb-size) 100%;
+        mask-repeat: no-repeat;
+        mask-position: var(--yg-slider-start) center, var(--yg-slider-end) center;
+        transition: mask-position var(--yg-motion-press);
+      }
+      .yg-value-slider-track:dir(rtl)::after { transform: scaleX(-1); }
+    }
   }
   @media (forced-colors: active) {
     .yg-value-slider-track { border: 1px solid CanvasText; }

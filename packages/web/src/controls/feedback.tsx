@@ -19,6 +19,7 @@ import {
 } from "@ui-sdk/react/toast";
 import { type ReactNode, useId, useState } from "react";
 import { cssVars, cx, Icon, type Tone } from "../foundation/foundation.js";
+import { InkArrival } from "../foundation/ink-arrival.js";
 import { IconButton } from "./actions.js";
 
 const SKELETON_LINE_KEYS = [
@@ -184,8 +185,10 @@ export function Progress({
     value !== undefined && Number.isFinite(value) ? Math.min(limit, Math.max(0, value)) : undefined;
   const completion = current === undefined ? undefined : current / limit;
   const count = Math.min(32, Math.max(4, Math.round(segments)));
-  const filled =
-    completion === undefined ? 0 : Math.min(count, Math.max(0, Math.round(completion * count)));
+  // Only a completed value can light every segment or claim 100%.
+  const rounded = (units: number) =>
+    current === limit ? units : Math.min(units - 1, Math.round((completion ?? 0) * units));
+  const filled = rounded(count);
 
   return (
     <label
@@ -197,7 +200,7 @@ export function Progress({
         <span className="yg-progress-label">{label}</span>
         {(valueLabel !== undefined || completion !== undefined) && (
           <span className="yg-meta" aria-hidden="true">
-            {valueLabel ?? `${Math.round((completion ?? 0) * 100)}%`}
+            {valueLabel ?? `${rounded(100)}%`}
           </span>
         )}
       </span>
@@ -373,7 +376,9 @@ export function Toast({
 }) {
   return (
     <div className="yg-toast" data-tone={tone !== "neutral" ? tone : undefined}>
-      <span role="status">{message}</span>
+      <span className="yg-toast-body" role="status">
+        {message}
+      </span>
       <IconButton label="Dismiss notification" icon="close" size="compact" onClick={onDismiss} />
     </div>
   );
@@ -396,10 +401,10 @@ export function ToastViewport({
     >
       {() => (
         <SDKToast className="yg-toast yg-sdk-toast">
-          <div className="yg-toast-body">
+          <InkArrival active className="yg-toast-body">
             <SDKToastTitle className="yg-toast-title" />
             <SDKToastDescription className="yg-toast-desc" />
-          </div>
+          </InkArrival>
           <SDKToastAction className="yg-button" data-emphasis="soft" data-control-size="compact" />
           <SDKToastClose
             className="yg-button yg-icon-button"

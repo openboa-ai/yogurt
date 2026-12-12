@@ -20,6 +20,25 @@
     transform-box: fill-box;
     transform-origin: center;
   }
+  /* Keep the horizontal stroke fixed across an interrupted expansion. */
+  :is(.yg-disclosure-trigger, [data-yg-accordion-id]) > .yg-kinetic-glyph {
+    color: var(--yg-muted);
+  }
+  @media (forced-colors: none) {
+    :is(.yg-disclosure-trigger, [data-yg-accordion-id]):focus-visible {
+      background: var(--yg-state-hover);
+      box-shadow: none;
+    }
+    :is(.yg-disclosure-trigger, [data-yg-accordion-id]):focus-visible > .yg-kinetic-glyph {
+      background: var(--yg-hover);
+      color: var(--yg-text);
+      border-radius: var(--yg-radius-inset);
+    }
+  }
+  :is(.yg-disclosure-trigger, [data-yg-accordion-id])[aria-expanded="true"] > .yg-kinetic-glyph .yg-kg-bar-v {
+    transform: scaleY(0);
+    opacity: 0;
+  }
   .yg-kinetic-glyph[data-variant="minus"] .yg-kg-bar-v {
     transform: rotate(90deg);
     opacity: 0;
@@ -47,7 +66,7 @@
     transform: scaleX(0);
   }
 
-  /* 2. CausalShutter — 2D Canvas optical 8-glyph curtain, 7px Bayer wipe, & 4px Bayer fill */
+  /* 2. CausalShutter — 2D Canvas optical 8-glyph curtain, Bayer wipe, & Bayer fill */
   .yg-causal-shutter {
     position: relative;
     overflow: hidden;
@@ -57,11 +76,20 @@
     position: relative;
     z-index: 1;
   }
-  .yg-causal-shutter[data-sweeping] .yg-causal-shutter-content {
-    clip-path: inset(0 calc((1 - var(--yg-shutter-progress, 1)) * 100%) 0 0);
+  @media (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+    .yg-causal-shutter-content ::highlight(yg-incoming),
+    .yg-causal-shutter-content::highlight(yg-incoming) {
+      color: transparent;
+      text-shadow: none;
+    }
   }
-  .yg-causal-shutter[data-sweeping]:dir(rtl) .yg-causal-shutter-content {
-    clip-path: inset(0 0 0 calc((1 - var(--yg-shutter-progress, 1)) * 100%));
+  .yg-causal-shutter[data-mode="dither"][data-sweeping] > .yg-causal-shutter-content {
+    --yg-edge-top: calc(var(--yg-shutter-progress, 1) / 0.88 * 100%);
+    --yg-edge-bottom: calc((var(--yg-shutter-progress, 1) - 0.12) / 0.88 * 100%);
+    clip-path: polygon(0 0, var(--yg-edge-top) 0, var(--yg-edge-bottom) 100%, 0 100%);
+  }
+  .yg-causal-shutter[data-mode="dither"][data-sweeping]:dir(rtl) > .yg-causal-shutter-content {
+    clip-path: polygon(100% 0, calc(100% - var(--yg-edge-top)) 0, calc(100% - var(--yg-edge-bottom)) 100%, 100% 100%);
   }
   .yg-shutter-veil,
   .yg-bayer-canvas {
@@ -82,20 +110,19 @@
   .yg-detent-pair {
     display: inline-flex;
     align-items: center;
-    padding: 2px;
-    gap: 2px;
+    padding: var(--yg-segment-track-padding);
+    gap: var(--yg-segment-option-gap);
     border-radius: var(--yg-radius-small);
     background: var(--yg-z-recessed);
     flex: none;
   }
   .yg-detent-btn {
-    inline-size: 24px;
-    block-size: 22px;
+    inline-size: var(--yg-size-compact);
+    block-size: var(--yg-size-compact);
     padding: 0;
     border: 0;
     border-radius: var(--yg-radius-inset);
-    background: var(--yg-z-raised);
-    box-shadow: inset 0 0 0 1px var(--yg-border-subtle);
+    background: var(--yg-z-thumb);
     font-family: var(--boa-font-mono);
     font-size: 13px;
     line-height: 1;
@@ -104,9 +131,13 @@
     place-items: center;
     cursor: pointer;
   }
-  .yg-detent-btn:hover:not(:disabled) {
-    background: var(--yg-hover);
+  @media (pointer: coarse) {
+    .yg-binary-gate { min-block-size: var(--yg-size-touch); }
   }
+  @media (hover: hover) {
+    .yg-detent-btn:hover:not(:disabled) { background: var(--yg-z-raised); }
+  }
+  .yg-detent-btn:active:not(:disabled) { background: var(--yg-state-active); }
   .yg-detent-btn:disabled {
     background: var(--yg-state-disabled-bg);
     color: var(--yg-state-disabled-fg);
@@ -114,7 +145,7 @@
     cursor: default;
   }
   .yg-detent-btn:focus-visible {
-    box-shadow: inset 0 0 0 1px var(--yg-border-subtle), 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
+    box-shadow: var(--yg-keyboard-focus);
   }
 
   /* 3. BinaryGate — machined borderless twin-chamber [ 0 | •1 ] switch */
@@ -167,10 +198,11 @@
     cursor: pointer;
   }
   .yg-binary-gate:focus-visible {
-    box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
+    box-shadow: var(--yg-keyboard-focus);
   }
   @media (forced-colors: active) {
-    .yg-binary-gate:focus-visible {
+    .yg-binary-gate:focus-visible,
+    .yg-detent-btn:focus-visible {
       outline: var(--boa-stroke-focus) solid CanvasText;
       outline-offset: 2px;
       box-shadow: none;
@@ -204,11 +236,10 @@
     justify-content: center;
     gap: 4px;
     color: var(--yg-text-subtle);
-    font-weight: 500;
+    font-weight: 600;
   }
   .yg-binary-gate-slot[data-active] {
     color: var(--yg-text);
-    font-weight: 600;
   }
   .yg-binary-gate:disabled .yg-binary-gate-slot,
   .yg-binary-gate:disabled .yg-binary-gate-slot[data-active] {
@@ -265,8 +296,8 @@
     align-items: center;
     justify-content: center;
     gap: var(--boa-space-6);
-    min-block-size: 28px;
-    padding: 0 var(--boa-space-12);
+    min-block-size: var(--yg-size-regular);
+    padding: 0 var(--yg-inset-regular);
     border: 0;
     border-radius: var(--yg-radius-inset);
     background: transparent;
@@ -301,7 +332,7 @@
   /* 5. CalibratedVernier — unboxed direct-edit radio dial + single Matte Orange needle */
   .yg-vernier {
     display: grid;
-    gap: var(--boa-space-8);
+    gap: var(--yg-gap-inline);
     padding: 0;
     border: 0;
     background: transparent;
@@ -311,8 +342,23 @@
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    gap: var(--boa-space-12);
+    gap: var(--yg-gap-panel);
     min-inline-size: 0;
+  }
+  /* Keep the status beside its label even when the step buttons grow for touch. */
+  @supports (grid-template-rows: subgrid) {
+    .yg-vernier-head:has(.yg-vernier-band) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      row-gap: var(--yg-gap-tight);
+      align-items: stretch;
+    }
+    .yg-vernier-head:has(.yg-vernier-band) > div {
+      grid-row: 1 / 3;
+      grid-template-rows: subgrid;
+      align-items: center;
+      row-gap: inherit;
+    }
   }
   .yg-vernier-left {
     display: grid;
@@ -386,7 +432,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    block-size: 24px;
+    block-size: var(--yg-size-compact);
     padding-inline: 1px;
     cursor: ew-resize;
     touch-action: none;
@@ -426,7 +472,9 @@
   }
   .yg-vernier-needle {
     position: absolute;
-    inset-block: 2px;
+    inset-block: 0;
+    block-size: var(--boa-space-20);
+    margin-block: auto;
     inset-inline-start: var(--yg-vernier-pct, 0%);
     inline-size: 2px;
     background: var(--yg-brand);
@@ -463,7 +511,7 @@
   .yg-guardband {
     position: relative;
     display: grid;
-    gap: var(--boa-space-8);
+    gap: var(--yg-gap-inline);
     padding: 0;
     border: 0;
     background: transparent;
@@ -481,7 +529,7 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--boa-space-8);
+    gap: var(--yg-gap-tight) var(--yg-gap-inline);
     flex-wrap: wrap;
     min-inline-size: 0;
   }
@@ -513,9 +561,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--boa-space-12);
+    gap: var(--yg-gap-inline) var(--yg-gap-panel);
     flex-wrap: wrap;
-    padding: var(--boa-space-10) var(--boa-space-12);
+    padding: var(--yg-inset-regular) var(--yg-inset-row);
     border: 0;
     border-radius: var(--yg-radius-small);
     background: var(--yg-z-recessed);
@@ -524,8 +572,10 @@
   .yg-guardband-val-box {
     display: inline-flex;
     align-items: center;
-    gap: var(--boa-space-10);
-    flex: none;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--yg-gap-inline);
+    flex: 1 1 auto;
   }
   .yg-guardband-reading {
     font-family: var(--boa-font-mono);
@@ -541,7 +591,7 @@
   .yg-guardband-bar {
     display: inline-flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: safe flex-end;
     flex-wrap: nowrap;
     gap: 5px;
     flex: 1 0 auto;
@@ -585,12 +635,32 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .yg-detent-btn { transition: background-color var(--yg-motion-press), color var(--yg-motion-press); }
+    .yg-vernier-readout { transition: border-block-end-color var(--yg-motion-press); }
+    .yg-vernier-track:not(:active) .yg-vernier-needle {
+      transition: inset-inline-start var(--yg-motion-press);
+    }
+    .yg-vernier-track:not(:active) .yg-vernier-tick,
+    .yg-guardband-dot {
+      transition: background-color var(--yg-motion-press);
+    }
+    .yg-guardband-slot {
+      transition: margin-inline-start var(--yg-motion-press);
+    }
     .yg-kinetic-glyph .yg-kg-cross-group,
     .yg-kinetic-glyph .yg-kg-bar-v,
     .yg-kinetic-glyph .yg-kg-arm-a,
     .yg-kinetic-glyph .yg-kg-arm-b,
     .yg-kinetic-glyph .yg-kg-arm-c {
       transition: transform var(--yg-motion-press), opacity var(--yg-change) var(--yg-settle);
+    }
+    .yg-binary-gate-slot { transition: color var(--yg-motion-settle); }
+    .yg-binary-gate-dot { transition: background-color var(--yg-motion-settle); }
+    :is(.yg-disclosure-trigger, [data-yg-accordion-id]) > .yg-kinetic-glyph {
+      transition: color var(--yg-motion-press), background-color var(--yg-motion-press);
+    }
+    :is(.yg-disclosure-trigger, [data-yg-accordion-id]) > .yg-kinetic-glyph .yg-kg-bar-v {
+      transition: transform var(--yg-motion-expand), opacity var(--yg-motion-expand);
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -637,9 +707,7 @@ html[data-yg-viewport-wipe]::view-transition-new(root) {
   mix-blend-mode: normal;
   mask-image: var(--yg-wipe-mask);
   -webkit-mask-image: var(--yg-wipe-mask);
-  mask-size: 6400px 16px;
-  -webkit-mask-size: 6400px 16px;
   mask-repeat: repeat-y;
   -webkit-mask-repeat: repeat-y;
-  animation: yg-viewport-dot-wipe var(--yg-wipe-duration, 460ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: yg-viewport-dot-wipe var(--yg-wipe-duration, var(--yg-sweep)) cubic-bezier(0.22, 1, 0.36, 1) both;
 }

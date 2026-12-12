@@ -22,18 +22,14 @@
     border-radius: var(--yg-radius-control);
     background: var(--yg-field);
     color: var(--yg-inverse);
-    transition: background-color var(--yg-change) var(--yg-settle);
-  }
-  .yg-work-event[data-state="running"] .yg-work-event-icon {
-    background: var(--yg-field);
   }
 
   .yg-work-event-content {
-    flex: 1 1 9rem;
+    flex: 1 1 14rem;
     min-width: 0;
     display: grid;
     align-content: start;
-    gap: var(--boa-space-2);
+    gap: var(--yg-gap-control);
     overflow-wrap: break-word;
   }
 
@@ -83,6 +79,7 @@
     flex: 1 1 12rem;
     max-inline-size: 20rem;
   }
+  .yg-operations-toolbar input:placeholder-shown { text-overflow: ellipsis; }
 
   .yg-run-inspector {
     container-type: inline-size;
@@ -164,7 +161,7 @@
   }
 
   .yg-operations-library .yg-tabs [role="tab"] {
-    min-block-size: 28px;
+    min-block-size: var(--yg-size-regular);
     padding-block: var(--boa-space-4);
   }
 
@@ -180,10 +177,10 @@
     border: 0;
     border-radius: 0;
     background: transparent;
-    padding: var(--boa-space-8) var(--boa-space-10);
+    padding: var(--yg-gap-inline) 0;
   }
-  .yg-attention-card > .yg-work-event {
-    padding-inline: 0;
+  @media (pointer: coarse) {
+    .yg-operations-library .yg-tabs [role="tab"] { min-block-size: var(--yg-size-touch); }
   }
 
   @media (prefers-reduced-motion: reduce) {

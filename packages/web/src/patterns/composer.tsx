@@ -91,7 +91,7 @@ function ComposerRunControlBar({
     runState === "waiting" ? "warning" : runState === "running" ? "brand" : "neutral";
   return (
     <section className="yg-run-control-bar" aria-label="Active run controls">
-      <span className="yg-run-control-state">
+      <span className="yg-run-control-state" data-running={runState === "running" || undefined}>
         <KineticGlyph variant={glyphVariant} size={11} tone={glyphTone} />
         <span>{RUN_STATE_LABEL[runState]}</span>
       </span>

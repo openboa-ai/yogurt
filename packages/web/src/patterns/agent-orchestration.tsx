@@ -665,6 +665,52 @@ function MeshCanvasNodeButton({
   );
 }
 
+// The narrow projection uses equal-height rows, so links stay attached as labels wrap.
+function StackedLinks<Edge extends AgentMeshEdge | TrajectoryEdge>({
+  ids,
+  edges,
+  edgeClass,
+  focused,
+  highlight,
+}: {
+  ids: readonly string[];
+  edges: readonly Edge[];
+  edgeClass: string;
+  focused: boolean;
+  highlight: (edge: Edge) => boolean;
+}) {
+  if (!edges.length || !ids.length) return null;
+  const rows = new Map(ids.map((id, i) => [id, i + 0.5]));
+  return (
+    <svg
+      className="yg-stacked-links"
+      viewBox={`0 0 24 ${ids.length}`}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      {edges.map((edge) => {
+        const from = rows.get(edge.from);
+        const to = rows.get(edge.to);
+        if (from === undefined || to === undefined) return null;
+        const x = Math.max(1, 17 - Math.abs(from - to) * 5);
+        const active = highlight(edge);
+        return (
+          <path
+            key={edge.id}
+            className={edgeClass}
+            data-kind={edge.kind}
+            data-highlighted={active}
+            data-active={active}
+            data-dimmed={focused && !active}
+            vectorEffect="non-scaling-stroke"
+            d={`M 24 ${from} C ${x} ${from}, ${x} ${to}, 24 ${to}`}
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
 function AgentMeshCanvas({
   nodes,
   edges,
@@ -787,6 +833,15 @@ function AgentMeshCanvas({
             })}
           </svg>
 
+          <StackedLinks
+            ids={layout.positioned.map(({ node }) => node.id)}
+            edges={layout.resolvedEdges}
+            edgeClass="yg-mesh-edge"
+            focused={focusId !== null}
+            highlight={(edge) =>
+              focusId === null ? Boolean(edge.active) : edge.from === focusId || edge.to === focusId
+            }
+          />
           {layout.positioned.map(({ node, x, y }) => (
             <MeshCanvasNodeButton
               key={node.id}
@@ -1273,7 +1328,16 @@ export function TrajectoryGraph({
           })}
         </svg>
 
-        {nodes.map((node) => (
+        <StackedLinks
+          ids={orderedIds}
+          edges={edges}
+          edgeClass="yg-trajectory-edge"
+          focused={Boolean(selectedId)}
+          highlight={(edge) =>
+            Boolean(selectedId && lineageSet?.has(edge.from) && lineageSet.has(edge.to))
+          }
+        />
+        {orderedNodes.map((node) => (
           <TrajectoryCanvasNode
             key={node.id}
             node={node}

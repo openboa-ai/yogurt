@@ -4,6 +4,7 @@ import { Button } from "../controls/actions.js";
 import { CausalShutter, KineticGlyph, type KineticGlyphVariant } from "../controls/atelier.js";
 import { isNodeRtl } from "../foundation/bayer-shutter.js";
 import { cx } from "../foundation/foundation.js";
+import { InkArrival } from "../foundation/ink-arrival.js";
 import {
   LivingCultureAvatar,
   type LivingCultureForm,
@@ -233,7 +234,7 @@ function QuantizedLedgerTrace({
       inert={!isOpen}
     >
       <div className="yg-ledger-trace-inner">
-        <div className="yg-ledger-stem-wrap">
+        <InkArrival active={isOpen} className="yg-ledger-stem-wrap">
           {detail && <div className="yg-ledger-detail">{detail}</div>}
           {traceSteps.length > 0 && (
             <ol className="yg-ledger-stem">
@@ -244,7 +245,7 @@ function QuantizedLedgerTrace({
               ))}
             </ol>
           )}
-        </div>
+        </InkArrival>
       </div>
     </div>
   );

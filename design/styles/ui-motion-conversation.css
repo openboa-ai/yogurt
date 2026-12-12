@@ -33,7 +33,8 @@
   .yg-streaming-body,
   .yg-streaming-wait {
     position: absolute;
-    inset: 9px auto auto 14px;
+    inset-block-start: 9px;
+    inset-inline-start: 14px;
   }
   .yg-streaming-body {
     inline-size: max(0px, calc(var(--yg-reply-available, 100%) - 28px));
@@ -42,17 +43,21 @@
     display: inline-block;
     max-inline-size: 100%;
   }
+  .yg-streaming-wait,
+  .yg-streaming-placeholder {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--boa-space-6);
+  }
   .yg-streaming-wait {
+    inset-block-start: 50%;
+    translate: 0 -50%;
     color: var(--yg-muted);
     font: var(--yg-font-help);
-    opacity: var(--yg-reply-waiting, 1);
     white-space: nowrap;
   }
   @keyframes yg-reply-word {
-    from {
-      opacity: 0;
-      transform: translateY(3px);
-    }
+    from { color: var(--yg-muted); }
   }
 
   .yg-message[data-variant] {
@@ -78,17 +83,41 @@
   @media (hover: hover) and (pointer: fine) {
     .yg-message-actions {
       opacity: 0;
-      transition: opacity var(--yg-press) var(--yg-settle);
+      pointer-events: none;
+      transition: opacity var(--yg-motion-press);
     }
-    .yg-message:hover .yg-message-actions,
-    .yg-message:focus-within .yg-message-actions {
+    .yg-message:is(:hover, :focus-within) .yg-message-actions {
       opacity: 1;
+      pointer-events: auto;
+    }
+    .yg-message:focus-within .yg-message-actions {
+      transition: none;
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     .yg-streaming-reply[data-streaming] .yg-streaming-word {
-      animation: yg-reply-word var(--yg-motion-expand) both;
+      animation: yg-reply-word var(--yg-motion-press);
+    }
+    /* The compact shell widens once, when waiting gives way to actual text. */
+    @supports (mask-position: 0 0) {
+      .yg-streaming-reply[data-streaming] { isolation: isolate; }
+      .yg-streaming-reply[data-streaming]::before {
+        --yg-pass-width: calc(16 * var(--yg-cell-control));
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: currentColor;
+        opacity: .09;
+        mask: var(--yg-bayer-band) calc(-1 * var(--yg-pass-width)) 0 / auto calc(4 * var(--yg-cell-control)) repeat-y;
+      }
+      .yg-streaming-reply[data-streaming]:has(> .yg-streaming-body:not(:empty))::before {
+        mask-position: calc(100% + var(--yg-pass-width)) 0;
+        transition: mask-position var(--yg-motion-expand);
+      }
+      .yg-streaming-reply:dir(rtl)::before { transform: scaleX(-1); }
     }
   }
   @media (prefers-reduced-motion: reduce) {

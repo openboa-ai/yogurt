@@ -19,6 +19,7 @@ import {
   type IconName,
   Inline,
 } from "../foundation/foundation.js";
+import { KineticGlyph } from "./atelier.js";
 
 export type ButtonSize = ControlSize;
 export type ButtonStatus = "idle" | "pending" | "success" | "error";
@@ -88,29 +89,27 @@ function ButtonLabel({
   statusLabel?: string;
   children?: ReactNode;
 }) {
+  const labeledOutcome = isOutcome && Boolean(statusLabel);
+  const showLabel = labeledOutcome || (isPending && hasPendingLabel);
+  const outcomeGlyph = effectiveStatus === "success" ? "equals" : "cross";
+  const glyph = labeledOutcome ? outcomeGlyph : "asterisk";
+  const label = labeledOutcome ? statusLabel : resolvedPendingLabel;
   return (
-    <span className="yg-button-label">
-      <span
-        className="yg-button-content"
-        aria-hidden={isPending && hasPendingLabel ? true : undefined}
-      >
-        {isOutcome ? (
-          <>
-            <Icon name={effectiveStatus === "success" ? "check" : "close"} size={14} />
-            {statusLabel ?? children}
-          </>
-        ) : (
-          children
+    <span className="yg-button-label" data-outcome={labeledOutcome || undefined}>
+      <span className="yg-button-content" aria-hidden={showLabel || undefined}>
+        {isOutcome && !labeledOutcome && (
+          <Icon name={effectiveStatus === "success" ? "check" : "close"} size={14} />
         )}
+        {children}
       </span>
-      {(hasPendingLabel || isPending) && (
+      {(hasPendingLabel || isPending || labeledOutcome) && (
         <span
           className="yg-button-pending"
-          data-has-label={hasPendingLabel || undefined}
-          aria-hidden={!isPending || !hasPendingLabel ? true : undefined}
+          data-has-label={hasPendingLabel || labeledOutcome || undefined}
+          aria-hidden={!showLabel || undefined}
         >
-          <span className="yg-spinner" aria-hidden="true" />
-          {resolvedPendingLabel}
+          <KineticGlyph variant={glyph} />
+          {label}
         </span>
       )}
     </span>

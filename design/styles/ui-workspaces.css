@@ -1,22 +1,22 @@
 @layer components.yg-patterns {
   .yg-composer {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--boa-space-8);
     min-width: 0;
     box-sizing: border-box;
     inline-size: min(100%, var(--yg-composer-measure));
     margin-inline: auto;
-    padding: 12px 14px 10px 16px;
+    padding: var(--boa-space-12) var(--boa-space-16);
     border: 0;
     border-radius: var(--yg-composer-corner);
     background: var(--yg-input-surface);
     box-shadow: none;
-    transition: background-color var(--yg-motion-settle),
-      box-shadow var(--yg-motion-settle);
+    transition: background-color var(--yg-motion-settle);
   }
   .yg-composer:focus-within {
     background: var(--yg-elevated);
-    box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
+    box-shadow: none;
   }
   .yg-composer-header {
     display: flex;
@@ -115,19 +115,27 @@
     padding: 0;
     list-style: none;
   }
+  .yg-composer-sources > li {
+    display: flex;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
   .yg-composer-sources .yg-attachment {
     display: inline-flex;
+    min-inline-size: 0;
     align-items: center;
-    gap: var(--boa-space-8);
-    padding: 4px 6px 4px 12px;
-    border-radius: var(--boa-radius-round);
+    gap: var(--boa-space-6);
+    padding: var(--boa-space-4) var(--boa-space-6) var(--boa-space-4) var(--boa-space-10);
+    border-radius: var(--yg-radius-panel);
     background: var(--yg-z-raised);
     border: 0;
   }
   .yg-composer-sources .yg-file-name {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--boa-space-6);
+    gap: 0 var(--boa-space-6);
+    overflow-wrap: break-word;
     flex: initial;
   }
   .yg-composer-sources .yg-file-name strong {
@@ -139,9 +147,9 @@
     color: var(--yg-muted);
   }
   .yg-composer-sources .yg-icon-button {
-    --yg-action-height: 22px;
-    inline-size: 22px;
-    block-size: 22px;
+    --yg-action-height: var(--yg-size-compact);
+    inline-size: var(--yg-size-compact);
+    block-size: var(--yg-size-compact);
   }
   .yg-composer-tools, .yg-composer-footer, .yg-voice {
     display: flex;
@@ -154,10 +162,12 @@
   @media (prefers-reduced-motion: no-preference) {
     .yg-prompt-shared .yg-prompt-editor,
     .yg-composer .yg-prompt-editor textarea { transition: block-size var(--yg-motion-expand); }
-    .yg-composer-sources { animation: yg-composer-attachments var(--yg-motion-layer) both; }
+    .yg-composer-sources .yg-attachment {
+      animation: yg-composer-attachment var(--yg-motion-press);
+    }
   }
-  @keyframes yg-composer-attachments {
-    from { opacity: 0; translate: 0 var(--boa-space-4); }
+  @keyframes yg-composer-attachment {
+    from { background-color: var(--yg-state-hover); }
   }
   @media (prefers-reduced-motion: reduce) {
     .yg-composer { transition: none; }
@@ -260,6 +270,6 @@
   .yg-composer-tools, .yg-composer-footer { min-inline-size: 0; }
   .yg-artifact-layout > * { min-inline-size: 0; }
   @media (pointer: coarse) {
-    .yg-composer textarea { font: var(--yg-font-touch); }
+    .yg-composer .yg-composer-editor :is(textarea, .yg-prompt-measure) { font: var(--yg-font-touch); }
   }
 }

@@ -2,6 +2,7 @@
 import { PopoverContent, PopoverTrigger, Popover as SDKPopover } from "@ui-sdk/react/popover";
 import type { ReactNode } from "react";
 import { cx, Icon, type Tone } from "../foundation/foundation.js";
+import { InkArrival } from "../foundation/ink-arrival.js";
 
 export interface ActivityIslandProps {
   label: string;
@@ -71,7 +72,9 @@ export function ActivityIsland({
           />
         )}
       >
-        <div className="yg-island-content">{children}</div>
+        <InkArrival active className="yg-island-content">
+          {children}
+        </InkArrival>
       </PopoverContent>
     </SDKPopover>
   );
