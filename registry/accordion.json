@@ -8,7 +8,7 @@
     {
       "path": "ui/accordion.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nexport { Accordion } from \"@openboa/yogurt/accordion\";\n"
+      "content": "\"use client\";\n\nexport { Accordion, Disclosure, DisclosureRow } from \"@openboa/yogurt/accordion\";\n"
     }
   ]
 }

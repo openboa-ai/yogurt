@@ -10,9 +10,7 @@
   ],
   "wide": [
     "table",
-    "data-table",
     "chart",
-    "grid-list",
     "sidebar-layout",
     "agent-sidebar",
     "project-sidebar",

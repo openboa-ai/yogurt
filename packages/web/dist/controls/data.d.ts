@@ -28,11 +28,24 @@ export interface DataRow {
     id: string;
     cells: Record<string, ReactNode>;
 }
-export declare function Table({ caption, className, children, }: {
+export type TableProps = {
     caption: string;
     className?: string;
     children: ReactNode;
-}): import("react/jsx-runtime").JSX.Element;
+    columns?: undefined;
+    rows?: undefined;
+    locale?: undefined;
+    emptyLabel?: undefined;
+} | {
+    caption: string;
+    columns: DataColumn[];
+    rows: DataRow[];
+    locale?: string;
+    emptyLabel?: string;
+    className?: string;
+    children?: undefined;
+};
+export declare function Table(props: TableProps): import("react/jsx-runtime").JSX.Element;
 export declare function DataTable({ caption, columns, rows, locale, emptyLabel, className, }: {
     caption: string;
     columns: DataColumn[];

@@ -84,7 +84,6 @@ const variants = new Set([
   "select",
   "checkbox",
   "slider",
-  "filter-bar",
   "switch",
   "list",
   "list-row",
@@ -96,7 +95,6 @@ const variants = new Set([
   "skeleton",
   "agent-avatar",
   "field",
-  "help-text",
 ]);
 function keyFromHash() {
   return (

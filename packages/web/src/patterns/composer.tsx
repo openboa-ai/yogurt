@@ -5,6 +5,9 @@ import { Button, IconButton } from "../controls/actions.js";
 import { ActionMenu } from "../controls/layers.js";
 import { Icon } from "../foundation/foundation.js";
 import { MentionOptions, useMention } from "./mention-controller.js";
+
+export { MentionPicker } from "./motion-inputs.js";
+
 import { PromptAction, PromptEditor } from "./prompt-shared.js";
 
 function ComposerAttachment({

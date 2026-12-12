@@ -58,48 +58,6 @@ export function Card({
   );
 }
 
-export function GridList({
-  label,
-  items,
-  minWidth = 128,
-}: {
-  label: string;
-  items: { id: string; content: ReactNode }[];
-  minWidth?: number;
-}) {
-  return (
-    <ul
-      className="yg-grid-list"
-      aria-label={label}
-      style={cssVars({ "--yg-cell": `${Math.max(1, minWidth)}px` })}
-    >
-      {items.map((item) => (
-        <li key={item.id}>{item.content}</li>
-      ))}
-    </ul>
-  );
-}
-
-export function ListHeader({
-  title,
-  detail,
-  action,
-}: {
-  title: string;
-  detail?: string;
-  action?: ReactNode;
-}) {
-  return (
-    <header className="yg-section-line">
-      <div>
-        <Heading level={3}>{title}</Heading>
-        {detail && <span className="yg-help">{detail}</span>}
-      </div>
-      {action}
-    </header>
-  );
-}
-
 export function PageHeader({
   title,
   detail,

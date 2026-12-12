@@ -1,1 +1,1 @@
-export { Accordion } from "../controls/advanced.js";
+export { Accordion, Disclosure, DisclosureRow } from "../controls/advanced.js";

@@ -1,7 +1,7 @@
 "use client";
 import {
   Pagination
-} from "../shared/chunk-A7FNNAER.js";
+} from "../shared/chunk-UGRNKOLV.js";
 import "../shared/chunk-VX7ZCTUI.js";
 import "../shared/chunk-EKDQ5OA4.js";
 import "../shared/chunk-XS6O3APU.js";

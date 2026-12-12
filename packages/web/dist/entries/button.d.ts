@@ -1,1 +1,1 @@
-export { Button } from "../controls/actions.js";
+export { Button, ButtonGroup } from "../controls/actions.js";

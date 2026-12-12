@@ -2,8 +2,25 @@
 import type { ReactNode } from "react";
 import { Button } from "../controls/actions.js";
 import { Checkbox, SearchField } from "../controls/forms.js";
-import { type ControlSize, cx, Heading, type Option, Stack } from "../foundation/foundation.js";
+import {
+  type ControlSize,
+  cssVars,
+  cx,
+  Heading,
+  type Option,
+  Stack,
+} from "../foundation/foundation.js";
 import { words } from "../foundation/words.js";
+
+export { type RoutineRecord, RoutineRow } from "./operations.js";
+export {
+  type ResourceKind,
+  ResourceRow,
+  resourceLabels,
+  ThreadRow,
+  type WorkspaceResource,
+  type WorkspaceThread,
+} from "./project-workspace.js";
 
 export function FilterBar({
   label = "Search records",
@@ -40,18 +57,71 @@ export function FilterBar({
 export function List({
   label,
   divided = false,
+  layout = "stack",
+  minWidth = 128,
   className,
   children,
 }: {
   label: string;
   divided?: boolean;
+  layout?: "stack" | "grid";
+  minWidth?: number;
   className?: string;
   children: ReactNode;
 }) {
+  if (layout === "grid") {
+    return (
+      <ul
+        aria-label={label}
+        className={cx("yg-grid-list", className)}
+        style={cssVars({ "--yg-cell": `${Math.max(1, minWidth)}px` })}
+      >
+        {children}
+      </ul>
+    );
+  }
   return (
     <ul aria-label={label} className={cx("yg-list", className)} data-divided={divided || undefined}>
       {children}
     </ul>
+  );
+}
+
+export function GridList({
+  label,
+  items,
+  minWidth = 128,
+}: {
+  label: string;
+  items: { id: string; content: ReactNode }[];
+  minWidth?: number;
+}) {
+  return (
+    <List label={label} layout="grid" minWidth={minWidth}>
+      {items.map((item) => (
+        <li key={item.id}>{item.content}</li>
+      ))}
+    </List>
+  );
+}
+
+export function ListHeader({
+  title,
+  detail,
+  action,
+}: {
+  title: string;
+  detail?: string;
+  action?: ReactNode;
+}) {
+  return (
+    <header className="yg-section-line">
+      <div>
+        <Heading level={3}>{title}</Heading>
+        {detail && <span className="yg-help">{detail}</span>}
+      </div>
+      {action}
+    </header>
   );
 }
 
@@ -90,6 +160,7 @@ function ListRowTrigger({
 function ListRowMain({
   title,
   inlineMeta,
+  unread,
   description,
   leading,
   trailing,
@@ -97,6 +168,7 @@ function ListRowMain({
 }: {
   title: string;
   inlineMeta?: ReactNode;
+  unread?: boolean;
   description?: string;
   leading?: ReactNode;
   trailing?: ReactNode;
@@ -108,6 +180,7 @@ function ListRowMain({
       <span className="yg-row-label">
         <span className="yg-row-title-line">
           <span className="yg-row-title">{title}</span>
+          {unread && <span className="yg-signal-dot" role="img" aria-label="Unread" />}
           {inlineMeta && <span className="yg-row-inline-meta">{inlineMeta}</span>}
         </span>
         {description && <span className="yg-help">{description}</span>}
@@ -138,6 +211,7 @@ function ListRowEnd({
 export function ListRow({
   title,
   inlineMeta,
+  unread = false,
   description,
   leading,
   value,
@@ -147,10 +221,12 @@ export function ListRow({
   href,
   onActivate,
   current,
+  selected,
   className,
 }: {
   title: string;
   inlineMeta?: ReactNode;
+  unread?: boolean;
   description?: string;
   leading?: ReactNode;
   value?: ReactNode;
@@ -160,13 +236,16 @@ export function ListRow({
   href?: string;
   onActivate?: () => void;
   current?: boolean;
+  selected?: boolean;
   className?: string;
 }) {
+  const isCurrent = current ?? selected;
   const hasSiblingEnd = Boolean(value || actions);
   const mainContents = (
     <ListRowMain
       title={title}
       inlineMeta={inlineMeta}
+      unread={unread}
       description={description}
       leading={leading}
       trailing={trailing}
@@ -181,11 +260,11 @@ export function ListRow({
   let rowContent: ReactNode;
   if (interactive && hasSiblingEnd) {
     rowContent = (
-      <div className="yg-row yg-row-split" data-current={current || undefined}>
+      <div className="yg-row yg-row-split" data-current={isCurrent || undefined}>
         <ListRowTrigger
           href={href}
           onActivate={onActivate}
-          current={current}
+          current={isCurrent}
           className="yg-row-trigger"
         >
           {mainContents}
@@ -195,13 +274,13 @@ export function ListRow({
     );
   } else if (interactive) {
     rowContent = (
-      <ListRowTrigger href={href} onActivate={onActivate} current={current} className="yg-row">
+      <ListRowTrigger href={href} onActivate={onActivate} current={isCurrent} className="yg-row">
         {mainContents}
       </ListRowTrigger>
     );
   } else {
     rowContent = (
-      <div className="yg-row" data-current={current || undefined}>
+      <div className="yg-row" data-current={isCurrent || undefined}>
         {mainContents}
         {endSlots}
       </div>

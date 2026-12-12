@@ -61,7 +61,27 @@ export interface DataRow {
   cells: Record<string, ReactNode>;
 }
 
-export function Table({
+export type TableProps =
+  | {
+      caption: string;
+      className?: string;
+      children: ReactNode;
+      columns?: undefined;
+      rows?: undefined;
+      locale?: undefined;
+      emptyLabel?: undefined;
+    }
+  | {
+      caption: string;
+      columns: DataColumn[];
+      rows: DataRow[];
+      locale?: string;
+      emptyLabel?: string;
+      className?: string;
+      children?: undefined;
+    };
+
+function TableFrame({
   caption,
   className,
   children,
@@ -77,6 +97,26 @@ export function Table({
         {children}
       </table>
     </section>
+  );
+}
+
+export function Table(props: TableProps) {
+  if (props.columns && props.rows) {
+    return (
+      <DataTable
+        caption={props.caption}
+        columns={props.columns}
+        rows={props.rows}
+        locale={props.locale}
+        emptyLabel={props.emptyLabel}
+        className={props.className}
+      />
+    );
+  }
+  return (
+    <TableFrame caption={props.caption} className={props.className}>
+      {props.children}
+    </TableFrame>
   );
 }
 
@@ -140,7 +180,7 @@ export function DataTable({
         )
       : rows;
   return (
-    <Table caption={caption} className={className}>
+    <TableFrame caption={caption} className={className}>
       <thead>
         <tr>
           {columns.map((c) => {
@@ -195,7 +235,7 @@ export function DataTable({
           </tr>
         ))}
       </tbody>
-    </Table>
+    </TableFrame>
   );
 }
 

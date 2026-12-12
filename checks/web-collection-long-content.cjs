@@ -13,11 +13,8 @@ const fixture = buildSync({
     contents: `
     import React from 'react';
     import { createRoot } from 'react-dom/client';
-    import { List } from './packages/web/dist/entries/list.js';
+    import { List, SelectionList, GridList, ListHeader } from './packages/web/dist/entries/list.js';
     import { ListRow } from './packages/web/dist/entries/list-row.js';
-    import { SelectionList } from './packages/web/dist/entries/selection-list.js';
-    import { GridList } from './packages/web/dist/entries/grid-list.js';
-    import { ListHeader } from './packages/web/dist/entries/list-header.js';
     import { RadioGroup } from './packages/web/dist/entries/radio-group.js';
     import { Switch } from './packages/web/dist/entries/switch.js';
     const long = 'UnbrokenItemWithLongNameAndLongStatusForNarrowLayouts';

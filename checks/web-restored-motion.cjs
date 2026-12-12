@@ -106,7 +106,7 @@ async function verifyTween(root, selector, property, reduced, id) {
       await accordion.press("Enter");
       assert.equal(await accordion.getAttribute("aria-expanded"), "false");
 
-      root = await openSpecimen(page, "disclosure-row");
+      root = await openSpecimen(page, "accordion");
       const disclosureTrigger = root.locator(".yg-disclosure-trigger").first();
       await disclosureTrigger.click();
       assert.equal(await disclosureTrigger.getAttribute("aria-expanded"), "true");
@@ -118,7 +118,7 @@ async function verifyTween(root, selector, property, reduced, id) {
       await root.getByRole("button", { name: "Review next record" }).click();
       await verifyTween(root, ".yg-progress-track > span", "transform", reduced, "progress");
 
-      for (const id of ["dialog", "sheet"]) {
+      for (const id of ["dialog"]) {
         root = await openSpecimen(page, id);
         const trigger = root.getByRole("button", { name: "Edit view" });
         await trigger.click();

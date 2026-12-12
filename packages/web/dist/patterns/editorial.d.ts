@@ -15,19 +15,6 @@ export declare function Card({ title, description, headerAction, children, actio
     className?: string;
     "data-state"?: string;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function GridList({ label, items, minWidth, }: {
-    label: string;
-    items: {
-        id: string;
-        content: ReactNode;
-    }[];
-    minWidth?: number;
-}): import("react/jsx-runtime").JSX.Element;
-export declare function ListHeader({ title, detail, action, }: {
-    title: string;
-    detail?: string;
-    action?: ReactNode;
-}): import("react/jsx-runtime").JSX.Element;
 export declare function PageHeader({ title, detail, eyebrow, subtitle, leading, action, featured, className, }: {
     title: string;
     detail?: string;

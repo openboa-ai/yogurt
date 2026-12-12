@@ -101,6 +101,12 @@ const bundle = buildSync({
         MetricCard,
         Checkbox,
         RadioGroup,
+        Switch,
+        SegmentedControl,
+        Table,
+        Accordion,
+        List,
+        ListRow,
       } from "./packages/web/dist/index.js";
       import { TrajectoryGraph } from "./packages/web/dist/agent-kit.js";
       import { ProjectAccess } from "./packages/recipes/project-access/web.tsx";
@@ -108,6 +114,8 @@ const bundle = buildSync({
       function Probe() {
         const [checked, setChecked] = useState(false);
         const [plan, setPlan] = useState("a");
+        const [gateOn, setGateOn] = useState(false);
+        const [rail, setRail] = useState("r1");
         const [selectedNode, setSelectedNode] = useState(null);
 
         const nodes = [
@@ -168,6 +176,41 @@ const bundle = buildSync({
                 ]}
                 onRoleChange={() => undefined}
               />
+              <div data-slice4-unified>
+                <Switch
+                  variant="gate"
+                  label="Arm release gate"
+                  checked={gateOn}
+                  onCheckedChange={setGateOn}
+                />
+                <SegmentedControl
+                  variant="rail"
+                  label="Audit channel"
+                  value={rail}
+                  onValueChange={setRail}
+                  options={[
+                    { id: "r1", label: "Trace", index: "01" },
+                    { id: "r2", label: "Diff", index: "02" },
+                  ]}
+                />
+                <Table
+                  caption="Unified runs"
+                  columns={[
+                    { id: "name", label: "Run" },
+                    { id: "steps", label: "Steps", numeric: true, sortValue: (r) => Number(r.cells.steps) },
+                  ]}
+                  rows={[
+                    { id: "a", cells: { name: "Alpha", steps: 12 } },
+                    { id: "b", cells: { name: "Beta", steps: 3 } },
+                  ]}
+                />
+                <Accordion label="Single disclosure">
+                  <span>Collapsed detail text</span>
+                </Accordion>
+                <List label="Unified grid" layout="grid" minWidth={140}>
+                  <ListRow title="Pinned brief" unread selected />
+                </List>
+              </div>
             </Stack>
           </Yogurt>
         );
@@ -284,8 +327,37 @@ const bundle = buildSync({
     await page.getByRole("menuitem", { name: "Copy member ID" }).click();
     await page.getByText("Copied member ID: usr-42").waitFor();
 
+    // 6. Slice 4 unified Deep-Module APIs
+    const s4 = page.locator("[data-slice4-unified]");
+    const gateSwitch = s4.getByRole("switch", { name: "Arm release gate" });
+    assert.equal(await gateSwitch.getAttribute("aria-checked"), "false");
+    await gateSwitch.click();
+    assert.equal(await gateSwitch.getAttribute("aria-checked"), "true");
+
+    const railRadios = s4.locator('.yg-coordinate-rail [role="radio"]');
+    assert.equal(await railRadios.count(), 2);
+    await railRadios.nth(1).click();
+    assert.equal(await railRadios.nth(1).getAttribute("aria-checked"), "true");
+
+    const unifiedTable = s4.getByRole("table", { name: "Unified runs" });
+    await unifiedTable.getByRole("button", { name: /Steps/ }).click();
+    assert.deepEqual(await unifiedTable.locator("tbody tr td:last-child").allTextContents(), [
+      "3",
+      "12",
+    ]);
+
+    const singleDisclosure = s4.getByRole("button", { name: "Single disclosure" });
+    assert.equal(await singleDisclosure.getAttribute("aria-expanded"), "false");
+    await singleDisclosure.click();
+    assert.equal(await singleDisclosure.getAttribute("aria-expanded"), "true");
+    await s4.getByText("Collapsed detail text").waitFor({ state: "visible" });
+
+    assert.equal(await s4.locator("ul.yg-grid-list").count(), 1);
+    assert.equal(await s4.locator('.yg-signal-dot[aria-label="Unread"]').count(), 1);
+    assert.equal(await s4.locator('.yg-row[data-current="true"]').count(), 1);
+
     assert.deepEqual(errors, [], `Page errors: ${errors.join("; ")}`);
-    console.log("Yogurt 2.0 Slice 1 static, honesty, and accessibility invariants verified.");
+    console.log("Yogurt 2.0 static, honesty, accessibility, and unified API invariants verified.");
   } finally {
     await browser.close();
   }

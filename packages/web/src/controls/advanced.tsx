@@ -36,7 +36,10 @@ import {
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { cssVars, cx, Icon, type IconName, type Option } from "../foundation/foundation.js";
 import { Button, IconButton } from "./actions.js";
-import { Dialog } from "./layers.js";
+import { Dialog, Disclosure, DisclosureRow } from "./layers.js";
+
+export { Disclosure, DisclosureRow };
+
 import { type Destination, Link } from "./navigation.js";
 
 function nextVerticalIndex(key: string, index: number, length: number): number | undefined {
@@ -54,21 +57,47 @@ function nextVerticalIndex(key: string, index: number, length: number): number |
   }
 }
 
-export function Accordion({
-  label,
-  items,
-  multiple = false,
-}: {
-  label: string;
-  items: {
-    id: string;
-    title: string;
-    content: ReactNode;
-    disabled?: boolean;
-  }[];
-  multiple?: boolean;
-}) {
+export type AccordionItemDef = {
+  id: string;
+  title: string;
+  content: ReactNode;
+  disabled?: boolean;
+};
+
+export type AccordionProps =
+  | {
+      label: string;
+      items: AccordionItemDef[];
+      multiple?: boolean;
+      children?: undefined;
+    }
+  | {
+      label: string;
+      children: ReactNode;
+      initiallyOpen?: boolean;
+      open?: boolean;
+      onOpenChange?: (open: boolean) => void;
+      className?: string;
+      items?: undefined;
+      multiple?: undefined;
+    };
+
+export function Accordion(props: AccordionProps) {
   const [openItems, setOpenItems] = useState<string[]>([]);
+  if (!props.items) {
+    return (
+      <Disclosure
+        label={props.label}
+        initiallyOpen={props.initiallyOpen}
+        open={props.open}
+        onOpenChange={props.onOpenChange}
+        className={props.className}
+      >
+        {props.children}
+      </Disclosure>
+    );
+  }
+  const { label, items, multiple = false } = props;
   return (
     <SDKAccordion
       multiple={multiple}

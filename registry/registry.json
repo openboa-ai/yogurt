@@ -153,7 +153,7 @@
         {
           "path": "ui/button.tsx",
           "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { Button } from \"@openboa/yogurt/button\";\n"
+          "content": "\"use client\";\n\nexport { Button, ButtonGroup } from \"@openboa/yogurt/button\";\n"
         }
       ]
     },
@@ -173,20 +173,6 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "button-group",
-      "type": "registry:ui",
-      "title": "ButtonGroup",
-      "description": "Place actions for one decision together.",
-      "files": [
-        {
-          "path": "ui/button-group.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { ButtonGroup } from \"@openboa/yogurt/button-group\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "field",
       "type": "registry:ui",
       "title": "Field",
@@ -195,49 +181,7 @@
         {
           "path": "ui/field.tsx",
           "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { Field, FieldGroup, FormRow } from \"@openboa/yogurt/field\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "label",
-      "type": "registry:ui",
-      "title": "Label",
-      "description": "Give a control a stable visible name.",
-      "files": [
-        {
-          "path": "ui/label.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { Label } from \"@openboa/yogurt/label\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "help-text",
-      "type": "registry:ui",
-      "title": "HelpText",
-      "description": "Explain what the field accepts.",
-      "files": [
-        {
-          "path": "ui/help-text.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { HelpText } from \"@openboa/yogurt/help-text\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "field-error",
-      "type": "registry:ui",
-      "title": "FieldError",
-      "description": "Keep a correction beside its field.",
-      "files": [
-        {
-          "path": "ui/field-error.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { FieldError } from \"@openboa/yogurt/field-error\";\n"
+          "content": "\"use client\";\n\nexport { Field, FieldGroup, FormRow, Label, HelpText, FieldError } from \"@openboa/yogurt/field\";\n"
         }
       ]
     },
@@ -349,7 +293,7 @@
         {
           "path": "ui/switch.tsx",
           "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { Switch } from \"@openboa/yogurt/switch\";\n"
+          "content": "\"use client\";\n\nexport { Switch, BinaryGate } from \"@openboa/yogurt/switch\";\n"
         }
       ]
     },
@@ -405,7 +349,7 @@
         {
           "path": "ui/segmented-control.tsx",
           "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { SegmentedControl } from \"@openboa/yogurt/segmented-control\";\n"
+          "content": "\"use client\";\n\nexport { SegmentedControl, CoordinateRail } from \"@openboa/yogurt/segmented-control\";\n"
         }
       ]
     },
@@ -420,20 +364,6 @@
           "path": "ui/pagination.tsx",
           "type": "registry:ui",
           "content": "\"use client\";\n\nexport { Pagination } from \"@openboa/yogurt/pagination\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "disclosure-row",
-      "type": "registry:ui",
-      "title": "DisclosureRow",
-      "description": "Reveal related details on demand.",
-      "files": [
-        {
-          "path": "ui/disclosure-row.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { DisclosureRow } from \"@openboa/yogurt/disclosure-row\";\n"
         }
       ]
     },
@@ -475,21 +405,7 @@
         {
           "path": "ui/dialog.tsx",
           "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { Dialog } from \"@openboa/yogurt/dialog\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "sheet",
-      "type": "registry:ui",
-      "title": "Sheet",
-      "description": "Open more space for a task on a small screen.",
-      "files": [
-        {
-          "path": "ui/sheet.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { Sheet } from \"@openboa/yogurt/sheet\";\n"
+          "content": "\"use client\";\n\nexport { Dialog, Sheet } from \"@openboa/yogurt/dialog\";\n"
         }
       ]
     },
@@ -509,20 +425,6 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "filter-bar",
-      "type": "registry:ui",
-      "title": "FilterBar",
-      "description": "Narrow a collection in place.",
-      "files": [
-        {
-          "path": "ui/filter-bar.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { FilterBar } from \"@openboa/yogurt/filter-bar\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "list",
       "type": "registry:ui",
       "title": "List",
@@ -531,7 +433,7 @@
         {
           "path": "ui/list.tsx",
           "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { List } from \"@openboa/yogurt/list\";\n"
+          "content": "\"use client\";\n\nexport { List, FilterBar, ListHeader, SelectionList, GridList } from \"@openboa/yogurt/list\";\n"
         }
       ]
     },
@@ -545,21 +447,7 @@
         {
           "path": "ui/list-row.tsx",
           "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { ListRow } from \"@openboa/yogurt/list-row\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "selection-list",
-      "type": "registry:ui",
-      "title": "SelectionList",
-      "description": "Keep a set of choices by their IDs.",
-      "files": [
-        {
-          "path": "ui/selection-list.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { SelectionList } from \"@openboa/yogurt/selection-list\";\n"
+          "content": "\"use client\";\n\nexport { ListRow, ResourceRow, ThreadRow, RoutineRow } from \"@openboa/yogurt/list-row\";\n"
         }
       ]
     },
@@ -685,21 +573,7 @@
         {
           "path": "ui/table.tsx",
           "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { Table } from \"@openboa/yogurt/table\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "data-table",
-      "type": "registry:ui",
-      "title": "DataTable",
-      "description": "Compare and sort records by a named column.",
-      "files": [
-        {
-          "path": "ui/data-table.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { DataTable } from \"@openboa/yogurt/data-table\";\n"
+          "content": "\"use client\";\n\nexport { Table, DataTable } from \"@openboa/yogurt/table\";\n"
         }
       ]
     },
@@ -817,34 +691,6 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "grid-list",
-      "type": "registry:ui",
-      "title": "GridList",
-      "description": "Browse a responsive collection of items.",
-      "files": [
-        {
-          "path": "ui/grid-list.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { GridList } from \"@openboa/yogurt/grid-list\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "list-header",
-      "type": "registry:ui",
-      "title": "ListHeader",
-      "description": "Name a group and supply its optional action.",
-      "files": [
-        {
-          "path": "ui/list-header.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { ListHeader } from \"@openboa/yogurt/list-header\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "top",
       "type": "registry:ui",
       "title": "PageHeader",
@@ -951,21 +797,7 @@
         {
           "path": "ui/toggle.tsx",
           "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { Toggle } from \"@openboa/yogurt/toggle\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "toggle-group",
-      "type": "registry:ui",
-      "title": "ToggleGroup",
-      "description": "Select one or more named toolbar options.",
-      "files": [
-        {
-          "path": "ui/toggle-group.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { ToggleGroup } from \"@openboa/yogurt/toggle-group\";\n"
+          "content": "\"use client\";\n\nexport { Toggle, ToggleGroup } from \"@openboa/yogurt/toggle\";\n"
         }
       ]
     },
@@ -979,7 +811,7 @@
         {
           "path": "ui/accordion.tsx",
           "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { Accordion } from \"@openboa/yogurt/accordion\";\n"
+          "content": "\"use client\";\n\nexport { Accordion, Disclosure, DisclosureRow } from \"@openboa/yogurt/accordion\";\n"
         }
       ]
     },
@@ -1055,34 +887,6 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "resource-row",
-      "type": "registry:ui",
-      "title": "ResourceRow",
-      "description": "Open or pin a source while keeping its kind and origin visible.",
-      "files": [
-        {
-          "path": "ui/resource-row.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { ResourceRow } from \"@openboa/yogurt/resource-row\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "thread-row",
-      "type": "registry:ui",
-      "title": "ThreadRow",
-      "description": "Open a conversation within its project.",
-      "files": [
-        {
-          "path": "ui/thread-row.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { ThreadRow } from \"@openboa/yogurt/thread-row\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "work-event",
       "type": "registry:ui",
       "title": "WorkEvent",
@@ -1097,20 +901,6 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "routine-row",
-      "type": "registry:ui",
-      "title": "RoutineRow",
-      "description": "Read cadence, the next occurrence and available routine actions.",
-      "files": [
-        {
-          "path": "ui/routine-row.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { RoutineRow } from \"@openboa/yogurt/routine-row\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "composer",
       "type": "registry:ui",
       "title": "Composer",
@@ -1119,21 +909,7 @@
         {
           "path": "ui/composer.tsx",
           "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { Composer } from \"@openboa/yogurt/composer\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "voice-control",
-      "type": "registry:ui",
-      "title": "VoiceControl",
-      "description": "Present the current voice-note state and the actions the host supports.",
-      "files": [
-        {
-          "path": "ui/voice-control.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { VoiceControl } from \"@openboa/yogurt/voice-control\";\n"
+          "content": "\"use client\";\n\nexport { Composer, MentionPicker, VoiceControl } from \"@openboa/yogurt/composer\";\n"
         }
       ]
     },
@@ -1363,20 +1139,6 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "mention-picker",
-      "type": "registry:ui",
-      "title": "MentionPicker",
-      "description": "Inline @-mention composer input with spring-anchored participant menu.",
-      "files": [
-        {
-          "path": "ui/mention-picker.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { MentionPicker } from \"@openboa/yogurt/mention-picker\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "streaming-reply",
       "type": "registry:ui",
       "title": "StreamingReply",
@@ -1428,34 +1190,6 @@
           "path": "ui/causal-shutter.tsx",
           "type": "registry:ui",
           "content": "\"use client\";\n\nexport { CausalShutter } from \"@openboa/yogurt/causal-shutter\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "binary-gate",
-      "type": "registry:ui",
-      "title": "BinaryGate",
-      "description": "Physical flat-matte [ 0 | •1 ] armed switch with spring carriage and Matte Mandarin armed dot.",
-      "files": [
-        {
-          "path": "ui/binary-gate.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { BinaryGate } from \"@openboa/yogurt/binary-gate\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "coordinate-rail",
-      "type": "registry:ui",
-      "title": "CoordinateRail",
-      "description": "Hairline-indexed 01 / 02 / 03 spring-carriage selector for two to four direct choices.",
-      "files": [
-        {
-          "path": "ui/coordinate-rail.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { CoordinateRail } from \"@openboa/yogurt/coordinate-rail\";\n"
         }
       ]
     },

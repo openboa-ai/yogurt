@@ -148,7 +148,7 @@
   }
 
   .yg-operations-library.yg-card {
-    padding-block-start: var(--boa-space-8);
+    padding-block-start: var(--boa-space-6);
   }
 
   .yg-operations-library > .yg-card-body > .yg-stack {

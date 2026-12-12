@@ -230,6 +230,15 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
             </Y.Toggle>
             <Y.Toggle defaultPressed>Pinned</Y.Toggle>
           </MatrixRow>
+          <MatrixRow label="Group">
+            <Y.ToggleGroup
+              multiple
+              label="Included projects"
+              items={projects}
+              value={keys}
+              onValueChange={setKeys}
+            />
+          </MatrixRow>
           <MatrixRow label="Sizes & state">
             <Y.Toggle size="compact">Compact</Y.Toggle>
             <Y.Toggle size="touch">Touch</Y.Toggle>
@@ -265,21 +274,28 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
       );
     case "accordion":
       return (
-        <Y.Accordion
-          label="Project details"
-          items={[
-            {
-              id: "access",
-              title: "Who can open this view?",
-              content: "People with access to Sourdough.",
-            },
-            {
-              id: "archive",
-              title: "Where are archived reviews?",
-              content: "Open the Archive view in the project.",
-            },
-          ]}
-        />
+        <Y.Stack gap={12}>
+          <Y.Accordion
+            label="Project details"
+            items={[
+              {
+                id: "access",
+                title: "Who can open this view?",
+                content: "People with access to Sourdough.",
+              },
+              {
+                id: "archive",
+                title: "Where are archived reviews?",
+                content: "Open the Archive view in the project.",
+              },
+            ]}
+          />
+          <Y.Accordion label="Review provenance">
+            <Y.Text variant="help">
+              Single-item disclosure renders inline beneath its labeled trigger.
+            </Y.Text>
+          </Y.Accordion>
+        </Y.Stack>
       );
     case "context-menu":
       return (

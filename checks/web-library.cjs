@@ -66,7 +66,7 @@ const catalog = [...require("../catalog/components.json"), ...require("../catalo
           await root.waitFor();
           return root;
         };
-        let root = await show("data-table");
+        let root = await show("table");
         const table = root.getByRole("table", { name: "Weekly readings" });
         const header = table.getByRole("columnheader", { name: "Reviews" });
         const sort = header.getByRole("button");
@@ -98,7 +98,7 @@ const catalog = [...require("../catalog/components.json"), ...require("../catalo
         await root.getByText("Weekly review").click({ button: "right" });
         await root.getByRole("menuitem", { name: "Pin review" }).click();
         await root.getByText("Review pinned", { exact: true }).waitFor();
-        root = await show("toggle-group");
+        root = await show("toggle");
         const toggle = root.getByRole("button", { name: "Meatball" });
         await toggle.click();
         assert.equal(await toggle.getAttribute("aria-pressed"), "true");

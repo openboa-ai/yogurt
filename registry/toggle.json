@@ -8,7 +8,7 @@
     {
       "path": "ui/toggle.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nexport { Toggle } from \"@openboa/yogurt/toggle\";\n"
+      "content": "\"use client\";\n\nexport { Toggle, ToggleGroup } from \"@openboa/yogurt/toggle\";\n"
     }
   ]
 }

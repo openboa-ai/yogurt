@@ -1,1 +1,1 @@
-export { Composer } from "../patterns/composer.js";
+export { Composer, MentionPicker, VoiceControl } from "../patterns/composer.js";

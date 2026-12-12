@@ -542,8 +542,15 @@ function Modal({
   );
 }
 
-export function Dialog(props: DialogProps) {
-  return <Modal {...props} />;
+export function Dialog({
+  presentation = "modal",
+  side,
+  ...props
+}: DialogProps & {
+  presentation?: "modal" | "sheet";
+  side?: "right" | "bottom" | "left";
+}) {
+  return <Modal {...props} sheet={presentation === "sheet"} side={side} />;
 }
 
 export function Sheet({

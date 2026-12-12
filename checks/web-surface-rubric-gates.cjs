@@ -613,8 +613,12 @@ async function checkRecipesRubric(browser, origin) {
       };
     });
     assert.equal(cp.bw, "0px", "J-REC-08 borderless root");
-    assert.deepEqual(cp.sentCorners, ["6px", "6px", "2px", "6px"], "J-REC-08 sent radius");
-    assert.equal(cp.sentBw, "1px", "J-REC-08 sent border");
+    assert.deepEqual(
+      cp.sentCorners,
+      ["4px", "4px", "4px", "4px"],
+      "J-REC-08 uniform 2.0 card radius",
+    );
+    assert.equal(cp.sentBw, "0px", "J-REC-08 borderless tonal sent card");
     assert.equal(cp.sendTone, "neutral", "J-REC-08 monochrome Send");
 
     // J-REC-09: decision-review
@@ -926,6 +930,10 @@ async function checkGuideRubric(browser, origin) {
 
     // Global material propagation onto /components & /examples
     await page.locator(".guide-masthead").getByRole("radio", { name: "Paper" }).click();
+    await page.waitForFunction(
+      () => document.querySelector(".catalog")?.dataset.material === "paper",
+      { timeout: 2500 },
+    );
     const matSync = await page.evaluate(() => ({
       catalogMat: document.querySelector(".catalog")?.dataset.material,
       specMat: document.querySelector(".specimen")?.dataset.material,
@@ -1112,7 +1120,7 @@ async function checkCoreAndTouchRubric(browser) {
       "J-CORE-05 Checkbox 2px flat-matte radius",
     );
 
-    await page.goto(`${componentsUrl}#disclosure-row`);
+    await page.goto(`${componentsUrl}#accordion`);
     const discH = await page.evaluate(
       () =>
         document
@@ -1183,7 +1191,7 @@ async function checkCoreAndTouchRubric(browser) {
       ["#button", ".specimen .yg-button"],
       ["#text-field", ".specimen .yg-input"],
       ["#list-row", ".specimen .yg-row"],
-      ["#disclosure-row", ".specimen .yg-disclosure .yg-disclosure-trigger"],
+      ["#accordion", ".specimen .yg-disclosure .yg-disclosure-trigger"],
     ]) {
       await touchPage.goto(`${componentsUrl}${hash}`);
       const h = await touchPage.evaluate(

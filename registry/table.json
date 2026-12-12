@@ -8,7 +8,7 @@
     {
       "path": "ui/table.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nexport { Table } from \"@openboa/yogurt/table\";\n"
+      "content": "\"use client\";\n\nexport { Table, DataTable } from \"@openboa/yogurt/table\";\n"
     }
   ]
 }

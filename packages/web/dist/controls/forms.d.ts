@@ -1,3 +1,5 @@
+import { BinaryGate, type BinaryGateProps } from "./atelier.js";
+export { BinaryGate, type BinaryGateProps };
 import { type ComponentProps, type ReactNode } from "react";
 import { type ControlSize, type Option } from "../foundation/foundation.js";
 export declare function Label({ htmlFor, children, className, ...props }: ComponentProps<"label">): import("react/jsx-runtime").JSX.Element;
@@ -73,9 +75,12 @@ interface Checkable {
     onFocus?: React.FocusEventHandler<HTMLButtonElement>;
     onBlur?: React.FocusEventHandler<HTMLButtonElement>;
 }
-export declare function Switch({ label, help, id, className, disabled, invalid, presentation, onCheckedChange, ...props }: Checkable & {
+export declare function Switch({ label, help, id, className, disabled, invalid, presentation, variant, offLabel, onLabel, checked, defaultChecked, onCheckedChange, ...props }: Checkable & {
     help?: string;
     presentation?: "row" | "inset";
+    variant?: "default" | "gate";
+    offLabel?: string;
+    onLabel?: string;
     checked?: boolean;
     defaultChecked?: boolean;
     onCheckedChange?: (value: boolean) => void;
@@ -134,4 +139,3 @@ export declare function TokenInput({ id, label, help, error, layout, hiddenLabel
     disabled?: boolean;
     className?: string;
 }): import("react/jsx-runtime").JSX.Element;
-export {};

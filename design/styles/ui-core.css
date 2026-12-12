@@ -2527,52 +2527,6 @@
   }
 
   /* Progress comparison bar */
-  .yg-progress-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--boa-space-12);
-  }
-  .yg-comparison-track {
-    display: flex;
-    gap: 2px;
-    block-size: 8px;
-    border-radius: var(--boa-radius-round);
-    overflow: hidden;
-    background: var(--yg-z-groove);
-  }
-  .yg-comparison-segment {
-    inline-size: var(--yg-segment-size, 0%);
-    block-size: 100%;
-    background: var(--yg-chart-1);
-  }
-  .yg-comparison-segment[data-tone="chart-1"], .yg-comparison-item i[data-tone="chart-1"] { background: var(--yg-chart-1); }
-  .yg-comparison-segment[data-tone="chart-2"], .yg-comparison-item i[data-tone="chart-2"] { background: var(--yg-chart-2); }
-  .yg-comparison-segment[data-tone="chart-3"], .yg-comparison-item i[data-tone="chart-3"] { background: var(--yg-chart-3); }
-  .yg-comparison-segment[data-tone="chart-4"], .yg-comparison-item i[data-tone="chart-4"] { background: var(--yg-chart-4); }
-  .yg-comparison-segment[data-tone="brand"], .yg-comparison-item i[data-tone="brand"] { background: var(--yg-brand); }
-  .yg-comparison-segment[data-tone="success"], .yg-comparison-item i[data-tone="success"] { background: var(--yg-success-fill); }
-  .yg-comparison-segment[data-tone="warning"], .yg-comparison-item i[data-tone="warning"] { background: var(--yg-warning-fill); }
-  .yg-comparison-segment[data-tone="danger"], .yg-comparison-item i[data-tone="danger"] { background: var(--yg-danger-fill); }
-  .yg-comparison-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--boa-space-6) var(--boa-space-12);
-    font: var(--yg-font-help);
-    color: var(--yg-muted);
-  }
-  .yg-comparison-item {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--boa-space-6);
-  }
-  .yg-comparison-item i {
-    inline-size: 8px;
-    block-size: 8px;
-    border-radius: 50%;
-    background: var(--yg-chart-1);
-  }
-
   /* Tree on @ui-sdk/react/tree */
   .yg-tree {
     display: grid;

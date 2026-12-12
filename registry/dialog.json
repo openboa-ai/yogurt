@@ -8,7 +8,7 @@
     {
       "path": "ui/dialog.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nexport { Dialog } from \"@openboa/yogurt/dialog\";\n"
+      "content": "\"use client\";\n\nexport { Dialog, Sheet } from \"@openboa/yogurt/dialog\";\n"
     }
   ]
 }

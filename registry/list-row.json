@@ -8,7 +8,7 @@
     {
       "path": "ui/list-row.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nexport { ListRow } from \"@openboa/yogurt/list-row\";\n"
+      "content": "\"use client\";\n\nexport { ListRow, ResourceRow, ThreadRow, RoutineRow } from \"@openboa/yogurt/list-row\";\n"
     }
   ]
 }

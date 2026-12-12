@@ -116,9 +116,9 @@ const fixtureBundle = buildSync({
         "closing while focus is inside must restore focus to its trigger",
       );
 
-      await page.goto(`${gallery}#disclosure-row`);
+      await page.goto(`${gallery}#accordion`);
       const disclosure = page
-        .locator('.specimen[data-component="disclosure-row"] .yg-disclosure')
+        .locator('.specimen[data-component="accordion"] .yg-disclosure')
         .first();
       const trigger = disclosure.locator(".yg-disclosure-trigger");
       await trigger.focus();

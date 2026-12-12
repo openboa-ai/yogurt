@@ -1,1 +1,1 @@
-export { Toggle } from "../controls/inputs.js";
+export { Toggle, ToggleGroup } from "../controls/inputs.js";

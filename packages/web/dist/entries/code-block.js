@@ -1,8 +1,8 @@
 "use client";
 import {
   CodeBlock
-} from "../shared/chunk-5HRFCJ6I.js";
-import "../shared/chunk-36IFWUXA.js";
+} from "../shared/chunk-P2FXJDDA.js";
+import "../shared/chunk-BOEHGWN5.js";
 import "../shared/chunk-EKDQ5OA4.js";
 import "../shared/chunk-XS6O3APU.js";
 export {

@@ -334,7 +334,7 @@ async function checkGuide(browser, width) {
     await heading("Patterns").waitFor();
     await page.getByRole("link", { name: "Open Collection Browser" }).click();
     await heading("CollectionBrowser").waitFor();
-    await page.getByRole("link", { name: "filter-bar", exact: true }).waitFor();
+    await page.getByRole("link", { name: "list", exact: true }).waitFor();
     await page.goto(`${base}/components/project-access`);
     await heading("ProjectAccess").waitFor();
     assert.equal(new URL(page.url()).pathname, "/patterns/project-access");

@@ -60,28 +60,8 @@
     "role": "Press"
   },
   {
-    "id": "button-group",
-    "treatment": "Keep neighboring hit areas steady and give press feedback on the selected child only.",
-    "role": "Press"
-  },
-  {
     "id": "field",
     "treatment": "Keep label, value and correction in their reading order across validation and reflow.",
-    "role": "Field"
-  },
-  {
-    "id": "label",
-    "treatment": "Keep a visible name stable through focus, error and input.",
-    "role": "Still"
-  },
-  {
-    "id": "help-text",
-    "treatment": "Leave instructions readable while the input changes. Announce changed meaning through the field description.",
-    "role": "Still"
-  },
-  {
-    "id": "field-error",
-    "treatment": "Show the correction beside its field as soon as validation resolves. Preserve the editing focus.",
     "role": "Field"
   },
   {
@@ -150,11 +130,6 @@
     "role": "Selection"
   },
   {
-    "id": "disclosure-row",
-    "treatment": "Reveal content from the triggering row and retain focus. Update expansion state at input.",
-    "role": "Layer"
-  },
-  {
     "id": "action-menu",
     "treatment": "Open close to the trigger with a short edge-origin entrance. Escape and selection close with immediate focus recovery.",
     "role": "Layer"
@@ -170,19 +145,9 @@
     "role": "Layer"
   },
   {
-    "id": "sheet",
-    "treatment": "Reveal the sheet from its real opening edge and respect the same focus and dismissal contract at narrow sizes.",
-    "role": "Layer"
-  },
-  {
     "id": "tooltip",
     "treatment": "Appear near the trigger on focus or hover while keeping text and target steady. Dismiss when the relationship ends.",
     "role": "Layer"
-  },
-  {
-    "id": "filter-bar",
-    "treatment": "Confirm each applied or removed filter at its control and preserve focus while the results change.",
-    "role": "Field"
   },
   {
     "id": "list",
@@ -192,11 +157,6 @@
   {
     "id": "list-row",
     "treatment": "Keep the row label and actions aligned. A row action provides its own feedback.",
-    "role": "Selection"
-  },
-  {
-    "id": "selection-list",
-    "treatment": "Update selected rows by their IDs and preserve the last active item through filtering and repeated input.",
     "role": "Selection"
   },
   {
@@ -245,11 +205,6 @@
     "role": "Selection"
   },
   {
-    "id": "data-table",
-    "treatment": "Apply the selected sort and update its label together. Preserve row identity and keyboard context.",
-    "role": "Selection"
-  },
-  {
     "id": "chart",
     "treatment": "Keep points, scales, missing observations and series readable. Active queries use stable highlights.",
     "role": "Outcome"
@@ -287,16 +242,6 @@
   {
     "id": "card",
     "treatment": "Limit movement to an explicit disclosure and keep the resting card's reading and action areas stable.",
-    "role": "Still"
-  },
-  {
-    "id": "grid-list",
-    "treatment": "Reflow using the available width while preserving focus by item identity.",
-    "role": "Selection"
-  },
-  {
-    "id": "list-header",
-    "treatment": "Keep list headings and their actions steady as records load or filter.",
     "role": "Still"
   },
   {
@@ -340,11 +285,6 @@
     "role": "Selection"
   },
   {
-    "id": "toggle-group",
-    "treatment": "Set named options from the actual key state with each input. Keep several active options legible where supported.",
-    "role": "Selection"
-  },
-  {
     "id": "accordion",
     "treatment": "Reveal content from the heading and preserve valid focus. Rapid reversal follows the latest expanded set.",
     "role": "Layer"
@@ -375,34 +315,14 @@
     "role": "Composition"
   },
   {
-    "id": "resource-row",
-    "treatment": "Keep kind and origin visible. Provide immediate action feedback and show pin or open result from the host.",
-    "role": "Composition"
-  },
-  {
-    "id": "thread-row",
-    "treatment": "Keep project and conversation identity consistent with the actual active thread. Preserve the keyboard and scroll context.",
-    "role": "Composition"
-  },
-  {
     "id": "work-event",
     "treatment": "Add observed events in order and preserve the reading anchor. Cue only the currently running step.",
-    "role": "Composition"
-  },
-  {
-    "id": "routine-row",
-    "treatment": "Keep cadence and next occurrence stable and use feedback on the child action that actually changes.",
     "role": "Composition"
   },
   {
     "id": "composer",
     "treatment": "Let the draft grow as needed, preserve the caret and attach pending or stop feedback to its initiating control.",
     "role": "Composition"
-  },
-  {
-    "id": "voice-control",
-    "treatment": "Render the real recording or processing state. Keep a calm fallback and provide duration and available controls in text.",
-    "role": "Outcome"
   },
   {
     "id": "sidebar-layout",
@@ -485,11 +405,6 @@
     "treatment": "Track continuous linear or 4x4 Bayer press fill with dual-clip contrast and drain smoothly if released before threshold."
   },
   {
-    "id": "mention-picker",
-    "role": "Layer",
-    "treatment": "Anchor participant list beside the editing surface and glide selection highlight."
-  },
-  {
     "id": "streaming-reply",
     "role": "Presence",
     "treatment": "Reveal streamed chunks smoothly while honoring reduced-motion instant text."
@@ -508,16 +423,6 @@
     "id": "causal-shutter",
     "role": "Outcome",
     "treatment": "Fire a single directional 2D Canvas 8-glyph shutter, 4x4 Bayer halftone wipe, or progress-bound Bayer fill with zero idle loops."
-  },
-  {
-    "id": "binary-gate",
-    "role": "Selection",
-    "treatment": "Glide the matte carriage between 0 and armed •1 with crisp indicator spring timing."
-  },
-  {
-    "id": "coordinate-rail",
-    "role": "Selection",
-    "treatment": "Track the selected indexed coordinate with a single monochrome spring carriage."
   },
   {
     "id": "calibrated-vernier",

@@ -8,7 +8,7 @@
     {
       "path": "ui/composer.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nexport { Composer } from \"@openboa/yogurt/composer\";\n"
+      "content": "\"use client\";\n\nexport { Composer, MentionPicker, VoiceControl } from \"@openboa/yogurt/composer\";\n"
     }
   ]
 }

@@ -258,7 +258,7 @@
       "components": [
         "status",
         "record-facts",
-        "disclosure-row",
+        "accordion",
         "empty-result",
         "button"
       ],
@@ -409,7 +409,7 @@
       "components": [
         "search-field",
         "select",
-        "disclosure-row",
+        "accordion",
         "status",
         "empty-result",
         "button"

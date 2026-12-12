@@ -16,13 +16,7 @@ async function run(browser) {
     });
     page.on("pageerror", (error) => errors.push(error.message));
     page.setDefaultTimeout(4500);
-    for (const id of [
-      "button",
-      "select",
-      "data-table",
-      "project-workspace",
-      "collection-browser",
-    ]) {
+    for (const id of ["button", "select", "table", "project-workspace", "collection-browser"]) {
       await page.goto(`${gallery("components")}#${id}`);
       const specimen = page.locator(`.specimen[data-component="${id}"]`);
       await specimen.waitFor();
@@ -50,7 +44,7 @@ async function run(browser) {
           measure.center < 1,
         JSON.stringify({ width, id, ...measure }),
       );
-      if (["data-table", "project-workspace", "collection-browser"].includes(id))
+      if (["table", "project-workspace", "collection-browser"].includes(id))
         assert(
           measure.width - measure.contentWidth <= 49,
           JSON.stringify({ width, id, ...measure }),

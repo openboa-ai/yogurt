@@ -8,7 +8,7 @@
     {
       "path": "ui/switch.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nexport { Switch } from \"@openboa/yogurt/switch\";\n"
+      "content": "\"use client\";\n\nexport { Switch, BinaryGate } from \"@openboa/yogurt/switch\";\n"
     }
   ]
 }

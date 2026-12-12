@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+export { MentionPicker } from "./motion-inputs.js";
 export interface DraftAttachment {
     id: string;
     name: string;

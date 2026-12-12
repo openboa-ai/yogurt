@@ -38,6 +38,10 @@ import {
   SelectValue,
 } from "@ui-sdk/react/select";
 import { Switch as SDKSwitch, SwitchThumb } from "@ui-sdk/react/switch";
+import { BinaryGate, type BinaryGateProps } from "./atelier.js";
+
+export { BinaryGate, type BinaryGateProps };
+
 import { createInputController, Textarea as SDKTextarea } from "@ui-sdk/react/textarea";
 import {
   TokenInput as SDKTokenInput,
@@ -981,6 +985,46 @@ interface Checkable {
   onBlur?: React.FocusEventHandler<HTMLButtonElement>;
 }
 
+function SwitchGate({
+  label,
+  help,
+  checked,
+  defaultChecked = false,
+  onCheckedChange,
+  disabled,
+  offLabel,
+  onLabel,
+  className,
+}: {
+  label: string;
+  help?: string;
+  checked?: boolean;
+  defaultChecked?: boolean;
+  onCheckedChange?: (value: boolean) => void;
+  disabled?: boolean;
+  offLabel?: string;
+  onLabel?: string;
+  className?: string;
+}) {
+  const [uncontrolled, setUncontrolled] = useState(defaultChecked);
+  const current = checked ?? uncontrolled;
+  return (
+    <BinaryGate
+      label={label}
+      description={help}
+      checked={current}
+      onCheckedChange={(next) => {
+        if (checked === undefined) setUncontrolled(next);
+        onCheckedChange?.(next);
+      }}
+      disabled={disabled}
+      offLabel={offLabel}
+      onLabel={onLabel}
+      className={className}
+    />
+  );
+}
+
 export function Switch({
   label,
   help,
@@ -989,16 +1033,39 @@ export function Switch({
   disabled,
   invalid,
   presentation = "row",
+  variant = "default",
+  offLabel,
+  onLabel,
+  checked,
+  defaultChecked,
   onCheckedChange,
   ...props
 }: Checkable & {
   help?: string;
   presentation?: "row" | "inset";
+  variant?: "default" | "gate";
+  offLabel?: string;
+  onLabel?: string;
   checked?: boolean;
   defaultChecked?: boolean;
   onCheckedChange?: (value: boolean) => void;
 }) {
   const generatedId = useId();
+  if (variant === "gate") {
+    return (
+      <SwitchGate
+        label={label}
+        help={help}
+        checked={checked}
+        defaultChecked={defaultChecked}
+        onCheckedChange={onCheckedChange}
+        disabled={disabled}
+        offLabel={offLabel}
+        onLabel={onLabel}
+        className={className}
+      />
+    );
+  }
   const inputId = id ?? generatedId;
   const labelId = `${inputId}-label`;
   const helpId = help ? `${inputId}-help` : undefined;
@@ -1012,6 +1079,8 @@ export function Switch({
       <SDKSwitch
         {...props}
         id={inputId}
+        checked={checked}
+        defaultChecked={defaultChecked}
         disabled={disabled}
         aria-invalid={invalid || undefined}
         aria-labelledby={labelId}

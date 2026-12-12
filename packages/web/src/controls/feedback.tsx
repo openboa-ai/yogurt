@@ -161,38 +161,20 @@ export function Skeleton({
   );
 }
 
-export interface ProgressComparisonItem {
-  id: string;
-  label: string;
-  value: number;
-  tone?:
-    | "chart-1"
-    | "chart-2"
-    | "chart-3"
-    | "chart-4"
-    | "neutral"
-    | "brand"
-    | "success"
-    | "warning"
-    | "danger";
-}
-
 export function Progress({
   label,
   value,
   max = 100,
   presentation = "bar",
   segments = 16,
-  items,
   valueLabel,
   className,
 }: {
   label: string;
   value?: number;
   max?: number;
-  presentation?: "bar" | "segmented" | "comparison";
+  presentation?: "bar" | "segmented";
   segments?: number;
-  items?: readonly ProgressComparisonItem[];
   valueLabel?: string;
   className?: string;
 }) {
@@ -204,41 +186,6 @@ export function Progress({
   const count = Math.min(32, Math.max(4, Math.round(segments)));
   const filled =
     completion === undefined ? 0 : Math.min(count, Math.max(0, Math.round(completion * count)));
-
-  if (presentation === "comparison" && items && items.length > 0) {
-    const total = items.reduce((sum, item) => sum + Math.max(0, item.value), 0) || 1;
-    return (
-      <section className={cx("yg-progress yg-progress-comparison", className)} aria-label={label}>
-        <div className="yg-progress-head">
-          <span>{label}</span>
-          {valueLabel && <span className="yg-meta">{valueLabel}</span>}
-        </div>
-        <div className="yg-comparison-track" aria-hidden="true">
-          {items.map((item, idx) => (
-            <span
-              key={item.id}
-              className="yg-comparison-segment"
-              data-tone={item.tone ?? `chart-${(idx % 8) + 1}`}
-              style={cssVars({
-                "--yg-segment-size": `${(Math.max(0, item.value) / total) * 100}%`,
-              })}
-            />
-          ))}
-        </div>
-        <div className="yg-comparison-legend">
-          {items.map((item, idx) => (
-            <span key={item.id} className="yg-comparison-item">
-              <i data-tone={item.tone ?? `chart-${(idx % 8) + 1}`} aria-hidden="true" />
-              <span>{item.label}</span>
-              <span className="yg-meta">
-                {Math.round((Math.max(0, item.value) / total) * 100)}%
-              </span>
-            </span>
-          ))}
-        </div>
-      </section>
-    );
-  }
 
   return (
     <label

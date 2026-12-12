@@ -1096,28 +1096,8 @@ function DataDecisionExample({ id }: { id: string }) {
     case "record-facts":
       return <Y.RecordFacts title="Weekly review" facts={facts} {...observation} />;
     case "data-table":
-      return <DataTableExample />;
     case "table":
-      return (
-        <Y.Table caption={samples.readings.label}>
-          <thead>
-            <tr>
-              <th scope="col">{samples.readings.day}</th>
-              <th scope="col" data-numeric>
-                {samples.readings.reviews}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {points.map((p) => (
-              <tr key={p.id}>
-                <th scope="row">{p.label}</th>
-                <td data-numeric>{p.value ?? samples.readings.missing}</td>
-              </tr>
-            ))}
-          </tbody>
-        </Y.Table>
-      );
+      return <DataTableExample />;
     case "chart":
       return (
         <Y.Chart
@@ -1377,6 +1357,9 @@ function NavigationOverlayExample({ id, variation }: { id: string; variation: bo
         <SpecimenMatrix>
           <MatrixRow label="Interactive">
             <Y.SegmentedControl {...mode} />
+          </MatrixRow>
+          <MatrixRow label="Coordinate rail">
+            <Y.SegmentedControl variant="rail" {...mode} />
           </MatrixRow>
           <MatrixRow label="Disabled item">
             <Y.SegmentedControl

@@ -13,7 +13,15 @@ import { Tabs as SDKTabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from "@u
 import { type ComponentProps, type ReactNode, useLayoutEffect, useRef } from "react";
 import { cx, Icon, type IconName, type Option } from "../foundation/foundation.js";
 import { Button, type ButtonProps } from "./actions.js";
-import { CausalShutter } from "./atelier.js";
+import {
+  CausalShutter,
+  type CoordinateOption,
+  CoordinateRail,
+  type CoordinateRailProps,
+} from "./atelier.js";
+
+export { type CoordinateOption, CoordinateRail, type CoordinateRailProps };
+
 import type { Choices } from "./forms.js";
 import { animateTabMarker } from "./tab-motion.js";
 
@@ -83,6 +91,7 @@ export function Breadcrumb({
 
 export interface SegmentedOption extends Option {
   count?: number;
+  index?: string;
 }
 
 export function SegmentedControl({
@@ -92,12 +101,28 @@ export function SegmentedControl({
   onValueChange,
   disabled,
   size = "regular",
+  variant = "default",
+  fullWidth = false,
   className,
 }: Omit<Choices, "options"> & {
   options: SegmentedOption[];
   size?: "compact" | "regular";
+  variant?: "default" | "rail";
+  fullWidth?: boolean;
   className?: string;
 }) {
+  if (variant === "rail") {
+    return (
+      <CoordinateRail
+        label={label}
+        options={options}
+        value={value}
+        onValueChange={onValueChange}
+        fullWidth={fullWidth}
+        className={className}
+      />
+    );
+  }
   return (
     <SDKSegment
       className={cx("yg-segment", className)}
