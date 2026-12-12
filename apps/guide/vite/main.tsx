@@ -37,7 +37,6 @@ import "../../../design/styles/ui.css";
 import "./shell.css";
 import blocks from "../../../catalog/blocks.json";
 import catalogComponents from "../../../catalog/components.json";
-import motionCatalog from "../../../catalog/motion-components.json";
 import {
   componentAliases,
   componentPreviews,
@@ -68,12 +67,6 @@ const globalSearchItems = [
     id: `c:${item.id}`,
     title: item.name,
     detail: `Component · ${item.family}`,
-    href: `/components/${item.id}`,
-  })),
-  ...motionCatalog.components.map((item) => ({
-    id: `m:${item.id}`,
-    title: item.name,
-    detail: `Motion · ${item.guidance.useWhen}`,
     href: `/components/${item.id}`,
   })),
   ...blocks.map((item) => ({

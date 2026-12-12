@@ -47,11 +47,11 @@ export default defineConfig({
   plugins: [guideRoutes(), watchTokens()],
   resolve: {
     alias: [
-      {
-        find: /^@openboa\/yogurt\/motion-patterns$/,
-        replacement: resolve(repo, "packages/web/src/patterns/motion-patterns.ts"),
-      },
       { find: /^@openboa\/yogurt$/, replacement: resolve(repo, "packages/web/src/index.ts") },
+      {
+        find: /^@openboa\/yogurt\/agent-kit$/,
+        replacement: resolve(repo, "packages/web/src/agent-kit.ts"),
+      },
     ],
   },
   optimizeDeps: {

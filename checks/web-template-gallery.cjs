@@ -4,10 +4,7 @@ const http = require("node:http");
 const path = require("node:path");
 const { chromium } = require("playwright-core");
 const components = require("../catalog/components.json");
-const motionComponents = require("../catalog/motion-components.json").components;
-const componentPaths = new Set(
-  [...components, ...motionComponents].map((item) => `/components/${item.id}`),
-);
+const componentPaths = new Set(components.map((item) => `/components/${item.id}`));
 
 const rootDir = path.resolve(__dirname, "..");
 const siteDir = path.join(rootDir, "site");

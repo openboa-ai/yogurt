@@ -10,7 +10,22 @@ import {
   MarkdownView,
   extractMarkdownToc,
   parseUnifiedDiff
-} from "./shared/chunk-HEIBNBTB.js";
+} from "./shared/chunk-3JBB3M56.js";
+import {
+  ActivityIsland
+} from "./shared/chunk-LYNZRS32.js";
+import {
+  HoldButton
+} from "./shared/chunk-GPW4IBTJ.js";
+import {
+  MentionPicker
+} from "./shared/chunk-XFIWPHEB.js";
+import {
+  StreamingReply
+} from "./shared/chunk-UT54YBYV.js";
+import {
+  TaskList
+} from "./shared/chunk-GZVPFMRO.js";
 import {
   RoutineRow,
   WorkEvent
@@ -18,14 +33,14 @@ import {
 import {
   Composer,
   VoiceControl
-} from "./shared/chunk-OEG73RWV.js";
+} from "./shared/chunk-XKTLZQ3W.js";
+import "./shared/chunk-WOCLHERA.js";
 import {
-  AgentGlyph,
   AgentMesh,
   AgentRelay,
   CommandBar,
   TrajectoryGraph
-} from "./shared/chunk-AQNBEOSO.js";
+} from "./shared/chunk-ZRJSG6QV.js";
 import {
   AgentRow,
   RuntimePanel
@@ -50,40 +65,22 @@ import {
 } from "./shared/chunk-4BC2HPYK.js";
 import {
   Trace
-} from "./shared/chunk-LBACWHPS.js";
+} from "./shared/chunk-AEULDAQB.js";
 import {
   Receipt
 } from "./shared/chunk-OJQ5LJMD.js";
-import "./shared/chunk-WRUYRPE4.js";
-import "./shared/chunk-FLHUGV72.js";
-import "./shared/chunk-A7FNNAER.js";
-import {
-  TaskList
-} from "./shared/chunk-GZVPFMRO.js";
-import {
-  ActivityIsland
-} from "./shared/chunk-LYNZRS32.js";
-import {
-  HoldButton
-} from "./shared/chunk-GPW4IBTJ.js";
-import {
-  MentionPicker
-} from "./shared/chunk-XFIWPHEB.js";
-import {
-  StreamingReply,
-  ThinkingIndicator
-} from "./shared/chunk-7KRGBEIE.js";
-import "./shared/chunk-WOCLHERA.js";
 import "./shared/chunk-UZ5J2RQ3.js";
+import "./shared/chunk-FLHUGV72.js";
+import "./shared/chunk-5O3YKFH7.js";
+import "./shared/chunk-A7FNNAER.js";
 import "./shared/chunk-VX7ZCTUI.js";
-import "./shared/chunk-QEKRQNLT.js";
+import "./shared/chunk-YY32STRM.js";
 import "./shared/chunk-5GJUJT3P.js";
 import "./shared/chunk-EKDQ5OA4.js";
 import "./shared/chunk-XS6O3APU.js";
 export {
   ActivityIsland,
   AgentAvatar,
-  AgentGlyph,
   AgentMesh,
   AgentRelay,
   AgentRow,
@@ -108,7 +105,6 @@ export {
   RuntimePanel,
   StreamingReply,
   TaskList,
-  ThinkingIndicator,
   ThreadRow,
   Trace,
   TrajectoryGraph,

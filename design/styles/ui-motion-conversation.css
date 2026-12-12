@@ -55,34 +55,6 @@
     }
   }
 
-  .yg-thinking {
-    position: relative;
-    box-sizing: border-box;
-    display: inline-flex;
-    width: 64px;
-    height: 40px;
-    align-items: center;
-    justify-content: center;
-    gap: var(--yg-gap-inline);
-    border-radius: var(--yg-radius-card);
-    background: var(--yg-field);
-    color: var(--yg-muted);
-    font: var(--yg-font-label);
-  }
-  .yg-thinking-dots {
-    position: relative;
-    display: flex;
-    gap: 4px;
-    align-items: center;
-  }
-  .yg-thinking-dots i {
-    display: block;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--yg-muted);
-  }
-
   .yg-message[data-variant] {
     position: relative;
     gap: var(--boa-space-6);
@@ -125,14 +97,6 @@
     }
     .yg-message-actions {
       transition: none;
-    }
-  }
-  @media (forced-colors: active) {
-    .yg-thinking {
-      border: 1px solid CanvasText;
-    }
-    .yg-thinking-dots i {
-      background: CanvasText;
     }
   }
 }

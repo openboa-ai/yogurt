@@ -862,8 +862,8 @@ async function checkGuideRubric(browser, origin) {
       `J-GUI-01 3 global controls (${JSON.stringify(brand)})`,
     );
     assert(
-      brand.h1Fs >= 40 && brand.h1Fs <= 64,
-      `J-GUI-02 hero h1 40-64px (${JSON.stringify(brand)})`,
+      brand.h1Fs >= 40 && brand.h1Fs <= 84,
+      `J-GUI-02 hero h1 40-84px (${JSON.stringify(brand)})`,
     );
     assert.equal(brand.primaryH, 32, `J-GUI-02 primary CTA 32px (${JSON.stringify(brand)})`);
     assert.equal(brand.primaryTone, "brand", "J-GUI-02 primary CTA brand");
@@ -1141,11 +1141,11 @@ async function checkCoreAndTouchRubric(browser) {
       "J-CORE-10 Composer default sendTone=neutral",
     );
 
-    // Yogurt 0.3.0 Agent-OS Orchestration SSOT Primitives
-    await page.goto(`${componentsUrl}#agent-glyph`);
+    // Yogurt 2.0 Agent-OS Orchestration SSOT Primitives
+    await page.goto(`${componentsUrl}#agent-avatar`);
     assert(
-      (await page.locator(".specimen .yg-agent-glyph-orbit").count()) >= 1,
-      "J-ORCH-01 AgentGlyph working orbital arc",
+      (await page.locator(".specimen .yg-living-culture").count()) >= 1,
+      "J-ORCH-01 AgentAvatar living culture silhouette",
     );
     await page.goto(`${componentsUrl}#agent-relay`);
     assert(

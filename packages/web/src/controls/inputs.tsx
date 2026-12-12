@@ -16,7 +16,7 @@ import {
   useState,
 } from "react";
 import { type ControlSize, cssVars, cx, Icon, type Option } from "../foundation/foundation.js";
-import { Field, SpringTextInput } from "./forms.js";
+import { Field } from "./forms.js";
 
 type Input = Omit<ComponentProps<"input">, "size" | "prefix">;
 
@@ -65,28 +65,16 @@ function InputGroupControl({
   input,
   binding,
   sharedInput,
-  motion,
 }: {
   input: Input;
   binding: { id: string; "aria-describedby"?: string; "aria-invalid"?: true };
   sharedInput: boolean;
-  motion?: "spring";
 }) {
   if (!sharedInput) {
     return <input {...input} {...binding} />;
   }
   const ariaInvalid = binding["aria-invalid"] ?? input["aria-invalid"];
   const ariaDescribedBy = mergeDescribedBy(input["aria-describedby"], binding["aria-describedby"]);
-  if (motion === "spring" && (input.type ?? "text") === "text") {
-    return (
-      <SpringTextInput
-        {...input}
-        {...binding}
-        aria-invalid={ariaInvalid}
-        aria-describedby={ariaDescribedBy}
-      />
-    );
-  }
   const { onSelect, ...sharedProps } = input;
   return (
     <SDKInput
@@ -110,7 +98,7 @@ export function InputGroup({
   error,
   id,
   size = "featured",
-  motion,
+  motion: _motion,
   containerClassName,
   ...input
 }: Input & {
@@ -134,12 +122,7 @@ export function InputGroup({
           className={cx("yg-input yg-input-group", `yg-input-size-${size}`, containerClassName)}
         >
           {leading}
-          <InputGroupControl
-            input={input}
-            binding={binding}
-            sharedInput={sharedInput}
-            motion={motion}
-          />
+          <InputGroupControl input={input} binding={binding} sharedInput={sharedInput} />
           {trailing}
         </SDKInputGroup>
       )}

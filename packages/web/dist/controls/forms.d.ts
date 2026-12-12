@@ -34,8 +34,7 @@ type InputProps = Omit<ComponentProps<"input">, "size"> & FieldInfo & {
     motion?: "spring";
     busy?: boolean;
 };
-export declare function SpringTextInput({ value, defaultValue, onSelect, ...props }: Omit<ComponentProps<"input">, "size">): import("react/jsx-runtime").JSX.Element;
-export declare function TextField({ id, label, help, error, layout, hiddenLabel, className, value, defaultValue, motion, busy, size, ...props }: InputProps): import("react/jsx-runtime").JSX.Element;
+export declare function TextField({ id, label, help, error, layout, hiddenLabel, className, value, defaultValue, motion: _motion, busy, size, onSelect, ...props }: InputProps): import("react/jsx-runtime").JSX.Element;
 export declare function SearchField({ id, label, help, error, layout, hiddenLabel, value, onValueChange, placeholder, disabled, busy, name, onKeyDown, size, }: FieldInfo & {
     value: string;
     onValueChange: (value: string) => void;

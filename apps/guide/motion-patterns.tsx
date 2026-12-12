@@ -2,11 +2,15 @@ import {
   ActionMenu,
   Button,
   Command,
+  CopyButton,
   Disclosure,
+  FileDrop,
   Icon,
   IconButton,
   InputOTP,
   Link,
+  Meter,
+  MetricCard,
   Progress,
   ProjectMark,
   SearchField,
@@ -22,19 +26,14 @@ import {
 } from "@openboa/yogurt";
 import {
   ActivityIsland,
-  CopyButton,
-  FileDrop,
   HoldButton,
   MentionPicker,
-  Meter,
-  MetricCard,
   StreamingReply,
   TaskList,
-  ThinkingIndicator,
-} from "@openboa/yogurt/motion-patterns";
+} from "@openboa/yogurt/agent-kit";
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import motionCatalog from "../../catalog/motion-components.json";
+import componentCatalog from "../../catalog/components.json";
 import { extraCards } from "./examples/motion-extra-cards";
 import { extraControls } from "./examples/motion-extra-controls";
 import { extraGestures } from "./examples/motion-extra-gestures";
@@ -233,7 +232,7 @@ const answer =
   "The brief is ready to review. I found two decisions to confirm before publishing the next revision.";
 const replyWords = answer.match(/\S+\s*/g) ?? [];
 
-function ConversationExample({ kind }: { kind: "stream" | "thinking" }) {
+function ConversationExample() {
   const [reply, setReply] = useState("");
   const [active, setActive] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -257,16 +256,6 @@ function ConversationExample({ kind }: { kind: "stream" | "thinking" }) {
     timer.current = setTimeout(word, 600);
   }
 
-  if (kind === "thinking") {
-    return (
-      <div className="motion-sample-stack">
-        <ThinkingIndicator active={active} />
-        <Button size="compact" emphasis="soft" onClick={() => setActive((value) => !value)}>
-          {active ? "Stop thinking" : "Start thinking"}
-        </Button>
-      </div>
-    );
-  }
   return (
     <div className="motion-sample-stack">
       <div className="motion-sample-actions">
@@ -721,12 +710,7 @@ const demos: { title: string; id: string; items: Demo[] }[] = [
       {
         id: "streaming-reply",
         title: "Streaming reply",
-        body: <ConversationExample kind="stream" />,
-      },
-      {
-        id: "thinking-indicator",
-        title: "Thinking indicator",
-        body: <ConversationExample kind="thinking" />,
+        body: <ConversationExample />,
       },
       { id: "agent-steps", title: "Agent steps", body: <StepExample agent /> },
       {
@@ -798,8 +782,7 @@ export function Gallery({ guideAppearance }: { guideAppearance?: "light" | "dark
   const heading = useRef<HTMLHeadingElement>(null);
   const term = query.trim().toLowerCase();
   const current = patterns.find((pattern) => pattern.id === selected);
-  const reusable =
-    current && motionCatalog.components.find((item) => item.examples.includes(current.id));
+  const reusable = current && componentCatalog.find((item) => item.id === current.id);
   const matches = demos
     .map((section) => ({
       ...section,
@@ -944,7 +927,7 @@ export function Gallery({ guideAppearance }: { guideAppearance?: "light" | "dark
                     <h2>Use this component</h2>
                     <p>{reusable.guidance.useWhen}</p>
                     <pre>
-                      <code>{`import { ${reusable.name} } from "${reusable.entry}";`}</code>
+                      <code>{`import { ${reusable.name} } from "${reusable.tier === "agent-kit" ? "@openboa/yogurt/agent-kit" : "@openboa/yogurt"}";`}</code>
                     </pre>
                     <p>{reusable.guidance.avoid}</p>
                   </section>

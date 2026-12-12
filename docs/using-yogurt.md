@@ -106,7 +106,7 @@ export function SaveView({ onSave }: { onSave: () => void }) {
 
 For shadcn CLI, supply the local file `registry/button.json` to `shadcn add` after installing the pinned package. The resulting editable entry imports the same library component. `npx yogurt add` is the dependency-light alternative and refuses to replace edited files. Install and pin a new version through the consuming project’s own review.
 
-Reusable Web motion components are listed in the installed `catalog/motion-components.json` and demonstrated in the motion guide. For example, resolve `motion-task-list` or install its import wrapper with `npx yogurt add motion-task-list --target web`, then import `TaskList` from `@openboa/yogurt/motion-task-list`. Their registry files are editable import wrappers; the implementation stays in the pinned package.
+Interactive and agent-kit components live in the unified `catalog/components.json`. For example, install an import wrapper with `npx yogurt add task-list --target web`, or import directly from `@openboa/yogurt` / `@openboa/yogurt/agent-kit`. Their registry files are editable import wrappers; the implementation stays in the pinned package.
 
 ### Control sizes and action shapes
 

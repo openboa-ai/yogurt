@@ -1,47 +1,14 @@
 @layer components.yg-patterns {
   /* ------------------------------------------------------------------------
-   * 1. AgentGlyph — Crown-Jewel Naked <AgentAvatar /> + Working Orbital Arc
+   * 1. Board Oversight Marker (internal helper for AgentRelay / AgentMesh)
    * --------------------------------------------------------------------- */
-  .yg-agent-glyph {
-    position: relative;
+  .yg-board-marker {
     display: inline-grid;
     place-items: center;
     flex: none;
-    inline-size: var(--yg-glyph-size);
-    block-size: var(--yg-glyph-size);
-    overflow: visible;
-    color: var(--yg-text);
-  }
-  .yg-agent-glyph-figure {
-    display: inline-grid;
-    place-items: center;
-    overflow: visible;
     line-height: 0;
-  }
-  .yg-agent-glyph-orbit {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    color: var(--yg-text);
-    opacity: 0.56;
-  }
-  .yg-agent-glyph-board {
     color: var(--yg-muted);
   }
-  .yg-agent-glyph-dot {
-    position: absolute;
-    inset-inline-end: 0;
-    inset-block-end: 0;
-    inline-size: 6px;
-    block-size: 6px;
-    border-radius: var(--boa-radius-round);
-    background: var(--yg-text-subtle);
-    box-shadow: 0 0 0 2px var(--yg-canvas);
-  }
-  .yg-agent-glyph-dot[data-tone="brand"] { background: var(--yg-inverse); }
-  .yg-agent-glyph-dot[data-tone="warning"] { background: var(--yg-warning-fill); }
-  .yg-agent-glyph-dot[data-tone="danger"] { background: var(--yg-danger-fill); }
-  .yg-agent-glyph-dot[data-tone="success"] { background: var(--yg-success-fill); }
 
   /* ------------------------------------------------------------------------
    * 2. AgentRelay — Inline Borderless Daisy-Chain Handoff Filaments
@@ -750,7 +717,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .yg-agent-glyph-orbit,
     .yg-relay-bead,
     .yg-mesh-photon {
       animation: none;

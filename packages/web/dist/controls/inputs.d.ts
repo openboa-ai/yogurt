@@ -1,7 +1,7 @@
 import { type ComponentProps, type ReactNode } from "react";
 import { type ControlSize, type Option } from "../foundation/foundation.js";
 type Input = Omit<ComponentProps<"input">, "size" | "prefix">;
-export declare function InputGroup({ label, leading, trailing, help, error, id, size, motion, containerClassName, ...input }: Input & {
+export declare function InputGroup({ label, leading, trailing, help, error, id, size, motion: _motion, containerClassName, ...input }: Input & {
     label: string;
     leading?: ReactNode;
     trailing?: ReactNode;

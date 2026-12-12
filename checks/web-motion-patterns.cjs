@@ -64,7 +64,7 @@ async function run(browser) {
       await page.screenshot({ path: join(output, `yogurt-motion-patterns-${width}.png`) });
     const links = page.locator('[aria-label="Pattern index"] a');
     const ids = await links.evaluateAll((nodes) => nodes.map((node) => node.hash.slice(1)));
-    assert.equal(ids.length, 59, "The retained Yogurt 1.0 patterns are indexed");
+    assert.equal(ids.length, 58, "The retained Yogurt 2.0 motion patterns are indexed");
     assert.equal(ids.length, new Set(ids).size, "Gallery IDs are unique");
     for (const id of [
       "expressive",
@@ -190,7 +190,7 @@ async function run(browser) {
           weight: style.fontWeight,
         };
       });
-    assert.deepEqual(primarySize, { height: "32px", corner: "8px", font: "13px", weight: "500" });
+    assert.deepEqual(primarySize, { height: "32px", corner: "3px", font: "13px", weight: "500" });
 
     const pillTabs = await demo("tab-pill");
     const overviewTab = pillTabs.getByRole("tab", { name: "Overview" });
@@ -376,14 +376,6 @@ async function run(browser) {
         .locator("[data-active]")
         .evaluate((n) => getComputedStyle(n, "::after").animationName),
       "none",
-    );
-    const thinking = await demo("thinking-indicator");
-    await thinking.getByRole("button", { name: "Start thinking" }).click();
-    assert.equal(
-      await thinking
-        .locator(".yg-thinking-dots")
-        .evaluate((n) => n.getAnimations({ subtree: true }).length),
-      0,
     );
 
     await page.close();

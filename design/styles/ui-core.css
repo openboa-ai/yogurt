@@ -153,7 +153,7 @@
     gap: var(--yg-gap, var(--yg-gap-inline));
     min-width: 0;
   }
-  .yg-stack > :is(.yg-button, .yg-badge, .yg-segment, .yg-anchor, .yg-status, .yg-activity-island-trigger) {
+  .yg-stack > :is(.yg-button, .yg-badge, .yg-segment, .yg-status, .yg-activity-island-trigger) {
     align-self: flex-start;
   }
   .yg-stack[data-align="stretch"] {
@@ -407,7 +407,7 @@
   .yg-button[data-tone="brand"]:where([data-emphasis="filled"], :not([data-emphasis])):focus-visible {
     box-shadow: 0 0 0 1.5px var(--yg-z-ground), 0 0 0 3.5px var(--yg-focus-ring);
   }
-  :is(.yg-dialog, .yg-sheet, .yg-popover, .yg-popup-menu, .yg-anchored-panel, .yg-activity-island-panel)
+  :is(.yg-dialog, .yg-sheet, .yg-popover, .yg-popup-menu, .yg-activity-island-panel)
     .yg-button[data-tone="brand"]:where([data-emphasis="filled"], :not([data-emphasis])):focus-visible {
     box-shadow: 0 0 0 1.5px var(--yg-z-overlay), 0 0 0 3.5px var(--yg-focus-ring);
   }
@@ -1020,41 +1020,6 @@
   }
 
   /* Popups, ActionMenu & Tooltips */
-  .yg-combo,
-  .yg-anchor {
-    position: relative;
-    min-width: 0;
-  }
-  .yg-anchor {
-    width: fit-content;
-  }
-  .yg-options,
-  .yg-anchored-panel {
-    position: absolute;
-    z-index: var(--yg-layer-inline-overlay);
-    inset-block-start: calc(100% + var(--yg-offset-layer));
-    inset-inline-start: 0;
-    max-inline-size: min(19rem, 85vw);
-    background: var(--yg-popover);
-    color: var(--yg-text);
-    border: 0;
-    border-radius: var(--yg-radius-menu);
-    padding: var(--yg-inset-layer);
-    box-shadow: var(--yg-float-shadow);
-    --yg-menu-shift: calc(-1 * var(--yg-layer-shift));
-    animation: yg-menu-enter var(--yg-layer) var(--yg-arrive);
-  }
-  .yg-anchored-panel[data-side="above"] {
-    --yg-menu-shift: var(--yg-layer-shift);
-  }
-  .yg-options {
-    width: 100%;
-    max-height: 13rem;
-    overflow: auto;
-  }
-  .yg-anchored-panel {
-    min-width: min(var(--yg-anchored-menu-min-width), 80vw);
-  }
   .yg-popup-menu {
     min-inline-size: min(var(--yg-anchored-menu-min-width), 80vw);
     max-inline-size: min(19rem, 85vw);
@@ -1213,16 +1178,6 @@
   .yg-tip[data-side="bottom"] {
     --yg-tip-shift-y: calc(-1 * var(--yg-layer-shift));
   }
-  .yg-tooltip-info {
-    display: grid;
-    place-items: center;
-    inline-size: var(--yg-glyph);
-    block-size: var(--yg-glyph);
-    border-radius: var(--yg-radius-pill);
-    background: var(--yg-hover);
-    color: var(--yg-text);
-    font: var(--yg-font-meta);
-  }
   @media (prefers-reduced-motion: no-preference) {
     .yg-tip {
       opacity: 1;
@@ -1242,7 +1197,6 @@
       translate: 0 var(--yg-tip-shift-y);
       scale: 0.97;
     }
-    .yg-anchored-panel:is([data-slot="popover-content"], [data-slot="combobox-content"]),
     .yg-popup-menu,
     .yg-popover {
       animation: none;
@@ -1254,22 +1208,19 @@
         translate var(--yg-layer-exit) var(--yg-settle),
         scale var(--yg-layer-exit) var(--yg-settle);
     }
-    :is(.yg-anchored-panel, .yg-popup-menu, .yg-popover)[data-open] {
+    :is(.yg-popup-menu, .yg-popover)[data-open] {
       transition: opacity var(--yg-motion-layer),
         translate var(--yg-motion-layer),
         scale var(--yg-motion-layer);
     }
-    :is(.yg-anchored-panel, .yg-popup-menu, .yg-popover):is([data-starting-style], [data-ending-style]) {
+    :is(.yg-popup-menu, .yg-popover):is([data-starting-style], [data-ending-style]) {
       opacity: 0;
       translate: 0 var(--yg-menu-shift);
       scale: 0.97;
     }
-    :is(.yg-anchored-panel, .yg-popup-menu, .yg-popover)[data-ending-style] {
+    :is(.yg-popup-menu, .yg-popover)[data-ending-style] {
       pointer-events: none;
     }
-  }
-  @keyframes yg-menu-enter {
-    from { opacity: 0; translate: 0 var(--yg-menu-shift, 0); }
   }
   @keyframes yg-enter {
     from { translate: var(--yg-enter-x, 0) var(--yg-enter-y, 0); }
@@ -1280,8 +1231,7 @@
   @supports not (interpolate-size: allow-keywords) {
     .yg-disclosure[open] > div { animation: yg-reveal var(--yg-layer) var(--yg-settle); }
   }
-  .yg-options [role="option"],
-  :is(.yg-anchored-panel, .yg-popup-menu) :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]),
+  .yg-popup-menu :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]),
   .yg-nav-list a {
     display: flex;
     align-items: center;
@@ -1297,8 +1247,7 @@
     font: var(--yg-font-body);
     cursor: pointer;
   }
-  .yg-options [data-active],
-  :is(.yg-anchored-panel, .yg-popup-menu) :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]):is(:focus, [data-highlighted]) {
+  .yg-popup-menu :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]):is(:focus, [data-highlighted]) {
     background: var(--yg-hover);
     color: var(--yg-text);
   }
@@ -1309,8 +1258,7 @@
     box-shadow: none;
     font-weight: var(--boa-role-weight-ui);
   }
-  .yg-options [aria-disabled="true"],
-  :is(.yg-anchored-panel, .yg-popup-menu) [aria-disabled="true"] {
+  .yg-popup-menu [aria-disabled="true"] {
     color: var(--yg-state-disabled-fg);
     cursor: default;
   }
@@ -2175,7 +2123,6 @@
     .yg-button[data-emphasis="quiet"]:hover:not(:disabled, [aria-disabled="true"]) {
       background: var(--yg-button-quiet-hover);
     }
-    .yg-options [role="option"]:hover:not([aria-disabled="true"]),
     .yg-popup-menu :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]):hover:not([aria-disabled="true"]) {
       background: var(--yg-hover);
     }
@@ -2291,7 +2238,6 @@
     .yg-dialog,
     .yg-popover,
     .yg-popup-menu,
-    .yg-anchored-panel,
     .yg-activity-island-trigger,
     .yg-button[data-emphasis="soft"] {
       border: 1px solid var(--yg-border-chrome);
@@ -2555,9 +2501,8 @@
     pointer-events: none;
   }
 
-  /* Top Layer ToastViewport & ToastStack */
-  .yg-toast-viewport,
-  .yg-toast-top-layer {
+  /* Top Layer ToastViewport */
+  .yg-toast-viewport {
     position: fixed;
     inset: auto var(--boa-space-16) var(--boa-space-16) auto;
     margin: 0;
@@ -2825,7 +2770,6 @@
     .yg-dialog,
     .yg-popover,
     .yg-popup-menu,
-    .yg-anchored-panel,
     .yg-activity-island-trigger,
     .yg-button[data-emphasis="soft"]
   ) {
@@ -2839,9 +2783,6 @@
     .yg-tree-chevron,
     .yg-radio-cards > div > label {
       transition: none;
-    }
-    .yg-status[data-pulse="true"] .yg-status-dot {
-      animation: none;
     }
   }
 }

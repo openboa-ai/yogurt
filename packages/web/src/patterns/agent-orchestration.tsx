@@ -13,40 +13,24 @@ import {
 
 export type AgentSignalTone = "neutral" | "brand" | "success" | "warning" | "danger";
 
-export interface AgentGlyphProps {
-  agent?: AgentVariant;
-  color?: AgentColor;
-  state?: GazeState;
-  size?: number;
-  animated?: boolean;
-  /** Renders a whisper-thin 1px monochrome orbital arc while working (defaults to state === "working"). */
-  showOrbit?: boolean;
-  /** Optional surgical status dot on the silhouette corner. */
-  statusTone?: AgentSignalTone;
-  /** Renders a minimal architectural monochrome beacon representing Board / human oversight. */
-  isBoard?: boolean;
-  label?: string;
-  className?: string;
-}
-
-export function AgentGlyph({
+function AgentNodeMark({
   agent = "arch-sage",
   color,
   state = "ready",
   size = 40,
   animated = true,
-  showOrbit,
-  statusTone,
   isBoard = false,
   label = "",
-  className = "",
-}: AgentGlyphProps) {
-  const orbitActive = !isBoard && (showOrbit ?? state === "working");
-  const stageSize = size + (orbitActive ? 12 : 4);
-
+}: {
+  agent?: AgentVariant;
+  color?: AgentColor;
+  state?: GazeState;
+  size?: number;
+  animated?: boolean;
+  isBoard?: boolean;
+  label?: string;
+}) {
   if (isBoard) {
-    const boardClass = `yg-agent-glyph yg-agent-glyph-board ${className}`.trim();
-    const boardStyle = { inlineSize: size, blockSize: size };
     const boardSvg = (
       <svg viewBox="0 0 36 36" width={size} height={size} aria-hidden="true">
         <rect
@@ -65,69 +49,26 @@ export function AgentGlyph({
     );
     if (label) {
       return (
-        <span className={boardClass} style={boardStyle} role="img" aria-label={label}>
+        <span className="yg-board-marker" role="img" aria-label={label}>
           {boardSvg}
         </span>
       );
     }
     return (
-      <span className={boardClass} style={boardStyle} aria-hidden="true">
+      <span className="yg-board-marker" aria-hidden="true">
         {boardSvg}
       </span>
     );
   }
-
   return (
-    <span
-      className={`yg-agent-glyph ${className}`.trim()}
-      data-state={state}
-      data-orbit={orbitActive ? "true" : "false"}
-      style={cssVars({ "--yg-glyph-size": `${stageSize}px` })}
-    >
-      {orbitActive && (
-        <svg
-          className="yg-agent-glyph-orbit"
-          viewBox="0 0 64 64"
-          width={stageSize}
-          height={stageSize}
-          aria-hidden="true"
-        >
-          <circle
-            cx="32"
-            cy="32"
-            r="29"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="0.75"
-            strokeOpacity="0.16"
-          />
-          <circle
-            cx="32"
-            cy="32"
-            r="29"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.15"
-            strokeLinecap="round"
-            strokeDasharray="36 146"
-          />
-        </svg>
-      )}
-      <span className="yg-agent-glyph-figure">
-        <AgentAvatar
-          agent={agent}
-          color={color}
-          state={state}
-          size={size}
-          animated={animated}
-          label={label}
-        />
-      </span>
-      {statusTone &&
-        (statusTone === "danger" || statusTone === "warning" || statusTone === "brand") && (
-          <span className="yg-agent-glyph-dot" data-tone={statusTone} aria-hidden="true" />
-        )}
-    </span>
+    <AgentAvatar
+      agent={agent}
+      color={color}
+      state={state}
+      size={size}
+      animated={animated}
+      label={label}
+    />
   );
 }
 
@@ -202,12 +143,11 @@ export function AgentRelay({
                   onSelectStep?.(step);
                 }}
               >
-                <AgentGlyph
+                <AgentNodeMark
                   agent={step.agent}
                   color={step.color}
                   state={step.state}
                   size={glyphSize}
-                  showOrbit={step.state === "working"}
                 />
                 <span className="yg-relay-node-meta">
                   <span className="yg-relay-node-name">{step.name}</span>
@@ -216,7 +156,7 @@ export function AgentRelay({
               </button>
             ) : (
               <div className="yg-relay-node" data-board={step.isBoard ? "true" : "false"}>
-                <AgentGlyph
+                <AgentNodeMark
                   agent={step.agent}
                   color={step.color}
                   state={step.state}
@@ -542,7 +482,7 @@ function EnsembleNodeButton({
       onFocus={() => onHover(node.id)}
       onBlur={() => onHover(null)}
     >
-      <AgentGlyph agent={node.agent} color={node.color} state={node.state} size={50} />
+      <AgentNodeMark agent={node.agent} color={node.color} state={node.state} size={50} />
       <span className="yg-ensemble-name">{node.name}</span>
       {node.role && <span className="yg-ensemble-role">{node.role}</span>}
       {node.statusLabel && (
@@ -697,7 +637,7 @@ function MeshCanvasNodeButton({
         </span>
       )}
       <span className="yg-mesh-halo" data-board={node.isBoard ? "true" : "false"}>
-        <AgentGlyph
+        <AgentNodeMark
           agent={node.agent}
           color={node.color}
           state={node.state}
@@ -1078,7 +1018,7 @@ function TrajectorySpineNode({
       }
     >
       {node.ownerAgent && (
-        <AgentGlyph
+        <AgentNodeMark
           agent={node.ownerAgent}
           color={node.ownerColor}
           state={node.ownerState}
@@ -1178,7 +1118,7 @@ function TrajectoryCanvasNode({
     >
       {node.ownerAgent && (
         <div className="yg-trajectory-glyph-col">
-          <AgentGlyph
+          <AgentNodeMark
             agent={node.ownerAgent}
             color={node.ownerColor}
             state={node.ownerState}

@@ -14,7 +14,7 @@ import {
   Status,
   Yogurt,
 } from "@openboa/yogurt";
-import { StreamingReply, TaskList } from "@openboa/yogurt/motion-patterns";
+import { StreamingReply, TaskList } from "@openboa/yogurt/agent-kit";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { CollectionBrowser } from "../../packages/recipes/collection-browser/web";

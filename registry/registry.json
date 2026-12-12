@@ -1153,20 +1153,6 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "agent-glyph",
-      "type": "registry:ui",
-      "title": "AgentGlyph",
-      "description": "Stage a naked live animated agent avatar with an optional monochrome working orbital arc.",
-      "files": [
-        {
-          "path": "ui/agent-glyph.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { AgentGlyph } from \"@openboa/yogurt/agent-glyph\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "agent-relay",
       "type": "registry:ui",
       "title": "AgentRelay",
@@ -1400,20 +1386,6 @@
           "path": "ui/streaming-reply.tsx",
           "type": "registry:ui",
           "content": "\"use client\";\n\nexport { StreamingReply } from \"@openboa/yogurt/streaming-reply\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "thinking-indicator",
-      "type": "registry:ui",
-      "title": "ThinkingIndicator",
-      "description": "Compact three-dot agent reasoning presence indicator.",
-      "files": [
-        {
-          "path": "ui/thinking-indicator.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { ThinkingIndicator } from \"@openboa/yogurt/thinking-indicator\";\n"
         }
       ]
     },
@@ -1764,146 +1736,6 @@
           "target": "@components/blocks/project-sidebar.tsx",
           "type": "registry:component",
           "content": "\"use client\";\n\nimport {\n  Badge,\n  Heading,\n  IconButton,\n  Inline,\n  type Project,\n  ProjectMark,\n  SearchField,\n  SidebarContent,\n  SidebarFooter,\n  SidebarGroup,\n  SidebarHeader,\n  SidebarItem,\n  SidebarSubmenu,\n  Stack,\n  Text,\n} from \"@openboa/yogurt\";\nimport { type ReactNode, useState } from \"react\";\n\ntype Destination = { id: string; title: string; href?: string; unread?: number };\n\nexport function ProjectSidebar({\n  title,\n  mark,\n  sections,\n  currentId,\n  onSelect,\n  onAdd,\n  footer,\n}: {\n  title: string;\n  mark: Project;\n  sections: readonly {\n    id: string;\n    title: string;\n    icon?: ReactNode;\n    items: readonly Destination[];\n  }[];\n  currentId?: string;\n  onSelect?: (id: string) => void;\n  onAdd?: () => void;\n  footer?: ReactNode;\n}) {\n  const [query, setQuery] = useState(\"\");\n  const term = query.trim().toLowerCase();\n  const visible = sections\n    .map((section) => ({\n      ...section,\n      items: section.title.toLowerCase().includes(term)\n        ? section.items\n        : section.items.filter((item) => item.title.toLowerCase().includes(term)),\n    }))\n    .filter((section) => section.items.length > 0);\n\n  return (\n    <>\n      <SidebarHeader compact={<ProjectMark project={mark} label=\"\" size={24} />}>\n        <Stack gap={8}>\n          <Inline gap={8}>\n            <ProjectMark project={mark} label=\"\" size={20} />\n            <Heading level={4}>{title}</Heading>\n          </Inline>\n          <SearchField\n            label=\"Find a view\"\n            placeholder=\"Find a view\"\n            hiddenLabel\n            size=\"compact\"\n            value={query}\n            onValueChange={setQuery}\n          />\n        </Stack>\n      </SidebarHeader>\n      <SidebarContent label={`${title} views`}>\n        <SidebarGroup\n          label=\"Workspace\"\n          action={\n            onAdd && (\n              <IconButton icon=\"plus\" size=\"compact\" label=\"Add project view\" onClick={onAdd} />\n            )\n          }\n        >\n          {visible.map((section) => (\n            <SidebarSubmenu\n              key={section.id}\n              label={section.title}\n              icon={section.icon}\n              containsCurrent={section.items.some((item) => item.id === currentId)}\n              defaultOpen\n            >\n              {section.items.map((item) => (\n                <SidebarItem\n                  key={item.id}\n                  label={item.title}\n                  href={item.href}\n                  active={item.id === currentId}\n                  onSelect={onSelect && (() => onSelect(item.id))}\n                  badge={\n                    item.unread ? (\n                      <Badge aria-label={`${item.unread} unread`}>{item.unread}</Badge>\n                    ) : undefined\n                  }\n                />\n              ))}\n            </SidebarSubmenu>\n          ))}\n          {!visible.length && (\n            <Text variant=\"help\">{term ? \"No matching views.\" : \"No project views yet.\"}</Text>\n          )}\n        </SidebarGroup>\n      </SidebarContent>\n      {footer && <SidebarFooter>{footer}</SidebarFooter>}\n    </>\n  );\n}\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-mention-picker",
-      "type": "registry:ui",
-      "title": "MentionPicker",
-      "description": "Insert a selected person mention while editing a note.",
-      "files": [
-        {
-          "path": "ui/motion-mention-picker.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { MentionPicker } from \"@openboa/yogurt/motion-mention-picker\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-activity-island",
-      "type": "registry:ui",
-      "title": "ActivityIsland",
-      "description": "Reveal short activity details from a compact Top-Layer pill.",
-      "files": [
-        {
-          "path": "ui/motion-activity-island.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { ActivityIsland } from \"@openboa/yogurt/motion-activity-island\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-streaming-reply",
-      "type": "registry:ui",
-      "title": "StreamingReply",
-      "description": "Present an incrementally arriving reply.",
-      "files": [
-        {
-          "path": "ui/motion-streaming-reply.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { StreamingReply } from \"@openboa/yogurt/motion-streaming-reply\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-thinking-indicator",
-      "type": "registry:ui",
-      "title": "ThinkingIndicator",
-      "description": "Signal active reasoning before streamed content appears.",
-      "files": [
-        {
-          "path": "ui/motion-thinking-indicator.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { ThinkingIndicator } from \"@openboa/yogurt/motion-thinking-indicator\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-hold-button",
-      "type": "registry:ui",
-      "title": "HoldButton",
-      "description": "Require a sustained press-and-hold before committing a high-stakes action.",
-      "files": [
-        {
-          "path": "ui/motion-hold-button.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { HoldButton } from \"@openboa/yogurt/motion-hold-button\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-task-list",
-      "type": "registry:ui",
-      "title": "TaskList",
-      "description": "Display multi-step agent execution progress with expandable substeps.",
-      "files": [
-        {
-          "path": "ui/motion-task-list.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { TaskList } from \"@openboa/yogurt/motion-task-list\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-copy-button",
-      "type": "registry:ui",
-      "title": "CopyButton",
-      "description": "Copy supplied text and report the observed result.",
-      "files": [
-        {
-          "path": "ui/motion-copy-button.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { CopyButton } from \"@openboa/yogurt/motion-copy-button\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-file-drop",
-      "type": "registry:ui",
-      "title": "FileDrop",
-      "description": "Select or drop files for a host-managed upload.",
-      "files": [
-        {
-          "path": "ui/motion-file-drop.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { FileDrop } from \"@openboa/yogurt/motion-file-drop\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-meter",
-      "type": "registry:ui",
-      "title": "Meter",
-      "description": "Show observed quota or capacity usage with optional categories.",
-      "files": [
-        {
-          "path": "ui/motion-meter.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { Meter } from \"@openboa/yogurt/motion-meter\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "motion-metric-card",
-      "type": "registry:ui",
-      "title": "MetricCard",
-      "description": "Display tabular KPI figures with currency splitting and market-aware deltas.",
-      "files": [
-        {
-          "path": "ui/motion-metric-card.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { MetricCard } from \"@openboa/yogurt/motion-metric-card\";\n"
         }
       ]
     }

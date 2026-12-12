@@ -1184,15 +1184,6 @@ function AgentConversationExample({ id, variation }: { id: string; variation: bo
       );
     case "agent-avatar":
       return <AgentMotionExample variation={variation} />;
-    case "agent-glyph":
-      return (
-        <Y.Inline gap={20} align="center">
-          <Y.AgentGlyph agent="arch-sage" state="working" size={48} label="Verifier working" />
-          <Y.AgentGlyph agent="pear-ochre" state="thinking" size={48} label="Planner thinking" />
-          <Y.AgentGlyph agent="dome-coral" state="done" size={48} label="Builder verified" />
-          <Y.AgentGlyph isBoard size={40} label="Board Oversight" />
-        </Y.Inline>
-      );
     case "agent-relay":
       return (
         <Y.AgentRelay
@@ -1317,7 +1308,7 @@ function AgentConversationExample({ id, variation }: { id: string; variation: bo
     case "command-bar":
       return (
         <Y.CommandBar
-          leading={<Y.AgentGlyph agent="arch-sage" state="working" size={28} showOrbit={false} />}
+          leading={<Y.AgentAvatar agent="arch-sage" state="working" size={28} />}
           value={query}
           onChange={setQuery}
           onSubmit={() => {

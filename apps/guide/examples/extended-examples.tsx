@@ -524,8 +524,6 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
           active
         />
       );
-    case "thinking-indicator":
-      return <Y.ThinkingIndicator label="Reviewing token contrast" />;
     case "task-list":
       return (
         <Y.TaskList

@@ -254,7 +254,7 @@ test("yogurt check catches consumer token fallbacks, font floor, off-scale radii
   assert.match(checkProject(consumer, kit), /1 declared surfaces/);
 });
 
-test("dead CSS guard rejects purged Carousel, Count, and Quantity selectors, keyframes, and custom properties", () => {
+test("dead CSS guard rejects purged legacy selectors, keyframes, and custom properties", () => {
   for (const file of readdirSync(join(kit, "design/styles")).filter(
     (f) => f.endsWith(".css") && (f.startsWith("ui") || f === "core.css" || f === "agent-kit.css"),
   )) {
@@ -267,10 +267,15 @@ test("dead CSS guard rejects purged Carousel, Count, and Quantity selectors, key
     ".yg-button { padding: var(--yg-quantity-card-inset); }",
     ".yg-carousel-track { display: flex; }",
     ".yg-count { font-size: 12px; }",
+    ".yg-thinking { display: flex; }",
+    ".yg-agent-glyph { display: grid; }",
+    ".yg-toast-stack { display: grid; }",
+    ".yg-spring-caret { width: 2px; }",
+    ".yg-eye { transform: none; }",
   ]) {
     assert.throws(
       () => assertNoPurgedCss("ui-catalog-parts.css", sample),
-      /contains dead CSS from purged Carousel\/Count\/Quantity/,
+      /contains dead CSS from purged legacy components/,
       `Expected purged CSS guard to reject: ${sample}`,
     );
   }

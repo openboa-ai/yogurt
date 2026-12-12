@@ -75,22 +75,3 @@ export function StreamingReply({ value, active = false }: { value: string; activ
     </div>
   );
 }
-
-export function ThinkingIndicator({
-  label = "Thinking",
-  active = true,
-}: {
-  label?: string;
-  active?: boolean;
-}) {
-  if (!active) return null;
-  return (
-    <div className="yg-thinking" role="status" aria-label={label}>
-      <span className="yg-thinking-dots" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </span>
-    </div>
-  );
-}

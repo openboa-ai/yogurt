@@ -276,9 +276,6 @@
     color: var(--yg-muted);
   }
 
-  .yg-bars { min-inline-size: 0; }
-  .yg-bars :is(figcaption, small) { overflow-wrap: break-word; }
-
   @media (prefers-reduced-motion: reduce) {
     .yg-chart summary {
       transition: none;

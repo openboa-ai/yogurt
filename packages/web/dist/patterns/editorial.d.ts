@@ -41,18 +41,6 @@ export declare function PageHeader({ title, detail, eyebrow, subtitle, leading, 
 export declare function Spinner({ label }: {
     label?: string;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function ToastStack({ items, onDismiss, label, presentation, defaultExpanded, swipe, topLayer, }: {
-    items: {
-        id: string;
-        message: string;
-    }[];
-    onDismiss: (id: string) => void;
-    label?: string;
-    presentation?: "list" | "stacked";
-    defaultExpanded?: boolean;
-    swipe?: boolean;
-    topLayer?: boolean;
-}): import("react/jsx-runtime").JSX.Element;
 declare const avatarSizes: {
     readonly compact: 26;
     readonly regular: 36;

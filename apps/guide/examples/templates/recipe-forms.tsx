@@ -1,5 +1,4 @@
 import * as Y from "@openboa/yogurt";
-import { FileDrop } from "@openboa/yogurt/motion-patterns";
 import { useState } from "react";
 import type { Recipe } from "./recipes";
 
@@ -231,7 +230,7 @@ export function FormRecipe({ recipe }: { recipe: Recipe }) {
     case "upload-file":
       return (
         <Y.Stack gap={12}>
-          <FileDrop
+          <Y.FileDrop
             label="Choose a file"
             onFiles={setFiles}
             progress={files.length ? 1 : undefined}

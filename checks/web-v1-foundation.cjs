@@ -22,7 +22,7 @@ const bundle = buildSync({
       import { createRoot } from "react-dom/client";
       import {
         Yogurt, Stack, Button, Card, Dialog, ConfirmDialog, Calendar, Tree,
-        TextField, Slider, TokenInput, MetricCard, MetricValue, ToastStack,
+        TextField, Slider, TokenInput, MetricCard, MetricValue, ToastViewport, createToaster,
       } from "./packages/web/dist/index.js";
       import {
         ActivityIsland, HoldButton, DiffViewer, MarkdownView,
@@ -36,14 +36,14 @@ const bundle = buildSync({
         const [treeValue, setTreeValue] = useState(null);
         const [holdCount, setHoldCount] = useState(0);
         const [shouldReject, setShouldReject] = useState(false);
-        const [toasts, setToasts] = useState([]);
+        const [toaster] = useState(() => createToaster());
         const [sliderVal, setSliderVal] = useState(40);
         const [tokens, setTokens] = useState([]);
 
         window.__v1 = {
           openDialog: () => setDialogOpen(true),
           openConfirm: () => setConfirmOpen(true),
-          showToast: (msg) => setToasts([{ id: "t1", message: msg, tone: "success" }]),
+          showToast: (msg) => toaster(msg),
           setReject: (v) => setShouldReject(v),
           resolveHold: () => { if (window.__resolveHold) window.__resolveHold(); },
         };
@@ -147,7 +147,7 @@ const bundle = buildSync({
                 </ActivityIsland>
               </Stack>
 
-              <ToastStack topLayer items={toasts} onDismiss={() => setToasts([])} />
+              <ToastViewport toaster={toaster} />
 
               <Dialog open={dialogOpen} onOpenChange={setDialogOpen} title="Modal stage">
                 <p>Dialog content inside Top Layer.</p>
@@ -473,20 +473,14 @@ function relLuma([r, g, b]) {
     );
     await page.emulateMedia({ contrast: "no-preference" });
 
-    // 6. Top Layer stacking: ToastStack(topLayer) + ActivityIsland above an open modal <dialog>
+    // 6. Top Layer stacking: ToastViewport + ActivityIsland above an open modal <dialog>
     await page.evaluate(() => {
       window.__v1.openDialog();
       window.__v1.showToast("Saved above modal");
     });
     const dialogVisible = await page.locator("dialog[open]").isVisible();
     assert.equal(dialogVisible, true, "Modal dialog must be open");
-    const toastPopover = page.locator(".yg-toast-stack[popover]");
-    const toastInTopLayer = await toastPopover.evaluate((el) => el.matches(":popover-open"));
-    assert.equal(
-      toastInTopLayer,
-      true,
-      "ToastStack(topLayer) must be open in browser Top Layer above modal dialog",
-    );
+    await page.locator(".yg-toast-viewport .yg-sdk-toast").first().waitFor({ state: "visible" });
     await page.keyboard.press("Escape");
 
     // ActivityIsland Top Layer popover

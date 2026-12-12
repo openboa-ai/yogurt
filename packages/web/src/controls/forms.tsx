@@ -246,23 +246,6 @@ function cancelImperativeOverflow(
   }
 }
 
-export function SpringTextInput({
-  value,
-  defaultValue,
-  onSelect,
-  ...props
-}: Omit<ComponentProps<"input">, "size">) {
-  return (
-    <SDKInput
-      {...props}
-      value={value == null ? undefined : String(value)}
-      defaultValue={defaultValue == null ? undefined : String(defaultValue)}
-      render={onSelect ? <input onSelect={onSelect} /> : undefined}
-      onValueChange={(next, details) => cancelImperativeOverflow(next, details, props.maxLength)}
-    />
-  );
-}
-
 export function TextField({
   id,
   label,
@@ -273,16 +256,12 @@ export function TextField({
   className,
   value,
   defaultValue,
-  motion,
+  motion: _motion,
   busy,
   size = "regular",
+  onSelect,
   ...props
 }: InputProps) {
-  const useSpring =
-    motion === "spring" &&
-    (props.type ?? "text") === "text" &&
-    !Array.isArray(value) &&
-    !Array.isArray(defaultValue);
   return (
     <Field {...{ id, label, help, error, layout, hiddenLabel }}>
       {(binding) => {
@@ -294,30 +273,19 @@ export function TextField({
             className={cx("yg-input", `yg-input-size-${size}`, className)}
             data-busy={busy || undefined}
           >
-            {useSpring ? (
-              <SpringTextInput
-                {...props}
-                {...binding}
-                aria-busy={ariaBusy}
-                aria-describedby={ariaDescribedBy}
-                aria-invalid={ariaInvalid}
-                value={value}
-                defaultValue={defaultValue}
-              />
-            ) : (
-              <SDKInput
-                {...props}
-                {...binding}
-                aria-busy={ariaBusy}
-                aria-describedby={ariaDescribedBy}
-                aria-invalid={ariaInvalid}
-                value={value == null ? undefined : String(value)}
-                defaultValue={defaultValue == null ? undefined : String(defaultValue)}
-                onValueChange={(next, details) =>
-                  cancelImperativeOverflow(next, details, props.maxLength)
-                }
-              />
-            )}
+            <SDKInput
+              {...props}
+              {...binding}
+              aria-busy={ariaBusy}
+              aria-describedby={ariaDescribedBy}
+              aria-invalid={ariaInvalid}
+              render={onSelect ? <input onSelect={onSelect} /> : undefined}
+              value={value == null ? undefined : String(value)}
+              defaultValue={defaultValue == null ? undefined : String(defaultValue)}
+              onValueChange={(next, details) =>
+                cancelImperativeOverflow(next, details, props.maxLength)
+              }
+            />
             {busy && <span className="yg-spinner" aria-hidden="true" />}
           </SDKInputGroup>
         );

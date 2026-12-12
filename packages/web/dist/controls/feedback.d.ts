@@ -66,7 +66,7 @@ export declare function Toast({ message, onDismiss, tone, }: {
     tone?: "neutral" | "success" | "warning" | "danger";
 }): import("react/jsx-runtime").JSX.Element;
 export declare function ToastViewport({ toaster, label, className, }: {
-    toaster?: ReturnType<typeof createToaster>;
+    toaster?: ReturnType<typeof createToaster<ReactNode>>;
     label?: string;
     className?: string;
 }): import("react/jsx-runtime").JSX.Element;

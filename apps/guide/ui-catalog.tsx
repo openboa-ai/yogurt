@@ -30,7 +30,6 @@ import {
 import blocks from "../../catalog/blocks.json";
 import catalog from "../../catalog/components.json";
 import motion from "../../catalog/motion.json";
-import motionCatalog from "../../catalog/motion-components.json";
 import specimenLayout from "../../catalog/specimens/layout.json";
 import brandTokens from "../../design/tokens/brand.json";
 import { BrandTokens } from "./brand-tokens";
@@ -59,28 +58,7 @@ function previewLayout(entry: { id: string; family: string }) {
   return "field";
 }
 const previewName = (id: string) => (id[0]?.toUpperCase() ?? "") + id.slice(1).replaceAll("-", " ");
-const motionFamily: Record<string, string> = {
-  "motion-copy-button": "Actions",
-  "motion-hold-button": "Decisions",
-  "motion-mention-picker": "Identity & conversation",
-  "motion-file-drop": "Forms",
-  "motion-meter": "Feedback",
-  "motion-metric-card": "Data",
-  "motion-activity-island": "Agent orchestration",
-  "motion-streaming-reply": "Identity & conversation",
-  "motion-thinking-indicator": "Identity & conversation",
-  "motion-task-list": "Workspaces",
-};
-const emptyCombineWith: string[] = [];
-const motionEntries = motionCatalog.components
-  .filter((component) => component.examples.length)
-  .map((component) => ({
-    ...component,
-    family: motionFamily[component.id] ?? "Feedback",
-    description: component.guidance.useWhen,
-    guidance: { ...component.guidance, combineWith: emptyCombineWith },
-  }));
-const offlineEntries = [...entries, ...motionEntries];
+const offlineEntries = [...entries];
 const hostedEntries = [...catalog];
 const searchIndex = offlineEntries.map((entry) => {
   const names = [entry.name, entry.family, entry.id, ...(componentPreviews[entry.id] ?? [])].map(
@@ -325,7 +303,6 @@ function SpecimenStage({
   motionPreview?: ComponentType<{ id: string }>;
 }) {
   const ScopedExample = scopedExamples[id];
-  const motionExampleId = "examples" in entry ? entry.examples[0] : undefined;
 
   const attachPreviewRef = useCallback(
     (container: HTMLDivElement | null) => {
@@ -341,7 +318,6 @@ function SpecimenStage({
     if (MotionPreview && activePreview) return <MotionPreview id={activePreview} />;
     if (entry.family === "Blocks") return <BlockExample id={id} />;
     if (ScopedExample) return <ScopedExample id={id} />;
-    if (MotionPreview && motionExampleId) return <MotionPreview id={motionExampleId} />;
     return <Example id={id} />;
   }
 

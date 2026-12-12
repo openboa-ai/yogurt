@@ -31,7 +31,7 @@ Of the 125 component IDs, **58** have the additional, explicitly linked focused 
 | `keypad` | `web-keypad-foundation.cjs` (retired) |
 | `tooltip` | [web-tooltip-motion.cjs](../../../../checks/web-tooltip-motion.cjs) |
 | `composer` | [web-composer-foundation.cjs](../../../../checks/web-composer-foundation.cjs) |
-| `toast-stack` | [web-toast-exit.cjs](../../../../checks/web-toast-exit.cjs) |
+| `toast-stack` | `web-toast-exit.cjs` (retired) |
 | `top` | [web-top-spacing.cjs](../../../../checks/web-top-spacing.cjs) |
 | `disclosure-row`, `skeleton` | [web-disclosure-motion.cjs](../../../../checks/web-disclosure-motion.cjs) |
 | `sidebar`, `sidebar-layout` | [web-sidebar-motion-feedback.cjs](../../../../checks/web-sidebar-motion-feedback.cjs) |

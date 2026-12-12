@@ -1988,31 +1988,6 @@
     "densitySupport": true
   },
   {
-    "id": "agent-glyph",
-    "name": "AgentGlyph",
-    "family": "Agent orchestration",
-    "module": "agent-orchestration",
-    "description": "Stage a naked live animated agent avatar with an optional monochrome working orbital arc.",
-    "guidance": {
-      "useWhen": "Present a live autonomous employee directly on a neutral canvas without decorative framing.",
-      "combineWith": [
-        "agent-avatar",
-        "agent-relay",
-        "agent-mesh"
-      ],
-      "avoid": "Do not encase an agent avatar in rectangular cards, glass boxes, or clip masks.",
-      "verify": [
-        "live motion state",
-        "working orbital arc",
-        "reduced motion"
-      ]
-    },
-    "tier": "agent-kit",
-    "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
-  },
-  {
     "id": "agent-relay",
     "name": "AgentRelay",
     "family": "Agent orchestration",
@@ -2021,7 +1996,6 @@
     "guidance": {
       "useWhen": "Show who handed work to whom and what stage awaits approval inside a briefing, decision folio, or work header.",
       "combineWith": [
-        "agent-glyph",
         "card",
         "button"
       ],
@@ -2046,7 +2020,6 @@
     "guidance": {
       "useWhen": "Visualize an autonomous organization as a living ensemble or full-bleed interactive collaboration canvas.",
       "combineWith": [
-        "agent-glyph",
         "trajectory-graph",
         "command-bar"
       ],
@@ -2071,7 +2044,6 @@
     "guidance": {
       "useWhen": "Inspect multi-stage work dependencies, blockers, and downstream unblock impact across an initiative.",
       "combineWith": [
-        "agent-glyph",
         "agent-mesh",
         "segmented-control"
       ],
@@ -2096,7 +2068,6 @@
     "guidance": {
       "useWhen": "Provide direct executive dispatch or initiative creation in a dedicated footer slot below a calm workspace.",
       "combineWith": [
-        "agent-glyph",
         "dialog",
         "confirm-dialog"
       ],
@@ -2426,36 +2397,12 @@
     "guidance": {
       "useWhen": "Present live token output while an agent response is actively streaming.",
       "combineWith": [
-        "message",
-        "thinking-indicator"
+        "message"
       ],
       "avoid": "Do not imply completion while the host still reports streaming active.",
       "verify": [
         "streaming",
         "interruption",
-        "reduced motion"
-      ]
-    },
-    "tier": "agent-kit",
-    "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
-  },
-  {
-    "id": "thinking-indicator",
-    "name": "ThinkingIndicator",
-    "family": "Identity & conversation",
-    "module": "motion-conversation",
-    "description": "Compact three-dot agent reasoning presence indicator.",
-    "guidance": {
-      "useWhen": "Signal active reasoning before streamed reply text begins.",
-      "combineWith": [
-        "streaming-reply",
-        "transcript"
-      ],
-      "avoid": "Do not leave visible after the turn finishes or fails.",
-      "verify": [
-        "active",
         "reduced motion"
       ]
     },

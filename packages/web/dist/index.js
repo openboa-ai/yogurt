@@ -23,7 +23,21 @@ import {
   Slider,
   Toggle,
   ToggleGroup
-} from "./shared/chunk-IFQYD4PS.js";
+} from "./shared/chunk-T7HMNDAW.js";
+import {
+  Chart,
+  DataTable,
+  Legend,
+  MINUS_SIGN,
+  MetricCard,
+  MetricValue,
+  RecordFacts,
+  Table,
+  formatCurrencyParts,
+  formatDelta,
+  formatNumber,
+  normalizeMinusSign
+} from "./shared/chunk-V6GFSBED.js";
 import {
   FreeCultureTray,
   HonestRealityTray,
@@ -34,7 +48,22 @@ import {
   MarkdownView,
   extractMarkdownToc,
   parseUnifiedDiff
-} from "./shared/chunk-HEIBNBTB.js";
+} from "./shared/chunk-3JBB3M56.js";
+import {
+  ActivityIsland
+} from "./shared/chunk-LYNZRS32.js";
+import {
+  HoldButton
+} from "./shared/chunk-GPW4IBTJ.js";
+import {
+  MentionPicker
+} from "./shared/chunk-XFIWPHEB.js";
+import {
+  StreamingReply
+} from "./shared/chunk-UT54YBYV.js";
+import {
+  TaskList
+} from "./shared/chunk-GZVPFMRO.js";
 import {
   RoutineRow,
   WorkEvent
@@ -42,14 +71,14 @@ import {
 import {
   Composer,
   VoiceControl
-} from "./shared/chunk-OEG73RWV.js";
+} from "./shared/chunk-XKTLZQ3W.js";
+import "./shared/chunk-WOCLHERA.js";
 import {
-  AgentGlyph,
   AgentMesh,
   AgentRelay,
   CommandBar,
   TrajectoryGraph
-} from "./shared/chunk-AQNBEOSO.js";
+} from "./shared/chunk-ZRJSG6QV.js";
 import {
   AgentRow,
   RuntimePanel,
@@ -89,20 +118,24 @@ import {
   ListHeader,
   PageHeader,
   Spinner,
-  ToastStack,
   Trace
-} from "./shared/chunk-LBACWHPS.js";
+} from "./shared/chunk-AEULDAQB.js";
 import {
   ConfirmDialog,
   Receipt
 } from "./shared/chunk-OJQ5LJMD.js";
 import {
-  EmptyResult,
-  FilterBar,
-  List,
-  ListRow,
-  SelectionList
-} from "./shared/chunk-WRUYRPE4.js";
+  Badge,
+  Meter,
+  Notice,
+  Progress,
+  Skeleton,
+  Status,
+  Toast,
+  ToastViewport,
+  createToaster,
+  toast
+} from "./shared/chunk-UZ5J2RQ3.js";
 import {
   ActionMenu,
   Dialog,
@@ -116,55 +149,19 @@ import {
   TooltipArrow
 } from "./shared/chunk-FLHUGV72.js";
 import {
+  EmptyResult,
+  FilterBar,
+  List,
+  ListRow,
+  SelectionList
+} from "./shared/chunk-5O3YKFH7.js";
+import {
   Breadcrumb,
   Link,
   Pagination,
   SegmentedControl,
   Tabs
 } from "./shared/chunk-A7FNNAER.js";
-import {
-  Chart,
-  DataTable,
-  Legend,
-  MINUS_SIGN,
-  MetricCard,
-  MetricValue,
-  RecordFacts,
-  Table,
-  formatCurrencyParts,
-  formatDelta,
-  formatNumber,
-  normalizeMinusSign
-} from "./shared/chunk-V6GFSBED.js";
-import {
-  TaskList
-} from "./shared/chunk-GZVPFMRO.js";
-import {
-  ActivityIsland
-} from "./shared/chunk-LYNZRS32.js";
-import {
-  HoldButton
-} from "./shared/chunk-GPW4IBTJ.js";
-import {
-  MentionPicker
-} from "./shared/chunk-XFIWPHEB.js";
-import {
-  StreamingReply,
-  ThinkingIndicator
-} from "./shared/chunk-7KRGBEIE.js";
-import "./shared/chunk-WOCLHERA.js";
-import {
-  Badge,
-  Meter,
-  Notice,
-  Progress,
-  Skeleton,
-  Status,
-  Toast,
-  ToastViewport,
-  createToaster,
-  toast
-} from "./shared/chunk-UZ5J2RQ3.js";
 import {
   BinaryGate,
   CalibratedVernier,
@@ -186,12 +183,11 @@ import {
   RadioGroup,
   SearchField,
   Select,
-  SpringTextInput,
   Switch,
   TextField,
   Textarea,
   TokenInput
-} from "./shared/chunk-QEKRQNLT.js";
+} from "./shared/chunk-YY32STRM.js";
 import {
   words
 } from "./shared/chunk-5GJUJT3P.js";
@@ -229,7 +225,6 @@ export {
   Activity,
   ActivityIsland,
   AgentAvatar,
-  AgentGlyph,
   AgentMesh,
   AgentRelay,
   AgentRow,
@@ -340,7 +335,6 @@ export {
   Skeleton,
   Slider,
   Spinner,
-  SpringTextInput,
   Stack,
   Status,
   StreamingReply,
@@ -352,10 +346,8 @@ export {
   Text,
   TextField,
   Textarea,
-  ThinkingIndicator,
   ThreadRow,
   Toast,
-  ToastStack,
   ToastViewport,
   Toggle,
   ToggleGroup,

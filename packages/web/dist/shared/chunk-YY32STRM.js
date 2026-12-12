@@ -167,23 +167,6 @@ function cancelImperativeOverflow(next, details, maxLength) {
     details.cancel();
   }
 }
-function SpringTextInput({
-  value,
-  defaultValue,
-  onSelect,
-  ...props
-}) {
-  return /* @__PURE__ */ jsx(
-    SDKInput,
-    {
-      ...props,
-      value: value == null ? void 0 : String(value),
-      defaultValue: defaultValue == null ? void 0 : String(defaultValue),
-      render: onSelect ? /* @__PURE__ */ jsx("input", { onSelect }) : void 0,
-      onValueChange: (next, details) => cancelImperativeOverflow(next, details, props.maxLength)
-    }
-  );
-}
 function TextField({
   id,
   label,
@@ -194,12 +177,12 @@ function TextField({
   className,
   value,
   defaultValue,
-  motion,
+  motion: _motion,
   busy,
   size = "regular",
+  onSelect,
   ...props
 }) {
-  const useSpring = motion === "spring" && (props.type ?? "text") === "text" && !Array.isArray(value) && !Array.isArray(defaultValue);
   return /* @__PURE__ */ jsx(Field, { ...{ id, label, help, error, layout, hiddenLabel }, children: (binding) => {
     const ariaBusy = busy || props["aria-busy"];
     const ariaDescribedBy = describedBy(props["aria-describedby"], binding["aria-describedby"]);
@@ -210,18 +193,7 @@ function TextField({
         className: cx("yg-input", `yg-input-size-${size}`, className),
         "data-busy": busy || void 0,
         children: [
-          useSpring ? /* @__PURE__ */ jsx(
-            SpringTextInput,
-            {
-              ...props,
-              ...binding,
-              "aria-busy": ariaBusy,
-              "aria-describedby": ariaDescribedBy,
-              "aria-invalid": ariaInvalid,
-              value,
-              defaultValue
-            }
-          ) : /* @__PURE__ */ jsx(
+          /* @__PURE__ */ jsx(
             SDKInput,
             {
               ...props,
@@ -229,6 +201,7 @@ function TextField({
               "aria-busy": ariaBusy,
               "aria-describedby": ariaDescribedBy,
               "aria-invalid": ariaInvalid,
+              render: onSelect ? /* @__PURE__ */ jsx("input", { onSelect }) : void 0,
               value: value == null ? void 0 : String(value),
               defaultValue: defaultValue == null ? void 0 : String(defaultValue),
               onValueChange: (next, details) => cancelImperativeOverflow(next, details, props.maxLength)
@@ -1248,7 +1221,6 @@ export {
   Field,
   FieldGroup,
   FormRow,
-  SpringTextInput,
   TextField,
   SearchField,
   Textarea,

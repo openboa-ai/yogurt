@@ -58,19 +58,7 @@ function StreamingReply({ value, active = false }) {
     }
   ) });
 }
-function ThinkingIndicator({
-  label = "Thinking",
-  active = true
-}) {
-  if (!active) return null;
-  return /* @__PURE__ */ jsx("div", { className: "yg-thinking", role: "status", "aria-label": label, children: /* @__PURE__ */ jsxs("span", { className: "yg-thinking-dots", "aria-hidden": "true", children: [
-    /* @__PURE__ */ jsx("i", {}),
-    /* @__PURE__ */ jsx("i", {}),
-    /* @__PURE__ */ jsx("i", {})
-  ] }) });
-}
 
 export {
-  StreamingReply,
-  ThinkingIndicator
+  StreamingReply
 };

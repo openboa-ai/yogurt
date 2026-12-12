@@ -1,13 +1,13 @@
 export { AgentAvatar, type AgentColor, type AgentVariant, type GazeState, getAgentFamily, Message, Transcript, } from "./identity/identity.js";
 export { LIVING_CULTURE_FORMS, LIVING_CULTURE_PIGMENTS, LIVING_CULTURE_PROP_LABELS, LIVING_CULTURE_PROPS, LivingCultureAvatar, type LivingCultureAvatarProps, type LivingCultureForm, type LivingCulturePigment, type LivingCultureProp, type LivingCulturePropInput, type LivingCultureState, type ResolvedLivingCulture, resolveLivingCulture, } from "./identity/living-culture.js";
-export { AgentGlyph, type AgentGlyphProps, AgentMesh, type AgentMeshEdge, type AgentMeshEdgeKind, type AgentMeshNode, type AgentMeshProps, AgentRelay, type AgentRelayProps, type AgentRelayStep, type AgentSignalTone, CommandBar, type CommandBarMode, type CommandBarProps, type TrajectoryEdge, type TrajectoryEdgeKind, TrajectoryGraph, type TrajectoryGraphProps, type TrajectoryNode, } from "./patterns/agent-orchestration.js";
+export { AgentMesh, type AgentMeshEdge, type AgentMeshEdgeKind, type AgentMeshNode, type AgentMeshProps, AgentRelay, type AgentRelayProps, type AgentRelayStep, type AgentSignalTone, CommandBar, type CommandBarMode, type CommandBarProps, type TrajectoryEdge, type TrajectoryEdgeKind, TrajectoryGraph, type TrajectoryGraphProps, type TrajectoryNode, } from "./patterns/agent-orchestration.js";
 export { type AgentPresence, AgentRow, type AgentSummary, RuntimePanel, type RuntimeState, } from "./patterns/agent-workspace.js";
 export { type FreeCultureItem, FreeCultureTray, type FreeCultureTrayProps, HonestRealityTray, type HonestRealityTrayProps, QuantizedLedger, type QuantizedLedgerProps, type QuantizedLedgerRow, } from "./patterns/atelier-instruments.js";
 export { Composer, type ComposerContextChip, type ComposerTool, type DraftAttachment, VoiceControl, type VoiceState, } from "./patterns/composer.js";
 export { Receipt, type ReceiptRecord } from "./patterns/decisions.js";
 export { Trace, type TraceEvent } from "./patterns/editorial.js";
 export { HoldButton, type HoldButtonProps } from "./patterns/motion-confirm.js";
-export { StreamingReply, ThinkingIndicator } from "./patterns/motion-conversation.js";
+export { StreamingReply } from "./patterns/motion-conversation.js";
 export { MentionPicker } from "./patterns/motion-inputs.js";
 export { ActivityIsland, type ActivityIslandProps } from "./patterns/motion-status.js";
 export { TaskList, type TaskListItem } from "./patterns/motion-task-list.js";

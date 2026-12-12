@@ -25,8 +25,6 @@ export {
   resolveLivingCulture,
 } from "./identity/living-culture.js";
 export {
-  AgentGlyph,
-  type AgentGlyphProps,
   AgentMesh,
   type AgentMeshEdge,
   type AgentMeshEdgeKind,
@@ -73,7 +71,7 @@ export {
 export { Receipt, type ReceiptRecord } from "./patterns/decisions.js";
 export { Trace, type TraceEvent } from "./patterns/editorial.js";
 export { HoldButton, type HoldButtonProps } from "./patterns/motion-confirm.js";
-export { StreamingReply, ThinkingIndicator } from "./patterns/motion-conversation.js";
+export { StreamingReply } from "./patterns/motion-conversation.js";
 export { MentionPicker } from "./patterns/motion-inputs.js";
 export { ActivityIsland, type ActivityIslandProps } from "./patterns/motion-status.js";
 export { TaskList, type TaskListItem } from "./patterns/motion-task-list.js";

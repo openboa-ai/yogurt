@@ -62,7 +62,7 @@
     .yg-switch [role="switch"] > span {
       transition: transform var(--yg-motion-settle), background-color var(--yg-motion-settle);
     }
-    :is(.yg-radio [role="radio"], .yg-rating label) {
+    .yg-radio [role="radio"] {
       transition: background-color var(--yg-change) var(--yg-settle), color var(--yg-change) var(--yg-settle);
     }
     .yg-radio [role="radio"] > span {
@@ -216,7 +216,6 @@
     .yg-checkbox [role="checkbox"],
     .yg-radio [role="radio"],
     .yg-toggle-item,
-    .yg-rating label,
     .yg-otp-slots > span,
     .yg-progress-track > span {
       transition: none;
@@ -236,8 +235,6 @@
     .yg-popup-menu :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]) {
       transition: background-color var(--yg-motion-indicator), color var(--yg-motion-indicator);
     }
-    .yg-flyout [role="menuitem"],
-    .yg-flyout a,
     .yg-command-list [role="option"] {
       transition: background-color var(--yg-motion-indicator), color var(--yg-motion-indicator);
     }
@@ -262,15 +259,9 @@
     }
 
     :is(.yg-row, .yg-workspace-row-body, .yg-agent-row, .yg-nav-list a, .yg-attachment,
-        .yg-sidebar-item-row a, .yg-sidebar-item-row button, .yg-table-sort,
-        .yg-options [role="option"], .yg-anchored-panel [role="menuitem"]) {
+        .yg-sidebar-item-row a, .yg-sidebar-item-row button, .yg-table-sort) {
       transition: background-color var(--yg-press) var(--yg-settle),
         border-color var(--yg-press) var(--yg-settle);
-    }
-
-    .yg-flyout[data-state="open"] {
-      transform-origin: var(--transform-origin, top center);
-      animation: yg-floating-arrive var(--yg-motion-layer);
     }
 
     .yg-accordion-content {

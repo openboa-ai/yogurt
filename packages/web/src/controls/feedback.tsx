@@ -437,7 +437,7 @@ export function ToastViewport({
   label = "Notifications",
   className,
 }: {
-  toaster?: ReturnType<typeof createToaster>;
+  toaster?: ReturnType<typeof createToaster<ReactNode>>;
   label?: string;
   className?: string;
 }) {

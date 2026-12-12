@@ -1,8 +1,7 @@
 "use client";
 import {
-  Field,
-  SpringTextInput
-} from "./chunk-QEKRQNLT.js";
+  Field
+} from "./chunk-YY32STRM.js";
 import {
   Icon,
   advanceSprings,
@@ -362,25 +361,13 @@ function nextHorizontalIndex(key, index, length, rtl) {
 function InputGroupControl({
   input,
   binding,
-  sharedInput,
-  motion
+  sharedInput
 }) {
   if (!sharedInput) {
     return /* @__PURE__ */ jsx2("input", { ...input, ...binding });
   }
   const ariaInvalid = binding["aria-invalid"] ?? input["aria-invalid"];
   const ariaDescribedBy = mergeDescribedBy(input["aria-describedby"], binding["aria-describedby"]);
-  if (motion === "spring" && (input.type ?? "text") === "text") {
-    return /* @__PURE__ */ jsx2(
-      SpringTextInput,
-      {
-        ...input,
-        ...binding,
-        "aria-invalid": ariaInvalid,
-        "aria-describedby": ariaDescribedBy
-      }
-    );
-  }
   const { onSelect, ...sharedProps } = input;
   return /* @__PURE__ */ jsx2(
     SDKInput,
@@ -404,7 +391,7 @@ function InputGroup({
   error,
   id,
   size = "featured",
-  motion,
+  motion: _motion,
   containerClassName,
   ...input
 }) {
@@ -415,15 +402,7 @@ function InputGroup({
       className: cx("yg-input yg-input-group", `yg-input-size-${size}`, containerClassName),
       children: [
         leading,
-        /* @__PURE__ */ jsx2(
-          InputGroupControl,
-          {
-            input,
-            binding,
-            sharedInput,
-            motion
-          }
-        ),
+        /* @__PURE__ */ jsx2(InputGroupControl, { input, binding, sharedInput }),
         trailing
       ]
     }

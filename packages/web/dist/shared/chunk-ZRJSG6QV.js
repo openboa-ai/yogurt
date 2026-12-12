@@ -13,23 +13,16 @@ import { Input as SDKInput } from "@ui-sdk/react/input";
 import { Toggle as SDKToggle } from "@ui-sdk/react/toggle";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { jsx, jsxs } from "react/jsx-runtime";
-function AgentGlyph({
+function AgentNodeMark({
   agent = "arch-sage",
   color,
   state = "ready",
   size = 40,
   animated = true,
-  showOrbit,
-  statusTone,
   isBoard = false,
-  label = "",
-  className = ""
+  label = ""
 }) {
-  const orbitActive = !isBoard && (showOrbit ?? state === "working");
-  const stageSize = size + (orbitActive ? 12 : 4);
   if (isBoard) {
-    const boardClass = `yg-agent-glyph yg-agent-glyph-board ${className}`.trim();
-    const boardStyle = { inlineSize: size, blockSize: size };
     const boardSvg = /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 36 36", width: size, height: size, "aria-hidden": "true", children: [
       /* @__PURE__ */ jsx(
         "rect",
@@ -48,68 +41,19 @@ function AgentGlyph({
       /* @__PURE__ */ jsx("circle", { cx: "18", cy: "18", r: "4", fill: "currentColor" })
     ] });
     if (label) {
-      return /* @__PURE__ */ jsx("span", { className: boardClass, style: boardStyle, role: "img", "aria-label": label, children: boardSvg });
+      return /* @__PURE__ */ jsx("span", { className: "yg-board-marker", role: "img", "aria-label": label, children: boardSvg });
     }
-    return /* @__PURE__ */ jsx("span", { className: boardClass, style: boardStyle, "aria-hidden": "true", children: boardSvg });
+    return /* @__PURE__ */ jsx("span", { className: "yg-board-marker", "aria-hidden": "true", children: boardSvg });
   }
-  return /* @__PURE__ */ jsxs(
-    "span",
+  return /* @__PURE__ */ jsx(
+    AgentAvatar,
     {
-      className: `yg-agent-glyph ${className}`.trim(),
-      "data-state": state,
-      "data-orbit": orbitActive ? "true" : "false",
-      style: cssVars({ "--yg-glyph-size": `${stageSize}px` }),
-      children: [
-        orbitActive && /* @__PURE__ */ jsxs(
-          "svg",
-          {
-            className: "yg-agent-glyph-orbit",
-            viewBox: "0 0 64 64",
-            width: stageSize,
-            height: stageSize,
-            "aria-hidden": "true",
-            children: [
-              /* @__PURE__ */ jsx(
-                "circle",
-                {
-                  cx: "32",
-                  cy: "32",
-                  r: "29",
-                  fill: "none",
-                  stroke: "currentColor",
-                  strokeWidth: "0.75",
-                  strokeOpacity: "0.16"
-                }
-              ),
-              /* @__PURE__ */ jsx(
-                "circle",
-                {
-                  cx: "32",
-                  cy: "32",
-                  r: "29",
-                  fill: "none",
-                  stroke: "currentColor",
-                  strokeWidth: "1.15",
-                  strokeLinecap: "round",
-                  strokeDasharray: "36 146"
-                }
-              )
-            ]
-          }
-        ),
-        /* @__PURE__ */ jsx("span", { className: "yg-agent-glyph-figure", children: /* @__PURE__ */ jsx(
-          AgentAvatar,
-          {
-            agent,
-            color,
-            state,
-            size,
-            animated,
-            label
-          }
-        ) }),
-        statusTone && (statusTone === "danger" || statusTone === "warning" || statusTone === "brand") && /* @__PURE__ */ jsx("span", { className: "yg-agent-glyph-dot", "data-tone": statusTone, "aria-hidden": "true" })
-      ]
+      agent,
+      color,
+      state,
+      size,
+      animated,
+      label
     }
   );
 }
@@ -168,13 +112,12 @@ function AgentRelay({
           },
           children: [
             /* @__PURE__ */ jsx(
-              AgentGlyph,
+              AgentNodeMark,
               {
                 agent: step.agent,
                 color: step.color,
                 state: step.state,
-                size: glyphSize,
-                showOrbit: step.state === "working"
+                size: glyphSize
               }
             ),
             /* @__PURE__ */ jsxs("span", { className: "yg-relay-node-meta", children: [
@@ -185,7 +128,7 @@ function AgentRelay({
         }
       ) : /* @__PURE__ */ jsxs("div", { className: "yg-relay-node", "data-board": step.isBoard ? "true" : "false", children: [
         /* @__PURE__ */ jsx(
-          AgentGlyph,
+          AgentNodeMark,
           {
             agent: step.agent,
             color: step.color,
@@ -396,7 +339,7 @@ function EnsembleNodeButton({
       onFocus: () => onHover(node.id),
       onBlur: () => onHover(null),
       children: [
-        /* @__PURE__ */ jsx(AgentGlyph, { agent: node.agent, color: node.color, state: node.state, size: 50 }),
+        /* @__PURE__ */ jsx(AgentNodeMark, { agent: node.agent, color: node.color, state: node.state, size: 50 }),
         /* @__PURE__ */ jsx("span", { className: "yg-ensemble-name", children: node.name }),
         node.role && /* @__PURE__ */ jsx("span", { className: "yg-ensemble-role", children: node.role }),
         node.statusLabel && /* @__PURE__ */ jsxs("span", { className: "yg-ensemble-status", "data-tone": node.statusTone ?? "neutral", children: [
@@ -523,7 +466,7 @@ function MeshCanvasNodeButton({
       children: [
         whisperText && /* @__PURE__ */ jsx("span", { className: "yg-mesh-whisper", title: node.focusTitle, children: whisperText }),
         /* @__PURE__ */ jsx("span", { className: "yg-mesh-halo", "data-board": node.isBoard ? "true" : "false", children: /* @__PURE__ */ jsx(
-          AgentGlyph,
+          AgentNodeMark,
           {
             agent: node.agent,
             color: node.color,
@@ -825,7 +768,7 @@ function TrajectorySpineNode({
       ),
       children: [
         node.ownerAgent && /* @__PURE__ */ jsx(
-          AgentGlyph,
+          AgentNodeMark,
           {
             agent: node.ownerAgent,
             color: node.ownerColor,
@@ -912,7 +855,7 @@ function TrajectoryCanvasNode({
       ),
       children: [
         node.ownerAgent && /* @__PURE__ */ jsx("div", { className: "yg-trajectory-glyph-col", children: /* @__PURE__ */ jsx(
-          AgentGlyph,
+          AgentNodeMark,
           {
             agent: node.ownerAgent,
             color: node.ownerColor,
@@ -1144,7 +1087,6 @@ function CommandBar({
 }
 
 export {
-  AgentGlyph,
   AgentRelay,
   AgentMesh,
   TrajectoryGraph,

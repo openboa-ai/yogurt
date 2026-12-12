@@ -1,6 +1,6 @@
 {
   "name": "@openboa/yogurt",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
@@ -25,7 +25,6 @@
     "packages/web/README.md",
     "bin",
     "catalog/components.json",
-    "catalog/motion-components.json",
     "catalog/patterns.json",
     "catalog/blocks.json",
     "catalog/motion.json",
@@ -71,10 +70,6 @@
     "./*": {
       "types": "./packages/web/dist/entries/*.d.ts",
       "import": "./packages/web/dist/entries/*.js"
-    },
-    "./motion-patterns": {
-      "types": "./packages/web/dist/patterns/motion-patterns.d.ts",
-      "import": "./packages/web/dist/motion-patterns.js"
     },
     "./agent": {
       "types": "./packages/web/dist/agent.d.ts",

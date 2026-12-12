@@ -11,10 +11,7 @@ export function checkProject(directory, kit) {
   );
   const palette = JSON.parse(readFileSync(resolve(kit, "design/tokens/brand.json"))).color;
   const catalog = JSON.parse(readFileSync(resolve(kit, "catalog/components.json")));
-  const motion = JSON.parse(
-    readFileSync(resolve(kit, "catalog/motion-components.json")),
-  ).components;
-  const entries = new Set([...catalog, ...motion].map((e) => e.id));
+  const entries = new Set(catalog.map((e) => e.id));
   const wildcardPrefixes = [];
   for (const subpath of Object.keys(packageExports)) {
     if (subpath.startsWith("./")) {

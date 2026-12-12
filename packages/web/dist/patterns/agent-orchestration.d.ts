@@ -1,22 +1,6 @@
 import { type ReactNode } from "react";
 import { type AgentColor, type AgentVariant, type GazeState } from "../identity/identity.js";
 export type AgentSignalTone = "neutral" | "brand" | "success" | "warning" | "danger";
-export interface AgentGlyphProps {
-    agent?: AgentVariant;
-    color?: AgentColor;
-    state?: GazeState;
-    size?: number;
-    animated?: boolean;
-    /** Renders a whisper-thin 1px monochrome orbital arc while working (defaults to state === "working"). */
-    showOrbit?: boolean;
-    /** Optional surgical status dot on the silhouette corner. */
-    statusTone?: AgentSignalTone;
-    /** Renders a minimal architectural monochrome beacon representing Board / human oversight. */
-    isBoard?: boolean;
-    label?: string;
-    className?: string;
-}
-export declare function AgentGlyph({ agent, color, state, size, animated, showOrbit, statusTone, isBoard, label, className, }: AgentGlyphProps): import("react/jsx-runtime").JSX.Element;
 export interface AgentRelayStep {
     id: string;
     name: string;

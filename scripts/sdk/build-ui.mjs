@@ -19,50 +19,6 @@ await import("../agents/agent-motion.mjs");
 const read = (p) => readFileSync(p, "utf8");
 const catalog = JSON.parse(read("catalog/components.json"));
 const blocks = JSON.parse(read("catalog/blocks.json"));
-const motionCatalog = JSON.parse(read("catalog/motion-components.json"));
-const motionComponents = motionCatalog.components;
-if (motionCatalog.formatVersion !== 1 || !Array.isArray(motionComponents))
-  throw Error("Invalid motion component catalog.");
-const usedIds = new Set(
-  [...catalog, ...blocks, ...JSON.parse(read("catalog/patterns.json")).patterns].map(
-    (item) => item.id,
-  ),
-);
-const motionNames = new Set();
-const declarationSource = read("packages/web/src/patterns/motion-patterns.ts");
-const publicNames = new Set(
-  [...declarationSource.matchAll(/export \{ ([^}]+) \} from/g)].flatMap((match) =>
-    match[1]
-      .split(",")
-      .map((name) => name.trim())
-      .filter((name) => !name.startsWith("type "))
-      .map((name) => name.split(/\s+as\s+/).at(-1)),
-  ),
-);
-for (const item of motionComponents) {
-  if (
-    !/^motion-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.id) ||
-    usedIds.has(item.id) ||
-    !/^[A-Z][A-Za-z0-9]*$/.test(item.name) ||
-    motionNames.has(item.name) ||
-    !publicNames.has(item.name) ||
-    item.entry !== "@openboa/yogurt/motion-patterns" ||
-    item.web !== "available" ||
-    !item.guidance?.useWhen?.trim() ||
-    !item.guidance?.avoid?.trim() ||
-    !Array.isArray(item.guidance.verify) ||
-    !item.guidance.verify.length ||
-    !item.guidance.verify.every((value) => typeof value === "string" && value.trim()) ||
-    !Array.isArray(item.examples) ||
-    !item.examples.every((value) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value))
-  ) {
-    throw Error(`Invalid or duplicate motion component metadata: ${item.id}`);
-  }
-  usedIds.add(item.id);
-  motionNames.add(item.name);
-}
-if (publicNames.size !== motionNames.size)
-  throw Error("The motion component catalog must cover each public export.");
 const src = "packages/web/src";
 const modulePaths = new Map();
 for (const owner of ["foundation", "controls", "identity", "patterns"]) {
@@ -139,27 +95,7 @@ for (const block of blocks) {
   };
   writeFileSync(`registry/${block.id}.json`, `${JSON.stringify(item, null, 2)}\n`);
 }
-for (const item of motionComponents) {
-  const srcEntry = `${src}/entries/${item.id}.ts`;
-  writeFileSync(srcEntry, `export { ${item.name} } from "../patterns/motion-patterns.js";\n`);
-  const content = `"use client";\n\nexport { ${item.name} } from "@openboa/yogurt/${item.id}";\n`;
-  writeFileSync(
-    `registry/${item.id}.json`,
-    `${JSON.stringify(
-      {
-        $schema: "https://ui.shadcn.com/schema/registry-item.json",
-        name: item.id,
-        type: "registry:ui",
-        title: item.name,
-        description: item.guidance.useWhen,
-        files: [{ path: `ui/${item.id}.tsx`, type: "registry:ui", content }],
-      },
-      null,
-      2,
-    )}\n`,
-  );
-}
-const activeEntryIds = new Set([...catalog, ...motionComponents].map((e) => e.id));
+const activeEntryIds = new Set(catalog.map((e) => e.id));
 for (const file of readdirSync(`${src}/entries`)) {
   if (file.endsWith(".ts") && !activeEntryIds.has(basename(file, ".ts"))) {
     unlinkSync(`${src}/entries/${file}`);
@@ -169,7 +105,6 @@ const activeRegistryIds = new Set([
   "registry",
   ...catalog.map((e) => e.id),
   ...blocks.map((b) => b.id),
-  ...motionComponents.map((m) => m.id),
 ]);
 for (const file of readdirSync("registry")) {
   if (file.endsWith(".json") && !activeRegistryIds.has(basename(file, ".json"))) {
@@ -183,9 +118,7 @@ writeFileSync(
       $schema: "https://ui.shadcn.com/schema/registry.json",
       name: "yogurt",
       homepage: "https://www.openboa.ai/",
-      items: [...catalog, ...blocks, ...motionComponents].map((e) =>
-        JSON.parse(read(`registry/${e.id}.json`)),
-      ),
+      items: [...catalog, ...blocks].map((e) => JSON.parse(read(`registry/${e.id}.json`))),
     },
     null,
     2,
@@ -206,8 +139,7 @@ const entryPoints = Object.fromEntries([
   ["index", `${src}/index.ts`],
   ["agent", `${src}/agent.ts`],
   ["agent-kit", `${src}/agent-kit.ts`],
-  ["motion-patterns", `${src}/patterns/motion-patterns.ts`],
-  ...[...catalog, ...motionComponents].map((e) => [`entries/${e.id}`, `${src}/entries/${e.id}.ts`]),
+  ...catalog.map((e) => [`entries/${e.id}`, `${src}/entries/${e.id}.ts`]),
 ]);
 const built = await build({
   entryPoints,

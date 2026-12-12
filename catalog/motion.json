@@ -410,11 +410,6 @@
     "role": "Composition"
   },
   {
-    "id": "agent-glyph",
-    "treatment": "Preserve live agent silhouette motion and sweep the monochrome orbital telemetry arc only while working, pausing under reduced motion.",
-    "role": "Presence"
-  },
-  {
     "id": "agent-relay",
     "treatment": "Glide a quiet monochrome signal bead along active handoff filaments while keeping step labels stationary and legible.",
     "role": "Presence"
@@ -498,11 +493,6 @@
     "id": "streaming-reply",
     "role": "Presence",
     "treatment": "Reveal streamed chunks smoothly while honoring reduced-motion instant text."
-  },
-  {
-    "id": "thinking-indicator",
-    "role": "Presence",
-    "treatment": "Pulse three quiet dots during active reasoning and stop cleanly on completion."
   },
   {
     "id": "task-list",
