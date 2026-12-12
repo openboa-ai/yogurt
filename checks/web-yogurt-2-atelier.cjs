@@ -36,6 +36,7 @@ const bundle = buildSync({
       import {
         LivingCultureAvatar,
         FreeCultureTray,
+        HoldButton,
         QuantizedLedger,
         HonestRealityTray,
         resolveLivingCulture,
@@ -55,8 +56,10 @@ const bundle = buildSync({
         const [selectedCulture, setSelectedCulture] = useState("worker-a");
         const [glyph, setGlyph] = useState("plus");
         const [shutterCount, setShutterCount] = useState(0);
+        const [ditherCount, setDitherCount] = useState(0);
         const [shutterMode, setShutterMode] = useState("optical");
         const [bayer, setBayer] = useState(0);
+        const [bayerCommits, setBayerCommits] = useState(0);
         const [retries, setRetries] = useState(0);
 
         const resolvedA = resolveLivingCulture("worker-a");
@@ -240,6 +243,23 @@ const bundle = buildSync({
                 onRetry={() => setRetries(r => r + 1)}
               />
               <output data-retry-count>{retries}</output>
+
+              <CausalShutter mode="dither" triggerKey={ditherCount}>
+                <Button size="compact" onClick={() => setDitherCount(c => c + 1)}>
+                  Fire dither wipe
+                </Button>
+              </CausalShutter>
+
+              <HoldButton
+                variant="bayer"
+                tone="brand"
+                fullWidth
+                durationMs={260}
+                label="Hold Bayer commit"
+                doneLabel="Committed Bayer"
+                onConfirm={() => setBayerCommits(c => c + 1)}
+              />
+              <output data-bayer-commits>{bayerCommits}</output>
 
               <div dir="rtl" data-rtl-probe>
                 <BinaryGate label="RTL armed gate" checked={true} onCheckedChange={() => {}} />
@@ -479,14 +499,19 @@ function isAchromaticRgb(str) {
       );
       assert.match(await root.locator(".yg-culture-tray-foot").textContent(), /Waiting on input/);
 
-      // 7. QuantizedLedger 4-column hairline rows + left expander + accessible status glyph
+      // 7. QuantizedLedger 4-column hairline rows + left expander + smooth inert trace expansion
       const ledgerTrigger = root.locator(".yg-ledger-trigger").first();
+      const ledgerTrace = root.locator(".yg-ledger-trace").first();
       assert.equal(await ledgerTrigger.getByRole("img", { name: "Verified" }).count(), 1);
       assert.equal(await ledgerTrigger.locator('.yg-ledger-pm svg[aria-hidden="true"]').count(), 1);
       assert.equal(await ledgerTrigger.getAttribute("aria-expanded"), "false");
-      assert.equal(await root.locator(".yg-ledger-stem li").count(), 0);
+      assert.notEqual(await ledgerTrace.getAttribute("inert"), null);
+      assert.ok((await ledgerTrace.evaluate((el) => el.getBoundingClientRect().height)) < 1);
       await ledgerTrigger.click();
       assert.equal(await ledgerTrigger.getAttribute("aria-expanded"), "true");
+      assert.equal(await ledgerTrace.getAttribute("inert"), null);
+      await page.waitForTimeout(240);
+      assert.ok((await ledgerTrace.evaluate((el) => el.getBoundingClientRect().height)) > 20);
       assert.equal(await root.locator(".yg-ledger-stem li").count(), 2);
 
       // 8. HonestRealityTray borderless 5x5 dot-matrix × (9 diagonal dots), zero border, Retry callback
@@ -500,10 +525,13 @@ function isAchromaticRgb(str) {
       await reality.getByRole("button", { name: "Retry" }).click();
       assert.equal(await root.locator("[data-retry-count]").textContent(), "1");
 
-      // 9. CausalShutter zero idle at rest + causal sweep + mode switch reset + Bayer progress
+      // 9. CausalShutter 2D Canvas zero idle + optical sweep + dither wipe + mode reset + 4px Bayer fill
       assert.equal(await root.locator(".yg-shutter-veil").count(), 0);
-      assert.equal(await root.locator(".yg-bayer-grid").count(), 0);
+      assert.equal(await root.locator(".yg-bayer-canvas").count(), 0);
       await root.getByRole("button", { name: "Fire shutter" }).click();
+      await root.locator(".yg-shutter-veil").waitFor({ state: "attached" });
+      await root.locator(".yg-shutter-veil").waitFor({ state: "detached" });
+      await root.getByRole("button", { name: "Fire dither wipe" }).click();
       await root.locator(".yg-shutter-veil").waitFor({ state: "attached" });
       await root.locator(".yg-shutter-veil").waitFor({ state: "detached" });
       await root.getByRole("button", { name: "Fire shutter" }).click();
@@ -512,7 +540,47 @@ function isAchromaticRgb(str) {
       await root.getByRole("button", { name: "Switch shutter mode" }).click();
       assert.equal(await root.locator(".yg-shutter-veil").count(), 0);
       await root.getByRole("button", { name: "Toggle bayer" }).click();
-      assert.equal(await root.locator(".yg-bayer-cell[data-lit]").count(), 8);
+      const bayerCanvas = root.locator(".yg-bayer-canvas");
+      await bayerCanvas.waitFor({ state: "attached" });
+      const bayerNonEmpty = await bayerCanvas.evaluate((c) => {
+        const ctx = c.getContext("2d");
+        const data = ctx.getImageData(0, 0, c.width, c.height).data;
+        let alphaPixels = 0;
+        for (let i = 3; i < data.length; i += 4) {
+          if (data[i] > 0) alphaPixels += 1;
+        }
+        return alphaPixels;
+      });
+      assert.ok(bayerNonEmpty > 0, `${mode} Bayer canvas must paint Ordered Bayer pixels`);
+
+      // 9a. HoldButton variant="bayer": dual-clip Carbon ink + early release drain + host-confirmed * -> = morph
+      const bayerHold = root.getByRole("button", { name: "Hold Bayer commit" });
+      await bayerHold.scrollIntoViewIfNeeded();
+      const holdBox = await bayerHold.boundingBox();
+      // Early release must NOT trigger onConfirm
+      await page.mouse.move(holdBox.x + holdBox.width / 2, holdBox.y + holdBox.height / 2);
+      await page.mouse.down();
+      await page.waitForTimeout(90);
+      const filledInk = await bayerHold
+        .locator(".yg-confirm-label-filled")
+        .evaluate((el) => getComputedStyle(el).color);
+      assert.equal(
+        filledInk,
+        "rgb(20, 20, 20)",
+        `${mode} Bayer hold filled clip layer must keep Matte Carbon #141414 ink (6.92:1 AA+)`,
+      );
+      await page.mouse.up();
+      assert.equal(await root.locator("[data-bayer-commits]").textContent(), "0");
+      // Full hold completes commit and morphs * -> =
+      await page.waitForTimeout(160);
+      await page.mouse.down();
+      await page.waitForTimeout(320);
+      await page.mouse.up();
+      assert.equal(await root.locator("[data-bayer-commits]").textContent(), "1");
+      assert.equal(
+        await bayerHold.locator(".yg-kinetic-glyph").first().getAttribute("data-variant"),
+        "equals",
+      );
 
       // 9b. RTL carriage alignment: BinaryGate & CoordinateRail carriages stay inside their tracks over active options
       const rtlCheck = await root.locator("[data-rtl-probe]").evaluate((box) => {

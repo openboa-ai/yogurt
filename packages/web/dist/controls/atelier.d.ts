@@ -12,12 +12,13 @@ export interface KineticGlyphProps {
     className?: string;
 }
 export declare function KineticGlyph({ variant, active, size, tone, label, className, }: KineticGlyphProps): import("react/jsx-runtime").JSX.Element;
+export type CausalShutterMode = "optical" | "dither" | "bayer";
 export interface CausalShutterProps {
-    /** "optical" = directional 8-glyph shutter on triggerKey change; "bayer" = 4x4 Matte Mandarin commitment sweep driven by progress (0..1). */
-    mode?: "optical" | "bayer";
-    /** Increment or change this key to fire a single <= 260ms causal optical shutter sweep. */
+    /** "optical" = 14px diagonal 8-glyph curtain (260ms); "dither" = 7px 4x4 Bayer halftone wipe (270ms); "bayer" = 4px progressive Matte Mandarin fill driven by progress (0..1). */
+    mode?: CausalShutterMode;
+    /** Increment or change this key to fire a single bounded causal canvas sweep. */
     triggerKey?: string | number;
-    /** Normalized progress (0..1) for mode="bayer". At 0 the sweep stays completely quiet. */
+    /** Normalized progress (0..1) for mode="bayer". At 0 the canvas stays unmounted and quiet. */
     progress?: number;
     children?: ReactNode;
     className?: string;

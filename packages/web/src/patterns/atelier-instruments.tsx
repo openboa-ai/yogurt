@@ -1,7 +1,8 @@
 "use client";
-import { type KeyboardEvent, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
 import { Button } from "../controls/actions.js";
 import { KineticGlyph, type KineticGlyphVariant } from "../controls/atelier.js";
+import { isNodeRtl } from "../foundation/bayer-shutter.js";
 import { cx } from "../foundation/foundation.js";
 import {
   LivingCultureAvatar,
@@ -51,10 +52,17 @@ const CULTURE_STATE_COPY: Record<LivingCultureState, string> = {
   done: "Verified",
 };
 
-function resolveListboxKeyIndex(key: string, index: number, length: number): number | null {
+function resolveListboxKeyIndex(
+  key: string,
+  index: number,
+  length: number,
+  rtl: boolean,
+): number | null {
   if (length <= 0) return null;
-  if (key === "ArrowRight" || key === "ArrowDown") return (index + 1) % length;
-  if (key === "ArrowLeft" || key === "ArrowUp") return (index - 1 + length) % length;
+  const nextKey = rtl ? "ArrowLeft" : "ArrowRight";
+  const prevKey = rtl ? "ArrowRight" : "ArrowLeft";
+  if (key === nextKey || key === "ArrowDown") return (index + 1) % length;
+  if (key === prevKey || key === "ArrowUp") return (index - 1 + length) % length;
   if (key === "Home") return 0;
   if (key === "End") return length - 1;
   return null;
@@ -77,7 +85,12 @@ export function FreeCultureTray({
   const activeId = activeCulture?.id;
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const nextIndex = resolveListboxKeyIndex(event.key, index, cultures.length);
+    const nextIndex = resolveListboxKeyIndex(
+      event.key,
+      index,
+      cultures.length,
+      isNodeRtl(event.currentTarget),
+    );
     if (nextIndex === null) return;
     event.preventDefault();
     const target = cultures[nextIndex];
@@ -195,6 +208,42 @@ const LEDGER_STATUS_GLYPHS: Record<
   neutral: null,
 };
 
+function QuantizedLedgerTrace({
+  rowId,
+  detail,
+  traceSteps,
+  isOpen,
+}: {
+  rowId: string;
+  detail?: ReactNode;
+  traceSteps: readonly string[];
+  isOpen: boolean;
+}) {
+  return (
+    <div
+      className="yg-ledger-trace"
+      data-open={isOpen || undefined}
+      aria-hidden={!isOpen || undefined}
+      inert={!isOpen}
+    >
+      <div className="yg-ledger-trace-inner">
+        <div className="yg-ledger-stem-wrap">
+          {detail && <div className="yg-ledger-detail">{detail}</div>}
+          {traceSteps.length > 0 && (
+            <ol className="yg-ledger-stem">
+              {traceSteps.map((step) => (
+                <li key={`${rowId}:${step}`} className="yg-ledger-step">
+                  {step}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function QuantizedLedgerItem({
   row,
   isOpen,
@@ -204,18 +253,17 @@ function QuantizedLedgerItem({
   isOpen: boolean;
   onToggle: () => void;
 }) {
-  const hasTrace = Boolean(row.trace?.length || row.detail);
+  const traceSteps = row.trace ?? [];
+  const hasTrace = Boolean(traceSteps.length > 0 || row.detail);
+  const clampedRatio = Math.max(0, Math.min(1, Number.isFinite(row.ratio) ? row.ratio : 0));
   const filledBeads = Math.max(
     0,
-    Math.min(
-      BEAD_SLOTS.length,
-      Math.round(Math.max(0, Math.min(1, row.ratio)) * BEAD_SLOTS.length),
-    ),
+    Math.min(BEAD_SLOTS.length, Math.round(clampedRatio * BEAD_SLOTS.length)),
   );
-  const anchorRank = filledBeads > 0 ? filledBeads - 1 : -1;
+  const anchorRank = filledBeads - 1;
   const statusGlyph = row.status ? LEDGER_STATUS_GLYPHS[row.status] : null;
-  const traceSteps = row.trace ?? [];
   const stateWord = row.stateLabel ?? statusGlyph?.word ?? "\u2014";
+  const pmVariant: KineticGlyphVariant = hasTrace ? (isOpen ? "minus" : "plus") : "dot";
 
   return (
     <li className="yg-ledger-item" data-open={isOpen || undefined}>
@@ -225,17 +273,11 @@ function QuantizedLedgerItem({
           className="yg-ledger-trigger"
           disabled={!hasTrace}
           aria-expanded={hasTrace ? isOpen : undefined}
-          onClick={() => {
-            if (hasTrace) onToggle();
-          }}
+          onClick={hasTrace ? onToggle : undefined}
         >
           <span className="yg-ledger-scope">
             <span className="yg-ledger-pm">
-              {hasTrace ? (
-                <KineticGlyph variant={isOpen ? "minus" : "plus"} size={11} />
-              ) : (
-                <KineticGlyph variant="dot" size={11} />
-              )}
+              <KineticGlyph variant={pmVariant} size={11} />
             </span>
             <span className="yg-ledger-title">{row.title}</span>
           </span>
@@ -263,21 +305,13 @@ function QuantizedLedgerItem({
           <span className="yg-ledger-value">{row.valueLabel}</span>
         </button>
       </div>
-      {hasTrace && isOpen && (
-        <div className="yg-ledger-trace">
-          <div className="yg-ledger-stem-wrap">
-            {row.detail && <div className="yg-ledger-detail">{row.detail}</div>}
-            {traceSteps.length > 0 && (
-              <ol className="yg-ledger-stem">
-                {traceSteps.map((step) => (
-                  <li key={`${row.id}:${step}`} className="yg-ledger-step">
-                    {step}
-                  </li>
-                ))}
-              </ol>
-            )}
-          </div>
-        </div>
+      {hasTrace && (
+        <QuantizedLedgerTrace
+          rowId={row.id}
+          detail={row.detail}
+          traceSteps={traceSteps}
+          isOpen={isOpen}
+        />
       )}
     </li>
   );

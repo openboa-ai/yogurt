@@ -1,6 +1,7 @@
 import * as Y from "@openboa/yogurt";
 import {
   FreeCultureTray,
+  HoldButton,
   HonestRealityTray,
   LIVING_CULTURE_FORMS,
   LIVING_CULTURE_PIGMENTS,
@@ -154,56 +155,48 @@ function KineticGlyphExample() {
 }
 
 function CausalShutterExample() {
-  const [shutterKey, setShutterKey] = useState(0);
-  const [bayerProgress, setBayerProgress] = useState(0);
-  const committed = bayerProgress >= 1;
+  const [opticalKey, setOpticalKey] = useState(0);
+  const [ditherKey, setDitherKey] = useState(0);
+  const [commits, setCommits] = useState(0);
   return (
-    <Y.Stack gap={16}>
-      <Y.Stack gap={8}>
-        <Y.CausalShutter mode="bayer" progress={bayerProgress}>
-          <Y.Button
-            emphasis="soft"
-            size="comfortable"
-            onClick={() =>
-              setBayerProgress((prev) => (prev >= 1 ? 0 : Number((prev + 0.34).toFixed(2))))
-            }
-          >
-            <Y.Inline gap={8} align="center">
-              <Y.KineticGlyph
-                variant={committed ? "equals" : "asterisk"}
-                size={12}
-                tone={committed ? "success" : "brand"}
-              />
-              <span>
-                {committed
-                  ? "Committed 4.4% · receipt sealed"
-                  : "Step 4×4 Bayer sweep to commit 4.4%"}
-              </span>
-            </Y.Inline>
-            <Y.Text variant="meta">{Math.round(bayerProgress * 100)}%</Y.Text>
-          </Y.Button>
-        </Y.CausalShutter>
+    <Y.Stack gap={12}>
+      <Y.Stack gap={6}>
+        <HoldButton
+          variant="bayer"
+          tone="brand"
+          fullWidth
+          durationMs={800}
+          label="Hold 0.8s to commit 4.4%"
+          holdingLabel="Holding 4.4%…"
+          doneLabel="Committed 4.4%"
+          onConfirm={() => {
+            setCommits((prev) => prev + 1);
+            setDitherKey((prev) => prev + 1);
+          }}
+        />
         <Y.Inline justify="between" align="center" gap={8}>
-          <Y.Text variant="meta">
-            causal 4×4 bayer fill · * folds to = on receipt ({Math.round(bayerProgress * 100)}%)
-          </Y.Text>
-          <Y.Button emphasis="quiet" size="compact" onClick={() => setBayerProgress(0)}>
-            Reset
-          </Y.Button>
+          <Y.Text variant="meta">causal 4×4 bayer fill on press · * folds to = on receipt</Y.Text>
+          <Y.Text variant="meta">REV #{48 + commits}</Y.Text>
         </Y.Inline>
       </Y.Stack>
       <Y.Divider />
-      <Y.CausalShutter mode="optical" triggerKey={shutterKey}>
+      <Y.CausalShutter mode="optical" triggerKey={opticalKey}>
         <Y.Inline justify="between" align="center" gap={12}>
-          <Y.Text variant="help">
-            Optical 8-glyph shutter fires only on explicit view change.
-          </Y.Text>
+          <Y.Text variant="help">Diagonal 8-glyph optical curtain (260ms · 0% idle).</Y.Text>
           <Y.Button
             size="compact"
             emphasis="soft"
-            onClick={() => setShutterKey((prev) => prev + 1)}
+            onClick={() => setOpticalKey((prev) => prev + 1)}
           >
-            Sweep shutter
+            Optical sweep
+          </Y.Button>
+        </Y.Inline>
+      </Y.CausalShutter>
+      <Y.CausalShutter mode="dither" triggerKey={ditherKey}>
+        <Y.Inline justify="between" align="center" gap={12}>
+          <Y.Text variant="help">4×4 Ordered Bayer halftone wipe (270ms · 0% idle).</Y.Text>
+          <Y.Button size="compact" emphasis="soft" onClick={() => setDitherKey((prev) => prev + 1)}>
+            Bayer wipe
           </Y.Button>
         </Y.Inline>
       </Y.CausalShutter>
@@ -514,7 +507,9 @@ export function AtelierSheetShowcase() {
               options={PLANE_OPTIONS}
               fullWidth
             />
-            <Y.Text variant="meta">{PLANE_READOUTS[plane] ?? PLANE_READOUTS.gated}</Y.Text>
+            <Y.CausalShutter mode="dither" triggerKey={plane}>
+              <Y.Text variant="meta">{PLANE_READOUTS[plane] ?? PLANE_READOUTS.gated}</Y.Text>
+            </Y.CausalShutter>
           </Y.Stack>
         </Y.Stack>
       </article>
@@ -563,13 +558,15 @@ export function AtelierSheetShowcase() {
           <span>ZERO BORDER · 5×5 MATRIX</span>
         </header>
         <Y.Stack gap={12}>
-          <HonestRealityTray
-            title="Quote feed unavailable"
-            reason="Order dispatch remains held closed. Missing data is never coerced to 0."
-            elapsedLabel="14m"
-            tone="breach"
-            onRetry={() => setRetries((prev) => prev + 1)}
-          />
+          <Y.CausalShutter mode="optical" triggerKey={retries}>
+            <HonestRealityTray
+              title="Quote feed unavailable"
+              reason="Order dispatch remains held closed. Missing data is never coerced to 0."
+              elapsedLabel="14m"
+              tone="breach"
+              onRetry={() => setRetries((prev) => prev + 1)}
+            />
+          </Y.CausalShutter>
           {retries > 0 && (
             <Y.Text variant="meta" role="status">
               Reconnect attempt #{retries} dispatched.

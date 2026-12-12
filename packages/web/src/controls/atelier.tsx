@@ -3,13 +3,22 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
+import {
+  clearCanvas,
+  isNodeRtl,
+  paintBayerFill,
+  prefersReducedMotion,
+  runCanvasSweep,
+} from "../foundation/bayer-shutter.js";
 import { cssVars, cx } from "../foundation/foundation.js";
+import { playSprings, type Spring, snap, springPreset } from "../foundation/spring-motion.js";
 
 /* ============================================================================
  * 1. KineticGlyph — Vector 8-Glyph Causal Instrument (. + − = × * 1 0)
@@ -149,23 +158,40 @@ export function KineticGlyph({
 }
 
 /* ============================================================================
- * 2. CausalShutter — Directional Optical Glyph Shutter & 4x4 Bayer Sweep
+ * 2. CausalShutter — 2D Canvas Optical 8-Glyph, 4x4 Bayer Wipe & Progressive Fill
  * ========================================================================== */
 
-const OPTICAL_GLYPHS = [".", "+", "\u2212", "=", "\u00d7", "*", "1", "0"] as const;
-const BAYER_4X4_CELLS: readonly { readonly id: string; readonly threshold: number }[] = [
-  0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5,
-].map((rank, pos) => ({ id: `bayer-${pos}`, threshold: rank / 16 }));
+export type CausalShutterMode = "optical" | "dither" | "bayer";
 
 export interface CausalShutterProps {
-  /** "optical" = directional 8-glyph shutter on triggerKey change; "bayer" = 4x4 Matte Mandarin commitment sweep driven by progress (0..1). */
-  mode?: "optical" | "bayer";
-  /** Increment or change this key to fire a single <= 260ms causal optical shutter sweep. */
+  /** "optical" = 14px diagonal 8-glyph curtain (260ms); "dither" = 7px 4x4 Bayer halftone wipe (270ms); "bayer" = 4px progressive Matte Mandarin fill driven by progress (0..1). */
+  mode?: CausalShutterMode;
+  /** Increment or change this key to fire a single bounded causal canvas sweep. */
   triggerKey?: string | number;
-  /** Normalized progress (0..1) for mode="bayer". At 0 the sweep stays completely quiet. */
+  /** Normalized progress (0..1) for mode="bayer". At 0 the canvas stays unmounted and quiet. */
   progress?: number;
   children?: ReactNode;
   className?: string;
+}
+
+function CausalShutterSweepCanvas({
+  mode,
+  onComplete,
+}: {
+  mode: "optical" | "dither";
+  onComplete: () => void;
+}) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const doneRef = useRef(onComplete);
+  doneRef.current = onComplete;
+
+  useLayoutEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    return runCanvasSweep(canvas, mode, () => doneRef.current());
+  }, [mode]);
+
+  return <canvas ref={ref} className="yg-shutter-veil" />;
 }
 
 export function CausalShutter({
@@ -175,70 +201,91 @@ export function CausalShutter({
   children,
   className,
 }: CausalShutterProps) {
-  const [sweeping, setSweeping] = useState(false);
+  const [sweepRun, setSweepRun] = useState({ id: 0, active: false });
   const previousKey = useRef(triggerKey);
+  const bayerCanvasRef = useRef<HTMLCanvasElement>(null);
+  const isSweepMode = mode === "optical" || mode === "dither";
 
   useLayoutEffect(() => {
-    if (mode !== "optical") {
+    if (!isSweepMode) {
       previousKey.current = triggerKey;
-      setSweeping(false);
+      setSweepRun((prev) => (prev.active ? { id: prev.id, active: false } : prev));
       return;
     }
     if (previousKey.current === triggerKey) return;
     previousKey.current = triggerKey;
-    const reduced =
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      setSweeping(false);
+    if (prefersReducedMotion()) {
+      setSweepRun((prev) => (prev.active ? { id: prev.id, active: false } : prev));
       return;
     }
-    setSweeping(true);
-    const timer = setTimeout(() => setSweeping(false), 260);
-    return () => {
-      clearTimeout(timer);
-      setSweeping(false);
-    };
-  }, [mode, triggerKey]);
+    setSweepRun((prev) => ({ id: prev.id + 1, active: true }));
+  }, [isSweepMode, triggerKey]);
 
-  const clamped = Math.max(0, Math.min(1, progress));
+  const handleSweepComplete = useCallback(() => {
+    setSweepRun((prev) => (prev.active ? { id: prev.id, active: false } : prev));
+  }, []);
+
+  const clamped = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0));
   const bayerActive = mode === "bayer" && clamped > 0;
+
+  useLayoutEffect(() => {
+    const canvas = bayerCanvasRef.current;
+    if (!bayerActive || !canvas) {
+      clearCanvas(canvas);
+      return;
+    }
+    paintBayerFill(canvas, clamped, "--yg-brand");
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      paintBayerFill(canvas, clamped, "--yg-brand");
+    });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [bayerActive, clamped]);
 
   return (
     <div
       className={cx("yg-causal-shutter", className)}
       data-mode={mode}
-      data-sweeping={sweeping || undefined}
+      data-sweeping={sweepRun.active || undefined}
       data-bayer-active={bayerActive || undefined}
     >
       <div className="yg-causal-shutter-content">{children}</div>
-      {mode === "optical" && sweeping && (
-        <div className="yg-shutter-veil" aria-hidden="true">
-          {OPTICAL_GLYPHS.map((glyph, index) => (
-            <span
-              key={glyph}
-              className="yg-shutter-cell"
-              style={cssVars({ "--yg-shutter-index": index })}
-            >
-              {glyph}
-            </span>
-          ))}
-        </div>
+      {isSweepMode && sweepRun.active && (
+        <CausalShutterSweepCanvas key={sweepRun.id} mode={mode} onComplete={handleSweepComplete} />
       )}
-      {mode === "bayer" && bayerActive && (
-        <div className="yg-bayer-grid" aria-hidden="true">
-          {BAYER_4X4_CELLS.map((cell) => (
-            <span
-              key={cell.id}
-              className="yg-bayer-cell"
-              data-lit={clamped > cell.threshold || undefined}
-            />
-          ))}
-        </div>
-      )}
+      {bayerActive && <canvas ref={bayerCanvasRef} className="yg-bayer-canvas" />}
     </div>
   );
+}
+
+function useSpringCssVar(
+  nodeRef: { current: HTMLElement | null },
+  varName: string,
+  target: number,
+  disabled = false,
+): void {
+  const springRef = useRef<Spring | null>(null);
+
+  useLayoutEffect(() => {
+    const node = nodeRef.current;
+    if (!node) return;
+    if (!springRef.current) {
+      springRef.current = springPreset(target, "snappy");
+      node.style.setProperty(varName, String(target));
+      return;
+    }
+    const state = springRef.current;
+    if (disabled) {
+      snap(state, target);
+      node.style.setProperty(varName, String(target));
+      return;
+    }
+    state.target = target;
+    return playSprings([state], () => {
+      node.style.setProperty(varName, state.position.toFixed(4));
+    });
+  }, [nodeRef, varName, target, disabled]);
 }
 
 /* ============================================================================
@@ -268,10 +315,13 @@ export function BinaryGate({
 }: BinaryGateProps) {
   const labelId = useId();
   const descriptionId = useId();
+  const gateRef = useRef<HTMLButtonElement>(null);
   const inlineMode = !description;
+  useSpringCssVar(gateRef, "--yg-gate-x", checked ? 1 : 0, disabled);
 
   const gateButton = (
     <button
+      ref={gateRef}
       type="button"
       role="switch"
       className="yg-binary-gate"
@@ -280,6 +330,7 @@ export function BinaryGate({
       aria-describedby={description ? descriptionId : undefined}
       disabled={disabled}
       data-armed={checked || undefined}
+      style={cssVars({ "--yg-gate-target": checked ? 1 : 0 })}
       onClick={() => {
         if (!disabled) onCheckedChange(!checked);
       }}
@@ -342,15 +393,6 @@ export interface CoordinateRailProps {
   className?: string;
 }
 
-function isElementRtl(node: Element | null): boolean {
-  return (
-    node !== null &&
-    typeof window !== "undefined" &&
-    typeof window.getComputedStyle === "function" &&
-    window.getComputedStyle(node).direction === "rtl"
-  );
-}
-
 function railKeyStep(key: string, rtl: boolean): "next" | "prev" | "first" | "last" | null {
   if (key === "ArrowDown" || (rtl ? key === "ArrowLeft" : key === "ArrowRight")) return "next";
   if (key === "ArrowUp" || (rtl ? key === "ArrowRight" : key === "ArrowLeft")) return "prev";
@@ -367,12 +409,14 @@ export function CoordinateRail({
   fullWidth = false,
   className,
 }: CoordinateRailProps) {
+  const railRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const selectedIndex = options.findIndex((item) => item.id === value);
   const activeIndex = Math.max(0, selectedIndex);
   const firstEnabledIndex = options.findIndex((item) => !item.disabled);
   const tabStopIndex =
     selectedIndex >= 0 && !options[selectedIndex]?.disabled ? selectedIndex : firstEnabledIndex;
+  useSpringCssVar(railRef, "--yg-rail-x", activeIndex);
 
   function moveFocus(startIndex: number, step: number) {
     if (!options.length) return;
@@ -389,7 +433,7 @@ export function CoordinateRail({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const action = railKeyStep(event.key, isElementRtl(event.currentTarget));
+    const action = railKeyStep(event.key, isNodeRtl(event.currentTarget));
     if (!action) return;
     event.preventDefault();
     if (action === "next") moveFocus(index, 1);
@@ -400,6 +444,7 @@ export function CoordinateRail({
 
   return (
     <div
+      ref={railRef}
       role="tablist"
       aria-label={label}
       className={cx("yg-coordinate-rail", className)}
@@ -740,7 +785,7 @@ export function CalibratedVernier({
     const rect = track.getBoundingClientRect();
     if (rect.width <= 0) return;
     const screenNorm = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    const norm = isElementRtl(track) ? 1 - screenNorm : screenNorm;
+    const norm = isNodeRtl(track) ? 1 - screenNorm : screenNorm;
     const next = quantize(min + norm * span);
     if (next !== clamped) onValueChange(next);
     onGazeChange?.(screenNorm * 2 - 1);
@@ -778,7 +823,7 @@ export function CalibratedVernier({
       max,
       step,
       largeStep,
-      isElementRtl(trackRef.current),
+      isNodeRtl(trackRef.current),
     );
     if (raw === null) return;
     event.preventDefault();

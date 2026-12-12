@@ -487,7 +487,7 @@
   {
     "id": "hold-button",
     "role": "Direct",
-    "treatment": "Track continuous press fill and snap back immediately if released before threshold."
+    "treatment": "Track continuous linear or 4x4 Bayer press fill with dual-clip contrast and drain smoothly if released before threshold."
   },
   {
     "id": "mention-picker",
@@ -517,7 +517,7 @@
   {
     "id": "causal-shutter",
     "role": "Outcome",
-    "treatment": "Fire a single directional optical shutter or progress-bound 4x4 Bayer sweep with zero idle loops."
+    "treatment": "Fire a single directional 2D Canvas 8-glyph shutter, 4x4 Bayer halftone wipe, or progress-bound Bayer fill with zero idle loops."
   },
   {
     "id": "binary-gate",

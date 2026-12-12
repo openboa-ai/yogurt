@@ -3,8 +3,9 @@ import {
   LivingCultureAvatar
 } from "./chunk-LAHKLBUS.js";
 import {
-  KineticGlyph
-} from "./chunk-RPBEHI73.js";
+  KineticGlyph,
+  isNodeRtl
+} from "./chunk-7ESULUGO.js";
 import {
   Button
 } from "./chunk-JYPFKERW.js";
@@ -23,10 +24,12 @@ var CULTURE_STATE_COPY = {
   blocked: "Blocked",
   done: "Verified"
 };
-function resolveListboxKeyIndex(key, index, length) {
+function resolveListboxKeyIndex(key, index, length, rtl) {
   if (length <= 0) return null;
-  if (key === "ArrowRight" || key === "ArrowDown") return (index + 1) % length;
-  if (key === "ArrowLeft" || key === "ArrowUp") return (index - 1 + length) % length;
+  const nextKey = rtl ? "ArrowLeft" : "ArrowRight";
+  const prevKey = rtl ? "ArrowRight" : "ArrowLeft";
+  if (key === nextKey || key === "ArrowDown") return (index + 1) % length;
+  if (key === prevKey || key === "ArrowUp") return (index - 1 + length) % length;
   if (key === "Home") return 0;
   if (key === "End") return length - 1;
   return null;
@@ -47,7 +50,12 @@ function FreeCultureTray({
   const activeCulture = cultures.find((item) => item.id === selectedId) ?? cultures[0];
   const activeId = activeCulture?.id;
   function handleKeyDown(event, index) {
-    const nextIndex = resolveListboxKeyIndex(event.key, index, cultures.length);
+    const nextIndex = resolveListboxKeyIndex(
+      event.key,
+      index,
+      cultures.length,
+      isNodeRtl(event.currentTarget)
+    );
     if (nextIndex === null) return;
     event.preventDefault();
     const target = cultures[nextIndex];
@@ -123,23 +131,42 @@ var LEDGER_STATUS_GLYPHS = {
   pending: { variant: "asterisk", tone: "warning", label: "Pending", word: "approval" },
   neutral: null
 };
+function QuantizedLedgerTrace({
+  rowId,
+  detail,
+  traceSteps,
+  isOpen
+}) {
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      className: "yg-ledger-trace",
+      "data-open": isOpen || void 0,
+      "aria-hidden": !isOpen || void 0,
+      inert: !isOpen,
+      children: /* @__PURE__ */ jsx("div", { className: "yg-ledger-trace-inner", children: /* @__PURE__ */ jsxs("div", { className: "yg-ledger-stem-wrap", children: [
+        detail && /* @__PURE__ */ jsx("div", { className: "yg-ledger-detail", children: detail }),
+        traceSteps.length > 0 && /* @__PURE__ */ jsx("ol", { className: "yg-ledger-stem", children: traceSteps.map((step) => /* @__PURE__ */ jsx("li", { className: "yg-ledger-step", children: step }, `${rowId}:${step}`)) })
+      ] }) })
+    }
+  );
+}
 function QuantizedLedgerItem({
   row,
   isOpen,
   onToggle
 }) {
-  const hasTrace = Boolean(row.trace?.length || row.detail);
+  const traceSteps = row.trace ?? [];
+  const hasTrace = Boolean(traceSteps.length > 0 || row.detail);
+  const clampedRatio = Math.max(0, Math.min(1, Number.isFinite(row.ratio) ? row.ratio : 0));
   const filledBeads = Math.max(
     0,
-    Math.min(
-      BEAD_SLOTS.length,
-      Math.round(Math.max(0, Math.min(1, row.ratio)) * BEAD_SLOTS.length)
-    )
+    Math.min(BEAD_SLOTS.length, Math.round(clampedRatio * BEAD_SLOTS.length))
   );
-  const anchorRank = filledBeads > 0 ? filledBeads - 1 : -1;
+  const anchorRank = filledBeads - 1;
   const statusGlyph = row.status ? LEDGER_STATUS_GLYPHS[row.status] : null;
-  const traceSteps = row.trace ?? [];
   const stateWord = row.stateLabel ?? statusGlyph?.word ?? "\u2014";
+  const pmVariant = hasTrace ? isOpen ? "minus" : "plus" : "dot";
   return /* @__PURE__ */ jsxs("li", { className: "yg-ledger-item", "data-open": isOpen || void 0, children: [
     /* @__PURE__ */ jsx("div", { className: "yg-ledger-row", children: /* @__PURE__ */ jsxs(
       "button",
@@ -148,12 +175,10 @@ function QuantizedLedgerItem({
         className: "yg-ledger-trigger",
         disabled: !hasTrace,
         "aria-expanded": hasTrace ? isOpen : void 0,
-        onClick: () => {
-          if (hasTrace) onToggle();
-        },
+        onClick: hasTrace ? onToggle : void 0,
         children: [
           /* @__PURE__ */ jsxs("span", { className: "yg-ledger-scope", children: [
-            /* @__PURE__ */ jsx("span", { className: "yg-ledger-pm", children: hasTrace ? /* @__PURE__ */ jsx(KineticGlyph, { variant: isOpen ? "minus" : "plus", size: 11 }) : /* @__PURE__ */ jsx(KineticGlyph, { variant: "dot", size: 11 }) }),
+            /* @__PURE__ */ jsx("span", { className: "yg-ledger-pm", children: /* @__PURE__ */ jsx(KineticGlyph, { variant: pmVariant, size: 11 }) }),
             /* @__PURE__ */ jsx("span", { className: "yg-ledger-title", children: row.title })
           ] }),
           /* @__PURE__ */ jsxs("span", { className: "yg-ledger-state", children: [
@@ -181,10 +206,15 @@ function QuantizedLedgerItem({
         ]
       }
     ) }),
-    hasTrace && isOpen && /* @__PURE__ */ jsx("div", { className: "yg-ledger-trace", children: /* @__PURE__ */ jsxs("div", { className: "yg-ledger-stem-wrap", children: [
-      row.detail && /* @__PURE__ */ jsx("div", { className: "yg-ledger-detail", children: row.detail }),
-      traceSteps.length > 0 && /* @__PURE__ */ jsx("ol", { className: "yg-ledger-stem", children: traceSteps.map((step) => /* @__PURE__ */ jsx("li", { className: "yg-ledger-step", children: step }, `${row.id}:${step}`)) })
-    ] }) })
+    hasTrace && /* @__PURE__ */ jsx(
+      QuantizedLedgerTrace,
+      {
+        rowId: row.id,
+        detail: row.detail,
+        traceSteps,
+        isOpen
+      }
+    )
   ] });
 }
 function QuantizedLedger({

@@ -47,7 +47,7 @@
     transform: scaleX(0);
   }
 
-  /* 2. CausalShutter — directional optical glyph sweep & 4x4 Bayer matte sweep */
+  /* 2. CausalShutter — 2D Canvas optical 8-glyph curtain, 7px Bayer wipe, & 4px Bayer fill */
   .yg-causal-shutter {
     position: relative;
     overflow: hidden;
@@ -57,43 +57,19 @@
     position: relative;
     z-index: 1;
   }
-  .yg-causal-shutter[data-mode="bayer"] .yg-causal-shutter-content > .yg-button {
+  .yg-shutter-veil,
+  .yg-bayer-canvas {
+    position: absolute;
+    inset: 0;
     inline-size: 100%;
-    justify-content: space-between;
+    block-size: 100%;
+    pointer-events: none;
   }
   .yg-shutter-veil {
-    position: absolute;
-    inset: 0;
     z-index: 3;
-    pointer-events: none;
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    align-items: center;
-    background: var(--yg-z-ground);
   }
-  .yg-shutter-cell {
-    display: grid;
-    place-items: center;
-    font-family: var(--boa-font-mono);
-    font-size: 12px;
-    line-height: 16px;
-    color: var(--yg-text-subtle);
-  }
-  .yg-bayer-grid {
-    position: absolute;
-    inset: 0;
+  .yg-bayer-canvas {
     z-index: 2;
-    pointer-events: none;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: repeat(4, 1fr);
-  }
-  .yg-bayer-cell {
-    background: transparent;
-  }
-  .yg-bayer-cell[data-lit] {
-    background: var(--yg-brand);
-    opacity: 0.28;
   }
 
   /* Shared recessed tactile detent stepper pair (− / +) */
@@ -205,14 +181,12 @@
     border-radius: var(--yg-radius-inset);
     background: var(--yg-z-raised);
     box-shadow: inset 0 0 0 1px var(--yg-border-subtle);
-    transform: translateX(0px);
+    transform: translateX(calc(var(--yg-gate-x, var(--yg-gate-target, 0)) * 30px));
+    will-change: transform;
     pointer-events: none;
   }
-  .yg-binary-gate[data-armed] .yg-binary-gate-carriage {
-    transform: translateX(30px);
-  }
-  .yg-binary-gate[data-armed]:dir(rtl) .yg-binary-gate-carriage {
-    transform: translateX(-30px);
+  .yg-binary-gate:dir(rtl) .yg-binary-gate-carriage {
+    transform: translateX(calc(var(--yg-gate-x, var(--yg-gate-target, 0)) * -30px));
   }
   .yg-binary-gate-slot {
     position: relative;
@@ -269,11 +243,12 @@
     border-radius: var(--yg-radius-inset);
     background: var(--yg-z-raised);
     box-shadow: inset 0 0 0 1px var(--yg-border-subtle);
-    transform: translateX(calc(var(--yg-rail-index, 0) * 100%));
+    transform: translateX(calc(var(--yg-rail-x, var(--yg-rail-index, 0)) * 100%));
+    will-change: transform;
     pointer-events: none;
   }
   .yg-coordinate-rail:dir(rtl) .yg-coordinate-rail-carriage {
-    transform: translateX(calc(var(--yg-rail-index, 0) * -100%));
+    transform: translateX(calc(var(--yg-rail-x, var(--yg-rail-index, 0)) * -100%));
   }
   .yg-coordinate-rail-item {
     position: relative;
@@ -559,10 +534,11 @@
     display: inline-flex;
     align-items: center;
     justify-content: flex-end;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 5px;
-    flex: 1;
-    min-inline-size: 0;
+    flex: 1 0 auto;
+    max-inline-size: 100%;
+    overflow-x: auto;
   }
   .yg-guardband-slot {
     position: relative;
@@ -600,12 +576,6 @@
     color: var(--yg-danger);
   }
 
-  @keyframes yg-shutter-sweep {
-    0% { opacity: 0; transform: translateX(-4px); }
-    45% { opacity: 0.92; transform: translateX(0); }
-    100% { opacity: 0; transform: translateX(4px); }
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     .yg-kinetic-glyph .yg-kg-cross-group,
     .yg-kinetic-glyph .yg-kg-bar-v,
@@ -614,23 +584,9 @@
     .yg-kinetic-glyph .yg-kg-arm-c {
       transition: transform var(--yg-motion-press), opacity var(--yg-change) var(--yg-settle);
     }
-    .yg-binary-gate-carriage,
-    .yg-coordinate-rail-carriage {
-      transition: transform var(--yg-motion-indicator);
-    }
-    .yg-shutter-cell {
-      animation: yg-shutter-sweep 240ms var(--yg-settle) calc(var(--yg-shutter-index, 0) * 18ms) both;
-    }
-    .yg-bayer-cell {
-      transition: background-color 90ms var(--yg-settle);
-    }
   }
   @media (prefers-reduced-motion: reduce) {
-    .yg-kinetic-glyph *,
-    .yg-binary-gate-carriage,
-    .yg-coordinate-rail-carriage,
-    .yg-shutter-cell,
-    .yg-bayer-cell {
+    .yg-kinetic-glyph * {
       transition: none;
       animation: none;
     }
