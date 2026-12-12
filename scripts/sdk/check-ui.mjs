@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { generateTokens } from "../tokens/generate.mjs";
 import { assertNoPurgedCss } from "./dead-css-guard.mjs";
+
 const root = new URL("../..", import.meta.url);
 process.chdir(fileURLToPath(root));
 generateTokens({ check: true });
@@ -20,10 +21,22 @@ const { lineHeightScale, lineHeightRoles, tracking, trackingRoles = {} } = ui.ty
 assert.equal(lineHeightScale, 1.25);
 assert(Number.isFinite(tracking), "tracking must be finite");
 assert(webTokens.includes(`--yg-type-tracking: ${tracking}em;`));
-assert(base.type.monoFamily.startsWith('"JetBrains Mono"'), "monoFamily must prioritize JetBrains Mono");
-assert(typeof base.type.cjkFamily === "string" && base.type.cjkFamily.includes("Pretendard"), "cjkFamily must configure Pretendard CJK fallback");
-assert(brandTokens.includes("unicode-range:") && brandTokens.includes("U+AC00-D7A3"), "tokens.css must emit Korean unicode-range metric-matched @font-face");
-assert(brandTokens.includes("size-adjust:"), "tokens.css must emit size-adjust for CJK optical height alignment");
+assert(
+  base.type.monoFamily.startsWith('"JetBrains Mono"'),
+  "monoFamily must prioritize JetBrains Mono",
+);
+assert(
+  typeof base.type.cjkFamily === "string" && base.type.cjkFamily.includes("Pretendard"),
+  "cjkFamily must configure Pretendard CJK fallback",
+);
+assert(
+  brandTokens.includes("unicode-range:") && brandTokens.includes("U+AC00-D7A3"),
+  "tokens.css must emit Korean unicode-range metric-matched @font-face",
+);
+assert(
+  brandTokens.includes("size-adjust:"),
+  "tokens.css must emit size-adjust for CJK optical height alignment",
+);
 for (const [role, [sizeKey, weightKey]] of Object.entries(ui.types)) {
   const size = base.type.size[sizeKey];
   const lineHeightRole = lineHeightRoles[role];
@@ -31,30 +44,59 @@ for (const [role, [sizeKey, weightKey]] of Object.entries(ui.types)) {
   const lineHeight = lineHeightRole ? base.type.lineHeight[lineHeightRole] : size * lineHeightScale;
   const weight = base.type.roleWeight[weightKey] ?? base.type.weight[weightKey];
   const trackingKey = trackingRoles[role] ?? "body";
-  assert(Number.isSafeInteger(size) && size >= 11 && lineHeight >= size, `${role} size=${size} line=${lineHeight}`);
+  assert(
+    Number.isSafeInteger(size) && size >= 11 && lineHeight >= size,
+    `${role} size=${size} line=${lineHeight}`,
+  );
   assert(["ui", "body", "heading", "value"].includes(weightKey), role);
   assert(Object.hasOwn(base.type.tracking, trackingKey), role);
   assert(webTokens.includes(`--yg-type-${role}-size: ${size / 16}rem;`), role);
   assert(webTokens.includes(`--yg-type-${role}-line: ${lineHeight / 16}rem;`), role);
   assert(webTokens.includes(`--yg-tracking-${role}: var(--boa-tracking-${trackingKey});`), role);
-  assert(webTokens.includes(`--yg-font-${role}: ${weight} var(--yg-type-${role}-size)/var(--yg-type-${role}-line) var(--boa-font-family);`), role);
+  assert(
+    webTokens.includes(
+      `--yg-font-${role}: ${weight} var(--yg-type-${role}-size)/var(--yg-type-${role}-line) var(--boa-font-family);`,
+    ),
+    role,
+  );
 }
 for (const monoKey of ["mono-xs", "mono-sm", "mono-md", "mono-lg"]) {
-  assert(webTokens.includes(`--yg-font-${monoKey}:`), `missing composite mono token --yg-font-${monoKey}`);
+  assert(
+    webTokens.includes(`--yg-font-${monoKey}:`),
+    `missing composite mono token --yg-font-${monoKey}`,
+  );
 }
-for (const axis of ['[data-density="compact"]', '[data-density="comfortable"]', '[data-contrast="high"]', '[data-market-convention="kr"]']) {
+for (const axis of [
+  '[data-density="compact"]',
+  '[data-density="comfortable"]',
+  '[data-contrast="high"]',
+  '[data-market-convention="kr"]',
+]) {
   assert(webTokens.includes(axis), `ui-tokens.css missing axis selector ${axis}`);
 }
 for (const [name, profile] of Object.entries(ui.motionProfiles ?? {})) {
   assert(Number.isSafeInteger(profile.duration) && profile.duration > 0, name);
   assert(Object.hasOwn(ui.easing, profile.fallback), name);
-  assert(Array.isArray(profile.samples) && profile.samples.length >= 2 && profile.samples.every(Number.isFinite), name);
-  assert(webTokens.includes(`--yg-motion-${name}: ${profile.duration}ms var(--yg-${profile.fallback});`), name);
-  assert(webTokens.includes(`--yg-motion-${name}: ${profile.duration}ms linear(${profile.samples.join(", ")});`), name);
+  assert(
+    Array.isArray(profile.samples) &&
+      profile.samples.length >= 2 &&
+      profile.samples.every(Number.isFinite),
+    name,
+  );
+  assert(
+    webTokens.includes(`--yg-motion-${name}: ${profile.duration}ms var(--yg-${profile.fallback});`),
+    name,
+  );
+  assert(
+    webTokens.includes(
+      `--yg-motion-${name}: ${profile.duration}ms linear(${profile.samples.join(", ")});`,
+    ),
+    name,
+  );
 }
 for (const path of [
   ...Object.values(manifest.sources),
-  ...["symbol", "lockup", "wordmark"].map((k) => manifest.signature[k]),
+  ...["symbol", "geometric", "lockup", "wordmark"].map((k) => manifest.signature[k]),
 ])
   assert(existsSync(path), path);
 
@@ -69,7 +111,13 @@ function resolveColorSpec(spec) {
     const [r, g, b] = parseHex(spec);
     return { r, g, b, alpha: 1 };
   }
-  assert(spec && typeof spec === "object" && typeof spec.token === "string" && typeof spec.alpha === "number", String(spec));
+  assert(
+    spec &&
+      typeof spec === "object" &&
+      typeof spec.token === "string" &&
+      typeof spec.alpha === "number",
+    String(spec),
+  );
   const [r, g, b] = parseHex(spec.token);
   return { r, g, b, alpha: spec.alpha };
 }
@@ -107,11 +155,55 @@ assert(!Object.hasOwn(base.color, "coral"), "legacy coral ramp must be replaced 
 // 1. Calibrated Mathematical Color Grid Guards (3 neutral 15-stop materials + 18 chromatic 11-stop families)
 const EXPECTED_NEUTRAL_FAMILIES = ["neutral", "paper", "mist"];
 const EXPECTED_CHROMATIC_FAMILIES = [
-  "slate", "blue", "indigo", "violet", "purple", "magenta", "rose", "red",
-  "terracotta", "orange", "ochre", "yellow", "lime", "green", "sage", "teal", "cyan", "earth",
+  "slate",
+  "blue",
+  "indigo",
+  "violet",
+  "purple",
+  "magenta",
+  "rose",
+  "red",
+  "terracotta",
+  "orange",
+  "ochre",
+  "yellow",
+  "lime",
+  "green",
+  "sage",
+  "teal",
+  "cyan",
+  "earth",
 ];
-const EXPECTED_NEUTRAL_STEPS = ["0", "50", "100", "150", "200", "300", "400", "500", "600", "700", "750", "800", "850", "900", "950"];
-const EXPECTED_CHROMATIC_STEPS = ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"];
+const EXPECTED_NEUTRAL_STEPS = [
+  "0",
+  "50",
+  "100",
+  "150",
+  "200",
+  "300",
+  "400",
+  "500",
+  "600",
+  "700",
+  "750",
+  "800",
+  "850",
+  "900",
+  "950",
+];
+const EXPECTED_CHROMATIC_STEPS = [
+  "50",
+  "100",
+  "200",
+  "300",
+  "400",
+  "500",
+  "600",
+  "700",
+  "800",
+  "900",
+  "950",
+];
 
 assert.deepEqual(
   Object.keys(base.color),
@@ -120,32 +212,156 @@ assert.deepEqual(
 );
 for (const family of EXPECTED_NEUTRAL_FAMILIES) {
   const keys = Object.keys(base.color[family]).sort((a, b) => Number(a) - Number(b));
-  assert.deepEqual(keys, EXPECTED_NEUTRAL_STEPS, `neutral material ${family} must provide the 15 calibrated Z-axis steps`);
+  assert.deepEqual(
+    keys,
+    EXPECTED_NEUTRAL_STEPS,
+    `neutral material ${family} must provide the 15 calibrated Z-axis steps`,
+  );
 }
 for (const family of EXPECTED_CHROMATIC_FAMILIES) {
   const keys = Object.keys(base.color[family]).sort((a, b) => Number(a) - Number(b));
-  assert.deepEqual(keys, EXPECTED_CHROMATIC_STEPS, `chromatic family ${family} must share exact 11 uniform steps`);
+  assert.deepEqual(
+    keys,
+    EXPECTED_CHROMATIC_STEPS,
+    `chromatic family ${family} must share exact 11 uniform steps`,
+  );
   for (const step of keys) {
-    assert(keys.includes(String(1000 - Number(step))), `color family ${family} step ${step} must have palindromic twin ${1000 - Number(step)}`);
+    assert(
+      keys.includes(String(1000 - Number(step))),
+      `color family ${family} step ${step} must have palindromic twin ${1000 - Number(step)}`,
+    );
   }
 }
 
-// 2. Logo Preservation (#175174) & Unified Light/Dark Brand Primary (#2B729B) (Yogurt 1.0)
-assert.equal(base.color.slate["700"], "#175174", "OpenBoa logo primary #175174 must be preserved at slate.700");
-assert.equal(base.color.slate["600"], "#2B729B", "Unified Light/Dark UI brand primary #2B729B must live at slate.600");
-assert.equal(base.color.terracotta["600"], "#A64F3C", "canonical Light terracotta.600");
-assert.equal(base.color.terracotta["300"], "#D88F7D", "canonical Dark terracotta.300");
-assert.deepEqual(ui.roles.brand, ["slate.600", "slate.600"], "--yg-brand must unify Light & Dark to single hex slate.600 (#2B729B)");
-assert.deepEqual(ui.roles.action, ["slate.600", "slate.600"], "--yg-action must unify Light & Dark to single hex slate.600 (#2B729B)");
-assert.deepEqual(ui.roles["focus-ring"], ["slate.600", "slate.600"], "--yg-focus-ring must unify Light & Dark to slate.600 (#2B729B)");
-assert.deepEqual(ui.roles["signal-brand"], ["slate.600", "slate.600"], "--yg-signal-brand must unify Light & Dark to slate.600 (#2B729B)");
-assert.deepEqual(ui.roles["on-brand"], ["neutral.0", "neutral.0"], "--yg-on-brand must use pure white ink on #2B729B");
-assert.deepEqual(ui.roles["brand-ink"], ["slate.600", "slate.300"], "--yg-brand-ink must adapt for AA small text on Dark");
-assert.deepEqual(ui.roles.accent, ["terracotta.600", "terracotta.300"], "canonical Light/Dark terracotta accent");
+// 2. Yogurt 2.0 (Flat Matte Atelier) Matte Orange (#E27D31), Matte Kiln Red (#C24740), Matte Charcoal (#1A1A18), Zero #FFFFFF/#000000 & Unified Day/Night Fills
+for (const [family, steps] of Object.entries(base.color)) {
+  for (const [step, hex] of Object.entries(steps)) {
+    const up = hex.toUpperCase();
+    assert.notEqual(up, "#FFFFFF", `${family}.${step} must never use pure glare #FFFFFF`);
+    assert.notEqual(up, "#000000", `${family}.${step} must never use pure void #000000`);
+  }
+}
+assert.equal(
+  base.color.orange["500"],
+  "#E27D31",
+  "Unified Day/Night Matte Orange primary #E27D31 must live at orange.500",
+);
+assert.equal(
+  base.color.orange["600"],
+  "#CC6A22",
+  "Matte Orange hover/press #CC6A22 must live at orange.600",
+);
+assert.equal(
+  base.color.orange["700"],
+  "#994A10",
+  "Day AA inline Matte Orange ink #994A10 must live at orange.700",
+);
+assert.equal(
+  base.color.red["500"],
+  "#C24740",
+  "Unified Day/Night Matte Kiln Red danger fill #C24740 must live at red.500",
+);
+assert.equal(
+  base.color.sage["600"],
+  "#537957",
+  "Unified Day/Night Matte Botanical Sage success fill #537957 must live at sage.600",
+);
+assert.equal(
+  base.color.ochre["500"],
+  "#C69A48",
+  "Unified Day/Night Matte Signal Ochre warning fill #C69A48 must live at ochre.500",
+);
+assert.equal(
+  base.color.neutral["0"],
+  "#F7F7F5",
+  "Matte porcelain peak white #F7F7F5 (non-#FFFFFF) must live at neutral.0",
+);
+assert.equal(
+  base.color.neutral["100"],
+  "#ECECE9",
+  "Matte grey-white Day ground #ECECE9 must live at neutral.100",
+);
+assert.equal(
+  base.color.neutral["850"],
+  "#1A1A18",
+  "Matte charcoal Night ground & primary ink #1A1A18 must live at neutral.850",
+);
+assert.equal(
+  base.color.terracotta["600"],
+  "#A14635",
+  "canonical Light mineral coral terracotta.600",
+);
+assert.equal(
+  base.color.terracotta["300"],
+  "#D58673",
+  "canonical Dark mineral coral terracotta.300",
+);
+for (const [role, expectedToken] of [
+  ["brand", "orange.500"],
+  ["action", "orange.500"],
+  ["signal-brand", "orange.500"],
+  ["danger-fill", "red.500"],
+  ["success-fill", "sage.600"],
+  ["warning-fill", "ochre.500"],
+  ["accent-fill", "terracotta.300"],
+]) {
+  assert.deepEqual(
+    ui.roles[role],
+    [expectedToken, expectedToken],
+    `--yg-${role} must stay identical single matte hex (${expectedToken}) across Day and Night`,
+  );
+}
+assert.deepEqual(
+  ui.roles["focus-ring"],
+  ["neutral.850", "neutral.100"],
+  "--yg-focus-ring must remain strictly pure achromatic neutral ink (zero colored focus rings)",
+);
+for (const inkRole of ["on-brand", "on-action", "on-warning-fill", "on-accent-fill"]) {
+  assert.deepEqual(
+    ui.roles[inkRole],
+    ["neutral.850", "neutral.850"],
+    `--yg-${inkRole} must lock to Matte Charcoal ink (#1A1A18) across Day and Night`,
+  );
+}
+for (const inkRole of ["on-danger-fill", "on-success-fill"]) {
+  assert.deepEqual(
+    ui.roles[inkRole],
+    ["neutral.0", "neutral.0"],
+    `--yg-${inkRole} must lock to Matte Porcelain white (#F7F7F5) across Day and Night`,
+  );
+}
+assert.deepEqual(
+  ui.roles["brand-ink"],
+  ["orange.700", "orange.500"],
+  "--yg-brand-ink must adapt for AA inline text (#994A10 Day / #E27D31 Night)",
+);
+assert.deepEqual(
+  ui.roles.accent,
+  ["terracotta.600", "terracotta.300"],
+  "canonical Light/Dark mineral coral accent",
+);
+for (const borderRole of [
+  "brand-border",
+  "action-border",
+  "accent-border",
+  "danger-border",
+  "success-border",
+  "warning-border",
+]) {
+  for (const spec of ui.roles[borderRole]) {
+    const token = typeof spec === "string" ? spec : spec.token;
+    assert(
+      token.startsWith("neutral."),
+      `${borderRole} must remain pure achromatic neutral (zero colored borders, got ${token})`,
+    );
+  }
+}
 
 // 3. Strict Luminance Monotonicity across ALL 21 families
 for (const hue of Object.keys(base.color)) {
-  const steps = Object.keys(base.color[hue]).map(Number).sort((a, b) => a - b);
+  const steps = Object.keys(base.color[hue])
+    .map(Number)
+    .sort((a, b) => a - b);
   for (let i = 1; i < steps.length; i++) {
     assert(
       luma(`${hue}.${steps[i]}`) < luma(`${hue}.${steps[i - 1]}`),
@@ -161,17 +377,28 @@ assert.deepEqual(
   "space scale must adhere strictly to the 2/4px grid",
 );
 for (const [k, v] of Object.entries(base.space)) {
-  assert(Number.isSafeInteger(v) && String(v) === k, `space.${k} must be an integer matching its key`);
+  assert(
+    Number.isSafeInteger(v) && String(v) === k,
+    `space.${k} must be an integer matching its key`,
+  );
 }
 for (const [k, v] of Object.entries(base.radius)) {
   assert(Number.isSafeInteger(v), `radius.${k} must be an integer`);
   if (k === "round") assert.equal(v, 999, "radius.round must be 999");
-  else assert([4, 6, 8, 12, 16, 20].includes(v), `radius.${k} (${v}) must be on the even concentric grid [4, 6, 8, 12, 16, 20]`);
+  else
+    assert(
+      [2, 3, 4, 6, 8].includes(v),
+      `radius.${k} (${v}) must be on the Flat Matte Atelier grid [2, 3, 4, 6, 8]`,
+    );
 }
 for (const [k, v] of Object.entries(base.control)) {
   assert(Number.isSafeInteger(v) && v % 2 === 0, `control.${k} (${v}) must be an even integer`);
   if (k === "glyph") assert.equal(v, 16, "control.glyph must be 16");
-  else assert([24, 28, 32, 36, 44].includes(v), `control.${k} (${v}) must be on the 4px control grid [24, 28, 32, 36, 44]`);
+  else
+    assert(
+      [24, 28, 32, 36, 44].includes(v),
+      `control.${k} (${v}) must be on the 4px control grid [24, 28, 32, 36, 44]`,
+    );
 }
 for (const [k, v] of Object.entries(base.type.size)) {
   assert(Number.isSafeInteger(v) && v >= 11, `type.size.${k} (${v}) must be an integer >= 11`);
@@ -184,13 +411,22 @@ for (const [k, v] of Object.entries(base.type.lineHeight)) {
 assert(ui.shadowColors && typeof ui.shadowColors === "object", "ui.json must define shadowColors");
 for (const key of ["shadow-key", "shadow-ambient", "shadow-lip", "shadow-recess", "shadow-thumb"]) {
   const pair = ui.shadowColors[key];
-  assert(Array.isArray(pair) && pair.length === 2, `shadowColors.${key} must be a [light, dark] pair`);
-  assert(webTokens.includes(`--yg-${key}: light-dark(`), `ui-tokens.css must emit light-dark() for --yg-${key}`);
+  assert(
+    Array.isArray(pair) && pair.length === 2,
+    `shadowColors.${key} must be a [light, dark] pair`,
+  );
+  assert(
+    webTokens.includes(`--yg-${key}: light-dark(`),
+    `ui-tokens.css must emit light-dark() for --yg-${key}`,
+  );
 }
 for (const key of ["shadow-key", "shadow-ambient"]) {
   const darkColor = ui.shadowColors[key][1];
   const m = darkColor.match(/rgba\(\s*\d+,\s*\d+,\s*\d+,\s*([0-9.]+)\s*\)/);
-  assert(m && Number(m[1]) >= 0.35, `Dark mode ${key} must have visible shadow alpha >= 0.35 (got ${darkColor})`);
+  assert(
+    m && Number(m[1]) >= 0.35,
+    `Dark mode ${key} must have visible shadow alpha >= 0.35 (got ${darkColor})`,
+  );
 }
 
 // 6. Bidirectional Overhead-Light Z-Axis Physics, Alias Parity & WCAG Contrast Matrix
@@ -231,7 +467,11 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
       `${materialName} Light ΔL* out of uniform range [1.4, 4.5]: ${lightChain[i - 1]}(${prevL.toFixed(2)}) -> ${lightChain[i]}(${currL.toFixed(2)}) ΔL*=${dL.toFixed(2)}`,
     );
   }
-  assert.equal(roles["z-overlay"][0], roles["z-thumb"][0], `${materialName} Light z-overlay must sit at pure white z-thumb`);
+  assert.equal(
+    roles["z-overlay"][0],
+    roles["z-thumb"][0],
+    `${materialName} Light z-overlay must sit at pure white z-thumb`,
+  );
 
   // Bidirectional Dark staircase: z-groove < z-recessed < z-ground < z-raised < z-thumb < z-overlay
   const darkChain = ["z-groove", "z-recessed", "z-ground", "z-raised", "z-thumb", "z-overlay"];
@@ -259,11 +499,31 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
     );
   }
 
-  // Unified brand #2B729B contrast invariants
-  assert(contrast(roles.brand[0], roles["z-ground"][0]) >= 4.5, `${materialName} Light brand vs z-ground must pass AA >= 4.5`);
-  assert(contrast(roles.brand[0], roles["z-raised"][0]) >= 4.5, `${materialName} Light brand vs z-raised must pass AA >= 4.5`);
-  assert(contrast(roles.brand[1], roles["z-ground"][1]) >= 3.0, `${materialName} Dark brand vs z-ground must pass UI >= 3.0`);
-  assert(contrast(roles.brand[1], roles["z-raised"][1]) >= 3.0, `${materialName} Dark brand vs z-raised must pass UI >= 3.0`);
+  // Unified Matte Orange (#E27D31) + Matte Charcoal Ink (#1A1A18) contrast invariants
+  assert(
+    contrast(roles["on-brand"][0], roles.brand[0]) >= 5.5,
+    `${materialName} Day on-brand (#1A1A18) vs Matte Orange (#E27D31) must pass AA+ >= 5.5`,
+  );
+  assert(
+    contrast(roles["on-brand"][1], roles.brand[1]) >= 5.5,
+    `${materialName} Night on-brand (#1A1A18) vs Matte Orange (#E27D31) must pass AA+ >= 5.5`,
+  );
+  assert(
+    contrast(roles["brand-ink"][0], roles["z-ground"][0]) >= 4.5,
+    `${materialName} Day brand-ink (#994A10) vs z-ground must pass AA >= 4.5`,
+  );
+  assert(
+    contrast(roles["brand-ink"][0], roles["z-raised"][0]) >= 4.5,
+    `${materialName} Day brand-ink (#994A10) vs z-raised must pass AA >= 4.5`,
+  );
+  assert(
+    contrast(roles.brand[1], roles["z-ground"][1]) >= 4.5,
+    `${materialName} Night Matte Orange vs z-ground must pass AA >= 4.5`,
+  );
+  assert(
+    contrast(roles.brand[1], roles["z-raised"][1]) >= 4.5,
+    `${materialName} Night Matte Orange vs z-raised must pass AA >= 4.5`,
+  );
 
   // WCAG AA Text (>= 4.5:1) across ALL Z-surfaces + signals + charts + deltas
   for (const [fg, bg] of [
@@ -294,32 +554,46 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
     ["on-brand", "brand-press"],
     ["on-brand", "brand-hover"],
     ["brand-ink", "brand-soft"],
+    ["brand-ink", "brand-soft-hover"],
     ["brand-ink", "z-ground"],
     ["brand-ink", "z-raised"],
     ["on-action", "action"],
     ["on-action", "action-press"],
     ["on-action", "action-hover"],
     ["action-ink", "action-soft"],
+    ["action-ink", "action-soft-hover"],
     ["action-ink", "z-ground"],
     ["action-ink", "z-raised"],
     ["on-accent", "accent"],
     ["on-accent", "accent-hover"],
     ["on-accent", "accent-press"],
     ["accent", "accent-soft"],
+    ["accent", "accent-soft-hover"],
     ["accent", "z-ground"],
     ["accent", "z-raised"],
     ["on-danger", "danger"],
     ["on-danger", "danger-hover"],
     ["on-danger", "danger-press"],
+    ["on-danger-fill", "danger-fill"],
+    ["on-danger-fill", "danger-fill-hover"],
+    ["on-danger-fill", "danger-fill-press"],
     ["danger", "danger-soft"],
+    ["danger", "danger-soft-hover"],
     ["danger", "z-ground"],
     ["danger", "z-raised"],
     ["on-success", "success"],
+    ["on-success-fill", "success-fill"],
+    ["on-success-fill", "success-fill-hover"],
     ["success", "success-soft"],
+    ["success", "success-soft-hover"],
     ["success", "z-ground"],
     ["success", "z-raised"],
     ["on-warning", "warning"],
+    ["on-warning-fill", "warning-fill"],
+    ["on-warning-fill", "warning-fill-hover"],
+    ["on-accent-fill", "accent-fill"],
     ["warning", "warning-soft"],
+    ["warning", "warning-soft-hover"],
     ["warning", "z-ground"],
     ["warning", "z-raised"],
     ["on-signal-positive", "signal-positive"],
@@ -356,7 +630,15 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
       const ratio = contrast(roles[fg][i], roles[bg][i]);
       assert(
         ratio >= 4.5,
-        [materialName, fg, bg, i === 0 ? "light" : "dark", ratio.toFixed(2), JSON.stringify(roles[fg]), JSON.stringify(roles[bg])].join(" "),
+        [
+          materialName,
+          fg,
+          bg,
+          i === 0 ? "light" : "dark",
+          ratio.toFixed(2),
+          JSON.stringify(roles[fg]),
+          JSON.stringify(roles[bg]),
+        ].join(" "),
       );
       pairs++;
     }
@@ -387,7 +669,16 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
       const ratio = contrast(roles[fg][i], roles[bg][i]);
       assert(
         ratio >= 3,
-        ["non-text", materialName, fg, bg, i === 0 ? "light" : "dark", ratio.toFixed(2), JSON.stringify(roles[fg]), JSON.stringify(roles[bg])].join(" "),
+        [
+          "non-text",
+          materialName,
+          fg,
+          bg,
+          i === 0 ? "light" : "dark",
+          ratio.toFixed(2),
+          JSON.stringify(roles[fg]),
+          JSON.stringify(roles[bg]),
+        ].join(" "),
       );
       pairs++;
     }
@@ -398,21 +689,59 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
 const styleFiles = readdirSync("design/styles").filter((f) => f.endsWith(".css"));
 const definedBoaVars = new Set();
 const styleContents = styleFiles.map((file) => {
-  const css = readFileSync("design/styles/" + file, "utf8");
+  const css = readFileSync(`design/styles/${file}`, "utf8");
   for (const m of css.matchAll(/(--boa-[a-z0-9-]+)\s*:/gi)) definedBoaVars.add(m[1]);
   return [file, css];
 });
-const ALLOWED_RADII = new Set(["0", "0px", "4px", "6px", "8px", "12px", "16px", "20px", "999px", "50%", "100%", "inherit"]);
+const ALLOWED_RADII = new Set([
+  "0",
+  "0px",
+  "2px",
+  "3px",
+  "4px",
+  "6px",
+  "8px",
+  "999px",
+  "50%",
+  "100%",
+  "inherit",
+]);
 for (const [file, css] of styleContents) {
   assert(css.includes("@layer"), `design/styles/${file} must declare @layer`);
-  assert(!/(?:linear|radial|conic)-gradient\s*\(/i.test(css), `design/styles/${file} must not use CSS gradients`);
-  assert(!/(?:gray-green|--boa-field|--boa-ink|#f2f2ed|--radix-popper)/i.test(css), `design/styles/${file} contains removed legacy token`);
+  assert(
+    !/(?:linear|radial|conic)-gradient\s*\(/i.test(css),
+    `design/styles/${file} must not use CSS gradients`,
+  );
+  assert(
+    !/filter\s*:\s*(?:blur|grayscale)\(/i.test(css),
+    `design/styles/${file} must not use forbidden blur() or grayscale() filters`,
+  );
+  assert(
+    !/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{\s*\*\s*\{/.test(css),
+    `design/styles/${file} must not declare an unscoped global * reduced-motion override`,
+  );
+  assert(
+    !/border(?:-[a-z-]+)?\s*:[^;]*var\(--yg-(?:brand|danger|warning|success|action|accent)\)/.test(
+      css,
+    ),
+    `design/styles/${file} must not use chromatic borders (0% colored borders)`,
+  );
+  assert(
+    !/(?:gray-green|--boa-field|--boa-ink|#f2f2ed|--radix-popper)/i.test(css),
+    `design/styles/${file} contains removed legacy token`,
+  );
   for (const m of css.matchAll(/var\(\s*(--boa-[a-z0-9-]+)\b/gi)) {
     assert(definedBoaVars.has(m[1]), `design/styles/${file} references undefined token ${m[1]}`);
   }
-  assert(!/overflow-wrap:\s*anywhere/i.test(css), `design/styles/${file} must use overflow-wrap: break-word, not anywhere`);
+  assert(
+    !/overflow-wrap:\s*anywhere/i.test(css),
+    `design/styles/${file} must use overflow-wrap: break-word, not anywhere`,
+  );
   if (file.startsWith("ui") || file === "core.css" || file === "agent-kit.css") {
-    assert(!/cv0[234]|ss01/i.test(css), `design/styles/${file} must not declare unsupported OpenType feature tags`);
+    assert(
+      !/cv0[234]|ss01/i.test(css),
+      `design/styles/${file} must not declare unsupported OpenType feature tags`,
+    );
     assertNoPurgedCss(file, css);
     for (const m of css.matchAll(/([^{}]*(?::disabled|\[data-disabled\])[^{}]*)\{([^}]*)\}/gi)) {
       const body = m[2];
@@ -423,19 +752,40 @@ for (const [file, css] of styleContents) {
     }
     for (const m of css.matchAll(/font-size:\s*([0-9.]+)px/gi)) {
       const px = Number(m[1]);
-      assert(Number.isInteger(px) && px >= 11, `design/styles/${file} has sub-11px or fractional font-size: ${m[0]}`);
+      assert(
+        Number.isInteger(px) && px >= 11,
+        `design/styles/${file} has sub-11px or fractional font-size: ${m[0]}`,
+      );
     }
     for (const m of css.matchAll(/border-radius:\s*([^;}]+)(?:;|})/gi)) {
       const val = m[1].trim();
-      if (!val || val.includes("var(") || val.includes("calc(") || val.includes("min(") || val.includes("max(")) continue;
+      if (
+        !val ||
+        val.includes("var(") ||
+        val.includes("calc(") ||
+        val.includes("min(") ||
+        val.includes("max(")
+      )
+        continue;
       for (const token of val.split(/\s+/)) {
         if (token === "/") continue;
-        assert(ALLOWED_RADII.has(token), `design/styles/${file} contains off-scale border-radius: ${val}`);
+        assert(
+          ALLOWED_RADII.has(token),
+          `design/styles/${file} contains off-scale border-radius: ${val}`,
+        );
       }
     }
-    if (file !== "ui.css" && file !== "ui-tokens.css" && file !== "core.css" && file !== "agent-kit.css") {
+    if (
+      file !== "ui.css" &&
+      file !== "ui-tokens.css" &&
+      file !== "core.css" &&
+      file !== "agent-kit.css"
+    ) {
       if (/@keyframes|transition:/i.test(css)) {
-        assert(css.includes("prefers-reduced-motion"), `design/styles/${file} animates without a prefers-reduced-motion guard`);
+        assert(
+          css.includes("prefers-reduced-motion"),
+          `design/styles/${file} animates without a prefers-reduced-motion guard`,
+        );
       }
     }
   }
@@ -449,51 +799,70 @@ assert(
 assert.equal(new Set(terms.map((t) => t.id)).size, terms.length);
 assert.equal(new Set(catalog.map((e) => e.id)).size, catalog.length);
 const componentIds = new Set(catalog.map((entry) => entry.id));
-const VALID_Z_ROLES = new Set(["z-groove", "z-recessed", "z-ground", "z-raised", "z-thumb", "z-overlay", "ambient"]);
+const VALID_Z_ROLES = new Set([
+  "z-groove",
+  "z-recessed",
+  "z-ground",
+  "z-raised",
+  "z-thumb",
+  "z-overlay",
+  "ambient",
+]);
 for (const entry of catalog) {
-  assert(entry.tier === "core" || entry.tier === "agent-kit", `component ${entry.id} missing valid tier`);
+  assert(
+    entry.tier === "core" || entry.tier === "agent-kit",
+    `component ${entry.id} missing valid tier`,
+  );
   assert.equal(entry.status, "stable", `component ${entry.id} must have status="stable"`);
   assert(VALID_Z_ROLES.has(entry.zRole), `component ${entry.id} has invalid zRole=${entry.zRole}`);
-  assert.equal(entry.densitySupport, true, `component ${entry.id} must declare densitySupport=true`);
+  assert.equal(
+    entry.densitySupport,
+    true,
+    `component ${entry.id} must declare densitySupport=true`,
+  );
   if (!entry.guidance) continue;
   const { useWhen, combineWith, avoid, verify } = entry.guidance;
   assert(typeof useWhen === "string" && useWhen.trim(), entry.id);
   assert(typeof avoid === "string" && avoid.trim(), entry.id);
-  assert(Array.isArray(combineWith) && combineWith.every(id => componentIds.has(id) && id !== entry.id), entry.id);
-  assert(Array.isArray(verify) && verify.length > 0 && verify.every(state => typeof state === "string" && state.trim()), entry.id);
+  assert(
+    Array.isArray(combineWith) &&
+      combineWith.every((id) => componentIds.has(id) && id !== entry.id),
+    entry.id,
+  );
+  assert(
+    Array.isArray(verify) &&
+      verify.length > 0 &&
+      verify.every((state) => typeof state === "string" && state.trim()),
+    entry.id,
+  );
 }
 
 const exportedAgentKit = await import(new URL("packages/web/dist/agent-kit.js", root).href);
 for (const entry of catalog.filter((e) => e.tier === "agent-kit")) {
-  assert.equal(typeof exportedAgentKit[entry.name], "function", `@openboa/yogurt/agent-kit missing ${entry.name}`);
+  assert.equal(
+    typeof exportedAgentKit[entry.name],
+    "function",
+    `@openboa/yogurt/agent-kit missing ${entry.name}`,
+  );
 }
 
 const blocks = json("catalog/blocks.json");
 const motion = json("catalog/motion.json");
-const motionComponents = json("catalog/motion-components.json");
-assert.equal(motionComponents.formatVersion, 1);
-const motionIds = new Set([...componentIds, ...blocks.map(item => item.id), ...json("catalog/patterns.json").patterns.map(item => item.id)]);
-const exportedMotion = await import(new URL("packages/web/dist/motion-patterns.js", root).href);
-const exportNames = Object.keys(exportedMotion).sort();
-assert.deepEqual(motionComponents.components.map(item => item.name).sort(), exportNames);
-for (const item of motionComponents.components) {
-  assert.match(item.id, /^motion-[a-z0-9]+(?:-[a-z0-9]+)*$/);
-  assert(!motionIds.has(item.id), item.id);
-  motionIds.add(item.id);
-  assert.equal(item.entry, "@openboa/yogurt/motion-patterns");
-  assert.equal(item.web, "available");
-  assert(item.guidance.useWhen.trim() && item.guidance.avoid.trim() && item.guidance.verify.length, item.id);
-  assert.equal(typeof exportedMotion[item.name], "function", item.id);
-  const individual = await import("@openboa/yogurt/" + item.id);
-  assert.equal(individual[item.name], exportedMotion[item.name], item.id);
-  const entry = json("registry/" + item.id + ".json");
-  assert.equal(entry.files[0].content, `"use client";\n\nexport { ${item.name} } from "@openboa/yogurt/${item.id}";\n`);
-}
 assert.deepEqual(
   motion.map(({ id }) => id),
   [...catalog, ...blocks].map(({ id }) => id),
 );
-const motionRoles = new Set(["Still", "Press", "Field", "Selection", "Layer", "Direct", "Outcome", "Presence", "Composition"]);
+const motionRoles = new Set([
+  "Still",
+  "Press",
+  "Field",
+  "Selection",
+  "Layer",
+  "Direct",
+  "Outcome",
+  "Presence",
+  "Composition",
+]);
 for (const entry of motion) {
   assert(entry.treatment.trim().length > 0, entry.id);
   assert(motionRoles.has(entry.role), entry.id);
@@ -501,29 +870,31 @@ for (const entry of motion) {
 }
 for (const block of blocks) {
   assert(!componentIds.has(block.id), block.id);
-  for (const id of [...block.components])
-    assert(componentIds.has(id), id);
-  const entry = json("registry/" + block.id + ".json");
+  for (const id of [...block.components]) assert(componentIds.has(id), id);
+  const entry = json(`registry/${block.id}.json`);
   assert.equal(entry.type, "registry:block");
   assert.equal(
     entry.files[0].content,
-    readFileSync("packages/recipes/" + block.id + "/web.tsx", "utf8"),
+    readFileSync(`packages/recipes/${block.id}/web.tsx`, "utf8"),
   );
 }
 for (const { id, name, exports = [] } of catalog) {
-  assert(existsSync("packages/web/dist/entries/" + id + ".js"));
-  assert(existsSync("packages/web/dist/entries/" + id + ".d.ts"));
-  assert(
-    json("registry/" + id + ".json").files[0].content.includes(
-      "@openboa/yogurt/" + id,
-    ),
-  );
-  const entry = await import(new URL("packages/web/dist/entries/" + id + ".js", root).href);
-  for (const symbol of [name, ...exports])
-    assert.equal(typeof entry[symbol], "function", id + " / " + symbol);
+  assert(existsSync(`packages/web/dist/entries/${id}.js`));
+  assert(existsSync(`packages/web/dist/entries/${id}.d.ts`));
+  assert(json(`registry/${id}.json`).files[0].content.includes(`@openboa/yogurt/${id}`));
+  const entry = await import(new URL(`packages/web/dist/entries/${id}.js`, root).href);
+  assert.equal(typeof entry[name], "function", `${id} / ${name}`);
+  for (const symbol of exports)
+    assert.ok(
+      typeof entry[symbol] === "function" || Array.isArray(entry[symbol]),
+      `${id} / ${symbol} expected function or array, got ${typeof entry[symbol]}`,
+    );
 }
 const noticesTxt = readFileSync("packages/web/dist/THIRD-PARTY-NOTICES.txt", "utf8");
-assert(!noticesTxt.includes("@openai/apps-sdk-ui"), "Built bundle must not include @openai/apps-sdk-ui");
+assert(
+  !noticesTxt.includes("@openai/apps-sdk-ui"),
+  "Built bundle must not include @openai/apps-sdk-ui",
+);
 assert(!noticesTxt.includes("react-day-picker"), "Built bundle must not include react-day-picker");
 assert(
   !readFileSync("packages/web/src/controls/feedback.tsx", "utf8").includes("@openai/apps-sdk-ui"),

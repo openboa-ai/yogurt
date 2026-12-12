@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "context-scope-bar",
+  "type": "registry:ui",
+  "title": "ContextScopeBar",
+  "description": "Show, inspect, and prune active files, branches, and memory scopes with token weights.",
+  "files": [
+    {
+      "path": "ui/context-scope-bar.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { ContextScopeBar } from \"@openboa/yogurt/context-scope-bar\";\n"
+    }
+  ]
+}

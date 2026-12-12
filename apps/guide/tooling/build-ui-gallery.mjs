@@ -1,7 +1,8 @@
-import { build } from "esbuild";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+
 process.chdir(fileURLToPath(new URL("../../..", import.meta.url)));
 const family = process.argv[2] === "--agents";
 const motion = process.argv[2] === "--motion";
@@ -9,10 +10,19 @@ const comparison = process.argv[2] === "--motion-comparison";
 const workflows = process.argv[2] === "--workflows";
 const patterns = process.argv[2] === "--motion-patterns";
 const review = family || motion ? process.argv[3] : undefined;
-const entry = family ? "agent-family" : motion ? "motion-review" :
-  comparison ? "motion-comparison" : patterns ? "motion-patterns" : workflows ? "workflows" : "ui-catalog-offline";
+const entry = family
+  ? "agent-family"
+  : motion
+    ? "motion-review"
+    : comparison
+      ? "motion-comparison"
+      : patterns
+        ? "motion-patterns"
+        : workflows
+          ? "workflows"
+          : "ui-catalog-offline";
 const js = await build({
-  entryPoints: ["apps/guide/" + entry + ".tsx"],
+  entryPoints: [`apps/guide/${entry}.tsx`],
   write: false,
   bundle: true,
   minify: true,
@@ -24,33 +34,33 @@ const js = await build({
   define: { "process.env.NODE_ENV": '"production"' },
 });
 const read = (p) => readFileSync(p, "utf8");
-const inlineStyles = (path) => read(path).replace(
-  /^@import "\.\/([^"]+)";$/gm,
-  (_, imported) => inlineStyles(join(dirname(path), imported)),
-);
+const inlineStyles = (path) =>
+  read(path).replace(/^@import "\.\/([^"]+)";$/gm, (_, imported) =>
+    inlineStyles(join(dirname(path), imported)),
+  );
 const galleryStyles = [
   "design/styles/ui.css",
   "apps/guide/ui-catalog.css",
   ...(motion ? ["apps/guide/motion-review.css"] : []),
   ...(comparison ? ["apps/guide/motion-comparison.css"] : []),
   ...(workflows ? ["apps/guide/workflows.css"] : []),
-  ...(patterns || entry === "ui-catalog-offline" ? [
-    "apps/guide/motion-pattern-gallery.css",
-    "apps/guide/motion-extra-cards.css",
-    "apps/guide/motion-extra-controls.css",
-    "apps/guide/motion-extra-gestures.css",
-    "apps/guide/motion-extra-utilities.css",
-  ] : []),
+  ...(patterns || entry === "ui-catalog-offline"
+    ? [
+        "apps/guide/motion-pattern-gallery.css",
+        "apps/guide/motion-extra-cards.css",
+        "apps/guide/motion-extra-controls.css",
+        "apps/guide/motion-extra-gestures.css",
+        "apps/guide/motion-extra-utilities.css",
+      ]
+    : []),
 ];
 const familyStyles = ["design/styles/ui.css", "apps/guide/agent-family.css"];
-const styles = (family ? familyStyles : galleryStyles).map(inlineStyles)
+const styles = (family ? familyStyles : galleryStyles)
+  .map(inlineStyles)
   .join("\n")
   .replace(
     /url\("\.\.\/(assets\/fonts\/[^"]+)"\)/g,
-    (_, p) =>
-      'url("data:font/woff2;base64,' +
-      readFileSync("design/" + p).toString("base64") +
-      '")',
+    (_, p) => `url("data:font/woff2;base64,${readFileSync(`design/${p}`).toString("base64")}")`,
   );
 const script = js.outputFiles[0].text
   .replace(/^[ \t]+$/gm, "")
@@ -64,12 +74,22 @@ const licenses = [
   "node_modules/@ui-sdk/react/LICENSE",
   "design/assets/fonts/rethink-sans/OFL.txt",
 ]
-  .map((path) => path + "\n" + read(path))
+  .map((path) => `${path}\n${read(path)}`)
   .join("\n\n")
   .replaceAll("<", "\\u003c");
 const block =
-  '<div id="' + (family ? "yogurt-agent-family" : motion ? "yogurt-motion-review" :
-    comparison ? "yogurt-motion-comparison" : patterns ? "yogurt-motion-patterns" : workflows ? "yogurt-workflows" : "yogurt-ui-library") +
+  '<div id="' +
+  (family
+    ? "yogurt-agent-family"
+    : motion
+      ? "yogurt-motion-review"
+      : comparison
+        ? "yogurt-motion-comparison"
+        : patterns
+          ? "yogurt-motion-patterns"
+          : workflows
+            ? "yogurt-workflows"
+            : "yogurt-ui-library") +
   '"></div>\n<style>' +
   styles +
   "</style>\n<script>" +
@@ -78,13 +98,30 @@ const block =
   licenses +
   "</script>";
 if (review) {
-  writeFileSync(review, block + "\n");
-} else writeFileSync(
-  family ? "apps/guide/generated/agents.html" : comparison ? "apps/guide/generated/motion-comparison.html" :
-    patterns ? "apps/guide/generated/motion-patterns.html" : workflows ? "apps/guide/generated/workflows.html" : "apps/guide/generated/components.html",
-  '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
-    (family ? "Agent family" : comparison ? "Component motion" : patterns ? "Motion patterns" : workflows ? "Product workflows" : "Component library") + ' · Yogurt</title></head><body>' +
-    block +
-    "</body></html>\n",
-);
-console.log("Offline gallery: " + Buffer.byteLength(block) + " bytes.");
+  writeFileSync(review, `${block}\n`);
+} else
+  writeFileSync(
+    family
+      ? "apps/guide/generated/agents.html"
+      : comparison
+        ? "apps/guide/generated/motion-comparison.html"
+        : patterns
+          ? "apps/guide/generated/motion-patterns.html"
+          : workflows
+            ? "apps/guide/generated/workflows.html"
+            : "apps/guide/generated/components.html",
+    '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
+      (family
+        ? "Agent family"
+        : comparison
+          ? "Component motion"
+          : patterns
+            ? "Motion patterns"
+            : workflows
+              ? "Product workflows"
+              : "Component library") +
+      " · Yogurt</title></head><body>" +
+      block +
+      "</body></html>\n",
+  );
+console.log(`Offline gallery: ${Buffer.byteLength(block)} bytes.`);

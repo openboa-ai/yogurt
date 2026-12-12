@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "approval-folio",
+  "type": "registry:ui",
+  "title": "ApprovalFolio",
+  "description": "Review reversibility, risk tier, and blast radius, then commit with calibrated physical friction.",
+  "files": [
+    {
+      "path": "ui/approval-folio.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { ApprovalFolio } from \"@openboa/yogurt/approval-folio\";\n"
+    }
+  ]
+}

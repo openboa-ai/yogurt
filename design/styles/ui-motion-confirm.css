@@ -5,6 +5,14 @@
     align-items: flex-start;
     gap: var(--boa-space-4);
   }
+  .yg-hold-wrap[data-full] {
+    display: flex;
+    inline-size: 100%;
+    align-items: stretch;
+  }
+  .yg-hold-confirm[data-full] {
+    inline-size: 100%;
+  }
 
   .yg-hold-confirm {
     position: relative;
@@ -26,11 +34,11 @@
     touch-action: none;
   }
   @media (hover: hover) {
-    .yg-hold-confirm:not(:disabled, [data-tone], [data-done]):hover {
+    .yg-hold-confirm:not(:disabled, [data-tone], [data-done], [data-variant="bayer"]):hover {
       background: color-mix(in srgb, var(--yg-text) 12%, transparent);
     }
   }
-  .yg-hold-confirm:not(:disabled, [data-tone], [data-done]):active {
+  .yg-hold-confirm:not(:disabled, [data-tone], [data-done], [data-variant="bayer"]):active {
     background: var(--yg-state-active);
   }
 
@@ -87,12 +95,104 @@
   }
 
   .yg-hold-confirm[data-tone="danger"][data-done] {
-    background: var(--yg-danger);
-    color: var(--yg-on-danger);
+    background: var(--yg-danger-fill);
+    color: var(--yg-on-danger-fill);
   }
 
   .yg-hold-confirm[data-done] .yg-confirm-fill {
     opacity: 0;
+  }
+
+  /* Flat Matte Atelier 4px Bayer hold variant (placed after tone/state rules for deterministic cascade). */
+  .yg-hold-confirm[data-variant="bayer"] {
+    background: var(--yg-z-raised);
+    color: var(--yg-text);
+    box-shadow: inset 0 0 0 1px var(--yg-border-subtle);
+    padding: 0 var(--boa-space-12);
+    border-radius: var(--yg-radius-small);
+  }
+  @media (hover: hover) {
+    .yg-hold-confirm[data-variant="bayer"]:not(:disabled, [data-done]):hover {
+      background: color-mix(in srgb, var(--yg-text) 4%, var(--yg-z-raised));
+    }
+  }
+  .yg-hold-confirm[data-variant="bayer"][data-done] {
+    background: var(--yg-brand);
+    color: var(--yg-on-brand);
+    box-shadow: none;
+  }
+  .yg-hold-confirm[data-variant="bayer"][data-tone="danger"][data-done] {
+    background: var(--yg-danger-fill);
+    color: var(--yg-on-danger-fill);
+  }
+  .yg-hold-confirm[data-variant="bayer"]:disabled {
+    background: var(--yg-state-disabled-bg);
+    color: var(--yg-state-disabled-fg);
+    box-shadow: none;
+  }
+  .yg-hold-confirm[data-variant="bayer"]:focus-visible {
+    box-shadow: inset 0 0 0 1px var(--yg-border-subtle), 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
+  }
+  .yg-bayer-hold-canvas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .yg-confirm-label-base,
+  .yg-confirm-label-filled {
+    inline-size: 100%;
+    z-index: 2;
+  }
+  .yg-confirm-label-filled {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 var(--boa-space-12);
+    color: var(--yg-on-brand);
+    clip-path: inset(0 calc((1 - var(--yg-confirm-progress, 0)) * 100%) 0 0);
+    pointer-events: none;
+    z-index: 3;
+  }
+  .yg-hold-confirm[data-tone="danger"] .yg-confirm-label-filled {
+    color: var(--yg-on-danger-fill);
+  }
+  .yg-hold-confirm:dir(rtl) .yg-confirm-label-filled {
+    clip-path: inset(0 0 0 calc((1 - var(--yg-confirm-progress, 0)) * 100%));
+  }
+  .yg-hold-bayer-row {
+    inline-size: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--boa-space-10);
+  }
+  .yg-hold-bayer-left {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--boa-space-8);
+    min-inline-size: 0;
+  }
+  .yg-hold-confirm[data-variant="bayer"]:not(:disabled, [data-done]) .yg-confirm-label-base .yg-kinetic-glyph {
+    color: var(--yg-brand-ink);
+  }
+  .yg-hold-confirm[data-variant="bayer"][data-tone="danger"]:not(:disabled, [data-done]) .yg-confirm-label-base .yg-kinetic-glyph {
+    color: var(--yg-danger);
+  }
+  .yg-hold-confirm[data-variant="bayer"] .yg-confirm-label-filled .yg-kinetic-glyph,
+  .yg-hold-confirm[data-variant="bayer"][data-done] .yg-kinetic-glyph {
+    color: currentColor;
+  }
+  .yg-hold-bayer-timer {
+    font-family: var(--boa-font-mono);
+    font-size: 11px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.78;
+    flex: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -103,7 +203,7 @@
     .yg-hold-confirm .yg-confirm-fill {
       transition: opacity var(--yg-change) var(--yg-settle);
     }
-    .yg-hold-confirm:is([data-holding], [data-done]) .yg-confirm-label {
+    .yg-hold-confirm:not([data-variant="bayer"]):is([data-holding], [data-done]) .yg-confirm-label {
       animation: yg-hold-label var(--yg-panel) var(--yg-arrive) both;
     }
   }

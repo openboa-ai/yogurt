@@ -106,7 +106,7 @@ export function SaveView({ onSave }: { onSave: () => void }) {
 
 For shadcn CLI, supply the local file `registry/button.json` to `shadcn add` after installing the pinned package. The resulting editable entry imports the same library component. `npx yogurt add` is the dependency-light alternative and refuses to replace edited files. Install and pin a new version through the consuming project’s own review.
 
-Reusable Web motion components are listed in the installed `catalog/motion-components.json` and demonstrated in the motion guide. For example, resolve `motion-task-list` or install its import wrapper with `npx yogurt add motion-task-list --target web`, then import `TaskList` from `@openboa/yogurt/motion-task-list`. Their registry files are editable import wrappers; the implementation stays in the pinned package.
+Interactive and agent-kit components live in the unified `catalog/components.json`. For example, install an import wrapper with `npx yogurt add task-list --target web`, or import directly from `@openboa/yogurt` / `@openboa/yogurt/agent-kit`. Their registry files are editable import wrappers; the implementation stays in the pinned package.
 
 ### Control sizes and action shapes
 
@@ -186,28 +186,14 @@ The keypad emits individual actions. Private mode inserts random spacers on open
 [Verification](engineering/controls/component-library/verification.md)
 
 
-## Agent variants
+## Living culture avatars
 
-Choose a stable variant ID and an optional shared color token. The default fill comes from the original silhouette. Use the app's agent name as the accessible label when available. The behavior works through the same avatar component as Kai and Sol. Use `getAgentFamily()` from the same entry point to list registered variants and color tokens.
+Pass a deterministic host seed (or explicit `form` and `pigment`) to `AgentAvatar` (`LivingCultureAvatar`). Every worker resolves cleanly onto the unnamed 12×8 matrix (12 sculptural organic forms × 8 matte mineral pigments = 96 identities) with 120fps soft-body physics, permanent solid silhouettes, and optical peripheral props across six causal states. Use `getAgentFamily()` from the same entry point to inspect all 96 combinations.
 
 ```tsx
 import { AgentAvatar } from "@openboa/yogurt/agent-avatar";
 
-<AgentAvatar agent="round-star-right" state="thinking" size={24} color="blue.300" />
+<AgentAvatar agent="pear-ochre" state="thinking" size={48} trackCursor />
 ```
 
-[Agent family gallery](../apps/guide/generated/agents.html) · [Motion](motion.md#agent-family)
-
-## Agent name data
-
-The SDK provides 1,170 short names. Each row has a `name`, fitted `variant` and palette `color`. Use a row as a suggested pairing or combine its name with an appearance chosen by the app. The app owns selection and uniqueness.
-
-```js
-import identities from "@openboa/yogurt/agent-names" with { type: "json" };
-```
-
-
-
-```zig
-const identities = @import("yogurt/agent-names.zig").identities;
-```
+[Living culture gallery](../apps/guide/generated/agents.html) · [Motion](motion.md#living-culture-soft-body-physics--optical-peripheral-props-128-matrix)

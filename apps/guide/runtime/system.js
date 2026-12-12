@@ -44,7 +44,7 @@ window.mountYogurtSystem = function () {
   for (const name of prop("palette-hues").split(/\s+/)) {
     hue.add(new Option(name.replaceAll("-", " "), name));
   }
-  hue.value = "slate";
+  hue.value = "orange";
   showFamily("750");
   hue.addEventListener("change", () => showFamily());
   swatches.addEventListener("click", event => {

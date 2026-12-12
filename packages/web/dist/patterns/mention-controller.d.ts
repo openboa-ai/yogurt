@@ -4,7 +4,7 @@ type Person = {
     label: string;
 };
 /** Shared local presentation; the host remains the owner of the draft and people. */
-export declare function useMention({ people, value, onChange, collapsedOnly }: {
+export declare function useMention({ people, value, onChange, collapsedOnly, }: {
     people?: readonly Person[];
     value: string;
     onChange: (value: string) => void;

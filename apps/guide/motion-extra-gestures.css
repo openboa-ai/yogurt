@@ -13,7 +13,7 @@
 .extra-gesture-page, .extra-zoom-frame, .extra-card { border: 0; background: var(--yg-field); border-radius: var(--yg-radius-panel); padding: var(--yg-inset-panel); }
 .extra-gesture-page span, .extra-card small { font-size: .75em; opacity: .7; }
 .extra-zoom-frame { height: 100px; display: grid; place-items: center; overflow: hidden; }
-.extra-zoom-frame > div { font-size: 36px; transition: transform var(--yg-change) ease; }
+.extra-zoom-frame > div { font-size: 36px; transform: scale(var(--guide-zoom-scale, 1)); transition: transform var(--yg-change) ease; }
 .extra-card { display: grid; gap: var(--boa-space-20); min-height: 100px; }
 .extra-card strong { font-variant-numeric: tabular-nums; letter-spacing: .06em; }
 .extra-card span { font-size: .8em; }
@@ -46,6 +46,7 @@
 .extra-toolbar > button { display: inline-flex; align-items: center; justify-content: center; gap: var(--boa-space-8); }
 .extra-format-icon { display: inline-grid; place-items: center; inline-size: var(--boa-space-20); block-size: var(--boa-space-20); font-size: 16px; font-weight: 700; line-height: 1; }
 .extra-format-icon-italic { font-style: italic; }
+.extra-format-sample { font-weight: var(--guide-sample-weight, 400); font-style: var(--guide-sample-style, normal); }
 .extra-counter { gap: var(--boa-space-12); }
 .extra-counter button { min-inline-size: var(--yg-size-touch); min-block-size: var(--yg-size-touch); }
 .extra-gesture-page { min-block-size: 96px; }

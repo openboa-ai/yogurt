@@ -4,35 +4,78 @@
     max-inline-size: var(--guide-width);
     margin-inline: auto;
     padding-inline: var(--guide-gutter);
-    padding-block: var(--boa-space-24) var(--boa-space-48);
+    padding-block: 0 var(--boa-space-64);
   }
 
-  .guide-brand-opening {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-    grid-template-areas: "title artwork" "intro artwork";
-    grid-template-rows: auto auto;
-    align-content: center;
+  /* Architectural mono telemetry ribbon */
+  .brand-telemetry-strip {
+    display: flex;
     align-items: center;
-    min-block-size: auto;
-    padding-block: var(--boa-space-24) var(--boa-space-24);
-    margin-block-end: var(--boa-space-24);
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--boa-space-8) var(--boa-space-16);
+    padding-block: var(--boa-space-10);
+    border-block-end: 1px solid var(--yg-border-subtle);
+    font-family: var(--boa-font-mono);
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.045em;
+    color: var(--yg-text-subtle);
   }
-  .guide-brand-title { grid-area: title; }
+  .brand-telemetry-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--boa-space-6);
+  }
+
+  .guide-brand-opening,
+  .guide-brand-body,
+  .guide-company-layout,
+  .brand-service-sheet,
+  .brand-mark-sheet,
+  .brand-spec-split,
+  .brand-files-sheet {
+    gap: 0;
+  }
+
+  /* Band 01 — Full-bleed asymmetric hairline hero (left edge aligns 1:1 with masthead logo) */
+  .guide-brand-opening {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+    grid-template-areas: "title artwork" "intro artwork";
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    border-block-end: 1px solid var(--yg-border-subtle);
+  }
+  .guide-brand-title {
+    grid-area: title;
+    padding-block-start: clamp(var(--boa-space-24), 4vi, var(--boa-space-40));
+    padding-inline-end: clamp(var(--boa-space-16), 3vi, var(--boa-space-40));
+  }
+  .brand-eyebrow {
+    font-family: var(--boa-font-mono);
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    color: var(--yg-text-subtle);
+  }
   .guide-brand-title .yg-heading {
-    font-size: clamp(2.5rem, 4.5vw, 3.5rem);
+    font-size: clamp(3rem, 5.8vw, 4.75rem);
     font-weight: var(--boa-role-weight-heading);
-    line-height: 1.04;
-    letter-spacing: var(--boa-tracking-display);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
   }
   .guide-brand-intro {
     grid-area: intro;
-    inline-size: min(100%, 34rem);
-    padding-inline-start: 0;
+    padding-block: var(--boa-space-16) clamp(var(--boa-space-24), 4vi, var(--boa-space-36));
+    padding-inline-end: clamp(var(--boa-space-16), 3vi, var(--boa-space-40));
+    min-inline-size: 0;
   }
   .guide-brand-intro .guide-brand-slogan {
-    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+    font-size: clamp(1.375rem, 2.3vw, 1.875rem);
     line-height: 1.15;
-    letter-spacing: var(--boa-tracking-heading);
+    letter-spacing: -0.025em;
+    color: var(--yg-text);
   }
   .guide-brand-slogan strong {
     display: inline;
@@ -40,80 +83,482 @@
     font-weight: var(--boa-role-weight-heading);
   }
   .guide-brand-intro .guide-brand-description {
-    max-inline-size: 50ch;
+    max-inline-size: 52ch;
     color: var(--yg-muted);
     font-size: var(--boa-size-body);
     line-height: var(--boa-line-height-body);
   }
+  .brand-principle-console {
+    display: grid;
+    gap: var(--boa-space-10);
+    padding-block-start: var(--boa-space-16);
+    border-block-start: 1px solid var(--yg-border-subtle);
+    min-inline-size: 0;
+  }
+  .brand-principle-readout {
+    display: grid;
+    gap: var(--boa-space-4);
+    padding: var(--boa-space-12) var(--boa-space-14);
+    border-radius: var(--yg-radius-small);
+    background: var(--yg-z-recessed);
+  }
+  .brand-principle-title {
+    font: var(--yg-font-compact);
+    font-weight: 500;
+    color: var(--yg-text);
+  }
+
+  /* Right Drafting Bay (open hairline specimen — zero floating card box) */
   .guide-brand-artwork {
     grid-area: artwork;
     display: grid;
-    place-items: center;
+    grid-template-rows: auto 1fr auto;
     align-self: stretch;
-    min-block-size: 16rem;
-    border-radius: var(--yg-radius-panel);
-    background: var(--yg-surface);
-    border: 1px solid var(--yg-border-subtle);
+    gap: var(--boa-space-14);
+    padding: clamp(var(--boa-space-20), 3vi, var(--boa-space-28));
+    padding-inline-end: 0;
+    border-inline-start: 1px solid var(--yg-border-subtle);
+    background: transparent;
+    min-inline-size: 0;
   }
-  .guide-brand-artwork .yg-mark {
-    inline-size: min(64%, 14rem);
-    block-size: auto;
+  .brand-drafting-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--boa-space-8);
+    font-family: var(--boa-font-mono);
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.045em;
+    color: var(--yg-text-subtle);
   }
-
-  .guide-brand-body { max-inline-size: 70rem; }
-  .guide-brand-body [id] { scroll-margin-block-start: var(--boa-space-48); }
-  .guide-brand-body .guide-section .yg-text { max-inline-size: 68ch; }
-  .guide-brand-body .guide-section > .yg-stack > h2 {
-    font-size: var(--boa-size-section);
-    line-height: var(--boa-line-height-section);
-  }
-
-  .guide-company-layout {
-    grid-template-columns: minmax(10rem, 1fr) minmax(0, 2fr);
-    align-items: start;
-    padding-block: var(--boa-space-16);
-  }
-  .guide-company-layout .yg-heading {
-    font-size: clamp(var(--boa-size-section), 3vi, var(--boa-size-headline));
-    line-height: 1.12;
-    letter-spacing: var(--boa-tracking-heading);
-  }
-  .guide-company-layout .yg-text { max-inline-size: 48ch; }
-  .guide-company-layout img,
-  .guide-brand-art img { display: block; max-inline-size: 100%; object-fit: contain; }
-  .guide-company-layout img {
-    background: var(--yg-surface);
-    border: 1px solid var(--yg-border-subtle);
+  .brand-hero-well {
+    position: relative;
+    inline-size: 100%;
+    min-block-size: 16.5rem;
     border-radius: var(--yg-radius-control);
-    padding: var(--yg-gap-tight);
-  }
-
-  .guide-brand-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
-  .guide-brand-asset-row { grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr); align-items: center; }
-  .guide-brand-art {
+    background: var(--yg-z-recessed);
     display: grid;
     place-items: center;
-    min-block-size: 7rem;
-    padding: var(--yg-inset-regular);
+  }
+  .brand-hero-sweep-trigger.yg-button {
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 16.5rem;
+    padding: var(--boa-space-24);
     border-radius: var(--yg-radius-control);
-    background: var(--yg-surface);
+    background: transparent;
+    display: grid;
+    place-items: center;
+  }
+  .brand-hero-sweep-trigger.yg-button:hover {
+    background: transparent;
+  }
+  .brand-hero-sweep-trigger .yg-mark {
+    inline-size: min(72%, 13.75rem);
+    block-size: auto;
+    color: var(--yg-text);
+  }
+  .brand-hero-crosshair {
+    position: absolute;
+    inset-block-start: var(--boa-space-10);
+    inset-inline-start: var(--boa-space-12);
+    font-family: var(--boa-font-mono);
+    font-size: 11px;
+    line-height: 1;
+    color: var(--yg-text-subtle);
+    pointer-events: none;
+  }
+  .brand-hero-crosshair-tr {
+    inset-inline-start: auto;
+    inset-inline-end: var(--boa-space-12);
+  }
+  .brand-hero-crosshair-bl {
+    inset-block-start: auto;
+    inset-block-end: var(--boa-space-10);
+  }
+  .brand-hero-crosshair-br {
+    inset-block-start: auto;
+    inset-inline-start: auto;
+    inset-block-end: var(--boa-space-10);
+    inset-inline-end: var(--boa-space-12);
+  }
+  .brand-drafting-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--boa-space-8);
+  }
+  .brand-drafting-foot {
+    font-family: var(--boa-font-mono);
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.04em;
+    color: var(--yg-text-subtle);
+  }
+
+  /* Chapter anchor strip */
+  .brand-chapter-strip {
+    padding-block: var(--boa-space-12);
+    border-block-end: 1px solid var(--yg-border-subtle);
+    font-family: var(--boa-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.03em;
+  }
+
+  /* Architectural full-width hairline bands */
+  .guide-brand-body {
+    max-inline-size: none;
+  }
+  .guide-brand-body [id] {
+    scroll-margin-block-start: 4.5rem;
+  }
+  .brand-band {
+    display: grid;
+    gap: var(--boa-space-20);
+    padding-block: clamp(var(--boa-space-28), 4vi, var(--boa-space-40));
+    border-block-end: 1px solid var(--yg-border-subtle);
+    min-inline-size: 0;
+  }
+  .brand-band-last {
+    border-block-end: 0;
+    padding-block-end: 0;
+  }
+  .brand-band-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--boa-space-10);
+  }
+  .brand-band-code,
+  .brand-band-meta {
+    font-family: var(--boa-font-mono);
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.045em;
+    color: var(--yg-text-subtle);
+  }
+  .brand-band-intro h2 {
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+  }
+  .brand-band-intro .yg-text {
+    max-inline-size: 64ch;
+  }
+
+  /* Band 01 Company Identity */
+  .guide-company-layout {
+    grid-template-columns: minmax(16rem, 0.9fr) minmax(0, 1.4fr);
+    align-items: stretch;
+    border-block-start: 1px solid var(--yg-border-subtle);
+  }
+  .brand-identity-stage {
+    padding: var(--boa-space-24) var(--boa-space-24) var(--boa-space-16) 0;
+    border-inline-end: 1px solid var(--yg-border-subtle);
+    justify-content: center;
+  }
+  .brand-lockup-trigger.yg-button {
+    padding: var(--boa-space-16) var(--boa-space-20);
+    border-radius: var(--yg-radius-small);
+    background: var(--yg-z-recessed);
+    justify-self: start;
+    color: var(--yg-text);
+  }
+  .brand-lockup-trigger .yg-mark {
+    display: block;
+    color: var(--yg-text);
+  }
+  .brand-manifesto-copy {
+    padding: var(--boa-space-24) 0 var(--boa-space-16) clamp(var(--boa-space-20), 3vi, var(--boa-space-36));
+    justify-content: center;
+  }
+  .brand-manifesto-copy h2 {
+    font-size: clamp(1.625rem, 3vw, 2.375rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+  .brand-manifesto-copy .yg-text {
+    max-inline-size: 54ch;
+    color: var(--yg-muted);
+  }
+
+  /* Band 02 4-Service Continuous Hairline Sheet */
+  .brand-service-sheet {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px solid var(--yg-border-subtle);
+    background: var(--yg-z-ground);
+  }
+  .brand-service-cell {
+    padding: var(--boa-space-20);
+    border-inline-end: 1px solid var(--yg-border-subtle);
+    min-inline-size: 0;
+  }
+  .brand-service-cell:last-child {
+    border-inline-end: 0;
+  }
+  .brand-service-cell[data-selected] {
+    background: var(--yg-z-recessed);
+  }
+  .brand-service-cell .yg-mark {
+    color: var(--yg-text);
+  }
+  .brand-service-slogan {
+    font-weight: 500;
+    color: var(--yg-text);
+  }
+  .brand-service-foot {
+    display: flex;
+    align-items: center;
+    gap: var(--boa-space-8);
+    padding: var(--boa-space-10) var(--boa-space-12);
+    border-radius: var(--yg-radius-small);
+    background: var(--yg-z-recessed);
+  }
+
+  /* Band 03 12x8 Living Cultures Stage */
+  .brand-culture-console {
+    min-inline-size: 0;
+  }
+  .brand-culture-console .yg-culture-tray-stage {
+    padding: var(--boa-space-24) var(--boa-space-12);
+  }
+  .brand-culture-secondary {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: center;
+    justify-items: center;
+    gap: var(--boa-space-12);
+    padding: var(--boa-space-20) var(--boa-space-12);
+    border-radius: var(--yg-radius-control);
+    background: var(--yg-z-recessed);
+  }
+  .brand-culture-mini {
+    display: grid;
+    justify-items: center;
+    gap: var(--boa-space-8);
+  }
+  .brand-culture-meta-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--boa-space-8);
+    padding: var(--boa-space-10) var(--boa-space-12);
+    border-block: 1px solid var(--yg-border-subtle);
+  }
+
+  /* Band 04 Continuous 2-column Flat Matte Atelier Drafting Sheet */
+  .atelier-sheet-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid var(--yg-border-subtle);
+    border-radius: 0;
+    background: var(--yg-z-ground);
+  }
+  .atelier-sheet-cell {
+    display: grid;
+    align-content: start;
+    gap: var(--boa-space-16);
+    padding: var(--boa-space-24);
+    border-block-end: 1px solid var(--yg-border-subtle);
+    min-inline-size: 0;
+  }
+  .atelier-sheet-cell:nth-child(odd) {
+    border-inline-end: 1px solid var(--yg-border-subtle);
+  }
+  .atelier-sheet-cell:nth-last-child(-n + 2) {
+    border-block-end: 0;
+  }
+  .atelier-plate-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--boa-space-12);
+    font-family: var(--boa-font-mono);
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.045em;
+    color: var(--yg-text-subtle);
+  }
+
+  /* Band 05 Marks, Type & Voice Hairline Ledger */
+  .brand-mark-sheet {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     border: 1px solid var(--yg-border-subtle);
   }
-  .guide-brand .yg-inline { flex-wrap: wrap; }
+  .brand-mark-cell {
+    display: grid;
+    align-content: start;
+    gap: var(--boa-space-12);
+    padding: var(--boa-space-16);
+    border-inline-end: 1px solid var(--yg-border-subtle);
+    min-inline-size: 0;
+  }
+  .brand-mark-cell:last-child {
+    border-inline-end: 0;
+  }
+  .brand-mark-cell-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--boa-space-8);
+  }
+  .brand-mark-well {
+    display: grid;
+    place-items: center;
+    min-block-size: 6.5rem;
+    padding: var(--boa-space-16);
+    border-radius: var(--yg-radius-small);
+    background: var(--yg-z-recessed);
+    color: var(--yg-text);
+  }
+  .brand-mark-well .yg-mark {
+    display: block;
+    max-inline-size: 100%;
+    color: var(--yg-text);
+  }
+  .brand-wordmark-study {
+    padding-block-start: var(--boa-space-4);
+  }
+  .brand-spec-split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid var(--yg-border-subtle);
+  }
+  .brand-spec-col {
+    padding: var(--boa-space-24);
+    border-inline-end: 1px solid var(--yg-border-subtle);
+    min-inline-size: 0;
+  }
+  .brand-spec-col:last-child {
+    border-inline-end: 0;
+  }
+  .brand-palette-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--boa-space-10);
+  }
+  .brand-palette-chip {
+    display: grid;
+    gap: var(--boa-space-2);
+    min-inline-size: 0;
+  }
+  .brand-palette-swatch {
+    display: block;
+    block-size: 1.75rem;
+    border-radius: var(--yg-radius-inset);
+    background: var(--brand-chip);
+    box-shadow: inset 0 0 0 1px var(--yg-border-subtle);
+  }
 
-  @media (max-width: 48rem) {
+  /* Band 06 Files Sheet */
+  .brand-files-sheet {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px solid var(--yg-border-subtle);
+  }
+  .brand-file-col {
+    padding: var(--boa-space-20);
+    border-inline-end: 1px solid var(--yg-border-subtle);
+    min-inline-size: 0;
+  }
+  .brand-file-col:last-child {
+    border-inline-end: 0;
+  }
+  .guide-brand .yg-inline {
+    flex-wrap: wrap;
+  }
+
+  /* Responsive breakpoints */
+  @media (max-width: 64rem) {
+    .brand-service-sheet,
+    .brand-mark-sheet,
+    .brand-files-sheet {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .brand-service-cell,
+    .brand-mark-cell,
+    .brand-file-col {
+      border-block-end: 1px solid var(--yg-border-subtle);
+    }
+    .brand-service-cell:nth-child(even),
+    .brand-mark-cell:nth-child(even),
+    .brand-file-col:nth-child(even) {
+      border-inline-end: 0;
+    }
+    .brand-service-cell:nth-last-child(-n + 2),
+    .brand-mark-cell:nth-last-child(-n + 2),
+    .brand-file-col:nth-last-child(-n + 2) {
+      border-block-end: 0;
+    }
+    .brand-culture-secondary {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 56rem) {
     .guide-brand-opening {
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas: "title" "intro" "artwork";
-      min-block-size: 0;
-      padding-block: var(--boa-space-16) 0;
     }
-    .guide-brand-intro { padding-inline-start: 0; }
-    .guide-brand-artwork { min-block-size: 11rem; }
-    .guide-brand-artwork .yg-mark { inline-size: min(52%, 10rem); }
-    .guide-company-layout { grid-template-columns: minmax(0, 1fr); padding-block: 0; }
+    .guide-brand-title,
+    .guide-brand-intro {
+      padding-inline-end: 0;
+    }
+    .guide-brand-artwork {
+      border-inline-start: 0;
+      border-block-start: 1px solid var(--yg-border-subtle);
+      padding-inline: 0;
+    }
+    .guide-company-layout,
+    .brand-spec-split,
+    .atelier-sheet-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .brand-identity-stage,
+    .brand-spec-col,
+    .atelier-sheet-cell:nth-child(odd) {
+      border-inline-end: 0;
+    }
+    .brand-identity-stage {
+      padding-inline: 0;
+      border-block-end: 1px solid var(--yg-border-subtle);
+    }
+    .brand-manifesto-copy {
+      padding-inline: 0;
+    }
+    .brand-spec-col:first-child {
+      border-block-end: 1px solid var(--yg-border-subtle);
+    }
+    .atelier-sheet-cell:nth-last-child(-n + 2) {
+      border-block-end: 1px solid var(--yg-border-subtle);
+    }
+    .atelier-sheet-cell:last-child {
+      border-block-end: 0;
+    }
   }
-  @media (max-width: 34rem) {
-    .guide-brand-asset-row { grid-template-columns: minmax(0, 1fr); }
+
+  @media (max-width: 36rem) {
+    .brand-service-sheet,
+    .brand-mark-sheet,
+    .brand-files-sheet {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .brand-service-cell,
+    .brand-mark-cell,
+    .brand-file-col {
+      border-inline-end: 0;
+      border-block-end: 1px solid var(--yg-border-subtle);
+    }
+    .brand-service-cell:last-child,
+    .brand-mark-cell:last-child,
+    .brand-file-col:last-child {
+      border-block-end: 0;
+    }
+    .brand-palette-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .brand-culture-secondary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 }

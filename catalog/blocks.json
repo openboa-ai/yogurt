@@ -8,11 +8,9 @@
       "switch",
       "select",
       "button",
-      "button-group",
-      "field-error",
+      "field",
       "stack",
-      "card",
-      "field"
+      "card"
     ],
     "guidance": "Use this when changes need an explicit save. Group related fields in one form, keep Save and Discard together, and show validation beside the affected field before applying the draft."
   },
@@ -23,9 +21,7 @@
     "components": [
       "badge",
       "empty-result",
-      "filter-bar",
       "list",
-      "list-header",
       "list-row",
       "stack",
       "toggle"
@@ -52,7 +48,6 @@
     "description": "Read a thread and send a draft or stop an in-progress reply.",
     "components": [
       "button",
-      "button-group",
       "message",
       "stack",
       "textarea",
@@ -84,15 +79,13 @@
     "components": [
       "button",
       "empty-result",
-      "filter-bar",
-      "heading",
       "list",
+      "heading",
       "project-mark",
-      "resource-row",
+      "list-row",
       "search-field",
       "stack",
       "tabs",
-      "thread-row",
       "sidebar-layout"
     ],
     "guidance": "Use this when conversations, sources and instructions share a project boundary. Keep the project identity in view and use tabs for peer views so the user can change views without changing projects."
@@ -105,9 +98,8 @@
       "badge",
       "button",
       "empty-result",
-      "filter-bar",
-      "list-header",
-      "routine-row",
+      "list",
+      "list-row",
       "skeleton",
       "stack",
       "tabs",
@@ -123,14 +115,14 @@
       "badge",
       "button",
       "confirm-dialog",
-      "list-header",
+      "list",
       "receipt",
       "empty-result",
       "segmented-control",
       "skeleton",
       "stack",
       "text",
-      "work-event"
+      "execution-timeline"
     ],
     "guidance": "Use this when people need to distinguish unread updates from work that needs a decision. Keep the unread filter over the list, confirm consequential actions and place their receipts beside the reviewed item."
   },
@@ -143,7 +135,7 @@
       "empty-result",
       "heading",
       "inline",
-      "resource-row",
+      "list-row",
       "search-field",
       "select",
       "stack",
@@ -158,14 +150,13 @@
     "components": [
       "button",
       "confirm-dialog",
-      "field-error",
+      "field",
       "heading",
       "inline",
       "select",
       "stack",
       "text-field",
       "card",
-      "field",
       "list",
       "list-row",
       "avatar",
@@ -199,7 +190,6 @@
     "description": "Inspect a routine run, read its result and explicitly request retry or cancel.",
     "components": [
       "button",
-      "button-group",
       "heading",
       "list",
       "list-row",
@@ -208,7 +198,7 @@
       "stack",
       "status",
       "text",
-      "trace",
+      "execution-timeline",
       "card",
       "badge"
     ],

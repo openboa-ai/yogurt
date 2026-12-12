@@ -9,9 +9,9 @@
       "use": "Give the primary action a verb and an object. Use the secondary variant for a reversible alternative.",
       "webBinding": {
         "markup": "button[type=\"button\"]",
-        "selector": ".boa-button",
-        "entry": "styles/components.css",
-        "surface": ".boa-surface"
+        "selector": ".yg-button",
+        "entry": "@openboa/yogurt/core.css",
+        "surface": ".yg-root"
       },
       "sdk": {
         "web": {
@@ -28,9 +28,9 @@
       "use": "Keep a visible label and a clear way back to the complete collection.",
       "webBinding": {
         "markup": "label + input[type=\"search\"]",
-        "selector": ".boa-field, .boa-input",
-        "entry": "styles/components.css",
-        "surface": ".boa-surface"
+        "selector": ".yg-field, .yg-input",
+        "entry": "@openboa/yogurt/core.css",
+        "surface": ".yg-root"
       },
       "sdk": {
         "web": {
@@ -47,9 +47,9 @@
       "use": "Choose one option from a short, stable list. Keep the selected value visible.",
       "webBinding": {
         "markup": "label + select",
-        "selector": ".boa-field, .boa-input",
-        "entry": "styles/components.css",
-        "surface": ".boa-surface"
+        "selector": ".yg-field, .yg-input",
+        "entry": "@openboa/yogurt/core.css",
+        "surface": ".yg-root"
       },
       "sdk": {
         "web": {
@@ -66,9 +66,9 @@
       "use": "Keep the row label visible when it opens. Announce whether the details are expanded and keep focus on the same control.",
       "webBinding": {
         "markup": "details > summary",
-        "selector": ".boa-row",
-        "entry": "styles/components.css",
-        "surface": ".boa-surface"
+        "selector": ".yg-row",
+        "entry": "@openboa/yogurt/core.css",
+        "surface": ".yg-root"
       },
       "sdk": {
         "web": {
@@ -85,9 +85,9 @@
       "use": "Name the observed condition in words. Use color as a supporting cue.",
       "webBinding": {
         "markup": "span with a visible status word",
-        "selector": ".boa-state",
-        "entry": "styles/components.css",
-        "surface": ".boa-surface"
+        "selector": ".yg-status",
+        "entry": "@openboa/yogurt/core.css",
+        "surface": ".yg-root"
       },
       "sdk": {
         "web": {
@@ -112,7 +112,7 @@
     {
       "id": "record-facts",
       "name": "Record facts",
-      "web": "contract",
+      "web": "available",
       "source": "catalog/patterns.json",
       "use": "Pair a short label with a value and its source revision. Omit restricted fields.",
       "sdk": {
@@ -125,7 +125,7 @@
     {
       "id": "confirm-dialog",
       "name": "Confirmation dialog",
-      "web": "contract",
+      "web": "available",
       "source": "catalog/patterns.json",
       "use": "Describe the exact effect before confirmation. Place initial focus on a safe control and restore it on dismissal.",
       "sdk": {
@@ -138,7 +138,7 @@
     {
       "id": "receipt",
       "name": "Request receipt",
-      "web": "contract",
+      "web": "available",
       "source": "catalog/patterns.json",
       "use": "Show the original request reference and the recorded outcome. Keep an uncertain outcome visible until reconciled.",
       "sdk": {
@@ -170,8 +170,8 @@
       "webBinding": {
         "markup": "button[aria-haspopup=\"menu\"] + [role=\"menu\"]",
         "selector": ".yg-menu",
-        "entry": "scripts/action-menu.js",
-        "surface": ".boa-surface"
+        "entry": "@openboa/yogurt/core.css",
+        "surface": ".yg-root"
       },
       "sdk": {
         "web": {
@@ -237,8 +237,8 @@
       "keyboard": "Support keyboard review and dismissal. Restore focus to the opener or the next logical row when the opener no longer exists.",
       "support": {
         "web": {
-          "level": "guide-example",
-          "detail": "Illustrated state and control choices in the local playbook. The shared dialog package is proposed."
+          "level": "available",
+          "detail": "ConfirmDialog, HoldButton, and DecisionReview ship in @openboa/yogurt."
         }
       },
       "related": [
@@ -258,7 +258,7 @@
       "components": [
         "status",
         "record-facts",
-        "disclosure-row",
+        "accordion",
         "empty-result",
         "button"
       ],
@@ -324,8 +324,8 @@
       "keyboard": "Keep disclosure triggers in reading order. Keep refresh feedback near its trigger. Return focus to a surviving control if access disappears.",
       "support": {
         "web": {
-          "level": "guide-example",
-          "detail": "State examples in the local playbook. The record-facts component is proposed."
+          "level": "available",
+          "detail": "RecordFacts and HonestRealityTray ship in @openboa/yogurt."
         }
       },
       "related": []
@@ -409,7 +409,7 @@
       "components": [
         "search-field",
         "select",
-        "disclosure-row",
+        "accordion",
         "status",
         "empty-result",
         "button"
@@ -469,7 +469,7 @@
     }
   ],
   "sdk": {
-    "version": "0.1.0-local.2",
+    "version": "2.0.0",
     "components": "catalog/components.json",
     "brand": "catalog/brand.json",
     "guide": "docs/using-yogurt.md",

@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import { Button } from "../controls/actions.js";
-import { Icon, Text, type IconName } from "../foundation/foundation.js";
+import { Icon, type IconName, Text } from "../foundation/foundation.js";
 
 export type ResourceKind = "file" | "page" | "image" | "media" | "link" | "app" | "output";
 
@@ -32,13 +32,13 @@ export const resourceLabels: Record<ResourceKind, string> = {
   output: "Saved output",
 };
 const resourceIcons: Record<ResourceKind, IconName> = {
-  file: "copy",
-  page: "copy",
-  image: "info",
-  media: "info",
-  link: "arrow",
-  app: "menu",
-  output: "check",
+  file: "file",
+  page: "ledger",
+  image: "eye",
+  media: "play",
+  link: "link",
+  app: "layers",
+  output: "check-circle",
 };
 
 function RowBody({
@@ -85,16 +85,19 @@ export function ResourceRow({
   return (
     <li className="yg-workspace-row yg-resource-row" data-selected={selected}>
       <RowBody
-        label={"Open " + resource.title + ", " + kind}
+        label={`Open ${resource.title}, ${kind}`}
         describedBy={resource.detail ? detailId : undefined}
         selected={selected}
         onOpen={onOpen && (() => onOpen(resource.id))}
       >
-        <span className="yg-resource-kind"><Icon name={resourceIcons[resource.kind]} /></span>
+        <span className="yg-resource-kind">
+          <Icon name={resourceIcons[resource.kind]} />
+        </span>
         <span className="yg-workspace-row-copy">
           <span className="yg-workspace-row-title">{resource.title}</span>
           <Text variant="help">
-            {kind}{resource.detail && <span id={detailId}> · {resource.detail}</span>}
+            {kind}
+            {resource.detail && <span id={detailId}> · {resource.detail}</span>}
           </Text>
         </span>
       </RowBody>
@@ -102,7 +105,7 @@ export function ResourceRow({
         <Button
           size="compact"
           emphasis="quiet"
-          aria-label={"Pin " + resource.title}
+          aria-label={`Pin ${resource.title}`}
           aria-pressed={Boolean(resource.pinned)}
           onClick={() => onPinChange(resource.id, !resource.pinned)}
         >
@@ -125,11 +128,13 @@ export function ThreadRow({
 }) {
   const detailId = useId();
   const timeId = useId();
-  const describedBy = [thread.preview && detailId, thread.updatedAt && timeId].filter(Boolean).join(" ");
+  const describedBy = [thread.preview && detailId, thread.updatedAt && timeId]
+    .filter(Boolean)
+    .join(" ");
   return (
     <li className="yg-workspace-row yg-thread-row" data-selected={selected}>
       <RowBody
-        label={"Open " + thread.title + (thread.unread ? ", unread" : "")}
+        label={`Open ${thread.title}${thread.unread ? ", unread" : ""}`}
         describedBy={describedBy || undefined}
         selected={selected}
         onOpen={onOpen && (() => onOpen(thread.id))}
@@ -139,11 +144,17 @@ export function ThreadRow({
             <span className="yg-workspace-row-title">{thread.title}</span>
             {thread.unread && <span className="yg-signal-dot" role="img" aria-label="Unread" />}
           </span>
-          {thread.preview && <Text id={detailId} variant="help">{thread.preview}</Text>}
+          {thread.preview && (
+            <Text id={detailId} variant="help">
+              {thread.preview}
+            </Text>
+          )}
         </span>
         {thread.updatedAt && (
           <span className="yg-thread-meta">
-            <time id={timeId} dateTime={thread.updatedAt.dateTime}>{thread.updatedAt.label}</time>
+            <time id={timeId} dateTime={thread.updatedAt.dateTime}>
+              {thread.updatedAt.label}
+            </time>
           </span>
         )}
       </RowBody>

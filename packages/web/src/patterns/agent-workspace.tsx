@@ -1,13 +1,12 @@
 "use client";
 
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useId } from "react";
 import { Button } from "../controls/actions.js";
-import { Heading, Stack, Text } from "../foundation/foundation.js";
 import { Status } from "../controls/feedback.js";
-import { AgentAvatar } from "../identity/identity.js";
-
+import { Heading, Stack, Text } from "../foundation/foundation.js";
 import { agentPresenceLabels } from "../identity/agent-motion-data.js";
 import type { GazeState } from "../identity/identity.js";
+import { AgentAvatar } from "../identity/identity.js";
 
 export type AgentPresence = GazeState;
 export { agentPresenceLabels };
@@ -37,16 +36,10 @@ export function AgentRow({
   onSelect: (id: string) => void;
 }) {
   const context = useId();
-  const timestamp = agent.time ? context + "-time" : undefined;
+  const timestamp = agent.time ? `${context}-time` : undefined;
   const avatar =
     agent.avatar ??
-    (agent.art ? (
-      <AgentAvatar
-        agent={agent.art}
-        state={agent.state}
-        size={28}
-      />
-    ) : null);
+    (agent.art ? <AgentAvatar agent={agent.art} state={agent.state} size={28} /> : null);
   return (
     <button
       type="button"
@@ -59,7 +52,6 @@ export function AgentRow({
       {avatar && (
         <span className="yg-agent-row-art" aria-hidden="true">
           {avatar}
-          {!agent.avatar && <span className="yg-agent-row-presence" data-state={agent.state} />}
         </span>
       )}
       <span className="yg-agent-row-copy">
@@ -76,14 +68,21 @@ export function AgentRow({
             <span className="yg-agent-row-state" data-state={agent.state}>
               {agentPresenceLabels[agent.state]}
             </span>
-            {agent.unread && <span className="yg-agent-row-new">Unread</span>}
+            {agent.unread && (
+              <>
+                <span className="yg-agent-row-sep" aria-hidden="true">
+                  ·
+                </span>
+                <span className="yg-agent-row-new">Unread</span>
+              </>
+            )}
           </span>
           {(agent.preview || agent.role) && (
             <>
-              <span className="yg-agent-row-sep" aria-hidden="true">·</span>
-              <span className="yg-agent-row-preview">
-                {agent.preview || agent.role}
+              <span className="yg-agent-row-sep" aria-hidden="true">
+                ·
               </span>
+              <span className="yg-agent-row-preview">{agent.preview || agent.role}</span>
             </>
           )}
         </span>
@@ -109,6 +108,53 @@ const runtimeStates: Record<RuntimeState, string> = {
   controlled: "You are in control",
 };
 
+function RuntimeActions({
+  state,
+  connected,
+  onWatch,
+  onRequestControl,
+  onReturnControl,
+  onReconnect,
+}: {
+  state: RuntimeState;
+  connected: boolean;
+  onWatch?: () => void;
+  onRequestControl?: () => void;
+  onReturnControl?: () => void;
+  onReconnect?: () => void;
+}) {
+  const canWatch = connected && state !== "controlled" && Boolean(onWatch);
+  const canRequest = connected && state !== "controlled" && Boolean(onRequestControl);
+  const canReturn = state === "controlled" && Boolean(onReturnControl);
+  const canReconnect = state === "offline" && Boolean(onReconnect);
+  if (!canWatch && !canRequest && !canReturn && !canReconnect) return null;
+
+  return (
+    <div className="yg-runtime-actions">
+      {canWatch && (
+        <Button emphasis="soft" onClick={onWatch}>
+          Watch screen
+        </Button>
+      )}
+      {canRequest && (
+        <Button
+          emphasis={state === "waiting" ? "filled" : "quiet"}
+          tone={state === "waiting" ? "brand" : "neutral"}
+          onClick={onRequestControl}
+        >
+          Request control
+        </Button>
+      )}
+      {canReturn && <Button onClick={onReturnControl}>Return control</Button>}
+      {canReconnect && (
+        <Button emphasis="soft" onClick={onReconnect}>
+          Reconnect
+        </Button>
+      )}
+    </div>
+  );
+}
+
 export function RuntimePanel({
   state,
   title = "Computer",
@@ -130,30 +176,26 @@ export function RuntimePanel({
 }) {
   const heading = useId();
   const connected = state !== "offline" && state !== "connecting";
-  const canWatch = connected && state !== "controlled" && onWatch;
-  const canRequest = connected && state !== "controlled" && onRequestControl;
-  const canReturn = state === "controlled" && onReturnControl;
-  const canReconnect = state === "offline" && onReconnect;
   const tone = state === "waiting" || state === "offline" ? "warning" : "neutral";
   return (
     <section aria-labelledby={heading} className="yg-runtime-panel">
       <Stack gap={12}>
         <div className="yg-runtime-heading">
-          <Heading id={heading} level={3}>{title}</Heading>
+          <Heading id={heading} level={3}>
+            {title}
+          </Heading>
           <Status tone={tone}>{runtimeStates[state]}</Status>
         </div>
         {detail && <Text>{detail}</Text>}
-        {connected && preview && (
-          <div className="yg-runtime-preview">{preview}</div>
-        )}
-        {(canWatch || canRequest || canReturn || canReconnect) && (
-          <div className="yg-runtime-actions">
-            {canWatch && <Button emphasis="soft" onClick={onWatch}>Watch screen</Button>}
-            {canRequest && <Button emphasis={state === "waiting" ? "filled" : "quiet"} tone={state === "waiting" ? "brand" : "neutral"} onClick={onRequestControl}>Request control</Button>}
-            {canReturn && <Button onClick={onReturnControl}>Return control</Button>}
-            {canReconnect && <Button emphasis="soft" onClick={onReconnect}>Reconnect</Button>}
-          </div>
-        )}
+        {connected && preview && <div className="yg-runtime-preview">{preview}</div>}
+        <RuntimeActions
+          state={state}
+          connected={connected}
+          onWatch={onWatch}
+          onRequestControl={onRequestControl}
+          onReturnControl={onReturnControl}
+          onReconnect={onReconnect}
+        />
       </Stack>
     </section>
   );

@@ -1,6 +1,5 @@
 "use client";
 
-import { useId } from "react";
 import {
   AgentAvatar,
   Button,
@@ -8,16 +7,17 @@ import {
   Card,
   FieldError,
   FieldGroup,
+  type Option,
   Select,
   Stack,
-  TextField,
   Textarea,
-  type Option,
+  TextField,
 } from "@openboa/yogurt";
+import { useId } from "react";
 
 export interface AgentProfileDraft {
   name: string;
-  appearance: "Kai" | "Sol";
+  appearance: string;
   scopeId: string;
   instructions: string;
 }
@@ -95,15 +95,21 @@ export function AgentProfile({
               onChange={(event) => onChange({ ...draft, name: event.target.value })}
             />
             <Select
-              label="Silhouette"
+              label="Living culture"
               value={draft.appearance}
               disabled={pending}
               options={[
-                { id: "Kai", label: "Kai" },
-                { id: "Sol", label: "Sol" },
+                { id: "arch-sage", label: "Arch · Sage" },
+                { id: "pear-ochre", label: "Pear · Ochre" },
+                { id: "dome-coral", label: "Dome · Coral" },
+                { id: "drop-teal", label: "Drop · Teal" },
+                { id: "mound-violet", label: "Mound · Violet" },
+                { id: "puff-sky", label: "Puff · Sky" },
+                { id: "cloud-rose", label: "Cloud · Rose" },
+                { id: "sprout-moss", label: "Sprout · Moss" },
               ]}
               onValueChange={(appearance) => {
-                if (appearance === "Kai" || appearance === "Sol") onChange({ ...draft, appearance });
+                if (appearance) onChange({ ...draft, appearance });
               }}
             />
           </FieldGroup>

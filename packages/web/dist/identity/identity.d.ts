@@ -1,171 +1,64 @@
 import { type ReactNode } from "react";
-import { marks, agents } from "./art-data.js";
-import { type AgentColor, type AgentVariant } from "./agent-family-data.js";
-import { agentPresenceLabels } from "./agent-motion-data.js";
+import type { agentPresenceLabels } from "./agent-motion-data.js";
+import type { marks } from "./art-data.js";
+import { type LivingCultureForm, type LivingCulturePigment, type LivingCulturePropInput } from "./living-culture.js";
+import { type DualFace } from "./optical-marks.js";
 export type Project = keyof typeof marks;
+export type OpenBoaMarkFace = DualFace;
+export type AgentColor = LivingCulturePigment;
+export type AgentVariant = LivingCultureForm | `${LivingCultureForm}-${LivingCulturePigment}` | string;
+export { LIVING_CULTURE_FORMS, LIVING_CULTURE_PIGMENTS, LIVING_CULTURE_PROP_LABELS, LIVING_CULTURE_PROPS, LivingCultureAvatar, type LivingCultureAvatarProps, type LivingCultureForm, type LivingCulturePigment, type LivingCultureProp, type LivingCulturePropInput, type LivingCultureState, type ResolvedLivingCulture, resolveLivingCulture, } from "./living-culture.js";
+export { OpenBoaLockup, OpenBoaWordmark } from "./openboa-signature.js";
+export { type DualFace, SERVICE_OPTICAL_CELLS, type ServiceProject } from "./optical-marks.js";
+export declare function OpenBoaMark({ face, sweepNonce, entrySweep, entryDelayMs, label, size, }: {
+    face?: OpenBoaMarkFace;
+    sweepNonce?: number;
+    entrySweep?: boolean;
+    entryDelayMs?: number;
+    label?: string;
+    size?: number;
+}): import("react/jsx-runtime").JSX.Element;
 export declare function getAgentFamily(): {
-    colors: {
-        readonly "slate.300": "#79B3D6";
-        readonly "slate.400": "#5C9BC2";
-        readonly "blue.300": "#86C0FE";
-        readonly "blue.400": "#60A7F5";
-        readonly "indigo.300": "#A6B4F7";
-        readonly "violet.200": "#D0C4DC";
-        readonly "violet.300": "#BBACCE";
-        readonly "purple.400": "#B28CE0";
-        readonly "magenta.300": "#EAA3D2";
-        readonly "rose.300": "#D1ABBB";
-        readonly "rose.400": "#BE94A7";
-        readonly "red.400": "#FF7E77";
-        readonly "terracotta.200": "#E7B9AE";
-        readonly "terracotta.300": "#D88F7D";
-        readonly "orange.400": "#F69A57";
-        readonly "earth.300": "#C5B59F";
-        readonly "ochre.200": "#E0CE9D";
-        readonly "ochre.300": "#D6BB84";
-        readonly "yellow.300": "#E9D985";
-        readonly "lime.300": "#BED68F";
-        readonly "sage.300": "#B0BEAB";
-        readonly "sage.400": "#97AB91";
-        readonly "teal.200": "#A9C8C3";
-        readonly "teal.300": "#90B5B0";
-        readonly "green.400": "#70BE7F";
-        readonly "cyan.300": "#7DCDDC";
-    };
-    shapes: {
-        readonly kai: {
-            readonly name: "Kai";
-            readonly color: "sage.300";
-            readonly center: readonly [51, 50];
-            readonly motion: "kai";
-            readonly fit: readonly [1, 1, 1, 1, 1];
-        };
-        readonly sol: {
-            readonly name: "Sol";
-            readonly color: "terracotta.300";
-            readonly center: readonly [50, 49];
-            readonly motion: "sol";
-            readonly fit: readonly [1, 1, 1, 1, 1];
-        };
-        readonly "wide-oval": {
-            readonly name: "Wide oval";
-            readonly color: "slate.400";
-            readonly center: readonly [50, 53];
-            readonly motion: "kai";
-            readonly fit: readonly [0.72, 1, 0.9, 1, 1];
-        };
-        readonly "low-dome": {
-            readonly name: "Low dome";
-            readonly color: "violet.300";
-            readonly center: readonly [50, 60];
-            readonly motion: "kai";
-            readonly fit: readonly [1, 1, 1, 1, 0.9];
-        };
-        readonly "round-triangle": {
-            readonly name: "Round triangle";
-            readonly color: "ochre.300";
-            readonly center: readonly [50, 59];
-            readonly motion: "kai";
-            readonly fit: readonly [1, 1, 1, 0.83, 1];
-        };
-        readonly "tall-capsule": {
-            readonly name: "Tall capsule";
-            readonly color: "teal.300";
-            readonly center: readonly [50, 52];
-            readonly motion: "kai";
-            readonly fit: readonly [1, 1, 1, 0.66, 1];
-        };
-        readonly "round-diamond": {
-            readonly name: "Round diamond";
-            readonly color: "rose.300";
-            readonly center: readonly [50, 54];
-            readonly motion: "kai";
-            readonly fit: readonly [1, 1, 1, 0.86, 1];
-        };
-        readonly "wide-base": {
-            readonly name: "Wide base";
-            readonly color: "earth.300";
-            readonly center: readonly [50, 56];
-            readonly motion: "kai";
-            readonly fit: readonly [0.91, 1, 1, 1, 1];
-        };
-        readonly "wide-crown": {
-            readonly name: "Wide crown";
-            readonly color: "sage.400";
-            readonly center: readonly [50, 48];
-            readonly motion: "kai";
-            readonly fit: readonly [1, 1, 1, 1, 0.87];
-        };
-        readonly "tilted-oval": {
-            readonly name: "Tilted oval";
-            readonly color: "terracotta.200";
-            readonly center: readonly [50, 55];
-            readonly motion: "kai";
-            readonly fit: readonly [1, 1, 0.86, 1, 1];
-        };
-        readonly drop: {
-            readonly name: "Drop";
-            readonly color: "teal.200";
-            readonly center: readonly [51, 61];
-            readonly motion: "kai";
-            readonly fit: readonly [1, 1, 1, 0.8, 0.86];
-        };
-        readonly "round-star": {
-            readonly name: "Round star";
-            readonly color: "ochre.200";
-            readonly center: readonly [50, 54];
-            readonly motion: "kai";
-            readonly fit: readonly [1, 1, 1, 0.78, 0.9];
-        };
-        readonly bean: {
-            readonly name: "Bean";
-            readonly color: "rose.400";
-            readonly center: readonly [47, 55];
-            readonly motion: "kai";
-            readonly fit: readonly [1, 1, 1, 0.85, 1];
-        };
-        readonly "round-pentagon": {
-            readonly name: "Round pentagon";
-            readonly color: "slate.300";
-            readonly center: readonly [50, 55];
-            readonly motion: "kai";
-            readonly fit: readonly [1, 1, 1, 1, 0.92];
-        };
-        readonly "round-heart": {
-            readonly name: "Round heart";
-            readonly color: "violet.200";
-            readonly center: readonly [50, 50];
-            readonly motion: "kai";
-            readonly fit: readonly [1, 1, 1, 0.9, 0.9];
-        };
-    };
-    variants: Readonly<Record<AgentVariant, {
-        shape: import("./agent-family-data.js").AgentShape;
-        notch: import("./agent-family-data.js").AgentNotch;
-        path: string;
-    }>>;
+    forms: readonly LivingCultureForm[];
+    pigments: readonly LivingCulturePigment[];
+    combinations: {
+        id: "drop-coral" | "drop-teal" | "drop-violet" | "drop-sage" | "drop-ochre" | "drop-rose" | "drop-sky" | "drop-moss" | "arch-coral" | "arch-teal" | "arch-violet" | "arch-sage" | "arch-ochre" | "arch-rose" | "arch-sky" | "arch-moss" | "pear-coral" | "pear-teal" | "pear-violet" | "pear-sage" | "pear-ochre" | "pear-rose" | "pear-sky" | "pear-moss" | "dome-coral" | "dome-teal" | "dome-violet" | "dome-sage" | "dome-ochre" | "dome-rose" | "dome-sky" | "dome-moss" | "mound-coral" | "mound-teal" | "mound-violet" | "mound-sage" | "mound-ochre" | "mound-rose" | "mound-sky" | "mound-moss" | "puff-coral" | "puff-teal" | "puff-violet" | "puff-sage" | "puff-ochre" | "puff-rose" | "puff-sky" | "puff-moss" | "cloud-coral" | "cloud-teal" | "cloud-violet" | "cloud-sage" | "cloud-ochre" | "cloud-rose" | "cloud-sky" | "cloud-moss" | "sprout-coral" | "sprout-teal" | "sprout-violet" | "sprout-sage" | "sprout-ochre" | "sprout-rose" | "sprout-sky" | "sprout-moss" | "pebble-coral" | "pebble-teal" | "pebble-violet" | "pebble-sage" | "pebble-ochre" | "pebble-rose" | "pebble-sky" | "pebble-moss" | "clover-coral" | "clover-teal" | "clover-violet" | "clover-sage" | "clover-ochre" | "clover-rose" | "clover-sky" | "clover-moss" | "ghost-coral" | "ghost-teal" | "ghost-violet" | "ghost-sage" | "ghost-ochre" | "ghost-rose" | "ghost-sky" | "ghost-moss" | "star-coral" | "star-teal" | "star-violet" | "star-sage" | "star-ochre" | "star-rose" | "star-sky" | "star-moss";
+        form: LivingCultureForm;
+        pigment: LivingCulturePigment;
+    }[];
 };
-export type { AgentColor, AgentVariant };
-export declare function ProjectMark({ project, label, size, }: {
+export declare function ProjectMark({ project, face, sweepNonce, entrySweep, entryDelayMs, label, size, }: {
     project: Project;
+    face?: DualFace;
+    sweepNonce?: number;
+    entrySweep?: boolean;
+    entryDelayMs?: number;
     label?: string;
     size?: number;
 }): import("react/jsx-runtime").JSX.Element;
 export type GazeState = keyof typeof agentPresenceLabels;
-export declare function Gaze({ state, animated, x, y, }: {
-    state?: GazeState;
-    animated?: boolean;
-    x?: number;
-    y?: number;
-}): import("react/jsx-runtime").JSX.Element;
-export declare function AgentAvatar({ agent, state, animated, size, label, color, }: {
-    agent: keyof typeof agents | AgentVariant;
-    state?: GazeState;
-    animated?: boolean;
-    size?: number;
-    label?: string;
+export interface AgentAvatarProps {
+    /** Deterministic seed or shorthand (`"arch"`, `"pear-ochre"`, `"planner-01"`). */
+    agent?: AgentVariant;
+    /** Optional explicit seed override. */
+    seed?: string;
+    /** Explicit organic living-culture silhouette. */
+    form?: LivingCultureForm;
+    /** Explicit mineral pigment fill. */
+    pigment?: LivingCulturePigment;
+    /** Alias for pigment. */
     color?: AgentColor;
-}): import("react/jsx-runtime").JSX.Element;
+    state?: GazeState;
+    prop?: LivingCulturePropInput;
+    animated?: boolean;
+    showProps?: boolean;
+    size?: number;
+    trackCursor?: boolean;
+    externalGaze?: number | null;
+    label?: string;
+    className?: string;
+}
+export declare function AgentAvatar({ agent, seed, form, pigment, color, state, prop, animated, showProps, size, trackCursor, externalGaze, label, className, }: AgentAvatarProps): import("react/jsx-runtime").JSX.Element;
 export declare function Activity({ state, agent, }: {
     state: "ready" | "working" | "interrupted" | "done";
     agent: string;

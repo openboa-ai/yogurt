@@ -180,5 +180,6 @@
     inline-size: var(--boa-space-8);
     block-size: var(--boa-space-8);
     border-radius: 50%;
+    background-color: var(--guide-chart-key);
   }
 }

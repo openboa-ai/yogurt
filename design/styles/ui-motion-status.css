@@ -70,12 +70,12 @@
 
   .yg-task-list {
     display: grid;
-    inline-size: min(100%, var(--yg-task-measure));
+    inline-size: 100%;
     gap: var(--yg-gap-control);
     padding: var(--yg-inset-regular);
-    border: 1px solid var(--yg-border-subtle);
+    border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-panel);
-    background: var(--yg-raised-surface);
+    background: var(--yg-z-raised);
   }
   .yg-task-list > header {
     display: flex;
@@ -110,26 +110,47 @@
   .yg-task-copy { min-inline-size: 0; overflow-wrap: break-word; }
   .yg-task-copy strong { font: var(--yg-font-help); }
   .yg-task-marker {
+    position: relative;
     display: grid;
     place-items: center;
-    inline-size: 14px;
-    block-size: 14px;
-    margin-block-start: 2px;
-    border: 1.4px solid currentColor;
+    inline-size: 16px;
+    block-size: 16px;
+    margin-block-start: 1px;
+    border: 0;
     border-radius: var(--yg-radius-inset);
+    background: var(--yg-z-recessed);
+    box-shadow: inset 0 0 0 1px var(--yg-border-control);
     color: var(--yg-task-mark, var(--yg-muted));
   }
-  .yg-task-marker svg { inline-size: 12px; block-size: 12px; }
+  .yg-task-marker svg { inline-size: 11px; block-size: 11px; }
   .yg-task-marker path {
     stroke: currentColor;
-    stroke-width: 1.7;
+    stroke-width: 1.85;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .yg-task-list [data-state="running"] { --yg-task-mark: var(--yg-brand); }
+  .yg-task-list [data-state="running"] { --yg-task-mark: var(--yg-brand-ink); }
   .yg-task-list [data-state="done"] { --yg-task-mark: var(--yg-success); }
   .yg-task-list [data-state="failed"] { --yg-task-mark: var(--yg-danger); }
-  .yg-task-list [data-state="done"] .yg-task-marker { background: var(--yg-success-soft); }
+  .yg-task-list [data-state="running"] .yg-task-marker {
+    background: var(--yg-brand-soft);
+    box-shadow: none;
+  }
+  .yg-task-list [data-state="running"] .yg-task-marker::after {
+    content: "";
+    inline-size: 5px;
+    block-size: 5px;
+    border-radius: 50%;
+    background: var(--yg-brand);
+  }
+  .yg-task-list [data-state="done"] .yg-task-marker {
+    background: var(--yg-success-soft);
+    box-shadow: none;
+  }
+  .yg-task-list [data-state="failed"] .yg-task-marker {
+    background: var(--yg-danger-soft);
+    box-shadow: none;
+  }
   .yg-task-list [data-state="done"] > .yg-task-line .yg-task-copy,
   .yg-task-list [data-state="done"] > details > .yg-task-line .yg-task-copy { color: var(--yg-muted); }
   .yg-task-meta { text-align: end; }
@@ -148,13 +169,11 @@
     .yg-task-list [data-active] > details > .yg-task-line::after {
       content: "";
       position: absolute;
-      inset-inline-start: 0;
+      inset-inline: 0;
       inset-block-end: 0;
-      inline-size: 32%;
       block-size: 1px;
-      background: var(--yg-brand);
-      opacity: .65;
-      animation: yg-task-ruler 1.4s ease-in-out infinite alternate;
+      background: var(--yg-border-strong);
+      opacity: .72;
       pointer-events: none;
     }
     .yg-task-marker path[pathLength] {
@@ -171,7 +190,6 @@
       transition: none;
     }
   }
-  @keyframes yg-task-ruler { from { transform: translateX(0); } to { transform: translateX(212%); } }
   @keyframes yg-task-check { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @keyframes yg-task-disclose { from { translate: 0 -4px; } }
   @media (pointer: coarse) {

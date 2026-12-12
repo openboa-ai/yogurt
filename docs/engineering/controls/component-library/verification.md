@@ -87,7 +87,7 @@ The comparison shows a design difference. Human recognition accuracy was not mea
 
 ## 0.1.0-local.9 · distinct and longer state gestures
 
-[Performance specification](spec.md#revision-6-follow-up--longer-state-performances) · [Timings and gestures](../../../motion.md#eye-and-body-motion)
+[Performance specification](spec.md#revision-6-follow-up--longer-state-performances) · [Timings and gestures](../../../motion.md#living-culture-soft-body-physics--optical-peripheral-props-128-matrix)
 
 | Target | Observation |
 | --- | --- |
@@ -99,7 +99,7 @@ The comparison shows a design difference. Human recognition accuracy was not mea
 
 ## 0.1.0-local.8 · eye and body motion
 
-[Specification revision 6](spec.md#eye-and-body-acting--local-follow-up-revision-6) · [Authored avatar clips](../../../../design/assets/agents/avatar-motion.json)
+[Specification revision 6](spec.md#eye-and-body-acting--local-follow-up-revision-6) · [Causal presence vocabulary](../../../../design/assets/agents/presence-motion.json)
 
 | Target | Observation |
 | --- | --- |
@@ -176,7 +176,7 @@ This recorded revision of the [component library](../../../../apps/guide/generat
 
 [Select in light](evidence/select-light.png) · [Select in dark](evidence/select-dark.png) · [Touch-sized Select](evidence/select-touch.png) · [Calendar](evidence/calendar.png)
 
-From the kit root, run `npm ci`, `npm run build`, `npm run gallery`, `npm run check:ui` and `npm run check:web`. The browser checks use installed Chrome by default. The [installation guide](../../../using-yogurt.md) documents the public entry points and the [Zig example](../../../../examples/native-ui/README.md) describes the native test host.
+From the kit root, run `npm ci`, `npm run build`, `npm run gallery`, `npm run check:ui` and `npm run check:web`. The browser checks use installed Chrome by default. The [installation guide](../../../using-yogurt.md) documents the public entry points and the retired Zig example (`examples/native-ui/README.md`) previously described the native test host.
 
 ## 0.1.0-local.1 · initial SDK
 
@@ -197,4 +197,4 @@ Candidate `@openboa/yogurt@0.1.0-local.1`, 20 November 2026. The [implementation
 
 The native PNGs use the SDK’s reference rendering of the running Metal window’s canvas. The named widget actions and values came from the running app. A typed construction check covers the rest of the Native catalog. Device accessibility, full interaction parity for individual complex controls, iOS, Android, Windows, Linux and comparative performance require their own target observations. A product owns live receipts, permissions, image registration and business effects. The receipts and records in the gallery are local examples.
 
-Run `npm ci && npm run build && npm run check:ui && npm run gallery`. The [Zig example](../../../../examples/native-ui/README.md) includes the native host and the command for the full template check. The [installation guide](../../../using-yogurt.md) describes the local tarball, registry and project CI check.
+Run `npm ci && npm run build && npm run check:ui && npm run gallery`. The retired Zig example (`examples/native-ui/README.md`) previously included the native host and the command for the full template check. The [installation guide](../../../using-yogurt.md) describes the local tarball, registry and project CI check.

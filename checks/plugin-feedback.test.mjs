@@ -28,8 +28,15 @@ function fixture(t) {
   t.after(() => rmSync(dir, { recursive: true }));
   const roles = { sdk, product };
   const repoIds = { [sdk]: 1, [product]: 2, "test-org/other": 3 };
-  const grants = Object.entries(repoIds).filter(([repository]) => repository !== "test-org/other")
-    .map(([repository, repositoryId]) => ({ project: dir, repository, repositoryId, actor: "reviewer", operation: "create_issue" }));
+  const grants = Object.entries(repoIds)
+    .filter(([repository]) => repository !== "test-org/other")
+    .map(([repository, repositoryId]) => ({
+      project: dir,
+      repository,
+      repositoryId,
+      actor: "reviewer",
+      operation: "create_issue",
+    }));
   const calls = [];
   const items = [];
   let create;
@@ -42,10 +49,10 @@ function fixture(t) {
   route(roles);
   const connector = {
     actor: async () => actor,
-    repository: async target => ({ full_name: target, id: repoIds[target] }),
-    issues: async target => {
+    repository: async (target) => ({ full_name: target, id: repoIds[target] }),
+    issues: async (target) => {
       onRead?.();
-      return visible ? items.filter(item => item.target === target) : [];
+      return visible ? items.filter((item) => item.target === target) : [];
     },
     async create(target, payload) {
       calls.push({ target, ...payload });
@@ -67,15 +74,31 @@ function fixture(t) {
       connector,
     });
   }
-  return { report, route, persist, calls, items, revoke: () => { grants.length = 0; },
-    setCreate: handler => { create = handler; },
-    setActor: login => { actor = login; },
-    setVisible: show => { visible = show; },
-    setOnRead: callback => { onRead = callback; },
+  return {
+    report,
+    route,
+    persist,
+    calls,
+    items,
+    revoke: () => {
+      grants.length = 0;
+    },
+    setCreate: (handler) => {
+      create = handler;
+    },
+    setActor: (login) => {
+      actor = login;
+    },
+    setVisible: (show) => {
+      visible = show;
+    },
+    setOnRead: (callback) => {
+      onRead = callback;
+    },
   };
 }
 
-test("draft, product routing and wrong actor", async t => {
+test("draft, product routing and wrong actor", async (t) => {
   const host = fixture(t);
   const draft = await host.report({ owner: "product", mode: "draft" });
   assert.equal(draft.repository, product);
@@ -88,7 +111,7 @@ test("draft, product routing and wrong actor", async t => {
   assert.equal(host.calls[0].target, product);
 });
 
-test("checkout routing does not grant authority", async t => {
+test("checkout routing does not grant authority", async (t) => {
   const host = fixture(t);
   host.route({ sdk: "test-org/other" });
   assert.equal((await host.report()).status, "draft");
@@ -97,22 +120,30 @@ test("checkout routing does not grant authority", async t => {
   assert.equal(host.calls.length, 0);
 });
 
-test("duplicate comes from matching body in the configured repository", async t => {
+test("duplicate comes from matching body in the configured repository", async (t) => {
   const host = fixture(t);
   const body = "On web, confirm-dialog focus moves to the body after Escape.";
   host.persist("test-org/other", { title: request.title, body });
   host.persist(sdk, { title: "Keyboard position is lost", body });
   const result = await host.report();
-  assert.deepEqual(result, { status: "existing", number: 2, url: "https://github.com/test-org/yogurt/issues/2" });
+  assert.deepEqual(result, {
+    status: "existing",
+    number: 2,
+    url: "https://github.com/test-org/yogurt/issues/2",
+  });
   assert.equal(host.calls.length, 0);
 });
 
-test("concurrent creates reconcile a lost response once", async t => {
+test("concurrent creates reconcile a lost response once", async (t) => {
   const host = fixture(t);
   let finish;
   let started;
-  const entered = new Promise(resolve => { started = resolve; });
-  const lost = new Promise(resolve => { finish = resolve; });
+  const entered = new Promise((resolve) => {
+    started = resolve;
+  });
+  const lost = new Promise((resolve) => {
+    finish = resolve;
+  });
   host.setCreate(async (target, payload) => {
     started();
     await lost;
@@ -128,7 +159,7 @@ test("concurrent creates reconcile a lost response once", async t => {
   assert.equal(host.calls.length, 1);
 });
 
-test("reopen the ledger while a committed issue is not yet visible", async t => {
+test("reopen the ledger while a committed issue is not yet visible", async (t) => {
   const host = fixture(t);
   host.setCreate((target, payload) => {
     host.persist(target, payload);
@@ -137,7 +168,9 @@ test("reopen the ledger while a committed issue is not yet visible", async t => 
   });
   assert.equal((await host.report()).status, "pending");
   assert.equal((await host.report()).status, "pending");
-  host.setOnRead(() => { throw Error("Tracker read unavailable"); });
+  host.setOnRead(() => {
+    throw Error("Tracker read unavailable");
+  });
   assert.equal((await host.report()).status, "pending");
   host.setOnRead(undefined);
   host.setVisible(true);
@@ -145,28 +178,33 @@ test("reopen the ledger while a committed issue is not yet visible", async t => 
   assert.equal(host.calls.length, 1);
 });
 
-test("final duplicate check can observe a report created during preparation", async t => {
+test("final duplicate check can observe a report created during preparation", async (t) => {
   const host = fixture(t);
   let reads = 0;
   host.setOnRead(() => {
     if (++reads === 2) {
-      host.persist(sdk, { title: "Keyboard focus loss", body: "On web, confirm-dialog focus moves to the body after Escape." });
+      host.persist(sdk, {
+        title: "Keyboard focus loss",
+        body: "On web, confirm-dialog focus moves to the body after Escape.",
+      });
     }
   });
   assert.equal((await host.report()).status, "existing");
   assert.equal(host.calls.length, 0);
 });
 
-test("a grant withdrawn before creation prevents the write", async t => {
+test("a grant withdrawn before creation prevents the write", async (t) => {
   const host = fixture(t);
   host.setOnRead(host.revoke);
   assert.equal((await host.report()).status, "draft");
   assert.equal(host.calls.length, 0);
 });
 
-test("a definitive rejection permits a distinct attempt after reauthorization", async t => {
+test("a definitive rejection permits a distinct attempt after reauthorization", async (t) => {
   const host = fixture(t);
-  host.setCreate(() => { throw Object.assign(Error("Rejected"), { definitelyRejected: true }); });
+  host.setCreate(() => {
+    throw Object.assign(Error("Rejected"), { definitelyRejected: true });
+  });
   assert.equal((await host.report()).status, "draft");
   assert.equal((await host.report({}, [])).status, "draft");
   host.setCreate(undefined);

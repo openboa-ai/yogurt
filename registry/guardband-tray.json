@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "guardband-tray",
+  "type": "registry:ui",
+  "title": "GuardbandTray",
+  "description": "Borderless 16-dot threshold gauge with Oxide Crimson × breach markers and honest headroom readout.",
+  "files": [
+    {
+      "path": "ui/guardband-tray.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { GuardbandTray } from \"@openboa/yogurt/guardband-tray\";\n"
+    }
+  ]
+}

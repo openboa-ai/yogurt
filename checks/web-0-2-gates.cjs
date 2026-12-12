@@ -8,7 +8,9 @@ const { chromium, webkit } = require("playwright-core");
 
 const rootDir = path.resolve(__dirname, "..");
 const siteDir = path.join(rootDir, "site");
-const componentsUrl = pathToFileURL(path.join(rootDir, "apps/guide/generated/components.html")).href;
+const componentsUrl = pathToFileURL(
+  path.join(rootDir, "apps/guide/generated/components.html"),
+).href;
 
 const mimeTypes = {
   ".html": "text/html; charset=utf-8",
@@ -27,7 +29,10 @@ function startSiteServer() {
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
       const urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
-      let filePath = path.join(siteDir, urlPath === "/" ? "index.html" : urlPath.replace(/^\/+/, ""));
+      let filePath = path.join(
+        siteDir,
+        urlPath === "/" ? "index.html" : urlPath.replace(/^\/+/, ""),
+      );
       if (!filePath.startsWith(siteDir)) {
         res.writeHead(403);
         res.end();
@@ -59,21 +64,21 @@ function hasPlaywrightWebKit() {
 
 async function checkFocusVisible(page) {
   const targets = [
-    ["button", 'button.yg-button:not(:disabled)'],
-    ["icon-button", 'button.yg-icon-button:not(:disabled)'],
-    ["text-field", '.yg-input input:not(:disabled)'],
-    ["select", 'button.yg-select-trigger:not(:disabled)'],
+    ["button", "button.yg-button:not(:disabled)"],
+    ["icon-button", "button.yg-icon-button:not(:disabled)"],
+    ["text-field", ".yg-input input:not(:disabled)"],
+    ["select", "button.yg-select-trigger:not(:disabled)"],
     ["switch", '[role="switch"]:not(:disabled)'],
     ["checkbox", '[role="checkbox"]:not(:disabled)'],
     ["radio-group", '[role="radio"]:not(:disabled)'],
     ["tabs", '[role="tab"]:not(:disabled)'],
-    ["segmented-control", '.yg-segment button:not(:disabled)'],
+    ["segmented-control", ".yg-segment button:not(:disabled)"],
     ["action-menu", 'button[aria-haspopup="menu"]:not(:disabled)'],
     ["slider", 'input[type="range"]:not(:disabled)'],
-    ["toggle", 'button.yg-toggle:not(:disabled)'],
-    ["popover", 'button.yg-button:not(:disabled)'],
-    ["dialog", 'button.yg-button:not(:disabled)'],
-    ["input-otp", '.yg-otp input:not(:disabled)'],
+    ["toggle", "button.yg-toggle:not(:disabled)"],
+    ["popover", "button.yg-button:not(:disabled)"],
+    ["dialog", "button.yg-button:not(:disabled)"],
+    ["input-otp", ".yg-otp input:not(:disabled)"],
   ];
 
   for (const [id, selector] of targets) {
@@ -105,7 +110,14 @@ async function checkFocusVisible(page) {
         const s = getComputedStyle(el, pseudo);
         const outlineVisible = s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 1.5;
         const shadowVisible = Boolean(s.boxShadow && s.boxShadow !== "none");
-        return { tag: el.tagName + (pseudo || ""), cls: el.className, outlineStyle: s.outlineStyle, outlineWidth: s.outlineWidth, boxShadow: s.boxShadow, ok: outlineVisible || shadowVisible };
+        return {
+          tag: el.tagName + (pseudo || ""),
+          cls: el.className,
+          outlineStyle: s.outlineStyle,
+          outlineWidth: s.outlineWidth,
+          boxShadow: s.boxShadow,
+          ok: outlineVisible || shadowVisible,
+        };
       };
       const otpSlot = node.closest(".yg-otp")?.querySelector("[data-active]");
       const candidates = [
@@ -117,8 +129,8 @@ async function checkFocusVisible(page) {
         [otpSlot, "::before"],
       ].filter(([el]) => Boolean(el));
       const checked = candidates.map(([el, pseudo]) => checkEl(el, pseudo));
-      const focused = active === node || node.contains(active) || Boolean(widget && widget.contains(active));
-      return { focused, anyVisible: checked.some((c) => c && c.ok), checked };
+      const focused = active === node || node.contains(active) || Boolean(widget?.contains(active));
+      return { focused, anyVisible: checked.some((c) => c?.ok), checked };
     });
     assert(ring.focused, `${id}: keyboard Tab must focus control (${JSON.stringify(ring)})`);
     assert(ring.anyVisible, `${id}: visible :focus-visible ring missing (${JSON.stringify(ring)})`);
@@ -131,9 +143,10 @@ async function checkZeroMountFlyIn(page) {
     const specimen = page.locator(`.specimen[data-component="${id}"]`);
     await specimen.waitFor();
     const state = await specimen.evaluate((root, componentId) => {
-      const container = componentId === "segmented-control"
-        ? root.querySelector(".yg-segment")
-        : root.querySelector('[role="tablist"]');
+      const container =
+        componentId === "segmented-control"
+          ? root.querySelector(".yg-segment")
+          : root.querySelector('[role="tablist"]');
       const marker = container?.querySelector(".yg-selection-marker");
       const active = container?.querySelector('[data-state="on"], [aria-selected="true"]');
       if (!container || !marker || !active) return { missing: true };
@@ -149,9 +162,19 @@ async function checkZeroMountFlyIn(page) {
       };
     }, id);
     assert(!state.missing, `${id}: active indicator missing`);
-    assert(state.dir === null || state.dir === "none", `${id}: initial data-activation-direction must not indicate motion (${JSON.stringify(state)})`);
-    assert.equal(state.anims, 0, `${id}: marker must not animate on initial mount (${JSON.stringify(state)})`);
-    assert(state.dx <= 2 && state.dw <= 2, `${id}: marker must mount directly on active item (${JSON.stringify(state)})`);
+    assert(
+      state.dir === null || state.dir === "none",
+      `${id}: initial data-activation-direction must not indicate motion (${JSON.stringify(state)})`,
+    );
+    assert.equal(
+      state.anims,
+      0,
+      `${id}: marker must not animate on initial mount (${JSON.stringify(state)})`,
+    );
+    assert(
+      state.dx <= 2 && state.dw <= 2,
+      `${id}: marker must mount directly on active item (${JSON.stringify(state)})`,
+    );
   }
 }
 
@@ -175,37 +198,78 @@ async function checkProjectAccessGeometry(page, origin) {
     const btnBox = inviteBtn.getBoundingClientRect();
 
     const ownerRow = root.querySelector(".yg-access-list .yg-row");
-    const ownerTitle = ownerRow.querySelector(".yg-row-title-line .yg-row-title").getBoundingClientRect();
-    const ownerBadge = ownerRow.querySelector(".yg-row-title-line .yg-badge").getBoundingClientRect();
+    const ownerTitle = ownerRow
+      .querySelector(".yg-row-title-line .yg-row-title")
+      .getBoundingClientRect();
+    const ownerBadge = ownerRow
+      .querySelector(".yg-row-title-line .yg-badge")
+      .getBoundingClientRect();
 
     const memberControls = root.querySelector(".yg-access-member-controls");
     const memberSelect = memberControls.querySelector(".yg-select-trigger").getBoundingClientRect();
-    const memberMenu = memberControls.querySelector("button.yg-icon-button, button.yg-button:not(.yg-select-trigger)").getBoundingClientRect();
+    const memberMenu = memberControls
+      .querySelector("button.yg-icon-button, button.yg-button:not(.yg-select-trigger)")
+      .getBoundingClientRect();
 
     return {
       centeredDiff: Math.abs(leftMargin - rightMargin),
-      inviteHeights: [Math.round(emailBox.height), Math.round(roleBox.height), Math.round(btnBox.height)],
+      inviteHeights: [
+        Math.round(emailBox.height),
+        Math.round(roleBox.height),
+        Math.round(btnBox.height),
+      ],
       inviteBottomDiff: Math.max(
         Math.abs(emailBox.bottom - roleBox.bottom),
         Math.abs(emailBox.bottom - btnBox.bottom),
       ),
       ownerBadgeGap: ownerBadge.left - ownerTitle.right,
-      ownerBadgeRowDiff: Math.abs((ownerBadge.top + ownerBadge.bottom) / 2 - (ownerTitle.top + ownerTitle.bottom) / 2),
+      ownerBadgeRowDiff: Math.abs(
+        (ownerBadge.top + ownerBadge.bottom) / 2 - (ownerTitle.top + ownerTitle.bottom) / 2,
+      ),
       memberSelectHeight: Math.round(memberSelect.height),
       memberMenuHeight: Math.round(memberMenu.height),
       memberHeightDiff: Math.abs(memberSelect.height - memberMenu.height),
-      memberCenterDiff: Math.abs((memberSelect.top + memberSelect.bottom) / 2 - (memberMenu.top + memberMenu.bottom) / 2),
+      memberCenterDiff: Math.abs(
+        (memberSelect.top + memberSelect.bottom) / 2 - (memberMenu.top + memberMenu.bottom) / 2,
+      ),
     };
   });
 
-  assert(metrics.centeredDiff <= 2, `ProjectAccess must be centered in .template-stage (${JSON.stringify(metrics)})`);
-  assert.deepEqual(metrics.inviteHeights, [32, 32, 32], `Invite bar height parity (${JSON.stringify(metrics)})`);
-  assert(metrics.inviteBottomDiff <= 1.5, `Invite bar baseline alignment (${JSON.stringify(metrics)})`);
-  assert(metrics.ownerBadgeGap >= 2 && metrics.ownerBadgeGap <= 24, `Owner badge inline proximity (${JSON.stringify(metrics)})`);
-  assert(metrics.ownerBadgeRowDiff <= 4, `Owner badge same line as title (${JSON.stringify(metrics)})`);
-  assert.equal(metrics.memberSelectHeight, 28, `Member role select must be 28px compact (${JSON.stringify(metrics)})`);
-  assert.equal(metrics.memberMenuHeight, 28, `Member action menu must be 28px compact (${JSON.stringify(metrics)})`);
-  assert(metrics.memberHeightDiff <= 1.5 && metrics.memberCenterDiff <= 2, `Member controls alignment (${JSON.stringify(metrics)})`);
+  assert(
+    metrics.centeredDiff <= 2,
+    `ProjectAccess must be centered in .template-stage (${JSON.stringify(metrics)})`,
+  );
+  assert.deepEqual(
+    metrics.inviteHeights,
+    [32, 32, 32],
+    `Invite bar height parity (${JSON.stringify(metrics)})`,
+  );
+  assert(
+    metrics.inviteBottomDiff <= 1.5,
+    `Invite bar baseline alignment (${JSON.stringify(metrics)})`,
+  );
+  assert(
+    metrics.ownerBadgeGap >= 2 && metrics.ownerBadgeGap <= 24,
+    `Owner badge inline proximity (${JSON.stringify(metrics)})`,
+  );
+  assert(
+    metrics.ownerBadgeRowDiff <= 4,
+    `Owner badge same line as title (${JSON.stringify(metrics)})`,
+  );
+  assert.equal(
+    metrics.memberSelectHeight,
+    28,
+    `Member role select must be 28px compact (${JSON.stringify(metrics)})`,
+  );
+  assert.equal(
+    metrics.memberMenuHeight,
+    28,
+    `Member action menu must be 28px compact (${JSON.stringify(metrics)})`,
+  );
+  assert(
+    metrics.memberHeightDiff <= 1.5 && metrics.memberCenterDiff <= 2,
+    `Member controls alignment (${JSON.stringify(metrics)})`,
+  );
 }
 
 async function checkSelectAndPopover(browser, engineName) {
@@ -237,7 +301,11 @@ async function checkSelectAndPopover(browser, engineName) {
     await dialog.waitFor();
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
-    assert.equal(await trigger.evaluate((el) => el === document.activeElement), true, `${engineName} Popover focus return`);
+    assert.equal(
+      await trigger.evaluate((el) => el === document.activeElement),
+      true,
+      `${engineName} Popover focus return`,
+    );
     assert.deepEqual(errors, [], `${engineName} zero page errors`);
   } finally {
     await page.close();
@@ -253,7 +321,10 @@ async function checkHostedGuide(browser, origin) {
   ];
   for (const appearance of ["light", "dark"]) {
     for (const width of [1440, 1150, 390]) {
-      const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: appearance });
+      const page = await browser.newPage({
+        viewport: { width, height: 900 },
+        colorScheme: appearance,
+      });
       const consoleErrors = [];
       const pageErrors = [];
       page.on("console", (msg) => {
@@ -264,23 +335,55 @@ async function checkHostedGuide(browser, origin) {
         for (const [route, title] of sections) {
           await page.goto(`${origin}${route}`);
           await page.getByRole("heading", { name: title, level: 1, exact: true }).waitFor();
-          assert.equal(await page.locator(".guide-shell").getAttribute("data-appearance"), appearance);
-          const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-          assert(overflow <= 1, `${appearance} ${width}px ${route} horizontal overflow: ${overflow}px`);
+          assert.equal(
+            await page.locator(".guide-shell").getAttribute("data-appearance"),
+            appearance,
+          );
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - innerWidth,
+          );
+          assert(
+            overflow <= 1,
+            `${appearance} ${width}px ${route} horizontal overflow: ${overflow}px`,
+          );
 
           if (route === "/examples" && width === 1440 && appearance === "light") {
             const rootMetrics = await page.evaluate(() => ({
               htmlFontSize: parseFloat(getComputedStyle(document.documentElement).fontSize),
               bodyFontSize: parseFloat(getComputedStyle(document.body).fontSize),
-              railW: Math.round(document.querySelector(".studio-demo > .yg-sidebar-layout > .yg-sidebar-panel")?.getBoundingClientRect().width || 0),
+              railW: Math.round(
+                document
+                  .querySelector(".studio-demo > .yg-sidebar-layout > .yg-sidebar-panel")
+                  ?.getBoundingClientRect().width || 0,
+              ),
               nestedSidebars: document.querySelectorAll(".studio-demo .yg-sidebar-layout").length,
-              inspectorW: Math.round(document.querySelector(".studio-inspector")?.getBoundingClientRect().width || 0),
+              inspectorW: Math.round(
+                document.querySelector(".studio-inspector")?.getBoundingClientRect().width || 0,
+              ),
             }));
-            assert.equal(rootMetrics.htmlFontSize, 16, `Root html font-size must stay 16px so rem tokens do not double-shrink (${JSON.stringify(rootMetrics)})`);
-            assert.equal(rootMetrics.bodyFontSize, 13, `Body font-size must resolve to 13px (${JSON.stringify(rootMetrics)})`);
-            assert(rootMetrics.railW >= 260 && rootMetrics.railW <= 276, `Bot roster sidebar width must stay ~268px (${JSON.stringify(rootMetrics)})`);
-            assert.equal(rootMetrics.nestedSidebars, 1, `Studio must use a clean 3-pane single-sidebar layout (${JSON.stringify(rootMetrics)})`);
-            assert(rootMetrics.inspectorW >= 302 && rootMetrics.inspectorW <= 318, `Right computer drawer width must stay ~310px (${JSON.stringify(rootMetrics)})`);
+            assert.equal(
+              rootMetrics.htmlFontSize,
+              16,
+              `Root html font-size must stay 16px so rem tokens do not double-shrink (${JSON.stringify(rootMetrics)})`,
+            );
+            assert.equal(
+              rootMetrics.bodyFontSize,
+              13,
+              `Body font-size must resolve to 13px (${JSON.stringify(rootMetrics)})`,
+            );
+            assert(
+              rootMetrics.railW >= 260 && rootMetrics.railW <= 276,
+              `Bot roster sidebar width must stay ~268px (${JSON.stringify(rootMetrics)})`,
+            );
+            assert.equal(
+              rootMetrics.nestedSidebars,
+              1,
+              `Studio must use a clean 3-pane single-sidebar layout (${JSON.stringify(rootMetrics)})`,
+            );
+            assert(
+              rootMetrics.inspectorW >= 302 && rootMetrics.inspectorW <= 318,
+              `Right computer drawer width must stay ~310px (${JSON.stringify(rootMetrics)})`,
+            );
 
             // Exercise Studio interactive flows.
             await page.getByRole("radio", { name: "Trace", exact: true }).click();
@@ -301,7 +404,13 @@ async function checkHostedGuide(browser, origin) {
             await page.keyboard.press("Escape");
             await searchDialog.waitFor({ state: "hidden" });
             await page.getByRole("button", { name: "Settings", exact: true }).click();
-            assert.equal(await page.getByRole("button", { name: "Save preferences", exact: true }).isDisabled(), true, "Save preferences must be disabled until dirty");
+            assert.equal(
+              await page
+                .getByRole("button", { name: "Save preferences", exact: true })
+                .isDisabled(),
+              true,
+              "Save preferences must be disabled until dirty",
+            );
             await page.getByRole("switch", { name: "Show agent steps" }).click();
             await page.getByRole("button", { name: "Save preferences", exact: true }).click();
             await page.getByText("Preferences saved.").waitFor();
@@ -320,9 +429,9 @@ async function checkHostedGuide(browser, origin) {
               const container = matrices[0].getBoundingClientRect();
               const step950 = document.querySelector('[aria-label^="neutral 950"]');
               const stepBox = step950.getBoundingClientRect();
-              const headerGroups = [...document.querySelectorAll(".guide-color-header .guide-color-steps")].map(group =>
-                [...group.children].map(el => el.textContent.trim()),
-              );
+              const headerGroups = [
+                ...document.querySelectorAll(".guide-color-header .guide-color-steps"),
+              ].map((group) => [...group.children].map((el) => el.textContent.trim()));
               const rail = document.querySelector(".guide-editorial-rail");
               const railBox = rail ? rail.getBoundingClientRect() : null;
               const layout = document.querySelector(".guide-editorial-layout");
@@ -338,17 +447,47 @@ async function checkHostedGuide(browser, origin) {
                 hasSemanticTable: !!document.querySelector("#semantic-roles table"),
               };
             });
-            assert.equal(ramp.matrixCount, 2, "Tokens page must separate neutral 15-stop and chromatic 11-stop matrices");
-            assert.deepEqual(ramp.headerGroups[0], ["0", "50", "100", "150", "200", "300", "400", "500", "600", "700", "750", "800", "850", "900", "950"],
-              `Neutral matrix must use calibrated 15-step Z-axis columns (${JSON.stringify(ramp.headerGroups[0])})`);
-            assert.deepEqual(ramp.headerGroups[1], ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"],
-              `Chromatic matrix must use exact 11-step palette columns with zero empty gaps (${JSON.stringify(ramp.headerGroups[1])})`);
+            assert.equal(
+              ramp.matrixCount,
+              2,
+              "Tokens page must separate neutral 15-stop and chromatic 11-stop matrices",
+            );
+            assert.deepEqual(
+              ramp.headerGroups[0],
+              [
+                "0",
+                "50",
+                "100",
+                "150",
+                "200",
+                "300",
+                "400",
+                "500",
+                "600",
+                "700",
+                "750",
+                "800",
+                "850",
+                "900",
+                "950",
+              ],
+              `Neutral matrix must use calibrated 15-step Z-axis columns (${JSON.stringify(ramp.headerGroups[0])})`,
+            );
+            assert.deepEqual(
+              ramp.headerGroups[1],
+              ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"],
+              `Chromatic matrix must use exact 11-step palette columns with zero empty gaps (${JSON.stringify(ramp.headerGroups[1])})`,
+            );
             assert(ramp.stepWidth > 0, `Tokens 950 swatch visible (${JSON.stringify(ramp)})`);
-            assert(ramp.stepRight <= ramp.containerRight + 1 && ramp.stepRight <= ramp.viewportRight + 1,
-              `Tokens 950 step must not clip at ${width}px (${JSON.stringify(ramp)})`);
+            assert(
+              ramp.stepRight <= ramp.containerRight + 1 && ramp.stepRight <= ramp.viewportRight + 1,
+              `Tokens 950 step must not clip at ${width}px (${JSON.stringify(ramp)})`,
+            );
             if (width >= 1150 && ramp.railLeft !== null) {
-              assert(ramp.colGap >= 24 && ramp.stepRight + 16 <= ramp.railLeft,
-                `Tokens 950 step must keep clean gutter before TOC rail at ${width}px (${JSON.stringify(ramp)})`);
+              assert(
+                ramp.colGap >= 24 && ramp.stepRight + 16 <= ramp.railLeft,
+                `Tokens 950 step must keep clean gutter before TOC rail at ${width}px (${JSON.stringify(ramp)})`,
+              );
             }
             assert(ramp.hasSemanticTable, "Tokens semantic role table must render");
           }
@@ -362,16 +501,37 @@ async function checkHostedGuide(browser, origin) {
   }
 
   // Verify interactive Light / Dark header toggle across all four sections.
-  const togglePage = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: "light" });
+  const togglePage = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+    colorScheme: "light",
+  });
   try {
     for (const [route, title] of sections) {
       await togglePage.goto(`${origin}${route}`);
       await togglePage.getByRole("heading", { name: title, level: 1, exact: true }).waitFor();
-      assert.equal(await togglePage.locator(".guide-shell").getAttribute("data-appearance"), "light", `${route} initial light`);
+      assert.equal(
+        await togglePage.locator(".guide-shell").getAttribute("data-appearance"),
+        "light",
+        `${route} initial light`,
+      );
       await togglePage.getByRole("button", { name: "Use dark appearance" }).click();
-      assert.equal(await togglePage.locator(".guide-shell").getAttribute("data-appearance"), "dark", `${route} toggled dark`);
+      await togglePage.waitForFunction(
+        () => document.querySelector(".guide-shell")?.getAttribute("data-appearance") === "dark",
+      );
+      assert.equal(
+        await togglePage.locator(".guide-shell").getAttribute("data-appearance"),
+        "dark",
+        `${route} toggled dark`,
+      );
       await togglePage.getByRole("button", { name: "Use light appearance" }).click();
-      assert.equal(await togglePage.locator(".guide-shell").getAttribute("data-appearance"), "light", `${route} toggled back light`);
+      await togglePage.waitForFunction(
+        () => document.querySelector(".guide-shell")?.getAttribute("data-appearance") === "light",
+      );
+      assert.equal(
+        await togglePage.locator(".guide-shell").getAttribute("data-appearance"),
+        "light",
+        `${route} toggled back light`,
+      );
     }
   } finally {
     await togglePage.close();
@@ -380,7 +540,9 @@ async function checkHostedGuide(browser, origin) {
 
 (async () => {
   const { server, origin } = await startSiteServer();
-  const browser = await chromium.launch({ channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome" });
+  const browser = await chromium.launch({
+    channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome",
+  });
   let webkitStatus = "skipped (webkit binary not installed in ~/Library/Caches/ms-playwright)";
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -402,16 +564,24 @@ async function checkHostedGuide(browser, origin) {
       }
     }
 
-    console.log(JSON.stringify({
-      gates: {
-        focusVisible: "passed (15 core controls)",
-        zeroMountFlyIn: "passed (SegmentedControl, Tabs)",
-        projectAccessGeometry: "passed (centered stage, invite parity, owner badge, member alignment)",
-        selectAndPopoverChromium: "passed",
-        selectAndPopoverWebKit: webkitStatus,
-        hostedGuideLightDark: "passed (Tokens, Components, Patterns, Studio at 1440px, 1150px, and 390px + interactive Light/Dark toggle)",
-      },
-    }, null, 2));
+    console.log(
+      JSON.stringify(
+        {
+          gates: {
+            focusVisible: "passed (15 core controls)",
+            zeroMountFlyIn: "passed (SegmentedControl, Tabs)",
+            projectAccessGeometry:
+              "passed (centered stage, invite parity, owner badge, member alignment)",
+            selectAndPopoverChromium: "passed",
+            selectAndPopoverWebKit: webkitStatus,
+            hostedGuideLightDark:
+              "passed (Tokens, Components, Patterns, Studio at 1440px, 1150px, and 390px + interactive Light/Dark toggle)",
+          },
+        },
+        null,
+        2,
+      ),
+    );
   } finally {
     await browser.close();
     server.close();

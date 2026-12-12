@@ -1,1 +1,1 @@
-export { Switch } from "../controls/forms.js";
+export { Switch, BinaryGate } from "../controls/forms.js";

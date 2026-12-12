@@ -55,7 +55,10 @@ export function tailwindThemeCss(brand, ui) {
     "  --color-yg-state-active: var(--yg-state-active);",
     "",
     "  /* Chart categorical palette */",
-    ...Array.from({ length: 8 }, (_, i) => `  --color-yg-chart-${i + 1}: var(--yg-chart-${i + 1});`),
+    ...Array.from(
+      { length: 8 },
+      (_, i) => `  --color-yg-chart-${i + 1}: var(--yg-chart-${i + 1});`,
+    ),
     "",
     "  /* Concentric radii */",
     ...Object.keys(brand.radius).map((k) => `  --radius-yg-${k}: var(--boa-radius-${k});`),

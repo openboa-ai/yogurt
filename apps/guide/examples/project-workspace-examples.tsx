@@ -1,4 +1,3 @@
-import { useRef, useState } from "react";
 import {
   Composer,
   List,
@@ -9,6 +8,7 @@ import {
   type WorkspaceResource,
   type WorkspaceThread,
 } from "@openboa/yogurt";
+import { useRef, useState } from "react";
 import {
   ProjectWorkspace,
   type WorkspaceProject,
@@ -57,7 +57,8 @@ const initialProjects: WorkspaceProject[] = [
       { id: "queue", title: "Review queue", kind: "app", detail: "Shared workspace" },
       { id: "decision", title: "Release decision", kind: "output" },
     ],
-    instructions: "Bring forward the decision and its source. Flag open questions before sending a draft.",
+    instructions:
+      "Bring forward the decision and its source. Flag open questions before sending a draft.",
   },
   {
     id: "meatball",
@@ -87,12 +88,17 @@ export function ProjectWorkspaceExample({ id }: { id: string }) {
   const [pinned, setPinned] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const sequence = useRef(0);
-  function updateProject(projectId: string, change: (project: WorkspaceProject) => WorkspaceProject) {
-    setProjects((current) => current.map((project) => project.id === projectId ? change(project) : project));
+  function updateProject(
+    projectId: string,
+    change: (project: WorkspaceProject) => WorkspaceProject,
+  ) {
+    setProjects((current) =>
+      current.map((project) => (project.id === projectId ? change(project) : project)),
+    );
   }
   function addThread(projectId: string, draft?: string) {
-    const threadId = "draft-" + ++sequence.current;
-    const title = draft?.trim().split("\n")[0].slice(0, 80) || "New project chat";
+    const threadId = `draft-${++sequence.current}`;
+    const title = (draft?.trim().split("\n")[0] ?? "").slice(0, 80) || "New project chat";
     updateProject(projectId, (project) => ({
       ...project,
       threads: [{ id: threadId, title, preview: draft }, ...project.threads],
@@ -148,10 +154,13 @@ export function ProjectWorkspaceExample({ id }: { id: string }) {
         }}
         onNewChat={(projectId) => addThread(projectId)}
         onAddSource={(projectId) => {
-          const sourceId = "source-" + ++sequence.current;
+          const sourceId = `source-${++sequence.current}`;
           updateProject(projectId, (project) => ({
             ...project,
-            sources: [{ id: sourceId, title: "Project reference", kind: "link" }, ...project.sources],
+            sources: [
+              { id: sourceId, title: "Project reference", kind: "link" },
+              ...project.sources,
+            ],
           }));
           setStatus("Project source added");
         }}
@@ -166,7 +175,7 @@ export function ProjectWorkspaceExample({ id }: { id: string }) {
         onPinSource={(projectId, sourceId, pinned) => {
           updateProject(projectId, (project) => ({
             ...project,
-            sources: project.sources.map((row) => row.id === sourceId ? { ...row, pinned } : row),
+            sources: project.sources.map((row) => (row.id === sourceId ? { ...row, pinned } : row)),
           }));
           setStatus(pinned ? "Resource pinned" : "Resource unpinned");
         }}
@@ -176,7 +185,7 @@ export function ProjectWorkspaceExample({ id }: { id: string }) {
           const title = projects.find((project) => project.id === id)?.title ?? "project";
           return (
             <Composer
-              label={"Message in " + title}
+              label={`Message in ${title}`}
               value={draft}
               onValueChange={(value) => setDrafts((current) => ({ ...current, [id]: value }))}
               onSend={({ text }) => addThread(id, text)}

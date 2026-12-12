@@ -59,7 +59,9 @@ export function playSprings(springs: readonly Spring[], paint: () => void): () =
   function settle() {
     cancelAnimationFrame(frame);
     frame = 0;
-    springs.forEach((state) => snap(state, state.target));
+    for (const state of springs) {
+      snap(state, state.target);
+    }
     paint();
   }
   function change() {

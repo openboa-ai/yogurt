@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kinetic-glyph",
+  "type": "registry:ui",
+  "title": "KineticGlyph",
+  "description": "Vector 8-glyph causal instrument (. + − = × * 1 0) with deterministic state morphs.",
+  "files": [
+    {
+      "path": "ui/kinetic-glyph.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { KineticGlyph } from \"@openboa/yogurt/kinetic-glyph\";\n"
+    }
+  ]
+}

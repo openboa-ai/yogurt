@@ -61,6 +61,8 @@ body:has(#yogurt-motion-comparison) {
 
 .motion-example {
   min-inline-size: 0;
+  margin: 0;
+  border: 0;
   display: grid;
   align-content: start;
   gap: var(--boa-space-24);

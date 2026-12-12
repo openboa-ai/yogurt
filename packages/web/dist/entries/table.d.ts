@@ -1,1 +1,1 @@
-export { Table } from "../controls/data.js";
+export { Table, DataTable } from "../controls/data.js";

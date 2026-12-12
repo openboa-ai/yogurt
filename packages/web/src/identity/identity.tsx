@@ -1,139 +1,291 @@
 "use client";
+import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
+import { Inline } from "../foundation/foundation.js";
 import { words } from "../foundation/words.js";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { marks, agents } from "./art-data.js";
-import { agentColors, agentShapes, agentVariants, type AgentColor, type AgentVariant } from "./agent-family-data.js";
-import { eyeMarks } from "./avatar-pose-data.js";
-import { bindAvatarPlayback } from "./avatar-playback.js";
-import { agentPresenceLabels, loopingGazes } from "./agent-motion-data.js";
-import { Heading, Inline, type Size } from "../foundation/foundation.js";
+import type { agentPresenceLabels } from "./agent-motion-data.js";
+import type { marks } from "./art-data.js";
+import {
+  DualFaceSweepGroup,
+  renderOpticalCell,
+  ServiceOrganicLayers,
+  ServiceSilhouetteMask,
+  useDualFaceSweep,
+} from "./dual-face-mark.js";
+import {
+  LIVING_CULTURE_FORMS,
+  LIVING_CULTURE_PIGMENTS,
+  LivingCultureAvatar,
+  type LivingCultureForm,
+  type LivingCulturePigment,
+  type LivingCulturePropInput,
+  type LivingCultureState,
+} from "./living-culture.js";
+import {
+  OpenBoaGeometricLayers,
+  OpenBoaOrganicLayers,
+  OpenBoaSilhouetteMask,
+} from "./openboa-signature.js";
+import {
+  type DualFace,
+  SERVICE_OPTICAL_CELLS,
+  SERVICE_ORGANIC_SPECS,
+  type ServiceProject,
+} from "./optical-marks.js";
 export type Project = keyof typeof marks;
-export function getAgentFamily() {
-  return { colors: agentColors, shapes: agentShapes, variants: agentVariants };
+export type OpenBoaMarkFace = DualFace;
+export type AgentColor = LivingCulturePigment;
+export type AgentVariant =
+  | LivingCultureForm
+  | `${LivingCultureForm}-${LivingCulturePigment}`
+  | string;
+export {
+  LIVING_CULTURE_FORMS,
+  LIVING_CULTURE_PIGMENTS,
+  LIVING_CULTURE_PROP_LABELS,
+  LIVING_CULTURE_PROPS,
+  LivingCultureAvatar,
+  type LivingCultureAvatarProps,
+  type LivingCultureForm,
+  type LivingCulturePigment,
+  type LivingCultureProp,
+  type LivingCulturePropInput,
+  type LivingCultureState,
+  type ResolvedLivingCulture,
+  resolveLivingCulture,
+} from "./living-culture.js";
+export { OpenBoaLockup, OpenBoaWordmark } from "./openboa-signature.js";
+export { type DualFace, SERVICE_OPTICAL_CELLS, type ServiceProject } from "./optical-marks.js";
+
+export function OpenBoaMark({
+  face = "geometric",
+  sweepNonce,
+  entrySweep,
+  entryDelayMs,
+  label,
+  size = 32,
+}: {
+  face?: OpenBoaMarkFace;
+  sweepNonce?: number;
+  entrySweep?: boolean;
+  entryDelayMs?: number;
+  label?: string;
+  size?: number;
+}) {
+  const maskId = useId();
+  const svgRef = useRef<SVGSVGElement>(null);
+  const sweep = useDualFaceSweep(face, sweepNonce, {
+    entrySweep,
+    entryDelayMs,
+    targetRef: svgRef,
+  });
+  const decorative = label === "";
+  return (
+    <svg
+      ref={svgRef}
+      width={size}
+      height={size}
+      viewBox="0 0 100 100"
+      fill="none"
+      className="yg-mark"
+      data-project="openboa"
+      data-face={face}
+      data-sweeping={sweep && sweep.progress > 0 ? "true" : undefined}
+      role={decorative ? undefined : "img"}
+      aria-hidden={decorative || undefined}
+      aria-label={decorative ? undefined : (label ?? "OpenBoa")}
+    >
+      <DualFaceSweepGroup
+        face={face}
+        sweep={sweep}
+        organic={<OpenBoaOrganicLayers maskId={maskId} />}
+        geometric={<OpenBoaGeometricLayers />}
+        silhouetteMask={<OpenBoaSilhouetteMask />}
+      />
+    </svg>
+  );
 }
-export type { AgentColor, AgentVariant };
+
+function ServiceDualFaceMark({
+  project,
+  face = "geometric",
+  sweepNonce,
+  entrySweep,
+  entryDelayMs,
+  label,
+  size = 32,
+}: {
+  project: ServiceProject;
+  face?: DualFace;
+  sweepNonce?: number;
+  entrySweep?: boolean;
+  entryDelayMs?: number;
+  label?: string;
+  size?: number;
+}) {
+  const maskId = useId();
+  const svgRef = useRef<SVGSVGElement>(null);
+  const sweep = useDualFaceSweep(face, sweepNonce, {
+    entrySweep,
+    entryDelayMs,
+    targetRef: svgRef,
+  });
+  const decorative = label === "";
+  const spec = SERVICE_ORGANIC_SPECS[project];
+  const cells = SERVICE_OPTICAL_CELLS[project];
+  return (
+    <svg
+      ref={svgRef}
+      width={size}
+      height={size}
+      viewBox="0 0 100 100"
+      fill="none"
+      className="yg-mark"
+      data-project={project}
+      data-face={face}
+      data-sweeping={sweep && sweep.progress > 0 ? "true" : undefined}
+      role={decorative ? undefined : "img"}
+      aria-hidden={decorative || undefined}
+      aria-label={decorative ? undefined : (label ?? project)}
+    >
+      <DualFaceSweepGroup
+        face={face}
+        sweep={sweep}
+        organic={<ServiceOrganicLayers spec={spec} cutoutMaskId={maskId} />}
+        geometric={cells.map(renderOpticalCell)}
+        silhouetteMask={<ServiceSilhouetteMask spec={spec} />}
+      />
+    </svg>
+  );
+}
+
+export function getAgentFamily() {
+  return {
+    forms: LIVING_CULTURE_FORMS,
+    pigments: LIVING_CULTURE_PIGMENTS,
+    combinations: LIVING_CULTURE_FORMS.flatMap((form) =>
+      LIVING_CULTURE_PIGMENTS.map((pigment) => ({
+        id: `${form}-${pigment}` as const,
+        form,
+        pigment,
+      })),
+    ),
+  };
+}
 export function ProjectMark({
   project,
+  face,
+  sweepNonce,
+  entrySweep,
+  entryDelayMs,
   label,
   size = 32,
 }: {
   project: Project;
+  face?: DualFace;
+  sweepNonce?: number;
+  entrySweep?: boolean;
+  entryDelayMs?: number;
   label?: string;
   size?: number;
 }) {
+  if (project === "openboa" || project === "openboaGeometric") {
+    return (
+      <OpenBoaMark
+        face={face ?? "geometric"}
+        sweepNonce={sweepNonce}
+        entrySweep={entrySweep}
+        entryDelayMs={entryDelayMs}
+        label={label ?? "openboa"}
+        size={size}
+      />
+    );
+  }
   return (
-    <img
-      width={size}
-      height={size}
-      className="yg-mark"
-      src={marks[project]}
-      alt={label ?? project}
-      draggable={false}
+    <ServiceDualFaceMark
+      project={project}
+      face={face ?? "geometric"}
+      sweepNonce={sweepNonce}
+      entrySweep={entrySweep}
+      entryDelayMs={entryDelayMs}
+      label={label}
+      size={size}
     />
   );
 }
 export type GazeState = keyof typeof agentPresenceLabels;
-export function Gaze({
-  state = "ready",
-  animated = true,
-  x = 51,
-  y = 50,
-}: {
-  state?: GazeState;
-  animated?: boolean;
-  x?: number;
-  y?: number;
-}) {
-  const eyes = useRef<SVGGElement>(null);
-  useEffect(() => {
-    const element = eyes.current;
-    const avatar = element?.ownerSVGElement;
-    const loops = loopingGazes.some((gaze) => gaze === state);
-    if (!animated || !loops || !element || !avatar || !globalThis.IntersectionObserver) {
-      return;
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      element.toggleAttribute("data-offscreen", !entry.isIntersecting);
-    });
-    observer.observe(avatar);
-    return () => {
-      observer.disconnect();
-      element.removeAttribute("data-offscreen");
-    };
-  }, [animated, state]);
-  return (
-    <g
-      ref={eyes}
-      className="yg-eyes"
-      data-gaze={state}
-      data-static={!animated || undefined}
-      fill="var(--boa-color-neutral-950)"
-    >
-      <circle className="yg-eye" cx={x - 13} cy={y} r="2.45" />
-      <circle className="yg-eye" cx={x + 13} cy={y} r="2.45" />
-    </g>
-  );
+
+function parseCultureShorthand(input?: string): {
+  readonly form?: LivingCultureForm;
+  readonly pigment?: LivingCulturePigment;
+} {
+  if (!input) return {};
+  const normalized = input.trim().toLowerCase();
+  const matchedForm = LIVING_CULTURE_FORMS.find((item) => item === normalized);
+  if (matchedForm) return { form: matchedForm };
+  const sep = normalized.indexOf("-");
+  if (sep > 0) {
+    const f = LIVING_CULTURE_FORMS.find((item) => item === normalized.slice(0, sep));
+    const p = LIVING_CULTURE_PIGMENTS.find((item) => item === normalized.slice(sep + 1));
+    if (f && p) return { form: f, pigment: p };
+  }
+  return {};
 }
+
+export interface AgentAvatarProps {
+  /** Deterministic seed or shorthand (`"arch"`, `"pear-ochre"`, `"planner-01"`). */
+  agent?: AgentVariant;
+  /** Optional explicit seed override. */
+  seed?: string;
+  /** Explicit organic living-culture silhouette. */
+  form?: LivingCultureForm;
+  /** Explicit mineral pigment fill. */
+  pigment?: LivingCulturePigment;
+  /** Alias for pigment. */
+  color?: AgentColor;
+  state?: GazeState;
+  prop?: LivingCulturePropInput;
+  animated?: boolean;
+  showProps?: boolean;
+  size?: number;
+  trackCursor?: boolean;
+  externalGaze?: number | null;
+  label?: string;
+  className?: string;
+}
+
 export function AgentAvatar({
   agent,
-  state = "ready",
-  animated = true,
-  size = 48,
-  label,
+  seed,
+  form,
+  pigment,
   color,
-}: {
-  agent: keyof typeof agents | AgentVariant;
-  state?: GazeState;
-  animated?: boolean;
-  size?: number;
-  label?: string;
-  color?: AgentColor;
-}) {
-  const variant = agent === "Kai" || agent === "Sol" ? undefined : agentVariants[agent];
-  const shape = variant ? agentShapes[variant.shape] : undefined;
-  const art = variant && shape ? {
-    path: variant.path,
-    fill: agentColors[shape.color],
-    x: shape.center[0],
-    y: shape.center[1],
-  } : agents[agent as keyof typeof agents];
-  const profile = shape?.motion ?? (agent === "Sol" ? "sol" : "kai");
-  const fit = shape?.fit;
-  const root = useRef<SVGSVGElement>(null);
-  const playback = useRef<ReturnType<typeof bindAvatarPlayback>>(undefined);
-  useLayoutEffect(() => {
-    if (!root.current) return;
-    const binding = bindAvatarPlayback(root.current, profile, size, fit);
-    playback.current = binding;
-    return () => { binding?.dispose(); playback.current = undefined; };
-  }, [agent, profile, size, fit]);
-  useLayoutEffect(() => { playback.current?.update(state, animated); }, [agent, size, state, animated]);
+  state = "ready",
+  prop = "auto",
+  animated = true,
+  showProps,
+  size = 48,
+  trackCursor = false,
+  externalGaze = null,
+  label,
+  className,
+}: AgentAvatarProps) {
+  const parsed = parseCultureShorthand(agent);
+  const resolvedState: LivingCultureState = state;
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="-8 -5 116 116"
-      role={label === "" ? undefined : "img"}
-      aria-hidden={label === "" || undefined}
-      aria-label={label === "" ? undefined : label ?? (shape?.name ?? agent) + " · " + agentPresenceLabels[state]}
-      className="yg-agent-avatar"
-      ref={root}
-    >
-      <g className="yg-avatar-body">
-        <path d={art.path} fill={color ? agentColors[color] : art.fill} />
-        <g className="yg-eyes" data-gaze={state} data-static fill="var(--boa-color-neutral-950)">
-          {[-13, 13].map(offset => (
-            <g key={offset} transform={`translate(${art.x + offset} ${art.y})`}>
-              <g className="yg-eye">
-                <circle className="yg-eye-round" r="2.45" />
-                <path className="yg-eye-cross" d={eyeMarks.cross} transform="scale(2.45)" />
-                <path className="yg-eye-smile" d={eyeMarks.smile} transform="scale(2.45)" />
-              </g>
-            </g>
-          ))}
-        </g>
-      </g>
-    </svg>
+    <LivingCultureAvatar
+      seed={seed ?? agent ?? "culture-01"}
+      form={form ?? parsed.form}
+      pigment={pigment ?? color ?? parsed.pigment}
+      state={resolvedState}
+      prop={prop}
+      size={size}
+      animated={animated}
+      showProps={showProps}
+      trackCursor={trackCursor}
+      externalGaze={externalGaze}
+      label={label}
+      className={className}
+    />
   );
 }
 export function Activity({
@@ -145,9 +297,7 @@ export function Activity({
 }) {
   return (
     <span role="status" className="yg-activity">
-      {state === "working" && (
-        <span aria-hidden="true" className="yg-status-dot" />
-      )}
+      {state === "working" && <span aria-hidden="true" className="yg-status-dot" />}
       {agent}{" "}
       {
         {
@@ -188,7 +338,8 @@ export function Message({
           </time>
         )}
       </Inline>
-      <div className="yg-message-body">{variant ? <div className="yg-message-content">{children}</div> : children}
+      <div className="yg-message-body">
+        {variant ? <div className="yg-message-content">{children}</div> : children}
         {actions && <div className="yg-message-actions">{actions}</div>}
       </div>
     </article>
@@ -218,10 +369,11 @@ export function Transcript({
   revision: string | number;
   readingAnchor?: "always" | "when-away";
 }) {
-  const box = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLElement>(null);
   const follow = useRef(true);
+  const lastRevision = useRef(revision);
   const [away, setAway] = useState(false);
-  function trackScroll(el: HTMLDivElement) {
+  function trackScroll(el: HTMLElement) {
     follow.current = el.scrollHeight - el.clientHeight - el.scrollTop < 8;
     if (readingAnchor === "when-away") setAway(!follow.current);
   }
@@ -234,24 +386,32 @@ export function Transcript({
     }
   }
   useLayoutEffect(() => {
-    if (follow.current) latest();
+    lastRevision.current = revision;
+    const el = box.current;
+    if (!follow.current || !el) return;
+    el.scrollTop = el.scrollHeight;
+    follow.current = true;
+    setAway(false);
   }, [revision]);
   return (
     <div className="yg-transcript">
-      <div
+      <section
         ref={box}
         className="yg-scroll"
         tabIndex={0}
-        role="region"
         aria-label={label}
-        onScroll={event => trackScroll(event.currentTarget)}
+        onScroll={(event) => trackScroll(event.currentTarget)}
       >
         {children}
-      </div>
-      {(readingAnchor === "always" || away) && <ReadingAnchor onClick={() => {
-        latest();
-        if (readingAnchor === "when-away") box.current?.focus({ preventScroll: true });
-      }} />}
+      </section>
+      {(readingAnchor === "always" || away) && (
+        <ReadingAnchor
+          onClick={() => {
+            latest();
+            if (readingAnchor === "when-away") box.current?.focus({ preventScroll: true });
+          }}
+        />
+      )}
     </div>
   );
 }

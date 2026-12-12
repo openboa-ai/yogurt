@@ -1,16 +1,23 @@
 "use client";
-import { words } from "../foundation/words.js";
-import { useEffect, useRef, type ReactNode } from "react";
 import {
-  AlertDialog as SDKAlertDialog,
   AlertDialogBackdrop,
   AlertDialogClose,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogTitle,
+  AlertDialog as SDKAlertDialog,
 } from "@ui-sdk/react/alert-dialog";
-import { Button, ButtonGroup } from "../controls/actions.js";
-import { Stack, Heading } from "../foundation/foundation.js";
+import { type ReactNode, useEffect, useRef } from "react";
+import { Button, ButtonGroup, CopyButton } from "../controls/actions.js";
+import {
+  KineticGlyph,
+  type KineticGlyphTone,
+  type KineticGlyphVariant,
+} from "../controls/atelier.js";
+import { Heading, Stack } from "../foundation/foundation.js";
+import { words } from "../foundation/words.js";
+import { HonestRealityTray } from "./atelier-instruments.js";
+import { HoldButton } from "./motion-confirm.js";
 
 export interface Decision {
   id: string;
@@ -20,11 +27,21 @@ export interface Decision {
   confirmLabel: string;
   available: boolean;
   destructive?: boolean;
+  reversibility?: "reversible" | "irreversible";
 }
 
 export interface DecisionRef {
   id: string;
   revision: string;
+}
+
+function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
+  return (
+    (typeof value === "object" || typeof value === "function") &&
+    value !== null &&
+    "then" in value &&
+    typeof value.then === "function"
+  );
 }
 
 export function ConfirmDialog({
@@ -34,15 +51,19 @@ export function ConfirmDialog({
   onConfirm,
   pending = false,
   autoClose = true,
+  commitment,
+  holdDurationMs = 1200,
   confirmAction,
   children,
 }: {
   decision: Decision;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onConfirm: (original: DecisionRef) => void | Promise<unknown>;
+  onConfirm: (original: DecisionRef) => unknown;
   pending?: boolean;
   autoClose?: boolean;
+  commitment?: "click" | "hold";
+  holdDurationMs?: number;
   confirmAction?: ReactNode;
   children?: ReactNode;
 }) {
@@ -68,6 +89,41 @@ export function ConfirmDialog({
   const changed =
     opened.current &&
     (opened.current.id !== decision.id || opened.current.revision !== decision.revision);
+  const useHold =
+    commitment === "hold" ||
+    (commitment === undefined && decision.reversibility === "irreversible");
+
+  function executeConfirm(): Promise<void> | void {
+    if (
+      pending ||
+      sent.current ||
+      !decision.available ||
+      !opened.current ||
+      opened.current.id !== decision.id ||
+      opened.current.revision !== decision.revision
+    ) {
+      return;
+    }
+    sent.current = true;
+    if (autoClose) onOpenChange(false);
+    try {
+      const result = onConfirm({ ...opened.current });
+      if (isPromiseLike(result)) {
+        return Promise.resolve(result).then(
+          () => {
+            if (!autoClose) sent.current = false;
+          },
+          (error: unknown) => {
+            if (!autoClose) sent.current = false;
+            throw error;
+          },
+        );
+      }
+    } catch (error) {
+      if (!autoClose) sent.current = false;
+      throw error;
+    }
+  }
 
   return (
     <SDKAlertDialog open={open} onOpenChange={onOpenChange}>
@@ -75,18 +131,16 @@ export function ConfirmDialog({
       <AlertDialogContent
         className="yg-dialog yg-alert-dialog"
         render={(props, state) => (
-          <div
-            {...props}
-            aria-hidden={!state.open || undefined}
-            inert={!state.open}
-          />
+          <div {...props} aria-hidden={!state.open || undefined} inert={!state.open} />
         )}
       >
         <div className="yg-modal-header">
           <AlertDialogTitle className="yg-heading">{decision.title}</AlertDialogTitle>
         </div>
         {decision.consequence && (
-          <AlertDialogDescription className="yg-help">{decision.consequence}</AlertDialogDescription>
+          <AlertDialogDescription className="yg-help">
+            {decision.consequence}
+          </AlertDialogDescription>
         )}
         <Stack gap={12}>
           {children}
@@ -99,49 +153,33 @@ export function ConfirmDialog({
             <AlertDialogClose render={<Button emphasis="quiet" disabled={pending} />}>
               {words["action.cancel"]}
             </AlertDialogClose>
-            {confirmAction ?? (
-              <Button
-                tone={decision.destructive ? "danger" : "brand"}
-                pending={pending}
-                disabled={!decision.available || !!changed}
-                onClick={() => {
-                  if (
-                    pending ||
-                    sent.current ||
-                    !decision.available ||
-                    !opened.current ||
-                    opened.current.id !== decision.id ||
-                    opened.current.revision !== decision.revision
-                  ) {
-                    return;
-                  }
-                  sent.current = true;
-                  if (autoClose) onOpenChange(false);
-                  try {
-                    const result = onConfirm({ ...opened.current });
-                    if (
-                      !autoClose &&
-                      result &&
-                      typeof (result as PromiseLike<unknown>).then === "function"
-                    ) {
-                      void Promise.resolve(result).then(
-                        () => {
-                          sent.current = false;
-                        },
-                        () => {
-                          sent.current = false;
-                        },
-                      );
+            {confirmAction ??
+              (useHold ? (
+                <HoldButton
+                  label={decision.confirmLabel}
+                  holdingLabel="Keep holding to confirm"
+                  pendingLabel="Executing…"
+                  variant="bayer"
+                  durationMs={holdDurationMs}
+                  tone={decision.destructive ? "danger" : "brand"}
+                  disabled={!decision.available || !!changed || pending}
+                  onConfirm={executeConfirm}
+                />
+              ) : (
+                <Button
+                  tone={decision.destructive ? "danger" : "brand"}
+                  pending={pending}
+                  disabled={!decision.available || !!changed}
+                  onClick={() => {
+                    const result = executeConfirm();
+                    if (isPromiseLike(result)) {
+                      void Promise.resolve(result).catch(() => undefined);
                     }
-                  } catch (error) {
-                    if (!autoClose) sent.current = false;
-                    throw error;
-                  }
-                }}
-              >
-                {decision.confirmLabel}
-              </Button>
-            )}
+                  }}
+                >
+                  {decision.confirmLabel}
+                </Button>
+              ))}
           </ButtonGroup>
         </Stack>
       </AlertDialogContent>
@@ -149,11 +187,32 @@ export function ConfirmDialog({
   );
 }
 
+export interface ReceiptFact {
+  id: string;
+  label: string;
+  value: ReactNode;
+}
+
 export interface ReceiptRecord {
   id: string;
   state: "pending" | "confirmed" | "failed" | "unknown";
   description: ReactNode;
+  source?: string;
+  asOf?: string;
+  revision?: string;
+  facts?: readonly ReceiptFact[];
+  unavailable?: string;
 }
+
+const RECEIPT_META: Record<
+  ReceiptRecord["state"],
+  { title: string; glyph: KineticGlyphVariant; tone: KineticGlyphTone }
+> = {
+  pending: { title: "Awaiting confirmation", glyph: "asterisk", tone: "brand" },
+  confirmed: { title: "Confirmed", glyph: "equals", tone: "neutral" },
+  failed: { title: "Request failed", glyph: "cross", tone: "danger" },
+  unknown: { title: words["state.unknown"], glyph: "minus", tone: "warning" },
+};
 
 export function Receipt({
   record,
@@ -164,18 +223,56 @@ export function Receipt({
   onLookup?: (originalId: string) => void;
   pending?: boolean;
 }) {
-  const titles = {
-    pending: "Awaiting confirmation",
-    confirmed: "Confirmed",
-    failed: "Request failed",
-    unknown: words["state.unknown"],
-  };
+  const meta = RECEIPT_META[record.state];
+  const provenanceParts = [
+    record.source,
+    record.revision ? `rev ${record.revision}` : undefined,
+    record.asOf,
+  ].filter(Boolean);
+
   return (
     <Stack className="yg-receipt" gap={8}>
-      <Heading level={5}>{titles[record.state]}</Heading>
-      <span className="yg-meta">Request {record.id}</span>
+      <div className="yg-receipt-head">
+        <span className="yg-receipt-title-row">
+          <KineticGlyph variant={meta.glyph} size={12} tone={meta.tone} />
+          <Heading level={5}>{meta.title}</Heading>
+        </span>
+        <span className="yg-receipt-id-row">
+          <span className="yg-meta">Request {record.id}</span>
+          <CopyButton
+            value={record.id}
+            size="compact"
+            presentation="quiet"
+            label="Copy ID"
+            copiedLabel="Copied"
+          />
+        </span>
+      </div>
       <div>{record.description}</div>
-      {onLookup && (
+      {record.facts && record.facts.length > 0 && (
+        <dl className="yg-receipt-facts">
+          {record.facts.map((fact) => (
+            <div key={fact.id}>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {provenanceParts.length > 0 && <span className="yg-meta">{provenanceParts.join(" · ")}</span>}
+      {(record.state === "unknown" || record.unavailable) && (
+        <HonestRealityTray
+          title="Outcome not yet verified"
+          reason={
+            record.unavailable ??
+            "The upstream service has not returned a final receipt. Look up the original request before retrying."
+          }
+          tone="stale"
+          retryLabel={words["action.lookup-original"]}
+          onRetry={onLookup ? () => onLookup(record.id) : undefined}
+        />
+      )}
+      {onLookup && record.state !== "unknown" && !record.unavailable && (
         <div>
           <Button emphasis="soft" pending={pending} onClick={() => onLookup(record.id)}>
             {words["action.lookup-original"]}

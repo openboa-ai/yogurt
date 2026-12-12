@@ -8,7 +8,7 @@
     {
       "path": "ui/list.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nexport { List } from \"@openboa/yogurt/list\";\n"
+      "content": "\"use client\";\n\nexport { List, FilterBar, ListHeader, SelectionList, GridList } from \"@openboa/yogurt/list\";\n"
     }
   ]
 }

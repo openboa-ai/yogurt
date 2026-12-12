@@ -23,16 +23,26 @@ function startSiteServer() {
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
       const urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
-      let filePath = path.join(siteDir, urlPath === "/" ? "index.html" : urlPath.replace(/^\/+/, ""));
-      if (!filePath.startsWith(siteDir)) { res.writeHead(403); res.end(); return; }
-      if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) filePath = path.join(filePath, "index.html");
+      let filePath = path.join(
+        siteDir,
+        urlPath === "/" ? "index.html" : urlPath.replace(/^\/+/, ""),
+      );
+      if (!filePath.startsWith(siteDir)) {
+        res.writeHead(403);
+        res.end();
+        return;
+      }
+      if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory())
+        filePath = path.join(filePath, "index.html");
       if (!fs.existsSync(filePath)) filePath = path.join(siteDir, "index.html");
       const ext = path.extname(filePath).toLowerCase();
       res.writeHead(200, { "Content-Type": mimeTypes[ext] || "application/octet-stream" });
       fs.createReadStream(filePath).pipe(res);
     });
     server.on("error", reject);
-    server.listen(0, "127.0.0.1", () => resolve({ server, origin: `http://127.0.0.1:${server.address().port}` }));
+    server.listen(0, "127.0.0.1", () =>
+      resolve({ server, origin: `http://127.0.0.1:${server.address().port}` }),
+    );
   });
 }
 
@@ -41,56 +51,87 @@ async function chooseSelect(page, combobox, optionName) {
   await page.getByRole("option", { name: optionName, exact: true }).click();
 }
 
-const names = ["Tasks", "Workflows", "Schedule", "Files", "Usage", "Customers", "Extensions", "Model providers", "Settings", "Help"];
+const names = [
+  "Tasks",
+  "Workflows",
+  "Schedule",
+  "Files",
+  "Usage",
+  "Customers",
+  "Extensions",
+  "Model providers",
+  "Settings",
+  "Help",
+];
 
 async function exercise(browser, origin, width) {
-  const page = await browser.newPage({ viewport: { width, height: width >= 860 ? 780 : 900 }, colorScheme: width < 860 ? "dark" : "light" });
+  const page = await browser.newPage({
+    viewport: { width, height: width >= 860 ? 780 : 900 },
+    colorScheme: width < 860 ? "dark" : "light",
+  });
   const errors = [];
   const remoteRequests = [];
-  page.on("pageerror", error => errors.push(error.stack ?? error.message));
-  page.on("request", request => {
-    if (new URL(request.url()).origin !== origin && /^https?:/.test(request.url())) remoteRequests.push(request.url());
+  page.on("pageerror", (error) => errors.push(error.stack ?? error.message));
+  page.on("request", (request) => {
+    if (new URL(request.url()).origin !== origin && /^https?:/.test(request.url()))
+      remoteRequests.push(request.url());
   });
   page.setDefaultTimeout(6000);
   try {
-    await page.goto(origin + "/examples");
+    await page.goto(`${origin}/examples`);
     const app = page.locator(".studio-demo");
     await page.getByRole("heading", { name: "Sourdough Studio" }).waitFor();
-    async function openNavIfCompact() {
+    const openNavIfCompact = async () => {
       if (width < 860) {
         const trigger = app.getByRole("button", { name: "Browse workspace" });
         await trigger.click();
         return page.getByRole("dialog", { name: "Studio navigation" });
       }
       return app;
-    }
-    async function go(name) {
+    };
+    const go = async (name) => {
       const container = await openNavIfCompact();
       const targetName = name === "Conversations" ? "Kai" : name;
-      await container.getByRole("navigation", { name: "Studio sections" }).getByRole("button", { name: targetName, exact: true }).click();
+      await container
+        .getByRole("navigation", { name: "Studio sections" })
+        .getByRole("button", { name: targetName, exact: true })
+        .click();
       await app.getByRole("region", { name, exact: true }).waitFor();
-      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), name + " overflows");
+      assert(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+        `${name} overflows`,
+      );
       return app.getByRole("region", { name, exact: true });
-    }
+    };
     for (const name of names) await go(name);
 
     const inbox = await go("Conversations");
     const toolbar = app.locator(".studio-toolbar");
     const composer = inbox.getByRole("textbox", { name: "Message Kai" });
     if (width >= 860) {
-      assert(await composer.evaluate(el => el.getBoundingClientRect().bottom <= innerHeight + 120), "composer must fit in desktop viewport");
+      assert(
+        await composer.evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight + 120),
+        "composer must fit in desktop viewport",
+      );
     } else {
       const trigger = toolbar.getByRole("button", { name: "Browse workspace" });
       await trigger.click();
       const drawer = page.getByRole("dialog", { name: "Studio navigation" });
       await drawer.waitFor();
       await drawer.getByRole("button", { name: "Close studio navigation" }).click();
-      assert(await trigger.evaluate(el => document.activeElement === el), "closing studio navigation restores toolbar focus");
+      assert(
+        await trigger.evaluate((el) => document.activeElement === el),
+        "closing studio navigation restores toolbar focus",
+      );
     }
-    const geometry = await inbox.evaluate(region => {
+    const geometry = await inbox.evaluate((region) => {
       const composer = region.querySelector(".yg-composer").getBoundingClientRect();
       const transcript = region.querySelector(".yg-transcript").getBoundingClientRect();
-      return { aligned: Math.abs(composer.left - transcript.left) <= 1 && Math.abs(composer.width - transcript.width) <= 1 };
+      return {
+        aligned:
+          Math.abs(composer.left - transcript.left) <= 1 &&
+          Math.abs(composer.width - transcript.width) <= 1,
+      };
     });
     assert(geometry.aligned, "conversation and composer should use the same reading column");
     assert.equal(await inbox.getByRole("button", { name: "Jump to latest" }).count(), 0);
@@ -106,22 +147,34 @@ async function exercise(browser, origin, width) {
       await inspector.getByText("Morning brief.md").waitFor();
       await page.keyboard.press("Escape");
     }
-    await page.waitForFunction((expected) => document.activeElement?.textContent?.trim() === expected, sourceLabel);
+    await page.waitForFunction(
+      (expected) => document.activeElement?.textContent?.trim() === expected,
+      sourceLabel,
+    );
     await composer.fill("Please compare the timestamps.");
     await inbox.getByRole("button", { name: "Send", exact: true }).click();
-    await inbox.getByRole("region", { name: "Kai transcript" }).getByText(/I added your note/).waitFor();
+    await inbox
+      .getByRole("region", { name: "Kai transcript" })
+      .getByText(/I added your note/)
+      .waitFor();
     await toolbar.getByRole("button", { name: "Conversation details", exact: true }).click();
     await page.getByRole("menuitem", { name: "New thread", exact: true }).click();
     await inbox.getByRole("textbox", { name: "Message Thread 1" }).fill("Use the observation log.");
     await inbox.getByRole("button", { name: "Attach", exact: true }).click();
-    await page.getByRole("dialog", { name: "Attach a sample file" }).getByRole("button", { name: /Observation log/ }).click();
+    await page
+      .getByRole("dialog", { name: "Attach a sample file" })
+      .getByRole("button", { name: /Observation log/ })
+      .click();
     await inbox.getByRole("button", { name: "Send", exact: true }).click();
     await inbox.getByText(/Attached: Observation log/).waitFor();
 
     const tasks = await go("Tasks");
     await tasks.getByRole("radio", { name: /^Working/ }).click();
     await tasks.getByRole("heading", { name: "Prepare the research brief" }).waitFor();
-    assert.equal(await tasks.getByRole("heading", { name: "Review the missing source" }).count(), 0);
+    assert.equal(
+      await tasks.getByRole("heading", { name: "Review the missing source" }).count(),
+      0,
+    );
     await tasks.getByRole("radio", { name: /^All/ }).click();
     await tasks.getByRole("button", { name: "New task" }).click();
     const task = page.getByRole("dialog", { name: "New task" });
@@ -132,11 +185,18 @@ async function exercise(browser, origin, width) {
     await tasks.getByText("Review recorded").waitFor();
 
     const workflows = await go("Workflows");
-    assert.equal(await workflows.evaluate(el => getComputedStyle(el).animationName), "studio-view-in");
+    assert.equal(
+      await workflows.evaluate((el) => getComputedStyle(el).animationName),
+      "studio-view-in",
+    );
     await workflows.getByRole("button", { name: "Prepare the morning brief" }).click();
     await workflows.getByRole("textbox", { name: "Step label" }).fill("Prepare the Tuesday brief");
     await workflows.getByRole("button", { name: "Move up" }).click();
-    await workflows.locator(".studio-workflow-steps li").first().getByText("Prepare the Tuesday brief").waitFor();
+    await workflows
+      .locator(".studio-workflow-steps li")
+      .first()
+      .getByText("Prepare the Tuesday brief")
+      .waitFor();
     await workflows.getByRole("button", { name: "Run sample" }).click();
     await workflows.getByRole("button", { name: "Review output" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Approve sample" }).click();
@@ -157,7 +217,10 @@ async function exercise(browser, origin, width) {
 
     const files = await go("Files");
     await files.getByRole("button", { name: /Observation log/ }).click();
-    await page.getByRole("dialog", { name: "Observation log.csv" }).getByText(/Date, Observations, Reviewed/).waitFor();
+    await page
+      .getByRole("dialog", { name: "Observation log.csv" })
+      .getByText(/Date, Observations, Reviewed/)
+      .waitFor();
     await page.keyboard.press("Escape");
 
     await files.getByRole("button", { name: "Select files" }).click();
@@ -202,26 +265,32 @@ async function exercise(browser, origin, width) {
     await page.keyboard.press("Escape");
     await page.emulateMedia({ reducedMotion: "reduce" });
     const reduced = await go("Workflows");
-    assert.equal(await reduced.evaluate(el => getComputedStyle(el).animationName), "none");
+    assert.equal(await reduced.evaluate((el) => getComputedStyle(el).animationName), "none");
 
     assert.deepEqual(errors, []);
     assert.deepEqual(remoteRequests, []);
-    console.log(width + "px: 11 views and session-local workflows passed.");
+    console.log(`${width}px: 11 views and session-local workflows passed.`);
   } finally {
     await page.close();
   }
 }
 
 async function exerciseShortWindow(browser, origin) {
-  const page = await browser.newPage({ viewport: { width: 320, height: 568 }, reducedMotion: "reduce" });
+  const page = await browser.newPage({
+    viewport: { width: 320, height: 568 },
+    reducedMotion: "reduce",
+  });
   try {
-    await page.goto(origin + "/examples");
+    await page.goto(`${origin}/examples`);
     const transcript = page.locator(".studio-thread .yg-transcript");
     await transcript.waitFor();
     assert((await transcript.boundingBox()).height >= 96, "the transcript needs room to read");
     const send = page.getByRole("button", { name: "Send", exact: true });
     await send.scrollIntoViewIfNeeded();
-    assert(await send.evaluate(node => node.getBoundingClientRect().bottom <= innerHeight), "send must be reachable");
+    assert(
+      await send.evaluate((node) => node.getBoundingClientRect().bottom <= innerHeight),
+      "send must be reachable",
+    );
   } finally {
     await page.close();
   }
@@ -242,4 +311,7 @@ async function exerciseShortWindow(browser, origin) {
     await browser.close();
     hosted.server?.close();
   }
-})().catch(error => { console.error(error); process.exitCode = 1; });
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

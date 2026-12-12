@@ -1,25 +1,11 @@
 "use client";
-import { words } from "../foundation/words.js";
+import { Button as SDKButton } from "@ui-sdk/react/button";
 import {
-  Fragment,
-  isValidElement,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactElement,
-  type ReactNode,
-} from "react";
-import { Dialog as SDKDialog, DialogContent } from "@ui-sdk/react/dialog";
-import {
-  Popover as SDKPopover,
-  PopoverClose,
-  PopoverContent,
-  PopoverDescription,
-  PopoverTitle,
-  PopoverTrigger,
-} from "@ui-sdk/react/popover";
+  CollapsiblePanel,
+  CollapsibleTrigger,
+  Collapsible as SDKCollapsible,
+} from "@ui-sdk/react/collapsible";
+import { DialogContent, Dialog as SDKDialog } from "@ui-sdk/react/dialog";
 import {
   Menu,
   MenuCheckboxItem,
@@ -29,19 +15,34 @@ import {
   MenuTrigger,
 } from "@ui-sdk/react/menu";
 import {
+  PopoverClose,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+  Popover as SDKPopover,
+} from "@ui-sdk/react/popover";
+import {
   Tooltip as SDKTooltip,
   TooltipArrow,
   TooltipContent,
   TooltipTrigger,
 } from "@ui-sdk/react/tooltip";
 import {
-  Collapsible as SDKCollapsible,
-  CollapsiblePanel,
-  CollapsibleTrigger,
-} from "@ui-sdk/react/collapsible";
-import { Button as SDKButton } from "@ui-sdk/react/button";
+  cloneElement,
+  Fragment,
+  isValidElement,
+  type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { cx, Icon, type Option } from "../foundation/foundation.js";
-import { Button, IconButton, type ButtonProps, type ButtonSize } from "./actions.js";
+import { words } from "../foundation/words.js";
+import { Button, type ButtonProps, type ButtonSize, IconButton } from "./actions.js";
 
 export function Disclosure({
   label,
@@ -78,11 +79,7 @@ export function Disclosure({
 
 export { Disclosure as DisclosureRow };
 
-function useOutside(
-  ref: React.RefObject<HTMLDivElement | null>,
-  close: () => void,
-  open: boolean,
-) {
+function useOutside(ref: React.RefObject<HTMLDivElement | null>, close: () => void, open: boolean) {
   useEffect(() => {
     if (!open) return;
     const outside = (e: PointerEvent) => {
@@ -212,6 +209,21 @@ export function ActionMenu({ presentation = "anchored", ...props }: ActionMenuPr
   );
 }
 
+function nextMenuIndex(key: string, index: number, length: number): number | undefined {
+  switch (key) {
+    case "ArrowDown":
+      return (index + 1) % length;
+    case "ArrowUp":
+      return (index - 1 + length) % length;
+    case "Home":
+      return 0;
+    case "End":
+      return length - 1;
+    default:
+      return undefined;
+  }
+}
+
 function useMenuRovingKeyDown({
   enabled,
   currentId,
@@ -239,15 +251,11 @@ function useMenuRovingKeyDown({
       return;
     }
     if (!enabled.length) return;
-    const move = ({
-      ArrowDown: (index + 1) % enabled.length,
-      ArrowUp: (index - 1 + enabled.length) % enabled.length,
-      Home: 0,
-      End: enabled.length - 1,
-    } as Record<string, number | undefined>)[e.key];
-    if (move !== undefined) {
+    const move = nextMenuIndex(e.key, index, enabled.length);
+    const target = move === undefined ? undefined : enabled[move];
+    if (target) {
       e.preventDefault();
-      setActive(enabled[move].id);
+      setActive(target.id);
     } else if (e.key.length === 1) {
       const ordered = [...enabled.slice(index + 1), ...enabled.slice(0, index + 1)];
       const match = ordered.find((o) => o.label.toLowerCase().startsWith(e.key.toLowerCase()));
@@ -264,6 +272,7 @@ function ExpandingActionMenu({ label, items, onSelect, triggerText = label }: Ac
   const menu = useId();
   const enabled = items.filter((i) => !i.disabled);
   const current = enabled.find((i) => i.id === active) ?? enabled[0];
+  const activeId = current?.id;
   function show(last = false) {
     setActive((last ? enabled.at(-1) : enabled[0])?.id);
     setOpen(true);
@@ -275,26 +284,36 @@ function ExpandingActionMenu({ label, items, onSelect, triggerText = label }: Ac
   useOutside(area, () => close(), open);
   const handleMenuKeyDown = useMenuRovingKeyDown({
     enabled,
-    currentId: current?.id,
+    currentId: activeId,
     setActive,
     close,
     trigger,
   });
   useEffect(() => {
-    if (open) {
-      const node =
-        area.current?.querySelector<HTMLElement>('[role="menuitem"][tabindex="0"]') ??
-        area.current?.querySelector<HTMLElement>('[role="menu"]');
-      node?.focus();
-    }
-  }, [open, current?.id]);
+    if (!open) return;
+    const selector = activeId !== undefined ? '[role="menuitem"][tabindex="0"]' : '[role="menu"]';
+    const node =
+      area.current?.querySelector<HTMLElement>(selector) ??
+      area.current?.querySelector<HTMLElement>('[role="menu"]');
+    node?.focus();
+  }, [open, activeId]);
+  useEffect(() => {
+    const container = area.current;
+    if (!open || !container) return;
+    const handleFocusOut = (event: FocusEvent) => {
+      const next = event.relatedTarget;
+      if (!(next instanceof Node) || !container.contains(next)) setOpen(false);
+    };
+    container.addEventListener("focusout", handleFocusOut);
+    return () => container.removeEventListener("focusout", handleFocusOut);
+  }, [open]);
   const options = items.map((item) => (
     <SDKButton
       type="button"
       role="menuitem"
       key={item.id}
       aria-disabled={!!item.disabled}
-      tabIndex={current?.id === item.id ? 0 : -1}
+      tabIndex={activeId === item.id ? 0 : -1}
       onClick={() => {
         if (item.disabled) return;
         close(true);
@@ -306,14 +325,7 @@ function ExpandingActionMenu({ label, items, onSelect, triggerText = label }: Ac
   ));
   return (
     <SDKPopover open={open} onOpenChange={setOpen} dismissible={false}>
-      <div
-        ref={area}
-        className="yg-action-menu-expanding"
-        data-open={open}
-        onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close();
-        }}
-      >
+      <div ref={area} className="yg-action-menu-expanding" data-open={open}>
         <Button
           ref={trigger}
           emphasis="soft"
@@ -396,7 +408,7 @@ export function Popover({
     <SDKPopover open={open} defaultOpen={defaultOpen} onOpenChange={(next) => onOpenChange?.(next)}>
       {trigger !== undefined ? (
         isValidElement(trigger) ? (
-          <PopoverTrigger render={trigger as ReactElement<Record<string, unknown>>} />
+          <PopoverTrigger render={trigger} />
         ) : (
           <PopoverTrigger render={<Button emphasis="soft" />}>{trigger}</PopoverTrigger>
         )
@@ -461,7 +473,7 @@ function Modal({
           <dialog
             ref={ref}
             aria-labelledby={id}
-            aria-describedby={description ? id + "-desc" : undefined}
+            aria-describedby={description ? `${id}-desc` : undefined}
             aria-hidden={!open || undefined}
             inert={!open}
             data-side={sheet ? (side ?? "right") : undefined}
@@ -488,7 +500,7 @@ function Modal({
               if (start?.id !== event.pointerId) return;
               ref.current?.style.setProperty(
                 "--yg-drag-distance",
-                Math.max(0, event.clientY - start.origin) + "px",
+                `${Math.max(0, event.clientY - start.origin)}px`,
               );
             }}
             onPointerUp={(event) => {
@@ -520,7 +532,7 @@ function Modal({
           />
         </div>
         {description && (
-          <p id={id + "-desc"} className="yg-help">
+          <p id={`${id}-desc`} className="yg-help">
             {description}
           </p>
         )}
@@ -530,12 +542,31 @@ function Modal({
   );
 }
 
-export function Dialog(props: DialogProps) {
-  return <Modal {...props} />;
+export function Dialog({
+  presentation = "modal",
+  side,
+  ...props
+}: DialogProps & {
+  presentation?: "modal" | "sheet";
+  side?: "right" | "bottom" | "left";
+}) {
+  return <Modal {...props} sheet={presentation === "sheet"} side={side} />;
 }
 
-export function Sheet({ side = "right", ...props }: DialogProps & { side?: "right" | "bottom" | "left" }) {
+export function Sheet({
+  side = "right",
+  ...props
+}: DialogProps & { side?: "right" | "bottom" | "left" }) {
   return <Modal {...props} sheet side={side} />;
+}
+
+function isDescribedElement(
+  node: ReactNode,
+): node is ReactElement<{ "aria-describedby"?: string }> {
+  if (!isValidElement(node) || typeof node.props !== "object" || node.props === null) return false;
+  if (!("aria-describedby" in node.props)) return true;
+  const value = node.props["aria-describedby"];
+  return value === undefined || typeof value === "string";
 }
 
 export function Tooltip({
@@ -547,11 +578,16 @@ export function Tooltip({
   delay?: number;
   children: (props: { "aria-describedby": string }) => ReactNode;
 }) {
-  const triggerNode = children({} as { "aria-describedby": string });
+  const placeholderId = useId();
+  const rawTrigger = children({ "aria-describedby": placeholderId });
+  const triggerNode =
+    isDescribedElement(rawTrigger) && rawTrigger.props["aria-describedby"] === placeholderId
+      ? cloneElement(rawTrigger, { "aria-describedby": undefined })
+      : rawTrigger;
   return (
     <SDKTooltip delay={delay} closeDelay={0} type="description">
       {isValidElement(triggerNode) ? (
-        <TooltipTrigger render={triggerNode as ReactElement<Record<string, unknown>>} />
+        <TooltipTrigger render={triggerNode} />
       ) : (
         <TooltipTrigger render={<span />}>{triggerNode}</TooltipTrigger>
       )}

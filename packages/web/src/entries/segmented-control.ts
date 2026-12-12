@@ -1,1 +1,1 @@
-export { SegmentedControl } from "../controls/navigation.js";
+export { SegmentedControl, CoordinateRail } from "../controls/navigation.js";

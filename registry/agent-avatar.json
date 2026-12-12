@@ -3,12 +3,12 @@
   "name": "agent-avatar",
   "type": "registry:ui",
   "title": "AgentAvatar",
-  "description": "Show the identity of an agent.",
+  "description": "Unnamed composable 12x8 organic living culture avatar with 120fps soft-body physics, permanent solid silhouette, and optical peripheral shutter props across six causal states.",
   "files": [
     {
       "path": "ui/agent-avatar.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nexport { AgentAvatar, getAgentFamily } from \"@openboa/yogurt/agent-avatar\";\n"
+      "content": "\"use client\";\n\nexport { AgentAvatar, LivingCultureAvatar, getAgentFamily, resolveLivingCulture, LIVING_CULTURE_FORMS, LIVING_CULTURE_PIGMENTS } from \"@openboa/yogurt/agent-avatar\";\n"
     }
   ]
 }

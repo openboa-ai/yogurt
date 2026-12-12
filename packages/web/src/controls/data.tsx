@@ -1,7 +1,7 @@
 "use client";
-import { useId, useState, type CSSProperties, type ReactNode } from "react";
-import { cx, Heading, Stack } from "../foundation/foundation.js";
+import { type ReactNode, useId, useState } from "react";
 import { formatCurrencyParts, formatDelta, formatNumber } from "../foundation/format.js";
+import { cssVars, cx, Heading, Stack } from "../foundation/foundation.js";
 
 export interface Fact {
   id: string;
@@ -33,7 +33,7 @@ export function RecordFacts({
             <dt>{f.label}</dt>
             <dd>
               {f.value}
-              {f.unit ? " " + f.unit : ""}
+              {f.unit ? ` ${f.unit}` : ""}
             </dd>
           </div>
         ))}
@@ -61,7 +61,27 @@ export interface DataRow {
   cells: Record<string, ReactNode>;
 }
 
-export function Table({
+export type TableProps =
+  | {
+      caption: string;
+      className?: string;
+      children: ReactNode;
+      columns?: undefined;
+      rows?: undefined;
+      locale?: undefined;
+      emptyLabel?: undefined;
+    }
+  | {
+      caption: string;
+      columns: DataColumn[];
+      rows: DataRow[];
+      locale?: string;
+      emptyLabel?: string;
+      className?: string;
+      children?: undefined;
+    };
+
+function TableFrame({
   caption,
   className,
   children,
@@ -71,18 +91,69 @@ export function Table({
   children: ReactNode;
 }) {
   return (
-    <div
-      className={cx("yg-table-scroll", className)}
-      role="region"
-      aria-label={caption}
-      tabIndex={0}
-    >
+    <section className={cx("yg-table-scroll", className)} tabIndex={0} aria-label={caption}>
       <table className="yg-table">
         <caption>{caption}</caption>
         {children}
       </table>
-    </div>
+    </section>
   );
+}
+
+export function Table(props: TableProps) {
+  if (props.columns && props.rows) {
+    return (
+      <DataTable
+        caption={props.caption}
+        columns={props.columns}
+        rows={props.rows}
+        locale={props.locale}
+        emptyLabel={props.emptyLabel}
+        className={props.className}
+      />
+    );
+  }
+  return (
+    <TableFrame caption={props.caption} className={props.className}>
+      {props.children}
+    </TableFrame>
+  );
+}
+
+type TableSort = { id: string; descending: boolean };
+
+function compareSortValues(
+  x: string | number | null | undefined,
+  y: string | number | null | undefined,
+  locale: string | undefined,
+  descending: boolean,
+) {
+  if (x == null) return y == null ? 0 : 1;
+  if (y == null) return -1;
+  const comparison =
+    typeof x === "number" && typeof y === "number"
+      ? x - y
+      : String(x).localeCompare(String(y), locale, { numeric: true });
+  return descending ? -comparison : comparison;
+}
+
+function columnMeta(column: DataColumn) {
+  const isNumeric = column.numeric ?? column.kind === "numeric";
+  const align = column.align ?? (isNumeric || column.kind === "actions" ? "end" : "start");
+  return { isNumeric, align };
+}
+
+function headerAriaSort(
+  column: DataColumn,
+  sort: TableSort | undefined,
+): "ascending" | "descending" | undefined {
+  if (sort?.id !== column.id || !column.sortValue) return undefined;
+  return sort.descending ? "descending" : "ascending";
+}
+
+function headerSortSymbol(columnId: string, sort: TableSort | undefined) {
+  if (sort?.id !== columnId) return "↕";
+  return sort.descending ? "↓" : "↑";
 }
 
 export function DataTable({
@@ -100,33 +171,20 @@ export function DataTable({
   emptyLabel?: string;
   className?: string;
 }) {
-  const [sort, setSort] = useState<{ id: string; descending: boolean }>();
-  const valueOf = columns.find((column) => column.id === sort?.id)?.sortValue;
+  const [sort, setSort] = useState<TableSort>();
+  const getSortValue = columns.find((column) => column.id === sort?.id)?.sortValue;
   const ordered =
-    valueOf && sort
-      ? [...rows].sort((a, b) => {
-          const x = valueOf(a);
-          const y = valueOf(b);
-          if (x == null) return y == null ? 0 : 1;
-          if (y == null) return -1;
-          const comparison =
-            typeof x === "number" && typeof y === "number"
-              ? x - y
-              : String(x).localeCompare(String(y), locale, { numeric: true });
-          return sort.descending ? -comparison : comparison;
-        })
+    getSortValue && sort
+      ? [...rows].sort((a, b) =>
+          compareSortValues(getSortValue(a), getSortValue(b), locale, sort.descending),
+        )
       : rows;
-  const colMeta = (c: DataColumn) => {
-    const isNumeric = c.numeric ?? c.kind === "numeric";
-    const align = c.align ?? (isNumeric || c.kind === "actions" ? "end" : "start");
-    return { isNumeric, align };
-  };
   return (
-    <Table caption={caption} className={className}>
+    <TableFrame caption={caption} className={className}>
       <thead>
         <tr>
           {columns.map((c) => {
-            const { isNumeric, align } = colMeta(c);
+            const { isNumeric, align } = columnMeta(c);
             return (
               <th
                 key={c.id}
@@ -134,13 +192,7 @@ export function DataTable({
                 data-kind={c.kind}
                 data-align={align}
                 data-numeric={isNumeric || undefined}
-                aria-sort={
-                  sort?.id === c.id && c.sortValue
-                    ? sort.descending
-                      ? "descending"
-                      : "ascending"
-                    : undefined
-                }
+                aria-sort={headerAriaSort(c, sort)}
               >
                 {c.sortValue ? (
                   <button
@@ -154,9 +206,7 @@ export function DataTable({
                     }
                   >
                     {c.label}
-                    <span aria-hidden="true">
-                      {sort?.id === c.id ? (sort.descending ? "↓" : "↑") : "↕"}
-                    </span>
+                    <span aria-hidden="true">{headerSortSymbol(c.id, sort)}</span>
                   </button>
                 ) : (
                   c.label
@@ -170,7 +220,7 @@ export function DataTable({
         {ordered.map((r) => (
           <tr key={r.id}>
             {columns.map((c) => {
-              const { isNumeric, align } = colMeta(c);
+              const { isNumeric, align } = columnMeta(c);
               return (
                 <td
                   key={c.id}
@@ -185,17 +235,11 @@ export function DataTable({
           </tr>
         ))}
       </tbody>
-    </Table>
+    </TableFrame>
   );
 }
 
-export function Legend({
-  label,
-  seriesIndex = 1,
-}: {
-  label: string;
-  seriesIndex?: number;
-}) {
+export function Legend({ label, seriesIndex = 1 }: { label: string; seriesIndex?: number }) {
   return (
     <span className="yg-legend" data-series={((seriesIndex - 1) % 8) + 1}>
       <i aria-hidden="true" />
@@ -214,6 +258,153 @@ export interface ChartSeries {
   id: string;
   label: string;
   points: Reading[];
+}
+
+type BuiltChartSeries = ChartSeries & {
+  path: string;
+  dots: { id: string; x: number; y: number }[];
+  colorSlot: number;
+};
+
+function isFiniteReading(value: number | null): value is number {
+  return value !== null && Number.isFinite(value);
+}
+
+function buildChartPlot(activeSeries: readonly ChartSeries[]) {
+  const numeric = activeSeries.flatMap((s) =>
+    s.points.flatMap((p) => (isFiniteReading(p.value) ? [p.value] : [])),
+  );
+  const lower = numeric.reduce((minimum, value) => Math.min(minimum, value), 0);
+  const upper = numeric.reduce((maximum, value) => Math.max(maximum, value), 0);
+  const magnitude = Math.max(1, Math.abs(lower), Math.abs(upper));
+  const scaledLower = lower / magnitude;
+  const range = upper / magnitude - scaledLower || 1;
+  const xy = (v: number, i: number, total: number): readonly [number, number] => [
+    8 + (224 * i) / Math.max(1, total - 1),
+    67 - (60 * (v / magnitude - scaledLower)) / range,
+  ];
+
+  const builtSeries: BuiltChartSeries[] = activeSeries.map((s, seriesIdx) => {
+    let path = "";
+    let start = true;
+    const dots: { id: string; x: number; y: number }[] = [];
+    s.points.forEach((p, i) => {
+      if (!isFiniteReading(p.value)) {
+        start = true;
+        return;
+      }
+      const [x, y] = xy(p.value, i, s.points.length);
+      path += `${(start ? "M" : "L") + x} ${y} `;
+      start = false;
+      dots.push({ id: p.id, x, y });
+    });
+    return { ...s, path, dots, colorSlot: (seriesIdx % 8) + 1 };
+  });
+
+  return { numeric, lower, upper, xy, builtSeries };
+}
+
+function buildChartTableData(
+  primaryPoints: readonly Reading[],
+  builtSeries: readonly BuiltChartSeries[],
+  unit: string,
+  locale: string | undefined,
+  emptyLabel: string,
+) {
+  const formatPoint = (point: Reading | undefined) =>
+    point && isFiniteReading(point.value)
+      ? formatNumber(point.value, { locale, maximumFractionDigits: 20 })
+      : emptyLabel;
+
+  const columns: DataColumn[] =
+    builtSeries.length > 1
+      ? [
+          { id: "time", label: "Time" },
+          ...builtSeries.map((s) => ({
+            id: s.id,
+            label: `${s.label} (${unit})`,
+            numeric: true,
+          })),
+        ]
+      : [
+          { id: "time", label: "Time" },
+          { id: "value", label: unit, numeric: true },
+        ];
+
+  const rows: DataRow[] = primaryPoints.map((p, idx) => ({
+    id: p.id,
+    cells:
+      builtSeries.length > 1
+        ? {
+            time: p.label,
+            ...Object.fromEntries(builtSeries.map((s) => [s.id, formatPoint(s.points[idx])])),
+          }
+        : {
+            time: p.label,
+            value: formatPoint(p),
+          },
+  }));
+
+  return { columns, rows };
+}
+
+function ChartRangeAxis({
+  primaryPoints,
+  hasNumeric,
+  tick,
+  tickIndex,
+  missingIndex,
+  xy,
+}: {
+  primaryPoints: readonly Reading[];
+  hasNumeric: boolean;
+  tick: Reading | undefined;
+  tickIndex: number;
+  missingIndex: number;
+  xy: (v: number, i: number, total: number) => readonly [number, number];
+}) {
+  const tickPosition = (index: number) =>
+    cssVars({
+      "--yg-chart-tick-position": `${(100 * xy(0, index, primaryPoints.length)[0]) / 240}%`,
+    });
+
+  return (
+    <div
+      className="yg-chart-range"
+      data-dense={primaryPoints.length <= 7 || undefined}
+      aria-hidden="true"
+    >
+      {primaryPoints.length <= 7 && hasNumeric ? (
+        primaryPoints.map((point, index) => {
+          const isMissing = !isFiniteReading(point.value);
+          const isInteriorTarget = index === tickIndex && tick;
+          return (
+            <span
+              key={point.id}
+              className={
+                isInteriorTarget ? "yg-chart-interior-tick yg-chart-tick" : "yg-chart-tick"
+              }
+              style={isInteriorTarget ? tickPosition(index) : undefined}
+            >
+              {point.label}
+              {isMissing && <small>No reading</small>}
+            </span>
+          );
+        })
+      ) : (
+        <>
+          <span>{primaryPoints[0]?.label}</span>
+          {tick && hasNumeric && (
+            <span className="yg-chart-interior-tick" style={tickPosition(tickIndex)}>
+              {tick.label}
+              {missingIndex >= 0 && <small>No reading</small>}
+            </span>
+          )}
+          <span>{primaryPoints.length > 1 ? primaryPoints.at(-1)?.label : undefined}</span>
+        </>
+      )}
+    </div>
+  );
 }
 
 export function Chart({
@@ -244,35 +435,7 @@ export function Chart({
   const activeSeries: readonly ChartSeries[] =
     seriesList && seriesList.length > 0 ? seriesList : [{ id: "primary", label: series, points }];
   const primaryPoints = activeSeries[0]?.points ?? points;
-  const numeric = activeSeries.flatMap((s) =>
-    s.points.flatMap((p) => (p.value !== null && Number.isFinite(p.value) ? [p.value] : [])),
-  );
-  const lower = numeric.reduce((minimum, value) => Math.min(minimum, value), 0);
-  const upper = numeric.reduce((maximum, value) => Math.max(maximum, value), 0);
-  const magnitude = Math.max(1, Math.abs(lower), Math.abs(upper));
-  const scaledLower = lower / magnitude;
-  const range = upper / magnitude - scaledLower || 1;
-  const xy = (v: number, i: number, total: number) => [
-    8 + (224 * i) / Math.max(1, total - 1),
-    67 - (60 * (v / magnitude - scaledLower)) / range,
-  ];
-
-  const builtSeries = activeSeries.map((s, seriesIdx) => {
-    let path = "";
-    let start = true;
-    const dots: { id: string; x: number; y: number }[] = [];
-    s.points.forEach((p, i) => {
-      if (p.value === null || !Number.isFinite(p.value)) {
-        start = true;
-        return;
-      }
-      const [x, y] = xy(p.value, i, s.points.length);
-      path += (start ? "M" : "L") + x + " " + y + " ";
-      start = false;
-      dots.push({ id: p.id, x, y });
-    });
-    return { ...s, path, dots, colorSlot: (seriesIdx % 8) + 1 };
-  });
+  const { numeric, lower, upper, xy, builtSeries } = buildChartPlot(activeSeries);
 
   if (presentation === "sparkline") {
     return (
@@ -300,9 +463,10 @@ export function Chart({
   }
 
   const interior = primaryPoints.slice(1, -1);
-  const missingIndex = interior.findIndex((point) => point.value === null || !Number.isFinite(point.value));
+  const missingIndex = interior.findIndex((point) => !isFiniteReading(point.value));
   const tickIndex = (missingIndex < 0 ? Math.floor(interior.length / 2) : missingIndex) + 1;
   const tick = primaryPoints.length > 2 ? primaryPoints[tickIndex] : undefined;
+  const tableData = buildChartTableData(primaryPoints, builtSeries, unit, locale, emptyLabel);
 
   return (
     <figure className={cx("yg-chart", className)} aria-labelledby={id}>
@@ -354,46 +518,14 @@ export function Chart({
           ))}
         </svg>
         {numeric.length === 0 && <span className="yg-chart-empty">No readings</span>}
-        <div className="yg-chart-range" data-dense={primaryPoints.length <= 7 || undefined} aria-hidden="true">
-          {primaryPoints.length <= 7 && numeric.length > 0 ? (
-            primaryPoints.map((point, index) => {
-              const isMissing = point.value === null || !Number.isFinite(point.value);
-              const isInteriorTarget = index === tickIndex && tick;
-              return (
-                <span
-                  key={point.id}
-                  className={isInteriorTarget ? "yg-chart-interior-tick yg-chart-tick" : "yg-chart-tick"}
-                  style={
-                    isInteriorTarget
-                      ? ({ "--yg-chart-tick-position": `${(100 * xy(0, index, primaryPoints.length)[0]) / 240}%` } as CSSProperties)
-                      : undefined
-                  }
-                >
-                  {point.label}
-                  {isMissing && <small>No reading</small>}
-                </span>
-              );
-            })
-          ) : (
-            <>
-              <span>{primaryPoints[0]?.label}</span>
-              {tick && numeric.length > 0 && (
-                <span
-                  className="yg-chart-interior-tick"
-                  style={
-                    {
-                      "--yg-chart-tick-position": `${(100 * xy(0, tickIndex, primaryPoints.length)[0]) / 240}%`,
-                    } as CSSProperties
-                  }
-                >
-                  {tick.label}
-                  {missingIndex >= 0 && <small>No reading</small>}
-                </span>
-              )}
-              <span>{primaryPoints.length > 1 ? primaryPoints.at(-1)?.label : undefined}</span>
-            </>
-          )}
-        </div>
+        <ChartRangeAxis
+          primaryPoints={primaryPoints}
+          hasNumeric={numeric.length > 0}
+          tick={tick}
+          tickIndex={tickIndex}
+          missingIndex={missingIndex}
+          xy={xy}
+        />
       </div>
       <p className="yg-meta">
         {source} · <time dateTime={asOf}>{timeLabel ?? asOf}</time>
@@ -405,47 +537,8 @@ export function Chart({
             caption={builtSeries.length > 1 ? title : series}
             locale={locale}
             emptyLabel={emptyLabel}
-            columns={
-              builtSeries.length > 1
-                ? [
-                    { id: "time", label: "Time" },
-                    ...builtSeries.map((s) => ({
-                      id: s.id,
-                      label: `${s.label} (${unit})`,
-                      numeric: true,
-                    })),
-                  ]
-                : [
-                    { id: "time", label: "Time" },
-                    { id: "value", label: unit, numeric: true },
-                  ]
-            }
-            rows={primaryPoints.map((p, idx) => ({
-              id: p.id,
-              cells:
-                builtSeries.length > 1
-                  ? {
-                      time: p.label,
-                      ...Object.fromEntries(
-                        builtSeries.map((s) => {
-                          const pt = s.points[idx];
-                          return [
-                            s.id,
-                            pt && pt.value !== null && Number.isFinite(pt.value)
-                              ? formatNumber(pt.value, { locale, maximumFractionDigits: 20 })
-                              : emptyLabel,
-                          ];
-                        }),
-                      ),
-                    }
-                  : {
-                      time: p.label,
-                      value:
-                        p.value !== null && Number.isFinite(p.value)
-                          ? formatNumber(p.value, { locale, maximumFractionDigits: 20 })
-                          : emptyLabel,
-                    },
-            }))}
+            columns={tableData.columns}
+            rows={tableData.rows}
           />
         </Stack>
       </details>
@@ -481,10 +574,15 @@ export function MetricValue({
     });
     return (
       <span className={cx("yg-metric-value", className)} data-tabular="true">
-        <span>{parts.sign}{parts.currency}{parts.integer}</span>
+        <span>
+          {parts.sign}
+          {parts.currency}
+          {parts.integer}
+        </span>
         {parts.fraction && (
           <span className={splitDecimals ? "yg-metric-fraction" : undefined}>
-            {parts.decimal}{parts.fraction}
+            {parts.decimal}
+            {parts.fraction}
           </span>
         )}
         {parts.suffix && <span>{parts.suffix}</span>}
@@ -502,6 +600,87 @@ export function MetricValue({
   );
 }
 
+interface SparklineGeometry {
+  path: string | null;
+  dots: { key: string; x: number; y: number }[];
+}
+
+function buildSparklineGeometry(
+  values?: readonly (number | null | undefined)[],
+): SparklineGeometry {
+  if (!values || values.length === 0) return { path: null, dots: [] };
+  const finiteValues = values.filter(
+    (entry): entry is number => typeof entry === "number" && Number.isFinite(entry),
+  );
+  if (finiteValues.length === 0) return { path: null, dots: [] };
+  const min = Math.min(...finiteValues);
+  const max = Math.max(...finiteValues);
+  const span = max - min || 1;
+  const denom = Math.max(1, values.length - 1);
+  const segments: string[] = [];
+  const dots: { key: string; x: number; y: number }[] = [];
+  let run: { x: number; y: number; index: number }[] = [];
+
+  const flush = () => {
+    if (run.length === 1 && run[0]) {
+      dots.push({ key: `dot-${run[0].index}`, x: run[0].x, y: run[0].y });
+    } else if (run.length > 1) {
+      segments.push(
+        run
+          .map((pt, idx) => `${idx === 0 ? "M" : "L"}${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`)
+          .join(" "),
+      );
+    }
+    run = [];
+  };
+
+  for (let i = 0; i < values.length; i += 1) {
+    const entry = values[i];
+    if (typeof entry === "number" && Number.isFinite(entry)) {
+      const x = values.length === 1 ? 60 : (i / denom) * 120;
+      const y = 26 - ((entry - min) / span) * 22;
+      run.push({ x, y, index: i });
+    } else {
+      flush();
+    }
+  }
+  flush();
+
+  return {
+    path: segments.length > 0 ? segments.join(" ") : null,
+    dots,
+  };
+}
+
+function resolveMetricValue(
+  value: number | string | null | undefined,
+  unavailable?: string,
+): number | string | null {
+  if (unavailable || value === null || value === undefined) return null;
+  if (typeof value === "number" && !Number.isFinite(value)) return null;
+  return value;
+}
+
+function MetricSparklineSvg({ spark }: { spark: SparklineGeometry }) {
+  if (!spark.path && spark.dots.length === 0) return null;
+  return (
+    <svg className="yg-metric-spark" viewBox="0 0 120 30" aria-hidden="true">
+      {spark.path && (
+        <path
+          d={spark.path}
+          fill="none"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
+      {spark.dots.map((pt) => (
+        <circle key={pt.key} className="yg-metric-spark-dot" cx={pt.x} cy={pt.y} r="1.75" />
+      ))}
+    </svg>
+  );
+}
+
 export function MetricCard({
   label,
   value,
@@ -512,43 +691,40 @@ export function MetricCard({
   deltaStyle = "percent",
   detail,
   sparkline,
+  source,
+  asOf,
+  unavailable,
   className,
 }: {
   label: string;
-  value: number | string;
+  value: number | string | null | undefined;
   currency?: string;
   locale?: string;
   splitDecimals?: boolean;
   delta?: number;
   deltaStyle?: "percent" | "decimal" | "currency";
   detail?: string;
-  sparkline?: readonly number[];
+  sparkline?: readonly (number | null | undefined)[];
+  source?: string;
+  asOf?: string;
+  unavailable?: string;
   className?: string;
 }) {
+  const resolvedValue = resolveMetricValue(value, unavailable);
+  const isUnavailable = resolvedValue === null;
   const deltaInfo =
-    delta !== undefined
+    !isUnavailable && delta !== undefined && Number.isFinite(delta)
       ? formatDelta(delta, { locale, style: deltaStyle, currency })
       : null;
-
-  const finiteSpark = sparkline?.filter(Number.isFinite) ?? [];
-  const sparkPath =
-    finiteSpark.length > 1
-      ? (() => {
-          const min = Math.min(...finiteSpark);
-          const max = Math.max(...finiteSpark);
-          const span = max - min || 1;
-          return finiteSpark
-            .map((v, i) => {
-              const x = (i / (finiteSpark.length - 1)) * 120;
-              const y = 26 - ((v - min) / span) * 22;
-              return `${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
-            })
-            .join(" ");
-        })()
-      : null;
+  const spark = isUnavailable ? { path: null, dots: [] } : buildSparklineGeometry(sparkline);
+  const provenanceParts = [source, asOf].filter(Boolean);
+  const footerDetail = unavailable ?? detail;
 
   return (
-    <section className={cx("yg-metric-card", className)}>
+    <section
+      className={cx("yg-metric-card", className)}
+      data-unavailable={isUnavailable ? "true" : undefined}
+    >
       <header className="yg-metric-head">
         <span className="yg-metric-label">{label}</span>
         {deltaInfo && (
@@ -558,19 +734,28 @@ export function MetricCard({
         )}
       </header>
       <div className="yg-metric-body">
-        <MetricValue
-          value={value}
-          currency={currency}
-          locale={locale}
-          splitDecimals={splitDecimals}
-        />
-        {sparkPath && (
-          <svg className="yg-metric-spark" viewBox="0 0 120 30" aria-hidden="true">
-            <path d={sparkPath} fill="none" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+        {resolvedValue === null ? (
+          <span
+            className="yg-metric-value"
+            data-unavailable="true"
+            title={unavailable ?? "Unavailable"}
+          >
+            {"\u2014"}
+          </span>
+        ) : (
+          <MetricValue
+            value={resolvedValue}
+            currency={currency}
+            locale={locale}
+            splitDecimals={splitDecimals}
+          />
         )}
+        <MetricSparklineSvg spark={spark} />
       </div>
-      {detail && <span className="yg-help">{detail}</span>}
+      {footerDetail && <span className="yg-help">{footerDetail}</span>}
+      {provenanceParts.length > 0 && (
+        <footer className="yg-metric-provenance">{provenanceParts.join(" · ")}</footer>
+      )}
     </section>
   );
 }

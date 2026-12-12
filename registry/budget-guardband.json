@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "budget-guardband",
+  "type": "registry:ui",
+  "title": "BudgetGuardband",
+  "description": "Monitor live quota usage, adjust hard ceilings, and arm or disarm autonomous continuation.",
+  "files": [
+    {
+      "path": "ui/budget-guardband.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { BudgetGuardband } from \"@openboa/yogurt/budget-guardband\";\n"
+    }
+  ]
+}

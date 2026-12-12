@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "quantized-ledger",
+  "type": "registry:ui",
+  "title": "QuantizedLedger",
+  "description": "Hairline-divided ledger with embedded 10-bead monochrome magnitude tracks and inline causal trace stems.",
+  "files": [
+    {
+      "path": "ui/quantized-ledger.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { QuantizedLedger } from \"@openboa/yogurt/quantized-ledger\";\n"
+    }
+  ]
+}

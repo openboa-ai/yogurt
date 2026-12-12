@@ -8,7 +8,7 @@
     {
       "path": "ui/segmented-control.tsx",
       "type": "registry:ui",
-      "content": "\"use client\";\n\nexport { SegmentedControl } from \"@openboa/yogurt/segmented-control\";\n"
+      "content": "\"use client\";\n\nexport { SegmentedControl, CoordinateRail } from \"@openboa/yogurt/segmented-control\";\n"
     }
   ]
 }

@@ -1,24 +1,24 @@
-import { useState } from "react";
 import {
   Button,
   ButtonGroup,
   Dialog,
+  type RoutineRecord,
   RoutineRow,
   Select,
   Stack,
   Status,
   Text,
   WorkEvent,
-  type RoutineRecord,
 } from "@openboa/yogurt";
+import { useState } from "react";
 import {
   AttentionInbox,
   type AttentionItem,
   type AttentionReceipt,
 } from "../../../packages/recipes/attention-inbox/web";
 import {
-  OperationsLibrary,
   type CapabilityRecord,
+  OperationsLibrary,
 } from "../../../packages/recipes/operations-library/web";
 
 const initialRoutines: RoutineRecord[] = [
@@ -41,12 +41,27 @@ const initialRoutines: RoutineRecord[] = [
 ];
 
 const skills: CapabilityRecord[] = [
-  { id: "summarize", title: "Summarize a release", detail: "Produce a digest from approved notes.", state: "ready" },
-  { id: "archive", title: "Archive old records", detail: "Only project owners can use it.", state: "restricted" },
+  {
+    id: "summarize",
+    title: "Summarize a release",
+    detail: "Produce a digest from approved notes.",
+    state: "ready",
+  },
+  {
+    id: "archive",
+    title: "Archive old records",
+    detail: "Only project owners can use it.",
+    state: "restricted",
+  },
 ];
 const connections: CapabilityRecord[] = [
   { id: "calendar", title: "Calendar", detail: "Workspace scheduling", state: "connected" },
-  { id: "drive", title: "Team drive", detail: "Reconnect to read shared notes.", state: "disconnected" },
+  {
+    id: "drive",
+    title: "Team drive",
+    detail: "Reconnect to read shared notes.",
+    state: "disconnected",
+  },
 ];
 const initialItems: AttentionItem[] = [
   {
@@ -136,7 +151,11 @@ export function OperationsExample({ id }: { id: string }) {
       if (routine)
         setInspection({
           title: routine.title,
-          detail: [routine.cadence, routine.nextRun && `Next run: ${routine.nextRun}`, routine.lastRun && `Latest run: ${routine.lastRun}`]
+          detail: [
+            routine.cadence,
+            routine.nextRun && `Next run: ${routine.nextRun}`,
+            routine.lastRun && `Latest run: ${routine.lastRun}`,
+          ]
             .filter(Boolean)
             .join(" · "),
         });
@@ -146,10 +165,11 @@ export function OperationsExample({ id }: { id: string }) {
     if (item) setInspection({ title: item.title, detail: item.detail });
   }
 
-  if (id === "work-event") {
+  const sampleEvent = initialItems[2];
+  if (id === "work-event" && sampleEvent) {
     return (
       <Stack gap={12}>
-        <WorkEvent event={initialItems[2]} onOpen={() => setShowOutput((open) => !open)} />
+        <WorkEvent event={sampleEvent} onOpen={() => setShowOutput((open) => !open)} />
         {showOutput && <Text>The release checklist and the culture report are still open.</Text>}
       </Stack>
     );
@@ -161,27 +181,39 @@ export function OperationsExample({ id }: { id: string }) {
         receipts={receipts}
         onMarkRead={(itemId) =>
           setAttention((items) =>
-            items.map((item) => item.id === itemId ? { ...item, unread: false } : item),
+            items.map((item) => (item.id === itemId ? { ...item, unread: false } : item)),
           )
         }
         onReview={({ id: itemId, revision }) => {
           setReceipts((current) => ({
             ...current,
-            [itemId]: { id: itemId, revision, state: "confirmed", description: "Draft approved in this preview." },
+            [itemId]: {
+              id: itemId,
+              revision,
+              state: "confirmed",
+              description: "Draft approved in this preview.",
+            },
           }));
           setAttention((items) =>
-            items.map((item) => item.id === itemId ? { ...item, attention: false, state: "done" } : item),
+            items.map((item) =>
+              item.id === itemId ? { ...item, attention: false, state: "done" } : item,
+            ),
           );
         }}
       />
     );
   }
-  const cadences = [...new Set([cadence, "Weekdays at 09:30", "Friday at 14:00", "Monday at 10:00"].filter(Boolean))];
+  const cadences = [
+    ...new Set(
+      [cadence, "Weekdays at 09:30", "Friday at 14:00", "Monday at 10:00"].filter(Boolean),
+    ),
+  ];
+  const firstRoutine = routines[0];
   return (
     <Stack gap={12}>
-      {id === "routine-row" ? (
+      {id === "routine-row" && firstRoutine ? (
         <RoutineRow
-          routine={routines[0]}
+          routine={firstRoutine}
           onInspect={(key) => inspect("routines", key)}
           onEdit={editRoutine}
           onRun={runRoutine}

@@ -33,26 +33,23 @@
     gap: var(--boa-space-4);
     min-block-size: 26px;
     padding: 2px 10px;
-    border: 1px solid var(--yg-border-subtle);
+    border: 0;
     border-radius: var(--boa-radius-round);
-    background: light-dark(var(--yg-surface), var(--yg-surface));
+    background: var(--yg-z-raised);
     color: var(--yg-muted);
     font: var(--yg-font-badge);
     letter-spacing: -0.01em;
   }
   .yg-composer-chip[data-tone="brand"] {
-    background: color-mix(in srgb, var(--yg-brand-ink) 10%, transparent);
-    border-color: color-mix(in srgb, var(--yg-brand-ink) 26%, transparent);
+    background: var(--yg-brand-soft);
     color: var(--yg-brand-ink);
   }
   .yg-composer-chip[data-tone="accent"] {
-    background: color-mix(in srgb, var(--yg-accent) 10%, transparent);
-    border-color: color-mix(in srgb, var(--yg-accent) 26%, transparent);
+    background: var(--yg-accent-soft);
     color: var(--yg-accent);
   }
   .yg-composer-chip[data-tone="warning"] {
-    background: color-mix(in srgb, var(--yg-warning) 10%, transparent);
-    border-color: color-mix(in srgb, var(--yg-warning) 26%, transparent);
+    background: var(--yg-warning-soft);
     color: var(--yg-warning);
   }
   .yg-composer-hint {
@@ -64,8 +61,8 @@
     font-family: var(--boa-font-mono);
     padding: 0 7px;
     border-radius: var(--boa-radius-small);
-    background: var(--yg-surface);
-    border: 1px solid var(--yg-border-subtle);
+    background: var(--yg-z-raised);
+    border: 0;
   }
   .yg-conversation-presence {
     display: flex;
@@ -124,8 +121,8 @@
     gap: var(--boa-space-8);
     padding: 4px 6px 4px 12px;
     border-radius: var(--boa-radius-round);
-    background: var(--yg-surface);
-    border: 1px solid var(--yg-border-subtle);
+    background: var(--yg-z-raised);
+    border: 0;
   }
   .yg-composer-sources .yg-file-name {
     display: inline-flex;
@@ -244,6 +241,20 @@
   .yg-artifact-preview {
     min-width: 0;
     overflow-wrap: break-word;
+    padding: var(--yg-inset-regular);
+    border-radius: var(--yg-radius-panel);
+    background: var(--yg-z-recessed);
+  }
+  .yg-artifact-preview-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--boa-space-8);
+  }
+  .yg-artifact-preview-head > .yg-heading {
+    margin: 0;
+    font: var(--yg-font-card-title);
   }
   .yg-artifact-preview p { margin-bottom: 0; }
   .yg-composer-tools, .yg-composer-footer { min-inline-size: 0; }

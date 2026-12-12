@@ -1,7 +1,7 @@
 import { type ComponentProps, type ReactNode } from "react";
-import { AgentAvatar } from "../identity/identity.js";
 import { agentPresenceLabels } from "../identity/agent-motion-data.js";
 import type { GazeState } from "../identity/identity.js";
+import { AgentAvatar } from "../identity/identity.js";
 export type AgentPresence = GazeState;
 export { agentPresenceLabels };
 export interface AgentSummary {

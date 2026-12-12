@@ -6,7 +6,7 @@
 ships with live cultures
 <!-- /starter:project -->
 
-Yogurt is OpenBoa’s design system and UI SDK, with shared design tokens, artwork, product language, and React components for browsers and desktop WebViews.
+Yogurt is OpenBoa’s AI-native UX/UI design system and UI runtime, with shared design tokens, artwork, product language, and React components for browsers and desktop WebViews.
 
 [Browse the design system](https://yogurt.openboa.ai/)
 
@@ -78,4 +78,4 @@ Use the [verification guide](https://github.com/openboa-ai/yogurt/blob/main/chec
 
 ## Contributing
 
-Follow [CONTRIBUTING.md](https://github.com/openboa-ai/yogurt/blob/main/CONTRIBUTING.md) for the change and PR process, [AGENTS.md](https://github.com/openboa-ai/yogurt/blob/main/AGENTS.md) for repository instructions, and [SECURITY.md](https://github.com/openboa-ai/yogurt/blob/main/SECURITY.md) for security reporting. New repositories can use the [OpenBoa starter guide](https://github.com/openboa-ai/yogurt/blob/main/docs/starter.md).
+Start with [TASTE.md](TASTE.md), [WHITEPAPER.md](WHITEPAPER.md), and [PRINCIPLES.md](PRINCIPLES.md) for OpenBoa's governing stack. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for the change and PR process, [AGENTS.md](AGENTS.md) for repository and TypeScript contract instructions, and [SECURITY.md](SECURITY.md) for security reporting. New repositories can use the [OpenBoa starter guide](docs/starter.md).

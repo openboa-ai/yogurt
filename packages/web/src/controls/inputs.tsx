@@ -1,19 +1,94 @@
 "use client";
-import { OTPInput as SDKOTP, OTPInputGroup, OTPInputSlot, createOTPInputController } from "@ui-sdk/react/otp-input";
+import { Input as SDKInput, InputGroup as SDKInputGroup } from "@ui-sdk/react/input";
 import {
+  createOTPInputController,
+  OTPInputGroup,
+  OTPInputSlot,
+  OTPInput as SDKOTP,
+} from "@ui-sdk/react/otp-input";
+import { Toggle as SDKToggle, ToggleGroup as SDKToggleGroup } from "@ui-sdk/react/toggle";
+import {
+  type ComponentProps,
+  createElement,
+  type ReactNode,
   useLayoutEffect,
   useRef,
   useState,
-  type ComponentProps,
-  type CSSProperties,
-  type ReactNode,
 } from "react";
-import { Toggle as SDKToggle, ToggleGroup as SDKToggleGroup } from "@ui-sdk/react/toggle";
-import { Input as SDKInput, InputGroup as SDKInputGroup } from "@ui-sdk/react/input";
-import { Field, SpringTextInput } from "./forms.js";
-import { cx, Icon, type ControlSize, type Option } from "../foundation/foundation.js";
+import { type ControlSize, cssVars, cx, Icon, type Option } from "../foundation/foundation.js";
+import { Field } from "./forms.js";
 
 type Input = Omit<ComponentProps<"input">, "size" | "prefix">;
+
+const OTP_SLOT_KEYS = Array.from({ length: 12 }, (_, n) => `otp-slot-${n}`);
+
+function mergeDescribedBy(a?: string, b?: string) {
+  return [a, b].filter(Boolean).join(" ") || undefined;
+}
+
+function cancelOverMaxLength(
+  next: string,
+  details: { reason: string; cancel: () => void },
+  maxLength?: number,
+) {
+  if (
+    details.reason === "imperative" &&
+    maxLength !== undefined &&
+    maxLength >= 0 &&
+    next.length > maxLength
+  ) {
+    details.cancel();
+  }
+}
+
+function nextHorizontalIndex(
+  key: string,
+  index: number,
+  length: number,
+  rtl: boolean,
+): number | undefined {
+  switch (key) {
+    case "ArrowRight":
+      return (index + (rtl ? -1 : 1) + length) % length;
+    case "ArrowLeft":
+      return (index + (rtl ? 1 : -1) + length) % length;
+    case "Home":
+      return 0;
+    case "End":
+      return length - 1;
+    default:
+      return undefined;
+  }
+}
+
+function InputGroupControl({
+  input,
+  binding,
+  sharedInput,
+}: {
+  input: Input;
+  binding: { id: string; "aria-describedby"?: string; "aria-invalid"?: true };
+  sharedInput: boolean;
+}) {
+  if (!sharedInput) {
+    return <input {...input} {...binding} />;
+  }
+  const ariaInvalid = binding["aria-invalid"] ?? input["aria-invalid"];
+  const ariaDescribedBy = mergeDescribedBy(input["aria-describedby"], binding["aria-describedby"]);
+  const { onSelect, ...sharedProps } = input;
+  return (
+    <SDKInput
+      {...sharedProps}
+      {...binding}
+      aria-invalid={ariaInvalid}
+      aria-describedby={ariaDescribedBy}
+      render={onSelect ? <input onSelect={onSelect} /> : undefined}
+      value={input.value == null ? undefined : String(input.value)}
+      defaultValue={input.defaultValue == null ? undefined : String(input.defaultValue)}
+      onValueChange={(next, details) => cancelOverMaxLength(next, details, input.maxLength)}
+    />
+  );
+}
 
 export function InputGroup({
   label,
@@ -23,7 +98,7 @@ export function InputGroup({
   error,
   id,
   size = "featured",
-  motion,
+  motion: _motion,
   containerClassName,
   ...input
 }: Input & {
@@ -40,37 +115,14 @@ export function InputGroup({
     ["text", "search", "email", "url", "tel", "password"].includes(input.type ?? "text") &&
     !Array.isArray(input.value) &&
     !Array.isArray(input.defaultValue);
-  const { onSelect, ...sharedProps } = input;
   return (
     <Field {...{ id, label, help, error }}>
       {(binding) => (
-        <SDKInputGroup className={cx("yg-input yg-input-group", `yg-input-size-${size}`, containerClassName)}>
+        <SDKInputGroup
+          className={cx("yg-input yg-input-group", `yg-input-size-${size}`, containerClassName)}
+        >
           {leading}
-          {sharedInput && motion === "spring" && (input.type ?? "text") === "text" ? (
-            <SpringTextInput
-              {...input}
-              {...binding}
-              aria-invalid={binding["aria-invalid"] ?? input["aria-invalid"]}
-              aria-describedby={[input["aria-describedby"], binding["aria-describedby"]].filter(Boolean).join(" ") || undefined}
-            />
-          ) : sharedInput ? (
-            <SDKInput
-              {...sharedProps}
-              {...binding}
-              aria-invalid={binding["aria-invalid"] ?? input["aria-invalid"]}
-              aria-describedby={[input["aria-describedby"], binding["aria-describedby"]].filter(Boolean).join(" ") || undefined}
-              render={onSelect ? <input onSelect={onSelect} /> : undefined}
-              value={input.value == null ? undefined : String(input.value)}
-              defaultValue={input.defaultValue == null ? undefined : String(input.defaultValue)}
-              onValueChange={(next, details) => {
-                if (details.reason === "imperative" && input.maxLength !== undefined && input.maxLength >= 0 && next.length > input.maxLength) {
-                  details.cancel();
-                }
-              }}
-            />
-          ) : (
-            <input {...input} {...binding} />
-          )}
+          <InputGroupControl input={input} binding={binding} sharedInput={sharedInput} />
           {trailing}
         </SDKInputGroup>
       )}
@@ -184,11 +236,11 @@ export function InputOTP({
           disabled={disabled}
           value={value}
           onValueChange={onValueChange}
-          style={{ "--yg-digits": count } as CSSProperties}
+          style={cssVars({ "--yg-digits": count })}
         >
           <OTPInputGroup className="yg-otp-slots">
-            {Array.from({ length: count }, (_, index) => (
-              <OTPInputSlot key={index} index={index} render={<span />}>
+            {OTP_SLOT_KEYS.slice(0, count).map((slotKey, index) => (
+              <OTPInputSlot key={slotKey} index={index} render={<span />}>
                 {({ char }) =>
                   char && (
                     <span className="yg-otp-ink">
@@ -283,33 +335,37 @@ export function ToggleGroup({
       deselectable
       value={multiple ? value : value.slice(0, 1)}
       onValueChange={(next) => {
-        if (next.some((id) => !value.includes(id) && !items.some((item) => item.id === id && !item.disabled))) {
+        if (
+          next.some(
+            (id) => !value.includes(id) && !items.some((item) => item.id === id && !item.disabled),
+          )
+        ) {
           return;
         }
         const selected = new Set(next);
         onValueChange(
           multiple
-            ? [...value.filter((id) => selected.has(id)), ...next.filter((id) => !value.includes(id))]
+            ? [
+                ...value.filter((id) => selected.has(id)),
+                ...next.filter((id) => !value.includes(id)),
+              ]
             : next,
         );
       }}
       onKeyDownCapture={(event) => {
         if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-        const current = (event.target as HTMLElement).closest<HTMLButtonElement>("button[data-yg-toggle-id]");
+        if (!(event.target instanceof HTMLElement)) return;
+        const current = event.target.closest<HTMLButtonElement>("button[data-yg-toggle-id]");
         const enabled = items.filter((item) => !item.disabled);
         const index = enabled.findIndex((item) => item.id === current?.dataset.ygToggleId);
         if (index < 0) return;
         const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-        const next = ({
-          ArrowRight: (index + (rtl ? -1 : 1) + enabled.length) % enabled.length,
-          ArrowLeft: (index + (rtl ? 1 : -1) + enabled.length) % enabled.length,
-          Home: 0,
-          End: enabled.length - 1,
-        } as Record<string, number | undefined>)[event.key];
-        if (next === undefined) return;
+        const next = nextHorizontalIndex(event.key, index, enabled.length, rtl);
+        const target = next === undefined ? undefined : enabled[next];
+        if (!target) return;
         event.preventDefault();
         [...event.currentTarget.querySelectorAll<HTMLButtonElement>("button[data-yg-toggle-id]")]
-          .find((button) => button.dataset.ygToggleId === enabled[next].id)
+          .find((button) => button.dataset.ygToggleId === target.id)
           ?.focus();
       }}
     >
@@ -320,16 +376,26 @@ export function ToggleGroup({
           disabled={item.disabled}
           className="yg-toggle-item"
           data-yg-toggle-id={item.id}
-          render={(props, state) => (
-            <button
-              {...props}
-              disabled={item.disabled}
-              role={multiple ? undefined : "radio"}
-              aria-checked={multiple ? undefined : state.pressed}
-              aria-pressed={multiple ? state.pressed : undefined}
-              data-state={state.pressed ? "on" : "off"}
-            />
-          )}
+          render={(props, state) =>
+            multiple ? (
+              <button
+                {...props}
+                disabled={item.disabled}
+                aria-pressed={state.pressed}
+                data-state={state.pressed ? "on" : "off"}
+              />
+            ) : (
+              createElement("button", {
+                type: "button",
+                ...props,
+                disabled: item.disabled,
+                role: "radio",
+                "aria-checked": state.pressed,
+                "aria-pressed": undefined,
+                "data-state": state.pressed ? "on" : "off",
+              })
+            )
+          }
         >
           {item.label}
         </SDKToggle>

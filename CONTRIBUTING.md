@@ -45,17 +45,17 @@ GitHub runs **Contribution names** when you open a PR, push commits, or edit its
 
 All changes to the default branch go through a squash PR. Resolve review conversations before merging. The designated code owner reviews changes to CI, ownership, scanner policy, and security reporting. A push check validates the final subject written to the default branch. GitHub Free allows the merger to edit that subject, so keep the default title in the merge dialog.
 
-For a README change, select **Enable auto-merge** on the PR while checks are pending. GitHub squashes the PR once all branch requirements are met. **Required CI** requires naming, hygiene, shared UI source checks and WebKit interactions to succeed.
+For a README change, select **Enable auto-merge** on the PR while checks are pending. GitHub squashes the PR once all branch requirements are met. **Required CI** requires naming, hygiene, code quality & architecture, shared UI source checks and WebKit interactions to succeed.
 
-The format follows [Conventional Commits 1.0](https://www.conventionalcommits.org/en/v1.0.0/). The [component verification record](docs/engineering/controls/component-library/verification.md) describes SDK and renderer coverage.
+The format follows [Conventional Commits 1.0](https://www.conventionalcommits.org/en/v1.0.0/). Follow the governing stack ([TASTE.md](TASTE.md) → [WHITEPAPER.md](WHITEPAPER.md) → [PRINCIPLES.md](PRINCIPLES.md) → [AGENTS.md](AGENTS.md)) and [engineering standards](docs/engineering/standards.md) for Yogurt's mechanical gates and verification rules. The [component verification record](docs/engineering/controls/component-library/verification.md) describes SDK and renderer coverage.
 
 ## Running checks locally
 
-Run the required suites and check whitespace before pushing a topic branch. Each suite must run at least one test and report zero skips.
+Run the single-command pre-flight and check whitespace before pushing a topic branch. Each suite must run at least one test and report zero skips.
 
 ```sh
-python3 -I .github/scripts/run_required_tests.py .github/scripts
-python3 -I .github/scripts/run_required_tests.py tools
+npm run verify        # Fast pre-flight (~seconds): docs, tokens, Biome, hardened tsc, AST guard, design-sources, check:ui, repo tests
+npm run verify:all    # Full pre-flight: --fast + SDK build, Vite guide build, agent checks, full Playwright web suite
 git diff --check origin/HEAD...HEAD
 ```
 

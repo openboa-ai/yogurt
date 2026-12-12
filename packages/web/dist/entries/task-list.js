@@ -1,8 +1,8 @@
 "use client";
 import {
   TaskList
-} from "../shared/chunk-7WQOSFQY.js";
-import "../shared/chunk-JVQ4C7XV.js";
+} from "../shared/chunk-GZVPFMRO.js";
+import "../shared/chunk-XS6O3APU.js";
 export {
   TaskList
 };

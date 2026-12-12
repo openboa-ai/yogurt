@@ -1,16 +1,30 @@
 import { type ReactNode } from "react";
 import { type IconName, type Option } from "../foundation/foundation.js";
+import { Disclosure, DisclosureRow } from "./layers.js";
+export { Disclosure, DisclosureRow };
 import { type Destination } from "./navigation.js";
-export declare function Accordion({ label, items, multiple, }: {
+export type AccordionItemDef = {
+    id: string;
+    title: string;
+    content: ReactNode;
+    disabled?: boolean;
+};
+export type AccordionProps = {
     label: string;
-    items: {
-        id: string;
-        title: string;
-        content: ReactNode;
-        disabled?: boolean;
-    }[];
+    items: AccordionItemDef[];
     multiple?: boolean;
-}): import("react/jsx-runtime").JSX.Element;
+    children?: undefined;
+} | {
+    label: string;
+    children: ReactNode;
+    initiallyOpen?: boolean;
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    className?: string;
+    items?: undefined;
+    multiple?: undefined;
+};
+export declare function Accordion(props: AccordionProps): import("react/jsx-runtime").JSX.Element;
 type CommandProps = {
     label: string;
     title?: string;
@@ -74,4 +88,3 @@ export declare function Tree({ label, items, value, defaultValue, onValueChange,
     onExpandedChange?: (ids: string[]) => void;
     className?: string;
 }): import("react/jsx-runtime").JSX.Element;
-export {};

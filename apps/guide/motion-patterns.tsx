@@ -1,21 +1,46 @@
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { createRoot } from "react-dom/client";
 import {
-  ActionMenu, Button, Command, Disclosure, Icon, IconButton, InputOTP, Progress,
-  ProjectMark, SearchField, Link, SegmentedControl, Select, SidebarItem, SidebarLayout, Slider, Switch, Tabs, Text, Yogurt,
+  ActionMenu,
+  Button,
+  Command,
+  CopyButton,
+  Disclosure,
+  FileDrop,
+  Icon,
+  IconButton,
+  InputOTP,
+  Link,
+  Meter,
+  MetricCard,
+  Progress,
+  ProjectMark,
+  SearchField,
+  SegmentedControl,
+  Select,
+  SidebarItem,
+  SidebarLayout,
+  Slider,
+  Switch,
+  Tabs,
+  Text,
+  Yogurt,
 } from "@openboa/yogurt";
 import {
-  ActivityIsland, CopyButton, FileDrop, HoldButton, MentionPicker,
-  Meter, MetricCard, StreamingReply, TaskList, ThinkingIndicator,
-} from "@openboa/yogurt/motion-patterns";
+  ActivityIsland,
+  HoldButton,
+  MentionPicker,
+  StreamingReply,
+  TaskList,
+} from "@openboa/yogurt/agent-kit";
+import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import componentCatalog from "../../catalog/components.json";
 import { extraCards } from "./examples/motion-extra-cards";
 import { extraControls } from "./examples/motion-extra-controls";
 import { extraGestures } from "./examples/motion-extra-gestures";
 import { extraUtilities } from "./examples/motion-extra-utilities";
-import { SpringInputExample } from "./examples/spring-field";
 import { NotificationStackExample } from "./examples/notification-stack";
-import { guideHref, locationId, navigateSection, sectionHref } from "./routing";
-import motionCatalog from "../../catalog/motion-components.json";
+import { SpringInputExample } from "./examples/spring-field";
+import { guideHref, locationId, navigateSection, sectionHref, subscribeLocation } from "./routing";
 
 const pages = [
   { id: "overview", label: "Overview" },
@@ -23,12 +48,48 @@ const pages = [
   { id: "files", label: "Files" },
 ];
 const commands = [
-  { id: "overview", label: "Overview", hint: "Workspace home and recent updates", shortcut: "O", icon: "menu" },
-  { id: "notes", label: "Review notes", hint: "Open the release brief", shortcut: "R", icon: "copy" },
-  { id: "files", label: "Source files", hint: "Browse recent attachments", shortcut: "F", icon: "next" },
-  { id: "records", label: "Find a record", hint: "Find an entry in the workspace", shortcut: "E", icon: "search" },
-  { id: "history", label: "Project history", hint: "See the latest revisions", shortcut: "H", icon: "clock" },
-  { id: "settings", label: "Workspace settings", hint: "Manage locally displayed settings", shortcut: "S", icon: "menu" },
+  {
+    id: "overview",
+    label: "Overview",
+    hint: "Workspace home and recent updates",
+    shortcut: "O",
+    icon: "menu",
+  },
+  {
+    id: "notes",
+    label: "Review notes",
+    hint: "Open the release brief",
+    shortcut: "R",
+    icon: "copy",
+  },
+  {
+    id: "files",
+    label: "Source files",
+    hint: "Browse recent attachments",
+    shortcut: "F",
+    icon: "next",
+  },
+  {
+    id: "records",
+    label: "Find a record",
+    hint: "Find an entry in the workspace",
+    shortcut: "E",
+    icon: "search",
+  },
+  {
+    id: "history",
+    label: "Project history",
+    hint: "See the latest revisions",
+    shortcut: "H",
+    icon: "clock",
+  },
+  {
+    id: "settings",
+    label: "Workspace settings",
+    hint: "Manage locally displayed settings",
+    shortcut: "S",
+    icon: "menu",
+  },
 ] as const;
 const people = [
   { id: "kai", label: "Kai" },
@@ -71,17 +132,35 @@ function MeterExample() {
               <>
                 <span>Review attachments</span>
                 <Button size="compact" emphasis="soft" status={cleanup} onClick={freeSpace}>
-                  {cleanup === "pending" ? "Freeing…" : cleanup === "success" ? "Space freed" : "Free up space"}
+                  {cleanup === "pending"
+                    ? "Freeing…"
+                    : cleanup === "success"
+                      ? "Space freed"
+                      : "Free up space"}
                 </Button>
               </>
             ),
           },
-          { id: "exports", label: "Exports", amount: 22, detail: <span>Saved review exports</span> },
-          { id: "notes", label: "Workspace notes", amount: 12, detail: <span>Notes and decision history</span> },
+          {
+            id: "exports",
+            label: "Exports",
+            amount: 22,
+            detail: <span>Saved review exports</span>,
+          },
+          {
+            id: "notes",
+            label: "Workspace notes",
+            amount: 12,
+            detail: <span>Notes and decision history</span>,
+          },
         ]}
       />
       <div className="motion-sample-actions">
-        <Button size="compact" emphasis="soft" onClick={() => setUsed((value) => Math.min(100, value + 12))}>
+        <Button
+          size="compact"
+          emphasis="soft"
+          onClick={() => setUsed((value) => Math.min(100, value + 12))}
+        >
           Add files
         </Button>
         <Button
@@ -153,7 +232,7 @@ const answer =
   "The brief is ready to review. I found two decisions to confirm before publishing the next revision.";
 const replyWords = answer.match(/\S+\s*/g) ?? [];
 
-function ConversationExample({ kind }: { kind: "stream" | "thinking" }) {
+function ConversationExample() {
   const [reply, setReply] = useState("");
   const [active, setActive] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -177,16 +256,6 @@ function ConversationExample({ kind }: { kind: "stream" | "thinking" }) {
     timer.current = setTimeout(word, 600);
   }
 
-  if (kind === "thinking") {
-    return (
-      <div className="motion-sample-stack">
-        <ThinkingIndicator active={active} />
-        <Button size="compact" emphasis="soft" onClick={() => setActive((value) => !value)}>
-          {active ? "Stop thinking" : "Start thinking"}
-        </Button>
-      </div>
-    );
-  }
   return (
     <div className="motion-sample-stack">
       <div className="motion-sample-actions">
@@ -234,17 +303,31 @@ function CommandExample({ kind }: { kind: "palette" | "menu" }) {
 
 function StepExample({ agent }: { agent: boolean }) {
   const [index, setIndex] = useState(0);
+  const currentStep = steps[index];
   return (
     <div className="motion-sample-stack">
-      <Progress label={agent ? "Agent steps" : "Step progress"} value={index + 1} max={steps.length} />
+      <Progress
+        label={agent ? "Agent steps" : "Step progress"}
+        value={index + 1}
+        max={steps.length}
+      />
       <Text variant="help">
-        {steps[index].label} — {steps[index].detail}
+        {currentStep ? `${currentStep.label} — ${currentStep.detail}` : ""}
       </Text>
       <div className="motion-sample-actions">
-        <Button size="compact" emphasis="quiet" disabled={index === 0} onClick={() => setIndex((value) => value - 1)}>
+        <Button
+          size="compact"
+          emphasis="quiet"
+          disabled={index === 0}
+          onClick={() => setIndex((value) => value - 1)}
+        >
           Back
         </Button>
-        <Button size="compact" emphasis="soft" onClick={() => setIndex((value) => (value + 1) % steps.length)}>
+        <Button
+          size="compact"
+          emphasis="soft"
+          onClick={() => setIndex((value) => (value + 1) % steps.length)}
+        >
           {index === steps.length - 1 ? "Start over" : "Next step"}
         </Button>
       </div>
@@ -253,6 +336,27 @@ function StepExample({ agent }: { agent: boolean }) {
 }
 
 const reviewDetails = ["2 files", "1 draft", "1 reviewer"];
+
+function reviewStepState(index: number, active: number, failed: boolean) {
+  if (index < active) return "done" as const;
+  if (index === active) return failed ? ("failed" as const) : ("running" as const);
+  return "queued" as const;
+}
+
+function buildReviewSubsteps(active: number) {
+  return [
+    {
+      id: "notes",
+      label: "Open the source notes",
+      state: active > 0 ? ("done" as const) : ("running" as const),
+    },
+    {
+      id: "references",
+      label: "Verify the revision",
+      state: active > 0 ? ("done" as const) : ("queued" as const),
+    },
+  ];
+}
 
 function TaskListExample() {
   const [active, setActive] = useState(1);
@@ -264,14 +368,8 @@ function TaskListExample() {
         tasks={steps.map((step, index) => ({
           ...step,
           detail: reviewDetails[index],
-          state: index < active ? "done" : index === active ? (failed ? "failed" : "running") : "queued",
-          steps:
-            index === 0
-              ? [
-                  { id: "notes", label: "Open the source notes", state: active > 0 ? "done" : "running" },
-                  { id: "references", label: "Verify the revision", state: active > 0 ? "done" : "queued" },
-                ]
-              : undefined,
+          state: reviewStepState(index, active, failed),
+          steps: index === 0 ? buildReviewSubsteps(active) : undefined,
         }))}
       />
       <Disclosure label="Example controls">
@@ -320,7 +418,12 @@ function SegmentsExample() {
   const [period, setPeriod] = useState("week");
   return (
     <div className="motion-segmented">
-      <SegmentedControl label="Reporting period" options={periods} value={period} onValueChange={setPeriod} />
+      <SegmentedControl
+        label="Reporting period"
+        options={periods}
+        value={period}
+        onValueChange={setPeriod}
+      />
       <div className="motion-segment-caption" role="status">
         <span key={period}>
           Showing this <strong>{period}</strong>
@@ -350,15 +453,19 @@ function TabsExample({ smooth }: { smooth?: boolean }) {
         value={value}
         onValueChange={setValue}
         presentation="pill"
-        items={(smooth ? pages : workspaceTabs).map((page) => ({
-          ...page,
-          panel: smooth ? (
-            <div className="motion-tab-panel-copy">
-              <strong>{sectionSummaries[page.id].title}</strong>
-              <Text variant="help">{sectionSummaries[page.id].detail}</Text>
-            </div>
-          ) : null,
-        }))}
+        items={(smooth ? pages : workspaceTabs).map((page) => {
+          const summary = sectionSummaries[page.id];
+          return {
+            ...page,
+            panel:
+              smooth && summary ? (
+                <div className="motion-tab-panel-copy">
+                  <strong>{summary.title}</strong>
+                  <Text variant="help">{summary.detail}</Text>
+                </div>
+              ) : null,
+          };
+        })}
       />
     </div>
   );
@@ -395,7 +502,12 @@ function SwitchesExample() {
   return (
     <div className="motion-switches">
       {preferences.map((option) => (
-        <Switch key={option.label} label={option.label} help={option.help} defaultChecked={option.enabled} />
+        <Switch
+          key={option.label}
+          label={option.label}
+          help={option.help}
+          defaultChecked={option.enabled}
+        />
       ))}
     </div>
   );
@@ -590,12 +702,16 @@ const demos: { title: string; id: string; items: Demo[] }[] = [
     items: [
       {
         id: "task-list",
-        detail: "Follow a review from draft to handoff. Open a completed step to see its checklist, or retry a failed step.",
+        detail:
+          "Follow a review from draft to handoff. Open a completed step to see its checklist, or retry a failed step.",
         title: "Task list",
         body: <TaskListExample />,
       },
-      { id: "streaming-reply", title: "Streaming reply", body: <ConversationExample kind="stream" /> },
-      { id: "thinking-indicator", title: "Thinking indicator", body: <ConversationExample kind="thinking" /> },
+      {
+        id: "streaming-reply",
+        title: "Streaming reply",
+        body: <ConversationExample />,
+      },
       { id: "agent-steps", title: "Agent steps", body: <StepExample agent /> },
       {
         id: "activity-island",
@@ -666,12 +782,14 @@ export function Gallery({ guideAppearance }: { guideAppearance?: "light" | "dark
   const heading = useRef<HTMLHeadingElement>(null);
   const term = query.trim().toLowerCase();
   const current = patterns.find((pattern) => pattern.id === selected);
-  const reusable = current && motionCatalog.components.find((item) => item.examples.includes(current.id));
+  const reusable = current && componentCatalog.find((item) => item.id === current.id);
   const matches = demos
     .map((section) => ({
       ...section,
       items: term
-        ? section.items.filter((item) => (section.title + " " + item.title).toLowerCase().includes(term))
+        ? section.items.filter((item) =>
+            `${section.title} ${item.title}`.toLowerCase().includes(term),
+          )
         : section.items,
     }))
     .filter((section) => section.items.length > 0);
@@ -681,12 +799,7 @@ export function Gallery({ guideAppearance }: { guideAppearance?: "light" | "dark
       setSelected(locationPattern());
       setQuery("");
     }
-    window.addEventListener("hashchange", followHash);
-    window.addEventListener("popstate", followHash);
-    return () => {
-      window.removeEventListener("hashchange", followHash);
-      window.removeEventListener("popstate", followHash);
-    };
+    return subscribeLocation(followHash);
   }, []);
 
   function choose(id: string) {
@@ -757,7 +870,8 @@ export function Gallery({ guideAppearance }: { guideAppearance?: "light" | "dark
                   value={query}
                   onValueChange={setQuery}
                   onKeyDown={(event) => {
-                    if (event.key === "Enter" && term && matches[0]) choose(matches[0].items[0].id);
+                    const firstId = matches[0]?.items[0]?.id;
+                    if (event.key === "Enter" && term && firstId) choose(firstId);
                   }}
                 />
               </div>
@@ -813,7 +927,7 @@ export function Gallery({ guideAppearance }: { guideAppearance?: "light" | "dark
                     <h2>Use this component</h2>
                     <p>{reusable.guidance.useWhen}</p>
                     <pre>
-                      <code>{`import { ${reusable.name} } from "${reusable.entry}";`}</code>
+                      <code>{`import { ${reusable.name} } from "${reusable.tier === "agent-kit" ? "@openboa/yogurt/agent-kit" : "@openboa/yogurt"}";`}</code>
                     </pre>
                     <p>{reusable.guidance.avoid}</p>
                   </section>

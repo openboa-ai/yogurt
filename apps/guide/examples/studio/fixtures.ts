@@ -14,7 +14,7 @@ export const workspaceViews = [
   { id: "help", label: "Help", icon: "info" },
 ] as const;
 
-export type View = typeof workspaceViews[number]["id"];
+export type View = (typeof workspaceViews)[number]["id"];
 export type Conversation = {
   id: string;
   name: string;
@@ -23,7 +23,7 @@ export type Conversation = {
   time: string;
   summary: string;
   kind: "agent" | "channel";
-  art: "Kai" | "Sol" | Y.AgentVariant;
+  art: Y.AgentVariant;
   color?: Y.AgentColor;
 };
 export type Entry = { id: string; author: string; text: string };
@@ -35,9 +35,10 @@ export const conversations: Conversation[] = [
     role: "Research lead",
     topic: "Morning brief",
     time: "9:41",
-    summary: "I reconciled three of the four readings on my computer and drafted the update. One field sensor entry is still missing a source timestamp, so I paused before publishing.",
+    summary:
+      "I reconciled three of the four readings on my computer and drafted the update. One field sensor entry is still missing a source timestamp, so I paused before publishing.",
     kind: "agent",
-    art: "Kai",
+    art: "arch-sage",
   },
   {
     id: "sol",
@@ -45,9 +46,10 @@ export const conversations: Conversation[] = [
     role: "Evidence review",
     topic: "Observation log",
     time: "Live",
-    summary: "I reconciled the observation log and flagged one delayed station entry for follow-up.",
+    summary:
+      "I reconciled the observation log and flagged one delayed station entry for follow-up.",
     kind: "agent",
-    art: "Sol",
+    art: "pear-ochre",
   },
   {
     id: "noa",
@@ -55,10 +57,11 @@ export const conversations: Conversation[] = [
     role: "Release notes",
     topic: "Weekly release notes",
     time: "Tue",
-    summary: "Weekly release notes are drafted and ready for handoff whenever the morning brief clears.",
+    summary:
+      "Weekly release notes are drafted and ready for handoff whenever the morning brief clears.",
     kind: "agent",
-    art: "wide-oval-top",
-    color: "slate.300",
+    art: "drop-teal",
+    color: "teal",
   },
   {
     id: "release",
@@ -68,7 +71,7 @@ export const conversations: Conversation[] = [
     time: "Mon",
     summary: "Two checks remain before the release.",
     kind: "channel",
-    art: "Sol",
+    art: "pear-ochre",
   },
   {
     id: "field-notes",
@@ -78,15 +81,43 @@ export const conversations: Conversation[] = [
     time: "Fri",
     summary: "Friday’s readings are now in the register.",
     kind: "channel",
-    art: "Kai",
+    art: "arch-sage",
   },
 ];
 
 export const studioFiles = [
-  { id: "brief", name: "Morning brief.md", kind: "Document", owner: "Kai", detail: "Three sources agree on the morning reading. The fourth source is still pending.", size: "4 KB" },
-  { id: "log", name: "Observation log.csv", kind: "Spreadsheet", owner: "Sol", detail: "Date, Observations, Reviewed\nNov 19, 20, 18\nNov 20, 22, 22\nNov 21, 24, 21", size: "12 KB" },
-  { id: "guide", name: "Release checklist.md", kind: "Document", owner: "Kai", detail: "Check the source dates, complete review and prepare the handoff.", size: "2 KB" },
-  { id: "script", name: "validate-observations.ts", kind: "Code", owner: "Sol", detail: "const reviewed = 21;\nconst total = 24;\nreturn reviewed / total;", size: "1 KB" },
+  {
+    id: "brief",
+    name: "Morning brief.md",
+    kind: "Document",
+    owner: "Kai",
+    detail: "Three sources agree on the morning reading. The fourth source is still pending.",
+    size: "4 KB",
+  },
+  {
+    id: "log",
+    name: "Observation log.csv",
+    kind: "Spreadsheet",
+    owner: "Sol",
+    detail: "Date, Observations, Reviewed\nNov 19, 20, 18\nNov 20, 22, 22\nNov 21, 24, 21",
+    size: "12 KB",
+  },
+  {
+    id: "guide",
+    name: "Release checklist.md",
+    kind: "Document",
+    owner: "Kai",
+    detail: "Check the source dates, complete review and prepare the handoff.",
+    size: "2 KB",
+  },
+  {
+    id: "script",
+    name: "validate-observations.ts",
+    kind: "Code",
+    owner: "Sol",
+    detail: "const reviewed = 21;\nconst total = 24;\nreturn reviewed / total;",
+    size: "1 KB",
+  },
 ];
 
 export const commands = [
@@ -95,4 +126,4 @@ export const commands = [
   { id: "folder", label: "New folder" },
 ] as const;
 
-export const options = (...labels: string[]) => labels.map(label => ({ id: label, label }));
+export const options = (...labels: string[]) => labels.map((label) => ({ id: label, label }));

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "honest-reality-tray",
+  "type": "registry:ui",
+  "title": "HonestRealityTray",
+  "description": "Borderless 5x5 × unavailable or stale reality tray with elapsed age and immediate recovery action.",
+  "files": [
+    {
+      "path": "ui/honest-reality-tray.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { HonestRealityTray } from \"@openboa/yogurt/honest-reality-tray\";\n"
+    }
+  ]
+}

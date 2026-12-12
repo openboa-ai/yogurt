@@ -1,5 +1,4 @@
 "use client";
-import { useId } from "react";
 import {
   Button,
   ButtonGroup,
@@ -10,8 +9,13 @@ import {
   Stack,
   Switch,
 } from "@openboa/yogurt";
+import { useId } from "react";
 
 export type Preferences = { digest: "daily" | "weekly"; notify: boolean };
+
+function parseDigest(value: string): Preferences["digest"] | undefined {
+  return value === "daily" || value === "weekly" ? value : undefined;
+}
 
 export function ProjectSettings({
   draft,
@@ -36,11 +40,7 @@ export function ProjectSettings({
       description="Control how and when project updates are delivered."
       action={
         <ButtonGroup label="Settings actions" justify="end">
-          <Button
-            emphasis="quiet"
-            disabled={!dirty || pending}
-            onClick={() => onChange(saved)}
-          >
+          <Button emphasis="quiet" disabled={!dirty || pending} onClick={() => onChange(saved)}>
             Discard
           </Button>
           <Button
@@ -83,12 +83,10 @@ export function ProjectSettings({
                   { id: "daily", label: "Daily" },
                   { id: "weekly", label: "Weekly" },
                 ]}
-                onValueChange={(next) =>
-                  onChange({
-                    ...draft,
-                    digest: next as Preferences["digest"],
-                  })
-                }
+                onValueChange={(next) => {
+                  const digest = parseDigest(next);
+                  if (digest) onChange({ ...draft, digest });
+                }}
               />
             </div>
           </FieldGroup>

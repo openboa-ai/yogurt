@@ -48,54 +48,11 @@
     opacity: var(--yg-reply-waiting, 1);
     white-space: nowrap;
   }
-  .yg-streaming-cursor {
-    display: inline-block;
-    inline-size: .45em;
-    block-size: 1em;
-    margin-inline-start: .15em;
-    vertical-align: -.12em;
-    border-radius: var(--boa-radius-round);
-    background: currentColor;
-    animation: yg-streaming-pulse 1s ease-in-out infinite alternate;
-  }
-  @keyframes yg-streaming-pulse {
-    from { opacity: .4; }
-    to { opacity: 1; }
-  }
   @keyframes yg-reply-word {
     from {
       opacity: 0;
-      transform: translateY(6px);
-      filter: blur(4px);
+      transform: translateY(3px);
     }
-  }
-
-  .yg-thinking {
-    position: relative;
-    box-sizing: border-box;
-    display: inline-flex;
-    width: 64px;
-    height: 40px;
-    align-items: center;
-    justify-content: center;
-    gap: var(--yg-gap-inline);
-    border-radius: var(--yg-radius-card);
-    background: var(--yg-field);
-    color: var(--yg-muted);
-    font: var(--yg-font-label);
-  }
-  .yg-thinking-dots {
-    position: relative;
-    display: flex;
-    gap: 4px;
-    align-items: center;
-  }
-  .yg-thinking-dots i {
-    display: block;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--yg-muted);
   }
 
   .yg-message[data-variant] {
@@ -108,10 +65,10 @@
   .yg-message[data-variant="sent"] .yg-message-content {
     inline-size: fit-content;
     max-inline-size: 100%;
-    border: 1px solid var(--yg-border-subtle);
-    border-radius: var(--boa-radius-feature) var(--boa-radius-feature) var(--boa-radius-small) var(--boa-radius-feature);
+    border: 0;
+    border-radius: var(--yg-radius-card);
     padding: 10px 16px;
-    background: var(--yg-surface);
+    background: var(--yg-z-raised);
   }
   .yg-message-actions {
     display: flex;
@@ -135,27 +92,11 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .yg-streaming-cursor,
-    .yg-streaming-word,
-    .yg-thinking-dots i {
+    .yg-streaming-word {
       animation: none;
     }
     .yg-message-actions {
       transition: none;
-    }
-  }
-  @media (forced-colors: active) {
-    .yg-streaming-cursor {
-      background: CanvasText;
-    }
-    .yg-thinking {
-      border: 1px solid CanvasText;
-    }
-    .yg-thinking-dots {
-      filter: none !important;
-    }
-    .yg-thinking-dots i {
-      background: CanvasText;
     }
   }
 }

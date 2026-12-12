@@ -10,9 +10,7 @@
   ],
   "wide": [
     "table",
-    "data-table",
     "chart",
-    "grid-list",
     "sidebar-layout",
     "agent-sidebar",
     "project-sidebar",
@@ -29,7 +27,11 @@
     "markdown-view",
     "tree",
     "metric-card",
-    "file-drop"
+    "file-drop",
+    "execution-timeline",
+    "context-scope-bar",
+    "budget-guardband",
+    "approval-folio"
   ],
   "wideFamilies": [
     "Blocks"

@@ -27,9 +27,6 @@ const checks = [
   "checks/web-anchored-layers.cjs",
   "checks/web-composer-foundation.cjs",
   "checks/web-spring-input-foundation.cjs",
-  "checks/web-toast-stack-motion.cjs",
-  "checks/web-toast-swipe.cjs",
-  "checks/web-toast-exit.cjs",
   "checks/web-top-spacing.cjs",
   "checks/web-disclosure-motion.cjs",
   "checks/web-restored-motion.cjs",
@@ -65,6 +62,9 @@ const checks = [
   "checks/web-phase23-verify.cjs",
   "checks/web-surface-rubric-gates.cjs",
   "checks/web-v1-foundation.cjs",
+  "checks/web-yogurt-2-atelier.cjs",
+  "checks/web-atelier-invariants.cjs",
+  "checks/web-agent-native.cjs",
 ];
 
 const filters = process.argv.slice(2);
@@ -121,9 +121,7 @@ async function worker() {
   }
 }
 
-await Promise.all(
-  Array.from({ length: Math.min(concurrency, selected.length) }, () => worker()),
-);
+await Promise.all(Array.from({ length: Math.min(concurrency, selected.length) }, () => worker()));
 
 const seconds = ((Date.now() - startedAt) / 1000).toFixed(1);
 if (failures.length > 0) {

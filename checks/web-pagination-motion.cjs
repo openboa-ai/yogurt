@@ -7,8 +7,14 @@ const assert = require("node:assert/strict");
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     for (const width of [320, 1440]) {
-      const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: width === 320 ? "dark" : "light" });
-      await page.goto(pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href + "#pagination");
+      const page = await browser.newPage({
+        viewport: { width, height: 900 },
+        colorScheme: width === 320 ? "dark" : "light",
+      });
+      await page.goto(
+        pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href +
+          "#pagination",
+      );
       const root = page.locator('.specimen[data-component="pagination"]');
       const nav = root.getByRole("navigation", { name: "Pages" });
       const previous = nav.getByRole("button", { name: "Previous" });
@@ -37,12 +43,22 @@ const assert = require("node:assert/strict");
       await page.emulateMedia({ reducedMotion: "reduce" });
       await previous.click();
       assert.equal(await live.innerText(), "3 of 5");
-      assert.equal(await nav.locator(".yg-pagination-value").evaluate(node => getComputedStyle(node).animationName), "none");
+      assert.equal(
+        await nav
+          .locator(".yg-pagination-value")
+          .evaluate((node) => getComputedStyle(node).animationName),
+        "none",
+      );
       assert.equal(await live.getAttribute("aria-live"), "polite");
       await page.close();
     }
-    console.log("Pagination boundaries, keyboard changes, live status and reduced motion verified at 320 and 1440 px.");
+    console.log(
+      "Pagination boundaries, keyboard changes, live status and reduced motion verified at 320 and 1440 px.",
+    );
   } finally {
     await browser.close();
   }
-})().catch(error => { console.error(error); process.exitCode = 1; });
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

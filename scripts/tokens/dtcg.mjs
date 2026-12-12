@@ -14,7 +14,7 @@ function hexToDtcgColor(hex, alpha) {
 function resolveColorHex(brand, token) {
   const [family, step] = token.split(".");
   const hex = brand.color[family]?.[step];
-  if (!hex) throw Error("Unknown color token in DTCG export: " + token);
+  if (!hex) throw Error(`Unknown color token in DTCG export: ${token}`);
   return hex;
 }
 
@@ -61,7 +61,10 @@ export function dtcgTokens(brand, ui) {
 
   const semantic = buildSemanticMap(ui.roles);
   const materials = Object.fromEntries(
-    Object.entries(ui.materials ?? {}).map(([name, overrides]) => [name, buildSemanticMap(overrides)]),
+    Object.entries(ui.materials ?? {}).map(([name, overrides]) => [
+      name,
+      buildSemanticMap(overrides),
+    ]),
   );
 
   const fontWeight = { $type: "fontWeight" };
@@ -87,39 +90,46 @@ export function dtcgTokens(brand, ui) {
     };
   }
 
-  return (
-    JSON.stringify(
-      {
-        $schema: "https://www.designtokens.org/schemas/2025.10/format.json",
-        $description: "OpenBoa Yogurt 1.0 canonical design tokens (W3C DTCG 2025.10).",
-        color,
-        space: dimensionGroup(brand.space),
-        radius: dimensionGroup(brand.radius),
-        control: dimensionGroup(brand.control),
-        container: dimensionGroup(brand.container),
-        layer: Object.fromEntries(
-          Object.entries(brand.layer ?? {}).map(([k, v]) => [k, { $type: "number", $value: v }]),
-        ),
-        typography: {
-          family: {
-            $type: "fontFamily",
-            sans: { $value: [brand.type.family, "Yogurt CJK", "Pretendard Variable", "system-ui", "sans-serif"] },
-            mono: { $value: ["JetBrains Mono", "SF Mono", "ui-monospace", "Menlo", "monospace"] },
+  return `${JSON.stringify(
+    {
+      $schema: "https://www.designtokens.org/schemas/2025.10/format.json",
+      $description:
+        "OpenBoa Yogurt 2.0 (Flat Matte Atelier) canonical design tokens (W3C DTCG 2025.10).",
+      color,
+      space: dimensionGroup(brand.space),
+      radius: dimensionGroup(brand.radius),
+      control: dimensionGroup(brand.control),
+      container: dimensionGroup(brand.container),
+      layer: Object.fromEntries(
+        Object.entries(brand.layer ?? {}).map(([k, v]) => [k, { $type: "number", $value: v }]),
+      ),
+      typography: {
+        family: {
+          $type: "fontFamily",
+          sans: {
+            $value: [
+              brand.type.family,
+              "Yogurt CJK",
+              "Pretendard Variable",
+              "system-ui",
+              "sans-serif",
+            ],
           },
-          weight: fontWeight,
-          size: dimensionGroup(brand.type.size),
-          lineHeight: dimensionGroup(brand.type.lineHeight),
-          letterSpacing,
+          mono: { $value: ["JetBrains Mono", "SF Mono", "ui-monospace", "Menlo", "monospace"] },
         },
-        motion: {
-          duration,
-          easing,
-        },
-        semantic,
-        materials,
+        weight: fontWeight,
+        size: dimensionGroup(brand.type.size),
+        lineHeight: dimensionGroup(brand.type.lineHeight),
+        letterSpacing,
       },
-      null,
-      2,
-    ) + "\n"
-  );
+      motion: {
+        duration,
+        easing,
+      },
+      semantic,
+      materials,
+    },
+    null,
+    2,
+  )}\n`;
 }

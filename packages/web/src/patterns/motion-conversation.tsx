@@ -1,15 +1,143 @@
 "use client";
-import { useId, useLayoutEffect, useRef } from "react";
-import { advanceSprings, snap, springPreset } from "../foundation/spring-motion.js";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { Button } from "../controls/actions.js";
+import { KineticGlyph } from "../controls/atelier.js";
+import { cx } from "../foundation/foundation.js";
+import { MarkdownView } from "./workbench.js";
 
-export function StreamingReply({ value, active = false }: { value: string; active?: boolean }) {
+interface StreamToken {
+  key: string;
+  text: string;
+  whitespace: boolean;
+}
+
+function tokenizeStreamingText(value: string): StreamToken[] {
+  if (!value) return [];
+  const tokens: StreamToken[] = [];
+  let offset = 0;
+  for (const part of value.split(/(\s+)/)) {
+    tokens.push({ key: `w-${offset}`, text: part, whitespace: /\s+/.test(part) });
+    offset += part.length;
+  }
+  return tokens;
+}
+
+export type StreamingReplyStatus = "streaming" | "complete" | "partial" | "interrupted";
+
+export interface StreamingReplyProps {
+  value: string;
+  active?: boolean;
+  /** "plain" = compact animated token box; "markdown" = full-width structured Markdown + steps host. */
+  format?: "plain" | "markdown";
+  fullWidth?: boolean;
+  steps?: ReactNode;
+  status?: StreamingReplyStatus;
+  provenance?: { source: string; asOf?: string };
+  onResume?: () => void;
+  className?: string;
+}
+
+const STREAM_STATUS_LABEL: Record<StreamingReplyStatus, string> = {
+  streaming: "Streaming",
+  complete: "Complete",
+  partial: "Partial output",
+  interrupted: "Interrupted — partial output",
+};
+
+function StreamingReplyFooter({
+  status,
+  provenance,
+  onResume,
+}: {
+  status: StreamingReplyStatus;
+  provenance?: { source: string; asOf?: string };
+  onResume?: () => void;
+}) {
+  const isIncomplete = status === "partial" || status === "interrupted";
+  if (!isIncomplete && !provenance) return null;
+  const glyphVariant = status === "streaming" ? "asterisk" : isIncomplete ? "minus" : "equals";
+  const glyphTone = isIncomplete ? "warning" : status === "streaming" ? "brand" : "neutral";
+  const sourceTail = provenance
+    ? `· ${provenance.source}${provenance.asOf ? ` · ${provenance.asOf}` : ""}`
+    : null;
+  return (
+    <footer className="yg-streaming-foot">
+      <span className="yg-streaming-status" data-status={status}>
+        <KineticGlyph variant={glyphVariant} size={11} tone={glyphTone} />
+        <span>{STREAM_STATUS_LABEL[status]}</span>
+        {sourceTail && <span>{sourceTail}</span>}
+      </span>
+      {isIncomplete && onResume && (
+        <Button emphasis="soft" size="compact" onClick={onResume}>
+          Resume
+        </Button>
+      )}
+    </footer>
+  );
+}
+
+function StructuredStreamingReply({
+  value,
+  active,
+  format,
+  steps,
+  status,
+  provenance,
+  onResume,
+  className,
+}: {
+  value: string;
+  active: boolean;
+  format: "plain" | "markdown";
+  steps?: ReactNode;
+  status: StreamingReplyStatus;
+  provenance?: { source: string; asOf?: string };
+  onResume?: () => void;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cx("yg-streaming-structured", className)}
+      aria-busy={active || undefined}
+      data-status={status}
+    >
+      {steps && <div className="yg-streaming-steps">{steps}</div>}
+      {value ? (
+        format === "markdown" ? (
+          <MarkdownView content={value} />
+        ) : (
+          <p className="yg-streaming-plain">{value}</p>
+        )
+      ) : (
+        <span className="yg-meta">{active ? "Streaming response…" : "No response received."}</span>
+      )}
+      <StreamingReplyFooter status={status} provenance={provenance} onResume={onResume} />
+    </div>
+  );
+}
+
+export function StreamingReply({
+  value,
+  active = false,
+  format = "plain",
+  fullWidth = false,
+  steps,
+  status,
+  provenance,
+  onResume,
+  className,
+}: StreamingReplyProps) {
   const surface = useRef<HTMLDivElement>(null);
   const reply = useRef<HTMLDivElement>(null);
   const wait = useRef<HTMLSpanElement>(null);
   const wasActive = useRef(active);
   const streaming = active || wasActive.current;
+  const resolvedStatus: StreamingReplyStatus = status ?? (active ? "streaming" : "complete");
+  const structured =
+    format === "markdown" || fullWidth || Boolean(steps || provenance || status !== undefined);
 
   useLayoutEffect(() => {
+    if (structured) return;
     const box = surface.current;
     const words = reply.current;
     const thinking = wait.current;
@@ -32,10 +160,25 @@ export function StreamingReply({ value, active = false }: { value: string; activ
     return () => {
       observer.disconnect();
     };
-  }, [active, value]);
+  }, [structured, active, value]);
+
+  if (structured) {
+    return (
+      <StructuredStreamingReply
+        value={value}
+        active={active}
+        format={format}
+        steps={steps}
+        status={resolvedStatus}
+        provenance={provenance}
+        onResume={onResume}
+        className={className}
+      />
+    );
+  }
 
   return (
-    <div ref={surface} className="yg-streaming-shell">
+    <div ref={surface} className={cx("yg-streaming-shell", className)}>
       <div
         className="yg-streaming-reply"
         aria-busy={active || undefined}
@@ -45,98 +188,17 @@ export function StreamingReply({ value, active = false }: { value: string; activ
           {active || value ? "Thinking" : ""}
         </span>
         <div ref={reply} className="yg-streaming-body">
-          {value &&
-            value.split(/(\s+)/).map((part, index) =>
-              /\s+/.test(part) ? (
-                part
-              ) : (
-                <span className="yg-streaming-word" key={index}>
-                  {part}
-                </span>
-              ),
-            )}
+          {tokenizeStreamingText(value).map((token) =>
+            token.whitespace ? (
+              token.text
+            ) : (
+              <span className="yg-streaming-word" key={token.key}>
+                {token.text}
+              </span>
+            ),
+          )}
         </div>
       </div>
-    </div>
-  );
-}
-
-export function ThinkingIndicator({
-  label = "Thinking",
-  active = true,
-}: {
-  label?: string;
-  active?: boolean;
-}) {
-  const filter = useId();
-  const node = useRef<HTMLSpanElement>(null);
-
-  useLayoutEffect(() => {
-    if (!active || !node.current) return;
-    const dots = Array.from(node.current.querySelectorAll("i"));
-    const axes = dots.map(() => springPreset(0, "snappy"));
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    let clock = 0;
-    let previous = performance.now();
-    let hop = 0.3;
-    let index = 0;
-
-    function tick(time: number) {
-      const elapsed = Math.min(1 / 30, (time - previous) / 1000);
-      previous = time;
-      clock += elapsed;
-      if (clock >= hop) {
-        axes[index % axes.length].velocity = -95;
-        index++;
-        hop += index % axes.length ? 0.16 : 0.46;
-      }
-      advanceSprings(axes, elapsed);
-      dots.forEach((dot, i) => {
-        dot.style.translate = `0 ${axes[i].position}px`;
-      });
-      frame = requestAnimationFrame(tick);
-    }
-
-    function sync() {
-      cancelAnimationFrame(frame);
-      if (media.matches) {
-        axes.forEach((axis) => snap(axis, 0));
-        dots.forEach((dot) => dot.style.removeProperty("translate"));
-      } else {
-        previous = performance.now();
-        frame = requestAnimationFrame(tick);
-      }
-    }
-
-    sync();
-    media.addEventListener("change", sync);
-    return () => {
-      cancelAnimationFrame(frame);
-      media.removeEventListener("change", sync);
-    };
-  }, [active]);
-
-  if (!active) return null;
-  return (
-    <div className="yg-thinking" role="status" aria-label={label}>
-      <svg width="0" height="0" aria-hidden="true" focusable="false">
-        <defs>
-          <filter id={filter}>
-            <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur" />
-            <feColorMatrix
-              in="blur"
-              mode="matrix"
-              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"
-            />
-          </filter>
-        </defs>
-      </svg>
-      <span ref={node} className="yg-thinking-dots" aria-hidden="true" style={{ filter: `url(#${filter})` }}>
-        <i />
-        <i />
-        <i />
-      </span>
     </div>
   );
 }

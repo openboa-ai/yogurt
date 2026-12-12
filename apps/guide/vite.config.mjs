@@ -1,8 +1,8 @@
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
-import { canonicalGuideUrl } from "./guide-routes.mjs";
 import { generateTokens } from "../../scripts/tokens/generate.mjs";
+import { canonicalGuideUrl } from "./guide-routes.mjs";
 
 const repo = fileURLToPath(new URL("../..", import.meta.url));
 const root = resolve(repo, "apps/guide/vite");
@@ -12,7 +12,9 @@ function watchTokens() {
   return {
     name: "yogurt-shared-tokens",
     apply: "serve",
-    configureServer(server) { server.watcher.add(directory); },
+    configureServer(server) {
+      server.watcher.add(directory);
+    },
     handleHotUpdate({ file }) {
       if (dirname(file) === directory) generateTokens();
     },
@@ -20,15 +22,20 @@ function watchTokens() {
 }
 
 function guideRoutes() {
-  const configure = (server) => server.middlewares.use((request, _response, next) => {
-    const url = new URL(request.url || "/", "http://localhost");
-    if (canonicalGuideUrl(url)) request.url = "/index.html" + url.search;
-    next();
-  });
+  const configure = (server) =>
+    server.middlewares.use((request, _response, next) => {
+      const url = new URL(request.url || "/", "http://localhost");
+      if (canonicalGuideUrl(url)) request.url = `/index.html${url.search}`;
+      next();
+    });
   return {
     name: "yogurt-guide-routes",
-    configureServer(server) { configure(server); },
-    configurePreviewServer(server) { configure(server); },
+    configureServer(server) {
+      configure(server);
+    },
+    configurePreviewServer(server) {
+      configure(server);
+    },
   };
 }
 
@@ -38,10 +45,15 @@ export default defineConfig({
   publicDir: resolve(repo, "site"),
   appType: "mpa",
   plugins: [guideRoutes(), watchTokens()],
-  resolve: { alias: [
-    { find: /^@openboa\/yogurt\/motion-patterns$/, replacement: resolve(repo, "packages/web/src/patterns/motion-patterns.ts") },
-    { find: /^@openboa\/yogurt$/, replacement: resolve(repo, "packages/web/src/index.ts") },
-  ] },
+  resolve: {
+    alias: [
+      { find: /^@openboa\/yogurt$/, replacement: resolve(repo, "packages/web/src/index.ts") },
+      {
+        find: /^@openboa\/yogurt\/agent-kit$/,
+        replacement: resolve(repo, "packages/web/src/agent-kit.ts"),
+      },
+    ],
+  },
   optimizeDeps: {
     include: ["react", "react/jsx-runtime", "react-dom", "react-dom/client"],
   },

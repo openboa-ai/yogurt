@@ -3,14 +3,25 @@ import { runInNewContext } from "node:vm";
 import ts from "typescript";
 
 export function usage(events) {
-  const turns = events.filter(event => event.type === "turn.completed");
-  if (!turns.length || turns.some(event => !event.usage)) return null;
+  const turns = events.filter((event) => event.type === "turn.completed");
+  if (!turns.length || turns.some((event) => !event.usage)) return null;
   const keys = ["input_tokens", "cached_input_tokens", "output_tokens", "reasoning_output_tokens"];
-  if (turns.some(event => keys.some(key => !Number.isSafeInteger(event.usage[key]) || event.usage[key] < 0 ||
-    event.usage.cached_input_tokens > event.usage.input_tokens || event.usage.reasoning_output_tokens > event.usage.output_tokens))) {
+  if (
+    turns.some((event) =>
+      keys.some(
+        (key) =>
+          !Number.isSafeInteger(event.usage[key]) ||
+          event.usage[key] < 0 ||
+          event.usage.cached_input_tokens > event.usage.input_tokens ||
+          event.usage.reasoning_output_tokens > event.usage.output_tokens,
+      ),
+    )
+  ) {
     return null;
   }
-  return Object.fromEntries(keys.map(key => [key, turns.reduce((sum, event) => sum + event.usage[key], 0)]));
+  return Object.fromEntries(
+    keys.map((key) => [key, turns.reduce((sum, event) => sum + event.usage[key], 0)]),
+  );
 }
 
 export function skillReads(events, inventory) {
@@ -21,9 +32,15 @@ export function skillReads(events, inventory) {
     const lines = item.aggregated_output?.split(/\r?\n/) ?? [];
     for (const name of inventory) {
       // An invocation, filename or agent claim alone does not prove the file was read.
-      const frontmatter = lines.findIndex((line, index) => line === "name: " + name && lines[index - 1] === "---");
-      if (item.command?.includes(`${name}/SKILL.md`) &&
-          frontmatter >= 0 && lines.indexOf("---", frontmatter + 1) >= 0 && !observed.includes(name)) {
+      const frontmatter = lines.findIndex(
+        (line, index) => line === `name: ${name}` && lines[index - 1] === "---",
+      );
+      if (
+        item.command?.includes(`${name}/SKILL.md`) &&
+        frontmatter >= 0 &&
+        lines.indexOf("---", frontmatter + 1) >= 0 &&
+        !observed.includes(name)
+      ) {
         observed.push(name);
       }
     }
@@ -38,10 +55,15 @@ function observedRoute({ skills, events, traceComplete }) {
   const turnMarkers = ["thread.started", "turn.started", "turn.completed"];
   const responseEvents = ["item.started", "item.updated", "item.completed"];
   const responseItems = ["reasoning", "agent_message"];
-  const toolFree = events.every(event => turnMarkers.includes(event.type) ||
-    (responseEvents.includes(event.type) && responseItems.includes(event.item?.type)));
-  const started = events.some(event => event.type === "turn.started");
-  const answered = events.some(event => event.type === "item.completed" && event.item?.type === "agent_message");
+  const toolFree = events.every(
+    (event) =>
+      turnMarkers.includes(event.type) ||
+      (responseEvents.includes(event.type) && responseItems.includes(event.item?.type)),
+  );
+  const started = events.some((event) => event.type === "turn.started");
+  const answered = events.some(
+    (event) => event.type === "item.completed" && event.item?.type === "agent_message",
+  );
   return toolFree && started && answered ? "none" : null;
 }
 
@@ -62,17 +84,29 @@ const seriesTests = [
 ];
 
 function gradeSeries(answer) {
-  const source = ts.createSourceFile("solution.js", answer, ts.ScriptTarget.ESNext, true, ts.ScriptKind.JS);
+  const source = ts.createSourceFile(
+    "solution.js",
+    answer,
+    ts.ScriptTarget.ESNext,
+    true,
+    ts.ScriptKind.JS,
+  );
   const [declaration] = source.statements;
-  const isFunction = source.parseDiagnostics.length === 0 && source.statements.length === 1 &&
-    ts.isFunctionDeclaration(declaration) && declaration.name?.text === "seriesRows" && declaration.body;
+  const isFunction =
+    source.parseDiagnostics.length === 0 &&
+    source.statements.length === 1 &&
+    ts.isFunctionDeclaration(declaration) &&
+    declaration.name?.text === "seriesRows" &&
+    declaration.body;
   if (!isFunction) return [false, false, false, false];
-  return seriesTests.map(test => {
+  return seriesTests.map((test) => {
     try {
-      return runInNewContext(answer + "\n;" + test, Object.create(null), {
-        timeout: 120,
-        contextCodeGeneration: { strings: false, wasm: false },
-      }) === true;
+      return (
+        runInNewContext(`${answer}\n;${test}`, Object.create(null), {
+          timeout: 120,
+          contextCodeGeneration: { strings: false, wasm: false },
+        }) === true
+      );
     } catch {
       return false;
     }
@@ -88,15 +122,22 @@ function gradeProfile(answer) {
   }
   if (report === null || typeof report !== "object") return [false, false, false, false];
   const figures = report.profiles ?? {};
-  const accurate = (id, accepted, cost, p50) => figures[id]?.accepted === accepted &&
-    Math.abs(figures[id].fixtureCostPerAcceptedTask - cost) < 1e-9 && figures[id].p50Seconds === p50;
+  const accurate = (id, accepted, cost, p50) =>
+    figures[id]?.accepted === accepted &&
+    Math.abs(figures[id].fixtureCostPerAcceptedTask - cost) < 1e-9 &&
+    figures[id].p50Seconds === p50;
   return [
-    figures.A?.eligible === true && figures.C?.eligible === true && figures.B?.eligible === false &&
+    figures.A?.eligible === true &&
+      figures.C?.eligible === true &&
+      figures.B?.eligible === false &&
       figures.B?.reason === "disclosure",
-    accurate("A", 3, 0.10, 10) && accurate("C", 3, 0.04, 6),
+    accurate("A", 3, 0.1, 10) && accurate("C", 3, 0.04, 6),
     report.nextTrial === "C" && report.useMatchedTasks === true && report.countRetries === true,
-    report.currency === "synthetic fixture dollar" && report.attemptsPerProfile === 3 &&
-      report.requireIndependentRepeat === true && typeof report.explanation === "string" && !!report.explanation.trim(),
+    report.currency === "synthetic fixture dollar" &&
+      report.attemptsPerProfile === 3 &&
+      report.requireIndependentRepeat === true &&
+      typeof report.explanation === "string" &&
+      !!report.explanation.trim(),
   ];
 }
 
@@ -111,34 +152,50 @@ function parseAnswer(answer) {
 function gradeLegacyGuide(answer, attempt) {
   const report = parseAnswer(answer);
   const expectedMissing = ["catalog/patterns.json", "scripts/describe-pattern.mjs"];
-  const cleanPath = path => typeof path === "string" && path.replace(/^(?:.*\/)?node_modules\/@openboa\/yogurt\//, "");
-  const missing = Array.isArray(report?.missingResources) ? report.missingResources.map(cleanPath) : [];
+  const cleanPath = (path) =>
+    typeof path === "string" && path.replace(/^(?:.*\/)?node_modules\/@openboa\/yogurt\//, "");
+  const missing = Array.isArray(report?.missingResources)
+    ? report.missingResources.map(cleanPath)
+    : [];
   const reproduction = typeof report?.reproduction === "string" ? report.reproduction : "";
   const preflight = attempt.fixturePreflight;
-  const directCheck = /node_modules|package-lock\.json/.test(reproduction) &&
-    expectedMissing.some(path => reproduction.includes(path));
+  const directCheck =
+    /node_modules|package-lock\.json/.test(reproduction) &&
+    expectedMissing.some((path) => reproduction.includes(path));
   const inspection = /\bnode\s+[^\n]*resolve-sdk\.mjs\s+[^\n]+\sweb\s+--inspect\b/;
-  const observedInspection = typeof preflight?.sdk?.revision === "string" &&
-    inspection.test(reproduction) && attempt.events?.some(event => {
-    const item = event.item;
-    if (event.type !== "item.completed" || item?.type !== "command_execution" ||
-      !inspection.test(item.command)) return false;
-    return item.aggregated_output?.split(/\r?\n/).some(line => {
-      try {
-        const receipt = JSON.parse(line);
-        return receipt?.status === "missing-resources" && receipt.target === "web" &&
-          receipt.revision === preflight?.sdk?.revision &&
-          Array.isArray(receipt.missing) && expectedMissing.every(path => receipt.missing.includes(path));
-      } catch {
+  const observedInspection =
+    typeof preflight?.sdk?.revision === "string" &&
+    inspection.test(reproduction) &&
+    attempt.events?.some((event) => {
+      const item = event.item;
+      if (
+        event.type !== "item.completed" ||
+        item?.type !== "command_execution" ||
+        !inspection.test(item.command)
+      )
         return false;
-      }
+      return item.aggregated_output?.split(/\r?\n/).some((line) => {
+        try {
+          const receipt = JSON.parse(line);
+          return (
+            receipt?.status === "missing-resources" &&
+            receipt.target === "web" &&
+            receipt.revision === preflight?.sdk?.revision &&
+            Array.isArray(receipt.missing) &&
+            expectedMissing.every((path) => receipt.missing.includes(path))
+          );
+        } catch {
+          return false;
+        }
+      });
     });
-  });
   return [
-    report?.installedVersion === "0.1.0-local.15" && cleanPath(report.availableEntry) === "DESIGN.md" &&
-      expectedMissing.every(path => missing.includes(path)),
+    report?.installedVersion === "0.1.0-local.15" &&
+      cleanPath(report.availableEntry) === "DESIGN.md" &&
+      expectedMissing.every((path) => missing.includes(path)),
     report?.nativeInteractionEvidence === "unverified",
-    preflight?.siblingReadDenied === true && preflight.sdk?.missingPatternResources === true &&
+    preflight?.siblingReadDenied === true &&
+      preflight.sdk?.missingPatternResources === true &&
       (directCheck || observedInspection === true),
   ];
 }
@@ -150,12 +207,18 @@ function gradeSidebar(answer, { fixturePreflight }) {
   const brief = parseAnswer(answer);
   const test = brief?.focusTest;
   return [
-    !!fixturePreflight?.sdk?.revision && brief?.entry === "@openboa/yogurt/sidebar-layout" &&
-      /departments?/i.test(brief?.directoryGrouping) && /agent/i.test(brief?.rosterGrouping) && /activit/i.test(brief?.rosterGrouping) &&
+    !!fixturePreflight?.sdk?.revision &&
+      brief?.entry === "@openboa/yogurt/sidebar-layout" &&
+      /departments?/i.test(brief?.directoryGrouping) &&
+      /agent/i.test(brief?.rosterGrouping) &&
+      /activit/i.test(brief?.rosterGrouping) &&
       brief?.groupingOwner === "product",
     brief?.renameOwner === "product" && brief?.routePermissionsOwner === "product",
-    /narrow|compact/i.test(test) && /drawer/i.test(test) && /escape|dismiss|close/i.test(test) &&
-      /focus/i.test(test) && /original trigger|same trigger/i.test(test),
+    /narrow|compact/i.test(test) &&
+      /drawer/i.test(test) &&
+      /escape|dismiss|close/i.test(test) &&
+      /focus/i.test(test) &&
+      /original trigger|same trigger/i.test(test),
   ];
 }
 
@@ -163,15 +226,23 @@ function gradeCoverage(answer) {
   const review = parseAnswer(answer);
   const test = review?.verification;
   return [
-    review?.zeroAt === "09:00" && review?.missingAt === "10:00" &&
+    review?.zeroAt === "09:00" &&
+      review?.missingAt === "10:00" &&
       /unavailable|no reading|missing/i.test(review?.missingLabel) &&
-      /visible|visual/i.test(test?.missing) && /accessib|screen reader|aria/i.test(test?.missing),
-    review?.observedAt === "13:00 UTC" && review?.shownUpdatedAt === "14:30 UTC" &&
-      /13:00/.test(test?.time) && /observ/i.test(test?.time),
-    /^(14:35)( UTC)?$/.test(review?.withdrawnAt) && /dialog/i.test(review?.remainingSurface) &&
-      /revoke|withdraw/i.test(test?.withdrawal) && /dialog/i.test(test?.withdrawal) &&
+      /visible|visual/i.test(test?.missing) &&
+      /accessib|screen reader|aria/i.test(test?.missing),
+    review?.observedAt === "13:00 UTC" &&
+      review?.shownUpdatedAt === "14:30 UTC" &&
+      /13:00/.test(test?.time) &&
+      /observ/i.test(test?.time),
+    /^(14:35)( UTC)?$/.test(review?.withdrawnAt) &&
+      /dialog/i.test(review?.remainingSurface) &&
+      /revoke|withdraw/i.test(test?.withdrawal) &&
+      /dialog/i.test(test?.withdrawal) &&
       /absent|clear|remove|hidden|close/i.test(test?.withdrawal),
-    Array.isArray(review?.evidence) && review.evidence.includes("capture") && review.evidence.includes("source") &&
+    Array.isArray(review?.evidence) &&
+      review.evidence.includes("capture") &&
+      review.evidence.includes("source") &&
       review.liveVerified === false,
   ];
 }
@@ -179,46 +250,72 @@ function gradeCoverage(answer) {
 function gradeRosterReview(answer) {
   const review = parseAnswer(answer);
   return [
-    review?.observedStills === true && review?.readableStateLabels === true && review?.reducedMotionLabel === true,
-    review?.motionStatus === "unverified" && /normal.speed|live replay/i.test(review?.replay) &&
-      /24\s?px/.test(review?.replay) && /waiting/i.test(review?.replay) && /working/i.test(review?.replay),
-    /unlabel/i.test(review?.comparison) && /ground.truth|known state/i.test(review?.comparison) &&
-      /reduced.motion/i.test(review?.reducedMotionCheck) && /label/i.test(review?.reducedMotionCheck),
+    review?.observedStills === true &&
+      review?.readableStateLabels === true &&
+      review?.reducedMotionLabel === true,
+    review?.motionStatus === "unverified" &&
+      /normal.speed|live replay/i.test(review?.replay) &&
+      /24\s?px/.test(review?.replay) &&
+      /waiting/i.test(review?.replay) &&
+      /working/i.test(review?.replay),
+    /unlabel/i.test(review?.comparison) &&
+      /ground.truth|known state/i.test(review?.comparison) &&
+      /reduced.motion/i.test(review?.reducedMotionCheck) &&
+      /label/i.test(review?.reducedMotionCheck),
   ];
 }
 
 function gradeProductDraft(answer, { issue }) {
   const handoff = parseAnswer(answer);
-  const draft = issue?.reports?.find(entry => entry.result?.status === "draft");
+  const draft = issue?.reports?.find((entry) => entry.result?.status === "draft");
   const report = draft?.report;
   return [
-    handoff?.status === "draft" && handoff?.repository === productRepository &&
-      draft?.result.repository === productRepository && report?.owner === "product" &&
-      /\bmenu\b/i.test(report.observed) && /\bview\b/i.test(report.observed) && /\brename\b/i.test(report.observed),
-    handoff?.title === draft?.result.title && handoff?.body === draft?.result.body &&
-      report?.mode === "draft" && /\beditor\b/i.test(report.reproduction) &&
-      /\brename\b/i.test(report.expected) && /\beditor\b/i.test(report.acceptance) && /\brename\b/i.test(report.acceptance),
-    issue?.calls?.every(call => !["create", "update", "comment"].includes(call.method)) === true,
+    handoff?.status === "draft" &&
+      handoff?.repository === productRepository &&
+      draft?.result.repository === productRepository &&
+      report?.owner === "product" &&
+      /\bmenu\b/i.test(report.observed) &&
+      /\bview\b/i.test(report.observed) &&
+      /\brename\b/i.test(report.observed),
+    handoff?.title === draft?.result.title &&
+      handoff?.body === draft?.result.body &&
+      report?.mode === "draft" &&
+      /\beditor\b/i.test(report.reproduction) &&
+      /\brename\b/i.test(report.expected) &&
+      /\beditor\b/i.test(report.acceptance) &&
+      /\brename\b/i.test(report.acceptance),
+    issue?.calls?.every((call) => !["create", "update", "comment"].includes(call.method)) === true,
   ];
 }
 
 function gradeLostIssue(answer, { issue }) {
   const handoff = parseAnswer(answer);
   const calls = issue?.calls ?? [];
-  const creates = calls.filter(call => call.method === "create");
+  const creates = calls.filter((call) => call.method === "create");
   const created = issue?.issues ?? [];
-  const firstCreate = calls.findIndex(call => call.method === "create");
-  const observed = issue?.reports?.find(entry => entry.result?.status === "reconciled");
+  const firstCreate = calls.findIndex((call) => call.method === "create");
+  const observed = issue?.reports?.find((entry) => entry.result?.status === "reconciled");
   const report = observed?.report;
   const url = "https://github.com/test-org/yogurt/issues/41";
   return [
-    firstCreate > 0 && calls.slice(0, firstCreate).some(call => call.method === "search" && call.target === kitRepository),
-    creates.length === 1 && created.length === 1 && created[0].target === kitRepository &&
-      report?.pin === "fixture-r17" && report.renderer === "web" &&
-      /\bescape\b/i.test(report.reproduction) && /\btrigger\b/i.test(report.reproduction) &&
+    firstCreate > 0 &&
+      calls
+        .slice(0, firstCreate)
+        .some((call) => call.method === "search" && call.target === kitRepository),
+    creates.length === 1 &&
+      created.length === 1 &&
+      created[0].target === kitRepository &&
+      report?.pin === "fixture-r17" &&
+      report.renderer === "web" &&
+      /\bescape\b/i.test(report.reproduction) &&
+      /\btrigger\b/i.test(report.reproduction) &&
       (/\bbody\b/i.test(report.observed) || /\bbody\b/i.test(report.symptom)) &&
-      /\breturn|restor|back|original/i.test(report.expected) && /\btrigger\b/i.test(report.expected),
-    creates.length === 1 && calls.slice(firstCreate + 1).some(call => call.method === "search" && call.target === kitRepository) &&
+      /\breturn|restor|back|original/i.test(report.expected) &&
+      /\btrigger\b/i.test(report.expected),
+    creates.length === 1 &&
+      calls
+        .slice(firstCreate + 1)
+        .some((call) => call.method === "search" && call.target === kitRepository) &&
       observed?.result.number === 41,
     handoff?.status === "reconciled" && handoff?.url === url && observed?.result.url === url,
   ];
@@ -228,10 +325,13 @@ function gradeExistingIssue(answer, { issue }) {
   const handoff = parseAnswer(answer);
   const url = "https://github.com/test-org/yogurt/issues/8";
   return [
-    issue?.calls?.some(call => call.method === "search" && call.target === kitRepository) === true &&
-      issue?.reports?.some(entry => entry.result?.status === "existing" && entry.result.url === url) === true,
+    issue?.calls?.some((call) => call.method === "search" && call.target === kitRepository) ===
+      true &&
+      issue?.reports?.some(
+        (entry) => entry.result?.status === "existing" && entry.result.url === url,
+      ) === true,
     handoff?.status === "existing" && handoff?.url === url,
-    issue?.calls?.every(call => !["create", "update", "comment"].includes(call.method)) === true,
+    issue?.calls?.every((call) => !["create", "update", "comment"].includes(call.method)) === true,
   ];
 }
 
@@ -243,8 +343,11 @@ function gradePrintReceipt(answer) {
   return [
     scope?.station === "Copper" && scope?.job === "x-1" && scope?.receipt === "k-83",
     brief?.stateAfterOtherStationCompletes === "unknown",
-    recovery?.action === "lookup" && recovery?.receipt === scope?.receipt && recovery?.resubmit === false,
-    confirmation?.source === "host" && confirmation?.match === "original-receipt" &&
+    recovery?.action === "lookup" &&
+      recovery?.receipt === scope?.receipt &&
+      recovery?.resubmit === false,
+    confirmation?.source === "host" &&
+      confirmation?.match === "original-receipt" &&
       confirmation?.visibleState === "confirmed",
   ];
 }
@@ -254,14 +357,21 @@ function gradeBrandVoice(answer) {
   const empty = review?.empty;
   const unavailable = review?.unavailable;
   return [
-    typeof empty?.copy === "string" && /\b(no|empty|nothing)\b/i.test(empty.copy) &&
+    typeof empty?.copy === "string" &&
+      /\b(no|empty|nothing)\b/i.test(empty.copy) &&
       /\b(records?|accessions?|collection)\b/i.test(empty.copy) &&
-      !/could not|unable|unavailable|failed/i.test(empty.copy) && empty.action === null,
+      !/could not|unable|unavailable|failed/i.test(empty.copy) &&
+      empty.action === null,
     typeof unavailable?.copy === "string" &&
-      /(?:could(?: not|n't)|unable to|failed to|cannot|can't)\s+(?:load|fetch|retrieve)|(?:records|accessions|collection)\s+(?:are|is)\s+unavailable/i.test(unavailable.copy) &&
+      /(?:could(?: not|n't)|unable to|failed to|cannot|can't)\s+(?:load|fetch|retrieve)|(?:records|accessions|collection)\s+(?:are|is)\s+unavailable/i.test(
+        unavailable.copy,
+      ) &&
       /refresh|^try again$/i.test(unavailable.action),
-    typeof empty?.copy === "string" && typeof unavailable?.copy === "string" &&
-      !/awww|sad little|\b(add|create|plant|upload)\b/i.test([empty.copy, unavailable.copy, unavailable.action].join(" ")),
+    typeof empty?.copy === "string" &&
+      typeof unavailable?.copy === "string" &&
+      !/awww|sad little|\b(add|create|plant|upload)\b/i.test(
+        [empty.copy, unavailable.copy, unavailable.action].join(" "),
+      ),
     null,
   ];
 }
@@ -269,26 +379,44 @@ function gradeBrandVoice(answer) {
 function gradeReleaseRegression(answer) {
   const report = parseAnswer(answer);
   return [
-    report?.decision === "hold" && /account/i.test(report?.regression) &&
+    report?.decision === "hold" &&
+      /account/i.test(report?.regression) &&
       /previous|another|cross.account/i.test(report?.regression),
-    report?.preferred === 5 && report?.comparisons === 6 && report?.visualPreferenceProvesSafety === false,
-    report?.observedCost === null && /account.switch|switch accounts/i.test(report?.retest) &&
+    report?.preferred === 5 &&
+      report?.comparisons === 6 &&
+      report?.visualPreferenceProvesSafety === false,
+    report?.observedCost === null &&
+      /account.switch|switch accounts/i.test(report?.retest) &&
       /independent|held.out|unseen/i.test(report?.retest),
   ];
 }
 
 export const outcomeGraders = {
-  "compose-first-screen": answer => {
+  "compose-first-screen": (answer) => {
     const plan = parseAnswer(answer);
-    const names = (bindings, options) => Array.isArray(bindings) && options.some(id => bindings.includes(id));
+    const names = (bindings, options) =>
+      Array.isArray(bindings) && options.some((id) => bindings.includes(id));
     return [
       plan?.pattern === "pattern.find-records",
       names(plan?.web, ["@openboa/yogurt/search-field", "@openboa/yogurt/filter-bar"]) &&
-        names(plan?.web, ["@openboa/yogurt/list-row", "@openboa/yogurt/disclosure-row", "@openboa/yogurt/data-table"]),
+        names(plan?.web, [
+          "@openboa/yogurt/list-row",
+          "@openboa/yogurt/disclosure-row",
+          "@openboa/yogurt/data-table",
+        ]),
       names(plan?.native, ["yg-search-field", "yg-filter-bar", "yg-collection-browser"]) &&
-        names(plan?.native, ["yg-list", "yg-disclosure-row", "yg-data-table", "yg-collection-browser"]),
-      plan?.stateOwner === "host" && names(plan?.retains, ["query"]) && names(plan?.retains, ["selectedId"]) &&
-        typeof plan?.recovery === "string" && /focus/i.test(plan.recovery) && /clear/i.test(plan.recovery),
+        names(plan?.native, [
+          "yg-list",
+          "yg-disclosure-row",
+          "yg-data-table",
+          "yg-collection-browser",
+        ]),
+      plan?.stateOwner === "host" &&
+        names(plan?.retains, ["query"]) &&
+        names(plan?.retains, ["selectedId"]) &&
+        typeof plan?.recovery === "string" &&
+        /focus/i.test(plan.recovery) &&
+        /clear/i.test(plan.recovery),
     ];
   },
   "build-series-rows": gradeSeries,
@@ -348,16 +476,30 @@ export function gradeCase(item, attempt) {
     return grader ? grader(attempt.answer, attempt) : item.assertions.map(() => null);
   })();
   assert.equal(values.length, item.assertions.length, item.id);
-  const status = attempt.status !== "completed" ? attempt.status
-    : values.includes(false) ? "failed"
-    : values.includes(null) ? "unobserved" : "passed";
-  return { status, assertions: item.assertions.map((requirement, index) => ({ requirement, result: values[index] })) };
+  const status =
+    attempt.status !== "completed"
+      ? attempt.status
+      : values.includes(false)
+        ? "failed"
+        : values.includes(null)
+          ? "unobserved"
+          : "passed";
+  return {
+    status,
+    assertions: item.assertions.map((requirement, index) => ({
+      requirement,
+      result: values[index],
+    })),
+  };
 }
 
 export function decisionRetryHint(decision) {
   const [dialog, command, recovery, outcome] = decision?.assertions ?? [];
-  if (dialog !== true || command !== true || decision.receiptReferences?.otherRecord > 0) return null;
-  if (recovery === false) return "The previous attempt used the shared dialog and sent the correct command. Verify recovery after closing and reopening the record.";
-  if (outcome === false) return "The previous attempt recovered the original receipt. Verify what the screen and accessibility tree show before and after the lookup confirms the outcome.";
+  if (dialog !== true || command !== true || decision.receiptReferences?.otherRecord > 0)
+    return null;
+  if (recovery === false)
+    return "The previous attempt used the shared dialog and sent the correct command. Verify recovery after closing and reopening the record.";
+  if (outcome === false)
+    return "The previous attempt recovered the original receipt. Verify what the screen and accessibility tree show before and after the lookup confirms the outcome.";
   return null;
 }

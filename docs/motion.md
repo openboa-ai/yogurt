@@ -11,31 +11,14 @@ Use motion to make input, changes and current work legible. The [component motio
 | Conversation | Preserve draft and scroll position. Use text to report the host's current state. |
 | Reduced motion | Keep meaning, focus and input feedback available with travel and repeated animation removed. |
 
-The catalog assigns each of the 139 entries one primary motion role. Shared controls keep that behavior in composed screens. Foundations, reading text and figures with fixed meaning stay in place. Editing and selection keep the active value readable immediately, and a motion cue settles around it. Choose a host result before presenting success or failure. A directly manipulated item stays coupled to the drag until release, even when animated settling is reduced.
+The catalog assigns each entry one primary motion role. Shared controls keep that behavior in composed screens. Foundations, reading text and figures with fixed meaning stay in place. Editing and selection keep the active value readable immediately, and a motion cue settles around it. Choose a host result before presenting success or failure. A directly manipulated item stays coupled to the drag until release, even when animated settling is reduced.
 
-Web controls reuse the motion roles in `design/tokens/ui.json`. Ordinary feedback uses 110 ms for a press or short exit, 160 ms for anchored reveals, 220 ms for travel and 260 ms for a large layer entering. Switch travel uses the 180 ms standard curve, and the loading placeholder sweeps from full to half opacity over 1,000 ms in each direction. Interaction state updates immediately while the visual change catches up. During a drag, the pointer drives the motion and settling resumes after release. Closing layers restore focus and become inert as their exit plays.
+Web controls reuse the motion roles in `design/tokens/ui.json`. Ordinary feedback uses 110 ms for a press or short exit, 160 ms for anchored reveals, 220 ms for travel and 260 ms for a large layer entering. Causal transitions are built-in defaults at meaningful visual boundaries—never bolted onto separate demo buttons: Day ↔ Night appearance and material toggles sweep via a global `4px`-pitch `4×4` Ordered Bayer micro-dot wipe (`runViewportShutter`, 460 ms, `320px` smoothstep frontier), `Tabs` panels and route swaps default to 2D Canvas 8-glyph curtains (`CausalShutter mode="optical"`, 270 ms), brand and service marks enter in Organic Solid and automatically sweep into Geometric Monotone via `11×11` quantized tile shutters (460 ms), spring carriages run at 120fps (`snappy` / `smooth` / `gentle`), and every idle surface sits at 0% ambient animation.
 
-## Eye and body motion
+## Living Culture Soft-Body Physics & Optical Peripheral Props (12×8 Matrix)
 
-The current avatar uses [six authored clips](../design/assets/agents/avatar-motion.json) for its body and two eyes. Direction, posture and rhythm distinguish the states.
+The unified `AgentAvatar` (`LivingCultureAvatar`) composes twelve distinct sculptural organic forms (`arch`, `pear`, `dome`, `drop`, `mound`, `puff`, `cloud`, `sprout`, `pebble`, `clover`, `ghost`, `star`) paired with eight calibrated matte mineral pigments (`sage`, `ochre`, `coral`, `teal`, `violet`, `rose`, `sky`, `moss`) for 96 deterministic unnamed cultures driven by 120fps volume-preserving soft-body physics, form-specific buoyancy/agility, spring-lagged secondary contour follow-through, asymmetric eye acting, tactile click pokes, and a dynamic ground contact shadow across six causal states (`ready`, `thinking`, `working`, `waiting`, `blocked`, `done`).
 
-| State | Timing and gesture |
-| --- | --- |
-| Ready | An 11.16-second loop holds its stance, gives a soft double blink, then checks one side and later the other. |
-| Thinking | Over 5.64 seconds the eyes pause overhead, travel to the right edge, disappear during a centered turn, and return from the left. A brief squint leads into a slightly asymmetric upward look. |
-| Working | In a 6.16-second loop the round eyes read in quick passes with short resets to the start of each line. The body stays low and close to level as it follows the eyes across. |
-| Waiting | In a 6.42-second loop the wide-open eyes lead the body as it slides and leans to the left and then to the right. Each side holds for just over a second before the character blinks and looks ahead. |
-| Blocked | Over 4.32 seconds a short flinch gives way to a droop, followed by a slower second sink and a long hold. The two X eyes appear during the first drop and stay low. |
-| Finished | Over 4.27 seconds a taller spring and a smaller rebound share a distinct landing between them. A closed-eye frame leads into two rounded arches with the stroke weight of the Blocked eyes. The arches rise at both peaks and move with the sway at the same weight. |
+Every avatar body remains permanently organic solid—never dot-matrixed or fragmented—while twelve pure-2D flat-matte situational and emotional mini-objects (`laptop`, `magnifier`, `wrench`, `document`, `bulb`, `card`, `coffee`, `shield`, `medal`, `heart`, `bolt`, `zzz`) and 10-ray `done` firework bursts materialize and vanish around the silhouette periphery via quantized `· + − = × * 1 0` optical shutter curtains (`ready` stays completely quiet).
 
-Waiting uses the widest roll and Thinking holds the highest gaze. Blocked settles low, and Finished compresses at the launch and landing of each jump. Kai moves slightly more than Sol. Both have a restrained scale at 32 points and below. A state change blends for 112 ms from the pose already displayed. Reduced motion holds a representative body and face pose and preserves the state label. The original open pair is used for archived portraits.
-
-The web implementation interpolates the shared poses.
-
-## Agent family
-
-[Open the family gallery](../apps/guide/generated/agents.html) to play the same six performances across fifteen silhouettes and forty-five fitted notches. Select a silhouette to see all of its notch placements at 96 px. The roster renders every placement at 24 px. The shared palette provides 26 fill options with at least 4.5:1 eye contrast.
-
-The [SVG inventory](../design/assets/agents/silhouettes.json) defines each outline and its eye center. [Animation fits](../design/assets/agents/animation-fits.json) set travel, tilt and gaze ranges for each silhouette. The fit reuses the same durations, motion curves, eye outlines and phase boundaries across notch positions and colors. Kai and Sol keep their existing authored profiles.
-
-Use a registered shape-and-notch ID such as `round-star-right`. The 1,170 geometry and color combinations are renderable candidates. An identity counts toward assignment only after the palette review confirms it is distinguishable at roster size.
+[Open the living culture gallery](../apps/guide/generated/agents.html) to inspect all 96 combinations at 24 px and 96 px across all six states. Matte Charcoal (`#1A1A18`) eyes guarantee ≥ 4.5:1 WCAG AA contrast on every pigment. Offscreen cultures suspend playback via `IntersectionObserver`, and `prefers-reduced-motion: reduce` holds clean representative stills while preserving state labels.

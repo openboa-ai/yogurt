@@ -1,6 +1,6 @@
 {
   "name": "@openboa/yogurt",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
@@ -12,10 +12,10 @@
     "design/tokens",
     "design/assets/fonts/rethink-sans/*.woff2",
     "design/assets/fonts/rethink-sans/OFL.txt",
+    "design/assets/logo/openboa-mark-organic.svg",
+    "design/assets/logo/openboa-mark-geometric.svg",
     "design/assets/logo/upright-9.svg",
     "design/assets/projects/*.svg",
-    "design/assets/agents/*.svg",
-    "design/assets/agents/animation-fits.json",
     "apps/guide/generated/agents.html",
     "design/styles/ui*.css",
     "design/styles/core.css",
@@ -25,22 +25,17 @@
     "packages/web/README.md",
     "bin",
     "catalog/components.json",
-    "catalog/motion-components.json",
     "catalog/patterns.json",
     "catalog/blocks.json",
     "catalog/motion.json",
     "packages/recipes",
     "catalog/brand.json",
-    "design/content/agent-names.json",
     "design/content/terms.json",
     "registry",
     "design/assets/logo/openboa-lockup.svg",
     "design/assets/logo/openboa-wordmark.svg",
     "design/assets/projects/emoji.json",
-    "design/assets/agents/silhouettes.json",
-    "design/assets/agents/eye-motion.json",
     "design/assets/agents/presence-motion.json",
-    "design/assets/agents/avatar-motion.json",
     "DESIGN.md",
     "scripts/describe-pattern.mjs",
     "docs/native-stack.md",
@@ -76,15 +71,10 @@
       "types": "./packages/web/dist/entries/*.d.ts",
       "import": "./packages/web/dist/entries/*.js"
     },
-    "./motion-patterns": {
-      "types": "./packages/web/dist/patterns/motion-patterns.d.ts",
-      "import": "./packages/web/dist/motion-patterns.js"
-    },
     "./agent": {
       "types": "./packages/web/dist/agent.d.ts",
       "import": "./packages/web/dist/agent.js"
     },
-    "./agent-names": "./design/content/agent-names.json",
     "./styles.css": "./design/styles/ui.css",
     "./core.css": "./design/styles/core.css",
     "./agent-kit.css": "./design/styles/agent-kit.css",
@@ -103,6 +93,13 @@
   "scripts": {
     "tokens": "node scripts/tokens/generate.mjs",
     "check:tokens": "node scripts/tokens/generate.mjs --check",
+    "lint": "biome check",
+    "format": "biome format --write",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.workspace.json",
+    "check:arch": "node --test checks/architecture.mjs",
+    "check:docs": "node --test checks/docs-hygiene.mjs",
+    "verify": "node scripts/verify.mjs --fast",
+    "verify:all": "node scripts/verify.mjs --all",
     "build": "node scripts/build-ui.mjs",
     "guide:dev": "npm run build && node apps/guide/tooling/build-site.mjs --static-only && vite --config apps/guide/vite.config.mjs",
     "guide:build": "npm run build && vite build --config apps/guide/vite.config.mjs && node apps/guide/tooling/build-site.mjs",
@@ -122,6 +119,7 @@
     "react-dom": ">=19.2.0 <20"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@types/react": "19.2.10",
     "@types/react-dom": "19.2.2",
     "esbuild": "0.28.2",

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "execution-timeline",
+  "type": "registry:ui",
+  "title": "ExecutionTimeline",
+  "description": "Inspect ordered tool calls, outputs, exit codes, artifacts, and stream disconnects honestly.",
+  "files": [
+    {
+      "path": "ui/execution-timeline.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { ExecutionTimeline, ToolStep, Trace, WorkEvent } from \"@openboa/yogurt/execution-timeline\";\n"
+    }
+  ]
+}

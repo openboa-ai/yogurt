@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "free-culture-tray",
+  "type": "registry:ui",
+  "title": "FreeCultureTray",
+  "description": "Partition-free recessed matte stage hosting unnamed living cultures with roving keyboard selection.",
+  "files": [
+    {
+      "path": "ui/free-culture-tray.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { FreeCultureTray } from \"@openboa/yogurt/free-culture-tray\";\n"
+    }
+  ]
+}

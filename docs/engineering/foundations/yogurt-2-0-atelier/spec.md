@@ -1,0 +1,74 @@
+# Yogurt 2.0 Design System Specification (*Flat Matte Atelier*)
+
+## 1. Intent & Seven Governing Principles
+
+Yogurt `2.0.0` (*Flat Matte Atelier*) succeeds the `1.0.0` visual material era under the permanent North Star in [WHITEPAPER.md](../../../../WHITEPAPER.md). Every OpenBoa product surface is governed by seven non-negotiable principles:
+
+1. **97% Quiet Tactile Monochrome Architecture**: Every everyday control (`Button[filled]`, `Switch`, `Checkbox`, `Radio`, `Toggle`, `Tabs`, `Slider`, `Input`, `Composer` Send), focus ring (`--yg-focus-ring`), and hairline divider stays calm, glare-free monochrome (`#ECECE9` Day / `#1A1A18` Night, strictly zero `#FFFFFF` / `#000000`) on a bidirectional overhead-lit Z-axis ladder (`darker = recessed -Z`, `lighter = raised +Z`), with zero CSS gradients, zero backdrop blur, zero static card shadows, and `0%` colored borders.
+2. **3% Calibrated Matte Pigment Signal (Day === Night Single Hex)**: Chromatic surface fills stay identical across Day and Night like physical matte enamel:
+   - Primary Commitment (at most one focal CTA per decision zone): **Matte Orange** `orange.500` (`#E27D31`) paired strictly with Matte Charcoal `neutral.850` (`#1A1A18`, `5.99:1` AA+), hover `orange.600` (`#CC6A22`, `4.69:1` AA).
+   - Operational Fills: **Matte Kiln Red** `red.500` (`#C24740` + `#F7F7F5`, `4.59:1` AA / hover `5.71:1`), **Matte Botanical Sage** `sage.600` (`#537957` + `#F7F7F5`, `4.62:1` AA), **Matte Signal Ochre** `ochre.500` (`#C69A48` + `#1A1A18`, `6.74:1` AA+), and **Mineral Coral** `terracotta.300` (`#D58673` + `#1A1A18`, `6.10:1` AA+).
+   - Inline text inks use the exact same hue's AA-legible stop (`>= 4.5:1`) in Day (`#994A10`, `#9A2F29`, `#456749`, `#7C5A1E`) and Night (`#E27D31`, `#DD756E`, `#8EA284`, `#D5B77E`).
+3. **Dual-Face Identity (`Agentic Organic Solid` ↔ `Cutting-Edge Optical Pattern`)**: OpenBoa and all four services (`yogurt`, `sourdough`, `meatball`, `coffee`) share a 1:1 silhouette twin grammar—flat-matte **Organic Solid** for human agentic warmth and `11×11` monochrome **Optical Pattern** (Swiss beads + pure-vector `+ − = ×` operators in `currentColor`) for cutting-edge instrument precision.
+4. **Causal Quantized Optical Shutter Motion (`· + − = × * 1 0`)**: Zero idle ambient motion (`0%` idle CPU). Motion fires strictly to prove causality:
+   - Dual-face marks transform via a silhouette-clipped `11×11` quantized tile shutter (`440ms`, 20 stepped cadence frames, zero subpixel seams).
+   - Living Culture Avatars ALWAYS preserve their calm **organic solid body** intact while expressing operational states (`thinking`, `working`, `waiting`, `blocked`, and radial `done` bursts) through **optical peripheral props** that materialize and dissolve via the same shutter grammar (`ready` stays completely quiet).
+   - Data, text, and high-stakes commitments use diagonal optical curtains, `· + − = × * 1 0` wavefront decodes (`CausalShutter`), and `4×4` Ordered Bayer hold fills (`* → =`). Every transition swaps instantaneously under `prefers-reduced-motion: reduce`.
+5. **Minimalist Functional Discipline (*Less, but better*)**: Subtract ornament, redundant nested boxes, and clutter down to the atomic floor; enforce crisp integer radii `{0, 2, 3, 4, 6, 8, 999}px`, strict `11px` integer font floor, opaque semantic disabled states (`opacity: 1`), `tabular-nums`, typographic minus (`U+2212`), and Korean `word-break: keep-all`.
+6. **Human-Centered Direct Manipulation**: Interfaces teach themselves through immediate tactile response—inline numeric editing, detent steppers, in-place ledger disclosure, keyboard-first roving focus, and brand craft fused directly inside functional UI rather than isolated marketing panels. Refuse mode toggles and multi-step tours that mask unresolved UX.
+7. **Radical Honesty & Mechanical SSOT**: Never disguise missing, stale, or blocked reality as `0` or premature completion; render `HonestRealityTray` (`5×5 ×` matrix + elapsed age + `Retry`) and wait for host confirmation receipts. Every downstream CSS, Tailwind, DTCG, macOS header, logo SVG, geometric service SVG, and company opener SVG derives mechanically from `design/tokens/{brand,ui}.json` and `packages/web/src/identity/optical-marks.ts`.
+
+---
+
+## 2. Authority & Data Boundaries
+
+- **Single Authoritative Source:** `design/tokens/brand.json`, `design/tokens/ui.json`, and `packages/web/src/identity/optical-marks.ts` are the sole editable sources. All derived artifacts (`design/styles/tokens.css`, `design/styles/ui-tokens.css`, `design/styles/tailwind-theme.css`, `design/tokens/tokens.dtcg.json`, `design/tokens/native/macos-surfaces.json`, `design/tokens/native/YogurtSurfaceTokens.h`, `design/assets/logo/openboa-*.svg`, `design/assets/projects/*-geometric.svg`, and `design/assets/applications/company-opener.svg`) are generated via `npm run tokens` and verified drift-free via `npm run check:tokens`.
+- **Host Authority Separation:** Controls present state, keyboard behavior, focus restoration, and honest pending/unavailable reality; consuming hosts exclusively own persistence, permissions, routing, and confirmation receipts. No control may render completion before the host confirms the outcome.
+- **Zero Colored Borders Invariant:** Semantic tone border tokens (`--yg-brand-border`, `--yg-action-border`, `--yg-accent-border`, `--yg-danger-border`, `--yg-success-border`, `--yg-warning-border`) and `--yg-focus-ring` MUST resolve strictly to pure achromatic neutral tokens.
+
+---
+
+## 3. Normative Foundations Contract
+
+### 3.1 Glare-Free Bidirectional Z-Axis Staircase (`neutral`)
+
+Both Light and Dark follow one overhead-light physical rule (**darker = recessed `-Z`, lighter = raised `+Z`**) with zero pure `#FFFFFF` or `#000000`:
+
+| Z-Role | Physical Role | Day — Matte Grey-White (`L*`) | Night — Matte Charcoal (`L*`) |
+| --- | --- | --- | --- |
+| `--yg-z-groove` (`-2`) | Deep tracks, code wells, disabled beds | `#D7D7D3` (`85.9`) | `#0C0C0B` (`3.3`) |
+| `--yg-z-recessed` (`-1`) | Sidebars, inspector rails, recessed wells | `#E2E2DF` (`89.8`) | `#131311` (`5.8`) |
+| `--yg-z-ground` (`0`) | Primary continuous matte plane | `#ECECE9` (`93.3`) | `#1A1A18` (`9.2`) |
+| `--yg-z-raised` (`+1`) | Raised panels, neutral keys, confirmation trays | `#F2F2F0` (`95.4`) | `#222220` (`13.2`) |
+| `--yg-z-thumb` (`+2`) | Active thumbs, focused control surfaces | `#F7F7F5` (`97.2`) | `#2B2B28` (`17.4`) |
+| `--yg-z-overlay` (`+3`) | Floating Top Layer dialogs, sheets, popovers | `#F7F7F5` (`97.2`) | `#31312E` (`20.3`) |
+
+Text inks enforce strict WCAG AA (`≥ 4.5:1`) across every Z-surface including `z-groove` Light and `z-overlay` Dark (`neutral.850` `#1A1A18` primary Day / `neutral.100` `#ECECE9` primary Night; `neutral.600` `#454542` / `neutral.300` `#BDBDB8` muted; `neutral.500` `#5D5D5A` / `neutral.400` `#9C9C98` subtle).
+
+### 3.2 Matte Orange & Unified Day/Night Operational Enamels
+
+| Semantic Role | Unified Day/Night Fill | Paired Ink | Contrast | Adaptive Inline Ink (Day / Night) |
+| --- | --- | --- | --- | --- |
+| **Brand / Action (`--yg-brand`)** | `orange.500` `#E27D31` (hover `orange.600` `#CC6A22`) | `neutral.850` `#1A1A18` | `5.99:1` AA+ (`4.69:1` hover) | `orange.700` `#994A10` / `orange.500` `#E27D31` |
+| **Danger (`--yg-danger-fill`)** | `red.500` `#C24740` (hover `red.600` `#AD3A34`) | `neutral.0` `#F7F7F5` | `4.59:1` AA (`5.71:1` hover) | `red.700` `#9A2F29` / `red.400` `#DD756E` |
+| **Success (`--yg-success-fill`)** | `sage.600` `#537957` (hover `sage.700` `#456749`) | `neutral.0` `#F7F7F5` | `4.62:1` AA (`5.95:1` hover) | `sage.700` `#456749` / `sage.400` `#8EA284` |
+| **Warning (`--yg-warning-fill`)** | `ochre.500` `#C69A48` (hover `ochre.600` `#A87E31`) | `neutral.850` `#1A1A18` | `6.74:1` AA+ (`4.73:1` hover) | `ochre.700` `#7C5A1E` / `ochre.400` `#D5B77E` |
+| **Secondary Accent (`--yg-accent-fill`)** | `terracotta.300` `#D58673` | `neutral.850` `#1A1A18` | `6.10:1` AA+ | `terracotta.600` `#A14635` / `terracotta.300` `#D58673` |
+
+### 3.3 Dual-Face Marks & Living Culture Optical Expressions
+
+- **OpenBoa Dual-Face Mark:** Organic Solid (`openboa-mark-organic.svg`, `#E27D31` `84×84 rx=22` squircle + 6-spoke negative-space `✱`) ↔ Geometric Optical (`openboa-mark-geometric.svg`, `11×11` 3-tone optical bead grid in `currentColor`), synced into `openboa-lockup.svg` and `company-opener.svg`.
+- **Service Dual-Face Marks (`yogurt`, `sourdough`, `meatball`, `coffee`):** Organic Solid (`design/assets/projects/<name>.svg`, pure-2D flat-matte mineral layers) ↔ Geometric Optical (`design/assets/projects/<name>-geometric.svg`, hand-sculpted `11×11` Swiss beads + `+ − = ×` operators in `currentColor`), switching via `DualFaceSweepGroup` quantized `11×11` tile shutter (`440ms`).
+- **12×8 Living Culture Avatars (`LivingCultureAvatar`):** Always preserve pure organic solid silhouettes (`arch · pear · dome · drop · mound · puff · cloud · sprout · pebble · clover · ghost · star` × `sage · ochre · coral · teal · violet · rose · sky · moss` = `96` identities) with 120fps soft-body physics and eye-lag; express active operational states and celebratory `done` bursts via optical peripheral props (`· + − = × * 1 0`) entering and exiting through quantized shutter transitions.
+
+---
+
+## 4. Verification Gates
+
+All changes MUST pass:
+
+1. `npm run tokens && npm run check:tokens` (zero drift across CSS, Tailwind, DTCG, macOS headers, logo SVGs, geometric service SVGs, and company opener).
+2. `npm run verify` (`docs-hygiene`, `check:tokens`, `Biome`, hardened `typecheck`, `check:arch`, `design-sources`, `check:ui` with `#E27D31`/`#C24740`/`#1A1A18`, zero `#FFFFFF`/`#000000`, neutral focus ring, CIE `ΔL*`, and `696` WCAG AA contrast assertions).
+3. `npm run build && npm run gallery && npm run gallery:agents && npm run guide:build`.
+4. `npm run check:agents && npm run check:web` (real Chromium browser verification across Light/Dark and all 3 materials).
+5. Manual 2× Retina visual review in Day & Night modes with zero console errors.

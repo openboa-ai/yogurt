@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   ActionMenu,
   Avatar,
@@ -18,14 +17,28 @@ import {
   Status,
   TextField,
 } from "@openboa/yogurt";
+import { useRef, useState } from "react";
 
 export type ProjectRole = "view" | "edit";
 type Member = { id: string; name: string; detail?: string; role: ProjectRole | "owner" };
-const roles = [{ id: "view", label: "Can view" }, { id: "edit", label: "Can edit" }];
+const roles = [
+  { id: "view", label: "Can view" },
+  { id: "edit", label: "Can edit" },
+];
+
+function parseProjectRole(value: string): ProjectRole | undefined {
+  return value === "view" || value === "edit" ? value : undefined;
+}
 
 export function ProjectAccess({
-  project, revision, members, onInvite, onChangeRole, onRemove,
-  pending = false, error,
+  project,
+  revision,
+  members,
+  onInvite,
+  onChangeRole,
+  onRemove,
+  pending = false,
+  error,
 }: {
   project: { id: string; name: string };
   revision: string;
@@ -36,22 +49,51 @@ export function ProjectAccess({
   pending?: boolean;
   error?: string;
 }) {
-  return <AccessForm key={project.id} {...{ project, revision, members, onInvite, onChangeRole, onRemove, pending, error }} />;
+  return (
+    <AccessForm
+      key={project.id}
+      {...{ project, revision, members, onInvite, onChangeRole, onRemove, pending, error }}
+    />
+  );
 }
 
 type AccessProps = Parameters<typeof ProjectAccess>[0];
 
-function AccessForm({ project, revision, members, onInvite, onChangeRole, onRemove, pending, error }: AccessProps) {
+function AccessForm({
+  project,
+  revision,
+  members,
+  onInvite,
+  onChangeRole,
+  onRemove,
+  pending,
+  error,
+}: AccessProps) {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<ProjectRole>("view");
   const [review, setReview] = useState<{ id: string; revision: string }>();
-  const [copiedId, setCopiedId] = useState<string>();
-  const member = review?.revision === revision ? members.find((item) => item.id === review.id && item.role !== "owner") : undefined;
+  const [copyFeedback, setCopyFeedback] = useState<{ id: string; state: "copied" | "failed" }>();
+  const copyRequestSeq = useRef(0);
+  const member =
+    review?.revision === revision
+      ? members.find((item) => item.id === review.id && item.role !== "owner")
+      : undefined;
 
-  function copyMemberId(id: string) {
-    setCopiedId(id);
-    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(id).catch(() => {});
+  async function copyMemberId(id: string) {
+    const seq = ++copyRequestSeq.current;
+    if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
+      setCopyFeedback({ id, state: "failed" });
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(id);
+      if (copyRequestSeq.current === seq) {
+        setCopyFeedback({ id, state: "copied" });
+      }
+    } catch {
+      if (copyRequestSeq.current === seq) {
+        setCopyFeedback({ id, state: "failed" });
+      }
     }
   }
 
@@ -65,7 +107,7 @@ function AccessForm({ project, revision, members, onInvite, onChangeRole, onRemo
         </Badge>
       }
     >
-      <Stack gap={14}>
+      <Stack gap={16}>
         {onInvite && (
           <form
             aria-label="Invite to project"
@@ -94,7 +136,10 @@ function AccessForm({ project, revision, members, onInvite, onChangeRole, onRemo
                 value={role}
                 disabled={pending}
                 options={roles}
-                onValueChange={(next) => setRole(next as ProjectRole)}
+                onValueChange={(next) => {
+                  const parsed = parseProjectRole(next);
+                  if (parsed) setRole(parsed);
+                }}
               />
               <Button
                 type="submit"
@@ -116,7 +161,13 @@ function AccessForm({ project, revision, members, onInvite, onChangeRole, onRemo
               key={item.id}
               leading={<Avatar label={item.name} size={28} />}
               title={item.name}
-              inlineMeta={item.role === "owner" ? <Badge tone="neutral" variant="soft">Owner</Badge> : undefined}
+              inlineMeta={
+                item.role === "owner" ? (
+                  <Badge tone="neutral" variant="soft">
+                    Owner
+                  </Badge>
+                ) : undefined
+              }
               description={item.detail}
               value={
                 item.role === "owner"
@@ -130,30 +181,38 @@ function AccessForm({ project, revision, members, onInvite, onChangeRole, onRemo
                   <Inline gap={6} wrap={false} className="yg-access-member-controls">
                     {onChangeRole && (
                       <Select
-                        label={"Access for " + item.name}
+                        label={`Access for ${item.name}`}
                         hiddenLabel
                         size="compact"
                         className="yg-access-role-select"
                         value={item.role}
                         options={roles}
                         disabled={pending}
-                        onValueChange={(next) =>
-                          onChangeRole(project.id, item.id, next as ProjectRole, revision)
-                        }
+                        onValueChange={(next) => {
+                          const parsed = parseProjectRole(next);
+                          if (parsed) onChangeRole(project.id, item.id, parsed, revision);
+                        }}
                       />
                     )}
                     <ActionMenu
-                      label={"Actions for " + item.name}
+                      label={`Actions for ${item.name}`}
                       triggerVariant="more"
                       triggerSize="compact"
                       onSelect={(actionId) => {
-                        if (actionId === "copy-id") copyMemberId(item.id);
+                        if (actionId === "copy-id") void copyMemberId(item.id);
                         else if (actionId === "remove") setReview({ id: item.id, revision });
                       }}
                       items={[
                         { id: "copy-id", label: "Copy member ID" },
                         ...(onRemove
-                          ? [{ id: "remove", label: "Remove", tone: "danger" as const, separatorBefore: true }]
+                          ? [
+                              {
+                                id: "remove",
+                                label: "Remove",
+                                tone: "danger" as const,
+                                separatorBefore: true,
+                              },
+                            ]
                           : []),
                       ]}
                     />
@@ -163,7 +222,14 @@ function AccessForm({ project, revision, members, onInvite, onChangeRole, onRemo
             />
           ))}
         </List>
-        {copiedId && <Status tone="success">Copied member ID: {copiedId}</Status>}
+        {copyFeedback?.state === "copied" && (
+          <Status tone="success">Copied member ID: {copyFeedback.id}</Status>
+        )}
+        {copyFeedback?.state === "failed" && (
+          <Status tone="danger">
+            Could not copy member ID ({copyFeedback.id}). Select it manually.
+          </Status>
+        )}
         {member && onRemove && (
           <ConfirmDialog
             open
@@ -174,7 +240,7 @@ function AccessForm({ project, revision, members, onInvite, onChangeRole, onRemo
             decision={{
               id: member.id,
               revision,
-              title: "Remove " + member.name + "?",
+              title: `Remove ${member.name}?`,
               consequence: "They will lose access to this project.",
               confirmLabel: "Remove access",
               available: !pending,

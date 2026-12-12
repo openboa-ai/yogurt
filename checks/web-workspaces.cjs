@@ -7,15 +7,17 @@ const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/compon
 
 async function checkWorkspaces(browser, width, theme) {
   const page = await browser.newPage({
-    viewport: { width, height: 940 }, colorScheme: theme, hasTouch: width < 500,
+    viewport: { width, height: 940 },
+    colorScheme: theme,
+    hasTouch: width < 500,
   });
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   page.setDefaultTimeout(4000);
   const capture = process.env.YOGURT_CAPTURE_DIR;
   async function show(id) {
-    await page.goto(gallery + "#" + id);
-    const sample = page.locator('.specimen[data-component="' + id + '"]');
+    await page.goto(`${gallery}#${id}`);
+    const sample = page.locator(`.specimen[data-component="${id}"]`);
     await sample.waitFor();
     return sample;
   }
@@ -24,7 +26,7 @@ async function checkWorkspaces(browser, width, theme) {
     await control.click();
   }
   async function saveCapture(root, name) {
-    if (capture) await root.screenshot({ path: join(capture, name + "-" + theme + ".png") });
+    if (capture) await root.screenshot({ path: join(capture, `${name}-${theme}.png`) });
   }
 
   try {
@@ -34,16 +36,21 @@ async function checkWorkspaces(browser, width, theme) {
       background: getComputedStyle(node).backgroundColor,
       radius: getComputedStyle(node).borderRadius,
       shadow: getComputedStyle(node).boxShadow,
-      paths: node.querySelectorAll(".yg-avatar-body > path").length,
+      paths: node.querySelectorAll(".yg-lc-body > path").length,
     }));
-    assert.deepEqual(silhouette, { background: "rgba(0, 0, 0, 0)", radius: "0px", shadow: "none", paths: 1 });
+    assert.deepEqual(silhouette, {
+      background: "rgba(0, 0, 0, 0)",
+      radius: "0px",
+      shadow: "none",
+      paths: 1,
+    });
 
     root = await show("agent-workspace");
     await saveCapture(root, "agent-workspace");
     const roster = root.getByRole("searchbox", { name: "Find an agent" });
-    async function browse() {
-      if (!await roster.isVisible()) await button(root, "Browse agents");
-    }
+    const browse = async () => {
+      if (!(await roster.isVisible())) await button(root, "Browse agents");
+    };
     await root.getByRole("textbox", { name: "Message Kai" }).fill("Draft for Kai");
     await browse();
     await roster.fill("nobody");
@@ -53,7 +60,10 @@ async function checkWorkspaces(browser, width, theme) {
     assert.equal(await root.getByRole("textbox", { name: "Message Sol" }).inputValue(), "");
     await browse();
     await button(root, "Kai");
-    assert.equal(await root.getByRole("textbox", { name: "Message Kai" }).inputValue(), "Draft for Kai");
+    assert.equal(
+      await root.getByRole("textbox", { name: "Message Kai" }).inputValue(),
+      "Draft for Kai",
+    );
     await button(root, "Computer");
     await button(root, "Request control");
     await root.getByText("You are in control", { exact: true }).waitFor();
@@ -64,7 +74,7 @@ async function checkWorkspaces(browser, width, theme) {
     await saveCapture(root, "project-workspace");
     await root.getByRole("tab", { name: /Sources/ }).click();
     await root.getByText("Production handoff.pdf", { exact: true }).waitFor();
-    if (!await root.getByRole("button", { name: "Meatball", exact: true }).isVisible()) {
+    if (!(await root.getByRole("button", { name: "Meatball", exact: true }).isVisible())) {
       await button(root, "Projects");
     }
     await button(root, "Meatball");
@@ -84,7 +94,10 @@ async function checkWorkspaces(browser, width, theme) {
     await saveCapture(root, "attention-inbox");
     await button(root, "Review Release note drafted");
     await button(root, "Cancel");
-    assert.equal(await root.getByText("Draft approved in this preview.", { exact: true }).count(), 0);
+    assert.equal(
+      await root.getByText("Draft approved in this preview.", { exact: true }).count(),
+      0,
+    );
     await button(root, "Review Release note drafted");
     await button(root, "Approve draft");
     await root.getByText("Draft approved in this preview.", { exact: true }).first().waitFor();
@@ -120,8 +133,8 @@ async function checkWorkspaces(browser, width, theme) {
     await button(root, "Discard");
     assert.equal(await name.inputValue(), "Kai");
     await name.fill("Kai · Release lead");
-    await root.getByRole("combobox", { name: "Silhouette" }).click();
-    await page.getByRole("option", { name: "Sol", exact: true }).click();
+    await root.getByRole("combobox", { name: "Living culture" }).click();
+    await page.getByRole("option", { name: "Pear · Ochre", exact: true }).click();
     await button(root, "Save profile");
     await root.getByText("Profile saved", { exact: true }).waitFor();
 
@@ -140,12 +153,20 @@ async function checkWorkspaces(browser, width, theme) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome" });
+  const browser = await chromium.launch({
+    channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome",
+  });
   try {
-    for (const [width, theme] of [[1280, "light"], [390, "dark"]]) {
+    for (const [width, theme] of [
+      [1280, "light"],
+      [390, "dark"],
+    ]) {
       console.log(JSON.stringify(await checkWorkspaces(browser, width, theme)));
     }
   } finally {
     await browser.close();
   }
-})().catch((error) => { console.error(error); process.exitCode = 1; });
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

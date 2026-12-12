@@ -154,7 +154,7 @@
       "useWhen": "Arrange related items in responsive columns.",
       "combineWith": [
         "card",
-        "grid-list"
+        "list"
       ],
       "avoid": "Use a single reading column when comparison is not needed.",
       "verify": [
@@ -264,7 +264,10 @@
     "tier": "core",
     "status": "stable",
     "zRole": "z-raised",
-    "densitySupport": true
+    "densitySupport": true,
+    "exports": [
+      "ButtonGroup"
+    ]
   },
   {
     "id": "icon-button",
@@ -291,30 +294,6 @@
     "densitySupport": true
   },
   {
-    "id": "button-group",
-    "name": "ButtonGroup",
-    "family": "Actions",
-    "module": "actions",
-    "description": "Place actions for one decision together.",
-    "guidance": {
-      "useWhen": "Group actions that belong to the same decision.",
-      "combineWith": [
-        "button",
-        "icon-button"
-      ],
-      "avoid": "Do not group unrelated actions simply to align them.",
-      "verify": [
-        "action priority",
-        "accessible group label",
-        "narrow layout"
-      ]
-    },
-    "tier": "core",
-    "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
-  },
-  {
     "id": "field",
     "name": "Field",
     "family": "Forms",
@@ -332,80 +311,11 @@
     },
     "exports": [
       "FieldGroup",
-      "FormRow"
+      "FormRow",
+      "Label",
+      "HelpText",
+      "FieldError"
     ],
-    "tier": "core",
-    "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
-  },
-  {
-    "id": "label",
-    "name": "Label",
-    "family": "Forms",
-    "module": "forms",
-    "description": "Give a control a stable visible name.",
-    "guidance": {
-      "useWhen": "Give a form control a persistent visible name.",
-      "combineWith": [
-        "field",
-        "text-field"
-      ],
-      "avoid": "Do not use a placeholder as a replacement for the label.",
-      "verify": [
-        "control association",
-        "long labels",
-        "required state"
-      ]
-    },
-    "tier": "core",
-    "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
-  },
-  {
-    "id": "help-text",
-    "name": "HelpText",
-    "family": "Forms",
-    "module": "forms",
-    "description": "Explain what the field accepts.",
-    "guidance": {
-      "useWhen": "Explain what a field accepts before an error occurs.",
-      "combineWith": [
-        "field",
-        "label"
-      ],
-      "avoid": "Do not use help text as the only accessible label.",
-      "verify": [
-        "association",
-        "wrapping",
-        "error state"
-      ]
-    },
-    "tier": "core",
-    "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
-  },
-  {
-    "id": "field-error",
-    "name": "FieldError",
-    "family": "Forms",
-    "module": "forms",
-    "description": "Keep a correction beside its field.",
-    "guidance": {
-      "useWhen": "Describe how to correct an invalid field next to it.",
-      "combineWith": [
-        "field",
-        "help-text"
-      ],
-      "avoid": "Do not identify an error by color alone.",
-      "verify": [
-        "association",
-        "correction text",
-        "screen reader announcement"
-      ]
-    },
     "tier": "core",
     "status": "stable",
     "zRole": "ambient",
@@ -420,8 +330,7 @@
     "guidance": {
       "useWhen": "Edit a single line of text with a persistent label.",
       "combineWith": [
-        "help-text",
-        "field-error"
+        "field"
       ],
       "avoid": "Use a multiline field for longer written input.",
       "verify": [
@@ -468,8 +377,7 @@
     "guidance": {
       "useWhen": "Edit a note or other multiline text.",
       "combineWith": [
-        "help-text",
-        "field-error"
+        "field"
       ],
       "avoid": "Use a single-line field for a short value.",
       "verify": [
@@ -492,8 +400,7 @@
     "guidance": {
       "useWhen": "Choose from a short stable set of options.",
       "combineWith": [
-        "help-text",
-        "field-error"
+        "field"
       ],
       "avoid": "Use a searchable choice when the person must find an item in a long set.",
       "verify": [
@@ -516,8 +423,7 @@
     "guidance": {
       "useWhen": "Find and choose one item from a searchable set.",
       "combineWith": [
-        "help-text",
-        "field-error"
+        "field"
       ],
       "avoid": "Use a simple select when all choices fit comfortably in a short list.",
       "verify": [
@@ -592,7 +498,10 @@
     "tier": "core",
     "status": "stable",
     "zRole": "z-groove",
-    "densitySupport": true
+    "densitySupport": true,
+    "exports": [
+      "BinaryGate"
+    ]
   },
   {
     "id": "link",
@@ -676,7 +585,7 @@
       "useWhen": "Change one view or mode among a few related choices.",
       "combineWith": [
         "tabs",
-        "help-text"
+        "field"
       ],
       "avoid": "Use navigation for distinct destinations.",
       "verify": [
@@ -688,7 +597,10 @@
     "tier": "core",
     "status": "stable",
     "zRole": "z-groove",
-    "densitySupport": true
+    "densitySupport": true,
+    "exports": [
+      "CoordinateRail"
+    ]
   },
   {
     "id": "pagination",
@@ -700,36 +612,13 @@
       "useWhen": "Move between pages of a collection with known page counts.",
       "combineWith": [
         "list",
-        "data-table"
+        "table"
       ],
       "avoid": "Do not present page navigation when the total number of pages is unknown.",
       "verify": [
         "first and last page",
         "empty collection",
         "page-change announcement"
-      ]
-    },
-    "tier": "core",
-    "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
-  },
-  {
-    "id": "disclosure-row",
-    "name": "DisclosureRow",
-    "family": "Layers",
-    "module": "layers",
-    "description": "Reveal related details on demand.",
-    "guidance": {
-      "useWhen": "Reveal optional related detail beneath a labeled summary.",
-      "combineWith": [
-        "text"
-      ],
-      "avoid": "Do not hide information essential to completing a decision.",
-      "verify": [
-        "open and closed",
-        "keyboard activation",
-        "long content"
       ]
     },
     "tier": "core",
@@ -795,7 +684,7 @@
       "useWhen": "Complete a focused task that needs the current context held in place.",
       "combineWith": [
         "button",
-        "field-error"
+        "field"
       ],
       "avoid": "Do not open a modal solely to show passive information.",
       "verify": [
@@ -807,31 +696,10 @@
     "tier": "core",
     "status": "stable",
     "zRole": "z-overlay",
-    "densitySupport": true
-  },
-  {
-    "id": "sheet",
-    "name": "Sheet",
-    "family": "Layers",
-    "module": "layers",
-    "description": "Open more space for a task on a small screen.",
-    "guidance": {
-      "useWhen": "Open a temporary task surface with room for additional content.",
-      "combineWith": [
-        "button"
-      ],
-      "avoid": "Do not use a sheet to obscure information required throughout the task.",
-      "verify": [
-        "open and close",
-        "focus restoration",
-        "narrow layout",
-        "reduced motion"
-      ]
-    },
-    "tier": "core",
-    "status": "stable",
-    "zRole": "z-overlay",
-    "densitySupport": true
+    "densitySupport": true,
+    "exports": [
+      "Sheet"
+    ]
   },
   {
     "id": "tooltip",
@@ -857,31 +725,6 @@
     "densitySupport": true
   },
   {
-    "id": "filter-bar",
-    "name": "FilterBar",
-    "family": "Collections",
-    "module": "collections",
-    "description": "Narrow a collection in place.",
-    "guidance": {
-      "useWhen": "Search a collection and place related filters nearby.",
-      "combineWith": [
-        "search-field",
-        "badge",
-        "empty-result"
-      ],
-      "avoid": "Do not treat an empty match as an empty collection.",
-      "verify": [
-        "query persistence",
-        "no matches",
-        "clear search"
-      ]
-    },
-    "tier": "core",
-    "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
-  },
-  {
     "id": "list",
     "name": "List",
     "family": "Collections",
@@ -891,7 +734,6 @@
       "useWhen": "Group related records in a labeled semantic list.",
       "combineWith": [
         "list-row",
-        "list-header",
         "empty-result"
       ],
       "avoid": "Do not use a list where aligned columns are essential to compare records.",
@@ -904,7 +746,13 @@
     "tier": "core",
     "status": "stable",
     "zRole": "ambient",
-    "densitySupport": true
+    "densitySupport": true,
+    "exports": [
+      "FilterBar",
+      "ListHeader",
+      "SelectionList",
+      "GridList"
+    ]
   },
   {
     "id": "list-row",
@@ -929,31 +777,12 @@
     "tier": "core",
     "status": "stable",
     "zRole": "ambient",
-    "densitySupport": true
-  },
-  {
-    "id": "selection-list",
-    "name": "SelectionList",
-    "family": "Collections",
-    "module": "collections",
-    "description": "Keep a set of choices by their IDs.",
-    "guidance": {
-      "useWhen": "Select multiple labeled options by stable ID.",
-      "combineWith": [
-        "checkbox",
-        "help-text"
-      ],
-      "avoid": "Use a single-choice control when exactly one option is allowed.",
-      "verify": [
-        "multiple selections",
-        "disabled option",
-        "keyboard access"
-      ]
-    },
-    "tier": "core",
-    "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "densitySupport": true,
+    "exports": [
+      "ResourceRow",
+      "ThreadRow",
+      "RoutineRow"
+    ]
   },
   {
     "id": "empty-result",
@@ -1159,7 +988,7 @@
     "guidance": {
       "useWhen": "Display related values in semantic rows and columns with a caption.",
       "combineWith": [
-        "filter-bar",
+        "list",
         "pagination"
       ],
       "avoid": "Do not use a data table solely to arrange page layout. Use semantic table elements for rows; TableRow is a description row.",
@@ -1172,31 +1001,10 @@
     "tier": "core",
     "status": "stable",
     "zRole": "z-raised",
-    "densitySupport": true
-  },
-  {
-    "id": "data-table",
-    "name": "DataTable",
-    "family": "Data",
-    "module": "data",
-    "description": "Compare and sort records by a named column.",
-    "guidance": {
-      "useWhen": "Compare records across named columns and optionally sort them.",
-      "combineWith": [
-        "filter-bar",
-        "pagination"
-      ],
-      "avoid": "Do not nest this component inside Table; it already renders one. Do not rely on sorting when a column has no sort value.",
-      "verify": [
-        "sort direction",
-        "missing values",
-        "horizontal scroll"
-      ]
-    },
-    "tier": "core",
-    "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "densitySupport": true,
+    "exports": [
+      "DataTable"
+    ]
   },
   {
     "id": "chart",
@@ -1207,7 +1015,7 @@
     "guidance": {
       "useWhen": "Show one observed series over an ordered range with source and time.",
       "combineWith": [
-        "data-table"
+        "table"
       ],
       "avoid": "Do not connect gaps or turn missing readings into zero.",
       "verify": [
@@ -1273,6 +1081,9 @@
   {
     "id": "project-mark",
     "name": "ProjectMark",
+    "exports": [
+      "OpenBoaMark"
+    ],
     "family": "Identity & conversation",
     "module": "identity",
     "description": "Identify a project with its original artwork.",
@@ -1280,7 +1091,7 @@
       "useWhen": "Identify a project using its supplied original artwork.",
       "combineWith": [
         "top",
-        "resource-row"
+        "list-row"
       ],
       "avoid": "Do not use a project mark as the company signature.",
       "verify": [
@@ -1298,20 +1109,26 @@
     "id": "agent-avatar",
     "name": "AgentAvatar",
     "exports": [
-      "getAgentFamily"
+      "LivingCultureAvatar",
+      "getAgentFamily",
+      "resolveLivingCulture",
+      "LIVING_CULTURE_FORMS",
+      "LIVING_CULTURE_PIGMENTS"
     ],
     "family": "Identity & conversation",
     "module": "identity",
-    "description": "Show the identity of an agent.",
+    "description": "Unnamed composable 12x8 organic living culture avatar with 120fps soft-body physics, permanent solid silhouette, and optical peripheral shutter props across six causal states.",
     "guidance": {
-      "useWhen": "Identify an agent and depict its observed state.",
+      "useWhen": "Represent an autonomous worker deterministically across 12 sculptural organic forms and 8 matte mineral pigments (96 identities) with live state choreography and optical peripheral cues.",
       "combineWith": [
+        "free-culture-tray",
         "agent-row",
         "message"
       ],
-      "avoid": "Do not rely on animation alone to communicate the state.",
+      "avoid": "Do not hardcode legacy character names into host UI or rely on animation alone to communicate state.",
       "verify": [
-        "state label",
+        "deterministic seed resolution",
+        "all six causal states",
         "small size",
         "reduced motion",
         "offscreen playback"
@@ -1393,54 +1210,6 @@
     "tier": "core",
     "status": "stable",
     "zRole": "z-raised",
-    "densitySupport": true
-  },
-  {
-    "id": "grid-list",
-    "name": "GridList",
-    "family": "Collections",
-    "module": "editorial",
-    "description": "Browse a responsive collection of items.",
-    "guidance": {
-      "useWhen": "Present a labeled responsive collection of items.",
-      "combineWith": [
-        "list-header"
-      ],
-      "avoid": "Do not use a grid when comparison depends on aligned columns.",
-      "verify": [
-        "empty collection",
-        "narrow layout",
-        "item labels"
-      ]
-    },
-    "tier": "core",
-    "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
-  },
-  {
-    "id": "list-header",
-    "name": "ListHeader",
-    "family": "Collections",
-    "module": "editorial",
-    "description": "Name a group and supply its optional action.",
-    "guidance": {
-      "useWhen": "Introduce a collection with a title, optional detail and action.",
-      "combineWith": [
-        "list",
-        "badge",
-        "button"
-      ],
-      "avoid": "Do not use an unlabeled icon as the only action.",
-      "verify": [
-        "long title",
-        "optional action",
-        "narrow layout"
-      ]
-    },
-    "tier": "core",
-    "status": "stable",
-    "zRole": "ambient",
     "densitySupport": true
   },
   {
@@ -1541,30 +1310,6 @@
     "densitySupport": true
   },
   {
-    "id": "trace",
-    "name": "Trace",
-    "family": "Identity & conversation",
-    "module": "editorial",
-    "description": "Inspect the observed steps in a run.",
-    "guidance": {
-      "useWhen": "Inspect named run steps and their observed details.",
-      "combineWith": [
-        "accordion"
-      ],
-      "avoid": "Do not report an unobserved step as complete.",
-      "verify": [
-        "working",
-        "complete",
-        "failed",
-        "keyboard disclosure"
-      ]
-    },
-    "tier": "agent-kit",
-    "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
-  },
-  {
     "id": "input-otp",
     "name": "InputOTP",
     "family": "Forms",
@@ -1573,8 +1318,7 @@
     "guidance": {
       "useWhen": "Enter a short one-time code into a single labeled input.",
       "combineWith": [
-        "help-text",
-        "field-error"
+        "field"
       ],
       "avoid": "Do not treat a full code as verified without the host result.",
       "verify": [
@@ -1630,28 +1374,10 @@
     "tier": "core",
     "status": "stable",
     "zRole": "ambient",
-    "densitySupport": true
-  },
-  {
-    "id": "toggle-group",
-    "name": "ToggleGroup",
-    "family": "Actions",
-    "module": "inputs",
-    "description": "Select one or more named toolbar options.",
-    "guidance": {
-      "useWhen": "Select or deselect named toolbar options as a group.",
-      "combineWith": [],
-      "avoid": "Do not assume the single-selection mode requires a value; it permits deselection. Provide items to the group; do not nest Toggle children.",
-      "verify": [
-        "single and multiple selection",
-        "disabled option",
-        "keyboard navigation"
-      ]
-    },
-    "tier": "core",
-    "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "densitySupport": true,
+    "exports": [
+      "ToggleGroup"
+    ]
   },
   {
     "id": "accordion",
@@ -1662,7 +1388,7 @@
     "guidance": {
       "useWhen": "Reveal related sections in a labeled disclosure group.",
       "combineWith": [
-        "help-text"
+        "field"
       ],
       "avoid": "Do not hide information essential to completing a decision. Provide items to the group; do not nest DisclosureRow children.",
       "verify": [
@@ -1674,7 +1400,11 @@
     "tier": "core",
     "status": "stable",
     "zRole": "ambient",
-    "densitySupport": true
+    "densitySupport": true,
+    "exports": [
+      "Disclosure",
+      "DisclosureRow"
+    ]
   },
   {
     "id": "context-menu",
@@ -1796,105 +1526,6 @@
     "densitySupport": true
   },
   {
-    "id": "resource-row",
-    "name": "ResourceRow",
-    "family": "Workspaces",
-    "module": "project-workspace",
-    "description": "Open or pin a source while keeping its kind and origin visible.",
-    "guidance": {
-      "useWhen": "Show a named resource with its kind and optional open or pin actions.",
-      "combineWith": [
-        "list",
-        "project-mark"
-      ],
-      "avoid": "Do not show an action unless the host provides it.",
-      "verify": [
-        "selected",
-        "pinned",
-        "missing action",
-        "resource kind"
-      ]
-    },
-    "tier": "agent-kit",
-    "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
-  },
-  {
-    "id": "thread-row",
-    "name": "ThreadRow",
-    "family": "Workspaces",
-    "module": "project-workspace",
-    "description": "Open a conversation within its project.",
-    "guidance": {
-      "useWhen": "Show a conversation with optional preview, time and unread state.",
-      "combineWith": [
-        "list",
-        "resource-row"
-      ],
-      "avoid": "Do not rely on color alone to identify unread activity.",
-      "verify": [
-        "unread label",
-        "selected item",
-        "missing preview",
-        "open action"
-      ]
-    },
-    "tier": "agent-kit",
-    "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
-  },
-  {
-    "id": "work-event",
-    "name": "WorkEvent",
-    "family": "Workspaces",
-    "module": "operations",
-    "description": "Read a task, handoff, routine or result in the conversation timeline.",
-    "guidance": {
-      "useWhen": "Show a named event and its observed state in a timeline.",
-      "combineWith": [
-        "transcript",
-        "badge"
-      ],
-      "avoid": "Do not report completion before it is confirmed by the host.",
-      "verify": [
-        "state label",
-        "time",
-        "optional open action"
-      ]
-    },
-    "tier": "agent-kit",
-    "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
-  },
-  {
-    "id": "routine-row",
-    "name": "RoutineRow",
-    "family": "Workspaces",
-    "module": "operations",
-    "description": "Read cadence, the next occurrence and available routine actions.",
-    "guidance": {
-      "useWhen": "Show a routine’s cadence, state and available actions.",
-      "combineWith": [
-        "badge",
-        "button"
-      ],
-      "avoid": "Do not offer execution when the host has not authorized it.",
-      "verify": [
-        "paused",
-        "running",
-        "failed",
-        "disabled run"
-      ]
-    },
-    "tier": "agent-kit",
-    "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
-  },
-  {
     "id": "composer",
     "name": "Composer",
     "family": "Workspaces",
@@ -1918,32 +1549,11 @@
     "tier": "agent-kit",
     "status": "stable",
     "zRole": "z-raised",
-    "densitySupport": true
-  },
-  {
-    "id": "voice-control",
-    "name": "VoiceControl",
-    "family": "Workspaces",
-    "module": "composer",
-    "description": "Present the current voice-note state and the actions the host supports.",
-    "guidance": {
-      "useWhen": "Present recording, review and available voice-note actions.",
-      "combineWith": [
-        "composer",
-        "button"
-      ],
-      "avoid": "Do not show recording controls when the host reports voice unavailable.",
-      "verify": [
-        "idle",
-        "recording",
-        "review",
-        "unavailable"
-      ]
-    },
-    "tier": "agent-kit",
-    "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "densitySupport": true,
+    "exports": [
+      "MentionPicker",
+      "VoiceControl"
+    ]
   },
   {
     "id": "sidebar-layout",
@@ -1979,31 +1589,6 @@
     "densitySupport": true
   },
   {
-    "id": "agent-glyph",
-    "name": "AgentGlyph",
-    "family": "Agent orchestration",
-    "module": "agent-orchestration",
-    "description": "Stage a naked live animated agent avatar with an optional monochrome working orbital arc.",
-    "guidance": {
-      "useWhen": "Present a live autonomous employee directly on a neutral canvas without decorative framing.",
-      "combineWith": [
-        "agent-avatar",
-        "agent-relay",
-        "agent-mesh"
-      ],
-      "avoid": "Do not encase an agent avatar in rectangular cards, glass boxes, or clip masks.",
-      "verify": [
-        "live motion state",
-        "working orbital arc",
-        "reduced motion"
-      ]
-    },
-    "tier": "agent-kit",
-    "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
-  },
-  {
     "id": "agent-relay",
     "name": "AgentRelay",
     "family": "Agent orchestration",
@@ -2012,7 +1597,6 @@
     "guidance": {
       "useWhen": "Show who handed work to whom and what stage awaits approval inside a briefing, decision folio, or work header.",
       "combineWith": [
-        "agent-glyph",
         "card",
         "button"
       ],
@@ -2037,7 +1621,6 @@
     "guidance": {
       "useWhen": "Visualize an autonomous organization as a living ensemble or full-bleed interactive collaboration canvas.",
       "combineWith": [
-        "agent-glyph",
         "trajectory-graph",
         "command-bar"
       ],
@@ -2062,7 +1645,6 @@
     "guidance": {
       "useWhen": "Inspect multi-stage work dependencies, blockers, and downstream unblock impact across an initiative.",
       "combineWith": [
-        "agent-glyph",
         "agent-mesh",
         "segmented-control"
       ],
@@ -2087,7 +1669,6 @@
     "guidance": {
       "useWhen": "Provide direct executive dispatch or initiative creation in a dedicated footer slot below a calm workspace.",
       "combineWith": [
-        "agent-glyph",
         "dialog",
         "confirm-dialog"
       ],
@@ -2385,30 +1966,6 @@
     "densitySupport": true
   },
   {
-    "id": "mention-picker",
-    "name": "MentionPicker",
-    "family": "Identity & conversation",
-    "module": "motion-inputs",
-    "description": "Inline @-mention composer input with spring-anchored participant menu.",
-    "guidance": {
-      "useWhen": "Insert a verified colleague or agent handle while drafting a note.",
-      "combineWith": [
-        "composer",
-        "avatar"
-      ],
-      "avoid": "Do not invent mentions or submit the draft without explicit user confirmation.",
-      "verify": [
-        "keyboard selection",
-        "empty results",
-        "caret"
-      ]
-    },
-    "tier": "agent-kit",
-    "status": "stable",
-    "zRole": "z-overlay",
-    "densitySupport": true
-  },
-  {
     "id": "streaming-reply",
     "name": "StreamingReply",
     "family": "Identity & conversation",
@@ -2417,36 +1974,12 @@
     "guidance": {
       "useWhen": "Present live token output while an agent response is actively streaming.",
       "combineWith": [
-        "message",
-        "thinking-indicator"
+        "message"
       ],
       "avoid": "Do not imply completion while the host still reports streaming active.",
       "verify": [
         "streaming",
         "interruption",
-        "reduced motion"
-      ]
-    },
-    "tier": "agent-kit",
-    "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
-  },
-  {
-    "id": "thinking-indicator",
-    "name": "ThinkingIndicator",
-    "family": "Identity & conversation",
-    "module": "motion-conversation",
-    "description": "Compact three-dot agent reasoning presence indicator.",
-    "guidance": {
-      "useWhen": "Signal active reasoning before streamed reply text begins.",
-      "combineWith": [
-        "streaming-reply",
-        "transcript"
-      ],
-      "avoid": "Do not leave visible after the turn finishes or fails.",
-      "verify": [
-        "active",
         "reduced motion"
       ]
     },
@@ -2472,6 +2005,330 @@
         "nested steps",
         "active ruler",
         "failed state"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
+  },
+  {
+    "id": "kinetic-glyph",
+    "name": "KineticGlyph",
+    "family": "Foundations",
+    "module": "atelier",
+    "description": "Vector 8-glyph causal instrument (. + − = × * 1 0) with deterministic state morphs.",
+    "guidance": {
+      "useWhen": "Signal expansion (+ to −), dismissal (+ to ×), receipt verification (* to =), or datum focus lock using one geometric vector glyph.",
+      "combineWith": [
+        "button",
+        "quantized-ledger"
+      ],
+      "avoid": "Do not tile decorative glyphs as background wallpaper or pair more than one glyph per UI slot.",
+      "verify": [
+        "state morph",
+        "reduced motion",
+        "accessible label when standalone"
+      ]
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "ambient",
+    "densitySupport": true
+  },
+  {
+    "id": "causal-shutter",
+    "name": "CausalShutter",
+    "family": "Foundations",
+    "module": "atelier",
+    "description": "Directional optical glyph shutter and 4x4 Matte Mandarin Bayer commitment sweep with zero idle motion.",
+    "guidance": {
+      "useWhen": "Mark a deliberate view polarity switch with a brief directional glyph shutter or track physical hold commitment with a 4x4 Bayer sweep.",
+      "combineWith": [
+        "segmented-control",
+        "hold-button"
+      ],
+      "avoid": "Do not run idle looping sweeps when no transition or commitment is in progress.",
+      "verify": [
+        "zero idle motion",
+        "trigger sweep",
+        "bayer progress",
+        "reduced motion"
+      ]
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-ground",
+    "densitySupport": true
+  },
+  {
+    "id": "calibrated-vernier",
+    "name": "CalibratedVernier",
+    "family": "Forms",
+    "module": "atelier",
+    "description": "Direct-editable numeric readout fused with a monochrome tick ruler and single Matte Mandarin needle.",
+    "guidance": {
+      "useWhen": "Tune a bounded threshold, ceiling, or allocation where both tactile sweeping and exact numeric entry matter.",
+      "combineWith": [
+        "guardband-tray",
+        "free-culture-tray"
+      ],
+      "avoid": "Do not separate the numeric input and slider into redundant stacked fields.",
+      "verify": [
+        "pointer drag",
+        "keyboard stepping",
+        "inline direct edit",
+        "disabled state"
+      ]
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-recessed",
+    "densitySupport": true
+  },
+  {
+    "id": "guardband-tray",
+    "name": "GuardbandTray",
+    "family": "Data",
+    "module": "atelier",
+    "description": "Borderless 16-dot threshold gauge with Oxide Crimson × breach markers and honest headroom readout.",
+    "guidance": {
+      "useWhen": "Compare an observed metric against an operational limit without colored alert borders.",
+      "combineWith": [
+        "calibrated-vernier",
+        "honest-reality-tray"
+      ],
+      "avoid": "Do not add colored borders or fabricate a zero reading when data is unavailable.",
+      "verify": [
+        "within limit",
+        "breached markers",
+        "zero colored borders"
+      ]
+    },
+    "tier": "core",
+    "status": "stable",
+    "zRole": "z-recessed",
+    "densitySupport": true
+  },
+  {
+    "id": "free-culture-tray",
+    "name": "FreeCultureTray",
+    "family": "Agent orchestration",
+    "module": "atelier-instruments",
+    "description": "Partition-free recessed matte stage hosting unnamed living cultures with roving keyboard selection.",
+    "guidance": {
+      "useWhen": "Present active autonomous workers side by side on one recessed matte surface without individual avatar boxes.",
+      "combineWith": [
+        "agent-avatar",
+        "calibrated-vernier"
+      ],
+      "avoid": "Do not draw card partitions between living cultures or omit plain operational state labels.",
+      "verify": [
+        "keyboard listbox navigation",
+        "selection status line",
+        "external gaze coupling"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-recessed",
+    "densitySupport": true
+  },
+  {
+    "id": "quantized-ledger",
+    "name": "QuantizedLedger",
+    "family": "Data",
+    "module": "atelier-instruments",
+    "description": "Hairline-divided ledger with embedded 10-bead monochrome magnitude tracks and inline causal trace stems.",
+    "guidance": {
+      "useWhen": "Present observed items with relative magnitude and expandable provenance steps without heavy table chrome or pill badges.",
+      "combineWith": [
+        "kinetic-glyph",
+        "guardband-tray"
+      ],
+      "avoid": "Do not wrap rows in nested cards or hide primary numbers inside collapsed traces.",
+      "verify": [
+        "bead quantization",
+        "inline trace expand and collapse",
+        "narrow viewport layout"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-ground",
+    "densitySupport": true
+  },
+  {
+    "id": "honest-reality-tray",
+    "name": "HonestRealityTray",
+    "family": "Feedback",
+    "module": "atelier-instruments",
+    "description": "Borderless 5x5 × unavailable or stale reality tray with elapsed age and immediate recovery action.",
+    "guidance": {
+      "useWhen": "Communicate unavailable, stale, or breached telemetry honestly alongside elapsed time and a direct Retry action.",
+      "combineWith": [
+        "guardband-tray",
+        "quantized-ledger"
+      ],
+      "avoid": "Do not coerce missing telemetry into a reassuring zero or draw red alert borders.",
+      "verify": [
+        "unavailable and stale tones",
+        "retry callback",
+        "zero colored borders"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-recessed",
+    "densitySupport": true
+  },
+  {
+    "id": "fleet-strip",
+    "name": "FleetStrip",
+    "family": "Agent orchestration",
+    "module": "agent-native",
+    "description": "Supervise an active fleet quietly and escalate only on waiting, blocked, or budget breaches.",
+    "guidance": {
+      "useWhen": "Surface peripheral fleet status without interrupting calm work unless human action is needed.",
+      "combineWith": [
+        "free-culture-tray",
+        "budget-guardband"
+      ],
+      "avoid": "Do not flash chromatic badges when all runs are healthy.",
+      "verify": [
+        "healthy quiet state",
+        "waiting escalation",
+        "popover run jump"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
+  },
+  {
+    "id": "execution-timeline",
+    "name": "ExecutionTimeline",
+    "family": "Workspaces",
+    "module": "agent-native",
+    "exports": [
+      "ToolStep",
+      "Trace",
+      "WorkEvent"
+    ],
+    "description": "Inspect ordered tool calls, outputs, exit codes, artifacts, and stream disconnects honestly.",
+    "guidance": {
+      "useWhen": "Present verifiable step-by-step agent execution with expandable stdout, stderr, and artifacts.",
+      "combineWith": [
+        "provenance-badge",
+        "honest-reality-tray",
+        "diff-viewer"
+      ],
+      "avoid": "Never mask stream disconnects as spinning progress.",
+      "verify": [
+        "step disclosure",
+        "exit code failure",
+        "disconnected reality tray"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
+  },
+  {
+    "id": "provenance-badge",
+    "name": "ProvenanceBadge",
+    "family": "Feedback",
+    "module": "agent-native",
+    "description": "Attach source, revision, timestamp, and verification state directly to any claim or output.",
+    "guidance": {
+      "useWhen": "Anchor generated facts, diffs, or receipts to their observed upstream source and age.",
+      "combineWith": [
+        "record-facts",
+        "execution-timeline",
+        "approval-folio"
+      ],
+      "avoid": "Never fabricate verified status when upstream provenance is stale or unavailable.",
+      "verify": [
+        "verified",
+        "stale",
+        "unavailable"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-recessed",
+    "densitySupport": true
+  },
+  {
+    "id": "context-scope-bar",
+    "name": "ContextScopeBar",
+    "family": "Workspaces",
+    "module": "agent-native",
+    "description": "Show, inspect, and prune active files, branches, and memory scopes with token weights.",
+    "guidance": {
+      "useWhen": "Let operators verify and trim exactly what context an agent can see before steering or sending.",
+      "combineWith": [
+        "composer",
+        "budget-guardband"
+      ],
+      "avoid": "Do not hide stale or heavy context attachments from the operator.",
+      "verify": [
+        "token weight sum",
+        "stale highlight",
+        "chip removal"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-recessed",
+    "densitySupport": true
+  },
+  {
+    "id": "budget-guardband",
+    "name": "BudgetGuardband",
+    "family": "Agent orchestration",
+    "module": "agent-native",
+    "description": "Monitor live quota usage, adjust hard ceilings, and arm or disarm autonomous continuation.",
+    "guidance": {
+      "useWhen": "Expose enforceable cost, token, or step guardbands beside autonomous agent execution.",
+      "combineWith": [
+        "guardband-tray",
+        "calibrated-vernier",
+        "switch"
+      ],
+      "avoid": "Do not allow silent runaway spend without a visible ceiling and pause gate.",
+      "verify": [
+        "within headroom",
+        "breach marker",
+        "vernier limit adjustment"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
+  },
+  {
+    "id": "approval-folio",
+    "name": "ApprovalFolio",
+    "family": "Decisions",
+    "module": "agent-native",
+    "description": "Review reversibility, risk tier, and blast radius, then commit with calibrated physical friction.",
+    "guidance": {
+      "useWhen": "Gate consequential or irreversible agent actions with revision-bound evidence and live receipts.",
+      "combineWith": [
+        "diff-viewer",
+        "hold-button",
+        "receipt",
+        "provenance-badge"
+      ],
+      "avoid": "Never commit an irreversible action with a single accidental click or stale revision.",
+      "verify": [
+        "irreversible hold commitment",
+        "stale revision lock",
+        "receipt transition"
       ]
     },
     "tier": "agent-kit",

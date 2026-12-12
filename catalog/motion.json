@@ -60,28 +60,8 @@
     "role": "Press"
   },
   {
-    "id": "button-group",
-    "treatment": "Keep neighboring hit areas steady and give press feedback on the selected child only.",
-    "role": "Press"
-  },
-  {
     "id": "field",
     "treatment": "Keep label, value and correction in their reading order across validation and reflow.",
-    "role": "Field"
-  },
-  {
-    "id": "label",
-    "treatment": "Keep a visible name stable through focus, error and input.",
-    "role": "Still"
-  },
-  {
-    "id": "help-text",
-    "treatment": "Leave instructions readable while the input changes. Announce changed meaning through the field description.",
-    "role": "Still"
-  },
-  {
-    "id": "field-error",
-    "treatment": "Show the correction beside its field as soon as validation resolves. Preserve the editing focus.",
     "role": "Field"
   },
   {
@@ -150,11 +130,6 @@
     "role": "Selection"
   },
   {
-    "id": "disclosure-row",
-    "treatment": "Reveal content from the triggering row and retain focus. Update expansion state at input.",
-    "role": "Layer"
-  },
-  {
     "id": "action-menu",
     "treatment": "Open close to the trigger with a short edge-origin entrance. Escape and selection close with immediate focus recovery.",
     "role": "Layer"
@@ -170,19 +145,9 @@
     "role": "Layer"
   },
   {
-    "id": "sheet",
-    "treatment": "Reveal the sheet from its real opening edge and respect the same focus and dismissal contract at narrow sizes.",
-    "role": "Layer"
-  },
-  {
     "id": "tooltip",
     "treatment": "Appear near the trigger on focus or hover while keeping text and target steady. Dismiss when the relationship ends.",
     "role": "Layer"
-  },
-  {
-    "id": "filter-bar",
-    "treatment": "Confirm each applied or removed filter at its control and preserve focus while the results change.",
-    "role": "Field"
   },
   {
     "id": "list",
@@ -192,11 +157,6 @@
   {
     "id": "list-row",
     "treatment": "Keep the row label and actions aligned. A row action provides its own feedback.",
-    "role": "Selection"
-  },
-  {
-    "id": "selection-list",
-    "treatment": "Update selected rows by their IDs and preserve the last active item through filtering and repeated input.",
     "role": "Selection"
   },
   {
@@ -245,11 +205,6 @@
     "role": "Selection"
   },
   {
-    "id": "data-table",
-    "treatment": "Apply the selected sort and update its label together. Preserve row identity and keyboard context.",
-    "role": "Selection"
-  },
-  {
     "id": "chart",
     "treatment": "Keep points, scales, missing observations and series readable. Active queries use stable highlights.",
     "role": "Outcome"
@@ -271,7 +226,7 @@
   },
   {
     "id": "agent-avatar",
-    "treatment": "Keep the original open silhouette and notch. Let gaze lead each 2D turn, with quieter movement at roster size and a still pose for reduced motion.",
+    "treatment": "Drive 120fps volume-preserving 12x8 living-culture soft-body physics, eye choreography, and quantized optical peripheral props across six causal states while keeping solid silhouettes intact, pausing offscreen and holding clean stills under reduced motion.",
     "role": "Presence"
   },
   {
@@ -287,16 +242,6 @@
   {
     "id": "card",
     "treatment": "Limit movement to an explicit disclosure and keep the resting card's reading and action areas stable.",
-    "role": "Still"
-  },
-  {
-    "id": "grid-list",
-    "treatment": "Reflow using the available width while preserving focus by item identity.",
-    "role": "Selection"
-  },
-  {
-    "id": "list-header",
-    "treatment": "Keep list headings and their actions steady as records load or filter.",
     "role": "Still"
   },
   {
@@ -320,11 +265,6 @@
     "role": "Still"
   },
   {
-    "id": "trace",
-    "treatment": "Reveal a detail only on request. Keep completed steps stable and mark only actual active work.",
-    "role": "Outcome"
-  },
-  {
     "id": "input-otp",
     "treatment": "Track the actual caret and filled slots from a single input. Commit typing, paste and deletion immediately.",
     "role": "Field"
@@ -337,11 +277,6 @@
   {
     "id": "toggle",
     "treatment": "Reflect pressed state immediately and settle the indicator within the existing hit area.",
-    "role": "Selection"
-  },
-  {
-    "id": "toggle-group",
-    "treatment": "Set named options from the actual key state with each input. Keep several active options legible where supported.",
     "role": "Selection"
   },
   {
@@ -375,44 +310,14 @@
     "role": "Composition"
   },
   {
-    "id": "resource-row",
-    "treatment": "Keep kind and origin visible. Provide immediate action feedback and show pin or open result from the host.",
-    "role": "Composition"
-  },
-  {
-    "id": "thread-row",
-    "treatment": "Keep project and conversation identity consistent with the actual active thread. Preserve the keyboard and scroll context.",
-    "role": "Composition"
-  },
-  {
-    "id": "work-event",
-    "treatment": "Add observed events in order and preserve the reading anchor. Cue only the currently running step.",
-    "role": "Composition"
-  },
-  {
-    "id": "routine-row",
-    "treatment": "Keep cadence and next occurrence stable and use feedback on the child action that actually changes.",
-    "role": "Composition"
-  },
-  {
     "id": "composer",
     "treatment": "Let the draft grow as needed, preserve the caret and attach pending or stop feedback to its initiating control.",
     "role": "Composition"
   },
   {
-    "id": "voice-control",
-    "treatment": "Render the real recording or processing state. Keep a calm fallback and provide duration and available controls in text.",
-    "role": "Outcome"
-  },
-  {
     "id": "sidebar-layout",
     "treatment": "Coordinate drawer or rail movement from its anchor while keeping the reading inset, scroll and focus valid.",
     "role": "Composition"
-  },
-  {
-    "id": "agent-glyph",
-    "treatment": "Preserve live agent silhouette motion and sweep the monochrome orbital telemetry arc only while working, pausing under reduced motion.",
-    "role": "Presence"
   },
   {
     "id": "agent-relay",
@@ -487,12 +392,7 @@
   {
     "id": "hold-button",
     "role": "Direct",
-    "treatment": "Track continuous press fill and snap back immediately if released before threshold."
-  },
-  {
-    "id": "mention-picker",
-    "role": "Layer",
-    "treatment": "Anchor participant list beside the editing surface and glide selection highlight."
+    "treatment": "Track continuous linear or 4x4 Bayer press fill with dual-clip contrast and drain smoothly if released before threshold."
   },
   {
     "id": "streaming-reply",
@@ -500,14 +400,74 @@
     "treatment": "Reveal streamed chunks smoothly while honoring reduced-motion instant text."
   },
   {
-    "id": "thinking-indicator",
-    "role": "Presence",
-    "treatment": "Pulse three quiet dots during active reasoning and stop cleanly on completion."
-  },
-  {
     "id": "task-list",
     "role": "Outcome",
     "treatment": "Track active step progress and animate verified checkmarks on completion."
+  },
+  {
+    "id": "kinetic-glyph",
+    "role": "Direct",
+    "treatment": "Morph vector strokes deterministically across + / − / × / * / = and settle cleanly under reduced motion."
+  },
+  {
+    "id": "causal-shutter",
+    "role": "Outcome",
+    "treatment": "Fire a single directional 2D Canvas 8-glyph shutter, 4x4 Bayer halftone wipe, or progress-bound Bayer fill with zero idle loops."
+  },
+  {
+    "id": "calibrated-vernier",
+    "role": "Direct",
+    "treatment": "Follow pointer and keyboard input immediately with the single Matte Mandarin needle and commit inline edits cleanly."
+  },
+  {
+    "id": "guardband-tray",
+    "role": "Still",
+    "treatment": "Keep quantized slots stable and swap only breached positions to Oxide Crimson × markers."
+  },
+  {
+    "id": "free-culture-tray",
+    "role": "Presence",
+    "treatment": "Coordinate living culture selection and optional external gaze on one partition-free matte tray."
+  },
+  {
+    "id": "quantized-ledger",
+    "role": "Layer",
+    "treatment": "Toggle inline causal trace stems with a + to − glyph morph without shifting neighboring columns."
+  },
+  {
+    "id": "honest-reality-tray",
+    "role": "Outcome",
+    "treatment": "Hold the 5x5 × unavailable matrix still until the host confirms recovery from Retry."
+  },
+  {
+    "id": "fleet-strip",
+    "role": "Layer",
+    "treatment": "Keep the pill quiet while healthy and open the fleet popover cleanly from its trigger without ambient loops."
+  },
+  {
+    "id": "execution-timeline",
+    "role": "Outcome",
+    "treatment": "Append observed tool steps in order, reveal stdout on demand, and hold HonestRealityTray still on stream loss."
+  },
+  {
+    "id": "provenance-badge",
+    "role": "Still",
+    "treatment": "Hold source, revision, and timestamp steady with crisp glyph contrast across verification states."
+  },
+  {
+    "id": "context-scope-bar",
+    "role": "Selection",
+    "treatment": "Reflect added, pruned, or stale context chips immediately while preserving token-weight legibility."
+  },
+  {
+    "id": "budget-guardband",
+    "role": "Direct",
+    "treatment": "Couple GuardbandTray slot quantization directly to CalibratedVernier limit input and BinaryGate arming."
+  },
+  {
+    "id": "approval-folio",
+    "role": "Direct",
+    "treatment": "Pair calibrated Bayer hold friction with stale-revision locks and settle cleanly into an auditable receipt."
   },
   {
     "id": "project-settings",

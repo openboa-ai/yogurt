@@ -8,9 +8,9 @@
     row-gap: var(--yg-gap-inline);
     min-width: 0;
     padding: var(--boa-space-10) var(--boa-space-12);
-    border: 1px solid var(--yg-border-subtle);
+    border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-panel);
-    background: var(--yg-raised);
+    background: var(--yg-z-raised);
   }
 
   .yg-work-event-icon {
@@ -132,8 +132,8 @@
     gap: var(--yg-gap-row);
     padding: var(--yg-inset-regular);
     border-radius: var(--yg-radius-card);
-    background: var(--yg-raised);
-    border: 1px solid var(--yg-border-subtle);
+    background: var(--yg-z-raised);
+    border: var(--yg-card-border-width) solid var(--yg-border-chrome);
   }
 
   .yg-attention-card > .yg-work-event {
@@ -148,7 +148,7 @@
   }
 
   .yg-operations-library.yg-card {
-    padding-block-start: var(--boa-space-8);
+    padding-block-start: var(--boa-space-6);
   }
 
   .yg-operations-library > .yg-card-body > .yg-stack {
@@ -187,6 +187,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    * { transition: none; animation: none; }
+    .yg-root :is(.yg-work-event, .yg-routine-row, .yg-attention-inbox) * {
+      transition: none;
+      animation: none;
+    }
   }
 }

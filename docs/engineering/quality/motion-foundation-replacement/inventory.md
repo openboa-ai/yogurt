@@ -20,18 +20,18 @@ Of the 125 component IDs, **58** have the additional, explicitly linked focused 
 | `card` | [web-card-density.cjs](../../../../checks/web-card-density.cjs) |
 | `slider` | [web-slider-foundation.cjs](../../../../checks/web-slider-foundation.cjs) |
 | `checkbox` | [web-checkbox-foundation.cjs](../../../../checks/web-checkbox-foundation.cjs) |
-| `rating` | [web-rating-foundation.cjs](../../../../checks/web-rating-foundation.cjs) |
-| `numeric-spinner` | [web-spinner-width.cjs](../../../../checks/web-spinner-width.cjs) |
+| `rating` | `web-rating-foundation.cjs` (retired) |
+| `numeric-spinner` | `web-spinner-width.cjs` (retired) |
 | `list-row` | [web-list-foundation.cjs](../../../../checks/web-list-foundation.cjs) |
 | `avatar`, `attachment` | [web-avatar-foundation.cjs](../../../../checks/web-avatar-foundation.cjs) |
-| `post`, `bar-chart` | [web-text-data-foundation.cjs](../../../../checks/web-text-data-foundation.cjs) |
-| `accordion` | [web-attachment-foundation.cjs](../../../../checks/web-attachment-foundation.cjs) |
+| `post`, `bar-chart` | `web-text-data-foundation.cjs` (retired) |
+| `accordion` | `web-attachment-foundation.cjs` (retired) |
 | `pagination` | [web-pagination-motion.cjs](../../../../checks/web-pagination-motion.cjs) |
 | `calendar`, `date-picker` | [web-calendar-foundation.cjs](../../../../checks/web-calendar-foundation.cjs) |
-| `keypad` | [web-keypad-foundation.cjs](../../../../checks/web-keypad-foundation.cjs) |
+| `keypad` | `web-keypad-foundation.cjs` (retired) |
 | `tooltip` | [web-tooltip-motion.cjs](../../../../checks/web-tooltip-motion.cjs) |
 | `composer` | [web-composer-foundation.cjs](../../../../checks/web-composer-foundation.cjs) |
-| `toast-stack` | [web-toast-exit.cjs](../../../../checks/web-toast-exit.cjs) |
+| `toast-stack` | `web-toast-exit.cjs` (retired) |
 | `top` | [web-top-spacing.cjs](../../../../checks/web-top-spacing.cjs) |
 | `disclosure-row`, `skeleton` | [web-disclosure-motion.cjs](../../../../checks/web-disclosure-motion.cjs) |
 | `sidebar`, `sidebar-layout` | [web-sidebar-motion-feedback.cjs](../../../../checks/web-sidebar-motion-feedback.cjs) |

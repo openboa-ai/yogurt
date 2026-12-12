@@ -1,11 +1,6 @@
 "use client";
+import { Composer, Message, Stack, Transcript } from "@openboa/yogurt";
 import type { ReactNode } from "react";
-import {
-  Composer,
-  Message,
-  Stack,
-  Transcript,
-} from "@openboa/yogurt";
 
 export interface ThreadMessage {
   id: string;

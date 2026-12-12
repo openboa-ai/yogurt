@@ -5,12 +5,18 @@ import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 
 const [rootArg, installedArg] = process.argv.slice(2);
-if (!rootArg) throw Error("Usage: node checks/plugin-catalog.mjs <checkout-or-project> [installed-plugin-root]");
+if (!rootArg)
+  throw Error(
+    "Usage: node checks/plugin-catalog.mjs <checkout-or-project> [installed-plugin-root]",
+  );
 const root = realpathSync(rootArg);
 const pluginRoot = installedArg ? realpathSync(installedArg) : join(root, "plugins/yogurt");
 const manifest = JSON.parse(readFileSync(join(pluginRoot, ".codex-plugin/plugin.json"), "utf8"));
 const marketplacePath = join(root, ".agents/plugins/marketplace.json");
-const child = spawn("codex", ["app-server", "--stdio"], { cwd: root, stdio: ["pipe", "pipe", "ignore"] });
+const child = spawn("codex", ["app-server", "--stdio"], {
+  cwd: root,
+  stdio: ["pipe", "pipe", "ignore"],
+});
 const lines = createInterface({ input: child.stdout });
 const requests = new Map();
 let nextId = 1;
@@ -21,8 +27,8 @@ function fail(error) {
 }
 
 child.on("error", fail);
-child.on("exit", code => fail(Error(`Codex app-server exited with ${code}.`)));
-lines.on("line", line => {
+child.on("exit", (code) => fail(Error(`Codex app-server exited with ${code}.`)));
+lines.on("line", (line) => {
   try {
     const reply = JSON.parse(line);
     const request = requests.get(reply.id);
@@ -36,7 +42,7 @@ lines.on("line", line => {
 });
 
 function send(message) {
-  child.stdin.write(JSON.stringify({ jsonrpc: "2.0", ...message }) + "\n");
+  child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
 }
 
 async function request(method, params) {
@@ -61,8 +67,10 @@ try {
   let skills;
   if (installedArg) {
     const { data } = await request("skills/list", { cwds: [root], forceReload: true });
-    skills = data.flatMap(entry => entry.skills).filter(skill => skill.name.startsWith("yogurt:"));
-    assert(skills.every(item => item.enabled === true));
+    skills = data
+      .flatMap((entry) => entry.skills)
+      .filter((skill) => skill.name.startsWith("yogurt:"));
+    assert(skills.every((item) => item.enabled === true));
   } else {
     const { plugin } = await request("plugin/read", { marketplacePath, pluginName: "yogurt" });
     assert.equal(plugin.summary.id, "yogurt@openboa-yogurt");
@@ -70,17 +78,25 @@ try {
     skills = plugin.skills;
   }
   const expected = ["yogurt-build", "yogurt-feedback", "yogurt-review", "yogurt-ui"];
-  assert.deepEqual(skills.map(skill => skill.name).sort(), expected.map(name => "yogurt:" + name));
+  assert.deepEqual(
+    skills.map((skill) => skill.name).sort(),
+    expected.map((name) => `yogurt:${name}`),
+  );
   for (const item of skills) {
     const name = item.name.split(":").at(-1);
     assert.equal(item.path, join(pluginRoot, "skills", name, "SKILL.md"));
     if (name === "yogurt-ui" || name === "yogurt-review") {
       const guide = "../../references/composition.md";
       assert.ok(readFileSync(item.path, "utf8").includes(`](${guide})`));
-      assert.match(readFileSync(join(dirname(item.path), guide), "utf8"), /^# Composing a screen\n/);
+      assert.match(
+        readFileSync(join(dirname(item.path), guide), "utf8"),
+        /^# Composing a screen\n/,
+      );
     }
   }
-  console.log(`Codex recognized ${skills.length} Yogurt skills from ${installedArg ? "the installed cache" : "the marketplace snapshot"} at version ${manifest.version}.`);
+  console.log(
+    `Codex recognized ${skills.length} Yogurt skills from ${installedArg ? "the installed cache" : "the marketplace snapshot"} at version ${manifest.version}.`,
+  );
 } finally {
   lines.close();
   child.stdin.end();

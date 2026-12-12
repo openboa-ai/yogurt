@@ -157,7 +157,7 @@
     list-style: none;
     padding: 4px 12px;
     border-radius: var(--boa-radius-round);
-    border: 1px solid var(--yg-border-subtle);
+    border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     background: var(--yg-z-raised);
     color: var(--yg-muted);
     font: var(--yg-font-compact);
@@ -259,9 +259,22 @@
     flex: none;
     stroke: var(--yg-chart-1);
   }
-
-  .yg-bars { min-inline-size: 0; }
-  .yg-bars :is(figcaption, small) { overflow-wrap: break-word; }
+  .yg-metric-spark-dot {
+    fill: var(--yg-chart-1);
+    stroke: none;
+  }
+  .yg-metric-value[data-unavailable="true"] {
+    color: var(--yg-muted);
+  }
+  .yg-metric-provenance {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--boa-space-6);
+    font: var(--yg-font-meta);
+    font-variant-numeric: tabular-nums;
+    color: var(--yg-muted);
+  }
 
   @media (prefers-reduced-motion: reduce) {
     .yg-chart summary {

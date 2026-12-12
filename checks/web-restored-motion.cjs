@@ -9,7 +9,7 @@ const capture = process.env.YOGURT_CAPTURE_DIR;
 
 async function openSpecimen(page, id) {
   const standalone = pathToFileURL(resolve(__dirname, "../apps/guide/generated/components.html"));
-  await page.goto(origin ? new URL("/components/" + id, origin).href : standalone.href + "#" + id);
+  await page.goto(origin ? new URL(`/components/${id}`, origin).href : `${standalone.href}#${id}`);
   const root = page.locator(`.specimen[data-component="${id}"]`);
   await root.waitFor({ state: "visible" });
   return root;
@@ -17,32 +17,38 @@ async function openSpecimen(page, id) {
 
 async function openMotionSpecimen(page, id, example) {
   if (origin) {
-    const url = new URL("/components/" + id, origin);
+    const url = new URL(`/components/${id}`, origin);
     if (!id.startsWith("motion-")) url.searchParams.set("preview", example);
     await page.goto(url.href);
     return page.locator(`.specimen[data-component="${id}"]`);
   }
   const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/motion-patterns.html"));
-  await page.goto(gallery.href + "#" + example);
+  await page.goto(`${gallery.href}#${example}`);
   return page.locator(".motion-pattern-article");
 }
 
 async function sampleTween(locator, property) {
   return locator.evaluate(async (node, prop) => {
     const physical = { "block-size": "height", "inline-size": "width" }[prop];
-    const find = () => node.getAnimations().find(animation => [prop, physical].includes(animation.transitionProperty) &&
-      typeof animation.transitionProperty === "string");
+    const find = () =>
+      node
+        .getAnimations()
+        .find(
+          (animation) =>
+            [prop, physical].includes(animation.transitionProperty) &&
+            typeof animation.transitionProperty === "string",
+        );
     for (let i = 0; i < 6 && !find(); i++) await new Promise(requestAnimationFrame);
     const animation = find();
     if (!animation) return null;
     animation.pause();
     await animation.ready;
     const duration = animation.effect.getTiming().duration;
-    const samples = [0, 0.22, 1].map(fraction => {
+    const samples = [0, 0.22, 1].map((fraction) => {
       animation.currentTime = duration * fraction;
       return getComputedStyle(node).getPropertyValue(prop);
     });
-    animation.currentTime = duration * .22;
+    animation.currentTime = duration * 0.22;
     return { duration, samples, property: animation.transitionProperty };
   }, property);
 }
@@ -57,18 +63,27 @@ async function verifyTween(root, selector, property, reduced, id) {
     assert.equal(new Set(result.samples).size, 3, `${id} must have a distinct intermediate frame`);
     if (capture) await root.screenshot({ path: join(capture, `${id}-intermediate.png`) });
     await node.evaluate((el, prop) => {
-      el.getAnimations().find(animation => animation.transitionProperty === prop)?.finish();
+      el.getAnimations()
+        .find((animation) => animation.transitionProperty === prop)
+        ?.finish();
     }, result.property);
   }
 }
 
 (async () => {
   if (capture) fs.mkdirSync(capture, { recursive: true });
-  const browser = await chromium.launch({ channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome" });
+  const browser = await chromium.launch({
+    channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome",
+  });
   try {
-    for (const [width, reduced] of [[1440, false], [390, true]]) {
-      const page = await browser.newPage({ viewport: { width, height: 900 },
-        reducedMotion: reduced ? "reduce" : "no-preference" });
+    for (const [width, reduced] of [
+      [1440, false],
+      [390, true],
+    ]) {
+      const page = await browser.newPage({
+        viewport: { width, height: 900 },
+        reducedMotion: reduced ? "reduce" : "no-preference",
+      });
       let root = await openSpecimen(page, "switch");
       const toggle = root.getByRole("switch", { name: "Record dates" });
       const startingValue = await toggle.getAttribute("aria-checked");
@@ -91,7 +106,7 @@ async function verifyTween(root, selector, property, reduced, id) {
       await accordion.press("Enter");
       assert.equal(await accordion.getAttribute("aria-expanded"), "false");
 
-      root = await openSpecimen(page, "disclosure-row");
+      root = await openSpecimen(page, "accordion");
       const disclosureTrigger = root.locator(".yg-disclosure-trigger").first();
       await disclosureTrigger.click();
       assert.equal(await disclosureTrigger.getAttribute("aria-expanded"), "true");
@@ -103,17 +118,20 @@ async function verifyTween(root, selector, property, reduced, id) {
       await root.getByRole("button", { name: "Review next record" }).click();
       await verifyTween(root, ".yg-progress-track > span", "transform", reduced, "progress");
 
-      for (const id of ["dialog", "sheet"]) {
+      for (const id of ["dialog"]) {
         root = await openSpecimen(page, id);
         const trigger = root.getByRole("button", { name: "Edit view" });
         await trigger.click();
         await verifyTween(root, "dialog", "translate", reduced, id);
-        await root.locator("dialog").evaluate(node =>
-          Promise.allSettled(node.getAnimations().map(animation => animation.finished)));
+        await root
+          .locator("dialog")
+          .evaluate((node) =>
+            Promise.allSettled(node.getAnimations().map((animation) => animation.finished)),
+          );
         await page.keyboard.press("Escape");
-        assert.equal(await root.locator("dialog").evaluate(node => node.open), false);
-        assert.equal(await trigger.evaluate(node => node === document.activeElement), true);
-        await verifyTween(root, "dialog", "opacity", reduced, id + "-exit");
+        assert.equal(await root.locator("dialog").evaluate((node) => node.open), false);
+        assert.equal(await trigger.evaluate((node) => node === document.activeElement), true);
+        await verifyTween(root, "dialog", "opacity", reduced, `${id}-exit`);
         await root.locator("dialog").waitFor({ state: "hidden" });
       }
 
@@ -123,7 +141,7 @@ async function verifyTween(root, selector, property, reduced, id) {
       await verifyTween(root, ".yg-popup-menu", "opacity", reduced, "action-menu");
       await page.keyboard.press("Escape");
       assert.equal(await menu.getAttribute("aria-expanded"), "false");
-      assert.equal(await menu.evaluate(node => node === document.activeElement), true);
+      assert.equal(await menu.evaluate((node) => node === document.activeElement), true);
       assert.equal(await root.getByRole("menuitem").count(), 0);
       root = await openSpecimen(page, "button");
       const action = root.getByRole("button").first();
@@ -137,8 +155,11 @@ async function verifyTween(root, selector, property, reduced, id) {
         await page.mouse.up();
       }
       await root.getByRole("status").filter({ hasText: "View saved." }).waitFor();
-      assert.equal(await action.evaluate(node => Number(getComputedStyle(node).scale) || 1), 1,
-        "a released action settles to its original scale");
+      assert.equal(
+        await action.evaluate((node) => Number(getComputedStyle(node).scale) || 1),
+        1,
+        "a released action settles to its original scale",
+      );
 
       root = await openMotionSpecimen(page, "command", "command-palette");
       const command = root.getByRole("button", { name: "Open command palette" });
@@ -148,8 +169,11 @@ async function verifyTween(root, selector, property, reduced, id) {
       await verifyTween(root, ".yg-inline-command", "block-size", reduced, "command-open");
       await field.press("Escape");
       assert.equal(await command.getAttribute("aria-expanded"), "false");
-      assert.equal(await command.evaluate(node => node === document.activeElement), true);
-      assert.equal(await root.locator(".yg-inline-command-panel").evaluate(node => node.inert), true);
+      assert.equal(await command.evaluate((node) => node === document.activeElement), true);
+      assert.equal(
+        await root.locator(".yg-inline-command-panel").evaluate((node) => node.inert),
+        true,
+      );
       await verifyTween(root, ".yg-inline-command", "block-size", reduced, "command-close");
 
       root = await openMotionSpecimen(page, "meter", "meter");
@@ -158,8 +182,13 @@ async function verifyTween(root, selector, property, reduced, id) {
 
       await page.close();
     }
-    console.log("Press, choice, disclosure, carousel, progress, layers, command, meters and reduced motion verified.");
+    console.log(
+      "Press, choice, disclosure, carousel, progress, layers, command, meters and reduced motion verified.",
+    );
   } finally {
     await browser.close();
   }
-})().catch(error => { console.error(error); process.exitCode = 1; });
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

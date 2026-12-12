@@ -1,6 +1,6 @@
 function webTokens(ui, types, palette, brand) {
   const { lineHeightScale, tracking } = ui.typeMetrics;
-  const variable = (p) => "var(--boa-color-" + p.replace(".", "-") + ")";
+  const variable = (p) => `var(--boa-color-${p.replace(".", "-")})`;
   const hexToRgba = (hex, alpha) => {
     const r = Number.parseInt(hex.slice(1, 3), 16);
     const g = Number.parseInt(hex.slice(3, 5), 16);
@@ -12,27 +12,31 @@ function webTokens(ui, types, palette, brand) {
       palette(spec);
       return variable(spec);
     }
-    if (spec && typeof spec === "object" && typeof spec.token === "string" && typeof spec.alpha === "number") {
+    if (
+      spec &&
+      typeof spec === "object" &&
+      typeof spec.token === "string" &&
+      typeof spec.alpha === "number"
+    ) {
       const hex = palette(spec.token);
       return hexToRgba(hex, spec.alpha);
     }
-    throw Error("Invalid role color spec " + JSON.stringify(spec));
+    throw Error(`Invalid role color spec ${JSON.stringify(spec)}`);
   };
   function roleRules(roles) {
-    return Object.entries(roles).map(([key, pair]) => (
-      "    --yg-" + key + ": light-dark(" + pair.map(roleValue).join(", ") + ");"
-    ));
+    return Object.entries(roles).map(
+      ([key, pair]) => `    --yg-${key}: light-dark(${pair.map(roleValue).join(", ")});`,
+    );
   }
   function geometryRules(entries) {
-    return Object.entries(entries).map(([k, v]) => (
-      "    --yg-" +
-      k +
-      ": " +
-      (typeof v === "number"
-        ? v + "px"
-        : "var(--boa-" + v.replace(".", "-") + ")") +
-      ";"
-    ));
+    return Object.entries(entries).map(
+      ([k, v]) =>
+        "    --yg-" +
+        k +
+        ": " +
+        (typeof v === "number" ? `${v}px` : `var(--boa-${v.replace(".", "-")})`) +
+        ";",
+    );
   }
 
   const css = [
@@ -43,17 +47,17 @@ function webTokens(ui, types, palette, brand) {
     ...geometryRules(ui.geometry),
   ];
 
-  for (const [k, v] of Object.entries(brand.layer ?? {})) {
+  for (const k of Object.keys(brand.layer ?? {})) {
     css.push(`    --yg-layer-${k}: var(--boa-layer-${k});`);
   }
   for (const [k, v] of Object.entries(ui.opacity)) {
     css.push(`    --yg-${k}: ${v}%;`);
   }
   for (const [k, v] of Object.entries(ui.motion)) {
-    css.push("    --yg-" + k + ": " + v + "ms;");
+    css.push(`    --yg-${k}: ${v}ms;`);
   }
   for (const [role, curve] of Object.entries(ui.easing)) {
-    css.push("    --yg-" + role + ": " + curve + ";");
+    css.push(`    --yg-${role}: ${curve};`);
   }
   for (const [role, profile] of Object.entries(ui.motionProfiles ?? {})) {
     if (
@@ -64,15 +68,13 @@ function webTokens(ui, types, palette, brand) {
       profile.samples.length < 2 ||
       profile.samples.some((value) => !Number.isFinite(value))
     ) {
-      throw Error("Invalid motion profile " + role);
+      throw Error(`Invalid motion profile ${role}`);
     }
-    css.push(
-      `    --yg-motion-${role}: ${profile.duration}ms var(--yg-${profile.fallback});`,
-    );
+    css.push(`    --yg-motion-${role}: ${profile.duration}ms var(--yg-${profile.fallback});`);
   }
   for (const [name, pair] of Object.entries(ui.shadowColors ?? {})) {
     if (!Array.isArray(pair) || pair.length !== 2) {
-      throw Error("Invalid shadow color pair " + name);
+      throw Error(`Invalid shadow color pair ${name}`);
     }
     css.push(`    --yg-${name}: light-dark(${pair[0]}, ${pair[1]});`);
   }
@@ -92,16 +94,13 @@ function webTokens(ui, types, palette, brand) {
         "%, transparent)"
       );
     });
-    css.push("    --yg-" + name + "-shadow: " + shadows.join(", ") + ";");
+    css.push(`    --yg-${name}-shadow: ${shadows.join(", ")};`);
   }
   for (const [name, value] of Object.entries(ui.optical ?? {})) {
     css.push(`    --yg-optical-${name}: ${value};`);
   }
   css.push("    --yg-card-border-width: 0px;");
-  css.push(
-    `    --yg-type-leading: ${lineHeightScale};`,
-    `    --yg-type-tracking: ${tracking}em;`,
-  );
+  css.push(`    --yg-type-leading: ${lineHeightScale};`, `    --yg-type-tracking: ${tracking}em;`);
   for (const { role, size, lineHeight, weight, trackingKey } of types) {
     css.push(
       `    --yg-type-${role}-size: ${size / 16}rem;`,
@@ -119,10 +118,7 @@ function webTokens(ui, types, palette, brand) {
   }
   css.push("  }");
 
-  css.push(
-    "  @supports (animation-timing-function: linear(0, 1)) {",
-    "    :root, .yg-root {",
-  );
+  css.push("  @supports (animation-timing-function: linear(0, 1)) {", "    :root, .yg-root {");
   for (const [role, profile] of Object.entries(ui.motionProfiles ?? {})) {
     css.push(
       `      --yg-motion-${role}: ${profile.duration}ms linear(${profile.samples.join(", ")});`,
@@ -143,11 +139,7 @@ function webTokens(ui, types, palette, brand) {
       density === "comfortable"
         ? ':root[data-density="comfortable"], .yg-root[data-density="comfortable"], :root[data-density="spacious"], .yg-root[data-density="spacious"]'
         : `:root[data-density="${density}"], .yg-root[data-density="${density}"]`;
-    css.push(
-      `  ${selector} {`,
-      ...geometryRules(overrides),
-      "  }",
-    );
+    css.push(`  ${selector} {`, ...geometryRules(overrides), "  }");
   }
 
   for (const [convention, roles] of Object.entries(ui.marketConventions ?? {})) {
@@ -189,14 +181,14 @@ function webTokens(ui, types, palette, brand) {
     css.push(
       "  @media (prefers-contrast: more) {",
       "    :root, .yg-root {",
-      ...roleRules(ui.contrast.high).map((line) => "  " + line),
+      ...roleRules(ui.contrast.high).map((line) => `  ${line}`),
       "      --yg-card-border-width: 1px;",
       "    }",
     );
     for (const m of Object.keys(ui.materials ?? {})) {
       css.push(
         `    :root[data-material="${m}"], .yg-root[data-material="${m}"] {`,
-        ...roleRules(remapContrast(m)).map((line) => "  " + line),
+        ...roleRules(remapContrast(m)).map((line) => `  ${line}`),
         "      --yg-card-border-width: 1px;",
         "    }",
       );
@@ -205,15 +197,14 @@ function webTokens(ui, types, palette, brand) {
   }
 
   css.push("}");
-  return css.join("\n") + "\n";
+  return `${css.join("\n")}\n`;
 }
 
 export function uiTokens(brand, ui) {
-  const find = (obj, path) =>
-    path.split(".").reduce((value, key) => value?.[key], obj);
+  const find = (obj, path) => path.split(".").reduce((value, key) => value?.[key], obj);
   function palette(path) {
     const color = find(brand.color, path);
-    if (!color) throw Error("Unknown palette reference " + path);
+    if (!color) throw Error(`Unknown palette reference ${path}`);
     return color;
   }
   const { lineHeightScale, lineHeightRoles, trackingRoles = {} } = ui.typeMetrics;
@@ -221,8 +212,7 @@ export function uiTokens(brand, ui) {
     role,
     size: brand.type.size[sizeKey],
     lineHeight:
-      brand.type.lineHeight[lineHeightRoles[role]] ??
-      brand.type.size[sizeKey] * lineHeightScale,
+      brand.type.lineHeight[lineHeightRoles[role]] ?? brand.type.size[sizeKey] * lineHeightScale,
     weight: brand.type.roleWeight[weightKey] ?? brand.type.weight[weightKey],
     trackingKey: trackingRoles[role] ?? "body",
   }));

@@ -1,21 +1,21 @@
 "use client";
-import { useEffect, useState } from "react";
 import {
   Badge,
   Button,
   Card,
   ConfirmDialog,
+  type DecisionRef,
   EmptyResult,
   ListHeader,
   Receipt,
+  type ReceiptRecord,
   Skeleton,
   Stack,
   Tabs,
   WorkEvent,
-  type DecisionRef,
-  type ReceiptRecord,
   type WorkEventRecord,
 } from "@openboa/yogurt";
+import { useState } from "react";
 
 export interface AttentionItem extends WorkEventRecord {
   unread: boolean;
@@ -79,9 +79,9 @@ export function AttentionInbox({
         }
       : null;
   const canShowPreview = Boolean(decision && onReview);
-  useEffect(() => {
-    if (preview && !canShowPreview) setPreview(null);
-  }, [canShowPreview, preview]);
+  if (preview && !canShowPreview) {
+    setPreview(null);
+  }
   function renderList(tabId: string) {
     const filtered = items.filter(
       (item) =>
@@ -119,38 +119,40 @@ export function AttentionInbox({
             onReview &&
             current?.state !== "pending" &&
             current?.state !== "confirmed";
-          const inlineStatus = (item.unread || item.attention) ? (
-            <>
-              {item.attention && <Badge tone="warning">Needs attention</Badge>}
-              {item.unread && <span className="yg-signal-dot" role="img" aria-label="Unread" />}
-            </>
-          ) : undefined;
-          const rowActions = (canReview || (item.unread && onMarkRead)) ? (
-            <>
-              {item.unread && onMarkRead && (
-                <Button
-                  emphasis="quiet"
-                  size="compact"
-                  aria-label={`Mark ${item.title} as read`}
-                  onClick={() => onMarkRead(item.id)}
-                >
-                  Mark read
-                </Button>
-              )}
-              {canReview && item.review && (
-                <Button
-                  emphasis="soft"
-                  size="compact"
-                  aria-label={`Review ${item.title}`}
-                  onClick={() => {
-                    if (item.review) setPreview({ id: item.id, revision: item.review.revision });
-                  }}
-                >
-                  Review
-                </Button>
-              )}
-            </>
-          ) : undefined;
+          const inlineStatus =
+            item.unread || item.attention ? (
+              <>
+                {item.attention && <Badge tone="warning">Needs attention</Badge>}
+                {item.unread && <span className="yg-signal-dot" role="img" aria-label="Unread" />}
+              </>
+            ) : undefined;
+          const rowActions =
+            canReview || (item.unread && onMarkRead) ? (
+              <>
+                {item.unread && onMarkRead && (
+                  <Button
+                    emphasis="quiet"
+                    size="compact"
+                    aria-label={`Mark ${item.title} as read`}
+                    onClick={() => onMarkRead(item.id)}
+                  >
+                    Mark read
+                  </Button>
+                )}
+                {canReview && item.review && (
+                  <Button
+                    emphasis="soft"
+                    size="compact"
+                    aria-label={`Review ${item.title}`}
+                    onClick={() => {
+                      if (item.review) setPreview({ id: item.id, revision: item.review.revision });
+                    }}
+                  >
+                    Review
+                  </Button>
+                )}
+              </>
+            ) : undefined;
           return (
             <li className="yg-attention-item" key={item.id}>
               <WorkEvent

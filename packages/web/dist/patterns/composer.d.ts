@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+export { MentionPicker } from "./motion-inputs.js";
 export interface DraftAttachment {
     id: string;
     name: string;
@@ -10,12 +11,17 @@ export interface ComposerTool {
     label: string;
     disabled?: boolean;
 }
+export type ComposerRunState = "idle" | "running" | "paused" | "waiting";
 export interface ComposerContextChip {
     id: string;
     label: string;
     tone?: "neutral" | "brand" | "accent" | "warning";
+    tokens?: number;
+    stale?: boolean;
+    onRemove?: () => void;
+    onInspect?: () => void;
 }
-export declare function Composer({ value, onValueChange, onSend, attachments, onRemoveAttachment, onAddAttachment, tools, onTool, pending, onStop, label, placeholder, toolLabel, sendTone, error, companion, header, contextChips, shortcutHint, mentionPeople, }: {
+export declare function Composer({ value, onValueChange, onSend, attachments, onRemoveAttachment, onAddAttachment, tools, onTool, pending, onStop, runState, onSteer, onPause, onResume, onFork, onTakeover, label, placeholder, toolLabel, sendTone, error, companion, header, contextChips, shortcutHint, mentionPeople, }: {
     value: string;
     onValueChange: (value: string) => void;
     onSend: (message: {
@@ -29,6 +35,12 @@ export declare function Composer({ value, onValueChange, onSend, attachments, on
     onTool?: (id: string) => void;
     pending?: boolean;
     onStop?: () => void;
+    runState?: ComposerRunState;
+    onSteer?: (guidance: string) => void;
+    onPause?: () => void;
+    onResume?: () => void;
+    onFork?: () => void;
+    onTakeover?: () => void;
     label?: string;
     placeholder?: string;
     toolLabel?: string;

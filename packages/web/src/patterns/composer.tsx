@@ -1,11 +1,15 @@
 "use client";
 
-import { useId, useRef, useState, type ReactNode } from "react";
-import { ActionMenu } from "../controls/layers.js";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { Button, IconButton } from "../controls/actions.js";
+import { KineticGlyph } from "../controls/atelier.js";
+import { ActionMenu } from "../controls/layers.js";
 import { Icon } from "../foundation/foundation.js";
-import { PromptAction, PromptEditor } from "./prompt-shared.js";
 import { MentionOptions, useMention } from "./mention-controller.js";
+
+export { MentionPicker } from "./motion-inputs.js";
+
+import { PromptAction, PromptEditor } from "./prompt-shared.js";
 
 function ComposerAttachment({
   name,
@@ -25,11 +29,9 @@ function ComposerAttachment({
         {detail && <small>{detail}</small>}
       </span>
       {progress !== undefined && (
-        <progress aria-label={"Upload " + name} value={progress} max={100} />
+        <progress aria-label={`Upload ${name}`} value={progress} max={100} />
       )}{" "}
-      {onRemove && (
-        <IconButton icon="close" label={"Remove " + name} onClick={onRemove} />
-      )}
+      {onRemove && <IconButton icon="close" label={`Remove ${name}`} onClick={onRemove} />}
     </div>
   );
 }
@@ -47,10 +49,91 @@ export interface ComposerTool {
   disabled?: boolean;
 }
 
+export type ComposerRunState = "idle" | "running" | "paused" | "waiting";
+
 export interface ComposerContextChip {
   id: string;
   label: string;
   tone?: "neutral" | "brand" | "accent" | "warning";
+  tokens?: number;
+  stale?: boolean;
+  onRemove?: () => void;
+  onInspect?: () => void;
+}
+
+const RUN_STATE_LABEL: Record<Exclude<ComposerRunState, "idle">, string> = {
+  running: "Run active",
+  paused: "Run paused",
+  waiting: "Waiting for guidance",
+};
+
+function ComposerRunControlBar({
+  runState,
+  draft,
+  onSteer,
+  onPause,
+  onResume,
+  onFork,
+  onTakeover,
+  onStop,
+}: {
+  runState: Exclude<ComposerRunState, "idle">;
+  draft: string;
+  onSteer?: (guidance: string) => void;
+  onPause?: () => void;
+  onResume?: () => void;
+  onFork?: () => void;
+  onTakeover?: () => void;
+  onStop?: () => void;
+}) {
+  const glyphVariant = runState === "paused" ? "minus" : "asterisk";
+  const glyphTone =
+    runState === "waiting" ? "warning" : runState === "running" ? "brand" : "neutral";
+  return (
+    <section className="yg-run-control-bar" aria-label="Active run controls">
+      <span className="yg-run-control-state">
+        <KineticGlyph variant={glyphVariant} size={11} tone={glyphTone} />
+        <span>{RUN_STATE_LABEL[runState]}</span>
+      </span>
+      <div className="yg-run-control-actions">
+        {onSteer && (
+          <Button
+            emphasis="soft"
+            size="compact"
+            disabled={!draft.trim()}
+            onClick={() => onSteer(draft.trim())}
+          >
+            Steer
+          </Button>
+        )}
+        {runState === "paused" && onResume && (
+          <Button emphasis="quiet" size="compact" onClick={onResume}>
+            Resume
+          </Button>
+        )}
+        {runState === "running" && onPause && (
+          <Button emphasis="quiet" size="compact" onClick={onPause}>
+            Pause
+          </Button>
+        )}
+        {onFork && (
+          <Button emphasis="quiet" size="compact" onClick={onFork}>
+            Fork
+          </Button>
+        )}
+        {onTakeover && (
+          <Button emphasis="quiet" size="compact" onClick={onTakeover}>
+            Takeover
+          </Button>
+        )}
+        {onStop && (
+          <Button emphasis="quiet" tone="danger" size="compact" onClick={onStop}>
+            Abort
+          </Button>
+        )}
+      </div>
+    </section>
+  );
 }
 
 export function Composer({
@@ -64,6 +147,12 @@ export function Composer({
   onTool,
   pending = false,
   onStop,
+  runState = "idle",
+  onSteer,
+  onPause,
+  onResume,
+  onFork,
+  onTakeover,
   label = "Message",
   placeholder,
   toolLabel = "Tools",
@@ -85,6 +174,12 @@ export function Composer({
   onTool?: (id: string) => void;
   pending?: boolean;
   onStop?: () => void;
+  runState?: ComposerRunState;
+  onSteer?: (guidance: string) => void;
+  onPause?: () => void;
+  onResume?: () => void;
+  onFork?: () => void;
+  onTakeover?: () => void;
   label?: string;
   placeholder?: string;
   toolLabel?: string;
@@ -97,50 +192,84 @@ export function Composer({
   mentionPeople?: readonly { id: string; label: string }[];
 }) {
   const id = useId();
-  const mention = useMention({ people: mentionPeople, value, onChange: onValueChange, collapsedOnly: true });
+  const mention = useMention({
+    people: mentionPeople,
+    value,
+    onChange: onValueChange,
+    collapsedOnly: true,
+  });
   const composingRef = useRef(false);
   const [composing, setComposing] = useState(false);
   const text = value.trim();
-  const ready = !pending && !composing && (text.length > 0 || attachments.length > 0)
-    && attachments.every((item) => item.progress == null || item.progress >= 100);
+  const ready =
+    !pending &&
+    !composing &&
+    (text.length > 0 || attachments.length > 0) &&
+    attachments.every((item) => item.progress == null || item.progress >= 100);
   const hasHeader = Boolean(header);
   return (
-    <form className="yg-composer yg-prompt-shared" aria-label={label + " composer"} aria-busy={pending || undefined}
+    <form
+      className="yg-composer yg-prompt-shared"
+      aria-label={`${label} composer`}
+      aria-busy={pending || undefined}
       onSubmit={(event) => {
         event.preventDefault();
-        if (ready && !composingRef.current) onSend({ text, attachmentIds: attachments.map((item) => item.id) });
-      }}>
-      {hasHeader && (
-        <div className="yg-composer-header">
-          {header}
-        </div>
+        if (ready && !composingRef.current)
+          onSend({ text, attachmentIds: attachments.map((item) => item.id) });
+      }}
+    >
+      {hasHeader && <div className="yg-composer-header">{header}</div>}
+      {runState !== "idle" && (
+        <ComposerRunControlBar
+          runState={runState}
+          draft={value}
+          onSteer={onSteer}
+          onPause={onPause}
+          onResume={onResume}
+          onFork={onFork}
+          onTakeover={onTakeover}
+          onStop={onStop}
+        />
       )}
       {attachments.length > 0 && (
         <ul className="yg-composer-sources" aria-label="Attachments">
           {attachments.map((item) => (
             <li key={item.id}>
-              <ComposerAttachment name={item.name} detail={item.detail} progress={item.progress}
-                onRemove={onRemoveAttachment && (() => onRemoveAttachment(item.id))} />
+              <ComposerAttachment
+                name={item.name}
+                detail={item.detail}
+                progress={item.progress}
+                onRemove={onRemoveAttachment && (() => onRemoveAttachment(item.id))}
+              />
             </li>
           ))}
         </ul>
       )}
-      <PromptEditor presentation="composer" id={id} aria-label={label} aria-describedby={error ? id + "-error" : undefined}
-        placeholder={placeholder ?? label} rows={1} value={value}
-        {...(mentionPeople === undefined ? {
-          onChange: (event: React.ChangeEvent<HTMLTextAreaElement>) => onValueChange(event.currentTarget.value),
-        } : mention.editorProps)}
-        onCompositionStart={event => {
+      <PromptEditor
+        presentation="composer"
+        id={id}
+        aria-label={label}
+        aria-describedby={error ? `${id}-error` : undefined}
+        placeholder={placeholder ?? label}
+        rows={1}
+        value={value}
+        {...(mentionPeople === undefined
+          ? {
+              onChange: (event: React.ChangeEvent<HTMLTextAreaElement>) =>
+                onValueChange(event.currentTarget.value),
+            }
+          : mention.editorProps)}
+        onCompositionStart={(event) => {
           composingRef.current = true;
           setComposing(true);
           mention.editorProps.onCompositionStart?.(event);
         }}
-        onCompositionEnd={event => {
+        onCompositionEnd={(event) => {
           composingRef.current = false;
           setComposing(false);
           mention.editorProps.onCompositionEnd?.(event);
         }}
-        onKeyDown={event => {
+        onKeyDown={(event) => {
           if (mentionPeople !== undefined) mention.editorProps.onKeyDown?.(event);
           if (
             !event.defaultPrevented &&
@@ -155,29 +284,109 @@ export function Composer({
           }
         }}
         inputRef={mentionPeople === undefined ? undefined : mention.input}
-        after={mentionPeople === undefined ? undefined : <MentionOptions mention={mention} />} />
-      {error && <span className="yg-error" id={id + "-error"} role="alert">{error}</span>}
+        after={mentionPeople === undefined ? undefined : <MentionOptions mention={mention} />}
+      />
+      {error && (
+        <span className="yg-error" id={`${id}-error`} role="alert">
+          {error}
+        </span>
+      )}
       <div className="yg-composer-footer">
         <div className="yg-composer-tools">
           {onAddAttachment && (
-            <IconButton icon="plus" label="Attach" emphasis="soft" size="compact" onClick={onAddAttachment} disabled={pending} />
+            <IconButton
+              icon="plus"
+              label="Attach"
+              emphasis="soft"
+              size="compact"
+              onClick={onAddAttachment}
+              disabled={pending}
+            />
           )}
           {!pending && onTool && tools.length > 0 && (
-            <ActionMenu label={toolLabel} triggerSize="compact" items={[...tools]} onSelect={onTool} />
+            <ActionMenu
+              label={toolLabel}
+              triggerSize="compact"
+              items={[...tools]}
+              onSelect={onTool}
+            />
           )}
           {contextChips?.map((chip) => (
-            <span key={chip.id} className="yg-composer-chip" data-tone={chip.tone ?? "neutral"}>
-              {chip.label}
+            <span
+              key={chip.id}
+              className="yg-composer-chip"
+              data-tone={chip.stale ? "warning" : (chip.tone ?? "neutral")}
+            >
+              {chip.onInspect ? (
+                <button type="button" className="yg-composer-chip-trigger" onClick={chip.onInspect}>
+                  <span>{chip.label}</span>
+                  {chip.tokens !== undefined && (
+                    <span className="yg-meta">{`${Math.round(chip.tokens / 100) / 10}k`}</span>
+                  )}
+                </button>
+              ) : (
+                <>
+                  <span>{chip.label}</span>
+                  {chip.tokens !== undefined && (
+                    <span className="yg-meta">{`${Math.round(chip.tokens / 100) / 10}k`}</span>
+                  )}
+                </>
+              )}
+              {chip.onRemove && (
+                <button
+                  type="button"
+                  className="yg-composer-chip-remove"
+                  aria-label={`Remove ${chip.label}`}
+                  onClick={chip.onRemove}
+                >
+                  <Icon name="close" size={14} />
+                </button>
+              )}
             </span>
           ))}
         </div>
         <div className="yg-composer-tools">
           {companion}
-          {shortcutHint && <span className="yg-composer-hint" aria-hidden="true">{shortcutHint}</span>}
-          <PromptAction presentation="composer" busy={pending} ready={ready} onStop={onStop}
-            renderComposer={(button, stopping) => stopping
-              ? <Button key="stop" ref={button} className="yg-shared-action" emphasis="soft" size="compact" onClick={onStop}>Stop</Button>
-              : <Button key="send" ref={button} className="yg-shared-action yg-composer-send" data-icon-only="" aria-label="Send" tone={sendTone} size="compact" type="submit" disabled={!ready} pending={pending}><Icon name="send" /></Button>} />
+          {shortcutHint && (
+            <span className="yg-composer-hint" aria-hidden="true">
+              {shortcutHint}
+            </span>
+          )}
+          <PromptAction
+            presentation="composer"
+            busy={pending}
+            ready={ready}
+            onStop={onStop}
+            renderComposer={(button, stopping) =>
+              stopping ? (
+                <Button
+                  key="stop"
+                  ref={button}
+                  className="yg-shared-action"
+                  emphasis="soft"
+                  size="compact"
+                  onClick={onStop}
+                >
+                  Stop
+                </Button>
+              ) : (
+                <Button
+                  key="send"
+                  ref={button}
+                  className="yg-shared-action yg-composer-send"
+                  data-icon-only=""
+                  aria-label="Send"
+                  tone={sendTone}
+                  size="compact"
+                  type="submit"
+                  disabled={!ready}
+                  pending={pending}
+                >
+                  <Icon name="send" />
+                </Button>
+              )
+            }
+          />
         </div>
       </div>
     </form>
@@ -211,14 +420,32 @@ export function VoiceControl({
   };
   return (
     <section className="yg-voice" aria-label="Voice note" data-state={state}>
-      <span className="yg-voice-state" role="status">{labels[state]}</span>
-      {duration && <span className="yg-meta" aria-label={"Duration " + duration}>{duration}</span>}
+      <span className="yg-voice-state" role="status">
+        {labels[state]}
+      </span>
+      {duration && (
+        <span className="yg-meta">
+          <span className="yg-sr-only">Duration </span>
+          {duration}
+        </span>
+      )}
       {state === "review" && preview}
-      {state === "idle" && onStart && <Button emphasis="soft" onClick={onStart}>Record</Button>}
-      {state === "recording" && onStop && <Button emphasis="soft" onClick={onStop}>Stop recording</Button>}
+      {state === "idle" && onStart && (
+        <Button emphasis="soft" onClick={onStart}>
+          Record
+        </Button>
+      )}
+      {state === "recording" && onStop && (
+        <Button emphasis="soft" onClick={onStop}>
+          Stop recording
+        </Button>
+      )}
       {state === "review" && onSend && <Button onClick={onSend}>Send voice note</Button>}
-      {state !== "idle" && state !== "unavailable" && onDiscard &&
-        <Button emphasis="quiet" onClick={onDiscard}>Discard voice note</Button>}
+      {state !== "idle" && state !== "unavailable" && onDiscard && (
+        <Button emphasis="quiet" onClick={onDiscard}>
+          Discard voice note
+        </Button>
+      )}
     </section>
   );
 }

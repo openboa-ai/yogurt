@@ -1,17 +1,19 @@
 "use client";
-import { useState } from "react";
 import {
   Button,
   ButtonGroup,
   Card,
   ConfirmDialog,
-  RecordFacts,
-  Status,
   type Decision,
   type DecisionRef,
   type Fact,
   type Observation,
+  Receipt,
+  type ReceiptRecord,
+  RecordFacts,
+  Status,
 } from "@openboa/yogurt";
+import { useState } from "react";
 
 export function DecisionReview({
   title,
@@ -22,6 +24,7 @@ export function DecisionReview({
   onHold,
   pending = false,
   result,
+  receipt,
   state,
 }: {
   title: string;
@@ -32,12 +35,12 @@ export function DecisionReview({
   onHold?: () => void;
   pending?: boolean;
   result?: string;
+  receipt?: ReceiptRecord;
   state?: "pending" | "held" | "approved" | "rejected";
 }) {
   const [open, setOpen] = useState(false);
   const destructive = Boolean(decision.destructive);
-  const cardState =
-    state ?? (result ? "approved" : destructive ? "destructive" : "pending");
+  const cardState = state ?? (result ? "approved" : destructive ? "destructive" : "pending");
   return (
     <Card
       title={title}
@@ -69,12 +72,14 @@ export function DecisionReview({
       }
     >
       <RecordFacts facts={facts} {...observation} />
+      {receipt && <Receipt record={receipt} pending={pending} />}
       <ConfirmDialog
         decision={decision}
         open={open}
         onOpenChange={setOpen}
         onConfirm={onConfirm}
         pending={pending}
+        commitment={decision.reversibility === "irreversible" ? "hold" : "click"}
       />
     </Card>
   );

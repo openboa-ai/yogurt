@@ -1,6 +1,6 @@
-import { type ReactNode } from "react";
 import { PopoverClose, PopoverDescription, PopoverTitle } from "@ui-sdk/react/popover";
 import { TooltipArrow } from "@ui-sdk/react/tooltip";
+import { type ReactNode } from "react";
 import { type Option } from "../foundation/foundation.js";
 import { type ButtonProps, type ButtonSize } from "./actions.js";
 export declare function Disclosure({ label, children, initiallyOpen, open: controlledOpen, onOpenChange, className, }: {
@@ -51,7 +51,10 @@ export interface DialogProps {
     children: ReactNode;
     description?: string;
 }
-export declare function Dialog(props: DialogProps): import("react/jsx-runtime").JSX.Element;
+export declare function Dialog({ presentation, side, ...props }: DialogProps & {
+    presentation?: "modal" | "sheet";
+    side?: "right" | "bottom" | "left";
+}): import("react/jsx-runtime").JSX.Element;
 export declare function Sheet({ side, ...props }: DialogProps & {
     side?: "right" | "bottom" | "left";
 }): import("react/jsx-runtime").JSX.Element;

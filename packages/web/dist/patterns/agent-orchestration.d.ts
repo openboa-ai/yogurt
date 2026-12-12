@@ -1,27 +1,11 @@
 import { type ReactNode } from "react";
 import { type AgentColor, type AgentVariant, type GazeState } from "../identity/identity.js";
 export type AgentSignalTone = "neutral" | "brand" | "success" | "warning" | "danger";
-export interface AgentGlyphProps {
-    agent?: "Kai" | "Sol" | AgentVariant;
-    color?: AgentColor;
-    state?: GazeState;
-    size?: number;
-    animated?: boolean;
-    /** Renders a whisper-thin 1px monochrome orbital arc while working (defaults to state === "working"). */
-    showOrbit?: boolean;
-    /** Optional surgical status dot on the silhouette corner. */
-    statusTone?: AgentSignalTone;
-    /** Renders a minimal architectural monochrome beacon representing Board / human oversight. */
-    isBoard?: boolean;
-    label?: string;
-    className?: string;
-}
-export declare function AgentGlyph({ agent, color, state, size, animated, showOrbit, statusTone, isBoard, label, className, }: AgentGlyphProps): import("react/jsx-runtime").JSX.Element;
 export interface AgentRelayStep {
     id: string;
     name: string;
     caption?: string;
-    agent?: "Kai" | "Sol" | AgentVariant;
+    agent?: AgentVariant;
     color?: AgentColor;
     state?: GazeState;
     isBoard?: boolean;
@@ -43,7 +27,7 @@ export interface AgentMeshNode {
     id: string;
     name: string;
     role?: string;
-    agent?: "Kai" | "Sol" | AgentVariant;
+    agent?: AgentVariant;
     color?: AgentColor;
     state?: GazeState;
     tier: "board" | "executive" | "specialist";
@@ -84,7 +68,7 @@ export interface TrajectoryNode {
     statusLabel: string;
     statusTone: AgentSignalTone;
     ownerName?: string;
-    ownerAgent?: "Kai" | "Sol" | AgentVariant;
+    ownerAgent?: AgentVariant;
     ownerColor?: AgentColor;
     ownerState?: GazeState;
     unblocksCount?: number;

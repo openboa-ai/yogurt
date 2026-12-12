@@ -1,7 +1,9 @@
 import { type ComponentProps, type ReactNode } from "react";
-import { type ButtonProps } from "./actions.js";
-import { type Choices } from "./forms.js";
 import { type IconName, type Option } from "../foundation/foundation.js";
+import { type ButtonProps } from "./actions.js";
+import { type CoordinateOption, CoordinateRail, type CoordinateRailProps } from "./atelier.js";
+export { type CoordinateOption, CoordinateRail, type CoordinateRailProps };
+import type { Choices } from "./forms.js";
 export declare function Link({ emphasis, tone, size, className, children, ...props }: ComponentProps<"a"> & {
     href: string;
     emphasis?: ButtonProps["emphasis"];
@@ -19,13 +21,16 @@ export declare function Breadcrumb({ items, label, }: {
 }): import("react/jsx-runtime").JSX.Element;
 export interface SegmentedOption extends Option {
     count?: number;
+    index?: string;
 }
-export declare function SegmentedControl({ label, options, value, onValueChange, disabled, size, className, }: Omit<Choices, "options"> & {
+export declare function SegmentedControl({ label, options, value, onValueChange, disabled, size, variant, fullWidth, className, }: Omit<Choices, "options"> & {
     options: SegmentedOption[];
     size?: "compact" | "regular";
+    variant?: "default" | "rail";
+    fullWidth?: boolean;
     className?: string;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function Tabs({ label, items, value, onValueChange, presentation, className, }: {
+export declare function Tabs({ label, items, value, onValueChange, presentation, transition, className, }: {
     label: string;
     items: {
         id: string;
@@ -38,6 +43,7 @@ export declare function Tabs({ label, items, value, onValueChange, presentation,
     value: string;
     onValueChange: (id: string) => void;
     presentation?: "underline" | "pill" | "dock";
+    transition?: "optical" | "none";
     className?: string;
 }): import("react/jsx-runtime").JSX.Element;
 export declare function Pagination({ page, pages, onPageChange, label, }: {

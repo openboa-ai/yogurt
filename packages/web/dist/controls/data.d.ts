@@ -28,11 +28,24 @@ export interface DataRow {
     id: string;
     cells: Record<string, ReactNode>;
 }
-export declare function Table({ caption, className, children, }: {
+export type TableProps = {
     caption: string;
     className?: string;
     children: ReactNode;
-}): import("react/jsx-runtime").JSX.Element;
+    columns?: undefined;
+    rows?: undefined;
+    locale?: undefined;
+    emptyLabel?: undefined;
+} | {
+    caption: string;
+    columns: DataColumn[];
+    rows: DataRow[];
+    locale?: string;
+    emptyLabel?: string;
+    className?: string;
+    children?: undefined;
+};
+export declare function Table(props: TableProps): import("react/jsx-runtime").JSX.Element;
 export declare function DataTable({ caption, columns, rows, locale, emptyLabel, className, }: {
     caption: string;
     columns: DataColumn[];
@@ -41,7 +54,7 @@ export declare function DataTable({ caption, columns, rows, locale, emptyLabel, 
     emptyLabel?: string;
     className?: string;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function Legend({ label, seriesIndex, }: {
+export declare function Legend({ label, seriesIndex }: {
     label: string;
     seriesIndex?: number;
 }): import("react/jsx-runtime").JSX.Element;
@@ -76,15 +89,18 @@ export declare function MetricValue({ value, currency, locale, splitDecimals, mi
     signDisplay?: Intl.NumberFormatOptions["signDisplay"];
     className?: string;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function MetricCard({ label, value, currency, locale, splitDecimals, delta, deltaStyle, detail, sparkline, className, }: {
+export declare function MetricCard({ label, value, currency, locale, splitDecimals, delta, deltaStyle, detail, sparkline, source, asOf, unavailable, className, }: {
     label: string;
-    value: number | string;
+    value: number | string | null | undefined;
     currency?: string;
     locale?: string;
     splitDecimals?: boolean;
     delta?: number;
     deltaStyle?: "percent" | "decimal" | "currency";
     detail?: string;
-    sparkline?: readonly number[];
+    sparkline?: readonly (number | null | undefined)[];
+    source?: string;
+    asOf?: string;
+    unavailable?: string;
     className?: string;
 }): import("react/jsx-runtime").JSX.Element;

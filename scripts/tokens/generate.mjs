@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { brandCss } from "./brand.mjs";
 import { dtcgTokens } from "./dtcg.mjs";
+import { logoSvgArtifacts, serviceOpticalSvgArtifacts, syncCompanyOpenerSvg } from "./logos.mjs";
 import { nativeSurfaceArtifacts } from "./native.mjs";
 import { tailwindThemeCss } from "./tailwind.mjs";
 import { uiTokens } from "./ui.mjs";
@@ -24,6 +25,23 @@ export function generateTokens({ root = repository, check = false, target = "all
       const native = nativeSurfaceArtifacts(brand, ui);
       outputs.set("design/tokens/native/macos-surfaces.json", native.json);
       outputs.set("design/tokens/native/YogurtSurfaceTokens.h", native.header);
+      if (existsSync(resolve(root, "design/assets/logo"))) {
+        for (const [logoPath, svg] of Object.entries(logoSvgArtifacts(brand))) {
+          outputs.set(logoPath, svg);
+        }
+      }
+      if (existsSync(resolve(root, "design/assets/projects"))) {
+        for (const [projPath, svg] of Object.entries(serviceOpticalSvgArtifacts(brand))) {
+          outputs.set(projPath, svg);
+        }
+      }
+      const openerPath = "design/assets/applications/company-opener.svg";
+      if (existsSync(resolve(root, openerPath))) {
+        outputs.set(
+          openerPath,
+          syncCompanyOpenerSvg(readFileSync(resolve(root, openerPath), "utf8"), brand),
+        );
+      }
     }
   }
   const changed = [];
@@ -37,7 +55,9 @@ export function generateTokens({ root = repository, check = false, target = "all
     }
   }
   if (changed.length) {
-    throw Error("Regenerate shared design tokens with npm run tokens. Stale output: " + changed.join(", "));
+    throw Error(
+      `Regenerate shared design tokens with npm run tokens. Stale output: ${changed.join(", ")}`,
+    );
   }
 }
 

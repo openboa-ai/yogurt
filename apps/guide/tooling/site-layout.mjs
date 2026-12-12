@@ -12,15 +12,18 @@ export const siteLayout = [
   ["packages/README.md", "packages/README.md"],
   ["packages/web/README.md", "packages/web/README.md"],
   ["packages/web/src", "packages/web/src"],
-  ...["DESIGN.md", "README.md", "catalog", "docs", "examples", "registry"].map(path => [path, path]),
+  ...["DESIGN.md", "README.md", "catalog", "docs", "examples", "registry"].map((path) => [
+    path,
+    path,
+  ]),
 ];
 
 export function sitePath(path) {
   for (const [source, destination] of siteLayout) {
     if (path === source) return destination;
-    if (path.startsWith(source + "/")) {
+    if (path.startsWith(`${source}/`)) {
       const relative = path.slice(source.length + 1);
-      return destination ? destination + "/" + relative : relative;
+      return destination ? `${destination}/${relative}` : relative;
     }
   }
   return path;

@@ -1,10 +1,12 @@
-import samples from "../../../catalog/specimens/components.json";
-import { sectionHref } from "../routing";
-import { useState } from "react";
 import * as Y from "@openboa/yogurt";
+import { useState } from "react";
+import samples from "../../../catalog/specimens/components.json";
+import brandTokens from "../../../design/tokens/brand.json";
+import { sectionHref } from "../routing";
+import { AtelierExample } from "./atelier-examples";
 import { MatrixRow, SpecimenMatrix } from "./ui-examples";
 
-const projects = [
+const projects: { id: Y.Project; label: string }[] = [
   { id: "yogurt", label: "Yogurt" },
   { id: "meatball", label: "Meatball" },
   { id: "sourdough", label: "Sourdough" },
@@ -14,13 +16,7 @@ const links = [
   { id: "select", label: "Select", href: sectionHref("components", "select") },
 ];
 
-export function ExtendedExample({
-  id,
-  variation = false,
-}: {
-  id: string;
-  variation?: boolean;
-}) {
+export function ExtendedExample({ id, variation = false }: { id: string; variation?: boolean }) {
   const [text, setText] = useState(""),
     [keys, setKeys] = useState<string[]>(["yogurt"]),
     [tokens, setTokens] = useState<string[]>(["release", "korean-ui"]),
@@ -45,7 +41,7 @@ export function ExtendedExample({
               <Y.Card
                 key={density}
                 density={density}
-                title={density[0].toUpperCase() + density.slice(1)}
+                title={(density[0]?.toUpperCase() ?? "") + density.slice(1)}
                 description="Weekly review"
               >
                 {samples.card.body}
@@ -72,10 +68,20 @@ export function ExtendedExample({
             </Y.Card>
           </MatrixRow>
           <MatrixRow label="Variants" stack>
-            <Y.Card variant="outlined" density="compact" title="Outlined" description="Quiet border frame">
+            <Y.Card
+              variant="outlined"
+              density="compact"
+              title="Outlined"
+              description="Quiet border frame"
+            >
               Secondary grouping without lift shadow.
             </Y.Card>
-            <Y.Card variant="subtle" density="compact" title="Subtle" description="Recessed surface">
+            <Y.Card
+              variant="subtle"
+              density="compact"
+              title="Subtle"
+              description="Recessed surface"
+            >
               Low-contrast region inside a raised panel.
             </Y.Card>
           </MatrixRow>
@@ -89,7 +95,7 @@ export function ExtendedExample({
             id: p.id,
             content: (
               <Y.Inline>
-                <Y.ProjectMark project={p.id as Y.Project} size={28} />
+                <Y.ProjectMark project={p.id} size={28} />
                 {p.label}
               </Y.Inline>
             ),
@@ -176,7 +182,7 @@ export function ExtendedExample({
               label="Confirmed code"
               value="123456"
               verified
-              onValueChange={() => {}}
+              onValueChange={() => undefined}
             />
           </MatrixRow>
         </SpecimenMatrix>
@@ -208,7 +214,7 @@ export function ExtendedExample({
             <Y.Slider
               label="Locked limit"
               value={60}
-              onValueChange={() => {}}
+              onValueChange={() => undefined}
               unit="%"
               disabled
             />
@@ -222,9 +228,16 @@ export function ExtendedExample({
             <Y.Toggle pressed={on} onPressedChange={setOn}>
               Pin view
             </Y.Toggle>
-            <Y.Toggle defaultPressed>
-              Pinned
-            </Y.Toggle>
+            <Y.Toggle defaultPressed>Pinned</Y.Toggle>
+          </MatrixRow>
+          <MatrixRow label="Group">
+            <Y.ToggleGroup
+              multiple
+              label="Included projects"
+              items={projects}
+              value={keys}
+              onValueChange={setKeys}
+            />
           </MatrixRow>
           <MatrixRow label="Sizes & state">
             <Y.Toggle size="compact">Compact</Y.Toggle>
@@ -254,28 +267,35 @@ export function ExtendedExample({
                 { id: "board", label: "Board", disabled: true },
               ]}
               value={["list"]}
-              onValueChange={() => {}}
+              onValueChange={() => undefined}
             />
           </MatrixRow>
         </SpecimenMatrix>
       );
     case "accordion":
       return (
-        <Y.Accordion
-          label="Project details"
-          items={[
-            {
-              id: "access",
-              title: "Who can open this view?",
-              content: "People with access to Sourdough.",
-            },
-            {
-              id: "archive",
-              title: "Where are archived reviews?",
-              content: "Open the Archive view in the project.",
-            },
-          ]}
-        />
+        <Y.Stack gap={12}>
+          <Y.Accordion
+            label="Project details"
+            items={[
+              {
+                id: "access",
+                title: "Who can open this view?",
+                content: "People with access to Sourdough.",
+              },
+              {
+                id: "archive",
+                title: "Where are archived reviews?",
+                content: "Open the Archive view in the project.",
+              },
+            ]}
+          />
+          <Y.Accordion label="Review provenance">
+            <Y.Text variant="help">
+              Single-item disclosure renders inline beneath its labeled trigger.
+            </Y.Text>
+          </Y.Accordion>
+        </Y.Stack>
       );
     case "context-menu":
       return (
@@ -309,9 +329,7 @@ export function ExtendedExample({
         </Y.Stack>
       );
     case "calendar":
-      return (
-        <Y.Calendar label="Review date" value={date} onValueChange={setDate} />
-      );
+      return <Y.Calendar label="Review date" value={date} onValueChange={setDate} />;
     case "copy-button":
       return (
         <Y.Inline gap={12}>
@@ -345,9 +363,24 @@ export function ExtendedExample({
           capacity={100}
           unit="GB"
           categories={[
-            { id: "files", label: "Artifacts", amount: 30, detail: <Y.Text variant="meta">Build outputs & briefs</Y.Text> },
-            { id: "exports", label: "Exports", amount: 22, detail: <Y.Text variant="meta">Archived snapshots</Y.Text> },
-            { id: "notes", label: "Notes", amount: 12, detail: <Y.Text variant="meta">Shared company records</Y.Text> },
+            {
+              id: "files",
+              label: "Artifacts",
+              amount: 30,
+              detail: <Y.Text variant="meta">Build outputs & briefs</Y.Text>,
+            },
+            {
+              id: "exports",
+              label: "Exports",
+              amount: 22,
+              detail: <Y.Text variant="meta">Archived snapshots</Y.Text>,
+            },
+            {
+              id: "notes",
+              label: "Notes",
+              amount: 12,
+              detail: <Y.Text variant="meta">Shared company records</Y.Text>,
+            },
           ]}
         />
       );
@@ -398,7 +431,11 @@ export function ExtendedExample({
               },
             ]}
           />
-          {treeId && <Y.Text variant="meta" role="status">Selected: {treeId}</Y.Text>}
+          {treeId && (
+            <Y.Text variant="meta" role="status">
+              Selected: {treeId}
+            </Y.Text>
+          )}
         </Y.Stack>
       );
     case "command":
@@ -409,7 +446,12 @@ export function ExtendedExample({
             items={[
               { id: "new", label: "New brief", hint: "Create a company draft", icon: "plus" },
               { id: "review", label: "Open review queue", hint: "3 waiting items", icon: "check" },
-              { id: "search", label: "Search records", hint: "Find across projects", icon: "search" },
+              {
+                id: "search",
+                label: "Search records",
+                hint: "Find across projects",
+                icon: "search",
+              },
             ]}
             onSelect={(selectedId) => confirm(`Ran command: ${selectedId}`)}
           />
@@ -419,15 +461,15 @@ export function ExtendedExample({
     case "diff-viewer":
       return (
         <Y.DiffViewer
-          title="design/tokens/ui.json"
           diff={[
             "--- a/design/tokens/ui.json",
             "+++ b/design/tokens/ui.json",
             "@@ -10,4 +10,5 @@",
             '   "z-ground": ["neutral.100", "neutral.850"],',
-            '-  "brand": ["neutral.950", "neutral.100"],',
-            '+  "brand": ["slate.600", "slate.600"],',
-            '+  "brand-ink": ["slate.600", "slate.300"],',
+            '-  "brand": ["slate.600", "slate.600"],',
+            '+  "brand": ["orange.500", "orange.500"],',
+            '+  "on-brand": ["neutral.850", "neutral.850"],',
+            '+  "brand-ink": ["orange.700", "orange.500"],',
           ].join("\n")}
         />
       );
@@ -435,23 +477,18 @@ export function ExtendedExample({
       return (
         <Y.MarkdownView
           content={[
-            "## Release 1.0 summary",
+            "## Release 2.0 summary",
             "",
             "한글과 English가 혼합된 문장에서도 단어 단위로 자연스럽게 줄바꿈됩니다.",
             "",
-            "- Unified brand primary `#2B729B` across Light & Dark",
-            "- Bidirectional overhead-light Z-axis surfaces",
+            `- Unified Matte Orange \`${brandTokens.color.orange["500"]}\` primary paired with \`${brandTokens.color.neutral["850"]}\` Matte Charcoal ink`,
+            "- Pure achromatic bidirectional overhead-light Z-axis surfaces",
           ].join("\n")}
         />
       );
     case "activity-island":
       return (
-        <Y.ActivityIsland
-          label="Live run"
-          summary="2 active"
-          tone="brand"
-          pulse
-        >
+        <Y.ActivityIsland label="Live run" summary="2 active" tone="brand" pulse>
           <Y.Stack gap={6}>
             <Y.Text variant="help">Kai is preparing the Q4 operating brief.</Y.Text>
             <Y.Status tone="success">All checks green</Y.Status>
@@ -460,7 +497,19 @@ export function ExtendedExample({
       );
     case "hold-button":
       return (
-        <Y.Stack gap={8}>
+        <Y.Stack gap={12}>
+          <Y.HoldButton
+            variant="bayer"
+            tone="brand"
+            fullWidth
+            durationMs={800}
+            label="Hold 0.8s to commit 4.4%"
+            holdingLabel="Holding 4.4%…"
+            doneLabel="Committed 4.4%"
+            onConfirm={async () => {
+              confirm("Execution ceiling committed after 4×4 Bayer hold.");
+            }}
+          />
           <Y.HoldButton
             label="Hold to publish release"
             pendingLabel="Publishing…"
@@ -491,20 +540,38 @@ export function ExtendedExample({
           active
         />
       );
-    case "thinking-indicator":
-      return <Y.ThinkingIndicator label="Reviewing token contrast" />;
     case "task-list":
       return (
         <Y.TaskList
           label="Verification run"
           tasks={[
-            { id: "tokens", label: "Generate multi-target tokens", state: "done", detail: "6 outputs" },
-            { id: "checks", label: "Verify WCAG contrast matrix", state: "running", detail: "612 pairs" },
+            {
+              id: "tokens",
+              label: "Generate multi-target tokens",
+              state: "done",
+              detail: "6 outputs",
+            },
+            {
+              id: "checks",
+              label: "Verify WCAG contrast matrix",
+              state: "running",
+              detail: "612 pairs",
+            },
             { id: "publish", label: "Build static guide", state: "queued" },
           ]}
         />
       );
+    case "kinetic-glyph":
+    case "causal-shutter":
+    case "binary-gate":
+    case "coordinate-rail":
+    case "calibrated-vernier":
+    case "guardband-tray":
+    case "free-culture-tray":
+    case "quantized-ledger":
+    case "honest-reality-tray":
+      return <AtelierExample id={id} />;
     default:
-      throw new Error("Missing example for " + id);
+      throw new Error(`Missing example for ${id}`);
   }
 }

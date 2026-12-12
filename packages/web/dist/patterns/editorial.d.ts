@@ -15,19 +15,6 @@ export declare function Card({ title, description, headerAction, children, actio
     className?: string;
     "data-state"?: string;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function GridList({ label, items, minWidth, }: {
-    label: string;
-    items: {
-        id: string;
-        content: ReactNode;
-    }[];
-    minWidth?: number;
-}): import("react/jsx-runtime").JSX.Element;
-export declare function ListHeader({ title, detail, action, }: {
-    title: string;
-    detail?: string;
-    action?: ReactNode;
-}): import("react/jsx-runtime").JSX.Element;
 export declare function PageHeader({ title, detail, eyebrow, subtitle, leading, action, featured, className, }: {
     title: string;
     detail?: string;
@@ -40,18 +27,6 @@ export declare function PageHeader({ title, detail, eyebrow, subtitle, leading, 
 }): import("react/jsx-runtime").JSX.Element;
 export declare function Spinner({ label }: {
     label?: string;
-}): import("react/jsx-runtime").JSX.Element;
-export declare function ToastStack({ items, onDismiss, label, presentation, defaultExpanded, swipe, topLayer, }: {
-    items: {
-        id: string;
-        message: string;
-    }[];
-    onDismiss: (id: string) => void;
-    label?: string;
-    presentation?: "list" | "stacked";
-    defaultExpanded?: boolean;
-    swipe?: boolean;
-    topLayer?: boolean;
 }): import("react/jsx-runtime").JSX.Element;
 declare const avatarSizes: {
     readonly compact: 26;
@@ -76,7 +51,7 @@ export interface TraceEvent {
     latency?: string;
     index?: string;
 }
-export declare function Trace({ label, events, }: {
+export declare function Trace({ label, events }: {
     label: string;
     events: TraceEvent[];
 }): import("react/jsx-runtime").JSX.Element;

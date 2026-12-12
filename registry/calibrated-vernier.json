@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "calibrated-vernier",
+  "type": "registry:ui",
+  "title": "CalibratedVernier",
+  "description": "Direct-editable numeric readout fused with a monochrome tick ruler and single Matte Mandarin needle.",
+  "files": [
+    {
+      "path": "ui/calibrated-vernier.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { CalibratedVernier } from \"@openboa/yogurt/calibrated-vernier\";\n"
+    }
+  ]
+}

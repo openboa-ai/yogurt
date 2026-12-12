@@ -14,21 +14,33 @@ async function verify() {
       });
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
-      await page.goto(pathToFileURL(join(__dirname, "../apps/guide/generated/workflows.html")).href);
+      await page.goto(
+        pathToFileURL(join(__dirname, "../apps/guide/generated/workflows.html")).href,
+      );
       await page.getByRole("combobox", { name: "Sort records" }).click();
       await page.getByRole("option", { name: "Title", exact: true }).click();
-      assert.match(await page.getByRole("list", { name: "Workspace records" }).getByRole("button").first().textContent(), /Project intake/);
+      assert.match(
+        await page
+          .getByRole("list", { name: "Workspace records" })
+          .getByRole("button")
+          .first()
+          .textContent(),
+        /Project intake/,
+      );
       await page.getByRole("button", { name: /Project intake/ }).click();
       const detail = page.getByRole("region", { name: "Record details" });
       await detail.getByText("Project intake", { exact: true }).waitFor();
       if (width === 320) await page.getByRole("button", { name: "Back to records" }).click();
       await page.getByRole("searchbox").fill("nothing to match");
-      await page.getByText(/No results|No matches/i).first().waitFor();
-      async function openWorkflow(name) {
+      await page
+        .getByText(/No results|No matches/i)
+        .first()
+        .waitFor();
+      const openWorkflow = async (name) => {
         if (width === 320) await page.getByRole("button", { name: "Expand navigation" }).click();
         await page.getByRole("link", { name }).click();
         await page.getByRole("heading", { name, level: 1 }).waitFor();
-      }
+      };
       await openWorkflow("Write a request");
       const prompt = page.getByRole("textbox", { name: "Message" });
       await prompt.fill("Review the missing notes.");

@@ -1,24 +1,17 @@
-import { readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
-import { resolve, relative, sep, extname } from "node:path";
+import { readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { extname, relative, resolve, sep } from "node:path";
 
 // A consumer opts in by declaring its presentation roots. Its data, images,
 // server code and build output are outside the design-source check.
 export function checkProject(directory, kit) {
   const root = realpathSync(directory),
-    config = JSON.parse(
-      readFileSync(resolve(root, "yogurt.config.json"), "utf8"),
-    );
+    config = JSON.parse(readFileSync(resolve(root, "yogurt.config.json"), "utf8"));
   const { version, exports: packageExports } = JSON.parse(
     readFileSync(resolve(kit, "package.json")),
   );
-  const palette = JSON.parse(
-    readFileSync(resolve(kit, "design/tokens/brand.json")),
-  ).color;
-  const catalog = JSON.parse(
-    readFileSync(resolve(kit, "catalog/components.json")),
-  );
-  const motion = JSON.parse(readFileSync(resolve(kit, "catalog/motion-components.json"))).components;
-  const entries = new Set([...catalog, ...motion].map(e => e.id));
+  const palette = JSON.parse(readFileSync(resolve(kit, "design/tokens/brand.json"))).color;
+  const catalog = JSON.parse(readFileSync(resolve(kit, "catalog/components.json")));
+  const entries = new Set(catalog.map((e) => e.id));
   const wildcardPrefixes = [];
   for (const subpath of Object.keys(packageExports)) {
     if (subpath.startsWith("./")) {
@@ -33,53 +26,30 @@ export function checkProject(directory, kit) {
   const problems = [];
   let files = 0;
   if (config.version && config.version !== version)
-    problems.push(
-      "yogurt.config.json · pin · expected " +
-        config.version +
-        ", installed " +
-        version,
-    );
+    problems.push(`yogurt.config.json · pin · expected ${config.version}, installed ${version}`);
   const surfaces = Object.entries(config.surfaces ?? {});
-  if (!surfaces.length)
-    throw Error("Declare at least one surface in yogurt.config.json.");
-  const skip = new Set([
-    "node_modules",
-    "dist",
-    "build",
-    ".git",
-    ".next",
-    "out",
-    "assets",
-  ]);
+  if (!surfaces.length) throw Error("Declare at least one surface in yogurt.config.json.");
+  const skip = new Set(["node_modules", "dist", "build", ".git", ".next", "out", "assets"]);
   const ALLOWED_RADII = new Set([
     "0",
     "0px",
+    "2px",
+    "3px",
     "4px",
     "6px",
     "8px",
-    "12px",
-    "16px",
-    "20px",
     "999px",
     "50%",
     "100%",
     "inherit",
   ]);
   for (const [name, surface] of surfaces) {
-    if (
-      !surface ||
-      surface.target !== "web" ||
-      typeof surface.root !== "string"
-    )
-      throw Error("Invalid surface " + name);
+    if (surface?.target !== "web" || typeof surface.root !== "string")
+      throw Error(`Invalid surface ${name}`);
     const start = realpathSync(resolve(root, surface.root));
     const local = relative(root, start);
-    if (
-      local === ".." ||
-      local.startsWith(".." + sep) ||
-      !statSync(start).isDirectory()
-    )
-      throw Error("Invalid surface root " + name);
+    if (local === ".." || local.startsWith(`..${sep}`) || !statSync(start).isDirectory())
+      throw Error(`Invalid surface root ${name}`);
     let seen = false;
     function visit(dir) {
       for (const file of readdirSync(dir, { withFileTypes: true })) {
@@ -90,11 +60,7 @@ export function checkProject(directory, kit) {
           continue;
         }
         const ext = extname(file.name);
-        if (
-          !file.isFile() ||
-          ![".css", ".tsx", ".jsx", ".js", ".ts"].includes(ext)
-        )
-          continue;
+        if (!file.isFile() || ![".css", ".tsx", ".jsx", ".js", ".ts"].includes(ext)) continue;
         const source = readFileSync(path, "utf8");
         files++;
         if (/["']@openboa\/yogurt(?:\/[^"']*)?["']/.test(source)) seen = true;
@@ -102,17 +68,9 @@ export function checkProject(directory, kit) {
           surface.allowRawHtml === true || source.includes("yogurt-allow-raw-file");
         const lines = source.split(/\r?\n/);
         lines.forEach((line, i) => {
-          const report = (rule, detail) =>
-            problems.push(rel + ":" + (i + 1) + " · " + rule + " · " + detail);
-          if (
-            /(?:from\s*|import\s*)["']@openai\/apps-sdk-ui\/components\//.test(
-              line,
-            )
-          )
-            report(
-              "component-source",
-              "Import the Yogurt component for this surface.",
-            );
+          const report = (rule, detail) => problems.push(`${rel}:${i + 1} · ${rule} · ${detail}`);
+          if (/(?:from\s*|import\s*)["']@openai\/apps-sdk-ui\/components\//.test(line))
+            report("component-source", "Import the Yogurt component for this surface.");
           if (
             /(?:\b(?:color|background(?:-color)?|border-color|fill|stroke)\s*[:=]\s*["']?#[\da-f]{3,8}\b)/i.test(
               line,
@@ -124,15 +82,10 @@ export function checkProject(directory, kit) {
               line,
             )
           )
-            report(
-              "token-fallback",
-              "Do not mask Yogurt tokens with hardcoded color fallbacks.",
-            );
+            report("token-fallback", "Do not mask Yogurt tokens with hardcoded color fallbacks.");
           if (
             /\bfont-family\s*:/i.test(line) &&
-            !/--boa-font-(?:family|mono)|--yg-font-|Rethink Sans|JetBrains Mono/.test(
-              line,
-            )
+            !/--boa-font-(?:family|mono)|--yg-font-|Rethink Sans|JetBrains Mono/.test(line)
           )
             report("typeface", "Use Rethink Sans, JetBrains Mono or Yogurt font tokens.");
           if (ext === ".css") {
@@ -172,9 +125,7 @@ export function checkProject(directory, kit) {
             }
           }
           if (ext === ".tsx" || ext === ".jsx") {
-            const strippedLine = line
-              .replace(/\/\*[\s\S]*?\*\//g, "")
-              .replace(/\/\/.*$/, "");
+            const strippedLine = line.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/, "");
             for (const m of strippedLine.matchAll(
               /\bfontSize\s*:\s*(?:["']([0-9.]+)px["']|([0-9.]+)(?=[,\s}]))/g,
             )) {
@@ -194,10 +145,7 @@ export function checkProject(directory, kit) {
                 /(?<!\/)<(button|input|select|textarea)(?=[\s>]|$)/,
               );
               if (rawMatch)
-                report(
-                  "raw-control",
-                  `Use the Yogurt primitive instead of raw <${rawMatch[1]}>.`,
-                );
+                report("raw-control", `Use the Yogurt primitive instead of raw <${rawMatch[1]}>.`);
             }
           }
           for (const m of line.matchAll(/--boa-color-([a-z-]+)-(\d+)\b/g))
@@ -205,10 +153,7 @@ export function checkProject(directory, kit) {
           for (const m of line.matchAll(
             /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?|\brequire\s*\(\s*)["']@openboa\/yogurt\/([\w./-]+)["']/g,
           ))
-            if (
-              !entries.has(m[1]) &&
-              !wildcardPrefixes.some((prefix) => m[1].startsWith(prefix))
-            )
+            if (!entries.has(m[1]) && !wildcardPrefixes.some((prefix) => m[1].startsWith(prefix)))
               report("component-entry", m[1]);
         });
       }
@@ -216,11 +161,7 @@ export function checkProject(directory, kit) {
     visit(start);
     if (!seen)
       problems.push(
-        name +
-          " · adapter · No Yogurt " +
-          surface.target +
-          " entry found in " +
-          surface.root,
+        `${name} · adapter · No Yogurt ${surface.target} entry found in ${surface.root}`,
       );
   }
   if (problems.length) throw Error(problems.join("\n"));

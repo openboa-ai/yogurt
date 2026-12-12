@@ -63,7 +63,7 @@ Use stable IDs below to resolve the exact Web or Native entry in the installed c
 | `badge`, `status`, `highlight` | Badge tags or counts, Status describes an observed condition, and Highlight marks relevant text in place. Keep meaning legible without color. |
 | `skeleton`, `spinner`, `progress` | A Skeleton reserves the known geometry of incoming content. Spinner indicates ongoing work when quantity is unknown. Progress shows measured advancement or states that the measure is indeterminate. |
 | `notice`, `result`, `bottom-info` | Put Notice next to an affected task, Result at a meaningful outcome, and BottomInfo where supporting context naturally follows the main content. Name the available next action. |
-| `toast`, `toast-stack` | Use Toast for transient, non-blocking feedback. Use ToastStack for coordinated notices across events. Put critical failure or required action back into the task's persistent region. |
+| `toast` | Use `Toast` and `ToastViewport` (`createToaster`) for transient, non-blocking feedback. Put critical failure or required action back into the task's persistent region. |
 | `record-facts`, `amount-top` | Use RecordFacts for interpretable labels and values with source context. Use AmountTop for a quantity that needs primary reading weight and a unit. Unknown values stay explicit. |
 | `table`, `table-row`, `data-table` | Use Table and TableRow for aligned facts. Use DataTable when users need collection operations such as sorting or selection. Keep filter and pagination state explicit. |
 | `chart`, `bar-chart`, `legend` | Chart serves an observable relationship and BarChart compares values from a common basis. Use a Legend when series cannot be labeled directly. Pair visual data with readable values or an equivalent description. |
@@ -81,7 +81,7 @@ Use stable IDs below to resolve the exact Web or Native entry in the installed c
 
 ## Interactive Web patterns
 
-Use these when the specialized interaction is part of the task. Keep the surrounding layout and copy roles shared. The [motion catalog](../catalog/motion-components.json) owns support and the stable import path. Verify interruption, keyboard input and reduced motion where the effect conveys state.
+Use these when the specialized interaction is part of the task. Keep the surrounding layout and copy roles shared. The [component catalog](../catalog/components.json) owns support and the stable import path. Verify interruption, keyboard input and reduced motion where the effect conveys state.
 
 | IDs | When to choose them |
 | --- | --- |

@@ -1,6 +1,14 @@
+import {
+  AgentAvatar,
+  agentPresenceLabels,
+  Button,
+  Heading,
+  Stack,
+  Text,
+  Yogurt,
+} from "@openboa/yogurt";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { AgentAvatar, Button, Heading, Stack, Text, Yogurt, agentPresenceLabels } from "@openboa/yogurt";
 import { AgentMotionExample } from "./examples/agent-motion-example";
 
 const comparisonStates = ["thinking", "working", "waiting"] as const;
@@ -16,14 +24,18 @@ function MotionReview() {
           <section className="agent-motion-comparison" aria-label="Compare at 24 px">
             <div className="agent-motion-comparison-heading">
               <Text>Compare at 24 px</Text>
-              <Button size="compact" emphasis="soft" onClick={() => setReplay(value => value + 1)}>
+              <Button
+                size="compact"
+                emphasis="soft"
+                onClick={() => setReplay((value) => value + 1)}
+              >
                 Replay comparison
               </Button>
             </div>
             <div className="agent-motion-comparison-row" key={replay}>
-              {comparisonStates.map(state => (
+              {comparisonStates.map((state) => (
                 <div className="agent-motion-comparison-sample" key={state}>
-                  <AgentAvatar agent="Kai" size={24} state={state} label="" />
+                  <AgentAvatar form="arch" pigment="sage" size={24} state={state} label="" />
                   <Text variant="help">{agentPresenceLabels[state]}</Text>
                 </div>
               ))}

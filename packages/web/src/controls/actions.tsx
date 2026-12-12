@@ -1,8 +1,24 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode, type Ref } from "react";
 import { Button as SDKButton } from "@ui-sdk/react/button";
 import { Toolbar as SDKToolbar } from "@ui-sdk/react/toolbar";
-import { cx, Icon, Inline, type ControlSize, type IconName } from "../foundation/foundation.js";
+import {
+  type ButtonHTMLAttributes,
+  type MouseEvent,
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import {
+  type ControlSize,
+  cssVars,
+  cx,
+  Icon,
+  type IconName,
+  Inline,
+} from "../foundation/foundation.js";
 
 export type ButtonSize = ControlSize;
 export type ButtonStatus = "idle" | "pending" | "success" | "error";
@@ -17,6 +33,88 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   status?: ButtonStatus;
   statusLabel?: string;
   ref?: Ref<HTMLButtonElement>;
+}
+
+function isButtonMouseEvent(
+  event: MouseEvent<HTMLElement>,
+): event is MouseEvent<HTMLButtonElement> {
+  return (
+    event.currentTarget instanceof HTMLButtonElement || event.currentTarget.tagName === "BUTTON"
+  );
+}
+
+function resolveButtonMeta({
+  status,
+  pending,
+  statusLabel,
+  pendingLabel,
+  ariaDisabled,
+}: {
+  status?: ButtonStatus;
+  pending: boolean;
+  statusLabel?: string;
+  pendingLabel?: string;
+  ariaDisabled: ButtonProps["aria-disabled"];
+}) {
+  const effectiveStatus: ButtonStatus = status ?? (pending ? "pending" : "idle");
+  const isPending = effectiveStatus === "pending";
+  const isOutcome = effectiveStatus === "success" || effectiveStatus === "error";
+  const blocked = isPending || ariaDisabled === true || ariaDisabled === "true";
+  const resolvedPendingLabel = statusLabel && isPending ? statusLabel : pendingLabel;
+  return {
+    effectiveStatus,
+    isPending,
+    isOutcome,
+    blocked,
+    resolvedPendingLabel,
+    hasPendingLabel: Boolean(resolvedPendingLabel),
+  };
+}
+
+function ButtonLabel({
+  effectiveStatus,
+  isPending,
+  isOutcome,
+  hasPendingLabel,
+  resolvedPendingLabel,
+  statusLabel,
+  children,
+}: {
+  effectiveStatus: ButtonStatus;
+  isPending: boolean;
+  isOutcome: boolean;
+  hasPendingLabel: boolean;
+  resolvedPendingLabel?: string;
+  statusLabel?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <span className="yg-button-label">
+      <span
+        className="yg-button-content"
+        aria-hidden={isPending && hasPendingLabel ? true : undefined}
+      >
+        {isOutcome ? (
+          <>
+            <Icon name={effectiveStatus === "success" ? "check" : "close"} size={14} />
+            {statusLabel ?? children}
+          </>
+        ) : (
+          children
+        )}
+      </span>
+      {(hasPendingLabel || isPending) && (
+        <span
+          className="yg-button-pending"
+          data-has-label={hasPendingLabel || undefined}
+          aria-hidden={!isPending || !hasPendingLabel ? true : undefined}
+        >
+          <span className="yg-spinner" aria-hidden="true" />
+          {resolvedPendingLabel}
+        </span>
+      )}
+    </span>
+  );
 }
 
 export function Button({
@@ -34,15 +132,13 @@ export function Button({
   onClick,
   ...props
 }: ButtonProps) {
-  const effectiveStatus: ButtonStatus = status ?? (pending ? "pending" : "idle");
-  const isPending = effectiveStatus === "pending";
-  const isOutcome = effectiveStatus === "success" || effectiveStatus === "error";
-  const blocked =
-    isPending ||
-    props["aria-disabled"] === true ||
-    props["aria-disabled"] === "true";
-  const resolvedPendingLabel = statusLabel && isPending ? statusLabel : pendingLabel;
-  const hasPendingLabel = Boolean(resolvedPendingLabel);
+  const meta = resolveButtonMeta({
+    status,
+    pending,
+    statusLabel,
+    pendingLabel,
+    ariaDisabled: props["aria-disabled"],
+  });
 
   return (
     <SDKButton
@@ -53,42 +149,27 @@ export function Button({
       data-tone={tone}
       data-control-size={size}
       data-shape={shape}
-      data-status={effectiveStatus !== "idle" ? effectiveStatus : undefined}
-      aria-disabled={blocked || props.disabled || undefined}
-      aria-busy={isPending || undefined}
+      data-status={meta.effectiveStatus !== "idle" ? meta.effectiveStatus : undefined}
+      aria-disabled={meta.blocked || props.disabled || undefined}
+      aria-busy={meta.isPending || undefined}
       onClick={(event) => {
-        if (blocked) {
+        if (meta.blocked) {
           event.preventDefault();
           return;
         }
-        onClick?.(event as React.MouseEvent<HTMLButtonElement>);
+        if (onClick && isButtonMouseEvent(event)) onClick(event);
       }}
     >
-      <span className="yg-button-label">
-        <span
-          className="yg-button-content"
-          aria-hidden={isPending && hasPendingLabel ? true : undefined}
-        >
-          {isOutcome ? (
-            <>
-              <Icon name={effectiveStatus === "success" ? "check" : "close"} size={14} />
-              {statusLabel ?? children}
-            </>
-          ) : (
-            children
-          )}
-        </span>
-        {(hasPendingLabel || isPending) && (
-          <span
-            className="yg-button-pending"
-            data-has-label={hasPendingLabel || undefined}
-            aria-hidden={!isPending || !hasPendingLabel ? true : undefined}
-          >
-            <span className="yg-spinner" aria-hidden="true" />
-            {resolvedPendingLabel}
-          </span>
-        )}
-      </span>
+      <ButtonLabel
+        effectiveStatus={meta.effectiveStatus}
+        isPending={meta.isPending}
+        isOutcome={meta.isOutcome}
+        hasPendingLabel={meta.hasPendingLabel}
+        resolvedPendingLabel={meta.resolvedPendingLabel}
+        statusLabel={statusLabel}
+      >
+        {children}
+      </ButtonLabel>
     </SDKButton>
   );
 }
@@ -158,15 +239,14 @@ export function BottomAction({
   fixed?: boolean;
 }) {
   return (
-    <div
-      className="yg-bottom-action"
-      data-fixed={fixed || undefined}
-      role="group"
-      aria-label={label}
-    >
+    <section className="yg-bottom-action" data-fixed={fixed || undefined} aria-label={label}>
       {children}
-    </div>
+    </section>
   );
+}
+
+function writeCopyValue(value: string, onCopy?: (text: string) => Promise<void>) {
+  return onCopy ? onCopy(value) : navigator.clipboard.writeText(value);
 }
 
 export function CopyButton({
@@ -193,9 +273,12 @@ export function CopyButton({
   const request = useRef(0);
   const pending = useRef<number | null>(null);
   const mounted = useRef(false);
+  const activeValue = useRef(value);
+  const measuredLabel = useRef("");
   const roll = useRef<HTMLSpanElement>(null);
   const ready = useRef<HTMLSpanElement>(null);
   const done = useRef<HTMLSpanElement>(null);
+  const actionLabel = state === "success" ? copiedLabel : state === "error" ? errorLabel : label;
 
   useLayoutEffect(() => {
     mounted.current = true;
@@ -205,6 +288,7 @@ export function CopyButton({
   }, []);
 
   useLayoutEffect(() => {
+    activeValue.current = value;
     request.current++;
     setState(pending.current === null ? "idle" : "pending");
     return () => {
@@ -213,6 +297,7 @@ export function CopyButton({
   }, [value]);
 
   useLayoutEffect(() => {
+    measuredLabel.current = actionLabel;
     const activeNode = state === "success" ? done.current : ready.current;
     const node = roll.current;
     if (!activeNode || !node) return;
@@ -227,13 +312,19 @@ export function CopyButton({
       resize?.disconnect();
       if (!resize) window.removeEventListener("resize", sync);
     };
-  }, [state, errorLabel, label, copiedLabel]);
+  }, [state, actionLabel]);
 
   useEffect(() => {
-    if (state !== "success") return;
+    if (state !== "success" || copiedCount === 0) return;
     const reset = setTimeout(() => setState("idle"), 1800);
     return () => clearTimeout(reset);
   }, [copiedCount, state]);
+
+  function finishCopy(current: number) {
+    if (pending.current !== current) return;
+    pending.current = null;
+    if (request.current !== current && mounted.current) setState("idle");
+  }
 
   async function copy() {
     if (pending.current !== null) return;
@@ -241,34 +332,27 @@ export function CopyButton({
     pending.current = current;
     setState("pending");
     try {
-      await (onCopy ? onCopy(value) : navigator.clipboard.writeText(value));
-      if (request.current === current) {
-        setState("success");
-        setCopiedCount((count) => count + 1);
-      }
+      await writeCopyValue(value, onCopy);
+      if (request.current !== current) return;
+      setState("success");
+      setCopiedCount((count) => count + 1);
     } catch {
       if (request.current === current) setState("error");
     } finally {
-      if (pending.current === current) {
-        pending.current = null;
-        if (request.current !== current && mounted.current) setState("idle");
-      }
+      finishCopy(current);
     }
   }
 
-  const actionLabel = state === "success" ? copiedLabel : state === "error" ? errorLabel : label;
   return (
     <div className={cx("yg-copy-action", className)} data-presentation={presentation}>
       <Button
         emphasis={presentation === "quiet" ? "quiet" : "soft"}
         size={size}
         className="yg-copy-button"
-        style={
-          {
-            "--yg-copy-roll": Number(state === "success"),
-            "--yg-copy-icon": Number(state === "success"),
-          } as CSSProperties
-        }
+        style={cssVars({
+          "--yg-copy-roll": Number(state === "success"),
+          "--yg-copy-icon": Number(state === "success"),
+        })}
         aria-label={actionLabel}
         aria-disabled={state === "pending" || undefined}
         data-outcome={state}

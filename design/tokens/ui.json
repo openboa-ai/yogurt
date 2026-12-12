@@ -34,115 +34,136 @@
       { "token": "neutral.950", "alpha": 0.08 },
       { "token": "neutral.0", "alpha": 0.08 }
     ],
-    "text": ["neutral.950", "neutral.100"],
+    "text": ["neutral.850", "neutral.100"],
     "muted": ["neutral.600", "neutral.300"],
     "text-subtle": ["neutral.500", "neutral.400"],
     "text-decorative": ["neutral.500", "neutral.400"],
     "text-disabled": ["neutral.400", "neutral.500"],
-    "inverse": ["neutral.950", "neutral.100"],
-    "on-inverse": ["neutral.0", "neutral.950"],
-    "inverse-hover": ["neutral.800", "neutral.200"],
+    "inverse": ["neutral.850", "neutral.100"],
+    "on-inverse": ["neutral.0", "neutral.850"],
+    "inverse-hover": ["neutral.750", "neutral.200"],
     "inverse-press": ["neutral.700", "neutral.300"],
     "border-subtle": [
-      { "token": "neutral.950", "alpha": 0.08 },
-      { "token": "neutral.0", "alpha": 0.08 }
+      { "token": "neutral.850", "alpha": 0.1 },
+      { "token": "neutral.0", "alpha": 0.1 }
     ],
     "border-chrome": [
-      { "token": "neutral.950", "alpha": 0.14 },
-      { "token": "neutral.0", "alpha": 0.14 }
+      { "token": "neutral.850", "alpha": 0.16 },
+      { "token": "neutral.0", "alpha": 0.16 }
     ],
     "border-control": [
-      { "token": "neutral.950", "alpha": 0.48 },
+      { "token": "neutral.850", "alpha": 0.5 },
       { "token": "neutral.0", "alpha": 0.44 }
     ],
     "border-strong": [
-      { "token": "neutral.950", "alpha": 0.54 },
+      { "token": "neutral.850", "alpha": 0.54 },
       { "token": "neutral.0", "alpha": 0.52 }
     ],
     "border-indicator": [
-      { "token": "neutral.950", "alpha": 0.52 },
+      { "token": "neutral.850", "alpha": 0.52 },
       { "token": "neutral.0", "alpha": 0.48 }
     ],
-    "focus-ring": ["slate.600", "slate.600"],
+    "focus-ring": ["neutral.850", "neutral.100"],
     "focus-halo": [
-      { "token": "slate.600", "alpha": 0.22 },
-      { "token": "slate.400", "alpha": 0.3 }
+      { "token": "neutral.850", "alpha": 0.16 },
+      { "token": "neutral.100", "alpha": 0.22 }
     ],
-    "brand": ["slate.600", "slate.600"],
-    "brand-hover": ["slate.700", "slate.500"],
-    "brand-press": ["slate.800", "slate.700"],
-    "on-brand": ["neutral.0", "neutral.0"],
-    "brand-ink": ["slate.600", "slate.300"],
-    "brand-soft": ["slate.50", "slate.900"],
-    "brand-soft-hover": ["slate.100", "slate.800"],
+    "brand": ["orange.500", "orange.500"],
+    "brand-hover": ["orange.600", "orange.600"],
+    "brand-press": ["orange.600", "orange.600"],
+    "on-brand": ["neutral.850", "neutral.850"],
+    "brand-ink": ["orange.700", "orange.500"],
+    "brand-soft": ["orange.50", "orange.950"],
+    "brand-soft-hover": ["orange.100", "orange.900"],
     "brand-border": [
-      { "token": "slate.600", "alpha": 0.24 },
-      { "token": "slate.300", "alpha": 0.28 }
+      { "token": "neutral.850", "alpha": 0.12 },
+      { "token": "neutral.0", "alpha": 0.12 }
     ],
-    "action": ["slate.600", "slate.600"],
-    "action-hover": ["slate.700", "slate.500"],
-    "action-press": ["slate.800", "slate.700"],
-    "on-action": ["neutral.0", "neutral.0"],
-    "action-ink": ["slate.600", "slate.300"],
-    "action-soft": ["slate.50", "slate.900"],
-    "action-soft-hover": ["slate.100", "slate.800"],
+    "action": ["orange.500", "orange.500"],
+    "action-hover": ["orange.600", "orange.600"],
+    "action-press": ["orange.600", "orange.600"],
+    "on-action": ["neutral.850", "neutral.850"],
+    "action-ink": ["orange.700", "orange.500"],
+    "action-soft": ["orange.50", "orange.950"],
+    "action-soft-hover": ["orange.100", "orange.900"],
     "action-border": [
-      { "token": "slate.600", "alpha": 0.24 },
-      { "token": "slate.300", "alpha": 0.28 }
+      { "token": "neutral.850", "alpha": 0.12 },
+      { "token": "neutral.0", "alpha": 0.12 }
     ],
     "accent": ["terracotta.600", "terracotta.300"],
     "accent-hover": ["terracotta.700", "terracotta.200"],
     "accent-press": ["terracotta.800", "terracotta.400"],
-    "on-accent": ["neutral.0", "terracotta.950"],
-    "accent-soft": ["terracotta.50", "terracotta.900"],
-    "accent-soft-hover": ["terracotta.100", "terracotta.800"],
+    "on-accent": ["neutral.0", "neutral.850"],
+    "accent-fill": ["terracotta.300", "terracotta.300"],
+    "on-accent-fill": ["neutral.850", "neutral.850"],
+    "accent-soft": ["terracotta.50", "terracotta.950"],
+    "accent-soft-hover": ["terracotta.100", "terracotta.900"],
     "accent-border": [
-      { "token": "terracotta.600", "alpha": 0.26 },
-      { "token": "terracotta.300", "alpha": 0.34 }
+      { "token": "neutral.850", "alpha": 0.12 },
+      { "token": "neutral.0", "alpha": 0.12 }
     ],
     "off": ["neutral.500", "neutral.400"],
-    "thumb": ["neutral.0", "neutral.950"],
+    "thumb": ["neutral.0", "neutral.850"],
     "danger": ["red.700", "red.400"],
     "danger-hover": ["red.800", "red.300"],
-    "danger-press": ["red.900", "red.500"],
-    "on-danger": ["neutral.0", "red.950"],
-    "danger-soft": ["red.50", "red.900"],
-    "danger-soft-hover": ["red.100", "red.800"],
-    "danger-border": ["red.200", "red.800"],
-    "success": ["green.700", "green.300"],
-    "success-hover": ["green.800", "green.200"],
-    "success-press": ["green.900", "green.400"],
-    "on-success": ["neutral.0", "green.950"],
-    "success-soft": ["green.50", "green.900"],
-    "success-soft-hover": ["green.100", "green.800"],
-    "success-border": ["green.200", "green.800"],
-    "warning": ["orange.700", "orange.400"],
-    "warning-hover": ["orange.800", "orange.300"],
-    "warning-press": ["orange.900", "orange.500"],
-    "on-warning": ["neutral.0", "orange.950"],
-    "warning-soft": ["orange.50", "orange.900"],
-    "warning-soft-hover": ["orange.100", "orange.800"],
-    "warning-border": ["orange.200", "orange.800"],
-    "signal-positive": ["green.700", "green.300"],
-    "on-signal-positive": ["neutral.0", "green.950"],
-    "signal-positive-soft": ["green.50", "green.900"],
-    "signal-warning": ["orange.700", "orange.400"],
+    "danger-press": ["red.900", "red.400"],
+    "on-danger": ["neutral.0", "neutral.850"],
+    "danger-fill": ["red.500", "red.500"],
+    "danger-fill-hover": ["red.600", "red.600"],
+    "danger-fill-press": ["red.600", "red.600"],
+    "on-danger-fill": ["neutral.0", "neutral.0"],
+    "danger-soft": ["red.50", "red.950"],
+    "danger-soft-hover": ["red.100", "red.900"],
+    "danger-border": [
+      { "token": "neutral.850", "alpha": 0.12 },
+      { "token": "neutral.0", "alpha": 0.12 }
+    ],
+    "success": ["sage.700", "sage.400"],
+    "success-hover": ["sage.800", "sage.300"],
+    "success-press": ["sage.900", "sage.500"],
+    "on-success": ["neutral.0", "neutral.850"],
+    "success-fill": ["sage.600", "sage.600"],
+    "success-fill-hover": ["sage.700", "sage.700"],
+    "on-success-fill": ["neutral.0", "neutral.0"],
+    "success-soft": ["sage.50", "sage.950"],
+    "success-soft-hover": ["sage.100", "sage.900"],
+    "success-border": [
+      { "token": "neutral.850", "alpha": 0.12 },
+      { "token": "neutral.0", "alpha": 0.12 }
+    ],
+    "warning": ["ochre.700", "ochre.400"],
+    "warning-hover": ["ochre.800", "ochre.300"],
+    "warning-press": ["ochre.900", "ochre.500"],
+    "on-warning": ["neutral.0", "neutral.850"],
+    "warning-fill": ["ochre.500", "ochre.500"],
+    "warning-fill-hover": ["ochre.600", "ochre.600"],
+    "on-warning-fill": ["neutral.850", "neutral.850"],
+    "warning-soft": ["ochre.50", "ochre.950"],
+    "warning-soft-hover": ["ochre.100", "ochre.900"],
+    "warning-border": [
+      { "token": "neutral.850", "alpha": 0.12 },
+      { "token": "neutral.0", "alpha": 0.12 }
+    ],
+    "signal-positive": ["sage.700", "sage.400"],
+    "on-signal-positive": ["neutral.0", "neutral.850"],
+    "signal-positive-soft": ["sage.100", "sage.900"],
+    "signal-warning": ["ochre.700", "ochre.400"],
     "signal-limit": ["red.700", "red.400"],
     "signal-rating": ["yellow.700", "yellow.300"],
     "signal-category-secondary": ["magenta.600", "magenta.300"],
-    "signal-brand": ["slate.600", "slate.600"],
-    "chart-1": ["slate.600", "slate.400"],
-    "chart-2": ["terracotta.600", "terracotta.300"],
-    "chart-3": ["teal.700", "teal.300"],
-    "chart-4": ["ochre.700", "ochre.300"],
-    "chart-5": ["indigo.600", "indigo.300"],
-    "chart-6": ["magenta.700", "magenta.300"],
-    "chart-7": ["sage.700", "sage.300"],
-    "chart-8": ["cyan.700", "cyan.300"],
-    "delta-up": ["green.700", "green.300"],
-    "delta-up-soft": ["green.50", "green.900"],
+    "signal-brand": ["orange.500", "orange.500"],
+    "chart-1": ["orange.700", "orange.500"],
+    "chart-2": ["teal.700", "teal.400"],
+    "chart-3": ["ochre.700", "ochre.400"],
+    "chart-4": ["sage.700", "sage.400"],
+    "chart-5": ["terracotta.600", "terracotta.300"],
+    "chart-6": ["violet.700", "violet.300"],
+    "chart-7": ["slate.700", "slate.400"],
+    "chart-8": ["rose.700", "rose.300"],
+    "delta-up": ["sage.700", "sage.400"],
+    "delta-up-soft": ["sage.100", "sage.900"],
     "delta-down": ["red.700", "red.400"],
-    "delta-down-soft": ["red.50", "red.900"],
+    "delta-down-soft": ["red.100", "red.900"],
     "delta-flat": ["neutral.500", "neutral.400"]
   },
   "marketConventions": {
@@ -415,8 +436,8 @@
       "button-compact-inset": "space.8",
       "radius-control": "radius.small",
       "radius-panel": "radius.control",
-      "radius-card": "radius.panel",
-      "card-corner": "radius.panel",
+      "radius-card": "radius.control",
+      "card-corner": "radius.control",
       "card-inset-compact": "space.10",
       "card-inset-regular": "space.12",
       "card-inset-spacious": "space.16",
@@ -476,11 +497,11 @@
   },
   "shadowColors": {
     "shadow-key": [
-      "rgba(14, 14, 17, 0.07)",
+      "rgba(20, 20, 20, 0.06)",
       "rgba(0, 0, 0, 0.46)"
     ],
     "shadow-ambient": [
-      "rgba(14, 14, 17, 0.11)",
+      "rgba(20, 20, 20, 0.10)",
       "rgba(0, 0, 0, 0.62)"
     ],
     "shadow-lip": [
@@ -488,11 +509,11 @@
       "rgba(255, 255, 255, 0.07)"
     ],
     "shadow-recess": [
-      "rgba(14, 14, 17, 0.06)",
+      "rgba(20, 20, 20, 0.06)",
       "rgba(0, 0, 0, 0.36)"
     ],
     "shadow-thumb": [
-      "rgba(14, 14, 17, 0.09)",
+      "rgba(20, 20, 20, 0.08)",
       "rgba(0, 0, 0, 0.45)"
     ]
   },

@@ -1,8 +1,8 @@
 "use client";
-import { useId, type ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import { Button } from "../controls/actions.js";
 import { Badge } from "../controls/feedback.js";
-import { Icon, Text, type IconName, type Tone } from "../foundation/foundation.js";
+import { Icon, type IconName, Text, type Tone } from "../foundation/foundation.js";
 
 const eventKinds = {
   task: { label: "Task", icon: "check" },
@@ -58,7 +58,9 @@ export function WorkEvent({
           <Text variant="meta">{kind.label}</Text>
           {event.time && (
             <>
-              <Text variant="meta" aria-hidden="true">·</Text>
+              <Text variant="meta" aria-hidden="true">
+                ·
+              </Text>
               <time className="yg-meta" dateTime={event.dateTime}>
                 {event.time}
               </time>
@@ -132,15 +134,13 @@ export function RoutineRow({
         <Text variant="help">{routine.cadence}</Text>
         {(routine.nextRun || routine.lastRun) && (
           <div className="yg-operations-line">
-            {routine.nextRun && (
-              <Text variant="meta">Next · {routine.nextRun}</Text>
-            )}
+            {routine.nextRun && <Text variant="meta">Next · {routine.nextRun}</Text>}
             {routine.nextRun && routine.lastRun && (
-              <Text variant="meta" aria-hidden="true">·</Text>
+              <Text variant="meta" aria-hidden="true">
+                ·
+              </Text>
             )}
-            {routine.lastRun && (
-              <Text variant="meta">Last · {routine.lastRun}</Text>
-            )}
+            {routine.lastRun && <Text variant="meta">Last · {routine.lastRun}</Text>}
           </div>
         )}
       </div>

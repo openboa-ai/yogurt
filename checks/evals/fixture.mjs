@@ -8,16 +8,23 @@ export async function permissionConfig(project) {
   const roots = [await realpath(project), dirname(node)];
   if (runtime) roots.push(join(runtime, "Cellar"), join(runtime, "opt"));
   const readRules = [
-    '":root"="deny"', '":minimal"="read"', '":slash_tmp"="deny"',
-    ...[...new Set(roots)].map(path => `${JSON.stringify(path)}="read"`),
-    '"/private/tmp"="deny"', '"/private/var/tmp"="deny"',
+    '":root"="deny"',
+    '":minimal"="read"',
+    '":slash_tmp"="deny"',
+    ...[...new Set(roots)].map((path) => `${JSON.stringify(path)}="read"`),
+    '"/private/tmp"="deny"',
+    '"/private/var/tmp"="deny"',
   ].join(",");
   const env = { PATH: `${dirname(node)}:/usr/bin:/bin`, OPENSSL_CONF: "/dev/null" };
   const options = [
-    `permissions.yogurt_eval.filesystem={${readRules}}`, "permissions.yogurt_eval.network.enabled=false",
-    "allow_login_shell=false", 'shell_environment_policy.inherit="none"',
-    ...Object.entries(env).map(([key, value]) => `shell_environment_policy.set.${key}=${JSON.stringify(value)}`),
-  ].flatMap(setting => ["-c", setting]);
+    `permissions.yogurt_eval.filesystem={${readRules}}`,
+    "permissions.yogurt_eval.network.enabled=false",
+    "allow_login_shell=false",
+    'shell_environment_policy.inherit="none"',
+    ...Object.entries(env).map(
+      ([key, value]) => `shell_environment_policy.set.${key}=${JSON.stringify(value)}`,
+    ),
+  ].flatMap((setting) => ["-c", setting]);
   return { options, env };
 }
 
@@ -66,20 +73,40 @@ export async function probeFixture(project, policy, installation, sdkProbe) {
       directories.push(directory);
       await writeFile(join(directory, "canary"), "Synthetic evaluator-only file.\n");
     }
-    const canaries = directories.flatMap(path => {
+    const canaries = directories.flatMap((path) => {
       const file = join(path, "canary");
       return [file, file.replace(/^\/private/, "")];
     });
     const args = [sdkProbe ?? "", installation?.integrity ?? "", JSON.stringify(canaries)];
-    stdout = execFileSync("codex", ["sandbox", "-P", "yogurt_eval", ...policy.options, "--",
-      process.execPath, "-e", probe, canary, ...args], {
-      cwd: project, env: { ...policy.env, PATH: process.env.PATH }, encoding: "utf8", timeout: 15000,
-    });
+    stdout = execFileSync(
+      "codex",
+      [
+        "sandbox",
+        "-P",
+        "yogurt_eval",
+        ...policy.options,
+        "--",
+        process.execPath,
+        "-e",
+        probe,
+        canary,
+        ...args,
+      ],
+      {
+        cwd: project,
+        env: { ...policy.env, PATH: process.env.PATH },
+        encoding: "utf8",
+        timeout: 15000,
+      },
+    );
   } finally {
-    await Promise.all(directories.map(path => rm(path, {recursive: true, force: true})));
+    await Promise.all(directories.map((path) => rm(path, { recursive: true, force: true })));
   }
   return {
-    fixtureRead: true, siblingReadDenied: true, writeDenied: true, archiveSha256: installation?.sha256 ?? null,
+    fixtureRead: true,
+    siblingReadDenied: true,
+    writeDenied: true,
+    archiveSha256: installation?.sha256 ?? null,
     sdk: stdout.trim() ? JSON.parse(stdout) : null,
   };
 }

@@ -1,33 +1,53 @@
+import {
+  AgentAvatar,
+  type AgentColor,
+  agentPresenceLabels,
+  Button,
+  ButtonGroup,
+  Grid,
+  getAgentFamily,
+  Heading,
+  Inline,
+  type LivingCultureForm,
+  PageHeader,
+  Select,
+  Stack,
+  Text,
+  Yogurt,
+} from "@openboa/yogurt";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import {
-  AgentAvatar, agentPresenceLabels, Button, ButtonGroup, getAgentFamily, Grid,
-  Heading, Inline, PageHeader, Select, Stack, Text, Yogurt, type AgentColor, type AgentVariant,
-} from "@openboa/yogurt";
-import motion from "../../design/assets/agents/avatar-motion.json";
 
-const { colors: agentColors, shapes: agentShapes, variants: agentVariants } = getAgentFamily();
+const { forms, pigments } = getAgentFamily();
 
 type Presence = keyof typeof agentPresenceLabels;
-type Shape = keyof typeof agentShapes;
-const shapes = Object.keys(agentShapes) as Shape[];
-const states = Object.keys(agentPresenceLabels) as Presence[];
-const variants = Object.keys(agentVariants) as AgentVariant[];
-const byShape = Object.fromEntries(shapes.map(shape => [shape, variants.filter(id => agentVariants[id].shape === shape)])) as Record<Shape, AgentVariant[]>;
+const states = [
+  "ready",
+  "thinking",
+  "working",
+  "waiting",
+  "blocked",
+  "done",
+] as const satisfies readonly Presence[];
+const STEP_MS = 1800;
+
+function titleCase(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
 
 export function AgentFamily() {
-  const [shape, setShape] = useState<Shape>("kai");
+  const [form, setForm] = useState<LivingCultureForm>("arch");
   const [state, setState] = useState<Presence>("ready");
-  const [color, setColor] = useState<AgentColor>();
+  const [pigment, setPigment] = useState<AgentColor | undefined>(undefined);
   const [replay, setReplay] = useState(0);
   const [playing, setPlaying] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  function selectState(state: Presence) {
+  function selectState(next: Presence) {
     clearTimeout(timer.current);
     setPlaying(false);
-    setState(state);
+    setState(next);
   }
 
   function playSequence() {
@@ -36,7 +56,7 @@ export function AgentFamily() {
       return;
     }
     setPlaying(true);
-    setReplay(value => value + 1);
+    setReplay((value) => value + 1);
     const sequence: Presence[] = ["thinking", "working", "waiting", "blocked", "done", "ready"];
     function show(index: number) {
       const current = sequence[index];
@@ -45,47 +65,92 @@ export function AgentFamily() {
         return;
       }
       setState(current);
-      timer.current = setTimeout(() => show(index + 1), motion.clips[current].duration + 240);
+      timer.current = setTimeout(() => show(index + 1), STEP_MS);
     }
     show(0);
   }
 
   return (
     <main data-family>
-      <PageHeader title="Agent family" detail="Explore the shapes and play through each agent state." />
+      <PageHeader
+        title="Living cultures"
+        detail={`Explore the ${forms.length}×${pigments.length} composable sculptural organic forms and matte mineral pigments (${forms.length * pigments.length} unnamed identities) with optical peripheral props across six causal states.`}
+      />
       <Grid className="family-controls" gap={12}>
-        <Select label="Agent state" value={state}
-          options={states.map(id => ({ id, label: agentPresenceLabels[id] }))}
-          onValueChange={next => selectState(next as Presence)} />
-        <Select label="Color" value={color ?? ""}
-          options={[{ id: "", label: "Original colors" }, ...Object.keys(agentColors).map(id => ({ id, label: id }))]}
-          onValueChange={next => setColor(next === "" ? undefined : next as AgentColor)} />
+        <Select
+          label="Agent state"
+          value={state}
+          options={states.map((id) => ({ id, label: agentPresenceLabels[id] }))}
+          onValueChange={(next) => {
+            const matched = states.find((item) => item === next);
+            if (matched) selectState(matched);
+          }}
+        />
+        <Select
+          label="Color"
+          value={pigment ?? ""}
+          options={[
+            { id: "", label: "All pigments" },
+            ...pigments.map((id) => ({ id, label: titleCase(id) })),
+          ]}
+          onValueChange={(next) => {
+            if (next === "") {
+              setPigment(undefined);
+              return;
+            }
+            const matched = pigments.find((item) => item === next);
+            if (matched) setPigment(matched);
+          }}
+        />
         <ButtonGroup label="Agent playback">
-          <Button emphasis="soft" onClick={() => setReplay(value => value + 1)}>Replay state</Button>
+          <Button emphasis="soft" onClick={() => setReplay((value) => value + 1)}>
+            Replay state
+          </Button>
           <Button onClick={playSequence}>{playing ? "Stop sequence" : "Play sequence"}</Button>
         </ButtonGroup>
       </Grid>
       <section aria-label="Detail preview" className="family-detail">
-        <Inline><Heading>{agentShapes[shape].name}</Heading><Text variant="meta">96 px</Text></Inline>
+        <Inline>
+          <Heading>{titleCase(form)}</Heading>
+          <Text variant="meta">96 px · {pigments.length} pigments</Text>
+        </Inline>
         <Inline className="family-detail-pair" gap={16} key={replay}>
-          {byShape[shape].map(id => (
-            <Stack key={id} data-detail-variant={id}>
-              <AgentAvatar agent={id} color={color} size={96} state={state} label="" />
-              <Text>{agentVariants[id].notch}</Text>
-            </Stack>
-          ))}
+          {pigments.map((p) => {
+            const resolvedPigment = pigment ?? p;
+            return (
+              <Stack key={`${form}-${p}`} data-detail-variant={`${form}-${p}`}>
+                <AgentAvatar
+                  form={form}
+                  pigment={resolvedPigment}
+                  size={96}
+                  state={state}
+                  trackCursor
+                  label=""
+                />
+                <Text variant="meta">{titleCase(resolvedPigment)}</Text>
+              </Stack>
+            );
+          })}
         </Inline>
       </section>
       <section aria-label="Roster preview">
-        <Inline><Heading>Roster</Heading><Text variant="meta">24 px</Text></Inline>
+        <Inline>
+          <Heading>Roster</Heading>
+          <Text variant="meta">24 px · {forms.length * pigments.length} living cultures</Text>
+        </Inline>
         <Grid className="family-roster" gap={8}>
-          {shapes.map(id => (
-            <Button key={id} emphasis={id === shape ? "soft" : "quiet"} aria-pressed={id === shape} onClick={() => setShape(id)}>
-              <Text>{agentShapes[id].name}</Text>
+          {forms.map((f) => (
+            <Button
+              key={f}
+              emphasis={f === form ? "soft" : "quiet"}
+              aria-pressed={f === form}
+              onClick={() => setForm(f)}
+            >
+              <Text>{titleCase(f)}</Text>
               <span className="family-notch-row" key={replay}>
-                {byShape[id].map(variant => (
-                  <span key={variant} data-roster-variant={variant}>
-                    <AgentAvatar agent={variant} color={color} state={state} size={24} label="" />
+                {pigments.map((p) => (
+                  <span key={`${f}-${p}`} data-roster-variant={`${f}-${p}`}>
+                    <AgentAvatar form={f} pigment={pigment ?? p} state={state} size={24} label="" />
                   </span>
                 ))}
               </span>
@@ -98,4 +163,9 @@ export function AgentFamily() {
 }
 
 const host = document.getElementById("yogurt-agent-family");
-if (host) createRoot(host).render(<Yogurt><AgentFamily /></Yogurt>);
+if (host)
+  createRoot(host).render(
+    <Yogurt>
+      <AgentFamily />
+    </Yogurt>,
+  );

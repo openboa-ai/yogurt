@@ -8,15 +8,15 @@
     padding: 4px 10px;
     color: var(--yg-text);
     background: transparent;
-    border: 1px solid transparent;
-    border-radius: 12px;
+    border: 0;
+    border-radius: var(--yg-radius-panel);
     font: var(--yg-font-body);
     text-align: start;
     cursor: pointer;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .yg-agent-row { transition: background-color var(--yg-press) var(--yg-settle), border-color var(--yg-press) var(--yg-settle), box-shadow var(--yg-press) var(--yg-settle); }
+    .yg-agent-row { transition: background-color var(--yg-press) var(--yg-settle), box-shadow var(--yg-press) var(--yg-settle); }
     .yg-agent-row-state { transition: color var(--yg-motion-settle); }
     .yg-agent-row-new { animation: yg-pagination-arrive var(--yg-motion-indicator) both; }
     .yg-runtime-preview { animation: yg-section-arrive var(--yg-change) var(--yg-settle) both; }
@@ -28,13 +28,12 @@
     }
 
     .yg-agent-row[aria-current="true"]:hover {
-      background: var(--yg-raised);
+      background: var(--yg-z-raised);
     }
   }
 
   .yg-agent-row[aria-current="true"] {
-    background: var(--yg-raised);
-    border-color: var(--yg-border-subtle);
+    background: var(--yg-z-raised);
   }
 
   .yg-agent-row:focus-visible {
@@ -49,21 +48,6 @@
     flex: none;
     place-items: center;
   }
-  .yg-agent-row-presence {
-    position: absolute;
-    inset-inline-end: -1px;
-    inset-block-end: -1px;
-    inline-size: 8px;
-    block-size: 8px;
-    border-radius: 50%;
-    border: 2px solid var(--yg-surface);
-    background: var(--yg-success);
-  }
-  .yg-agent-row-presence[data-state="waiting"] { background: var(--yg-warning); }
-  .yg-agent-row-presence[data-state="working"],
-  .yg-agent-row-presence[data-state="thinking"] { background: var(--yg-brand-ink); }
-  .yg-agent-row-presence[data-state="blocked"] { background: var(--yg-danger); }
-  .yg-agent-row[aria-current="true"] .yg-agent-row-presence { border-color: var(--yg-raised); }
   .yg-agent-row-sep {
     color: var(--yg-text-subtle);
     font: var(--yg-font-meta);
@@ -113,7 +97,7 @@
     color: var(--yg-inverse);
   }
   .yg-agent-row-new {
-    color: var(--yg-action-ink);
+    color: var(--yg-text);
     font-weight: 560;
   }
 

@@ -4,10 +4,11 @@
 @import "./ui-agent-workspace.css";
 @import "./ui-project-workspace.css";
 @import "./ui-operations.css";
-@import "./ui-agent-motion.css";
 @import "./ui-motion-inputs.css";
 @import "./ui-motion-status.css";
 @import "./ui-motion-conversation.css";
 @import "./ui-motion-confirm.css";
 @import "./ui-agent-orchestration.css";
 @import "./ui-workbench.css";
+@import "./ui-atelier-kit.css";
+@import "./ui-agent-native.css";

@@ -1,54 +1,13 @@
 @layer components.yg-patterns {
   /* ------------------------------------------------------------------------
-   * 1. AgentGlyph — Crown-Jewel Naked <AgentAvatar /> + Working Orbital Arc
+   * 1. Board Oversight Marker (internal helper for AgentRelay / AgentMesh)
    * --------------------------------------------------------------------- */
-  .yg-agent-glyph {
-    position: relative;
+  .yg-board-marker {
     display: inline-grid;
     place-items: center;
     flex: none;
-    overflow: visible;
-    color: var(--yg-text);
-  }
-  .yg-agent-glyph-figure {
-    display: inline-grid;
-    place-items: center;
-    overflow: visible;
     line-height: 0;
-  }
-  .yg-agent-glyph-orbit {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    color: var(--yg-text);
-    opacity: 0.56;
-  }
-  .yg-agent-glyph-board {
     color: var(--yg-muted);
-  }
-  .yg-agent-glyph-dot {
-    position: absolute;
-    inset-inline-end: 0;
-    inset-block-end: 0;
-    inline-size: 6px;
-    block-size: 6px;
-    border-radius: var(--boa-radius-round);
-    background: var(--yg-text-subtle);
-    box-shadow: 0 0 0 2px var(--yg-canvas);
-  }
-  .yg-agent-glyph-dot[data-tone="brand"] { background: var(--yg-inverse); }
-  .yg-agent-glyph-dot[data-tone="warning"] { background: var(--yg-warning); }
-  .yg-agent-glyph-dot[data-tone="danger"] { background: var(--yg-danger); }
-  .yg-agent-glyph-dot[data-tone="success"] { background: var(--yg-success); }
-
-  @keyframes yg-glyph-orbit-spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .yg-agent-glyph[data-orbit="true"] .yg-agent-glyph-orbit {
-      animation: yg-glyph-orbit-spin 8.5s linear infinite;
-    }
   }
 
   /* ------------------------------------------------------------------------
@@ -159,18 +118,8 @@
   }
   .yg-relay-bead {
     fill: var(--yg-inverse);
-    opacity: 0;
-  }
-  @keyframes yg-relay-travel {
-    0% { transform: translateX(0px); opacity: 0; }
-    14% { opacity: 0.92; }
-    84% { opacity: 0.92; }
-    100% { transform: translateX(78px); opacity: 0; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .yg-relay-bead {
-      animation: yg-relay-travel 2.4s cubic-bezier(0.32, 0, 0.2, 1) infinite;
-    }
+    transform: translateX(40px);
+    opacity: 0.9;
   }
 
   /* ------------------------------------------------------------------------
@@ -193,6 +142,7 @@
   }
   .yg-ensemble-row {
     display: grid;
+    grid-template-columns: repeat(var(--yg-ensemble-cols, 1), minmax(0, 1fr));
     gap: var(--boa-space-12);
     align-items: start;
     inline-size: 100%;
@@ -254,9 +204,9 @@
     background: var(--yg-text-subtle);
     flex: none;
   }
-  .yg-ensemble-dot[data-tone="success"] { background: var(--yg-success); }
-  .yg-ensemble-dot[data-tone="warning"] { background: var(--yg-warning); }
-  .yg-ensemble-dot[data-tone="danger"] { background: var(--yg-danger); }
+  .yg-ensemble-dot[data-tone="success"] { background: var(--yg-success-fill); }
+  .yg-ensemble-dot[data-tone="warning"] { background: var(--yg-warning-fill); }
+  .yg-ensemble-dot[data-tone="danger"] { background: var(--yg-danger-fill); }
   .yg-ensemble-dot[data-tone="brand"] { background: var(--yg-inverse); }
   .yg-ensemble-status[data-tone="danger"] { color: var(--yg-danger); }
   .yg-ensemble-status[data-tone="warning"] { color: var(--yg-warning); }
@@ -287,6 +237,8 @@
   .yg-mesh-stage {
     position: relative;
     flex: none;
+    inline-size: var(--yg-stage-width);
+    block-size: var(--yg-stage-height);
   }
   .yg-mesh-svg {
     position: absolute;
@@ -339,26 +291,18 @@
   .yg-mesh-photon {
     fill: none;
     stroke: var(--yg-text);
-    stroke-width: 2.25;
+    stroke-width: 1.75;
     stroke-linecap: round;
-    stroke-dasharray: 3 260;
-    opacity: 0.88;
+    opacity: 0.65;
   }
   .yg-mesh-photon[data-kind="blocker"] {
     stroke: var(--yg-danger);
   }
-  @keyframes yg-mesh-photon-glide {
-    from { stroke-dashoffset: 263; }
-    to { stroke-dashoffset: 0; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .yg-mesh-photon {
-      animation: yg-mesh-photon-glide 3.4s linear infinite;
-    }
-  }
 
   .yg-mesh-node {
     position: absolute;
+    inset-inline-start: var(--yg-node-x);
+    inset-block-start: var(--yg-node-y);
     transform: translate(-50%, -50%);
     display: flex;
     flex-direction: column;
@@ -481,6 +425,8 @@
   }
   .yg-trajectory-stage {
     position: relative;
+    inline-size: var(--yg-stage-width);
+    block-size: var(--yg-stage-height);
   }
   .yg-trajectory-svg {
     position: absolute;
@@ -517,6 +463,10 @@
 
   .yg-trajectory-node {
     position: absolute;
+    inset-inline-start: var(--yg-node-x);
+    inset-block-start: var(--yg-node-y);
+    inline-size: var(--yg-node-width);
+    min-block-size: var(--yg-node-min-height);
     display: flex;
     align-items: flex-start;
     gap: var(--boa-space-12);
@@ -723,8 +673,8 @@
     color: var(--yg-on-inverse);
   }
   .yg-command-bar-mode[data-active="true"][data-danger="true"] {
-    background: var(--yg-danger);
-    color: var(--yg-on-danger);
+    background: var(--yg-danger-fill);
+    color: var(--yg-on-danger-fill);
   }
   .yg-command-bar-submit {
     display: inline-grid;
@@ -767,7 +717,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .yg-agent-glyph-orbit,
     .yg-relay-bead,
     .yg-mesh-photon {
       animation: none;

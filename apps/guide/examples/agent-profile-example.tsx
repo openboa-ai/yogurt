@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
 import { Stack, Status } from "@openboa/yogurt";
+import { useState } from "react";
 import { AgentProfile, type AgentProfileDraft } from "../../../packages/recipes/agent-profile/web";
 
 const initialProfile: AgentProfileDraft = {
   name: "Kai",
-  appearance: "Kai",
+  appearance: "arch-sage",
   scopeId: "agent",
   instructions: "Draft release notes from reviewed changes and flag decisions that need me.",
 };

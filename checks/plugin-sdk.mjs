@@ -1,13 +1,25 @@
 import assert from "node:assert/strict";
-import { spawnSync, execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const [candidateConsumer, previousConsumer, archivePath] = process.argv.slice(2).map(path => resolve(path));
+const [candidateConsumer, previousConsumer, archivePath] = process.argv
+  .slice(2)
+  .map((path) => resolve(path));
 if (!candidateConsumer || !previousConsumer || !archivePath) {
-  throw Error("Usage: node checks/plugin-sdk.mjs <candidate-npm-project> <previous-npm-project> <candidate-archive>");
+  throw Error(
+    "Usage: node checks/plugin-sdk.mjs <candidate-npm-project> <previous-npm-project> <candidate-archive>",
+  );
 }
 const source = fileURLToPath(new URL("../plugins/yogurt", import.meta.url));
 const root = mkdtempSync(join(tmpdir(), "yogurt-plugin-"));
@@ -15,7 +27,10 @@ const plugin = join(root, "plugin");
 const resolver = join(plugin, "bin/resolve-sdk.mjs");
 
 function result(project, target, ...options) {
-  const run = spawnSync(process.execPath, [resolver, project, target, ...options], { cwd: project, encoding: "utf8" });
+  const run = spawnSync(process.execPath, [resolver, project, target, ...options], {
+    cwd: project,
+    encoding: "utf8",
+  });
   if (run.error) throw run.error;
   return run;
 }
@@ -39,7 +54,9 @@ try {
 
   const web = join(root, "web");
   cpSync(candidateConsumer, web, { recursive: true });
-  const candidateVersion = JSON.parse(readFileSync(join(web, "node_modules/@openboa/yogurt/package.json"), "utf8")).version;
+  const candidateVersion = JSON.parse(
+    readFileSync(join(web, "node_modules/@openboa/yogurt/package.json"), "utf8"),
+  ).version;
   config(web, { version: candidateVersion });
   const installed = result(web, "web");
   assert.equal(installed.status, 0, installed.stderr);
@@ -60,29 +77,56 @@ try {
   assert(!webGuide.stdout.includes(web));
   assert(!existsSync(join(web, "AGENTS.md")));
   console.log(`Pinned Web instruction index is ${Buffer.byteLength(webGuide.stdout)} bytes.`);
-  const focused = result(web, "web", "--lookup", "pattern.review-decision", "pattern.track-request", "confirm-dialog");
+  const focused = result(
+    web,
+    "web",
+    "--lookup",
+    "pattern.review-decision",
+    "pattern.track-request",
+    "confirm-dialog",
+  );
   assert.equal(focused.status, 0, focused.stderr);
   const review = JSON.parse(focused.stdout);
   assert.equal(review.revision, observed.revision);
-  assert.deepEqual(review.patterns.map(item => item.id), ["pattern.review-decision", "pattern.track-request"]);
-  const dialog = review.components.find(item => item.id === "confirm-dialog");
-  const receipt = review.components.find(item => item.id === "receipt");
+  assert.deepEqual(
+    review.patterns.map((item) => item.id),
+    ["pattern.review-decision", "pattern.track-request"],
+  );
+  const dialog = review.components.find((item) => item.id === "confirm-dialog");
+  const receipt = review.components.find((item) => item.id === "receipt");
   assert.equal(dialog.entry, "@openboa/yogurt/confirm-dialog");
   assert.deepEqual(dialog.names, ["ConfirmDialog"]);
-  assert.equal(dialog.importStatement, 'import { ConfirmDialog } from "@openboa/yogurt/confirm-dialog";');
+  assert.equal(
+    dialog.importStatement,
+    'import { ConfirmDialog } from "@openboa/yogurt/confirm-dialog";',
+  );
   assert.equal(receipt.types, dialog.types);
   assert.equal(receipt.importStatement, 'import { Receipt } from "@openboa/yogurt/receipt";');
-  const status = review.components.find(item => item.id === "status");
-  const resultEntry = review.components.find(item => item.id === "empty-result");
+  const status = review.components.find((item) => item.id === "status");
+  const resultEntry = review.components.find((item) => item.id === "empty-result");
   assert.equal(status.importStatement, 'import { Status } from "@openboa/yogurt/status";');
-  assert.equal(resultEntry.importStatement, 'import { EmptyResult } from "@openboa/yogurt/empty-result";');
+  assert.equal(
+    resultEntry.importStatement,
+    'import { EmptyResult } from "@openboa/yogurt/empty-result";',
+  );
   const verifyImports = `for (const item of JSON.parse(process.argv[1])) { const actual = await import(item.entry); for (const name of item.names) if (!(name in actual)) throw Error(item.entry + " does not export " + name); }`;
-  const imported = spawnSync(process.execPath, ["--input-type=module", "-e", verifyImports, JSON.stringify(review.components)], { cwd: web, encoding: "utf8" });
+  const imported = spawnSync(
+    process.execPath,
+    ["--input-type=module", "-e", verifyImports, JSON.stringify(review.components)],
+    { cwd: web, encoding: "utf8" },
+  );
   assert.equal(imported.status, 0, imported.stderr);
   assert.match(review.declarations[dialog.types], /export declare function Receipt/);
-  assert.equal(review.components.filter(item => item.id === "confirm-dialog").length, 1);
-  assert(Object.values(review.declarations).reduce((total, body) => total + Buffer.byteLength(body ?? ""), 0) <= 4096);
-  console.log(`Combined decision and receipt lookup emits ${Buffer.byteLength(focused.stdout)} bytes.`);
+  assert.equal(review.components.filter((item) => item.id === "confirm-dialog").length, 1);
+  assert(
+    Object.values(review.declarations).reduce(
+      (total, body) => total + Buffer.byteLength(body ?? ""),
+      0,
+    ) <= 4096,
+  );
+  console.log(
+    `Combined decision and receipt lookup emits ${Buffer.byteLength(focused.stdout)} bytes.`,
+  );
   const unknown = result(web, "web", "--lookup", "not-an-installed-component");
   assert.equal(unknown.status, 1);
   assert.match(unknown.stderr, /Unknown installed pattern or component/);
@@ -97,11 +141,11 @@ try {
   assert.match(find.stdout, /@openboa\/yogurt\/top/);
   const sdkManifest = JSON.parse(readFileSync(join(observed.kit, "package.json"), "utf8"));
   const missingTypes = join(observed.kit, sdkManifest.exports["./*"].types.replace("*", "receipt"));
-  renameSync(missingTypes, missingTypes + ".disabled");
+  renameSync(missingTypes, `${missingTypes}.disabled`);
   const missing = result(web, "web", "--lookup", "receipt");
   assert.equal(missing.status, 1);
   assert.match(missing.stderr, /missing the types entry for @openboa\/yogurt\/receipt/);
-  renameSync(missingTypes + ".disabled", missingTypes);
+  renameSync(`${missingTypes}.disabled`, missingTypes);
 
   const previous = join(root, "previous");
   cpSync(previousConsumer, previous, { recursive: true });
@@ -113,15 +157,17 @@ try {
   const incomplete = inspect(previous, "web");
   assert.equal(incomplete.version, "0.1.0-local.15");
   assert.equal(incomplete.status, "missing-resources");
-  assert(incomplete.resources["DESIGN.md"].endsWith("/previous/node_modules/@openboa/yogurt/DESIGN.md"));
+  assert(
+    incomplete.resources["DESIGN.md"].endsWith("/previous/node_modules/@openboa/yogurt/DESIGN.md"),
+  );
   assert(incomplete.missing.includes("catalog/patterns.json"));
   assert(incomplete.missing.includes("scripts/describe-pattern.mjs"));
   assert.equal(result(previous, "web", "--lookup", "button").status, 1);
   const npmLock = join(web, "node_modules/.package-lock.json");
-  renameSync(npmLock, npmLock + ".disabled");
+  renameSync(npmLock, `${npmLock}.disabled`);
   assert.equal(result(web, "web").status, 1);
   assert.equal(result(web, "web", "--inspect").status, 1);
-  renameSync(npmLock + ".disabled", npmLock);
+  renameSync(`${npmLock}.disabled`, npmLock);
   assert.equal(result(web, "web").status, 0);
   const catalog = join(web, "node_modules/@openboa/yogurt/catalog/patterns.json");
   writeFileSync(catalog, "{ malformed");
@@ -130,7 +176,9 @@ try {
   assert.equal(inspect(web, "web").status, "incompatible");
 
   assert.equal(result(web, "native").status, 1);
-  console.log("Isolated plugin resolved its pinned React SDK and rejected invalid or edited inputs.");
+  console.log(
+    "Isolated plugin resolved its pinned React SDK and rejected invalid or edited inputs.",
+  );
 } finally {
   rmSync(root, { recursive: true });
 }

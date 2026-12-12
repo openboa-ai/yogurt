@@ -24,7 +24,7 @@ export declare function SidebarHeader({ children, compact }: {
     children: ReactNode;
     compact?: ReactNode;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function SidebarContent({ children, label }: {
+export declare function SidebarContent({ children, label, }: {
     children: ReactNode;
     label?: string;
 }): import("react/jsx-runtime").JSX.Element;
@@ -43,12 +43,12 @@ export declare function SidebarItem({ label, href, icon, active, disabled, badge
     action?: ReactNode;
     onSelect?: () => void;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function SidebarGroup({ label, children, action }: {
+export declare function SidebarGroup({ label, children, action, }: {
     label?: string;
     children: ReactNode;
     action?: ReactNode;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function SidebarSubmenu({ label, icon, children, defaultOpen, containsCurrent, open: controlledOpen, onOpenChange }: {
+export declare function SidebarSubmenu({ label, icon, children, defaultOpen, containsCurrent, open: controlledOpen, onOpenChange, }: {
     label: string;
     icon?: ReactNode;
     children: ReactNode;

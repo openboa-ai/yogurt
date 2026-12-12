@@ -9,14 +9,14 @@
     position: relative;
     box-sizing: border-box;
     display: grid;
-    gap: var(--boa-space-12);
-    padding: var(--boa-space-16);
-    border: 1px solid var(--yg-border-control);
-    border-radius: var(--yg-radius-sheet);
-    background: var(--yg-input-surface);
+    gap: var(--boa-space-8);
+    padding: var(--boa-space-12) var(--boa-space-16);
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--yg-border-subtle);
+    border-radius: var(--yg-radius-panel);
+    background: var(--yg-z-recessed);
   }
   .yg-mention-surface:focus-within {
-    border-color: var(--yg-focus-ring);
     box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
   }
   @media (forced-colors: active) {
@@ -27,7 +27,7 @@
     box-sizing: border-box;
     min-block-size: 64px;
     padding: 0;
-    resize: vertical;
+    resize: none;
     border: 0;
     outline: none;
     background: transparent;
@@ -36,7 +36,7 @@
   }
   .yg-mention textarea:focus-visible { outline: none; box-shadow: none; }
   .yg-mention-hint {
-    min-block-size: 36px;
+    min-block-size: 24px;
     display: flex;
     align-items: center;
     gap: var(--yg-gap-tight);

@@ -9,18 +9,12 @@ export const anatomy = {
     b.onLoad({ filter: /\.module\.css$/ }, ({ path }) => {
       const family = basename(path, ".module.css");
       const css = readFileSync(path, "utf8");
-      const names = [
-        ...new Set([...css.matchAll(/\.([A-Za-z_][\w-]*)/g)].map((m) => m[1])),
-      ];
+      const names = [...new Set([...css.matchAll(/\.([A-Za-z_][\w-]*)/g)].map((m) => m[1]))];
       return {
         loader: "js",
         contents:
           "export default " +
-          JSON.stringify(
-            Object.fromEntries(
-              names.map((n) => [n, "yg-sdk-" + family + "-" + n]),
-            ),
-          ) +
+          JSON.stringify(Object.fromEntries(names.map((n) => [n, `yg-sdk-${family}-${n}`]))) +
           ";",
       };
     });

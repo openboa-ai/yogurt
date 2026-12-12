@@ -1,6 +1,8 @@
+import { BinaryGate, type BinaryGateProps } from "./atelier.js";
+export { BinaryGate, type BinaryGateProps };
 import { type ComponentProps, type ReactNode } from "react";
 import { type ControlSize, type Option } from "../foundation/foundation.js";
-export declare function Label(props: ComponentProps<"label">): import("react/jsx-runtime").JSX.Element;
+export declare function Label({ htmlFor, children, className, ...props }: ComponentProps<"label">): import("react/jsx-runtime").JSX.Element;
 export declare function HelpText(props: ComponentProps<"p">): import("react/jsx-runtime").JSX.Element;
 export declare function FieldError(props: ComponentProps<"p">): import("react/jsx-runtime").JSX.Element;
 export type FieldLayout = "vertical" | "horizontal" | "responsive";
@@ -34,8 +36,7 @@ type InputProps = Omit<ComponentProps<"input">, "size"> & FieldInfo & {
     motion?: "spring";
     busy?: boolean;
 };
-export declare function SpringTextInput({ value, defaultValue, onSelect, ...props }: Omit<ComponentProps<"input">, "size">): import("react/jsx-runtime").JSX.Element;
-export declare function TextField({ id, label, help, error, layout, hiddenLabel, className, value, defaultValue, motion, busy, size, ...props }: InputProps): import("react/jsx-runtime").JSX.Element;
+export declare function TextField({ id, label, help, error, layout, hiddenLabel, className, value, defaultValue, motion: _motion, busy, size, onSelect, ...props }: InputProps): import("react/jsx-runtime").JSX.Element;
 export declare function SearchField({ id, label, help, error, layout, hiddenLabel, value, onValueChange, placeholder, disabled, busy, name, onKeyDown, size, }: FieldInfo & {
     value: string;
     onValueChange: (value: string) => void;
@@ -74,14 +75,19 @@ interface Checkable {
     onFocus?: React.FocusEventHandler<HTMLButtonElement>;
     onBlur?: React.FocusEventHandler<HTMLButtonElement>;
 }
-export declare function Switch({ label, help, id, className, disabled, invalid, presentation, onCheckedChange, ...props }: Checkable & {
+export declare function Switch({ label, help, id, className, disabled, invalid, presentation, variant, offLabel, onLabel, checked, defaultChecked, onCheckedChange, ...props }: Checkable & {
     help?: string;
     presentation?: "row" | "inset";
+    variant?: "default" | "gate";
+    offLabel?: string;
+    onLabel?: string;
     checked?: boolean;
     defaultChecked?: boolean;
     onCheckedChange?: (value: boolean) => void;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function Checkbox({ label, id, className, disabled, invalid, ...props }: Checkable & {
+export declare function Checkbox({ label, help, error, id, className, disabled, invalid, ...props }: Checkable & {
+    help?: string;
+    error?: string;
     checked?: boolean | "indeterminate";
     defaultChecked?: boolean | "indeterminate";
     onCheckedChange?: (value: boolean | "indeterminate") => void;
@@ -93,6 +99,8 @@ export interface Choices {
     onValueChange: (value: string) => void;
     disabled?: boolean;
     invalid?: boolean;
+    help?: string;
+    error?: string;
     name?: string;
 }
 type SwatchOption = Option & {
@@ -109,7 +117,7 @@ type RadioGroupProps = Omit<Choices, "options"> & ({
     options: SwatchOption[];
     columns?: number;
 });
-export declare function RadioGroup({ label, options, value, onValueChange, disabled, invalid, name, presentation, columns, }: RadioGroupProps): import("react/jsx-runtime").JSX.Element;
+export declare function RadioGroup({ label, options, value, onValueChange, disabled, invalid, help, error, name, presentation, columns, }: RadioGroupProps): import("react/jsx-runtime").JSX.Element;
 export declare function Combobox({ id, label, options, value, onValueChange, disabled, name, help, error, layout, hiddenLabel, placeholder, size, className, }: Choices & Pick<FieldInfo, "id" | "help" | "error" | "layout" | "hiddenLabel"> & {
     placeholder?: string;
     size?: ControlSize;
@@ -131,4 +139,3 @@ export declare function TokenInput({ id, label, help, error, layout, hiddenLabel
     disabled?: boolean;
     className?: string;
 }): import("react/jsx-runtime").JSX.Element;
-export {};
