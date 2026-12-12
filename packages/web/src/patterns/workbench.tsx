@@ -583,14 +583,17 @@ function DiffFileBody({
       </div>
     );
   }
-  const interactive = Boolean(controls.onHunkDecision || controls.onHunkComment);
+  const hasDecisions = Boolean(
+    controls.hunkDecisions && Object.keys(controls.hunkDecisions).length > 0,
+  );
+  const showHunkBar = Boolean(controls.onHunkDecision || controls.onHunkComment || hasDecisions);
   if (mode === "split") {
     const splitRows = pairLinesForSplit(file.lines);
     let hunkOrdinal = 0;
     return (
       <div className="yg-diff-split-table">
         {splitRows.map((pair) => {
-          if (interactive && pair.left?.kind === "hunk") {
+          if (showHunkBar && pair.left?.kind === "hunk") {
             const hunkId = `${file.id}:hunk-${hunkOrdinal++}`;
             return (
               <DiffHunkHeaderBar
@@ -619,7 +622,7 @@ function DiffFileBody({
   return (
     <div className="yg-diff-unified-table">
       {entries.map((entry) =>
-        interactive && entry.hunkId ? (
+        showHunkBar && entry.hunkId ? (
           <DiffHunkHeaderBar
             key={entry.id}
             hunkId={entry.hunkId}

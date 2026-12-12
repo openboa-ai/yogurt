@@ -2,7 +2,7 @@
 import {
   CausalShutter,
   CoordinateRail
-} from "./chunk-VX7ZCTUI.js";
+} from "./chunk-MZ5OPZB5.js";
 import {
   Button
 } from "./chunk-EKDQ5OA4.js";
@@ -192,6 +192,7 @@ function SegmentedControl({
         options,
         value,
         onValueChange,
+        disabled,
         fullWidth,
         className
       }

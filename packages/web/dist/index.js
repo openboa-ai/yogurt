@@ -15,7 +15,7 @@ import {
   Slider,
   Toggle,
   ToggleGroup
-} from "./shared/chunk-QII2EK75.js";
+} from "./shared/chunk-YMQBCWR7.js";
 import {
   Accordion,
   Calendar,
@@ -23,7 +23,7 @@ import {
   ContextMenu,
   Navbar,
   Tree
-} from "./shared/chunk-D2XX2ZK3.js";
+} from "./shared/chunk-5BNHLLJK.js";
 import {
   Chart,
   DataTable,
@@ -46,13 +46,13 @@ import {
   FleetStrip,
   ProvenanceBadge,
   ToolStep
-} from "./shared/chunk-76EJEMZE.js";
+} from "./shared/chunk-BHJLDW42.js";
 import {
   ActivityIsland
 } from "./shared/chunk-LYNZRS32.js";
 import {
   StreamingReply
-} from "./shared/chunk-I5PKDAYC.js";
+} from "./shared/chunk-JDQR74IL.js";
 import {
   TaskList
 } from "./shared/chunk-GZVPFMRO.js";
@@ -61,12 +61,12 @@ import {
   MarkdownView,
   extractMarkdownToc,
   parseUnifiedDiff
-} from "./shared/chunk-U6KWON4M.js";
+} from "./shared/chunk-KTG7IDP6.js";
 import {
   Composer,
   MentionPicker,
   VoiceControl
-} from "./shared/chunk-SW4VBWQB.js";
+} from "./shared/chunk-I4VLNTTH.js";
 import {
   AgentMesh,
   AgentRelay,
@@ -89,15 +89,15 @@ import {
 import {
   ConfirmDialog,
   Receipt
-} from "./shared/chunk-DBCHOK6G.js";
+} from "./shared/chunk-NT2NSKIO.js";
 import {
   FreeCultureTray,
   HonestRealityTray,
   QuantizedLedger
-} from "./shared/chunk-AQMNQ4FA.js";
+} from "./shared/chunk-BM5DWGOO.js";
 import {
   HoldButton
-} from "./shared/chunk-GPW4IBTJ.js";
+} from "./shared/chunk-I6ZH45SP.js";
 import {
   Activity,
   AgentAvatar,
@@ -130,7 +130,7 @@ import {
   SelectionList,
   ThreadRow,
   resourceLabels
-} from "./shared/chunk-O2RDWWIG.js";
+} from "./shared/chunk-LQSVPG2O.js";
 import {
   RoutineRow,
   WorkEvent
@@ -153,7 +153,7 @@ import {
   Pagination,
   SegmentedControl,
   Tabs
-} from "./shared/chunk-UGRNKOLV.js";
+} from "./shared/chunk-JRKIRKOU.js";
 import {
   ActionMenu,
   Dialog,
@@ -183,7 +183,7 @@ import {
   TextField,
   Textarea,
   TokenInput
-} from "./shared/chunk-6NQKPMJ3.js";
+} from "./shared/chunk-PSJRTJQH.js";
 import {
   BinaryGate,
   CalibratedVernier,
@@ -191,7 +191,7 @@ import {
   CoordinateRail,
   GuardbandTray,
   KineticGlyph
-} from "./shared/chunk-VX7ZCTUI.js";
+} from "./shared/chunk-MZ5OPZB5.js";
 import {
   words
 } from "./shared/chunk-5GJUJT3P.js";

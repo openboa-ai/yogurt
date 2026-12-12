@@ -598,6 +598,13 @@ export function BudgetGuardband({
   onAutoContinueChange,
   className,
 }: BudgetGuardbandProps) {
+  const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
+  const minCeiling = Math.max(safeStep, Math.ceil(used / safeStep) * safeStep);
+  const ceilingExhausted = minCeiling > max;
+  const vernierMin = ceilingExhausted ? Math.min(limit, max) : minCeiling;
+  const vernierMax = Math.max(vernierMin, max);
+  const vernierValue = Math.max(vernierMin, Math.min(vernierMax, limit));
+
   return (
     <section className={cx("yg-budget-guardband", className)} aria-label={label}>
       <GuardbandTray
@@ -611,11 +618,12 @@ export function BudgetGuardband({
       {onLimitChange && (
         <CalibratedVernier
           label={`${label} ceiling`}
-          value={limit}
-          min={Math.max(step, Math.ceil(used / step) * step)}
-          max={max}
-          step={step}
+          value={vernierValue}
+          min={vernierMin}
+          max={vernierMax}
+          step={safeStep}
           unit={unit}
+          disabled={ceilingExhausted}
           onValueChange={onLimitChange}
         />
       )}
@@ -741,6 +749,7 @@ export function ApprovalFolio({
 }: ApprovalFolioProps) {
   const headingId = useId();
   const [submitting, setSubmitting] = useState(false);
+  const [commitError, setCommitError] = useState<string | null>(null);
   const risk = RISK_COPY[riskTier];
   const requiresHold = reversibility === "irreversible" || riskTier === "tier-3";
   const busy = pending || submitting;
@@ -748,9 +757,17 @@ export function ApprovalFolio({
 
   async function handleCommit() {
     if (blocked) return;
+    setCommitError(null);
     setSubmitting(true);
     try {
       await onApprove({ id, revision });
+    } catch (error) {
+      if (requiresHold) throw error;
+      const message =
+        error instanceof Error && error.message.trim()
+          ? error.message
+          : "Approval failed. Review state and retry.";
+      setCommitError(message);
     } finally {
       setSubmitting(false);
     }
@@ -792,6 +809,12 @@ export function ApprovalFolio({
           reason={`Revision ${revision} changed while open. Reload the latest diff before committing.`}
           tone="stale"
         />
+      )}
+
+      {commitError && !receipt && (
+        <p className="yg-error" role="alert">
+          {commitError}
+        </p>
       )}
 
       {receipt ? (

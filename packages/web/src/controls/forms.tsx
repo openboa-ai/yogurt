@@ -986,31 +986,38 @@ interface Checkable {
 }
 
 function SwitchGate({
+  id,
   label,
+  name,
+  value,
   help,
   checked,
   defaultChecked = false,
   onCheckedChange,
   disabled,
+  required,
+  invalid,
+  onFocus,
+  onBlur,
   offLabel,
   onLabel,
   className,
-}: {
-  label: string;
+}: Checkable & {
   help?: string;
   checked?: boolean;
   defaultChecked?: boolean;
   onCheckedChange?: (value: boolean) => void;
-  disabled?: boolean;
   offLabel?: string;
   onLabel?: string;
-  className?: string;
 }) {
   const [uncontrolled, setUncontrolled] = useState(defaultChecked);
   const current = checked ?? uncontrolled;
   return (
     <BinaryGate
+      id={id}
       label={label}
+      name={name}
+      value={value}
       description={help}
       checked={current}
       onCheckedChange={(next) => {
@@ -1018,6 +1025,10 @@ function SwitchGate({
         onCheckedChange?.(next);
       }}
       disabled={disabled}
+      required={required}
+      invalid={invalid}
+      onFocus={onFocus}
+      onBlur={onBlur}
       offLabel={offLabel}
       onLabel={onLabel}
       className={className}
@@ -1054,12 +1065,15 @@ export function Switch({
   if (variant === "gate") {
     return (
       <SwitchGate
+        {...props}
+        id={id}
         label={label}
         help={help}
         checked={checked}
         defaultChecked={defaultChecked}
         onCheckedChange={onCheckedChange}
         disabled={disabled}
+        invalid={invalid}
         offLabel={offLabel}
         onLabel={onLabel}
         className={className}

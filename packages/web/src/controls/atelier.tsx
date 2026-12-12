@@ -322,24 +322,72 @@ function useSpringCssVar(
  * ========================================================================== */
 
 export interface BinaryGateProps {
+  id?: string;
   label: string;
+  name?: string;
+  value?: string;
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   disabled?: boolean;
+  required?: boolean;
+  invalid?: boolean;
   offLabel?: string;
   onLabel?: string;
   description?: string;
+  onFocus?: React.FocusEventHandler<HTMLButtonElement>;
+  onBlur?: React.FocusEventHandler<HTMLButtonElement>;
   className?: string;
 }
 
+function BinaryGateFormInput({
+  name,
+  value,
+  required,
+  disabled,
+  checked,
+  onCheckedChange,
+}: {
+  name?: string;
+  value?: string;
+  required?: boolean;
+  disabled: boolean;
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}) {
+  if (name === undefined && !required) return null;
+  return (
+    <input
+      type="checkbox"
+      className="yg-sr-only"
+      tabIndex={-1}
+      aria-hidden="true"
+      name={name}
+      value={value ?? "on"}
+      required={required}
+      disabled={disabled}
+      checked={checked}
+      onChange={(event) => {
+        if (!disabled) onCheckedChange(event.currentTarget.checked);
+      }}
+    />
+  );
+}
+
 export function BinaryGate({
+  id,
   label,
+  name,
+  value,
   checked,
   onCheckedChange,
   disabled = false,
+  required,
+  invalid,
   offLabel = "0",
   onLabel = "1",
   description,
+  onFocus,
+  onBlur,
   className,
 }: BinaryGateProps) {
   const labelId = useId();
@@ -348,18 +396,34 @@ export function BinaryGate({
   const inlineMode = !description;
   useSpringCssVar(gateRef, "--yg-gate-x", checked ? 1 : 0, disabled);
 
+  const formInput = (
+    <BinaryGateFormInput
+      name={name}
+      value={value}
+      required={required}
+      disabled={disabled}
+      checked={checked}
+      onCheckedChange={onCheckedChange}
+    />
+  );
+
   const gateButton = (
     <button
       ref={gateRef}
+      id={id}
       type="button"
       role="switch"
       className="yg-binary-gate"
       aria-checked={checked}
+      aria-required={required || undefined}
+      aria-invalid={invalid || undefined}
       aria-labelledby={labelId}
       aria-describedby={description ? descriptionId : undefined}
       disabled={disabled}
       data-armed={checked || undefined}
       style={cssVars({ "--yg-gate-target": checked ? 1 : 0 })}
+      onFocus={onFocus}
+      onBlur={onBlur}
       onClick={() => {
         if (!disabled) onCheckedChange(!checked);
       }}
@@ -377,7 +441,12 @@ export function BinaryGate({
 
   if (inlineMode) {
     return (
-      <div className={cx("yg-binary-gate-unit", className)} data-disabled={disabled || undefined}>
+      <div
+        className={cx("yg-binary-gate-unit", className)}
+        data-disabled={disabled || undefined}
+        data-invalid={invalid || undefined}
+      >
+        {formInput}
         {gateButton}
         <span id={labelId} className="yg-binary-gate-label">
           {label}
@@ -387,7 +456,12 @@ export function BinaryGate({
   }
 
   return (
-    <div className={cx("yg-binary-gate-field", className)} data-disabled={disabled || undefined}>
+    <div
+      className={cx("yg-binary-gate-field", className)}
+      data-disabled={disabled || undefined}
+      data-invalid={invalid || undefined}
+    >
+      {formInput}
       <div className="yg-binary-gate-copy">
         <span id={labelId} className="yg-binary-gate-label">
           {label}
@@ -417,6 +491,7 @@ export interface CoordinateRailProps {
   options: readonly CoordinateOption[];
   value: string;
   onValueChange: (value: string) => void;
+  disabled?: boolean;
   /** Stretch across the available container width (default false for compact inline channels). */
   fullWidth?: boolean;
   className?: string;
@@ -435,6 +510,7 @@ export function CoordinateRail({
   options,
   value,
   onValueChange,
+  disabled = false,
   fullWidth = false,
   className,
 }: CoordinateRailProps) {
@@ -442,13 +518,15 @@ export function CoordinateRail({
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const selectedIndex = options.findIndex((item) => item.id === value);
   const activeIndex = Math.max(0, selectedIndex);
-  const firstEnabledIndex = options.findIndex((item) => !item.disabled);
+  const firstEnabledIndex = disabled ? -1 : options.findIndex((item) => !item.disabled);
   const tabStopIndex =
-    selectedIndex >= 0 && !options[selectedIndex]?.disabled ? selectedIndex : firstEnabledIndex;
+    !disabled && selectedIndex >= 0 && !options[selectedIndex]?.disabled
+      ? selectedIndex
+      : firstEnabledIndex;
   useSpringCssVar(railRef, "--yg-rail-x", activeIndex);
 
   function moveFocus(startIndex: number, step: number) {
-    if (!options.length) return;
+    if (disabled || !options.length) return;
     let next = startIndex;
     for (let i = 0; i < options.length; i += 1) {
       next = (next + step + options.length) % options.length;
@@ -462,6 +540,7 @@ export function CoordinateRail({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    if (disabled) return;
     const action = railKeyStep(event.key, isNodeRtl(event.currentTarget));
     if (!action) return;
     event.preventDefault();
@@ -476,12 +555,14 @@ export function CoordinateRail({
       ref={railRef}
       aria-label={label}
       value={value}
+      disabled={disabled}
       loop
       onValueChange={(next) => {
-        if (next) onValueChange(next);
+        if (!disabled && next) onValueChange(next);
       }}
       className={cx("yg-coordinate-rail", className)}
       data-full={fullWidth || undefined}
+      data-disabled={disabled || undefined}
       style={cssVars({
         "--yg-rail-count": Math.max(1, options.length),
         "--yg-rail-index": activeIndex,
@@ -490,12 +571,13 @@ export function CoordinateRail({
       <span className="yg-coordinate-rail-carriage" aria-hidden="true" />
       {options.map((option, index) => {
         const selected = option.id === value;
+        const itemDisabled = Boolean(disabled || option.disabled);
         const code = option.index === undefined ? String(index + 1).padStart(2, "0") : option.index;
         return (
           <SDKSegmentedControlItem
             key={option.id}
             value={option.id}
-            disabled={option.disabled}
+            disabled={itemDisabled}
             render={(itemProps) => (
               <button
                 {...itemProps}
@@ -504,11 +586,11 @@ export function CoordinateRail({
                 }}
                 type="button"
                 className="yg-coordinate-rail-item"
-                disabled={option.disabled}
+                disabled={itemDisabled}
                 tabIndex={index === tabStopIndex ? 0 : -1}
                 data-selected={selected || undefined}
                 onClick={() => {
-                  if (!option.disabled) onValueChange(option.id);
+                  if (!itemDisabled) onValueChange(option.id);
                 }}
                 onKeyDown={(event) => handleKeyDown(event, index)}
               >

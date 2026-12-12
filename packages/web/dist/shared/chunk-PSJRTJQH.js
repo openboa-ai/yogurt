@@ -1,7 +1,7 @@
 "use client";
 import {
   BinaryGate
-} from "./chunk-VX7ZCTUI.js";
+} from "./chunk-MZ5OPZB5.js";
 import {
   words
 } from "./chunk-5GJUJT3P.js";
@@ -736,12 +736,19 @@ function Select({
   ) });
 }
 function SwitchGate({
+  id,
   label,
+  name,
+  value,
   help,
   checked,
   defaultChecked = false,
   onCheckedChange,
   disabled,
+  required,
+  invalid,
+  onFocus,
+  onBlur,
   offLabel,
   onLabel,
   className
@@ -751,7 +758,10 @@ function SwitchGate({
   return /* @__PURE__ */ jsx(
     BinaryGate,
     {
+      id,
       label,
+      name,
+      value,
       description: help,
       checked: current,
       onCheckedChange: (next) => {
@@ -759,6 +769,10 @@ function SwitchGate({
         onCheckedChange?.(next);
       },
       disabled,
+      required,
+      invalid,
+      onFocus,
+      onBlur,
       offLabel,
       onLabel,
       className
@@ -786,12 +800,15 @@ function Switch({
     return /* @__PURE__ */ jsx(
       SwitchGate,
       {
+        ...props,
+        id,
         label,
         help,
         checked,
         defaultChecked,
         onCheckedChange,
         disabled,
+        invalid,
         offLabel,
         onLabel,
         className

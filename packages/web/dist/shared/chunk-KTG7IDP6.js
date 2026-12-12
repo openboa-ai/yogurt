@@ -4,13 +4,13 @@ import {
 } from "./chunk-P2FXJDDA.js";
 import {
   EmptyResult
-} from "./chunk-O2RDWWIG.js";
+} from "./chunk-LQSVPG2O.js";
 import {
   Badge
 } from "./chunk-BOEHGWN5.js";
 import {
   SegmentedControl
-} from "./chunk-UGRNKOLV.js";
+} from "./chunk-JRKIRKOU.js";
 import {
   Button
 } from "./chunk-EKDQ5OA4.js";
@@ -456,12 +456,15 @@ function DiffFileBody({
   if (file.lines.length === 0) {
     return /* @__PURE__ */ jsx("div", { className: "yg-diff-empty-notice", children: file.status === "renamed" ? `Renamed from ${file.oldPath} to ${file.newPath} without content changes.` : "No textual line changes." });
   }
-  const interactive = Boolean(controls.onHunkDecision || controls.onHunkComment);
+  const hasDecisions = Boolean(
+    controls.hunkDecisions && Object.keys(controls.hunkDecisions).length > 0
+  );
+  const showHunkBar = Boolean(controls.onHunkDecision || controls.onHunkComment || hasDecisions);
   if (mode === "split") {
     const splitRows = pairLinesForSplit(file.lines);
     let hunkOrdinal2 = 0;
     return /* @__PURE__ */ jsx("div", { className: "yg-diff-split-table", children: splitRows.map((pair) => {
-      if (interactive && pair.left?.kind === "hunk") {
+      if (showHunkBar && pair.left?.kind === "hunk") {
         const hunkId = `${file.id}:hunk-${hunkOrdinal2++}`;
         return /* @__PURE__ */ jsx(
           DiffHunkHeaderBar,
@@ -487,7 +490,7 @@ function DiffFileBody({
     hunkId: line.kind === "hunk" ? `${file.id}:hunk-${hunkOrdinal++}` : null
   }));
   return /* @__PURE__ */ jsx("div", { className: "yg-diff-unified-table", children: entries.map(
-    (entry) => interactive && entry.hunkId ? /* @__PURE__ */ jsx(
+    (entry) => showHunkBar && entry.hunkId ? /* @__PURE__ */ jsx(
       DiffHunkHeaderBar,
       {
         hunkId: entry.hunkId,

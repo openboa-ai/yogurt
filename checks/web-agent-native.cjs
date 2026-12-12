@@ -199,6 +199,34 @@ const bundle = buildSync({
                   }
                 />
               </div>
+              <div data-test="readonly-diff">
+                <DiffViewer
+                  diff={SAMPLE_DIFF}
+                  hunkDecisions={{ "file-0-src/policy.ts:hunk-0": "accepted" }}
+                />
+              </div>
+              <div data-test="overbudget-guardband">
+                <BudgetGuardband
+                  label="Over-budget guardband"
+                  used={121}
+                  limit={100}
+                  max={120}
+                  step={10}
+                  onLimitChange={() => {}}
+                />
+              </div>
+              <div data-test="failing-folio">
+                <ApprovalFolio
+                  id="dec-fail"
+                  revision="2"
+                  title="Sync staging flags"
+                  consequence="Updates staging feature flags."
+                  reversibility="reversible"
+                  source="Policy Desk"
+                  asOf="14:04 UTC"
+                  onApprove={() => Promise.reject(new Error("Policy service unavailable"))}
+                />
+              </div>
               <Receipt
                 record={{
                   id: "req-unknown-9",
@@ -265,13 +293,35 @@ const bundle = buildSync({
     assert.equal(await page.locator('[data-test="resume-count"]').textContent(), "1");
 
     // Interactive Hunk DiffViewer accept/reject
-    const acceptBtn = page.locator(".yg-diff-hunk-bar").getByRole("button", { name: "Accept" });
+    const acceptBtn = page
+      .locator(".yg-diff-hunk-bar")
+      .first()
+      .getByRole("button", { name: "Accept" });
     await acceptBtn.click();
     assert.equal(await acceptBtn.getAttribute("aria-pressed"), "true");
-    assert.equal(await page.locator(".yg-diff-hunk-bar").getAttribute("data-decision"), "accepted");
-    const rejectBtn = page.locator(".yg-diff-hunk-bar").getByRole("button", { name: "Reject" });
+    assert.equal(
+      await page.locator(".yg-diff-hunk-bar").first().getAttribute("data-decision"),
+      "accepted",
+    );
+    const rejectBtn = page
+      .locator(".yg-diff-hunk-bar")
+      .first()
+      .getByRole("button", { name: "Reject" });
     await rejectBtn.click();
-    assert.equal(await page.locator(".yg-diff-hunk-bar").getAttribute("data-decision"), "rejected");
+    assert.equal(
+      await page.locator(".yg-diff-hunk-bar").first().getAttribute("data-decision"),
+      "rejected",
+    );
+
+    // Read-only DiffViewer renders supplied hunkDecisions without callbacks
+    const roHunkBar = page.locator('[data-test="readonly-diff"] .yg-diff-hunk-bar');
+    assert.equal(
+      await roHunkBar.count(),
+      1,
+      "Read-only hunkDecisions must render DiffHunkHeaderBar",
+    );
+    assert.equal(await roHunkBar.getAttribute("data-decision"), "accepted");
+    assert.match(await roHunkBar.textContent(), /Accepted/);
 
     // Moment 3: ContextScopeBar token sum + chip removal + SteerComposer preserves draft
     assert.match(
@@ -295,11 +345,25 @@ const bundle = buildSync({
       "Steering must preserve operator draft",
     );
 
-    // BudgetGuardband binary gate toggle
-    const gate = page.locator(".yg-budget-guardband").getByRole("switch");
+    // BudgetGuardband binary gate toggle + over-budget ceiling guard
+    const gate = page.locator(".yg-budget-guardband").first().getByRole("switch");
     assert.equal(await gate.getAttribute("aria-checked"), "false");
     await gate.click();
     assert.equal(await gate.getAttribute("aria-checked"), "true");
+
+    const overBudget = page.locator('[data-test="overbudget-guardband"]');
+    const overReadout = await overBudget.locator(".yg-vernier-readout").textContent();
+    assert.equal(overReadout?.trim(), "100", "Over-budget ceiling must stay at 100, never 130");
+    assert.equal(
+      await overBudget.locator(".yg-vernier-readout").isDisabled(),
+      true,
+      "Over-budget ceiling editor must disable when no permitted ceiling remains",
+    );
+    assert.equal(
+      await overBudget.getByRole("button", { name: /Decrease/ }).isDisabled(),
+      true,
+      "Over-budget Decrease step must be disabled",
+    );
 
     // Moment 4: Stale irreversible ApprovalFolio locks Bayer HoldButton; live ApprovalFolio transitions to Receipt
     const staleHold = page
@@ -313,6 +377,17 @@ const bundle = buildSync({
     assert.match(
       await page.locator('[data-test="live-folio"] .yg-receipt').textContent(),
       /dec-live-r5/,
+    );
+
+    // Failing non-hold ApprovalFolio catches rejection and renders visible alert
+    const failingFolio = page.locator('[data-test="failing-folio"]');
+    await failingFolio.getByRole("button", { name: "Approve" }).click();
+    await failingFolio.getByRole("alert").waitFor();
+    assert.match(await failingFolio.getByRole("alert").textContent(), /Policy service unavailable/);
+    assert.equal(
+      await failingFolio.getByRole("button", { name: "Approve" }).isDisabled(),
+      false,
+      "Failed non-hold ApprovalFolio must remain retryable",
     );
 
     // Unknown Receipt shows HonestRealityTray

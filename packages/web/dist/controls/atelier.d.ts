@@ -27,16 +27,23 @@ export interface CausalShutterProps {
 }
 export declare function CausalShutter({ mode, triggerKey, progress, decodeText, children, className, }: CausalShutterProps): import("react/jsx-runtime").JSX.Element;
 export interface BinaryGateProps {
+    id?: string;
     label: string;
+    name?: string;
+    value?: string;
     checked: boolean;
     onCheckedChange: (checked: boolean) => void;
     disabled?: boolean;
+    required?: boolean;
+    invalid?: boolean;
     offLabel?: string;
     onLabel?: string;
     description?: string;
+    onFocus?: React.FocusEventHandler<HTMLButtonElement>;
+    onBlur?: React.FocusEventHandler<HTMLButtonElement>;
     className?: string;
 }
-export declare function BinaryGate({ label, checked, onCheckedChange, disabled, offLabel, onLabel, description, className, }: BinaryGateProps): import("react/jsx-runtime").JSX.Element;
+export declare function BinaryGate({ id, label, name, value, checked, onCheckedChange, disabled, required, invalid, offLabel, onLabel, description, onFocus, onBlur, className, }: BinaryGateProps): import("react/jsx-runtime").JSX.Element;
 export interface CoordinateOption {
     readonly id: string;
     readonly label: string;
@@ -48,11 +55,12 @@ export interface CoordinateRailProps {
     options: readonly CoordinateOption[];
     value: string;
     onValueChange: (value: string) => void;
+    disabled?: boolean;
     /** Stretch across the available container width (default false for compact inline channels). */
     fullWidth?: boolean;
     className?: string;
 }
-export declare function CoordinateRail({ label, options, value, onValueChange, fullWidth, className, }: CoordinateRailProps): import("react/jsx-runtime").JSX.Element;
+export declare function CoordinateRail({ label, options, value, onValueChange, disabled, fullWidth, className, }: CoordinateRailProps): import("react/jsx-runtime").JSX.Element;
 export interface CalibratedVernierProps {
     label: string;
     value: number;

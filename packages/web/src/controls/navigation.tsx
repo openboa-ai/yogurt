@@ -118,6 +118,7 @@ export function SegmentedControl({
         options={options}
         value={value}
         onValueChange={onValueChange}
+        disabled={disabled}
         fullWidth={fullWidth}
         className={className}
       />

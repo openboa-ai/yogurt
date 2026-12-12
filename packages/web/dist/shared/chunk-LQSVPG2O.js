@@ -2,7 +2,7 @@
 import {
   Checkbox,
   SearchField
-} from "./chunk-6NQKPMJ3.js";
+} from "./chunk-PSJRTJQH.js";
 import {
   words
 } from "./chunk-5GJUJT3P.js";

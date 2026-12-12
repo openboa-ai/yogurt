@@ -177,12 +177,17 @@ const bundle = buildSync({
                 onRoleChange={() => undefined}
               />
               <div data-slice4-unified>
-                <Switch
-                  variant="gate"
-                  label="Arm release gate"
-                  checked={gateOn}
-                  onCheckedChange={setGateOn}
-                />
+                <form data-test="gate-form">
+                  <Switch
+                    variant="gate"
+                    label="Arm release gate"
+                    name="release_gate"
+                    value="armed"
+                    required
+                    checked={gateOn}
+                    onCheckedChange={setGateOn}
+                  />
+                </form>
                 <SegmentedControl
                   variant="rail"
                   label="Audit channel"
@@ -193,6 +198,19 @@ const bundle = buildSync({
                     { id: "r2", label: "Diff", index: "02" },
                   ]}
                 />
+                <div data-test="locked-rail">
+                  <SegmentedControl
+                    variant="rail"
+                    label="Locked channel"
+                    disabled
+                    value={rail}
+                    onValueChange={setRail}
+                    options={[
+                      { id: "r1", label: "Trace", index: "01" },
+                      { id: "r2", label: "Diff", index: "02" },
+                    ]}
+                  />
+                </div>
                 <Table
                   caption="Unified runs"
                   columns={[
@@ -327,17 +345,47 @@ const bundle = buildSync({
     await page.getByRole("menuitem", { name: "Copy member ID" }).click();
     await page.getByText("Copied member ID: usr-42").waitFor();
 
-    // 6. Slice 4 unified Deep-Module APIs
+    // 6. Slice 4 unified Deep-Module APIs + form & disabled-rail invariants
     const s4 = page.locator("[data-slice4-unified]");
     const gateSwitch = s4.getByRole("switch", { name: "Arm release gate" });
     assert.equal(await gateSwitch.getAttribute("aria-checked"), "false");
+    const gateBefore = await page.evaluate(() => {
+      const form = document.querySelector('[data-test="gate-form"]');
+      return { valid: form.checkValidity(), val: new FormData(form).get("release_gate") };
+    });
+    assert.equal(gateBefore.valid, false, "Required unchecked gate switch must block validity");
+    assert.equal(gateBefore.val, null, "Unchecked gate switch must not emit FormData value");
     await gateSwitch.click();
     assert.equal(await gateSwitch.getAttribute("aria-checked"), "true");
+    const gateAfter = await page.evaluate(() => {
+      const form = document.querySelector('[data-test="gate-form"]');
+      return { valid: form.checkValidity(), val: new FormData(form).get("release_gate") };
+    });
+    assert.equal(gateAfter.valid, true, "Checked gate switch must satisfy required validation");
+    assert.equal(gateAfter.val, "armed", "Checked gate switch must emit configured value");
 
-    const railRadios = s4.locator('.yg-coordinate-rail [role="radio"]');
+    const railRadios = s4.locator('.yg-coordinate-rail[aria-label="Audit channel"] [role="radio"]');
     assert.equal(await railRadios.count(), 2);
     await railRadios.nth(1).click();
     assert.equal(await railRadios.nth(1).getAttribute("aria-checked"), "true");
+
+    const lockedRailButtons = page.locator('[data-test="locked-rail"] .yg-coordinate-rail-item');
+    assert.equal(await lockedRailButtons.count(), 2);
+    assert.equal(
+      await lockedRailButtons.nth(0).isDisabled(),
+      true,
+      "Disabled rail must disable item 0",
+    );
+    assert.equal(
+      await lockedRailButtons.nth(1).isDisabled(),
+      true,
+      "Disabled rail must disable item 1",
+    );
+    assert.equal(
+      await page.locator('[data-test="locked-rail"] [tabindex="0"]').count(),
+      0,
+      "Disabled rail must have zero tab stops",
+    );
 
     const unifiedTable = s4.getByRole("table", { name: "Unified runs" });
     await unifiedTable.getByRole("button", { name: /Steps/ }).click();

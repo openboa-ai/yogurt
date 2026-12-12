@@ -264,14 +264,48 @@ function useSpringCssVar(nodeRef, varName, target, disabled = false) {
     });
   }, [nodeRef, varName, target, disabled]);
 }
+function BinaryGateFormInput({
+  name,
+  value,
+  required,
+  disabled,
+  checked,
+  onCheckedChange
+}) {
+  if (name === void 0 && !required) return null;
+  return /* @__PURE__ */ jsx(
+    "input",
+    {
+      type: "checkbox",
+      className: "yg-sr-only",
+      tabIndex: -1,
+      "aria-hidden": "true",
+      name,
+      value: value ?? "on",
+      required,
+      disabled,
+      checked,
+      onChange: (event) => {
+        if (!disabled) onCheckedChange(event.currentTarget.checked);
+      }
+    }
+  );
+}
 function BinaryGate({
+  id,
   label,
+  name,
+  value,
   checked,
   onCheckedChange,
   disabled = false,
+  required,
+  invalid,
   offLabel = "0",
   onLabel = "1",
   description,
+  onFocus,
+  onBlur,
   className
 }) {
   const labelId = useId();
@@ -279,19 +313,35 @@ function BinaryGate({
   const gateRef = useRef(null);
   const inlineMode = !description;
   useSpringCssVar(gateRef, "--yg-gate-x", checked ? 1 : 0, disabled);
+  const formInput = /* @__PURE__ */ jsx(
+    BinaryGateFormInput,
+    {
+      name,
+      value,
+      required,
+      disabled,
+      checked,
+      onCheckedChange
+    }
+  );
   const gateButton = /* @__PURE__ */ jsxs(
     "button",
     {
       ref: gateRef,
+      id,
       type: "button",
       role: "switch",
       className: "yg-binary-gate",
       "aria-checked": checked,
+      "aria-required": required || void 0,
+      "aria-invalid": invalid || void 0,
       "aria-labelledby": labelId,
       "aria-describedby": description ? descriptionId : void 0,
       disabled,
       "data-armed": checked || void 0,
       style: cssVars({ "--yg-gate-target": checked ? 1 : 0 }),
+      onFocus,
+      onBlur,
       onClick: () => {
         if (!disabled) onCheckedChange(!checked);
       },
@@ -306,18 +356,36 @@ function BinaryGate({
     }
   );
   if (inlineMode) {
-    return /* @__PURE__ */ jsxs("div", { className: cx("yg-binary-gate-unit", className), "data-disabled": disabled || void 0, children: [
-      gateButton,
-      /* @__PURE__ */ jsx("span", { id: labelId, className: "yg-binary-gate-label", children: label })
-    ] });
+    return /* @__PURE__ */ jsxs(
+      "div",
+      {
+        className: cx("yg-binary-gate-unit", className),
+        "data-disabled": disabled || void 0,
+        "data-invalid": invalid || void 0,
+        children: [
+          formInput,
+          gateButton,
+          /* @__PURE__ */ jsx("span", { id: labelId, className: "yg-binary-gate-label", children: label })
+        ]
+      }
+    );
   }
-  return /* @__PURE__ */ jsxs("div", { className: cx("yg-binary-gate-field", className), "data-disabled": disabled || void 0, children: [
-    /* @__PURE__ */ jsxs("div", { className: "yg-binary-gate-copy", children: [
-      /* @__PURE__ */ jsx("span", { id: labelId, className: "yg-binary-gate-label", children: label }),
-      /* @__PURE__ */ jsx("span", { id: descriptionId, className: "yg-help", children: description })
-    ] }),
-    gateButton
-  ] });
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      className: cx("yg-binary-gate-field", className),
+      "data-disabled": disabled || void 0,
+      "data-invalid": invalid || void 0,
+      children: [
+        formInput,
+        /* @__PURE__ */ jsxs("div", { className: "yg-binary-gate-copy", children: [
+          /* @__PURE__ */ jsx("span", { id: labelId, className: "yg-binary-gate-label", children: label }),
+          /* @__PURE__ */ jsx("span", { id: descriptionId, className: "yg-help", children: description })
+        ] }),
+        gateButton
+      ]
+    }
+  );
 }
 function railKeyStep(key, rtl) {
   if (key === "ArrowDown" || (rtl ? key === "ArrowLeft" : key === "ArrowRight")) return "next";
@@ -331,6 +399,7 @@ function CoordinateRail({
   options,
   value,
   onValueChange,
+  disabled = false,
   fullWidth = false,
   className
 }) {
@@ -338,11 +407,11 @@ function CoordinateRail({
   const itemRefs = useRef([]);
   const selectedIndex = options.findIndex((item) => item.id === value);
   const activeIndex = Math.max(0, selectedIndex);
-  const firstEnabledIndex = options.findIndex((item) => !item.disabled);
-  const tabStopIndex = selectedIndex >= 0 && !options[selectedIndex]?.disabled ? selectedIndex : firstEnabledIndex;
+  const firstEnabledIndex = disabled ? -1 : options.findIndex((item) => !item.disabled);
+  const tabStopIndex = !disabled && selectedIndex >= 0 && !options[selectedIndex]?.disabled ? selectedIndex : firstEnabledIndex;
   useSpringCssVar(railRef, "--yg-rail-x", activeIndex);
   function moveFocus(startIndex, step) {
-    if (!options.length) return;
+    if (disabled || !options.length) return;
     let next = startIndex;
     for (let i = 0; i < options.length; i += 1) {
       next = (next + step + options.length) % options.length;
@@ -355,6 +424,7 @@ function CoordinateRail({
     }
   }
   function handleKeyDown(event, index) {
+    if (disabled) return;
     const action = railKeyStep(event.key, isNodeRtl(event.currentTarget));
     if (!action) return;
     event.preventDefault();
@@ -369,12 +439,14 @@ function CoordinateRail({
       ref: railRef,
       "aria-label": label,
       value,
+      disabled,
       loop: true,
       onValueChange: (next) => {
-        if (next) onValueChange(next);
+        if (!disabled && next) onValueChange(next);
       },
       className: cx("yg-coordinate-rail", className),
       "data-full": fullWidth || void 0,
+      "data-disabled": disabled || void 0,
       style: cssVars({
         "--yg-rail-count": Math.max(1, options.length),
         "--yg-rail-index": activeIndex
@@ -383,12 +455,13 @@ function CoordinateRail({
         /* @__PURE__ */ jsx("span", { className: "yg-coordinate-rail-carriage", "aria-hidden": "true" }),
         options.map((option, index) => {
           const selected = option.id === value;
+          const itemDisabled = Boolean(disabled || option.disabled);
           const code = option.index === void 0 ? String(index + 1).padStart(2, "0") : option.index;
           return /* @__PURE__ */ jsx(
             SDKSegmentedControlItem,
             {
               value: option.id,
-              disabled: option.disabled,
+              disabled: itemDisabled,
               render: (itemProps) => /* @__PURE__ */ jsxs(
                 "button",
                 {
@@ -398,11 +471,11 @@ function CoordinateRail({
                   },
                   type: "button",
                   className: "yg-coordinate-rail-item",
-                  disabled: option.disabled,
+                  disabled: itemDisabled,
                   tabIndex: index === tabStopIndex ? 0 : -1,
                   "data-selected": selected || void 0,
                   onClick: () => {
-                    if (!option.disabled) onValueChange(option.id);
+                    if (!itemDisabled) onValueChange(option.id);
                   },
                   onKeyDown: (event) => handleKeyDown(event, index),
                   children: [

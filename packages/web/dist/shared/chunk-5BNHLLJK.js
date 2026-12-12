@@ -1,7 +1,7 @@
 "use client";
 import {
   Link
-} from "./chunk-UGRNKOLV.js";
+} from "./chunk-JRKIRKOU.js";
 import {
   Dialog,
   Disclosure
