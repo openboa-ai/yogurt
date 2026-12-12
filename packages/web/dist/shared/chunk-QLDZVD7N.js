@@ -10,7 +10,7 @@ import {
   runCanvasSweep,
   snap,
   springPreset
-} from "./chunk-4KDDEBYA.js";
+} from "./chunk-XS6O3APU.js";
 
 // packages/web/src/controls/atelier.tsx
 import {

@@ -1,7 +1,7 @@
 "use client";
 import {
   Icon
-} from "./chunk-4KDDEBYA.js";
+} from "./chunk-XS6O3APU.js";
 
 // packages/web/src/patterns/motion-task-list.tsx
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";

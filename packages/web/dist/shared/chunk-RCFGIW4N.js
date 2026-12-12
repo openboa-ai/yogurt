@@ -2,18 +2,18 @@
 import {
   Checkbox,
   SearchField
-} from "./chunk-KJ4KHHSM.js";
+} from "./chunk-LPSZNT5D.js";
 import {
   words
 } from "./chunk-5GJUJT3P.js";
 import {
   Button
-} from "./chunk-WQ67DTKR.js";
+} from "./chunk-EKDQ5OA4.js";
 import {
   Heading,
   Stack,
   cx
-} from "./chunk-4KDDEBYA.js";
+} from "./chunk-XS6O3APU.js";
 
 // packages/web/src/patterns/collections.tsx
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";

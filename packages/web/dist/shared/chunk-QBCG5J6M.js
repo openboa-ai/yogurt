@@ -4,7 +4,7 @@ import {
   Stack,
   cssVars,
   cx
-} from "./chunk-4KDDEBYA.js";
+} from "./chunk-XS6O3APU.js";
 
 // packages/web/src/foundation/format.ts
 var MINUS_SIGN = "\u2212";

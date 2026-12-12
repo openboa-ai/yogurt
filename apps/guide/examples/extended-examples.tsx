@@ -178,7 +178,12 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
             />
           </MatrixRow>
           <MatrixRow label="Verified" stack>
-            <Y.InputOTP label="Confirmed code" value="123456" verified onValueChange={() => {}} />
+            <Y.InputOTP
+              label="Confirmed code"
+              value="123456"
+              verified
+              onValueChange={() => undefined}
+            />
           </MatrixRow>
         </SpecimenMatrix>
       );
@@ -206,7 +211,13 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
             />
           </MatrixRow>
           <MatrixRow label="Disabled" stack>
-            <Y.Slider label="Locked limit" value={60} onValueChange={() => {}} unit="%" disabled />
+            <Y.Slider
+              label="Locked limit"
+              value={60}
+              onValueChange={() => undefined}
+              unit="%"
+              disabled
+            />
           </MatrixRow>
         </SpecimenMatrix>
       );
@@ -247,7 +258,7 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
                 { id: "board", label: "Board", disabled: true },
               ]}
               value={["list"]}
-              onValueChange={() => {}}
+              onValueChange={() => undefined}
             />
           </MatrixRow>
         </SpecimenMatrix>

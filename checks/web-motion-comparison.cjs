@@ -113,7 +113,7 @@ const translations = (locator) =>
     await marker.evaluate(async (node) => {
       await new Promise(requestAnimationFrame);
       await Promise.all(
-        node.getAnimations().map((animation) => animation.finished.catch(() => {})),
+        node.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
       );
     });
     assert.notEqual(await translations(marker), start);

@@ -84,7 +84,7 @@ const refBundle = buildSync({
       await page.evaluate(() =>
         Promise.all(
           Array.from(document.querySelectorAll(".yg-select-popup")).flatMap((el) =>
-            el.getAnimations().map((a) => a.finished.catch(() => {})),
+            el.getAnimations().map((a) => a.finished.catch(() => undefined)),
           ),
         ),
       );

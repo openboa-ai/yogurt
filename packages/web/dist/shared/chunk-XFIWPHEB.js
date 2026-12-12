@@ -2,7 +2,7 @@
 import {
   MentionOptions,
   useMention
-} from "./chunk-2MBSLLUB.js";
+} from "./chunk-WOCLHERA.js";
 
 // packages/web/src/patterns/motion-inputs.tsx
 import { jsx, jsxs } from "react/jsx-runtime";

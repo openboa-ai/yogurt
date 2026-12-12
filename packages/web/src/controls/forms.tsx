@@ -869,7 +869,9 @@ function createSelectChangeEvent(
     isPropagationStopped() {
       return propagationStopped;
     },
-    persist() {},
+    persist() {
+      /* Synthetic event pooling is a no-op in React 17+. */
+    },
     timeStamp: nativeEvent.timeStamp,
     type: "change",
   };

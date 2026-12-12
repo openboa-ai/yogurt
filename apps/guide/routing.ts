@@ -42,7 +42,7 @@ export function subscribeLocation(
   listener: () => void,
   options: { popstate?: boolean; hashchange?: boolean } = {},
 ): () => void {
-  if (typeof window === "undefined") return () => {};
+  if (typeof window === "undefined") return () => undefined;
   const { popstate = true, hashchange = true } = options;
   if (popstate) window.addEventListener("popstate", listener);
   if (hashchange) window.addEventListener("hashchange", listener);

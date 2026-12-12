@@ -247,8 +247,7 @@ function runCanvasSweep(canvas, kind, onDone, options = {}) {
     clearCanvas(canvas);
     hostEl?.style.removeProperty("--yg-shutter-progress");
     onDone();
-    return () => {
-    };
+    return () => void 0;
   }
   const duration = kind === "optical" ? OPTICAL_SWEEP_MS : DITHER_SWEEP_MS;
   const color = resolveCanvasTokenColor(canvas, kind === "optical" ? "--yg-text" : "--yg-brand");
@@ -406,8 +405,7 @@ function runViewportShutter(commit, options = {}) {
     const transition = startViewTransition(() => {
       commit();
     });
-    transition.finished.catch(() => {
-    }).finally(clearWipeVars);
+    transition.finished.catch(() => void 0).finally(clearWipeVars);
   } catch {
     clearWipeVars();
     commit();

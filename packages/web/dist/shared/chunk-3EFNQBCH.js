@@ -4,13 +4,13 @@ import {
   LIVING_CULTURE_PIGMENTS,
   LivingCultureAvatar,
   renderOpticalOperator
-} from "./chunk-KYTYGJ25.js";
+} from "./chunk-ZO3VJNO3.js";
 import {
   words
 } from "./chunk-5GJUJT3P.js";
 import {
   Inline
-} from "./chunk-4KDDEBYA.js";
+} from "./chunk-XS6O3APU.js";
 
 // packages/web/src/identity/optical-marks.ts
 var OPTICAL_SWEEP_GLYPHS = ["\xB7", "+", "\u2212", "=", "\xD7", "*", "1", "0"];

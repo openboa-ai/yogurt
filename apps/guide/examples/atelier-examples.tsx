@@ -213,7 +213,7 @@ function BinaryGateExample() {
     <Y.Inline gap={20} align="center">
       <Y.BinaryGate label="Guard" checked={guard} onCheckedChange={setGuard} />
       <Y.BinaryGate label="Verify" checked={verify} onCheckedChange={setVerify} />
-      <Y.BinaryGate label="Locked" checked={false} onCheckedChange={() => {}} disabled />
+      <Y.BinaryGate label="Locked" checked={false} onCheckedChange={() => undefined} disabled />
     </Y.Inline>
   );
 }
@@ -441,7 +441,12 @@ export function AtelierSheetShowcase() {
           <Y.Inline gap={20} align="center">
             <Y.BinaryGate label="Guard" checked={guard} onCheckedChange={setGuard} />
             <Y.BinaryGate label="Verify" checked={verify} onCheckedChange={setVerify} />
-            <Y.BinaryGate label="Locked" checked={false} onCheckedChange={() => {}} disabled />
+            <Y.BinaryGate
+              label="Locked"
+              checked={false}
+              onCheckedChange={() => undefined}
+              disabled
+            />
           </Y.Inline>
           <Y.Stack gap={8}>
             <Y.CoordinateRail

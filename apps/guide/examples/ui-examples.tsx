@@ -1332,7 +1332,7 @@ function AgentConversationExample({ id, variation }: { id: string; variation: bo
             { id: "initiative", label: "Initiative" },
           ]}
           activeMode="directive"
-          onModeChange={() => {}}
+          onModeChange={() => undefined}
           shortcutLabel="⌘K"
           onShortcutClick={() => setNote("Command palette opened.")}
           receipt={note || null}
@@ -1391,7 +1391,7 @@ function NavigationOverlayExample({ id, variation }: { id: string; variation: bo
             <Y.SegmentedControl
               label="Density mode"
               value="regular"
-              onValueChange={() => {}}
+              onValueChange={() => undefined}
               options={[
                 { id: "compact", label: "Compact" },
                 { id: "regular", label: "Regular" },
@@ -1500,7 +1500,7 @@ function InputControlExample({ id, variation }: { id: string; variation: boolean
               label="Locked workspace"
               options={projects}
               value="sourdough"
-              onValueChange={() => {}}
+              onValueChange={() => undefined}
               disabled
             />
           </MatrixRow>

@@ -2,11 +2,11 @@
 import {
   Badge,
   Toast
-} from "./chunk-36462E4I.js";
+} from "./chunk-UZ5J2RQ3.js";
 import {
   Button,
   CopyButton
-} from "./chunk-WQ67DTKR.js";
+} from "./chunk-EKDQ5OA4.js";
 import {
   Heading,
   Icon,
@@ -15,7 +15,7 @@ import {
   playSprings,
   snap,
   springPreset
-} from "./chunk-4KDDEBYA.js";
+} from "./chunk-XS6O3APU.js";
 
 // packages/web/src/patterns/editorial.tsx
 import { AvatarFallback, AvatarImage, Avatar as SDKAvatar } from "@ui-sdk/react/avatar";

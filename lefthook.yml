@@ -1,0 +1,33 @@
+# Local polyglot Git hooks synchronized from openboa-ai/repo-template (`lefthook`).
+# Run `lefthook install` so every coding agent and contributor executes the same
+# deterministic `$0` security, quality, and batch-budget floor before pushing.
+
+glob_matcher: doublestar
+
+pre-commit:
+  parallel: true
+  commands:
+    whitespace:
+      run: git diff --cached --check
+    secrets:
+      run: gitleaks protect --staged --redact --no-banner
+      skip:
+        - merge
+        - rebase
+
+pre-push:
+  parallel: true
+  commands:
+    pr-budget:
+      run: python3 -I .github/scripts/check_pr_budget.py --base origin/main --head HEAD
+    workflow-lint:
+      glob: ".github/workflows/*.{yml,yaml}"
+      run: actionlint {push_files}
+    workflow-security:
+      glob: ".github/workflows/*.{yml,yaml}"
+      run: zizmor --offline .github/workflows
+    osv-vulnerabilities:
+      glob: "{**/package-lock.json,**/pnpm-lock.yaml}"
+      run: osv-scanner scan source --allow-no-lockfiles -r .
+    verify:
+      run: npm run verify

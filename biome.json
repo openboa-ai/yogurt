@@ -69,19 +69,28 @@
         "useJsxKeyInIterable": "error"
       },
       "security": {
+        "noBlankTarget": "error",
         "noDangerouslySetInnerHtml": "error"
       },
       "style": {
         "noDefaultExport": "error",
         "noEnum": "error",
+        "noNamespace": "error",
         "noNonNullAssertion": "error",
+        "useConst": "error",
+        "useExportType": "error",
         "useImportType": "error",
         "useTemplate": "error"
       },
       "suspicious": {
         "noArrayIndexKey": "error",
         "noControlCharactersInRegex": "error",
-        "noExplicitAny": "error"
+        "noDoubleEquals": "error",
+        "noEmptyBlockStatements": "error",
+        "noExplicitAny": "error",
+        "noFocusedTests": "error",
+        "noSkippedTests": "error",
+        "noVar": "error"
       }
     }
   },

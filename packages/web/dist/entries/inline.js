@@ -1,7 +1,7 @@
 "use client";
 import {
   Inline
-} from "../shared/chunk-4KDDEBYA.js";
+} from "../shared/chunk-XS6O3APU.js";
 export {
   Inline
 };

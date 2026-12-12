@@ -331,7 +331,7 @@ async function callAgent(profile, prompt, cwd, policy, fixtureOptions = []) {
       child.kill();
     }
   });
-  child.stdin.on("error", () => {});
+  child.stdin.on("error", () => undefined);
   child.stdin.end(prompt);
   const timeout = setTimeout(() => {
     timedOut = true;

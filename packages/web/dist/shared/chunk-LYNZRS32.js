@@ -2,7 +2,7 @@
 import {
   Icon,
   cx
-} from "./chunk-4KDDEBYA.js";
+} from "./chunk-XS6O3APU.js";
 
 // packages/web/src/patterns/motion-status.tsx
 import { PopoverContent, PopoverTrigger, Popover as SDKPopover } from "@ui-sdk/react/popover";

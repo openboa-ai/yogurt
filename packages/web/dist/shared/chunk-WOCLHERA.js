@@ -1,7 +1,7 @@
 "use client";
 import {
   cssVars
-} from "./chunk-4KDDEBYA.js";
+} from "./chunk-XS6O3APU.js";
 
 // packages/web/src/patterns/mention-controller.tsx
 import {

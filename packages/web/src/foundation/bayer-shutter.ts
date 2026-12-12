@@ -367,7 +367,7 @@ export function runCanvasSweep(
     clearCanvas(canvas);
     hostEl?.style.removeProperty("--yg-shutter-progress");
     onDone();
-    return () => {};
+    return () => undefined;
   }
 
   const duration = kind === "optical" ? OPTICAL_SWEEP_MS : DITHER_SWEEP_MS;
@@ -548,7 +548,7 @@ export function runViewportShutter(commit: () => void, options: ViewportShutterO
     const transition = startViewTransition(() => {
       commit();
     });
-    transition.finished.catch(() => {}).finally(clearWipeVars);
+    transition.finished.catch(() => undefined).finally(clearWipeVars);
   } catch {
     clearWipeVars();
     commit();

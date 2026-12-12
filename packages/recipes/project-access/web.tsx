@@ -81,7 +81,7 @@ function AccessForm({
   function copyMemberId(id: string) {
     setCopiedId(id);
     if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(id).catch(() => {});
+      void navigator.clipboard.writeText(id).catch(() => undefined);
     }
   }
 

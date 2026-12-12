@@ -4,7 +4,7 @@ import {
   cssVars,
   snap,
   springPreset
-} from "./chunk-4KDDEBYA.js";
+} from "./chunk-XS6O3APU.js";
 
 // packages/web/src/patterns/motion-conversation.tsx
 import { useId, useLayoutEffect, useRef } from "react";
