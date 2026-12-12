@@ -52,7 +52,6 @@ export function AgentRow({
       {avatar && (
         <span className="yg-agent-row-art" aria-hidden="true">
           {avatar}
-          {!agent.avatar && <span className="yg-agent-row-presence" data-state={agent.state} />}
         </span>
       )}
       <span className="yg-agent-row-copy">
@@ -69,7 +68,14 @@ export function AgentRow({
             <span className="yg-agent-row-state" data-state={agent.state}>
               {agentPresenceLabels[agent.state]}
             </span>
-            {agent.unread && <span className="yg-agent-row-new">Unread</span>}
+            {agent.unread && (
+              <>
+                <span className="yg-agent-row-sep" aria-hidden="true">
+                  ·
+                </span>
+                <span className="yg-agent-row-new">Unread</span>
+              </>
+            )}
           </span>
           {(agent.preview || agent.role) && (
             <>

@@ -65,10 +65,10 @@
   .yg-message[data-variant="sent"] .yg-message-content {
     inline-size: fit-content;
     max-inline-size: 100%;
-    border: 1px solid var(--yg-border-subtle);
-    border-radius: var(--boa-radius-feature) var(--boa-radius-feature) var(--boa-radius-small) var(--boa-radius-feature);
+    border: 0;
+    border-radius: var(--yg-radius-card);
     padding: 10px 16px;
-    background: var(--yg-surface);
+    background: var(--yg-z-raised);
   }
   .yg-message-actions {
     display: flex;

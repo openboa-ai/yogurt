@@ -97,7 +97,7 @@
   }
 
   .yg-project-workspace {
-    border: 1px solid var(--yg-border-subtle);
+    border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-card);
     background: var(--yg-canvas);
     overflow: hidden;

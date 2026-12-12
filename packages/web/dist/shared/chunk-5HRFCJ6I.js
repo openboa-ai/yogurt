@@ -1,7 +1,7 @@
 "use client";
 import {
   Badge
-} from "./chunk-UZ5J2RQ3.js";
+} from "./chunk-36IFWUXA.js";
 import {
   CopyButton
 } from "./chunk-EKDQ5OA4.js";

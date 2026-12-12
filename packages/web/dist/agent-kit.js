@@ -10,7 +10,7 @@ import {
   MarkdownView,
   extractMarkdownToc,
   parseUnifiedDiff
-} from "./shared/chunk-3JBB3M56.js";
+} from "./shared/chunk-Y5FV4GYX.js";
 import {
   ActivityIsland
 } from "./shared/chunk-LYNZRS32.js";
@@ -29,7 +29,7 @@ import {
 import {
   RoutineRow,
   WorkEvent
-} from "./shared/chunk-2Z6L5Q2O.js";
+} from "./shared/chunk-4HWQ45EH.js";
 import {
   Composer,
   VoiceControl
@@ -44,11 +44,11 @@ import {
 import {
   AgentRow,
   RuntimePanel
-} from "./shared/chunk-6Y4YHXBA.js";
+} from "./shared/chunk-4KH6KRLO.js";
 import {
   ResourceRow,
   ThreadRow
-} from "./shared/chunk-44WV7BGB.js";
+} from "./shared/chunk-MNBDBKVP.js";
 import {
   AgentAvatar,
   Message,
@@ -65,11 +65,11 @@ import {
 } from "./shared/chunk-4BC2HPYK.js";
 import {
   Trace
-} from "./shared/chunk-AEULDAQB.js";
+} from "./shared/chunk-5HRFCJ6I.js";
 import {
   Receipt
 } from "./shared/chunk-OJQ5LJMD.js";
-import "./shared/chunk-UZ5J2RQ3.js";
+import "./shared/chunk-36IFWUXA.js";
 import "./shared/chunk-FLHUGV72.js";
 import "./shared/chunk-5O3YKFH7.js";
 import "./shared/chunk-A7FNNAER.js";

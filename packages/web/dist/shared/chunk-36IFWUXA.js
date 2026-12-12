@@ -53,7 +53,7 @@ function Badge({
   className
 }) {
   const isNumeric = typeof children === "number" || typeof children === "string" && /^\d+$/.test(children.trim());
-  const showDot = dot ?? !isNumeric;
+  const showDot = dot ?? false;
   return /* @__PURE__ */ jsxs(
     "span",
     {

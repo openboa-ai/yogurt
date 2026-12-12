@@ -48,7 +48,7 @@ import {
   MarkdownView,
   extractMarkdownToc,
   parseUnifiedDiff
-} from "./shared/chunk-3JBB3M56.js";
+} from "./shared/chunk-Y5FV4GYX.js";
 import {
   ActivityIsland
 } from "./shared/chunk-LYNZRS32.js";
@@ -67,7 +67,7 @@ import {
 import {
   RoutineRow,
   WorkEvent
-} from "./shared/chunk-2Z6L5Q2O.js";
+} from "./shared/chunk-4HWQ45EH.js";
 import {
   Composer,
   VoiceControl
@@ -83,12 +83,12 @@ import {
   AgentRow,
   RuntimePanel,
   agentPresenceLabels
-} from "./shared/chunk-6Y4YHXBA.js";
+} from "./shared/chunk-4KH6KRLO.js";
 import {
   ResourceRow,
   ThreadRow,
   resourceLabels
-} from "./shared/chunk-44WV7BGB.js";
+} from "./shared/chunk-MNBDBKVP.js";
 import {
   Activity,
   AgentAvatar,
@@ -119,7 +119,7 @@ import {
   PageHeader,
   Spinner,
   Trace
-} from "./shared/chunk-AEULDAQB.js";
+} from "./shared/chunk-5HRFCJ6I.js";
 import {
   ConfirmDialog,
   Receipt
@@ -135,7 +135,7 @@ import {
   ToastViewport,
   createToaster,
   toast
-} from "./shared/chunk-UZ5J2RQ3.js";
+} from "./shared/chunk-36IFWUXA.js";
 import {
   ActionMenu,
   Dialog,

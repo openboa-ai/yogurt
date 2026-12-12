@@ -5,11 +5,12 @@
     min-inline-size: 0;
   }
   .yg-value-slider[data-presentation="card"] {
-    inline-size: min(100%, var(--yg-slider-card-width));
+    box-sizing: border-box;
+    inline-size: 100%;
     padding: var(--yg-inset-row) var(--yg-inset-panel) var(--yg-inset-regular);
-    border: 1px solid var(--yg-border-subtle);
+    border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-card-corner);
-    background: var(--yg-raised);
+    background: var(--yg-z-raised);
   }
   .yg-value-slider-heading {
     display: flex;

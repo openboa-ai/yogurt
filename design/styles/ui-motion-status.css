@@ -70,12 +70,12 @@
 
   .yg-task-list {
     display: grid;
-    inline-size: min(100%, var(--yg-task-measure));
+    inline-size: 100%;
     gap: var(--yg-gap-control);
     padding: var(--yg-inset-regular);
-    border: 1px solid var(--yg-border-subtle);
+    border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-panel);
-    background: var(--yg-raised-surface);
+    background: var(--yg-z-raised);
   }
   .yg-task-list > header {
     display: flex;

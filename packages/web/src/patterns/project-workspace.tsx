@@ -32,13 +32,13 @@ export const resourceLabels: Record<ResourceKind, string> = {
   output: "Saved output",
 };
 const resourceIcons: Record<ResourceKind, IconName> = {
-  file: "copy",
-  page: "copy",
-  image: "info",
-  media: "info",
-  link: "arrow",
-  app: "menu",
-  output: "check",
+  file: "file",
+  page: "ledger",
+  image: "eye",
+  media: "play",
+  link: "link",
+  app: "layers",
+  output: "check-circle",
 };
 
 function RowBody({

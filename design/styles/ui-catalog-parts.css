@@ -22,8 +22,8 @@
     block-size: var(--yg-avatar-size);
     overflow: hidden;
     vertical-align: middle;
-    background: var(--yg-field);
-    color: var(--yg-inverse);
+    background: var(--yg-z-recessed);
+    color: var(--yg-text);
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     border-radius: 50%;
@@ -63,8 +63,8 @@
     min-inline-size: 0;
     overflow-wrap: break-word;
     padding: var(--boa-space-10) var(--boa-space-12);
-    background: var(--yg-raised);
-    border: 1px solid var(--yg-border-subtle);
+    background: var(--yg-z-raised);
+    border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-panel);
   }
   .yg-row > :is(.yg-leading, .yg-trailing) {
@@ -231,12 +231,6 @@
     min-inline-size: 0;
     overflow-wrap: break-word;
   }
-  .yg-copy-action[data-presentation="quiet"] .yg-copy-button {
-    min-block-size: var(--yg-size-compact);
-    background: transparent;
-    color: var(--yg-muted);
-  }
-  .yg-copy-action[data-presentation="quiet"] .yg-copy-button:hover { background: var(--yg-hover); }
   .yg-copy-action[data-presentation="quiet"] [role="status"] {
     position: absolute;
     inline-size: 1px;
@@ -245,7 +239,6 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .yg-copy-button:focus-visible { outline: none; box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo); }
   .yg-code pre {
     max-inline-size: 100%;
     overflow: auto;
@@ -504,9 +497,9 @@
   }
   .yg-command-list {
     padding: var(--yg-inset-layer);
-    border: 1px solid var(--yg-border-subtle);
+    border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-menu);
-    background: var(--yg-popover);
+    background: var(--yg-z-overlay);
     color: var(--yg-text);
     max-width: 100%;
     max-height: 16rem;
@@ -580,8 +573,8 @@
   .yg-navbar {
     min-height: var(--yg-size-touch);
     padding: var(--boa-space-6) var(--boa-space-12);
-    background: var(--yg-raised);
-    border: 1px solid var(--yg-border-subtle);
+    background: var(--yg-z-raised);
+    border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-card);
   }
   .yg-navbar > strong {
@@ -814,9 +807,9 @@
     inline-size: min(100%, 170px);
     block-size: var(--yg-size-regular);
     overflow: clip;
-    border: 1px solid var(--yg-border-subtle);
+    border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-panel);
-    background: var(--yg-raised-surface);
+    background: var(--yg-z-raised);
   }
   .yg-inline-command[data-open="true"] {
     inline-size: var(--yg-inline-command-width);

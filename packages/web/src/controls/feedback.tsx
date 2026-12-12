@@ -61,7 +61,7 @@ export function Badge({
 }) {
   const isNumeric =
     typeof children === "number" || (typeof children === "string" && /^\d+$/.test(children.trim()));
-  const showDot = dot ?? !isNumeric;
+  const showDot = dot ?? false;
   return (
     <span
       className={cx("yg-badge", className)}

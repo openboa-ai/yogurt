@@ -4,7 +4,7 @@ import {
 } from "./chunk-DI7U5WOX.js";
 import {
   Status
-} from "./chunk-UZ5J2RQ3.js";
+} from "./chunk-36IFWUXA.js";
 import {
   Button
 } from "./chunk-EKDQ5OA4.js";
@@ -45,10 +45,7 @@ function AgentRow({
       "aria-current": current || void 0,
       onClick: () => onSelect(agent.id),
       children: [
-        avatar && /* @__PURE__ */ jsxs("span", { className: "yg-agent-row-art", "aria-hidden": "true", children: [
-          avatar,
-          !agent.avatar && /* @__PURE__ */ jsx("span", { className: "yg-agent-row-presence", "data-state": agent.state })
-        ] }),
+        avatar && /* @__PURE__ */ jsx("span", { className: "yg-agent-row-art", "aria-hidden": "true", children: avatar }),
         /* @__PURE__ */ jsxs("span", { className: "yg-agent-row-copy", children: [
           /* @__PURE__ */ jsxs("span", { className: "yg-agent-row-heading", children: [
             /* @__PURE__ */ jsx("span", { className: "yg-agent-row-name", children: agent.name }),
@@ -57,7 +54,10 @@ function AgentRow({
           /* @__PURE__ */ jsxs("span", { id: context, className: "yg-agent-row-context", children: [
             /* @__PURE__ */ jsxs("span", { className: "yg-agent-row-signals", children: [
               /* @__PURE__ */ jsx("span", { className: "yg-agent-row-state", "data-state": agent.state, children: agentPresenceLabels[agent.state] }),
-              agent.unread && /* @__PURE__ */ jsx("span", { className: "yg-agent-row-new", children: "Unread" })
+              agent.unread && /* @__PURE__ */ jsxs(Fragment, { children: [
+                /* @__PURE__ */ jsx("span", { className: "yg-agent-row-sep", "aria-hidden": "true", children: "\xB7" }),
+                /* @__PURE__ */ jsx("span", { className: "yg-agent-row-new", children: "Unread" })
+              ] })
             ] }),
             (agent.preview || agent.role) && /* @__PURE__ */ jsxs(Fragment, { children: [
               /* @__PURE__ */ jsx("span", { className: "yg-agent-row-sep", "aria-hidden": "true", children: "\xB7" }),

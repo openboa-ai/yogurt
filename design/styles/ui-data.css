@@ -157,7 +157,7 @@
     list-style: none;
     padding: 4px 12px;
     border-radius: var(--boa-radius-round);
-    border: 1px solid var(--yg-border-subtle);
+    border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     background: var(--yg-z-raised);
     color: var(--yg-muted);
     font: var(--yg-font-compact);
