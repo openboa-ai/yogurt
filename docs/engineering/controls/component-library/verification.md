@@ -87,7 +87,7 @@ The comparison shows a design difference. Human recognition accuracy was not mea
 
 ## 0.1.0-local.9 · distinct and longer state gestures
 
-[Performance specification](spec.md#revision-6-follow-up--longer-state-performances) · [Timings and gestures](../../../motion.md#living-culture-soft-body-physics-66-matrix)
+[Performance specification](spec.md#revision-6-follow-up--longer-state-performances) · [Timings and gestures](../../../motion.md#living-culture-soft-body-physics--optical-peripheral-props-128-matrix)
 
 | Target | Observation |
 | --- | --- |

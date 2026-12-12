@@ -41,6 +41,10 @@ export function cssVars(vars: CssVars, base?: CSSProperties): CSSProperties {
 }
 
 export {
+  runViewportShutter,
+  type ViewportShutterOptions,
+} from "./bayer-shutter.js";
+export {
   advanceSprings,
   playSprings,
   SPRING_PRESETS,

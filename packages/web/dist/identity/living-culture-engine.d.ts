@@ -1,25 +1,11 @@
-export type LivingCultureForm = "arch" | "pear" | "dome" | "drop" | "mound" | "puff";
-export type LivingCulturePigment = "sage" | "ochre" | "coral" | "teal" | "violet" | "rose";
-export type LivingCultureState = "ready" | "thinking" | "working" | "waiting" | "blocked" | "done";
-export declare const LIVING_CULTURE_FORMS: readonly LivingCultureForm[];
-export declare const LIVING_CULTURE_PIGMENTS: readonly LivingCulturePigment[];
-export declare const LIVING_CULTURE_PIGMENT_VARS: Record<LivingCulturePigment, string>;
-export declare const LIVING_CULTURE_EYE_CENTERS: Record<LivingCultureForm, readonly [number, number]>;
-export declare const LIVING_CULTURE_STATE_LABELS: Record<LivingCultureState, string>;
-export interface ResolvedLivingCulture {
-    readonly form: LivingCultureForm;
-    readonly pigment: LivingCulturePigment;
-    readonly eyeCenter: readonly [number, number];
-    readonly phaseSeed: number;
-}
-export declare function resolveLivingCulture(seed: string, overrides?: {
-    form?: LivingCultureForm;
-    pigment?: LivingCulturePigment;
-}): ResolvedLivingCulture;
-export declare function livingCultureContourPath(form: LivingCultureForm, breath: number, wave: number, squash: number): string;
+import { type LivingCultureProp } from "./living-culture-objects.js";
+import { type FormPhysicsProfile, LIVING_CULTURE_EYE_CENTERS, LIVING_CULTURE_FORMS, LIVING_CULTURE_PHYSICS, LIVING_CULTURE_PIGMENT_VARS, LIVING_CULTURE_PIGMENTS, LIVING_CULTURE_STATE_LABELS, type LivingCultureForm, type LivingCulturePigment, type LivingCultureState, livingCultureContourPath, type ResolvedLivingCulture, resolveLivingCulture } from "./living-culture-shapes.js";
+export { type FormPhysicsProfile, LIVING_CULTURE_EYE_CENTERS, LIVING_CULTURE_FORMS, LIVING_CULTURE_PHYSICS, LIVING_CULTURE_PIGMENT_VARS, LIVING_CULTURE_PIGMENTS, LIVING_CULTURE_STATE_LABELS, type LivingCultureForm, type LivingCulturePigment, type LivingCultureState, livingCultureContourPath, type ResolvedLivingCulture, resolveLivingCulture, };
+export type EyeMode = "round" | "smile" | "cross" | "sleep";
 export interface LivingCultureController {
     update(options: {
         state: LivingCultureState;
+        prop: LivingCultureProp | null;
         animated: boolean;
         trackCursor: boolean;
         externalGaze: number | null;
@@ -28,8 +14,10 @@ export interface LivingCultureController {
     setHovered(hovered: boolean): void;
     dispose(): void;
 }
+export declare function resolveStaticEyeMode(state: LivingCultureState, prop: LivingCultureProp | null): EyeMode;
 export declare function bindLivingCulturePlayback(svg: SVGSVGElement, culture: ResolvedLivingCulture, initial: {
     state: LivingCultureState;
+    prop: LivingCultureProp | null;
     animated: boolean;
     trackCursor: boolean;
     externalGaze: number | null;

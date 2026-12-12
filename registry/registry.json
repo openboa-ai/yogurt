@@ -764,7 +764,7 @@
       "name": "agent-avatar",
       "type": "registry:ui",
       "title": "AgentAvatar",
-      "description": "Unnamed composable 6x6 organic living culture avatar with 120fps soft-body physics and six causal states.",
+      "description": "Unnamed composable 12x8 organic living culture avatar with 120fps soft-body physics, permanent solid silhouette, and optical peripheral shutter props across six causal states.",
       "files": [
         {
           "path": "ui/agent-avatar.tsx",

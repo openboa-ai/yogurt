@@ -9,6 +9,9 @@ import {
   QuantizedLedger,
 } from "@openboa/yogurt/agent-kit";
 import { useState } from "react";
+import tokens from "../../../design/tokens/brand.json";
+
+const BRAND_ORANGE = tokens.color.orange["500"];
 
 const GLYPH_SPECIMENS: readonly {
   readonly variant: Y.KineticGlyphVariant;
@@ -57,31 +60,31 @@ const ATELIER_CULTURES: readonly {
   },
   {
     id: "culture-coral",
-    form: "dome",
+    form: "cloud",
     pigment: "coral",
     roleLabel: "Reviewer",
     summary: "Holding dispatch until signed host receipt seals rev #49.",
   },
   {
     id: "culture-teal",
-    form: "drop",
-    pigment: "teal",
+    form: "sprout",
+    pigment: "sky",
     roleLabel: "Builder",
     summary: "120=120 counterfactual windows clean inside 5.0% safe band.",
   },
   {
     id: "culture-violet",
-    form: "mound",
-    pigment: "violet",
+    form: "clover",
+    pigment: "moss",
     roleLabel: "Observer",
     summary: "Watching quote staleness guardband with zero synthetic zeros.",
   },
   {
     id: "culture-rose",
-    form: "puff",
+    form: "star",
     pigment: "rose",
     roleLabel: "Auditor",
-    summary: "Zero colored borders and 612 WCAG AA contrast pairs verified.",
+    summary: "Zero colored borders and 696 WCAG AA contrast pairs verified.",
   },
 ];
 
@@ -409,7 +412,7 @@ export function AtelierSheetShowcase() {
       <article className="atelier-sheet-cell">
         <header className="atelier-plate-head">
           <span>01 / COMMITMENT ACTUATOR</span>
-          <span>ONE PRIMARY #EB8434</span>
+          <span>ONE PRIMARY {BRAND_ORANGE}</span>
         </header>
         <Y.Stack gap={16}>
           <Y.Inline gap={8} align="center">

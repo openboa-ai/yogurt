@@ -1,152 +1,44 @@
-export type LivingCultureForm = "arch" | "pear" | "dome" | "drop" | "mound" | "puff";
-export type LivingCulturePigment = "sage" | "ochre" | "coral" | "teal" | "violet" | "rose";
-export type LivingCultureState = "ready" | "thinking" | "working" | "waiting" | "blocked" | "done";
+import { type LivingCultureProp, PROP_ANCHOR_COORDS } from "./living-culture-objects.js";
+import {
+  applyPropSpecsToDom,
+  computeAnimatedPropSpecs,
+  computeObjectMotion,
+  computeStaticPropSpecs,
+  queryPropSlots,
+} from "./living-culture-props.js";
+import {
+  type FormPhysicsProfile,
+  LIVING_CULTURE_EYE_CENTERS,
+  LIVING_CULTURE_FORMS,
+  LIVING_CULTURE_PHYSICS,
+  LIVING_CULTURE_PIGMENT_VARS,
+  LIVING_CULTURE_PIGMENTS,
+  LIVING_CULTURE_STATE_LABELS,
+  type LivingCultureForm,
+  type LivingCulturePigment,
+  type LivingCultureState,
+  livingCultureContourPath,
+  type ResolvedLivingCulture,
+  resolveLivingCulture,
+} from "./living-culture-shapes.js";
 
-export const LIVING_CULTURE_FORMS: readonly LivingCultureForm[] = [
-  "arch",
-  "pear",
-  "dome",
-  "drop",
-  "mound",
-  "puff",
-] as const;
-
-export const LIVING_CULTURE_PIGMENTS: readonly LivingCulturePigment[] = [
-  "sage",
-  "ochre",
-  "coral",
-  "teal",
-  "violet",
-  "rose",
-] as const;
-
-export const LIVING_CULTURE_PIGMENT_VARS: Record<LivingCulturePigment, string> = {
-  sage: "var(--boa-color-sage-400)",
-  ochre: "var(--boa-color-ochre-400)",
-  coral: "var(--boa-color-terracotta-300)",
-  teal: "var(--boa-color-teal-400)",
-  violet: "var(--boa-color-violet-300)",
-  rose: "var(--boa-color-rose-300)",
+export {
+  type FormPhysicsProfile,
+  LIVING_CULTURE_EYE_CENTERS,
+  LIVING_CULTURE_FORMS,
+  LIVING_CULTURE_PHYSICS,
+  LIVING_CULTURE_PIGMENT_VARS,
+  LIVING_CULTURE_PIGMENTS,
+  LIVING_CULTURE_STATE_LABELS,
+  type LivingCultureForm,
+  type LivingCulturePigment,
+  type LivingCultureState,
+  livingCultureContourPath,
+  type ResolvedLivingCulture,
+  resolveLivingCulture,
 };
 
-export const LIVING_CULTURE_EYE_CENTERS: Record<LivingCultureForm, readonly [number, number]> = {
-  arch: [50, 49],
-  pear: [49, 53],
-  dome: [51, 50],
-  drop: [50, 48],
-  mound: [50, 56],
-  puff: [49, 51],
-};
-
-export const LIVING_CULTURE_STATE_LABELS: Record<LivingCultureState, string> = {
-  ready: "Ready",
-  thinking: "Thinking",
-  working: "Working",
-  waiting: "Waiting for input",
-  blocked: "Blocked",
-  done: "Finished",
-};
-
-export interface ResolvedLivingCulture {
-  readonly form: LivingCultureForm;
-  readonly pigment: LivingCulturePigment;
-  readonly eyeCenter: readonly [number, number];
-  readonly phaseSeed: number;
-}
-
-function hashFnv1a(input: string): number {
-  let hash = 2166136261;
-  for (let i = 0; i < input.length; i += 1) {
-    hash ^= input.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  return hash >>> 0;
-}
-
-export function resolveLivingCulture(
-  seed: string,
-  overrides?: { form?: LivingCultureForm; pigment?: LivingCulturePigment },
-): ResolvedLivingCulture {
-  const digest = hashFnv1a(seed || "culture");
-  const formIndex = digest % LIVING_CULTURE_FORMS.length;
-  const pigmentIndex =
-    Math.floor(digest / LIVING_CULTURE_FORMS.length) % LIVING_CULTURE_PIGMENTS.length;
-  const form = overrides?.form ?? LIVING_CULTURE_FORMS[formIndex] ?? "arch";
-  const pigment = overrides?.pigment ?? LIVING_CULTURE_PIGMENTS[pigmentIndex] ?? "sage";
-  const phaseSeed = (digest % 997) / 100;
-  return {
-    form,
-    pigment,
-    eyeCenter: LIVING_CULTURE_EYE_CENTERS[form],
-    phaseSeed,
-  };
-}
-
-export function livingCultureContourPath(
-  form: LivingCultureForm,
-  breath: number,
-  wave: number,
-  squash: number,
-): string {
-  switch (form) {
-    case "arch": {
-      const ty = 15 + squash * 5 - breath * 1.4;
-      const lw = 15 - squash * 3 - breath * 0.8;
-      const rw = 85 + squash * 3 + breath * 0.8;
-      const fl = 87 + wave * 1.4;
-      const fr = 87 - wave * 1.4;
-      const dip = 79.5 + breath * 0.8;
-      return `M 50 ${ty.toFixed(2)} C 70 ${ty.toFixed(2)}, ${(rw - 3).toFixed(2)} 28, ${(rw + 1).toFixed(2)} 50 C ${(rw + 3).toFixed(2)} 68, ${(rw + 1).toFixed(2)} 84, 74 ${fr.toFixed(2)} C 64 ${(fr + 3).toFixed(2)}, 57 ${dip.toFixed(2)}, 49 ${dip.toFixed(2)} C 40 ${dip.toFixed(2)}, 34 ${(fl + 3).toFixed(2)}, 24 ${fl.toFixed(2)} C ${(lw - 1).toFixed(2)} 84, ${(lw - 2).toFixed(2)} 66, ${(lw + 1).toFixed(2)} 48 C ${(lw + 4).toFixed(2)} 26, 30 ${ty.toFixed(2)}, 50 ${ty.toFixed(2)} Z`;
-    }
-    case "pear": {
-      const ty = 16 + squash * 5.2 - breath * 1.5;
-      const lw = 12 - squash * 3.2 - breath * 0.9;
-      const rw = 88 + squash * 3 + breath * 0.9;
-      const fl = 87 + wave * 1.3;
-      const fr = 86.5 - wave * 1.3;
-      const dip = 82 + breath * 0.7;
-      return `M 52 ${ty.toFixed(2)} C 68 ${ty.toFixed(2)}, 77 27, 81 44 C 85 59, ${(rw + 2).toFixed(2)} 75, 81 ${fr.toFixed(2)} C 74 ${(fr + 4).toFixed(2)}, 61 ${dip.toFixed(2)}, 51 ${dip.toFixed(2)} C 41 ${dip.toFixed(2)}, 27 ${(fl + 4).toFixed(2)}, 19 ${fl.toFixed(2)} C ${(lw - 1).toFixed(2)} 77, ${(lw + 2).toFixed(2)} 61, 20 45 C 26 27, 36 ${ty.toFixed(2)}, 52 ${ty.toFixed(2)} Z`;
-    }
-    case "dome": {
-      const ty = 16 + squash * 5 - breath * 1.4;
-      const lw = 16 - squash * 3 - breath * 0.8;
-      const rw = 84 + squash * 3 + breath * 0.8;
-      const fl = 88 + wave * 1.3;
-      const fr = 88 - wave * 1.3;
-      const dip = 79 + breath * 0.8;
-      return `M 51 ${ty.toFixed(2)} C 69 ${ty.toFixed(2)}, ${(rw - 1).toFixed(2)} 28, ${(rw + 2).toFixed(2)} 50 C ${(rw + 4).toFixed(2)} 68, ${(rw + 1).toFixed(2)} 85, 73 ${fr.toFixed(2)} C 64 ${(fr + 3.5).toFixed(2)}, 58 ${dip.toFixed(2)}, 49 ${dip.toFixed(2)} C 40 ${dip.toFixed(2)}, 35 ${(fl + 3.5).toFixed(2)}, 26 ${fl.toFixed(2)} C ${(lw - 1).toFixed(2)} 84, ${(lw - 3).toFixed(2)} 66, ${(lw - 1).toFixed(2)} 48 C ${(lw + 2).toFixed(2)} 27, 33 ${ty.toFixed(2)}, 51 ${ty.toFixed(2)} Z`;
-    }
-    case "drop": {
-      const ty = 15 + squash * 5 - breath * 1.4;
-      const lw = 14 - squash * 3 - breath * 0.9;
-      const rw = 86 + squash * 3 + breath * 0.9;
-      const fl = 88 + wave * 1.5;
-      const fr = 88 - wave * 1.5;
-      const dip = 77.5 + breath * 0.9;
-      return `M 50 ${ty.toFixed(2)} C 72 ${ty.toFixed(2)}, ${(rw + 2).toFixed(2)} 29, ${(rw + 1).toFixed(2)} 50 C ${rw.toFixed(2)} 69, 80 86, 70 ${fr.toFixed(2)} C 62 ${(fr + 3).toFixed(2)}, 57 ${dip.toFixed(2)}, 50 ${dip.toFixed(2)} C 43 ${dip.toFixed(2)}, 38 ${(fl + 3).toFixed(2)}, 30 ${fl.toFixed(2)} C 20 86, ${lw.toFixed(2)} 69, ${(lw - 1).toFixed(2)} 50 C ${(lw - 2).toFixed(2)} 29, 28 ${ty.toFixed(2)}, 50 ${ty.toFixed(2)} Z`;
-    }
-    case "mound": {
-      const ty = 16.5 + squash * 5 - breath * 1.4;
-      const lw = 10 - squash * 3.2 - breath * 0.9;
-      const rw = 90 + squash * 3.2 + breath * 0.9;
-      const fl = 87.5 + wave * 1.1;
-      const fr = 87.5 - wave * 1.1;
-      const dip = 85.2 + breath * 0.6;
-      return `M 50 ${ty.toFixed(2)} C 66 ${ty.toFixed(2)}, 74 28, 79 44 C 85 60, ${(rw + 2).toFixed(2)} 74, 83 ${fr.toFixed(2)} C 76 ${(fr + 3).toFixed(2)}, 61 ${dip.toFixed(2)}, 50 ${dip.toFixed(2)} C 39 ${dip.toFixed(2)}, 24 ${(fl + 3).toFixed(2)}, 17 ${fl.toFixed(2)} C ${(lw - 2).toFixed(2)} 74, 15 60, 21 44 C 26 28, 34 ${ty.toFixed(2)}, 50 ${ty.toFixed(2)} Z`;
-    }
-    case "puff": {
-      const ty = 15.5 + squash * 5 - breath * 1.4;
-      const lw = 15 - squash * 3 - breath * 0.8;
-      const rw = 85 + squash * 3 + breath * 0.8;
-      const fl = 87.5 + wave * 1.3;
-      const fr = 87.5 - wave * 1.3;
-      const dip = 81 + breath * 0.8;
-      return `M 49 ${ty.toFixed(2)} C 67 ${ty.toFixed(2)}, ${(rw - 1).toFixed(2)} 28, ${(rw + 1).toFixed(2)} 49 C ${(rw + 3).toFixed(2)} 68, ${(rw - 1).toFixed(2)} 84, 73 ${fr.toFixed(2)} C 64 ${(fr + 3.5).toFixed(2)}, 57 ${dip.toFixed(2)}, 50 ${dip.toFixed(2)} C 42 ${dip.toFixed(2)}, 35 ${(fl + 3.5).toFixed(2)}, 26 ${fl.toFixed(2)} C ${(lw + 1).toFixed(2)} 84, ${(lw - 2).toFixed(2)} 67, ${(lw + 1).toFixed(2)} 49 C ${(lw + 4).toFixed(2)} 28, 32 ${ty.toFixed(2)}, 49 ${ty.toFixed(2)} Z`;
-    }
-  }
-}
-
-type EyeMode = "round" | "smile" | "cross";
+export type EyeMode = "round" | "smile" | "cross" | "sleep";
 
 interface PoseTarget {
   tx: number;
@@ -155,158 +47,298 @@ interface PoseTarget {
   tsq: number;
   tgx: number;
   tgy: number;
-  lid: number;
+  lidL: number;
+  lidR: number;
+  eyeScale: number;
   breath: number;
   wave: number;
   eyeMode: EyeMode;
 }
 
-function readyPose(t: number, lid: number): PoseTarget {
-  const glance = Math.sin(t * 0.55);
+function readyPose(t: number, lidL: number, lidR: number, buoyancy: number): PoseTarget {
+  const glancePhase = (t * 0.24) % 1;
+  const glanceX =
+    glancePhase > 0.72 && glancePhase < 0.84
+      ? 3.8
+      : glancePhase > 0.34 && glancePhase < 0.44
+        ? -3.4
+        : 0;
+  return {
+    tx: glanceX * 0.22,
+    ty: Math.sin(t * 1.65) * 1.25 * buoyancy,
+    trot: Math.sin(t * 0.9) * 1.4 + glanceX * 0.45,
+    tsq: Math.sin(t * 1.65 - 0.6) * 0.04,
+    tgx: glanceX,
+    tgy: glanceX !== 0 ? -0.9 : 0,
+    lidL,
+    lidR,
+    eyeScale: 1,
+    breath: Math.sin(t * 1.65) * 0.7,
+    wave: Math.sin(t * 1.35) * 0.55,
+    eyeMode: "round",
+  };
+}
+
+function workingPose(
+  t: number,
+  elapsed: number,
+  lidL: number,
+  lidR: number,
+  elasticity: number,
+): PoseTarget {
+  const cycle = (t * 0.45) % 1;
+  const saccadeX =
+    cycle < 0.22 ? -3.4 : cycle < 0.44 ? 1.8 : cycle < 0.66 ? 5.2 : cycle < 0.84 ? 3.8 : 0.6;
+  const saccadeY = cycle >= 0.66 && cycle < 0.84 ? -1.4 : 2.8;
+  const leanIn = elapsed < 0.18 ? 0.22 * (1 - elapsed / 0.18) : 0;
+  const cadence = Math.max(0, Math.sin(t * 9.5));
+  return {
+    tx: saccadeX * 0.44,
+    ty: cadence * 1.15 - 0.7 + leanIn * 6,
+    trot: saccadeX * 0.55,
+    tsq: (cadence * 0.13 + leanIn) * elasticity,
+    tgx: saccadeX,
+    tgy: saccadeY,
+    lidL: lidL * (cycle < 0.66 ? 0.92 : 1),
+    lidR,
+    eyeScale: 1.02,
+    breath: Math.sin(t * 3.4) * 0.9,
+    wave: Math.sin(t * 5.2) * 1.25,
+    eyeMode: "round",
+  };
+}
+
+function thinkingPose(t: number, lidL: number, lidR: number, buoyancy: number): PoseTarget {
+  const drift = Math.sin(t * 1.05);
+  const nod = Math.sin(t * 2.1);
+  return {
+    tx: drift * 2.2 - 1.0,
+    ty: (-2.5 + Math.sin(t * 1.75) * 1.8) * buoyancy,
+    trot: -5.8 + drift * 2.4,
+    tsq: -0.11 + nod * 0.06,
+    tgx: 4.4 + drift * 1.6,
+    tgy: -4.9 + Math.cos(t * 1.2) * 1.0,
+    lidL: Math.min(lidL, 0.74),
+    lidR: Math.min(lidR, 1.04),
+    eyeScale: 1,
+    breath: Math.sin(t * 1.55) * 0.75,
+    wave: Math.sin(t * 2.0) * 0.85,
+    eyeMode: "round",
+  };
+}
+
+function waitingPose(
+  t: number,
+  phaseSeed: number,
+  lidL: number,
+  lidR: number,
+  buoyancy: number,
+): PoseTarget {
+  const cycle = ((t + phaseSeed * 0.35) % 2.6) / 2.6;
+  let hopY = Math.sin(t * 1.9) * 1.1 * buoyancy;
+  let hopSq = 0;
+  let hopRot = Math.sin(t * 1.35) * 2.2;
+  if (cycle < 0.06) {
+    hopY = 2.6;
+    hopSq = 0.22;
+  } else if (cycle < 0.16) {
+    const arc = Math.sin(((cycle - 0.06) / 0.1) * Math.PI);
+    hopY = -arc * 6.4 * buoyancy;
+    hopSq = -arc * 0.2;
+    hopRot = arc * 4.2;
+  } else if (cycle < 0.24) {
+    const arc = Math.sin(((cycle - 0.16) / 0.08) * Math.PI);
+    hopY = -arc * 3.0 * buoyancy;
+    hopSq = -arc * 0.1;
+    hopRot = -arc * 2.4;
+  }
   return {
     tx: 0,
-    ty: Math.sin(t * 1.65) * 1.1,
-    trot: Math.sin(t * 0.9) * 1.2,
-    tsq: 0,
-    tgx: glance > 0.72 ? 3.2 : glance < -0.78 ? -2.8 : 0,
-    tgy: glance > 0.72 ? -0.8 : 0,
-    lid,
-    breath: Math.sin(t * 1.65) * 0.65,
-    wave: Math.sin(t * 1.3) * 0.45,
+    ty: hopY,
+    trot: hopRot,
+    tsq: hopSq,
+    tgx: 1.6 + Math.sin(t * 0.9) * 1.4,
+    tgy: -1.8,
+    lidL,
+    lidR,
+    eyeScale: 1.07,
+    breath: Math.sin(t * 1.75) * 0.65,
+    wave: Math.sin(t * 2.5) * 0.75,
     eyeMode: "round",
   };
 }
 
-function workingPose(t: number, lid: number): PoseTarget {
-  const scan = Math.sin(t * 3.1);
+function blockedPose(t: number, elapsed: number, elasticity: number): PoseTarget {
+  const impact = elapsed < 0.14 ? 1 - elapsed / 0.14 : 0;
+  const shake = elapsed < 0.52 ? Math.sin(elapsed * 30) * Math.exp(-elapsed * 5.2) * 5.4 : 0;
   return {
-    tx: scan * 2.4,
-    ty: Math.abs(Math.sin(t * 6.2)) * 1.3 - 0.8,
-    trot: scan * 2.6,
-    tsq: Math.sin(t * 6.2) * 0.14,
-    tgx: Math.sign(scan) * Math.abs(scan) ** 0.55 * 5.2,
-    tgy: 1.6 + Math.cos(t * 3.1) * 0.9,
-    lid,
-    breath: Math.sin(t * 3.1) * 0.85,
-    wave: Math.sin(t * 4.8) * 1.15,
-    eyeMode: "round",
-  };
-}
-
-function thinkingPose(t: number, lid: number): PoseTarget {
-  return {
-    tx: Math.sin(t * 1.1) * 1.8,
-    ty: -2.2 + Math.sin(t * 1.8) * 1.6,
-    trot: -3.8 + Math.sin(t * 1.1) * 2.2,
-    tsq: -0.1 + Math.sin(t * 1.8) * 0.08,
-    tgx: 3.2 + Math.sin(t * 0.85) * 2.2,
-    tgy: -4.6 + Math.cos(t * 1.1) * 1.0,
-    lid: lid > 0.5 ? 0.88 : lid,
-    breath: Math.sin(t * 1.65) * 0.65,
-    wave: Math.sin(t * 1.9) * 0.75,
-    eyeMode: "round",
-  };
-}
-
-function waitingPose(t: number, lid: number): PoseTarget {
-  const pulse = Math.max(0, Math.sin(t * 2.4));
-  return {
-    tx: 0,
-    ty: -pulse * 2.2,
-    trot: Math.sin(t * 1.35) * 2.8,
-    tsq: -pulse * 0.14,
-    tgx: Math.sin(t * 0.95) * 2.2,
-    tgy: -1.4 - pulse * 1.0,
-    lid,
-    breath: Math.sin(t * 1.65) * 0.65,
-    wave: Math.sin(t * 2.4) * 0.7,
-    eyeMode: "round",
-  };
-}
-
-function blockedPose(t: number, elapsed: number): PoseTarget {
-  const recoil = elapsed < 0.45 ? Math.sin(elapsed * 28) * Math.exp(-elapsed * 6) * 4.2 : 0;
-  return {
-    tx: recoil,
-    ty: 3.4,
-    trot: -2.2 + recoil * 0.6,
-    tsq: 0.24,
+    tx: shake,
+    ty: 3.6 + impact * 2.2,
+    trot: -2.4 + shake * 0.85,
+    tsq: (0.22 + impact * 0.16) * elasticity,
     tgx: 0,
     tgy: 2.6,
-    lid: 1,
-    breath: Math.sin(t * 0.85) * 0.25,
+    lidL: 1,
+    lidR: 1,
+    eyeScale: 1.04,
+    breath: Math.sin(t * 0.8) * 0.22,
     wave: 0,
     eyeMode: "cross",
   };
 }
 
-function donePose(t: number, elapsed: number): PoseTarget {
-  const eyeMode: EyeMode = elapsed > 0.16 ? "smile" : "round";
-  let ty = Math.sin(t * 2.2) * 1.1;
-  let tsq = 0;
-  let trot = Math.sin(t * 1.5) * 2.2;
-  let tgy = -1.2;
-  if (elapsed < 0.14) {
-    ty = 3.6;
-    tsq = 0.42;
-    trot = 0;
-    tgy = 0;
-  } else if (elapsed < 0.44) {
-    const progress = (elapsed - 0.14) / 0.3;
-    const arc = Math.sin(progress * Math.PI);
-    ty = -arc * 10.5;
-    tsq = -arc * 0.36;
-    trot = Math.sin(progress * Math.PI * 2) * 5;
-    tgy = 0;
+function doneArcMetrics(elapsed: number, buoyancy: number, elasticity: number) {
+  if (elapsed < 0.15) {
+    return { ty: 5.2, tsq: 0.42 * elasticity, trot: 0, lid: 0.14, eyeMode: "round" as const };
   }
+  if (elapsed < 0.48) {
+    const p = (elapsed - 0.15) / 0.33;
+    const arc = Math.sin(p * Math.PI);
+    return {
+      ty: -arc * 13.8 * Math.min(1.18, buoyancy),
+      tsq: -arc * 0.36 * elasticity,
+      trot: Math.sin(p * Math.PI * 2) * 8.2,
+      lid: 1,
+      eyeMode: "smile" as const,
+    };
+  }
+  if (elapsed < 0.68) {
+    const bounce = Math.sin(((elapsed - 0.48) / 0.2) * Math.PI);
+    return {
+      ty: bounce * 3.0,
+      tsq: bounce * 0.24 * elasticity,
+      trot: -bounce * 3.2,
+      lid: 1,
+      eyeMode: "smile" as const,
+    };
+  }
+  if (elapsed < 0.9) {
+    const mini = Math.sin(((elapsed - 0.68) / 0.22) * Math.PI);
+    return {
+      ty: -mini * 4.4 * buoyancy,
+      tsq: -mini * 0.14 * elasticity,
+      trot: mini * 3.6,
+      lid: 1,
+      eyeMode: "smile" as const,
+    };
+  }
+  return null;
+}
+
+function donePose(
+  t: number,
+  elapsed: number,
+  phaseSeed: number,
+  buoyancy: number,
+  elasticity: number,
+): PoseTarget {
+  const local = Math.max(0, elapsed - (phaseSeed % 1) * 0.055);
+  const beat = doneArcMetrics(local, buoyancy, elasticity);
   return {
     tx: 0,
-    ty,
-    trot,
-    tsq,
+    ty: beat ? beat.ty : Math.sin(t * 2.1) * 1.15 * buoyancy,
+    trot: beat ? beat.trot : Math.sin(t * 1.45) * 2.4,
+    tsq: beat ? beat.tsq : 0,
     tgx: 0,
-    tgy,
-    lid: 1,
-    breath: Math.sin(t * 1.65) * 0.65,
-    wave: Math.sin(t * 2.8) * 0.7,
-    eyeMode,
+    tgy: beat ? 0 : -1.1,
+    lidL: beat ? beat.lid : 1,
+    lidR: beat ? beat.lid : 1,
+    eyeScale: beat?.eyeMode === "smile" ? 1.06 : 1,
+    breath: Math.sin(t * 1.75) * 0.72,
+    wave: Math.sin(t * 2.9) * 0.85,
+    eyeMode: beat ? beat.eyeMode : "smile",
   };
+}
+
+function applyPropActing(target: PoseTarget, prop: LivingCultureProp | null, t: number): void {
+  if (!prop) return;
+  if (prop === "heart") {
+    target.eyeMode = "smile";
+    target.trot = 4.2 + Math.sin(t * 2.1) * 2.8;
+    target.ty = Math.sin(t * 2.2) * 1.6 - 1.2;
+    target.eyeScale = 1.08;
+    return;
+  }
+  if (prop === "bolt") {
+    target.eyeMode = "round";
+    target.eyeScale = 1.16;
+    target.tsq = -0.18 + Math.sin(t * 14) * 0.05;
+    target.ty = -3.4;
+    target.tgy = -2.2;
+    return;
+  }
+  if (prop === "zzz") {
+    target.eyeMode = "sleep";
+    target.tx = 0;
+    target.ty = 2.4 + Math.sin(t * 0.95) * 1.2;
+    target.trot = -3.2 + Math.sin(t * 0.75) * 1.6;
+    target.tsq = 0.1 + Math.sin(t * 0.95) * 0.06;
+    target.tgx = 0;
+    target.tgy = 1.6;
+    target.breath = Math.sin(t * 0.95) * 1.15;
+    return;
+  }
+  if (prop === "coffee") {
+    target.lidL = Math.min(target.lidL, 0.82);
+    target.lidR = Math.min(target.lidR, 0.82);
+    target.trot = Math.sin(t * 1.2) * 2.6;
+    return;
+  }
+  if (prop === "magnifier") {
+    target.tgx = 4.6 + Math.sin(t * 2.3) * 2.2;
+    target.tgy = 2.4;
+    target.trot = 3.8 + Math.sin(t * 2.3) * 2.5;
+  }
 }
 
 function computePoseTarget(
   state: LivingCultureState,
+  prop: LivingCultureProp | null,
+  culture: ResolvedLivingCulture,
   t: number,
   elapsed: number,
-  lid: number,
+  lidL: number,
+  lidR: number,
 ): PoseTarget {
+  const { buoyancy, elasticity } = culture.physics;
+  let target: PoseTarget;
   switch (state) {
     case "ready":
-      return readyPose(t, lid);
+      target = readyPose(t, lidL, lidR, buoyancy);
+      break;
     case "working":
-      return workingPose(t, lid);
+      target = workingPose(t, elapsed, lidL, lidR, elasticity);
+      break;
     case "thinking":
-      return thinkingPose(t, lid);
+      target = thinkingPose(t, lidL, lidR, buoyancy);
+      break;
     case "waiting":
-      return waitingPose(t, lid);
+      target = waitingPose(t, culture.phaseSeed, lidL, lidR, buoyancy);
+      break;
     case "blocked":
-      return blockedPose(t, elapsed);
+      target = blockedPose(t, elapsed, elasticity);
+      break;
     case "done":
-      return donePose(t, elapsed);
+      target = donePose(t, elapsed, culture.phaseSeed, buoyancy, elasticity);
+      break;
   }
+  applyPropActing(target, prop, t);
+  return target;
 }
 
 function applyGazeOverrides(
   target: PoseTarget,
   state: LivingCultureState,
+  prop: LivingCultureProp | null,
   externalGaze: number | null,
   followPointer: boolean,
   svg: SVGSVGElement,
 ) {
-  if (state === "blocked" || state === "done") return;
+  if (state === "blocked" || state === "done" || prop === "zzz" || prop === "heart") return;
   if (externalGaze !== null) {
     target.tgx = externalGaze * 6.8;
     target.tgy = 4.2;
-    target.trot = externalGaze * 5.2;
+    target.trot = externalGaze * 5.8;
     target.tsq = -Math.abs(externalGaze) * 0.14;
     return;
   }
@@ -317,11 +349,9 @@ function applyGazeOverrides(
   const dy = pointerState.y - (rect.top + rect.height / 2);
   const dist = Math.hypot(dx, dy) || 1;
   const pull = Math.min(1, dist / 220);
-  const nx = (dx / dist) * pull;
-  const ny = (dy / dist) * pull;
-  target.tgx = target.tgx * 0.3 + nx * 5.4;
-  target.tgy = target.tgy * 0.3 + ny * 3.8;
-  target.trot += nx * 3.2;
+  target.tgx = target.tgx * 0.25 + (dx / dist) * pull * 5.6;
+  target.tgy = target.tgy * 0.25 + (dy / dist) * pull * 3.8;
+  target.trot += (dx / dist) * pull * 3.6;
 }
 
 interface SpringAxis {
@@ -336,6 +366,7 @@ interface CulturePlaybackInstance {
 export interface LivingCultureController {
   update(options: {
     state: LivingCultureState;
+    prop: LivingCultureProp | null;
     animated: boolean;
     trackCursor: boolean;
     externalGaze: number | null;
@@ -362,9 +393,7 @@ function handlePointerLeave() {
 }
 
 function handleVisibilityChange() {
-  if (typeof document !== "undefined" && !document.hidden) {
-    wakeScheduler();
-  }
+  if (typeof document !== "undefined" && !document.hidden) wakeScheduler();
 }
 
 function attachGlobalListeners() {
@@ -425,18 +454,64 @@ function stepAxis(
 
 const STATIC_POSES: Record<
   LivingCultureState,
-  { bodyY: number; rot: number; sq: number; gazeX: number; gazeY: number; eyeMode: EyeMode }
+  {
+    bodyY: number;
+    rot: number;
+    sq: number;
+    gazeX: number;
+    gazeY: number;
+    lidL: number;
+    lidR: number;
+    eyeMode: EyeMode;
+  }
 > = {
-  ready: { bodyY: 0, rot: 0, sq: 0, gazeX: 0, gazeY: 0, eyeMode: "round" },
-  working: { bodyY: 0, rot: 0, sq: 0, gazeX: 0, gazeY: 0, eyeMode: "round" },
-  waiting: { bodyY: 0, rot: 0, sq: 0, gazeX: 0, gazeY: 0, eyeMode: "round" },
-  thinking: { bodyY: 0, rot: -3, sq: 0, gazeX: 3, gazeY: -4, eyeMode: "round" },
-  blocked: { bodyY: 2.5, rot: 0, sq: 0.15, gazeX: 0, gazeY: 2, eyeMode: "cross" },
-  done: { bodyY: 0, rot: 0, sq: 0, gazeX: 0, gazeY: 0, eyeMode: "smile" },
+  ready: { bodyY: 0, rot: 0, sq: 0, gazeX: 0, gazeY: 0, lidL: 1, lidR: 1, eyeMode: "round" },
+  working: { bodyY: 0, rot: 0, sq: 0, gazeX: 0, gazeY: 0, lidL: 1, lidR: 1, eyeMode: "round" },
+  waiting: { bodyY: 0, rot: 0, sq: 0, gazeX: 0, gazeY: 0, lidL: 1, lidR: 1, eyeMode: "round" },
+  thinking: {
+    bodyY: 0,
+    rot: -4.5,
+    sq: 0,
+    gazeX: 3.5,
+    gazeY: -4.2,
+    lidL: 0.78,
+    lidR: 1,
+    eyeMode: "round",
+  },
+  blocked: { bodyY: 2.5, rot: 0, sq: 0.15, gazeX: 0, gazeY: 2, lidL: 1, lidR: 1, eyeMode: "cross" },
+  done: { bodyY: 0, rot: 0, sq: 0, gazeX: 0, gazeY: 0, lidL: 1, lidR: 1, eyeMode: "smile" },
 };
+
+export function resolveStaticEyeMode(
+  state: LivingCultureState,
+  prop: LivingCultureProp | null,
+): EyeMode {
+  if (prop === "zzz") return "sleep";
+  if (prop === "heart") return "smile";
+  if (prop === "bolt") return "round";
+  return STATIC_POSES[state].eyeMode;
+}
 
 function isDocumentHidden(): boolean {
   return typeof document !== "undefined" && document.hidden;
+}
+
+function applyObjectDomTransform(
+  objNode: SVGGElement | null,
+  prop: LivingCultureProp | null,
+  frame: { opacity: number; dx: number; dy: number; rot: number; scale: number },
+): void {
+  if (!objNode) return;
+  if (!prop || frame.opacity <= 0.01) {
+    objNode.setAttribute("opacity", "0");
+    return;
+  }
+  const [ax, ay] = PROP_ANCHOR_COORDS[prop];
+  objNode.setAttribute("opacity", frame.opacity.toFixed(2));
+  objNode.setAttribute(
+    "transform",
+    `translate(${(ax + frame.dx).toFixed(2)} ${(ay + frame.dy).toFixed(2)}) rotate(${frame.rot.toFixed(2)}) scale(${frame.scale.toFixed(3)}) translate(${(-ax).toFixed(2)} ${(-ay).toFixed(2)})`,
+  );
 }
 
 export function bindLivingCulturePlayback(
@@ -444,6 +519,7 @@ export function bindLivingCulturePlayback(
   culture: ResolvedLivingCulture,
   initial: {
     state: LivingCultureState;
+    prop: LivingCultureProp | null;
     animated: boolean;
     trackCursor: boolean;
     externalGaze: number | null;
@@ -454,14 +530,18 @@ export function bindLivingCulturePlayback(
   const eyeLeft = svg.querySelector<SVGGElement>(".yg-lc-eye-l");
   const eyeRight = svg.querySelector<SVGGElement>(".yg-lc-eye-r");
   const eyesRoot = svg.querySelector<SVGGElement>(".yg-lc-eyes");
+  const shadowNode = svg.querySelector<SVGEllipseElement>(".yg-lc-shadow");
   if (!bodyNode || !contourNode || !eyeLeft || !eyeRight || !eyesRoot) return undefined;
   const body = bodyNode;
   const contour = contourNode;
   const leftEye = eyeLeft;
   const rightEye = eyeRight;
   const eyes = eyesRoot;
+  const propSlots = queryPropSlots(svg);
+  const propCache: string[] = Array.from({ length: propSlots.length }, () => "");
 
   const [ex, ey] = culture.eyeCenter;
+  const { agility, shadowRx } = culture.physics;
   const halfSpacing = 8.75;
   const media =
     typeof window !== "undefined" && typeof window.matchMedia === "function"
@@ -475,42 +555,67 @@ export function bindLivingCulturePlayback(
     sq: { x: 0, v: 0 },
     gazeX: { x: 0, v: 0 },
     gazeY: { x: 0, v: 0 },
-    lid: { x: 1, v: 0 },
+    lidL: { x: 1, v: 0 },
+    lidR: { x: 1, v: 0 },
+    eyeScale: { x: 1, v: 0 },
+    secondary: { x: 0, v: 0 },
   };
 
   let curState = initial.state;
+  let curProp = initial.prop;
+  let prevProp: LivingCultureProp | null = null;
   let animated = initial.animated;
   let trackCursor = initial.trackCursor;
   let externalGaze = initial.externalGaze;
   let hovered = false;
   let visible = true;
   let stateStart = typeof performance !== "undefined" ? performance.now() : 0;
-  let nextBlinkAt = stateStart + 1600 + ((culture.phaseSeed * 317) % 2400);
+  let pokeStart: number | null = null;
+  let pokeDir = 1;
+  let nextBlinkAt = stateStart + 1500 + ((culture.phaseSeed * 317) % 2300);
+  let blinkStartAt = 0;
   let blinkEndAt = 0;
 
+  function applyShadow() {
+    if (!shadowNode) return;
+    const lift = Math.max(-16, Math.min(8, sp.bodyY.x));
+    const scale = Math.max(0.54, Math.min(1.24, 1 + lift * 0.028 + sp.sq.x * 0.34));
+    const opacity = Math.max(0.035, Math.min(0.14, 0.095 + lift * 0.004 + sp.sq.x * 0.04));
+    shadowNode.setAttribute("cx", (50 + sp.bodyX.x * 0.55).toFixed(1));
+    shadowNode.setAttribute("rx", (shadowRx * scale).toFixed(1));
+    shadowNode.setAttribute("ry", (3.2 * Math.sqrt(scale)).toFixed(2));
+    shadowNode.setAttribute("fill-opacity", opacity.toFixed(3));
+  }
+
   function applyPose(breath: number, wave: number, eyeMode: EyeMode) {
-    contour.setAttribute("d", livingCultureContourPath(culture.form, breath, wave, sp.sq.x));
+    contour.setAttribute(
+      "d",
+      livingCultureContourPath(culture.form, breath, wave, sp.sq.x, sp.secondary.x),
+    );
     const sx = 1 + sp.sq.x * 0.14;
     const sy = 1 / sx;
     body.setAttribute(
       "transform",
       `translate(50 56) translate(${sp.bodyX.x.toFixed(2)} ${sp.bodyY.x.toFixed(2)}) rotate(${sp.rot.x.toFixed(2)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(-50 -56)`,
     );
-    const lidY = Math.max(0.06, Math.min(1.18, sp.lid.x));
+    const esc = Math.max(0.86, Math.min(1.18, sp.eyeScale.x));
+    const lidLY = Math.max(0.06, Math.min(1.18, sp.lidL.x)) * esc;
+    const lidRY = Math.max(0.06, Math.min(1.18, sp.lidR.x)) * esc;
     const gx = sp.gazeX.x;
     const gy = sp.gazeY.x;
     leftEye.setAttribute(
       "transform",
-      `translate(${(ex - halfSpacing + gx).toFixed(2)} ${(ey + gy).toFixed(2)}) scale(1 ${lidY.toFixed(3)})`,
+      `translate(${(ex - halfSpacing + gx).toFixed(2)} ${(ey + gy).toFixed(2)}) scale(${esc.toFixed(3)} ${lidLY.toFixed(3)})`,
     );
     rightEye.setAttribute(
       "transform",
-      `translate(${(ex + halfSpacing + gx).toFixed(2)} ${(ey + gy).toFixed(2)}) scale(1 ${lidY.toFixed(3)})`,
+      `translate(${(ex + halfSpacing + gx).toFixed(2)} ${(ey + gy).toFixed(2)}) scale(${esc.toFixed(3)} ${lidRY.toFixed(3)})`,
     );
     eyes.dataset.eyeMode = eyeMode;
+    applyShadow();
   }
 
-  function applyStaticPose(state: LivingCultureState) {
+  function applyStaticPose(state: LivingCultureState, prop: LivingCultureProp | null) {
     const pose = STATIC_POSES[state];
     sp.bodyX.x = 0;
     sp.bodyY.x = pose.bodyY;
@@ -518,40 +623,86 @@ export function bindLivingCulturePlayback(
     sp.sq.x = pose.sq;
     sp.gazeX.x = pose.gazeX;
     sp.gazeY.x = pose.gazeY;
-    sp.lid.x = 1;
-    applyPose(0, 0, pose.eyeMode);
+    sp.lidL.x = pose.lidL;
+    sp.lidR.x = pose.lidR;
+    sp.eyeScale.x = prop === "bolt" ? 1.14 : 1;
+    sp.secondary.x = 0;
+    applyPose(0, 0, resolveStaticEyeMode(state, prop));
+    const objNode = svg.querySelector<SVGGElement>(".yg-lc-obj");
+    applyObjectDomTransform(objNode, prop, {
+      opacity: prop ? 1 : 0,
+      dx: 0,
+      dy: 0,
+      rot: 0,
+      scale: 1,
+    });
+    if (propSlots.length > 0) {
+      applyPropSpecsToDom(propSlots, computeStaticPropSpecs(state, prop), propCache);
+    }
   }
 
-  function nextBlinkLid(now: number, t: number): number {
-    if (curState === "done" || curState === "blocked") return 1;
-    if (now >= nextBlinkAt) {
-      blinkEndAt = now + 125;
-      const isDouble = Math.sin(t * 7.3) > 0.55;
-      nextBlinkAt = now + (isDouble ? 240 : 2600 + ((culture.phaseSeed * 137 + now * 0.3) % 2800));
+  function nextBlinkLids(now: number, t: number): readonly [number, number] {
+    if (curState === "done" || curState === "blocked" || curProp === "zzz" || curProp === "heart") {
+      return [1, 1];
     }
-    return now < blinkEndAt ? 0.08 : 1;
+    if (now >= nextBlinkAt) {
+      blinkStartAt = now;
+      blinkEndAt = now + 130;
+      const isDouble = Math.sin(t * 7.3) > 0.52;
+      nextBlinkAt = now + (isDouble ? 245 : 2500 + ((culture.phaseSeed * 137 + now * 0.3) % 2700));
+    }
+    if (now < blinkEndAt) {
+      return [0.08, now >= blinkStartAt + 14 ? 0.08 : 0.45];
+    }
+    return [1, 1];
   }
 
   const instance: CulturePlaybackInstance = {
     step(now, dt) {
-      if (!visible || isDocumentHidden() || !animated || media?.matches) {
-        return false;
-      }
+      if (!visible || isDocumentHidden() || !animated || media?.matches) return false;
 
       const t = (now + culture.phaseSeed * 1000) / 1000;
-      const elapsed = (now - stateStart) / 1000;
-      const target = computePoseTarget(curState, t, elapsed, nextBlinkLid(now, t));
-      applyGazeOverrides(target, curState, externalGaze, trackCursor || hovered, svg);
+      const elapsed = Math.max(0, (now - stateStart) / 1000);
+      const [blinkL, blinkR] = nextBlinkLids(now, t);
+      const target = computePoseTarget(curState, curProp, culture, t, elapsed, blinkL, blinkR);
+      applyGazeOverrides(target, curState, curProp, externalGaze, trackCursor || hovered, svg);
 
-      stepAxis(sp.bodyX, target.tx, 150, 18, dt);
-      stepAxis(sp.bodyY, target.ty, 180, 18, dt);
-      stepAxis(sp.rot, target.trot, 140, 17, dt);
-      stepAxis(sp.sq, target.tsq, 220, 20, dt);
-      stepAxis(sp.gazeX, target.tgx, 120, 16, dt);
-      stepAxis(sp.gazeY, target.tgy, 120, 16, dt);
-      stepAxis(sp.lid, target.lid, 480, 28, dt);
+      const k = agility;
+      stepAxis(sp.bodyX, target.tx, 155 * k, 18 * Math.sqrt(k), dt);
+      stepAxis(sp.bodyY, target.ty, 190 * k, 18 * Math.sqrt(k), dt);
+      stepAxis(sp.rot, target.trot, 145 * k, 16.5 * Math.sqrt(k), dt);
+      stepAxis(sp.sq, target.tsq, 235 * k, 19.5 * Math.sqrt(k), dt);
+      stepAxis(sp.gazeX, target.tgx, 145, 17, dt);
+      stepAxis(sp.gazeY, target.tgy, 145, 17, dt);
+      stepAxis(sp.lidL, target.lidL, 500, 29, dt);
+      stepAxis(sp.lidR, target.lidR, 500, 29, dt);
+      stepAxis(sp.eyeScale, target.eyeScale, 240, 22, dt);
+
+      const secTarget = Math.max(-1.2, Math.min(1.2, -sp.bodyX.v * 0.035 - sp.rot.v * 0.015));
+      stepAxis(sp.secondary, secTarget, 85, 10.5, dt);
 
       applyPose(target.breath, target.wave, target.eyeMode);
+
+      const objNode = svg.querySelector<SVGGElement>(".yg-lc-obj");
+      if (objNode) {
+        const objFrame = computeObjectMotion(curProp, curState, elapsed, t, culture.phaseSeed);
+        applyObjectDomTransform(objNode, curProp, objFrame);
+      }
+
+      if (propSlots.length > 0) {
+        const pokeElapsed = pokeStart === null ? null : Math.max(0, (now - pokeStart) / 1000);
+        if (pokeElapsed !== null && pokeElapsed >= 0.36) pokeStart = null;
+        const specs = computeAnimatedPropSpecs(
+          curState,
+          curProp,
+          prevProp,
+          elapsed,
+          now,
+          culture.phaseSeed,
+          pokeElapsed,
+        );
+        applyPropSpecsToDom(propSlots, specs, propCache);
+      }
       return true;
     },
   };
@@ -568,9 +719,7 @@ export function bindLivingCulturePlayback(
   }
 
   const onReducedMotionChange = () => {
-    if (media?.matches) {
-      applyStaticPose(curState);
-    }
+    if (media?.matches) applyStaticPose(curState, curProp);
     syncMembership();
   };
   media?.addEventListener("change", onReducedMotionChange);
@@ -585,37 +734,51 @@ export function bindLivingCulturePlayback(
   observer?.observe(svg);
 
   if (!animated || media?.matches) {
-    applyStaticPose(curState);
+    applyStaticPose(curState, curProp);
   }
   syncMembership();
 
+  function isPlaybackPaused(): boolean {
+    return !animated || Boolean(media?.matches);
+  }
+
+  function applyTransition(nextState: LivingCultureState, nextProp: LivingCultureProp | null) {
+    prevProp = curProp;
+    curState = nextState;
+    curProp = nextProp;
+    stateStart = typeof performance !== "undefined" ? performance.now() : 0;
+    sp.sq.v += nextState === "done" ? 3.8 : 2.3;
+  }
+
   return {
     update(next) {
-      const stateChanged = next.state !== curState;
+      const changed = next.state !== curState || next.prop !== curProp;
       const wasAnimated = animated;
-      curState = next.state;
       animated = next.animated;
       trackCursor = next.trackCursor;
       externalGaze = next.externalGaze;
-      if (stateChanged) {
-        stateStart = typeof performance !== "undefined" ? performance.now() : 0;
-        sp.sq.v += next.state === "done" ? 3.5 : 2.2;
-      }
-      if (!animated || media?.matches) {
-        if (stateChanged || wasAnimated) applyStaticPose(curState);
+      if (changed) applyTransition(next.state, next.prop);
+      if (isPlaybackPaused() && (changed || wasAnimated)) {
+        applyStaticPose(curState, curProp);
       }
       syncMembership();
     },
     poke(strength = 1) {
-      if (!animated || media?.matches) return;
-      sp.sq.v += 3.2 * strength;
-      sp.bodyY.v -= 18 * strength;
+      if (isPlaybackPaused()) return;
+      pokeDir = -pokeDir;
+      sp.sq.v += 4.2 * strength;
+      sp.bodyY.v -= 26 * strength;
+      sp.rot.v += pokeDir * 48 * strength;
+      sp.eyeScale.v += 2.6 * strength;
+      sp.secondary.v -= pokeDir * 6.5 * strength;
+      pokeStart = typeof performance !== "undefined" ? performance.now() : 0;
       wakeScheduler();
     },
     setHovered(flag) {
       hovered = flag;
-      if (flag && animated && !media?.matches) {
-        sp.sq.v += 1.5;
+      if (flag && !isPlaybackPaused()) {
+        sp.sq.v += 1.8;
+        sp.eyeScale.v += 0.9;
         wakeScheduler();
       }
     },

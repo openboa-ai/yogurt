@@ -36,7 +36,10 @@
   border-radius: var(--yg-radius-panel);
   background: var(--yg-field);
 }
-.guide-proof[data-ink] { background: light-dark(var(--boa-color-slate-950), var(--yg-surface)); }
+.guide-proof[data-ink] {
+  background: light-dark(var(--boa-color-neutral-850), var(--yg-surface));
+  color: light-dark(var(--boa-color-neutral-100), var(--yg-text));
+}
 .guide-editorial .guide-palette-heading { grid-template-columns: minmax(0, 1fr) minmax(9rem, 13rem); align-items: end; }
 .guide-editorial .guide-palette-selection {
   grid-template-columns: minmax(0, 1fr) auto;

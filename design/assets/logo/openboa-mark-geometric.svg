@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" role="img" aria-label="OpenBoa">
   <title>OpenBoa</title>
-  <style>:root{color:#141414}@media(prefers-color-scheme:dark){:root{color:#EFEFEF}}</style>
+  <style>:root{color:#1A1A18}@media(prefers-color-scheme:dark){:root{color:#ECECE9}}</style>
   <circle cx="26.15" cy="10.25" r="1.45" fill="currentColor" fill-opacity="0.34"/>
   <circle cx="34.10" cy="10.25" r="1.45" fill="currentColor" fill-opacity="0.34"/>
   <circle cx="42.05" cy="10.25" r="1.45" fill="currentColor" fill-opacity="0.34"/>

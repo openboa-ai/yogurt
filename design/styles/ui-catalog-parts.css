@@ -1074,8 +1074,8 @@
   }
   .yg-calendar-day[data-today]:not([data-selected]):not([aria-selected="true"]) {
     font-weight: var(--boa-weight-semibold);
+    background: var(--yg-brand-soft);
     color: var(--yg-brand-ink);
-    box-shadow: inset 0 0 0 1px var(--yg-brand);
   }
   .yg-calendar-day:disabled,
   .yg-calendar-day[data-disabled],

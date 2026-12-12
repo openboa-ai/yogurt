@@ -18,6 +18,7 @@ type Box = HTMLAttributes<HTMLDivElement>;
 export declare function cx(...values: (string | undefined | false)[]): string;
 export type CssVars = Record<`--${string}`, string | number | undefined>;
 export declare function cssVars(vars: CssVars, base?: CSSProperties): CSSProperties;
+export { runViewportShutter, type ViewportShutterOptions, } from "./bayer-shutter.js";
 export { advanceSprings, playSprings, SPRING_PRESETS, type Spring, type SpringPresetName, snap, spring, springPreset, } from "./spring-motion.js";
 export declare function Yogurt({ appearance, material, density, contrast, marketConvention, className, ...props }: Box & {
     appearance?: Appearance;
@@ -39,7 +40,7 @@ type TextProps = ((ComponentProps<"span"> & {
 };
 export declare function Text({ as, variant, mono, tabular, className, ...props }: TextProps): import("react").DetailedReactHTMLElement<{
     className: string;
-    "data-type": "help" | "cap" | "body" | "label" | "meta" | "reading";
+    "data-type": "body" | "label" | "meta" | "help" | "cap" | "reading";
     "data-mono": string | undefined;
     "data-tabular": string | undefined;
     ref?: import("react").Ref<HTMLSpanElement> | undefined;
@@ -327,7 +328,7 @@ export declare function Text({ as, variant, mono, tabular, className, ...props }
 export declare function Heading({ level, className, ...props }: HTMLAttributes<HTMLHeadingElement> & {
     level?: 1 | 2 | 3 | 4 | 5 | 6;
 }): import("react").DetailedReactHTMLElement<{
-    "data-level": 1 | 4 | 2 | 3 | 5 | 6;
+    "data-level": 2 | 4 | 6 | 3 | 1 | 5;
     className: string;
     defaultChecked?: boolean | undefined;
     defaultValue?: string | number | readonly string[] | undefined;

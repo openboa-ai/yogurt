@@ -175,9 +175,12 @@ async function checkGuide(browser, width) {
     await cover.getByText(/a UI SDK for browsers and desktop WebViews/).waitFor();
     const coverMarks = await cover
       .locator(".yg-mark")
-      .evaluateAll((marks) => marks.map((mark) => mark.getAttribute("src")));
+      .evaluateAll((marks) => marks.map((mark) => mark.getAttribute("data-project")));
     assert.equal(coverMarks.length, 1, "the original artwork has one position on the cover");
-    assert.equal(coverMarks[0], await page.locator(".guide-identity .yg-mark").getAttribute("src"));
+    assert.equal(
+      coverMarks[0],
+      await page.locator(".guide-identity .yg-mark").getAttribute("data-project"),
+    );
     assert.equal(await cover.locator(".guide-brand-title .yg-mark").count(), 0);
     const familyMarks = page.locator("#family .yg-mark");
     assert.equal(await familyMarks.count(), 4);

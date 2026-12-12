@@ -2,6 +2,7 @@ import {
   AgentAvatar,
   ButtonGroup,
   Card,
+  type DualFace,
   type GazeState,
   Inline,
   LIVING_CULTURE_FORMS,
@@ -50,6 +51,7 @@ const states = [
 
 function ProjectEmoji() {
   const [ink, setInk] = useState("paper");
+  const [face, setFace] = useState<DualFace>("geometric");
   return (
     <Stack gap={16}>
       <Inline gap={16}>
@@ -62,6 +64,17 @@ function ProjectEmoji() {
           value={ink}
           onValueChange={setInk}
         />
+        <SegmentedControl
+          label="Mark face"
+          options={[
+            { id: "organic", label: "Organic solid" },
+            { id: "geometric", label: "Optical pattern" },
+          ]}
+          value={face}
+          onValueChange={(next) => {
+            if (next === "organic" || next === "geometric") setFace(next);
+          }}
+        />
       </Inline>
       <GuideGrid>
         {ids.map((id) => {
@@ -72,17 +85,20 @@ function ProjectEmoji() {
               <Stack gap={12}>
                 <Surface className="guide-proof" data-ink={ink === "ink" || undefined}>
                   <Stack gap={8}>
-                    <ProjectMark project={id} size={96} label="" />
+                    <ProjectMark project={id} face={face} size={96} label="" />
                     <Inline gap={8}>
                       {[16, 24, 32].map((size) => (
-                        <ProjectMark key={size} project={id} size={size} label="" />
+                        <ProjectMark key={size} project={id} face={face} size={size} label="" />
                       ))}
                     </Inline>
                   </Stack>
                 </Surface>
                 <Inline gap={12}>
                   <Link href={`/assets/projects/${id}.svg`} download>
-                    SVG
+                    Organic SVG
+                  </Link>
+                  <Link href={`/assets/projects/${id}-geometric.svg`} download>
+                    Optical SVG
                   </Link>
                   <Link href={`/assets/projects/${id}.png`} download>
                     PNG
@@ -200,15 +216,17 @@ export function DesignSources() {
       </GuideSection>
       <GuideSection id="agents" title="Living cultures">
         <Text>
-          Six organic soft-body forms paired with six mineral pigments form 36 deterministic unnamed
-          living cultures with 120fps physics and zero hardcoded character names.
+          Twelve sculptural organic soft-body forms paired with eight calibrated mineral pigments
+          form {LIVING_CULTURE_FORMS.length * LIVING_CULTURE_PIGMENTS.length} deterministic unnamed
+          living cultures—keeping permanent organic solid silhouettes while active states and done
+          celebrations shutter in around the periphery as optical props.
         </Text>
         <Inline gap={16}>
           {LIVING_CULTURE_FORMS.map((form, idx) => (
             <AgentAvatar
               key={form}
               form={form}
-              pigment={LIVING_CULTURE_PIGMENTS[idx] ?? "sage"}
+              pigment={LIVING_CULTURE_PIGMENTS[idx % LIVING_CULTURE_PIGMENTS.length] ?? "sage"}
               size={44}
               state="ready"
               label={form}
@@ -216,7 +234,10 @@ export function DesignSources() {
           ))}
         </Inline>
         <Inline gap={16}>
-          <Link href="/agents">Open the 6×6 living culture gallery</Link>
+          <Link href="/agents">
+            Open the {LIVING_CULTURE_FORMS.length}×{LIVING_CULTURE_PIGMENTS.length} living culture
+            gallery
+          </Link>
         </Inline>
       </GuideSection>
       <GuideSection id="motion" title="Agent motion">
@@ -234,10 +255,10 @@ export function DesignSources() {
           on each row.
         </Text>
         <GuideGrid>
-          <Card title="6×6 Living culture matrix">
+          <Card title="12×8 Living culture matrix">
             <Text variant="help">
-              Every host seed hashes cleanly across 6 organic silhouettes and 6 mineral pigments
-              with guaranteed WCAG AA eye contrast.
+              Every host seed hashes cleanly across 12 sculptural organic silhouettes and 8 matte
+              mineral pigments with guaranteed WCAG AA eye contrast.
             </Text>
           </Card>
           <Table caption="Composable culture dimensions">

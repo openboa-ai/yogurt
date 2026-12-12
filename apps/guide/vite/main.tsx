@@ -1,6 +1,7 @@
 import {
   ActionMenu,
   Button,
+  CausalShutter,
   Dialog,
   EmptyResult,
   IconButton,
@@ -11,6 +12,7 @@ import {
   Navbar,
   PageHeader,
   ProjectMark,
+  runViewportShutter,
   ScrollArea,
   SearchField,
   SegmentedControl,
@@ -28,6 +30,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import "../../../design/styles/brand.css";
 import "../../../design/styles/ui.css";
@@ -302,6 +305,7 @@ function Guide() {
   const [menu, setMenu] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [navMarkSweep, setNavMarkSweep] = useState(0);
   const url = resolveLocationUrl(href);
   const page = matchGuidePath(url.pathname);
   const id = page?.id ?? "missing";
@@ -374,12 +378,28 @@ function Guide() {
 
   function toggleAppearance() {
     const next = appearance === "dark" ? "light" : "dark";
-    setAppearance(next);
     try {
       localStorage.setItem("yogurt-guide-appearance", next);
     } catch {
       /* The current session retains the selection. */
     }
+    runViewportShutter(
+      () => {
+        document.documentElement.dataset.appearance = next;
+        flushSync(() => setAppearance(next));
+      },
+      { direction: next === "dark" ? "rtl" : "ltr", durationMs: 460 },
+    );
+  }
+
+  function changeMaterial(nextMaterial: SurfaceMaterial) {
+    if (nextMaterial === material) return;
+    runViewportShutter(
+      () => {
+        flushSync(() => setMaterial(nextMaterial));
+      },
+      { direction: "ltr", durationMs: 380 },
+    );
   }
 
   const active = page?.parent ?? id;
@@ -399,8 +419,20 @@ function Guide() {
           expanded={menu}
           onExpandedChange={setMenu}
           identity={
-            <Link href="/" className="guide-identity" aria-label="Yogurt home">
-              <ProjectMark project="yogurt" label="" size={24} />
+            <Link
+              href="/"
+              className="guide-identity"
+              aria-label="Yogurt home"
+              onClick={() => setNavMarkSweep((n) => n + 1)}
+            >
+              <ProjectMark
+                project="yogurt"
+                face="geometric"
+                entryDelayMs={280}
+                sweepNonce={navMarkSweep}
+                label=""
+                size={24}
+              />
               Yogurt
             </Link>
           }
@@ -421,7 +453,7 @@ function Guide() {
                   value={material}
                   onValueChange={(next) => {
                     const matched = materials.find((item) => item.id === next);
-                    if (matched) setMaterial(matched.id);
+                    if (matched) changeMaterial(matched.id);
                   }}
                   options={[...materials]}
                 />
@@ -434,7 +466,7 @@ function Guide() {
                   items={[...materials]}
                   onSelect={(next) => {
                     const matched = materials.find((item) => item.id === next);
-                    if (matched) setMaterial(matched.id);
+                    if (matched) changeMaterial(matched.id);
                   }}
                 />
               </span>
@@ -449,21 +481,23 @@ function Guide() {
         />
       </div>
       <div id="guide-content" className="guide-content" tabIndex={-1}>
-        <Suspense
-          fallback={
-            <Text className="guide-loading" role="status">
-              Loading guide…
-            </Text>
-          }
-        >
-          <GuideContent
-            id={id}
-            appearance={appearance}
-            material={material}
-            onMaterialChange={setMaterial}
-            href={href}
-          />
-        </Suspense>
+        <CausalShutter mode="optical" triggerKey={url.pathname} decodeText={false}>
+          <Suspense
+            fallback={
+              <Text className="guide-loading" role="status">
+                Loading guide…
+              </Text>
+            }
+          >
+            <GuideContent
+              id={id}
+              appearance={appearance}
+              material={material}
+              onMaterialChange={changeMaterial}
+              href={href}
+            />
+          </Suspense>
+        </CausalShutter>
       </div>
       <Dialog title="Search Yogurt" open={searchOpen} onOpenChange={setSearchOpen}>
         <Stack gap={12}>

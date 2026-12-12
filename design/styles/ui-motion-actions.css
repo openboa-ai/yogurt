@@ -144,18 +144,18 @@
   }
 
   .yg-progress-segment[data-state="filled"] {
-    background: var(--yg-brand-ink);
+    background: var(--yg-brand);
   }
 
   .yg-progress-segment[data-state="active"] {
-    background: var(--yg-action-ink);
+    background: var(--yg-brand);
   }
 
   .yg-progress-track > span {
     display: block;
     block-size: 100%;
     border-radius: inherit;
-    background: var(--yg-brand-ink);
+    background: var(--yg-brand);
     transform: scaleX(var(--yg-progress-completion, 0));
     transform-origin: left center;
     transition: transform var(--yg-change, var(--yg-travel)) var(--yg-settle);

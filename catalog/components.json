@@ -1309,9 +1309,9 @@
     ],
     "family": "Identity & conversation",
     "module": "identity",
-    "description": "Unnamed composable 6x6 organic living culture avatar with 120fps soft-body physics and six causal states.",
+    "description": "Unnamed composable 12x8 organic living culture avatar with 120fps soft-body physics, permanent solid silhouette, and optical peripheral shutter props across six causal states.",
     "guidance": {
-      "useWhen": "Represent an autonomous worker deterministically across 6 organic forms and 6 mineral pigments with live state choreography.",
+      "useWhen": "Represent an autonomous worker deterministically across 12 sculptural organic forms and 8 matte mineral pigments (96 identities) with live state choreography and optical peripheral cues.",
       "combineWith": [
         "free-culture-tray",
         "agent-row",

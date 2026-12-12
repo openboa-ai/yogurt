@@ -12,5 +12,5 @@
       <circle cx="50" cy="50" r="5.09" fill="#000"/>
     </mask>
   </defs>
-  <rect x="8" y="8" width="84" height="84" rx="22" fill="#EB8434" mask="url(#openboa-asterisk-6)"/>
+  <rect x="8" y="8" width="84" height="84" rx="22" fill="#E27D31" mask="url(#openboa-asterisk-6)"/>
 </svg>

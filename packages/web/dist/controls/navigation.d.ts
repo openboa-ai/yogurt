@@ -25,7 +25,7 @@ export declare function SegmentedControl({ label, options, value, onValueChange,
     size?: "compact" | "regular";
     className?: string;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function Tabs({ label, items, value, onValueChange, presentation, className, }: {
+export declare function Tabs({ label, items, value, onValueChange, presentation, transition, className, }: {
     label: string;
     items: {
         id: string;
@@ -38,6 +38,7 @@ export declare function Tabs({ label, items, value, onValueChange, presentation,
     value: string;
     onValueChange: (id: string) => void;
     presentation?: "underline" | "pill" | "dock";
+    transition?: "optical" | "none";
     className?: string;
 }): import("react/jsx-runtime").JSX.Element;
 export declare function Pagination({ page, pages, onPageChange, label, }: {

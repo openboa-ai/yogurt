@@ -116,6 +116,14 @@ function resolveTokenColor(ref: RoleSpec): string {
   return palette[family]?.[step] ?? ref;
 }
 
+const BRAND_ORANGE = tokens.color.orange["500"];
+const BRAND_DAY_INK = tokens.color.orange["700"];
+const MATTE_CHARCOAL = tokens.color.neutral["850"];
+const MATTE_PORCELAIN = tokens.color.neutral["0"];
+const DANGER_FILL = tokens.color.red["500"];
+const SUCCESS_FILL = tokens.color.sage["600"];
+const WARNING_FILL = tokens.color.ochre["500"];
+
 const semanticRoleTiers = [
   {
     id: "tier-surfaces",
@@ -228,16 +236,15 @@ const semanticRoleTiers = [
         label: "Focus ring",
         token: "--yg-focus-ring",
         purpose:
-          "Pure achromatic Matte Carbon / Alabaster keyboard :focus-visible ring (≥ 3:1, zero colored borders)",
+          "Pure achromatic Matte Charcoal / Grey-White keyboard :focus-visible ring (≥ 3:1, zero colored borders)",
       },
     ],
   },
   {
     id: "tier-brand",
-    title: "Tier 4A · Monochrome ink, Matte Mandarin primary & mineral accent",
+    title: "Tier 4A · Monochrome ink, Matte Orange primary & mineral accent",
     caption: "Monochrome ink, primary brand and secondary accent bindings",
-    description:
-      "Monochrome Ink drives ordinary controls; Matte Mandarin (#EB8434) with Matte Carbon ink (#141414) carries one commitment action per decision zone; mineral Coral is strictly secondary.",
+    description: `Monochrome Ink drives ordinary controls; Matte Orange (${BRAND_ORANGE}) with Matte Charcoal ink (${MATTE_CHARCOAL}) carries one commitment action per decision zone, and all chromatic fills stay identical across Day and Night.`,
     roles: [
       {
         key: "inverse",
@@ -247,21 +254,19 @@ const semanticRoleTiers = [
       },
       {
         key: "action",
-        label: "Primary Matte Mandarin (Unified UI)",
+        label: "Primary Matte Orange (Unified UI)",
         token: "--yg-action",
-        purpose:
-          "Unified #EB8434 (orange.500) primary commitment fill paired strictly with #141414 Carbon Ink (6.92:1 AA+) across Day and Night",
+        purpose: `Unified ${BRAND_ORANGE} (orange.500) primary commitment fill paired strictly with ${MATTE_CHARCOAL} Matte Charcoal ink across Day and Night`,
       },
       {
         key: "brand-ink",
-        label: "Matte Mandarin Text & Links",
+        label: "Matte Orange Text & Links",
         token: "--yg-brand-ink",
-        purpose:
-          "Adaptive AA brand text (#A64B0C Day / #EB8434 Night) for links, labels and charts",
+        purpose: `Adaptive AA brand text (${BRAND_DAY_INK} Day / ${BRAND_ORANGE} Night) for links, labels and charts`,
       },
       {
         key: "action-soft",
-        label: "Mandarin soft well",
+        label: "Orange soft well",
         token: "--yg-action-soft",
         purpose: "Tinted brand badges and selected accents (zero colored border)",
       },
@@ -284,13 +289,19 @@ const semanticRoleTiers = [
     title: "Tier 4B · Operational status signals",
     caption: "Operational status signal bindings",
     description:
-      "Operational semantics stay strictly separate from brand color so verification, warnings and destructive errors read unambiguously.",
+      "Operational semantics stay strictly separate from brand color: unified Day/Night matte enamel fills for buttons, dots and bars paired with adaptive AA inline text.",
     roles: [
       {
+        key: "success-fill",
+        label: "Success fill (Unified)",
+        token: "--yg-success-fill",
+        purpose: `Identical Day/Night Matte Botanical Sage (${SUCCESS_FILL}) fill paired with ${MATTE_PORCELAIN} ink`,
+      },
+      {
         key: "success",
-        label: "Success",
+        label: "Success text",
         token: "--yg-success",
-        purpose: "Verified readings, live runtime and confirmed state",
+        purpose: "Adaptive AA text for verified readings, live runtime and confirmed state",
       },
       {
         key: "success-soft",
@@ -299,10 +310,16 @@ const semanticRoleTiers = [
         purpose: "Soft positive badge and notice fill",
       },
       {
+        key: "warning-fill",
+        label: "Warning fill (Unified)",
+        token: "--yg-warning-fill",
+        purpose: `Identical Day/Night Matte Signal Ochre (${WARNING_FILL}) fill paired with ${MATTE_CHARCOAL} ink`,
+      },
+      {
         key: "warning",
-        label: "Warning",
+        label: "Warning text",
         token: "--yg-warning",
-        purpose: "Flagged gates and items needing attention",
+        purpose: "Adaptive AA text for flagged gates and items needing attention",
       },
       {
         key: "warning-soft",
@@ -311,10 +328,16 @@ const semanticRoleTiers = [
         purpose: "Soft caution badge and notice fill",
       },
       {
+        key: "danger-fill",
+        label: "Danger fill (Unified)",
+        token: "--yg-danger-fill",
+        purpose: `Identical Day/Night Matte Kiln Red (${DANGER_FILL}) destructive fill paired with ${MATTE_PORCELAIN} ink`,
+      },
+      {
         key: "danger",
-        label: "Danger",
+        label: "Danger text",
         token: "--yg-danger",
-        purpose: "Destructive actions and validation errors",
+        purpose: "Adaptive AA text for destructive labels and validation errors",
       },
       {
         key: "danger-soft",
@@ -330,7 +353,7 @@ const materialCards: readonly { id: Material; label: string; note: string }[] = 
   {
     id: "neutral",
     label: "Neutral (default)",
-    note: "Crisp alabaster light and deep carbon dark luminance ladder.",
+    note: "Glare-free matte grey-white Day and matte charcoal Night luminance ladder (zero #FFFFFF / #000000).",
   },
   {
     id: "paper",
@@ -355,9 +378,9 @@ function SemanticRoles() {
             <Stack gap={10}>
               <Inline justify="between" align="center" gap={8}>
                 <Text className="guide-tier-preview-title">
-                  {mode === "light" ? "Light · Alabaster" : "Dark · Carbon"}
+                  {mode === "light" ? "Day · Matte Grey-White" : "Night · Matte Charcoal"}
                 </Text>
-                <Badge tone="brand">Ink Blue signal</Badge>
+                <Badge tone="brand">Matte Orange primary</Badge>
               </Inline>
               <div className="guide-tier-surface-strip">
                 {(["canvas", "surface", "raised", "field", "hover"] as const).map((roleKey) => (
@@ -377,7 +400,7 @@ function SemanticRoles() {
               </div>
               <Inline gap={6}>
                 <Badge tone="brand">Primary brand</Badge>
-                <Badge tone="accent">Terracotta</Badge>
+                <Badge tone="accent">Mineral Coral</Badge>
                 <Badge tone="success">Verified</Badge>
                 <Badge tone="warning">Flagged</Badge>
                 <Badge tone="danger">Error</Badge>
@@ -533,7 +556,7 @@ function SemanticRoles() {
 }
 
 function Palette() {
-  const [{ family, step }, select] = useState({ family: "slate", step: "700" });
+  const [{ family, step }, select] = useState({ family: "orange", step: "500" });
   const name = `${family}.${step}`;
   const variable = `var(--boa-color-${family}-${step})`;
   return (
@@ -635,8 +658,8 @@ function Palette() {
 }
 
 const agents = [
-  { id: "014", name: "Kai", state: "Ready" },
-  { id: "021", name: "Sol", state: "Working" },
+  { id: "014", name: "Arch · Sage", state: "Ready" },
+  { id: "021", name: "Pear · Ochre", state: "Working" },
 ];
 function Roster() {
   const [query, setQuery] = useState("");
@@ -728,9 +751,9 @@ export function SystemGuide() {
       </GuideSection>
       <GuideSection id="semantic-roles" title="Semantic roles">
         <Text>
-          Four semantic tiers separate flat tonal surfaces, text and hairline borders, OpenBoa Ink
-          Blue primary brand plus Warm Terracotta secondary accents, and operational status signals
-          across Light and Dark appearances.
+          Four semantic tiers separate flat tonal surfaces, text and hairline borders, OpenBoa Matte
+          Orange primary plus Mineral Coral secondary accents, and unified Day/Night operational
+          status fills across Day and Night appearances.
         </Text>
         <SemanticRoles />
       </GuideSection>

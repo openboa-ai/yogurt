@@ -296,7 +296,7 @@
     color: var(--yg-muted);
   }
 
-  /* 5. CalibratedVernier — unboxed direct-edit radio dial + single #EB8434 needle */
+  /* 5. CalibratedVernier — unboxed direct-edit radio dial + single Matte Orange needle */
   .yg-vernier {
     display: grid;
     gap: var(--boa-space-8);

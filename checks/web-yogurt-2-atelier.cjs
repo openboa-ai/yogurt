@@ -171,6 +171,15 @@ const bundle = buildSync({
               />
               <output data-sci-value>{String(sciValue)}</output>
 
+              <CalibratedVernier
+                label="Sub-step vernier"
+                value={0.5}
+                min={0}
+                max={0.5}
+                step={1}
+                onValueChange={() => {}}
+              />
+
               <GuardbandTray
                 label="Nominal budget"
                 value={50}
@@ -263,6 +272,7 @@ const bundle = buildSync({
                 <Button size="compact" onClick={() => setDitherCount(c => c + 1)}>
                   Fire dither wipe
                 </Button>
+                <p data-oversized-text>{"Oversized payload text. ".repeat(16)}</p>
               </CausalShutter>
 
               <HoldButton
@@ -323,7 +333,8 @@ const bundle = buildSync({
 function isAchromaticRgb(str) {
   const m = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
   assert(m, `Expected rgb/rgba color, got ${str}`);
-  return Number(m[1]) === Number(m[2]) && Number(m[2]) === Number(m[3]);
+  const channels = [Number(m[1]), Number(m[2]), Number(m[3])];
+  return Math.max(...channels) - Math.min(...channels) <= 4;
 }
 
 (async () => {
@@ -346,11 +357,11 @@ function isAchromaticRgb(str) {
     for (const mode of ["light", "dark"]) {
       const root = page.locator(`[data-atelier-root="${mode}"]`);
 
-      // 1. Deterministic 6x6 Living Culture resolution + static eye modes
+      // 1. Deterministic 12x8 Living Culture resolution + static eye modes + optical peripheral props
       const resolved = JSON.parse(
         await root.locator("[data-resolved-check]").getAttribute("data-resolved-check"),
       );
-      assert.deepEqual(resolved, { deterministic: true, forms: 6, pigments: 6 });
+      assert.deepEqual(resolved, { deterministic: true, forms: 12, pigments: 8 });
       assert.equal(
         await root
           .locator('[aria-label="Blocked culture"] .yg-lc-eyes')
@@ -360,6 +371,12 @@ function isAchromaticRgb(str) {
       assert.equal(
         await root.locator('[aria-label="Done culture"] .yg-lc-eyes').getAttribute("data-eye-mode"),
         "smile",
+      );
+      assert.equal(await root.locator('[aria-label="Blocked culture"] .yg-lc-props').count(), 1);
+      assert.equal(
+        await root.locator('[aria-label="Static ready culture"] .yg-lc-prop[opacity="0"]').count(),
+        12,
+        `${mode} Ready culture must render zero active optical peripheral props`,
       );
       // Verify static (animated=false) avatar incurs zero per-frame DOM mutations alongside animated siblings
       const staticMutations = await root.locator('[aria-label="Blocked culture"]').evaluate(
@@ -399,7 +416,7 @@ function isAchromaticRgb(str) {
         `${mode} animated LivingCultureAvatar must not stack legacy CSS eye keyframes on top of soft-body engine`,
       );
 
-      // 2. BinaryGate toggle + #EB8434 armed dot + keyboard focus-visible ring + opaque disabled gate
+      // 2. BinaryGate toggle + #E27D31 armed dot + keyboard focus-visible ring + opaque disabled gate
       const gate = root.getByRole("switch", { name: "Live execution" });
       assert.equal(await gate.getAttribute("aria-checked"), "false");
       const unfocusedShadow = await gate.evaluate((el) => getComputedStyle(el).boxShadow);
@@ -416,7 +433,7 @@ function isAchromaticRgb(str) {
       const dotColor = await gate
         .locator(".yg-binary-gate-dot")
         .evaluate((el) => getComputedStyle(el).backgroundColor);
-      assert.equal(dotColor, "rgb(235, 132, 52)", `${mode} armed gate dot must be #EB8434`);
+      assert.equal(dotColor, "rgb(226, 125, 49)", `${mode} armed gate dot must be #E27D31`);
       const disabledGate = root.getByRole("switch", { name: "Locked gate" });
       assert.equal(
         await disabledGate.evaluate((el) => getComputedStyle(el).opacity),
@@ -446,13 +463,13 @@ function isAchromaticRgb(str) {
         "0",
       );
 
-      // 4. CalibratedVernier keyboard step + direct inline numeric edit + #EB8434 needle + fractional min precision
+      // 4. CalibratedVernier keyboard step + direct inline numeric edit + #E27D31 needle + fractional min precision
       const slider = root.getByRole("slider", { name: "Risk ceiling" });
       const needleColor = await root
         .locator(".yg-vernier-needle")
         .first()
         .evaluate((el) => getComputedStyle(el).backgroundColor);
-      assert.equal(needleColor, "rgb(235, 132, 52)", `${mode} Vernier needle must be #EB8434`);
+      assert.equal(needleColor, "rgb(226, 125, 49)", `${mode} Vernier needle must be #E27D31`);
       await slider.focus();
       await page.keyboard.press("ArrowRight");
       assert.equal(await root.locator("[data-ceiling-value]").textContent(), "65");
@@ -476,6 +493,16 @@ function isAchromaticRgb(str) {
       const sciEdit = root.getByRole("textbox", { name: "Edit Scientific vernier" });
       await sciEdit.blur();
       assert.equal(await root.locator("[data-sci-value]").textContent(), "1e-7");
+
+      // Range smaller than step maps max endpoint to 100% rather than inflating span by step
+      const subStepNeedlePct = await root
+        .getByRole("slider", { name: "Sub-step vernier" })
+        .evaluate((el) => getComputedStyle(el).getPropertyValue("--yg-vernier-pct").trim());
+      assert.equal(
+        subStepNeedlePct,
+        "100%",
+        `${mode} Sub-step vernier at max=0.5 must sit at 100% (got ${subStepNeedlePct})`,
+      );
 
       // Disabling a vernier while its inline editor is open closes and locks it
       await root.getByRole("button", { name: /Edit Risk ceiling/ }).click();
@@ -603,8 +630,15 @@ function isAchromaticRgb(str) {
         "Fire shutter",
         `${mode} CausalShutter must restore exact final text after sweep`,
       );
+      const oversizedExpected = "Oversized payload text. ".repeat(16);
       await root.getByRole("button", { name: "Fire dither wipe" }).click();
       await root.locator(".yg-shutter-veil").waitFor({ state: "attached" });
+      await page.waitForTimeout(40);
+      assert.equal(
+        await root.locator("[data-oversized-text]").textContent(),
+        oversizedExpected,
+        `${mode} CausalShutter must skip text nodes exceeding MAX_DECODE_CHARS budget`,
+      );
       await root.locator(".yg-shutter-veil").waitFor({ state: "detached" });
       assert.equal(
         await root.getByRole("button", { name: "Fire dither wipe" }).textContent(),
@@ -646,8 +680,8 @@ function isAchromaticRgb(str) {
         .evaluate((el) => getComputedStyle(el).color);
       assert.equal(
         filledInk,
-        "rgb(20, 20, 20)",
-        `${mode} Bayer hold filled clip layer must keep Matte Carbon #141414 ink (6.92:1 AA+)`,
+        "rgb(26, 26, 24)",
+        `${mode} Bayer hold filled clip layer must keep Matte Charcoal #1A1A18 ink (5.99:1 AA+)`,
       );
       await page.mouse.up();
       assert.equal(await root.locator("[data-bayer-commits]").textContent(), "0");

@@ -1,6 +1,7 @@
 import * as Y from "@openboa/yogurt";
 import { useState } from "react";
 import samples from "../../../catalog/specimens/components.json";
+import brandTokens from "../../../design/tokens/brand.json";
 import { sectionHref } from "../routing";
 import { AtelierExample } from "./atelier-examples";
 import { MatrixRow, SpecimenMatrix } from "./ui-examples";
@@ -453,7 +454,7 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
             "",
             "한글과 English가 혼합된 문장에서도 단어 단위로 자연스럽게 줄바꿈됩니다.",
             "",
-            "- Unified Matte Mandarin `#EB8434` primary paired with `#141414` Carbon ink",
+            `- Unified Matte Orange \`${brandTokens.color.orange["500"]}\` primary paired with \`${brandTokens.color.neutral["850"]}\` Matte Charcoal ink`,
             "- Pure achromatic bidirectional overhead-light Z-axis surfaces",
           ].join("\n")}
         />

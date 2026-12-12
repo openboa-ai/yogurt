@@ -95,8 +95,8 @@
   }
 
   .yg-hold-confirm[data-tone="danger"][data-done] {
-    background: var(--yg-danger);
-    color: var(--yg-on-danger);
+    background: var(--yg-danger-fill);
+    color: var(--yg-on-danger-fill);
   }
 
   .yg-hold-confirm[data-done] .yg-confirm-fill {
@@ -122,8 +122,8 @@
     box-shadow: none;
   }
   .yg-hold-confirm[data-variant="bayer"][data-tone="danger"][data-done] {
-    background: var(--yg-danger);
-    color: var(--yg-on-danger);
+    background: var(--yg-danger-fill);
+    color: var(--yg-on-danger-fill);
   }
   .yg-hold-confirm[data-variant="bayer"]:disabled {
     background: var(--yg-state-disabled-bg);
@@ -158,7 +158,7 @@
     z-index: 3;
   }
   .yg-hold-confirm[data-tone="danger"] .yg-confirm-label-filled {
-    color: var(--yg-on-danger);
+    color: var(--yg-on-danger-fill);
   }
   .yg-hold-confirm:dir(rtl) .yg-confirm-label-filled {
     clip-path: inset(0 0 0 calc((1 - var(--yg-confirm-progress, 0)) * 100%));

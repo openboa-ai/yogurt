@@ -141,7 +141,7 @@
     inline-size: 5px;
     block-size: 5px;
     border-radius: 50%;
-    background: var(--yg-brand-ink);
+    background: var(--yg-brand);
   }
   .yg-task-list [data-state="done"] .yg-task-marker {
     background: var(--yg-success-soft);
@@ -173,7 +173,7 @@
       inset-block-end: 0;
       inline-size: 32%;
       block-size: 1px;
-      background: var(--yg-brand-ink);
+      background: var(--yg-brand);
       opacity: .65;
       animation: yg-task-ruler 1.4s ease-in-out infinite alternate;
       pointer-events: none;

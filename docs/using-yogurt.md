@@ -188,7 +188,7 @@ The keypad emits individual actions. Private mode inserts random spacers on open
 
 ## Living culture avatars
 
-Pass a deterministic host seed (or explicit `form` and `pigment`) to `AgentAvatar` (`LivingCultureAvatar`). Every worker resolves cleanly onto the unnamed 6×6 matrix (6 organic forms × 6 mineral pigments) with 120fps soft-body physics and six causal states. Use `getAgentFamily()` from the same entry point to inspect all 36 combinations.
+Pass a deterministic host seed (or explicit `form` and `pigment`) to `AgentAvatar` (`LivingCultureAvatar`). Every worker resolves cleanly onto the unnamed 12×8 matrix (12 sculptural organic forms × 8 matte mineral pigments = 96 identities) with 120fps soft-body physics, permanent solid silhouettes, and optical peripheral props across six causal states. Use `getAgentFamily()` from the same entry point to inspect all 96 combinations.
 
 ```tsx
 import { AgentAvatar } from "@openboa/yogurt/agent-avatar";
@@ -196,4 +196,4 @@ import { AgentAvatar } from "@openboa/yogurt/agent-avatar";
 <AgentAvatar agent="pear-ochre" state="thinking" size={48} trackCursor />
 ```
 
-[Living culture gallery](../apps/guide/generated/agents.html) · [Motion](motion.md#living-culture-soft-body-physics-66-matrix)
+[Living culture gallery](../apps/guide/generated/agents.html) · [Motion](motion.md#living-culture-soft-body-physics--optical-peripheral-props-128-matrix)

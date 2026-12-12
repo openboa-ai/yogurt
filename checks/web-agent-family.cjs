@@ -94,9 +94,9 @@ async function verifyCultureGroup(avatars, state, expectedWidth) {
       const palette = root.getByRole("combobox", { name: "Color" });
 
       await rosterAvatars.last().waitFor();
-      assert.equal(await rosterAvatars.count(), 36);
-      assert.equal(await detailAvatars.count(), 6);
-      assert.equal(await roster.getByRole("button").count(), 6);
+      assert.equal(await rosterAvatars.count(), 96);
+      assert.equal(await detailAvatars.count(), 8);
+      assert.equal(await roster.getByRole("button").count(), 12);
 
       const chooseOption = async (combobox, optionName) => {
         await combobox.click();
@@ -109,7 +109,7 @@ async function verifyCultureGroup(avatars, state, expectedWidth) {
       await palette.click();
       const paletteOptions = scope.getByRole("option");
       await paletteOptions.first().waitFor();
-      assert.equal(await paletteOptions.count(), 7);
+      assert.equal(await paletteOptions.count(), 9);
       await page.keyboard.press("Escape");
       await paletteOptions.first().waitFor({ state: "hidden" });
 

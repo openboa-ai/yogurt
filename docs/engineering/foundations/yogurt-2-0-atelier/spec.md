@@ -1,28 +1,28 @@
 # Yogurt 2.0 Design System Specification (*Flat Matte Atelier*)
 
-## 1. Intent & Scope
+## 1. Intent & Seven Governing Principles
 
-Yogurt `2.0.0` (*Flat Matte Atelier*) succeeds the `1.0.0` visual material era under the permanent North Star in [WHITEPAPER.md](../../../../WHITEPAPER.md), unifying OpenBoa's brand identity, pure achromatic bidirectional Z-axis surfaces, Matte Mandarin (`#EB8434`) signal discipline, four pure-2D flat-matte service marks, unnamed composable living culture avatars, kinetic 8-glyph & Bayer shutter motion, and six signature AI-native instruments across web and desktop WebView hosts.
+Yogurt `2.0.0` (*Flat Matte Atelier*) succeeds the `1.0.0` visual material era under the permanent North Star in [WHITEPAPER.md](../../../../WHITEPAPER.md). Every OpenBoa product surface is governed by seven non-negotiable principles:
 
-This specification is delivered in two stacked, independently verifiable slices:
-
-1. **Foundation Slice (`yogurt-2-0-foundation`):**
-   - Pure achromatic bidirectional Z-axis neutrals (`R = G = B`, zero tint cast) anchored on Matte Alabaster (`#F4F4F4`) in Day and Matte Carbon (`#141414`) in Night, preserving uniform CIE `L*` steps (`1.4 ≤ ΔL* ≤ 4.5`) across `neutral`, `paper`, and `mist`.
-   - Unified **Matte Mandarin (`#EB8434` at `orange.500`)** brand primary paired strictly with **Matte Carbon (`#141414` at `neutral.850`)** primary ink (`6.92:1` WCAG AA+), `#D46D1F` (`orange.600`) press/hover (`5.27:1`), and `#A64B0C` (`orange.700`) Day inline text (`5.26:1` on `#F4F4F4`).
-   - Four calibrated WCAG AA mineral semantic signals (**Oxide Crimson** `red`, **Mineral Ochre** `ochre`, **Mineral Sage** `sage`, **Mineral Teal** `teal`), all passing `≥ 4.5:1` across grounds, raised surfaces, and soft wells.
-   - **Zero Colored Borders (`0%`):** Pure achromatic `:focus-visible` rings (`neutral.850` Day / `neutral.100` Night) and pure achromatic boundaries on alerts, badges, invalid inputs, and drop targets.
-   - Crisp **Flat Matte Atelier** geometry (`2px` inset/small, `3px` controls/keys, `4px` cards/panels/menus, `6px` popovers/sheets/feature surfaces, `999px` pills).
-   - **Dual-Face OpenBoa Brand Marks** (`openboa-mark-organic.svg` & `openboa-mark-geometric.svg`) with exact 1:1 `84×84 rx=22` squircle + 6-spoke empty negative-space `✱` silhouette lock, plus updated `openboa-lockup.svg` and pure-2D flat-matte service icons (`yogurt`, `sourdough`, `meatball`, `coffee`).
-2. **Avatars, Kinetic Motion & Signature Instruments Slice (`yogurt-2-0-avatars-instruments`):**
-   - 6×6 unnamed composable living culture avatars (`arch · pear · dome · drop · mound · puff` × `sage · ochre · coral · teal · violet · rose`) with deterministic FNV-1a identity resolution and 120fps softbody + eye-lag physics across 6 causal states (`ready · thinking · working · waiting · blocked · done`).
-   - Kinetic 8-glyph morphs (`. + − = × * 1 0`), directional optical shutter, and `#EB8434` `4×4` Causal Bayer commitment sweep (`0%` idle motion).
-   - Six Yogurt 2.0 signature instruments (`BinaryGate`, `CoordinateRail`, `CalibratedVernier`, `GuardbandTray`, `QuantizedLedger`, `HonestRealityTray`, `FreeCultureTray`) exported cleanly through `@openboa/yogurt` / `@openboa/yogurt/agent-kit` and documented in the hosted Guide.
+1. **97% Quiet Tactile Monochrome Architecture**: Every everyday control (`Button[filled]`, `Switch`, `Checkbox`, `Radio`, `Toggle`, `Tabs`, `Slider`, `Input`, `Composer` Send), focus ring (`--yg-focus-ring`), and hairline divider stays calm, glare-free monochrome (`#ECECE9` Day / `#1A1A18` Night, strictly zero `#FFFFFF` / `#000000`) on a bidirectional overhead-lit Z-axis ladder (`darker = recessed -Z`, `lighter = raised +Z`), with zero CSS gradients, zero backdrop blur, zero static card shadows, and `0%` colored borders.
+2. **3% Calibrated Matte Pigment Signal (Day === Night Single Hex)**: Chromatic surface fills stay identical across Day and Night like physical matte enamel:
+   - Primary Commitment (at most one focal CTA per decision zone): **Matte Orange** `orange.500` (`#E27D31`) paired strictly with Matte Charcoal `neutral.850` (`#1A1A18`, `5.99:1` AA+), hover `orange.600` (`#CC6A22`, `4.69:1` AA).
+   - Operational Fills: **Matte Kiln Red** `red.500` (`#C24740` + `#F7F7F5`, `4.59:1` AA / hover `5.71:1`), **Matte Botanical Sage** `sage.600` (`#537957` + `#F7F7F5`, `4.62:1` AA), **Matte Signal Ochre** `ochre.500` (`#C69A48` + `#1A1A18`, `6.74:1` AA+), and **Mineral Coral** `terracotta.300` (`#D58673` + `#1A1A18`, `6.10:1` AA+).
+   - Inline text inks use the exact same hue's AA-legible stop (`>= 4.5:1`) in Day (`#994A10`, `#9A2F29`, `#456749`, `#7C5A1E`) and Night (`#E27D31`, `#DD756E`, `#8EA284`, `#D5B77E`).
+3. **Dual-Face Identity (`Agentic Organic Solid` ↔ `Cutting-Edge Optical Pattern`)**: OpenBoa and all four services (`yogurt`, `sourdough`, `meatball`, `coffee`) share a 1:1 silhouette twin grammar—flat-matte **Organic Solid** for human agentic warmth and `11×11` monochrome **Optical Pattern** (Swiss beads + pure-vector `+ − = ×` operators in `currentColor`) for cutting-edge instrument precision.
+4. **Causal Quantized Optical Shutter Motion (`· + − = × * 1 0`)**: Zero idle ambient motion (`0%` idle CPU). Motion fires strictly to prove causality:
+   - Dual-face marks transform via a silhouette-clipped `11×11` quantized tile shutter (`440ms`, 20 stepped cadence frames, zero subpixel seams).
+   - Living Culture Avatars ALWAYS preserve their calm **organic solid body** intact while expressing operational states (`thinking`, `working`, `waiting`, `blocked`, and radial `done` bursts) through **optical peripheral props** that materialize and dissolve via the same shutter grammar (`ready` stays completely quiet).
+   - Data, text, and high-stakes commitments use diagonal optical curtains, `· + − = × * 1 0` wavefront decodes (`CausalShutter`), and `4×4` Ordered Bayer hold fills (`* → =`). Every transition swaps instantaneously under `prefers-reduced-motion: reduce`.
+5. **Minimalist Functional Discipline (*Less, but better*)**: Subtract ornament, redundant nested boxes, and clutter down to the atomic floor; enforce crisp integer radii `{0, 2, 3, 4, 6, 8, 999}px`, strict `11px` integer font floor, opaque semantic disabled states (`opacity: 1`), `tabular-nums`, typographic minus (`U+2212`), and Korean `word-break: keep-all`.
+6. **Human-Centered Direct Manipulation**: Interfaces teach themselves through immediate tactile response—inline numeric editing, detent steppers, in-place ledger disclosure, keyboard-first roving focus, and brand craft fused directly inside functional UI rather than isolated marketing panels. Refuse mode toggles and multi-step tours that mask unresolved UX.
+7. **Radical Honesty & Mechanical SSOT**: Never disguise missing, stale, or blocked reality as `0` or premature completion; render `HonestRealityTray` (`5×5 ×` matrix + elapsed age + `Retry`) and wait for host confirmation receipts. Every downstream CSS, Tailwind, DTCG, macOS header, logo SVG, geometric service SVG, and company opener SVG derives mechanically from `design/tokens/{brand,ui}.json` and `packages/web/src/identity/optical-marks.ts`.
 
 ---
 
 ## 2. Authority & Data Boundaries
 
-- **Single Authoritative Token Source:** `design/tokens/brand.json` and `design/tokens/ui.json` remain the sole editable sources for colors, typography, spacing, radii, shadows, and motion. All six downstream artifacts (`design/styles/tokens.css`, `design/styles/ui-tokens.css`, `design/styles/tailwind-theme.css`, `design/tokens/tokens.dtcg.json`, `design/tokens/native/macos-surfaces.json`, `design/tokens/native/YogurtSurfaceTokens.h`) are generated via `npm run tokens`.
+- **Single Authoritative Source:** `design/tokens/brand.json`, `design/tokens/ui.json`, and `packages/web/src/identity/optical-marks.ts` are the sole editable sources. All derived artifacts (`design/styles/tokens.css`, `design/styles/ui-tokens.css`, `design/styles/tailwind-theme.css`, `design/tokens/tokens.dtcg.json`, `design/tokens/native/macos-surfaces.json`, `design/tokens/native/YogurtSurfaceTokens.h`, `design/assets/logo/openboa-*.svg`, `design/assets/projects/*-geometric.svg`, and `design/assets/applications/company-opener.svg`) are generated via `npm run tokens` and verified drift-free via `npm run check:tokens`.
 - **Host Authority Separation:** Controls present state, keyboard behavior, focus restoration, and honest pending/unavailable reality; consuming hosts exclusively own persistence, permissions, routing, and confirmation receipts. No control may render completion before the host confirms the outcome.
 - **Zero Colored Borders Invariant:** Semantic tone border tokens (`--yg-brand-border`, `--yg-action-border`, `--yg-accent-border`, `--yg-danger-border`, `--yg-success-border`, `--yg-warning-border`) and `--yg-focus-ring` MUST resolve strictly to pure achromatic neutral tokens.
 
@@ -30,39 +30,36 @@ This specification is delivered in two stacked, independently verifiable slices:
 
 ## 3. Normative Foundations Contract
 
-### 3.1 Pure Achromatic Bidirectional Z-Axis Staircase (`neutral`)
+### 3.1 Glare-Free Bidirectional Z-Axis Staircase (`neutral`)
 
-Both Light and Dark follow one overhead-light physical rule (**darker = recessed `-Z`, lighter = raised `+Z`**) with zero hue tint (`R = G = B`):
+Both Light and Dark follow one overhead-light physical rule (**darker = recessed `-Z`, lighter = raised `+Z`**) with zero pure `#FFFFFF` or `#000000`:
 
-| Z-Role | Physical Role | Day — Matte Alabaster (`L*`) | Night — Matte Carbon (`L*`) |
+| Z-Role | Physical Role | Day — Matte Grey-White (`L*`) | Night — Matte Charcoal (`L*`) |
 | --- | --- | --- | --- |
-| `--yg-z-groove` (`-2`) | Deep tracks, code wells, disabled beds | `#DFDFDF` (`88.8`) | `#050505` (`1.4`) |
-| `--yg-z-recessed` (`-1`) | Sidebars, inspector rails, recessed wells | `#EAEAEA` (`92.7`) | `#0D0D0D` (`3.6`) |
-| `--yg-z-ground` (`0`) | Primary continuous matte plane | `#F4F4F4` (`96.2`) | `#141414` (`6.3`) |
-| `--yg-z-raised` (`+1`) | Raised panels, neutral keys, confirmation trays | `#FAFAFA` (`98.3`) | `#1C1C1C` (`10.2`) |
-| `--yg-z-thumb` (`+2`) | Active thumbs, focused control surfaces | `#FFFFFF` (`100.0`) | `#242424` (`14.2`) |
-| `--yg-z-overlay` (`+3`) | Floating Top Layer dialogs, sheets, popovers | `#FFFFFF` (`100.0`) | `#2C2C2C` (`18.0`) |
+| `--yg-z-groove` (`-2`) | Deep tracks, code wells, disabled beds | `#D7D7D3` (`85.9`) | `#0C0C0B` (`3.3`) |
+| `--yg-z-recessed` (`-1`) | Sidebars, inspector rails, recessed wells | `#E2E2DF` (`89.8`) | `#131311` (`5.8`) |
+| `--yg-z-ground` (`0`) | Primary continuous matte plane | `#ECECE9` (`93.3`) | `#1A1A18` (`9.2`) |
+| `--yg-z-raised` (`+1`) | Raised panels, neutral keys, confirmation trays | `#F2F2F0` (`95.4`) | `#222220` (`13.2`) |
+| `--yg-z-thumb` (`+2`) | Active thumbs, focused control surfaces | `#F7F7F5` (`97.2`) | `#2B2B28` (`17.4`) |
+| `--yg-z-overlay` (`+3`) | Floating Top Layer dialogs, sheets, popovers | `#F7F7F5` (`97.2`) | `#31312E` (`20.3`) |
 
-Text inks enforce strict WCAG AA (`≥ 4.5:1`) across every Z-surface including `z-groove` Light and `z-overlay` Dark (`neutral.850` `#141414` primary Day / `neutral.100` `#F4F4F4` primary Night; `neutral.600` `#484848` / `neutral.300` `#B8B8B8` muted; `neutral.500` `#5E5E5E` / `neutral.400` `#969696` subtle).
+Text inks enforce strict WCAG AA (`≥ 4.5:1`) across every Z-surface including `z-groove` Light and `z-overlay` Dark (`neutral.850` `#1A1A18` primary Day / `neutral.100` `#ECECE9` primary Night; `neutral.600` `#454542` / `neutral.300` `#BDBDB8` muted; `neutral.500` `#5D5D5A` / `neutral.400` `#9C9C98` subtle).
 
-### 3.2 Matte Mandarin Primary & Mineral Semantics
+### 3.2 Matte Orange & Unified Day/Night Operational Enamels
 
-- **Brand Primary (`--yg-brand`, `--yg-action`, `--yg-signal-brand`):** Unified `orange.500` (`#EB8434`) across Day and Night.
-- **Primary Key Ink (`--yg-on-brand`, `--yg-on-action`):** Locked to `neutral.850` (`#141414`, `6.92:1` AA+). White ink on `#EB8434` (`2.55:1`) is prohibited and mechanically rejected by `scripts/sdk/check-ui.mjs`.
-- **Hover / Press (`--yg-brand-hover`, `--yg-brand-press`):** `orange.600` (`#D46D1F`, `5.27:1` vs `#141414`).
-- **Inline Text & Links (`--yg-brand-ink`, `--yg-action-ink`):** `orange.700` (`#A64B0C`, `5.26:1` on `#F4F4F4`) in Day and `orange.500` (`#EB8434`, `6.92:1` on `#141414`) in Night.
-- **97/3 Signal Discipline:** Routine controls stay pure monochrome (`--yg-inverse` / `--yg-on-inverse`). Matte Mandarin is reserved for one primary commitment key per decision zone, calibrated needles/sweeps, and compact armed indicators.
-- **Mineral Semantics (`≥ 4.5:1` AA across Ground, Raised, and Soft Wells):**
-  - Danger (`×` · Oxide Crimson): `red.700` (`#B8332E`) / `red.400` (`#E56D66`)
-  - Warning (`*` · Mineral Ochre): `ochre.700` (`#85580D`) / `ochre.300` (`#DFBE76`)
-  - Verified (`=` · Mineral Sage): `sage.700` (`#3B6B44`) / `sage.300` (`#8DBB93`)
-  - Info (`02` · Mineral Teal): `teal.700` (`#2B6666`) / `teal.300` (`#82B8B3`)
+| Semantic Role | Unified Day/Night Fill | Paired Ink | Contrast | Adaptive Inline Ink (Day / Night) |
+| --- | --- | --- | --- | --- |
+| **Brand / Action (`--yg-brand`)** | `orange.500` `#E27D31` (hover `orange.600` `#CC6A22`) | `neutral.850` `#1A1A18` | `5.99:1` AA+ (`4.69:1` hover) | `orange.700` `#994A10` / `orange.500` `#E27D31` |
+| **Danger (`--yg-danger-fill`)** | `red.500` `#C24740` (hover `red.600` `#AD3A34`) | `neutral.0` `#F7F7F5` | `4.59:1` AA (`5.71:1` hover) | `red.700` `#9A2F29` / `red.400` `#DD756E` |
+| **Success (`--yg-success-fill`)** | `sage.600` `#537957` (hover `sage.700` `#456749`) | `neutral.0` `#F7F7F5` | `4.62:1` AA (`5.95:1` hover) | `sage.700` `#456749` / `sage.400` `#8EA284` |
+| **Warning (`--yg-warning-fill`)** | `ochre.500` `#C69A48` (hover `ochre.600` `#A87E31`) | `neutral.850` `#1A1A18` | `6.74:1` AA+ (`4.73:1` hover) | `ochre.700` `#7C5A1E` / `ochre.400` `#D5B77E` |
+| **Secondary Accent (`--yg-accent-fill`)** | `terracotta.300` `#D58673` | `neutral.850` `#1A1A18` | `6.10:1` AA+ | `terracotta.600` `#A14635` / `terracotta.300` `#D58673` |
 
-### 3.3 Dual-Face OpenBoa Brand Marks & Pure-2D Service Icons
+### 3.3 Dual-Face Marks & Living Culture Optical Expressions
 
-- **Organic Solid (`design/assets/logo/openboa-mark-organic.svg`):** `#EB8434` `84×84 rx=22` squircle with a 100% empty negative-space 6-spoke butt-cap `✱` (`-90°, ±35°, +90°, ±145°`, arm `28.8`, stroke `10.6`, hub `r=5.09`).
-- **Geometric Monotone (`design/assets/logo/openboa-mark-geometric.svg`):** `11×11` orthogonal bead grid with 3-tier optical density (`1.0 / 0.68 / 0.34` `currentColor`) matching the Organic mark's exact `84×84 rx=22` perimeter and interior 6-spoke `✱` silhouette 1:1.
-- **Pure-2D Flat-Matte Service Marks (`design/assets/projects/{yogurt,sourdough,meatball,coffee}.svg`):** Clean, notch-free 2D silhouettes using mineral pigments (`teal.400` + `sage.400` for Yogurt, `ochre.400` + transparent `<mask>` scores for Sourdough, `terracotta.300` + `terracotta.500` + `sage.400` for Meatball, adaptive `currentColor` + `ochre.400` for Coffee).
+- **OpenBoa Dual-Face Mark:** Organic Solid (`openboa-mark-organic.svg`, `#E27D31` `84×84 rx=22` squircle + 6-spoke negative-space `✱`) ↔ Geometric Optical (`openboa-mark-geometric.svg`, `11×11` 3-tone optical bead grid in `currentColor`), synced into `openboa-lockup.svg` and `company-opener.svg`.
+- **Service Dual-Face Marks (`yogurt`, `sourdough`, `meatball`, `coffee`):** Organic Solid (`design/assets/projects/<name>.svg`, pure-2D flat-matte mineral layers) ↔ Geometric Optical (`design/assets/projects/<name>-geometric.svg`, hand-sculpted `11×11` Swiss beads + `+ − = ×` operators in `currentColor`), switching via `DualFaceSweepGroup` quantized `11×11` tile shutter (`440ms`).
+- **12×8 Living Culture Avatars (`LivingCultureAvatar`):** Always preserve pure organic solid silhouettes (`arch · pear · dome · drop · mound · puff · cloud · sprout · pebble · clover · ghost · star` × `sage · ochre · coral · teal · violet · rose · sky · moss` = `96` identities) with 120fps soft-body physics and eye-lag; express active operational states and celebratory `done` bursts via optical peripheral props (`· + − = × * 1 0`) entering and exiting through quantized shutter transitions.
 
 ---
 
@@ -70,8 +67,8 @@ Text inks enforce strict WCAG AA (`≥ 4.5:1`) across every Z-surface including 
 
 All changes MUST pass:
 
-1. `npm run tokens && npm run check:tokens` (zero drift across all 6 token outputs).
-2. `npm run verify` (`docs-hygiene`, `check:tokens`, `Biome`, `typecheck`, `check:arch`, `design-sources`, `check:ui` including `#EB8434`/`#141414`, achromatic focus ring, CIE `ΔL*`, and 600+ WCAG AA contrast assertions).
-3. `npm run build && npm run gallery && npm run guide:build` (all entries, registry, static galleries, and Vite Guide).
+1. `npm run tokens && npm run check:tokens` (zero drift across CSS, Tailwind, DTCG, macOS headers, logo SVGs, geometric service SVGs, and company opener).
+2. `npm run verify` (`docs-hygiene`, `check:tokens`, `Biome`, hardened `typecheck`, `check:arch`, `design-sources`, `check:ui` with `#E27D31`/`#C24740`/`#1A1A18`, zero `#FFFFFF`/`#000000`, neutral focus ring, CIE `ΔL*`, and `696` WCAG AA contrast assertions).
+3. `npm run build && npm run gallery && npm run gallery:agents && npm run guide:build`.
 4. `npm run check:agents && npm run check:web` (real Chromium browser verification across Light/Dark and all 3 materials).
-5. Manual 2× rendered screenshot review in Light & Dark modes with zero console errors.
+5. Manual 2× Retina visual review in Day & Night modes with zero console errors.

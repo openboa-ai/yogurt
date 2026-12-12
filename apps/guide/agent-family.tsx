@@ -74,7 +74,7 @@ export function AgentFamily() {
     <main data-family>
       <PageHeader
         title="Living cultures"
-        detail="Explore the 6×6 composable organic forms and mineral pigments across six causal states."
+        detail={`Explore the ${forms.length}×${pigments.length} composable sculptural organic forms and matte mineral pigments (${forms.length * pigments.length} unnamed identities) with optical peripheral props across six causal states.`}
       />
       <Grid className="family-controls" gap={12}>
         <Select
@@ -112,7 +112,7 @@ export function AgentFamily() {
       <section aria-label="Detail preview" className="family-detail">
         <Inline>
           <Heading>{titleCase(form)}</Heading>
-          <Text variant="meta">96 px · 6 pigments</Text>
+          <Text variant="meta">96 px · {pigments.length} pigments</Text>
         </Inline>
         <Inline className="family-detail-pair" gap={16} key={replay}>
           {pigments.map((p) => {
@@ -136,7 +136,7 @@ export function AgentFamily() {
       <section aria-label="Roster preview">
         <Inline>
           <Heading>Roster</Heading>
-          <Text variant="meta">24 px · 36 living cultures</Text>
+          <Text variant="meta">24 px · {forms.length * pigments.length} living cultures</Text>
         </Inline>
         <Grid className="family-roster" gap={8}>
           {forms.map((f) => (

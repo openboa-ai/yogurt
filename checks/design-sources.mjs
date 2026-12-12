@@ -27,12 +27,12 @@ function scratch(t) {
   return dir;
 }
 
-test("living culture matrix covers 6x6 composable organic forms and mineral pigments", async () => {
+test("living culture matrix covers 12x8 composable sculptural organic forms and mineral pigments", async () => {
   const { LIVING_CULTURE_FORMS, LIVING_CULTURE_PIGMENTS, resolveLivingCulture } = await import(
-    "../packages/web/src/identity/living-culture-engine.ts"
+    "../packages/web/src/identity/living-culture-shapes.ts"
   );
-  assert.equal(LIVING_CULTURE_FORMS.length, 6);
-  assert.equal(LIVING_CULTURE_PIGMENTS.length, 6);
+  assert.equal(LIVING_CULTURE_FORMS.length, 12);
+  assert.equal(LIVING_CULTURE_PIGMENTS.length, 8);
   const first = resolveLivingCulture("planner-01");
   const repeat = resolveLivingCulture("planner-01");
   assert.deepEqual(first, repeat);
@@ -120,6 +120,10 @@ test("multi-target token generation covers tailwind, dtcg and macOS native heade
     "design/tokens/tokens.dtcg.json",
     "design/tokens/native/macos-surfaces.json",
     "design/tokens/native/YogurtSurfaceTokens.h",
+    "design/assets/logo/openboa-mark-organic.svg",
+    "design/assets/logo/openboa-mark-geometric.svg",
+    "design/assets/logo/openboa-wordmark.svg",
+    "design/assets/logo/openboa-lockup.svg",
   ]) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     copyFileSync(join(kit, path), join(root, path));
@@ -140,10 +144,16 @@ test("multi-target token generation covers tailwind, dtcg and macOS native heade
   );
   const dtcg = JSON.parse(dtcgRaw);
   assert.equal(dtcg.color.orange["500"].$value.colorSpace, "srgb");
-  assert.equal(dtcg.color.orange["500"].$value.hex, "#eb8434");
-  assert.equal(dtcg.color.orange["700"].$value.hex, "#a64b0c");
-  assert.equal(dtcg.color.neutral["100"].$value.hex, "#f4f4f4");
-  assert.equal(dtcg.color.neutral["850"].$value.hex, "#141414");
+  assert.equal(dtcg.color.orange["500"].$value.hex, "#e27d31");
+  assert.equal(dtcg.color.orange["700"].$value.hex, "#994a10");
+  assert.equal(dtcg.color.red["500"].$value.hex, "#c24740");
+  assert.equal(dtcg.color.neutral["0"].$value.hex, "#f7f7f5");
+  assert.equal(dtcg.color.neutral["100"].$value.hex, "#ecece9");
+  assert.equal(dtcg.color.neutral["850"].$value.hex, "#1a1a18");
+  assert(
+    read(join(root, "design/assets/logo/openboa-mark-organic.svg")).includes("#E27D31"),
+    "Organic mark SVG must stay SSOT-synced with orange.500",
+  );
   assert(
     dtcg.materials.paper && dtcg.materials.mist,
     "DTCG export must include paper and mist materials",

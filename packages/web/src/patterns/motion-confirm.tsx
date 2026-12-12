@@ -277,7 +277,7 @@ export function HoldButton({
 
   const isBayer = variant === "bayer";
   const holdDuration = Math.max(200, Number.isFinite(durationMs) ? durationMs : 1200);
-  const bayerToken = tone === "danger" ? "--yg-danger" : "--yg-brand";
+  const bayerToken = tone === "danger" ? "--yg-danger-fill" : "--yg-brand";
 
   const stopFrame = useCallback(() => {
     if (frame.current !== null) {

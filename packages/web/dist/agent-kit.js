@@ -4,80 +4,82 @@ import {
   FreeCultureTray,
   HonestRealityTray,
   QuantizedLedger
-} from "./shared/chunk-KYIZ4CDW.js";
+} from "./shared/chunk-PRZQRLHW.js";
 import {
   DiffViewer,
   MarkdownView,
   extractMarkdownToc,
   parseUnifiedDiff
-} from "./shared/chunk-E5FYIQAM.js";
+} from "./shared/chunk-BQRY6KRT.js";
 import {
   RoutineRow,
   WorkEvent
-} from "./shared/chunk-WWKJPTY4.js";
+} from "./shared/chunk-TWDT5GPG.js";
 import {
   Composer,
   VoiceControl
-} from "./shared/chunk-5PF45M52.js";
+} from "./shared/chunk-HVL37JOD.js";
 import {
   AgentGlyph,
   AgentMesh,
   AgentRelay,
   CommandBar,
   TrajectoryGraph
-} from "./shared/chunk-2WE4UQ5O.js";
+} from "./shared/chunk-BKNZJOEO.js";
 import {
   AgentRow,
   RuntimePanel
-} from "./shared/chunk-RKBMMSFV.js";
+} from "./shared/chunk-HN5GCWCO.js";
 import {
   ResourceRow,
   ThreadRow
-} from "./shared/chunk-LLF7227G.js";
+} from "./shared/chunk-5Y2QZ5GE.js";
 import {
   AgentAvatar,
   Message,
   Transcript,
   getAgentFamily
-} from "./shared/chunk-KW73YBKE.js";
+} from "./shared/chunk-SE73IWZP.js";
 import {
   LIVING_CULTURE_FORMS,
   LIVING_CULTURE_PIGMENTS,
+  LIVING_CULTURE_PROPS,
+  LIVING_CULTURE_PROP_LABELS,
   LivingCultureAvatar,
   resolveLivingCulture
-} from "./shared/chunk-OCDTFP2Q.js";
+} from "./shared/chunk-KYTYGJ25.js";
 import {
   Trace
-} from "./shared/chunk-BVVXXLHQ.js";
+} from "./shared/chunk-3PVA2NLI.js";
 import {
   Receipt
-} from "./shared/chunk-U25X5XTY.js";
-import "./shared/chunk-WA5CJ5XH.js";
-import "./shared/chunk-TUKX55FP.js";
-import "./shared/chunk-4KVBJUNA.js";
+} from "./shared/chunk-BUYV5KCR.js";
+import "./shared/chunk-AS7F56V6.js";
+import "./shared/chunk-YAYMV2NH.js";
+import "./shared/chunk-MN3ZWZXK.js";
 import {
   TaskList
-} from "./shared/chunk-MVFMBL7A.js";
+} from "./shared/chunk-42HHEG4O.js";
 import {
   ActivityIsland
-} from "./shared/chunk-ELL6M7MD.js";
+} from "./shared/chunk-JKX5CL4A.js";
 import {
   HoldButton
-} from "./shared/chunk-M6NSVD7H.js";
-import "./shared/chunk-6HMD5ZLI.js";
+} from "./shared/chunk-Y4OEH7YZ.js";
 import {
   MentionPicker
-} from "./shared/chunk-HO2VVPUD.js";
+} from "./shared/chunk-VERHUGDQ.js";
 import {
   StreamingReply,
   ThinkingIndicator
-} from "./shared/chunk-MMEVTJ4T.js";
-import "./shared/chunk-OQIMV4EU.js";
-import "./shared/chunk-NLGZK3SS.js";
-import "./shared/chunk-TM2IBG3Z.js";
+} from "./shared/chunk-N5II6NBG.js";
+import "./shared/chunk-2MBSLLUB.js";
+import "./shared/chunk-36462E4I.js";
+import "./shared/chunk-YZLPDCCW.js";
+import "./shared/chunk-KJ4KHHSM.js";
 import "./shared/chunk-5GJUJT3P.js";
-import "./shared/chunk-JYPFKERW.js";
-import "./shared/chunk-NB4ZIF2J.js";
+import "./shared/chunk-WQ67DTKR.js";
+import "./shared/chunk-4KDDEBYA.js";
 export {
   ActivityIsland,
   AgentAvatar,
@@ -93,6 +95,8 @@ export {
   HonestRealityTray,
   LIVING_CULTURE_FORMS,
   LIVING_CULTURE_PIGMENTS,
+  LIVING_CULTURE_PROPS,
+  LIVING_CULTURE_PROP_LABELS,
   LivingCultureAvatar,
   MarkdownView,
   MentionPicker,

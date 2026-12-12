@@ -1,11 +1,13 @@
-import { type LivingCultureForm, type LivingCulturePigment, type LivingCultureState } from "../identity/living-culture.js";
+import { type LivingCultureForm, type LivingCulturePigment, type LivingCulturePropInput, type LivingCultureState } from "../identity/living-culture.js";
 export interface FreeCultureItem {
     readonly id: string;
-    /** Deterministic seed mapped across the 6x6 culture matrix (defaults to id). */
+    /** Deterministic seed mapped across the 12x8 culture matrix (defaults to id). */
     readonly seed?: string;
     readonly form?: LivingCultureForm;
     readonly pigment?: LivingCulturePigment;
     readonly state: LivingCultureState;
+    /** Optional situational/emotional solid mini-object override ("auto" | "none" | prop). */
+    readonly prop?: LivingCulturePropInput;
     /** Plain operational role label (e.g. "Verification", "Synthesis", "Ops"). */
     readonly roleLabel: string;
     readonly summary?: string;

@@ -1,10 +1,10 @@
 "use client";
 import {
   WorkEvent
-} from "../shared/chunk-WWKJPTY4.js";
-import "../shared/chunk-NLGZK3SS.js";
-import "../shared/chunk-JYPFKERW.js";
-import "../shared/chunk-NB4ZIF2J.js";
+} from "../shared/chunk-TWDT5GPG.js";
+import "../shared/chunk-36462E4I.js";
+import "../shared/chunk-WQ67DTKR.js";
+import "../shared/chunk-4KDDEBYA.js";
 export {
   WorkEvent
 };

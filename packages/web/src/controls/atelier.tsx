@@ -164,7 +164,7 @@ export function KineticGlyph({
 export type CausalShutterMode = "optical" | "dither" | "bayer";
 
 export interface CausalShutterProps {
-  /** "optical" = 14px diagonal 8-glyph curtain (260ms); "dither" = 7px 4x4 Bayer halftone wipe (270ms); "bayer" = 4px progressive Matte Mandarin fill driven by progress (0..1). */
+  /** "optical" = 14px diagonal 8-glyph curtain (260ms); "dither" = 7px 4x4 Bayer halftone wipe (270ms); "bayer" = 4px progressive Matte Orange fill driven by progress (0..1). */
   mode?: CausalShutterMode;
   /** Increment or change this key to fire a single bounded causal canvas sweep. */
   triggerKey?: string | number;
@@ -511,7 +511,7 @@ export function CoordinateRail({
 }
 
 /* ============================================================================
- * 5. CalibratedVernier — Unboxed Direct-Edit Radio Dial + Single #EB8434 Needle
+ * 5. CalibratedVernier — Unboxed Direct-Edit Radio Dial + Single Matte Orange Needle
  * ========================================================================== */
 
 const VERNIER_TICKS: readonly {
@@ -750,6 +750,19 @@ function VernierFigure({
   );
 }
 
+function resolveVernierGeometry(value: number, min: number, max: number, step: number) {
+  const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
+  const span = max > min ? max - min : 1;
+  const clamped = Math.max(min, Math.min(max, value));
+  const ratio = (clamped - min) / span;
+  const pct = Number((ratio * 100).toFixed(3));
+  const decimals = Math.min(
+    15,
+    Math.max(countDecimalPlaces(safeStep), countDecimalPlaces(min), countDecimalPlaces(max)),
+  );
+  return { safeStep, span, clamped, ratio, pct, decimals };
+}
+
 export function CalibratedVernier({
   label,
   value,
@@ -783,23 +796,21 @@ export function CalibratedVernier({
     editInputRef.current?.select();
   }, [disabled, editing]);
 
-  const span = Math.max(step, max - min);
-  const clamped = Math.max(min, Math.min(max, value));
-  const ratio = (clamped - min) / span;
-  const pct = Number((ratio * 100).toFixed(3));
+  const { safeStep, span, clamped, ratio, pct, decimals } = resolveVernierGeometry(
+    value,
+    min,
+    max,
+    step,
+  );
   const numberDisplay = formatValue ? formatValue(clamped) : String(clamped);
   const formatted = formatValue ? numberDisplay : `${clamped}${unit ? ` ${unit}` : ""}`;
-  const decimals = Math.min(
-    15,
-    Math.max(countDecimalPlaces(step), countDecimalPlaces(min), countDecimalPlaces(max)),
-  );
   const limitInfo = resolveLimitInfo(limit, min, max, span);
   const limitTickIndex = limitInfo.index;
   const hasLimit = limitTickIndex >= 0;
   const status = resolveVernierStatus(clamped, limit, unit, statusText);
 
   function quantize(raw: number): number {
-    const snapped = min + Math.round((raw - min) / step) * step;
+    const snapped = min + Math.round((raw - min) / safeStep) * safeStep;
     const rounded = Number(snapped.toFixed(decimals));
     return Math.max(min, Math.min(max, rounded));
   }

@@ -5,7 +5,7 @@ import {
   LIVING_CULTURE_PIGMENTS,
   livingCultureContourPath,
   resolveLivingCulture,
-} from "../packages/web/src/identity/living-culture-engine.ts";
+} from "../packages/web/src/identity/living-culture-shapes.ts";
 
 const brand = JSON.parse(
   readFileSync(new URL("../design/tokens/brand.json", import.meta.url), "utf8"),
@@ -17,6 +17,8 @@ const PIGMENT_HEX = {
   teal: brand.color.teal["400"],
   violet: brand.color.violet["300"],
   rose: brand.color.rose["300"],
+  sky: brand.color.blue["300"],
+  moss: brand.color.lime["300"],
 };
 const EYE_HEX = brand.color.neutral["850"];
 
@@ -36,10 +38,10 @@ function contrastRatio(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-assert.equal(LIVING_CULTURE_FORMS.length, 6);
-assert.equal(LIVING_CULTURE_PIGMENTS.length, 6);
+assert.equal(LIVING_CULTURE_FORMS.length, 12);
+assert.equal(LIVING_CULTURE_PIGMENTS.length, 8);
 
-// 1. Verify >= 4.5:1 WCAG AA eye contrast for Matte Carbon (#141414) on all 6 mineral pigments.
+// 1. Verify >= 4.5:1 WCAG AA eye contrast for Matte Charcoal (#1A1A18) on all 8 mineral pigments.
 for (const pigment of LIVING_CULTURE_PIGMENTS) {
   const hex = PIGMENT_HEX[pigment];
   assert.ok(hex, `Missing palette hex for pigment ${pigment}`);

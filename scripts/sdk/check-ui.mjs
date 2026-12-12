@@ -233,31 +233,58 @@ for (const family of EXPECTED_CHROMATIC_FAMILIES) {
   }
 }
 
-// 2. Yogurt 2.0 (Flat Matte Atelier) Brand Primary (#EB8434), Carbon Ink (#141414) & Zero Colored Borders
+// 2. Yogurt 2.0 (Flat Matte Atelier) Matte Orange (#E27D31), Matte Kiln Red (#C24740), Matte Charcoal (#1A1A18), Zero #FFFFFF/#000000 & Unified Day/Night Fills
+for (const [family, steps] of Object.entries(base.color)) {
+  for (const [step, hex] of Object.entries(steps)) {
+    const up = hex.toUpperCase();
+    assert.notEqual(up, "#FFFFFF", `${family}.${step} must never use pure glare #FFFFFF`);
+    assert.notEqual(up, "#000000", `${family}.${step} must never use pure void #000000`);
+  }
+}
 assert.equal(
   base.color.orange["500"],
-  "#EB8434",
-  "Unified Day/Night Matte Mandarin primary #EB8434 must live at orange.500",
+  "#E27D31",
+  "Unified Day/Night Matte Orange primary #E27D31 must live at orange.500",
 );
 assert.equal(
   base.color.orange["600"],
-  "#D46D1F",
-  "Matte Mandarin hover/press #D46D1F must live at orange.600",
+  "#CC6A22",
+  "Matte Orange hover/press #CC6A22 must live at orange.600",
 );
 assert.equal(
   base.color.orange["700"],
-  "#A64B0C",
-  "Day AA inline Matte Mandarin ink #A64B0C must live at orange.700",
+  "#994A10",
+  "Day AA inline Matte Orange ink #994A10 must live at orange.700",
+);
+assert.equal(
+  base.color.red["500"],
+  "#C24740",
+  "Unified Day/Night Matte Kiln Red danger fill #C24740 must live at red.500",
+);
+assert.equal(
+  base.color.sage["600"],
+  "#537957",
+  "Unified Day/Night Matte Botanical Sage success fill #537957 must live at sage.600",
+);
+assert.equal(
+  base.color.ochre["500"],
+  "#C69A48",
+  "Unified Day/Night Matte Signal Ochre warning fill #C69A48 must live at ochre.500",
+);
+assert.equal(
+  base.color.neutral["0"],
+  "#F7F7F5",
+  "Matte porcelain peak white #F7F7F5 (non-#FFFFFF) must live at neutral.0",
 );
 assert.equal(
   base.color.neutral["100"],
-  "#F4F4F4",
-  "Pure achromatic Matte Alabaster Day ground #F4F4F4 must live at neutral.100",
+  "#ECECE9",
+  "Matte grey-white Day ground #ECECE9 must live at neutral.100",
 );
 assert.equal(
   base.color.neutral["850"],
-  "#141414",
-  "Pure achromatic Matte Carbon Night ground & primary ink #141414 must live at neutral.850",
+  "#1A1A18",
+  "Matte charcoal Night ground & primary ink #1A1A18 must live at neutral.850",
 );
 assert.equal(
   base.color.terracotta["600"],
@@ -269,40 +296,44 @@ assert.equal(
   "#D58673",
   "canonical Dark mineral coral terracotta.300",
 );
-assert.deepEqual(
-  ui.roles.brand,
-  ["orange.500", "orange.500"],
-  "--yg-brand must unify Day & Night to single hex orange.500 (#EB8434)",
-);
-assert.deepEqual(
-  ui.roles.action,
-  ["orange.500", "orange.500"],
-  "--yg-action must unify Day & Night to single hex orange.500 (#EB8434)",
-);
+for (const [role, expectedToken] of [
+  ["brand", "orange.500"],
+  ["action", "orange.500"],
+  ["signal-brand", "orange.500"],
+  ["danger-fill", "red.500"],
+  ["success-fill", "sage.600"],
+  ["warning-fill", "ochre.500"],
+  ["accent-fill", "terracotta.300"],
+]) {
+  assert.deepEqual(
+    ui.roles[role],
+    [expectedToken, expectedToken],
+    `--yg-${role} must stay identical single matte hex (${expectedToken}) across Day and Night`,
+  );
+}
 assert.deepEqual(
   ui.roles["focus-ring"],
   ["neutral.850", "neutral.100"],
   "--yg-focus-ring must remain strictly pure achromatic neutral ink (zero colored focus rings)",
 );
-assert.deepEqual(
-  ui.roles["signal-brand"],
-  ["orange.500", "orange.500"],
-  "--yg-signal-brand must unify Day & Night to orange.500 (#EB8434)",
-);
-assert.deepEqual(
-  ui.roles["on-brand"],
-  ["neutral.850", "neutral.850"],
-  "--yg-on-brand must lock to Matte Carbon ink (#141414) on #EB8434 (6.92:1 AA+)",
-);
-assert.deepEqual(
-  ui.roles["on-action"],
-  ["neutral.850", "neutral.850"],
-  "--yg-on-action must lock to Matte Carbon ink (#141414) on #EB8434 (6.92:1 AA+)",
-);
+for (const inkRole of ["on-brand", "on-action", "on-warning-fill", "on-accent-fill"]) {
+  assert.deepEqual(
+    ui.roles[inkRole],
+    ["neutral.850", "neutral.850"],
+    `--yg-${inkRole} must lock to Matte Charcoal ink (#1A1A18) across Day and Night`,
+  );
+}
+for (const inkRole of ["on-danger-fill", "on-success-fill"]) {
+  assert.deepEqual(
+    ui.roles[inkRole],
+    ["neutral.0", "neutral.0"],
+    `--yg-${inkRole} must lock to Matte Porcelain white (#F7F7F5) across Day and Night`,
+  );
+}
 assert.deepEqual(
   ui.roles["brand-ink"],
   ["orange.700", "orange.500"],
-  "--yg-brand-ink must adapt for AA inline text (#A64B0C Day / #EB8434 Night)",
+  "--yg-brand-ink must adapt for AA inline text (#994A10 Day / #E27D31 Night)",
 );
 assert.deepEqual(
   ui.roles.accent,
@@ -468,30 +499,30 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
     );
   }
 
-  // Unified Matte Mandarin (#EB8434) + Carbon Ink (#141414) contrast invariants
+  // Unified Matte Orange (#E27D31) + Matte Charcoal Ink (#1A1A18) contrast invariants
   assert(
-    contrast(roles["on-brand"][0], roles.brand[0]) >= 6.5,
-    `${materialName} Day on-brand (#141414) vs Matte Mandarin (#EB8434) must pass AA+ >= 6.5`,
+    contrast(roles["on-brand"][0], roles.brand[0]) >= 5.5,
+    `${materialName} Day on-brand (#1A1A18) vs Matte Orange (#E27D31) must pass AA+ >= 5.5`,
   );
   assert(
-    contrast(roles["on-brand"][1], roles.brand[1]) >= 6.5,
-    `${materialName} Night on-brand (#141414) vs Matte Mandarin (#EB8434) must pass AA+ >= 6.5`,
+    contrast(roles["on-brand"][1], roles.brand[1]) >= 5.5,
+    `${materialName} Night on-brand (#1A1A18) vs Matte Orange (#E27D31) must pass AA+ >= 5.5`,
   );
   assert(
     contrast(roles["brand-ink"][0], roles["z-ground"][0]) >= 4.5,
-    `${materialName} Day brand-ink (#A64B0C) vs z-ground must pass AA >= 4.5`,
+    `${materialName} Day brand-ink (#994A10) vs z-ground must pass AA >= 4.5`,
   );
   assert(
     contrast(roles["brand-ink"][0], roles["z-raised"][0]) >= 4.5,
-    `${materialName} Day brand-ink (#A64B0C) vs z-raised must pass AA >= 4.5`,
+    `${materialName} Day brand-ink (#994A10) vs z-raised must pass AA >= 4.5`,
   );
   assert(
     contrast(roles.brand[1], roles["z-ground"][1]) >= 4.5,
-    `${materialName} Night Matte Mandarin vs z-ground must pass AA >= 4.5`,
+    `${materialName} Night Matte Orange vs z-ground must pass AA >= 4.5`,
   );
   assert(
     contrast(roles.brand[1], roles["z-raised"][1]) >= 4.5,
-    `${materialName} Night Matte Mandarin vs z-raised must pass AA >= 4.5`,
+    `${materialName} Night Matte Orange vs z-raised must pass AA >= 4.5`,
   );
 
   // WCAG AA Text (>= 4.5:1) across ALL Z-surfaces + signals + charts + deltas
@@ -543,16 +574,24 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
     ["on-danger", "danger"],
     ["on-danger", "danger-hover"],
     ["on-danger", "danger-press"],
+    ["on-danger-fill", "danger-fill"],
+    ["on-danger-fill", "danger-fill-hover"],
+    ["on-danger-fill", "danger-fill-press"],
     ["danger", "danger-soft"],
     ["danger", "danger-soft-hover"],
     ["danger", "z-ground"],
     ["danger", "z-raised"],
     ["on-success", "success"],
+    ["on-success-fill", "success-fill"],
+    ["on-success-fill", "success-fill-hover"],
     ["success", "success-soft"],
     ["success", "success-soft-hover"],
     ["success", "z-ground"],
     ["success", "z-raised"],
     ["on-warning", "warning"],
+    ["on-warning-fill", "warning-fill"],
+    ["on-warning-fill", "warning-fill-hover"],
+    ["on-accent-fill", "accent-fill"],
     ["warning", "warning-soft"],
     ["warning", "warning-soft-hover"],
     ["warning", "z-ground"],

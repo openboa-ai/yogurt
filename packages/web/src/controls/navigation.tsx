@@ -13,6 +13,7 @@ import { Tabs as SDKTabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from "@u
 import { type ComponentProps, type ReactNode, useLayoutEffect, useRef } from "react";
 import { cx, Icon, type IconName, type Option } from "../foundation/foundation.js";
 import { Button, type ButtonProps } from "./actions.js";
+import { CausalShutter } from "./atelier.js";
 import type { Choices } from "./forms.js";
 import { animateTabMarker } from "./tab-motion.js";
 
@@ -155,6 +156,7 @@ export function Tabs({
   value,
   onValueChange,
   presentation = "pill",
+  transition = "optical",
   className,
 }: {
   label: string;
@@ -169,6 +171,7 @@ export function Tabs({
   value: string;
   onValueChange: (id: string) => void;
   presentation?: "underline" | "pill" | "dock";
+  transition?: "optical" | "none";
   className?: string;
 }) {
   const list = useRef<HTMLDivElement>(null);
@@ -253,7 +256,17 @@ export function Tabs({
       {items.some((o) => o.panel !== undefined) &&
         items.map((o) => (
           <TabsPanel key={o.id} value={o.id} keepMounted tabIndex={0}>
-            {o.panel}
+            {transition === "optical" ? (
+              <CausalShutter
+                mode="optical"
+                triggerKey={selected === o.id ? o.id : "idle"}
+                decodeText={false}
+              >
+                {o.panel}
+              </CausalShutter>
+            ) : (
+              o.panel
+            )}
           </TabsPanel>
         ))}
     </SDKTabs>

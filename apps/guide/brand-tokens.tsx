@@ -78,8 +78,11 @@ export function BrandTokens() {
               "brand",
               "action",
               "action-soft",
+              "danger-fill",
               "danger",
+              "success-fill",
               "success",
+              "warning-fill",
               "warning",
               "accent",
             ].map((key) => {

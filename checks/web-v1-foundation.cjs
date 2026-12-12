@@ -280,18 +280,18 @@ function relLuma([r, g, b]) {
       );
       assert.equal(
         data.brandFill,
-        "rgb(235, 132, 52)",
-        `${key} --yg-brand must be unified Matte Mandarin #EB8434`,
+        "rgb(226, 125, 49)",
+        `${key} --yg-brand must be unified Matte Orange #E27D31`,
       );
       assert.equal(
         data.onBrand,
-        "rgb(20, 20, 20)",
-        `${key} --yg-on-brand must lock to Matte Carbon ink #141414`,
+        "rgb(26, 26, 24)",
+        `${key} --yg-on-brand must lock to Matte Charcoal ink #1A1A18`,
       );
       if (mode === "light") {
-        assert.equal(data.brandInk, "rgb(166, 75, 12)", `${key} Day --yg-brand-ink (#A64B0C)`);
+        assert.equal(data.brandInk, "rgb(153, 74, 16)", `${key} Day --yg-brand-ink (#994A10)`);
       } else {
-        assert.equal(data.brandInk, "rgb(235, 132, 52)", `${key} Night --yg-brand-ink (#EB8434)`);
+        assert.equal(data.brandInk, "rgb(226, 125, 49)", `${key} Night --yg-brand-ink (#E27D31)`);
       }
       const l = Object.fromEntries(
         Object.entries(data.z).map(([k, v]) => [k, relLuma(parseRgb(v))]),

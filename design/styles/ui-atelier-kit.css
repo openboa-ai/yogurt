@@ -1,6 +1,10 @@
 @layer components.yg-patterns {
-  /* LivingCultureAvatar — soft-body eye states */
+  /* LivingCultureAvatar — soft-body eye states & brushed silver-titanium object material (Day === Night) */
   .yg-living-culture {
+    --yg-lc-obj-primary: color-mix(in srgb, var(--boa-color-neutral-300) 70%, var(--boa-color-slate-300));
+    --yg-lc-obj-secondary: color-mix(in srgb, var(--boa-color-neutral-150) 72%, var(--boa-color-slate-100));
+    --yg-lc-obj-edge: color-mix(in srgb, var(--boa-color-neutral-400) 62%, var(--boa-color-slate-500));
+    --yg-lc-obj-ink: var(--boa-color-neutral-500);
     display: inline-block;
     flex: none;
     vertical-align: middle;
@@ -9,11 +13,13 @@
   }
   .yg-living-culture .yg-lc-dot,
   .yg-living-culture .yg-lc-smile,
+  .yg-living-culture .yg-lc-sleep,
   .yg-living-culture .yg-lc-cross {
     opacity: 0;
   }
   .yg-living-culture .yg-lc-eyes[data-eye-mode="round"] .yg-lc-dot { opacity: 1; }
   .yg-living-culture .yg-lc-eyes[data-eye-mode="smile"] .yg-lc-smile { opacity: 1; }
+  .yg-living-culture .yg-lc-eyes[data-eye-mode="sleep"] .yg-lc-sleep { opacity: 1; }
   .yg-living-culture .yg-lc-eyes[data-eye-mode="cross"] .yg-lc-cross { opacity: 1; }
 
   /* FreeCultureTray — uncaged borderless recessed matte tray (ZERO cell boxes) */
@@ -102,9 +108,9 @@
     flex: none;
   }
   .yg-culture-foot-dot[data-state="working"],
-  .yg-culture-foot-dot[data-state="done"] { background: var(--yg-success); }
-  .yg-culture-foot-dot[data-state="waiting"] { background: var(--yg-warning); }
-  .yg-culture-foot-dot[data-state="blocked"] { background: var(--yg-danger); }
+  .yg-culture-foot-dot[data-state="done"] { background: var(--yg-success-fill); }
+  .yg-culture-foot-dot[data-state="waiting"] { background: var(--yg-warning-fill); }
+  .yg-culture-foot-dot[data-state="blocked"] { background: var(--yg-danger-fill); }
   .yg-culture-foot-role {
     font-family: var(--boa-font-mono);
     font-size: 11px;
@@ -289,11 +295,11 @@
     transform: scale(0.45);
   }
   .yg-reality-cell[data-diag] {
-    background: var(--yg-danger);
+    background: var(--yg-danger-fill);
     transform: scale(1);
   }
   .yg-reality-tray[data-tone="stale"] .yg-reality-cell[data-diag] {
-    background: var(--yg-warning);
+    background: var(--yg-warning-fill);
   }
   .yg-reality-body {
     display: grid;
@@ -365,4 +371,47 @@
       transition: none;
     }
   }
+  .yg-viewport-shutter {
+    position: fixed;
+    inset: 0;
+    inline-size: 100vw;
+    block-size: 100vh;
+    pointer-events: none;
+    z-index: 2147483647;
+  }
+}
+
+@keyframes yg-viewport-dot-wipe {
+  from {
+    mask-position: var(--yg-wipe-from, -3360px 0px);
+    -webkit-mask-position: var(--yg-wipe-from, -3360px 0px);
+  }
+  to {
+    mask-position: var(--yg-wipe-to, 0px 0px);
+    -webkit-mask-position: var(--yg-wipe-to, 0px 0px);
+  }
+}
+
+html[data-yg-viewport-wipe]::view-transition,
+html[data-yg-viewport-wipe]::view-transition-group(root),
+html[data-yg-viewport-wipe]::view-transition-image-pair(root),
+html[data-yg-viewport-wipe]::view-transition-old(root),
+html[data-yg-viewport-wipe]::view-transition-new(root) {
+  pointer-events: none;
+}
+
+html[data-yg-viewport-wipe]::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-yg-viewport-wipe]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  mask-image: var(--yg-wipe-mask);
+  -webkit-mask-image: var(--yg-wipe-mask);
+  mask-size: 6400px 16px;
+  -webkit-mask-size: 6400px 16px;
+  mask-repeat: repeat-y;
+  -webkit-mask-repeat: repeat-y;
+  animation: yg-viewport-dot-wipe var(--yg-wipe-duration, 460ms) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
