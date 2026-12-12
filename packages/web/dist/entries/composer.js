@@ -3,7 +3,7 @@ import {
   Composer,
   MentionPicker,
   VoiceControl
-} from "../shared/chunk-I4VLNTTH.js";
+} from "../shared/chunk-CZQWZCOD.js";
 import "../shared/chunk-Y74Y2JRE.js";
 import "../shared/chunk-MZ5OPZB5.js";
 import "../shared/chunk-5GJUJT3P.js";

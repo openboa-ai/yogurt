@@ -67,6 +67,9 @@ const bundle = buildSync({
         const [autoContinue, setAutoContinue] = useState(false);
         const [receipt, setReceipt] = useState(null);
         const [holdDialogOpen, setHoldDialogOpen] = useState(false);
+        const [inspectedChip, setInspectedChip] = useState("");
+        const [folioRev, setFolioRev] = useState("r1");
+        const [folioApprovedRevs, setFolioApprovedRevs] = useState([]);
 
         return (
           <Yogurt appearance="light" data-slice5-root>
@@ -112,6 +115,13 @@ const bundle = buildSync({
                     artifacts: [{ id: "art-9", label: "policy.log", kind: "log" }],
                     source: "ci-runner",
                     asOf: "14:00 UTC",
+                  },
+                  {
+                    id: "s2",
+                    title: "Ping sensor hub",
+                    state: "done",
+                    source: "sensor-bus",
+                    asOf: "14:01 UTC",
                   },
                 ]}
               />
@@ -259,6 +269,52 @@ const bundle = buildSync({
                 }}
                 onConfirm={() => Promise.reject(new Error("Archive lock busy"))}
               />
+              <div data-test="plain-streaming">
+                <StreamingReply
+                  format="plain"
+                  value={"**literal asterisks**"}
+                  status="complete"
+                  provenance={{ source: "PlainWorker", asOf: "14:02 UTC" }}
+                />
+              </div>
+              <div data-test="partial-scope">
+                <ContextScopeBar
+                  label="Partial scope"
+                  items={[
+                    { id: "p1", label: "spec.md", tokens: 100 },
+                    { id: "p2", label: "live-db" },
+                  ]}
+                  maxTokens={200}
+                />
+              </div>
+              <div data-test="chip-inspect-composer">
+                <Composer
+                  label="Inspect chip composer"
+                  value=""
+                  onValueChange={() => {}}
+                  onSend={() => {}}
+                  contextChips={[
+                    { id: "ch1", label: "brief.md", tokens: 1200, onInspect: () => setInspectedChip("ch1") },
+                  ]}
+                />
+                <span data-test="inspected-chip">{inspectedChip}</span>
+              </div>
+              <div data-test="rev-change-folio">
+                <button type="button" data-test="bump-rev" onClick={() => setFolioRev("r2")}>
+                  Bump rev
+                </button>
+                <ApprovalFolio
+                  id="dec-rev"
+                  revision={folioRev}
+                  title="Rotate signing key"
+                  consequence="Rotates active key."
+                  reversibility="irreversible"
+                  source="KMS"
+                  asOf="14:04 UTC"
+                  onApprove={({ revision }) => setFolioApprovedRevs((prev) => [...prev, revision])}
+                />
+                <span data-test="folio-approved-revs">{folioApprovedRevs.join(",")}</span>
+              </div>
               <Receipt
                 record={{
                   id: "req-unknown-9",
@@ -322,7 +378,11 @@ const bundle = buildSync({
 
     // Structured StreamingReply interrupted + Resume
     await page.getByText("Interrupted — partial output").waitFor();
-    await page.locator(".yg-streaming-structured").getByRole("button", { name: "Resume" }).click();
+    await page
+      .locator(".yg-streaming-structured")
+      .first()
+      .getByRole("button", { name: "Resume" })
+      .click();
     assert.equal(await page.locator('[data-test="resume-count"]').textContent(), "1");
 
     // Interactive Hunk DiffViewer accept/reject
@@ -358,12 +418,12 @@ const bundle = buildSync({
 
     // Moment 3: ContextScopeBar token sum + chip removal + SteerComposer preserves draft
     assert.match(
-      await page.locator(".yg-context-scope-weight").textContent(),
+      await page.locator(".yg-context-scope-weight").first().textContent(),
       /8\.2k \/ 12\.0k tok/,
     );
     await page.getByRole("button", { name: "Remove telemetry-cache" }).click();
     assert.match(
-      await page.locator(".yg-context-scope-weight").textContent(),
+      await page.locator(".yg-context-scope-weight").first().textContent(),
       /3\.2k \/ 12\.0k tok/,
     );
 
@@ -373,7 +433,7 @@ const bundle = buildSync({
       "Prioritize security tests first",
     );
     assert.equal(
-      await page.locator(".yg-composer textarea").inputValue(),
+      await page.locator(".yg-composer textarea").first().inputValue(),
       "Prioritize security tests first",
       "Steering must preserve operator draft",
     );
@@ -451,6 +511,51 @@ const bundle = buildSync({
       .waitFor({ state: "visible" });
     assert.equal(await holdConfirmBtn.getAttribute("data-phase"), "error");
     await page.keyboard.press("Escape");
+
+    // Lightweight ToolStep without output still exposes ProvenanceBadge
+    await page.getByText("Ping sensor hub").click();
+    await page.getByText("sensor-bus").waitFor({ state: "visible" });
+
+    // Plain StreamingReply with metadata preserves literal asterisks (no Markdown bolding)
+    assert.equal(
+      await page.locator('[data-test="plain-streaming"] strong').count(),
+      0,
+      "format=plain must not parse Markdown when metadata is supplied",
+    );
+    assert.match(
+      await page.locator('[data-test="plain-streaming"]').textContent(),
+      /\*\*literal asterisks\*\*/,
+    );
+
+    // Partial ContextScopeBar marks missing token weights explicitly instead of silent zero
+    const partialWeight = page.locator('[data-test="partial-scope"] .yg-context-scope-weight');
+    assert.equal(await partialWeight.getAttribute("data-partial"), "true");
+    assert.match(await partialWeight.textContent(), /100\+ \/ 200 tok · partial/);
+
+    // Composer contextChip.onInspect invokes callback via accessible button
+    await page
+      .locator('[data-test="chip-inspect-composer"]')
+      .getByRole("button", { name: /brief\.md/ })
+      .click();
+    assert.equal(await page.locator('[data-test="inspected-chip"]').textContent(), "ch1");
+
+    // P1: ApprovalFolio resets in-progress HoldButton commitment when revision changes mid-hold
+    const revHoldBtn = page
+      .locator('[data-test="rev-change-folio"]')
+      .getByRole("button", { name: /Hold to approve/ });
+    await revHoldBtn.hover();
+    await page.mouse.down();
+    await page.waitForTimeout(300);
+    await page.evaluate(() => {
+      document.querySelector('[data-test="bump-rev"]').click();
+    });
+    await page.waitForTimeout(1050);
+    await page.mouse.up();
+    assert.equal(
+      await page.locator('[data-test="folio-approved-revs"]').textContent(),
+      "",
+      "Changing revision mid-hold must reset HoldButton instead of committing new revision",
+    );
 
     // Unknown Receipt shows HonestRealityTray
     assert.equal(

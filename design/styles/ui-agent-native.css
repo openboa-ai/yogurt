@@ -615,6 +615,29 @@
     gap: var(--boa-space-4);
     flex: none;
   }
+  .yg-streaming-plain {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    color: var(--yg-text);
+    font: var(--yg-font-body);
+  }
+  .yg-composer-chip-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--boa-space-4);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .yg-composer-chip-trigger:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 1.5px var(--yg-focus-ring);
+    border-radius: var(--yg-radius-small);
+  }
 
   @media (prefers-reduced-motion: reduce) {
     .yg-provenance-interactive,

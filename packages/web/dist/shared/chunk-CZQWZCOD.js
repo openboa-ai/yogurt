@@ -400,7 +400,7 @@ function PromptAction({ presentation, busy, ready, onStop, renderComposer }) {
 }
 
 // packages/web/src/patterns/composer.tsx
-import { jsx as jsx4, jsxs as jsxs4 } from "react/jsx-runtime";
+import { Fragment as Fragment2, jsx as jsx4, jsxs as jsxs4 } from "react/jsx-runtime";
 function ComposerAttachment({
   name,
   detail,
@@ -596,8 +596,13 @@ function Composer({
                 className: "yg-composer-chip",
                 "data-tone": chip.stale ? "warning" : chip.tone ?? "neutral",
                 children: [
-                  /* @__PURE__ */ jsx4("span", { children: chip.label }),
-                  chip.tokens !== void 0 && /* @__PURE__ */ jsx4("span", { className: "yg-meta", children: `${Math.round(chip.tokens / 100) / 10}k` }),
+                  chip.onInspect ? /* @__PURE__ */ jsxs4("button", { type: "button", className: "yg-composer-chip-trigger", onClick: chip.onInspect, children: [
+                    /* @__PURE__ */ jsx4("span", { children: chip.label }),
+                    chip.tokens !== void 0 && /* @__PURE__ */ jsx4("span", { className: "yg-meta", children: `${Math.round(chip.tokens / 100) / 10}k` })
+                  ] }) : /* @__PURE__ */ jsxs4(Fragment2, { children: [
+                    /* @__PURE__ */ jsx4("span", { children: chip.label }),
+                    chip.tokens !== void 0 && /* @__PURE__ */ jsx4("span", { className: "yg-meta", children: `${Math.round(chip.tokens / 100) / 10}k` })
+                  ] }),
                   chip.onRemove && /* @__PURE__ */ jsx4(
                     "button",
                     {

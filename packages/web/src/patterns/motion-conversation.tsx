@@ -79,6 +79,7 @@ function StreamingReplyFooter({
 function StructuredStreamingReply({
   value,
   active,
+  format,
   steps,
   status,
   provenance,
@@ -87,6 +88,7 @@ function StructuredStreamingReply({
 }: {
   value: string;
   active: boolean;
+  format: "plain" | "markdown";
   steps?: ReactNode;
   status: StreamingReplyStatus;
   provenance?: { source: string; asOf?: string };
@@ -101,7 +103,11 @@ function StructuredStreamingReply({
     >
       {steps && <div className="yg-streaming-steps">{steps}</div>}
       {value ? (
-        <MarkdownView content={value} />
+        format === "markdown" ? (
+          <MarkdownView content={value} />
+        ) : (
+          <p className="yg-streaming-plain">{value}</p>
+        )
       ) : (
         <span className="yg-meta">{active ? "Streaming response…" : "No response received."}</span>
       )}
@@ -161,6 +167,7 @@ export function StreamingReply({
       <StructuredStreamingReply
         value={value}
         active={active}
+        format={format}
         steps={steps}
         status={resolvedStatus}
         provenance={provenance}

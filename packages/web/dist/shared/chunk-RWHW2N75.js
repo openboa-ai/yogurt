@@ -53,6 +53,7 @@ function StreamingReplyFooter({
 function StructuredStreamingReply({
   value,
   active,
+  format,
   steps,
   status,
   provenance,
@@ -67,7 +68,7 @@ function StructuredStreamingReply({
       "data-status": status,
       children: [
         steps && /* @__PURE__ */ jsx("div", { className: "yg-streaming-steps", children: steps }),
-        value ? /* @__PURE__ */ jsx(MarkdownView, { content: value }) : /* @__PURE__ */ jsx("span", { className: "yg-meta", children: active ? "Streaming response\u2026" : "No response received." }),
+        value ? format === "markdown" ? /* @__PURE__ */ jsx(MarkdownView, { content: value }) : /* @__PURE__ */ jsx("p", { className: "yg-streaming-plain", children: value }) : /* @__PURE__ */ jsx("span", { className: "yg-meta", children: active ? "Streaming response\u2026" : "No response received." }),
         /* @__PURE__ */ jsx(StreamingReplyFooter, { status, provenance, onResume })
       ]
     }
@@ -122,6 +123,7 @@ function StreamingReply({
       {
         value,
         active,
+        format,
         steps,
         status: resolvedStatus,
         provenance,

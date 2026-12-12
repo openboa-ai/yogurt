@@ -218,7 +218,7 @@ var STEP_GLYPH = {
 };
 function hasToolStepDetail(step) {
   return Boolean(
-    step.args || step.stdout || step.stderr || step.detail != null || step.artifacts && step.artifacts.length > 0
+    step.args || step.stdout || step.stderr || step.detail != null || step.source || step.artifacts && step.artifacts.length > 0
   );
 }
 function ToolStep({
@@ -340,6 +340,27 @@ function formatTokenWeight(tokens) {
   if (tokens >= 1e3) return `${(tokens / 1e3).toFixed(1)}k`;
   return String(Math.round(tokens));
 }
+function summarizeScopeWeight(items, maxTokens) {
+  let knownTokens = 0;
+  let knownCount = 0;
+  for (const item of items) {
+    if (item.tokens !== void 0 && Number.isFinite(item.tokens) && item.tokens >= 0) {
+      knownTokens += item.tokens;
+      knownCount += 1;
+    }
+  }
+  const missingCount = items.length - knownCount;
+  const partial = items.length > 0 && missingCount > 0;
+  const overBudget = maxTokens !== void 0 && maxTokens > 0 && knownTokens > maxTokens;
+  const budgetTail = maxTokens ? ` / ${formatTokenWeight(maxTokens)} tok` : " tok";
+  let text = null;
+  if (knownCount > 0) {
+    text = partial ? `${formatTokenWeight(knownTokens)}+${budgetTail} \xB7 partial` : `${formatTokenWeight(knownTokens)}${budgetTail}`;
+  } else if (items.length > 0 && maxTokens) {
+    text = `Weight unavailable${budgetTail}`;
+  }
+  return { text, overBudget, partial };
+}
 function ContextScopeBar({
   label = "Context scope",
   items,
@@ -349,15 +370,19 @@ function ContextScopeBar({
   onAdd,
   className
 }) {
-  const totalTokens = items.reduce((sum, item) => sum + (item.tokens ?? 0), 0);
-  const overBudget = maxTokens !== void 0 && maxTokens > 0 && totalTokens > maxTokens;
+  const weight = summarizeScopeWeight(items, maxTokens);
   return /* @__PURE__ */ jsxs("section", { className: cx("yg-context-scope-bar", className), "aria-label": label, children: [
     /* @__PURE__ */ jsxs("div", { className: "yg-context-scope-head", children: [
       /* @__PURE__ */ jsx("span", { className: "yg-context-scope-label", children: label }),
-      totalTokens > 0 && /* @__PURE__ */ jsxs("span", { className: "yg-context-scope-weight", "data-over": overBudget || void 0, children: [
-        formatTokenWeight(totalTokens),
-        maxTokens ? ` / ${formatTokenWeight(maxTokens)} tok` : " tok"
-      ] })
+      weight.text && /* @__PURE__ */ jsx(
+        "span",
+        {
+          className: "yg-context-scope-weight",
+          "data-over": weight.overBudget || void 0,
+          "data-partial": weight.partial || void 0,
+          children: weight.text
+        }
+      )
     ] }),
     /* @__PURE__ */ jsxs("ul", { className: "yg-context-scope-list", children: [
       items.map((item) => /* @__PURE__ */ jsxs(
@@ -514,6 +539,38 @@ function ApprovalFolioActions({
     )
   ] });
 }
+function ApprovalFolioHeader({
+  headingId,
+  risk,
+  reversibility,
+  source,
+  asOf,
+  revision,
+  stale,
+  title,
+  consequence
+}) {
+  return /* @__PURE__ */ jsx("header", { className: "yg-approval-folio-head", children: /* @__PURE__ */ jsxs("div", { className: "yg-approval-folio-title", children: [
+    /* @__PURE__ */ jsxs("div", { className: "yg-approval-folio-tags", children: [
+      /* @__PURE__ */ jsx(Badge, { tone: risk.tone, children: risk.label }),
+      /* @__PURE__ */ jsx(Badge, { tone: reversibility === "irreversible" ? "warning" : "neutral", children: reversibility === "irreversible" ? "Irreversible" : "Reversible" }),
+      /* @__PURE__ */ jsx(
+        ProvenanceBadge,
+        {
+          source,
+          asOf,
+          revision: `rev ${revision}`,
+          status: stale ? "stale" : "verified"
+        }
+      )
+    ] }),
+    /* @__PURE__ */ jsx(Heading, { id: headingId, level: 3, children: title }),
+    /* @__PURE__ */ jsx("p", { className: "yg-help", children: consequence })
+  ] }) });
+}
+function formatApprovalError(error) {
+  return error instanceof Error && error.message.trim() ? error.message : "Approval failed. Review state and retry.";
+}
 function ApprovalFolio({
   id,
   revision,
@@ -537,20 +594,24 @@ function ApprovalFolio({
   const headingId = useId();
   const [submitting, setSubmitting] = useState(false);
   const [commitError, setCommitError] = useState(null);
+  const commitmentKey = `${id}:${revision}`;
+  const visibleCommitError = commitError?.key === commitmentKey ? commitError.message : null;
   const risk = RISK_COPY[riskTier];
   const requiresHold = reversibility === "irreversible" || riskTier === "tier-3";
   const busy = pending || submitting;
   const blocked = stale || busy;
   async function handleCommit() {
     if (blocked) return;
+    const targetId = id;
+    const targetRevision = revision;
+    const targetKey = `${targetId}:${targetRevision}`;
     setCommitError(null);
     setSubmitting(true);
     try {
-      await onApprove({ id, revision });
+      await onApprove({ id: targetId, revision: targetRevision });
     } catch (error) {
       if (requiresHold) throw error;
-      const message = error instanceof Error && error.message.trim() ? error.message : "Approval failed. Review state and retry.";
-      setCommitError(message);
+      setCommitError({ key: targetKey, message: formatApprovalError(error) });
     } finally {
       setSubmitting(false);
     }
@@ -563,23 +624,20 @@ function ApprovalFolio({
       "data-reversibility": reversibility,
       "data-stale": stale || void 0,
       children: [
-        /* @__PURE__ */ jsx("header", { className: "yg-approval-folio-head", children: /* @__PURE__ */ jsxs("div", { className: "yg-approval-folio-title", children: [
-          /* @__PURE__ */ jsxs("div", { className: "yg-approval-folio-tags", children: [
-            /* @__PURE__ */ jsx(Badge, { tone: risk.tone, children: risk.label }),
-            /* @__PURE__ */ jsx(Badge, { tone: reversibility === "irreversible" ? "warning" : "neutral", children: reversibility === "irreversible" ? "Irreversible" : "Reversible" }),
-            /* @__PURE__ */ jsx(
-              ProvenanceBadge,
-              {
-                source,
-                asOf,
-                revision: `rev ${revision}`,
-                status: stale ? "stale" : "verified"
-              }
-            )
-          ] }),
-          /* @__PURE__ */ jsx(Heading, { id: headingId, level: 3, children: title }),
-          /* @__PURE__ */ jsx("p", { className: "yg-help", children: consequence })
-        ] }) }),
+        /* @__PURE__ */ jsx(
+          ApprovalFolioHeader,
+          {
+            headingId,
+            risk,
+            reversibility,
+            source,
+            asOf,
+            revision,
+            stale,
+            title,
+            consequence
+          }
+        ),
         children && /* @__PURE__ */ jsx("div", { className: "yg-approval-folio-preview", children }),
         stale && /* @__PURE__ */ jsx(
           HonestRealityTray,
@@ -589,7 +647,7 @@ function ApprovalFolio({
             tone: "stale"
           }
         ),
-        commitError && !receipt && /* @__PURE__ */ jsx("p", { className: "yg-error", role: "alert", children: commitError }),
+        visibleCommitError && !receipt && /* @__PURE__ */ jsx("p", { className: "yg-error", role: "alert", children: visibleCommitError }),
         receipt ? /* @__PURE__ */ jsx(Receipt, { record: receipt, onLookup: onLookupReceipt, pending }) : /* @__PURE__ */ jsx(
           ApprovalFolioActions,
           {
@@ -601,7 +659,8 @@ function ApprovalFolio({
             busy,
             onReject: onReject ? () => onReject({ id, revision }) : void 0,
             onCommit: handleCommit
-          }
+          },
+          commitmentKey
         )
       ]
     }

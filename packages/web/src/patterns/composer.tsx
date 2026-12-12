@@ -317,9 +317,20 @@ export function Composer({
               className="yg-composer-chip"
               data-tone={chip.stale ? "warning" : (chip.tone ?? "neutral")}
             >
-              <span>{chip.label}</span>
-              {chip.tokens !== undefined && (
-                <span className="yg-meta">{`${Math.round(chip.tokens / 100) / 10}k`}</span>
+              {chip.onInspect ? (
+                <button type="button" className="yg-composer-chip-trigger" onClick={chip.onInspect}>
+                  <span>{chip.label}</span>
+                  {chip.tokens !== undefined && (
+                    <span className="yg-meta">{`${Math.round(chip.tokens / 100) / 10}k`}</span>
+                  )}
+                </button>
+              ) : (
+                <>
+                  <span>{chip.label}</span>
+                  {chip.tokens !== undefined && (
+                    <span className="yg-meta">{`${Math.round(chip.tokens / 100) / 10}k`}</span>
+                  )}
+                </>
               )}
               {chip.onRemove && (
                 <button

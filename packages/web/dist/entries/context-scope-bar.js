@@ -1,7 +1,7 @@
 "use client";
 import {
   ContextScopeBar
-} from "../shared/chunk-HVMEFLPC.js";
+} from "../shared/chunk-LJGW3MCN.js";
 import "../shared/chunk-P2FXJDDA.js";
 import "../shared/chunk-5LHRVM4C.js";
 import "../shared/chunk-BM5DWGOO.js";
