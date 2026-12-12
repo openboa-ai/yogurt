@@ -1,5 +1,19 @@
 # Local SDK verification
 
+## Web 2.0 control and motion review
+
+The package built from `d9b34699` was installed offline and exercised through the public React exports and stylesheet. The following observations cover the [web motion rules](../../../motion.md) on that revision.
+
+| Target | Interaction and observation |
+| --- | --- |
+| Chrome gallery | Rendered 94 components and 14 editable blocks at 820 px in both appearances, 320 px in light and 390 px in dark. The two narrow runs used touch and reduced motion. None of the 432 renders overflowed the page horizontally. |
+| Tabs and menus | Reversed the selected tab, opened both action menu presentations and selected a different option. The marker followed the last input. Incoming letters resolved in place, with a stable check mark and trigger. A second panel with the same background left the gap between lines clear. |
+| Interrupted motion | Navigating while a disclosure was opening released the temporary glyph ranges. The fallback viewport wipe committed overlapping requests in order and removed the last canvas, including when the motion preference changed. |
+| WebKit | Exercised direct OTP input, focus, confirmation and reversal. Selecting or dismissing a dropdown returned focus. Both checks also covered reduced motion. |
+| macOS WKWebView fixture | Entered an OTP digit, toggled a switch and checkbox, changed a radio selection and reversed the toggles in both appearances. The OTP retained focus and the switch mask returned to its initial position. |
+
+Run `npm run verify:all` for the repository suite. For the WebKit checks, run `node checks/web-otp-motion.cjs webkit` and `node checks/web-spring-dropdown-motion.cjs webkit` after building the galleries. Consumer adoption and native controls require their own observations.
+
 ## Native code field focus and shared source checks
 
 In the running macOS guide, clicking the installed code field and returning to it with Shift+Tab reproduced the SDK focus ring around all six cells. The public typed renderer now makes that ring transparent for the OTP alone. A fresh guide build accepted pointer focus and keyboard traversal, and typing a digit after returning to the field advanced the active cell without drawing an outer box. With the patched SDK, an empty field uses the pressed-surface fill on the first cell when focused. The other five cells use their resting fill.
