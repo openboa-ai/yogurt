@@ -987,14 +987,40 @@ export interface TrajectoryGraphProps {
   className?: string;
 }
 
+function resolveTrajectoryKeyTarget(
+  key: string,
+  nodeId: string,
+  orderedIds: readonly string[],
+): string | null {
+  const idx = orderedIds.indexOf(nodeId);
+  if (idx < 0 || orderedIds.length === 0) return null;
+  if (key === "ArrowDown" || key === "ArrowRight") {
+    return orderedIds[(idx + 1) % orderedIds.length] ?? null;
+  }
+  if (key === "ArrowUp" || key === "ArrowLeft") {
+    return orderedIds[(idx - 1 + orderedIds.length) % orderedIds.length] ?? null;
+  }
+  if (key === "Home") return orderedIds[0] ?? null;
+  if (key === "End") return orderedIds[orderedIds.length - 1] ?? null;
+  return null;
+}
+
 function handleTrajectoryNodeKeyDown(
   event: React.KeyboardEvent<HTMLDivElement>,
   nodeId: string,
+  orderedIds: readonly string[],
   isSelected: boolean,
+  focusNode: (nextId: string) => void,
   onSelectNode?: (nodeId: string | null) => void,
   onOpenNode?: (nodeId: string) => void,
 ) {
   if (event.target !== event.currentTarget) return;
+  const navTarget = resolveTrajectoryKeyTarget(event.key, nodeId, orderedIds);
+  if (navTarget) {
+    event.preventDefault();
+    focusNode(navTarget);
+    return;
+  }
   if (event.key !== " " && event.key !== "Enter") return;
   event.preventDefault();
   if (onSelectNode) onSelectNode(isSelected ? null : nodeId);
@@ -1003,29 +1029,52 @@ function handleTrajectoryNodeKeyDown(
 
 function TrajectorySpineNode({
   node,
+  orderedIds,
   isSelected,
+  isTabStop,
   dimmed,
+  registerRef,
+  focusNode,
+  onFocusNode,
   onSelectNode,
   onOpenNode,
 }: {
   node: TrajectoryNode;
+  orderedIds: readonly string[];
   isSelected: boolean;
+  isTabStop: boolean;
   dimmed: boolean;
+  registerRef: (id: string, el: HTMLDivElement | null) => void;
+  focusNode: (id: string) => void;
+  onFocusNode: (id: string) => void;
   onSelectNode?: (nodeId: string | null) => void;
   onOpenNode?: (nodeId: string) => void;
 }) {
   return (
     <div
+      ref={(el) => registerRef(node.id, el)}
       role="treeitem"
       aria-selected={isSelected}
-      tabIndex={0}
+      tabIndex={isTabStop ? 0 : -1}
       className="yg-trajectory-node yg-trajectory-node-spine"
       data-selected={isSelected ? "true" : "false"}
       data-dimmed={dimmed ? "true" : "false"}
-      onClick={() => onSelectNode?.(isSelected ? null : node.id)}
+      onFocus={() => onFocusNode(node.id)}
+      onClick={() => {
+        onFocusNode(node.id);
+        onSelectNode?.(isSelected ? null : node.id);
+      }}
       onDoubleClick={() => onOpenNode?.(node.id)}
       onKeyDown={(e) =>
-        handleTrajectoryNodeKeyDown(e, node.id, isSelected, onSelectNode, onOpenNode)
+        handleTrajectoryNodeKeyDown(
+          e,
+          node.id,
+          orderedIds,
+          isSelected,
+          focusNode,
+          onSelectNode,
+          onOpenNode,
+        )
       }
     >
       {node.ownerAgent && (
@@ -1068,26 +1117,37 @@ function TrajectorySpineNode({
 
 function TrajectoryCanvasNode({
   node,
+  orderedIds,
   nodeWidth,
   nodeHeight,
   isSelected,
+  isTabStop,
   dimmed,
+  registerRef,
+  focusNode,
+  onFocusNode,
   onSelectNode,
   onOpenNode,
 }: {
   node: TrajectoryNode;
+  orderedIds: readonly string[];
   nodeWidth: number;
   nodeHeight: number;
   isSelected: boolean;
+  isTabStop: boolean;
   dimmed: boolean;
+  registerRef: (id: string, el: HTMLDivElement | null) => void;
+  focusNode: (id: string) => void;
+  onFocusNode: (id: string) => void;
   onSelectNode?: (nodeId: string | null) => void;
   onOpenNode?: (nodeId: string) => void;
 }) {
   return (
     <div
+      ref={(el) => registerRef(node.id, el)}
       role="treeitem"
       aria-selected={isSelected}
-      tabIndex={0}
+      tabIndex={isTabStop ? 0 : -1}
       className="yg-trajectory-node"
       data-selected={isSelected ? "true" : "false"}
       data-dimmed={dimmed ? "true" : "false"}
@@ -1098,10 +1158,22 @@ function TrajectoryCanvasNode({
         "--yg-node-width": `${nodeWidth}px`,
         "--yg-node-min-height": `${nodeHeight}px`,
       })}
-      onClick={() => onSelectNode?.(isSelected ? null : node.id)}
+      onFocus={() => onFocusNode(node.id)}
+      onClick={() => {
+        onFocusNode(node.id);
+        onSelectNode?.(isSelected ? null : node.id);
+      }}
       onDoubleClick={() => onOpenNode?.(node.id)}
       onKeyDown={(e) =>
-        handleTrajectoryNodeKeyDown(e, node.id, isSelected, onSelectNode, onOpenNode)
+        handleTrajectoryNodeKeyDown(
+          e,
+          node.id,
+          orderedIds,
+          isSelected,
+          focusNode,
+          onSelectNode,
+          onOpenNode,
+        )
       }
     >
       {node.ownerAgent && (
@@ -1163,9 +1235,34 @@ export function TrajectoryGraph({
   label = "Causal trajectory graph",
   className = "",
 }: TrajectoryGraphProps) {
+  const [focusedId, setFocusedId] = useState<string | null>(selectedId ?? nodes[0]?.id ?? null);
+  const nodeRefs = useRef(new Map<string, HTMLDivElement>());
+
+  const orderedNodes = useMemo(
+    () => [...nodes].sort((a, b) => a.col - b.col || a.row - b.row || a.id.localeCompare(b.id)),
+    [nodes],
+  );
+  const orderedIds = useMemo(() => orderedNodes.map((n) => n.id), [orderedNodes]);
+
+  const activeFocusId =
+    (focusedId && orderedIds.includes(focusedId) ? focusedId : null) ??
+    (selectedId && orderedIds.includes(selectedId) ? selectedId : null) ??
+    orderedIds[0] ??
+    null;
+
+  function registerRef(id: string, el: HTMLDivElement | null) {
+    if (el) nodeRefs.current.set(id, el);
+    else nodeRefs.current.delete(id);
+  }
+
+  function focusNode(nextId: string) {
+    setFocusedId(nextId);
+    nodeRefs.current.get(nextId)?.focus();
+  }
+
   if (viewMode === "spine") {
     const byCol = new Map<number, TrajectoryNode[]>();
-    for (const n of nodes) {
+    for (const n of orderedNodes) {
       const list = byCol.get(n.col) ?? [];
       list.push(n);
       byCol.set(n.col, list);
@@ -1173,26 +1270,33 @@ export function TrajectoryGraph({
     const cols = [...byCol.keys()].sort((a, b) => a - b);
     return (
       <section className={`yg-trajectory-spine ${className}`.trim()} aria-label={label}>
-        {cols.map((colIdx) => {
-          const stageLabel = `STAGE ${String(colIdx + 1).padStart(2, "0")}`;
-          return (
-            <div key={colIdx} className="yg-spine-stage">
-              <div className="yg-spine-stage-cap">{stageLabel}</div>
-              <div className="yg-spine-list" role="tree" aria-label={stageLabel}>
-                {(byCol.get(colIdx) ?? []).map((node) => (
-                  <TrajectorySpineNode
-                    key={node.id}
-                    node={node}
-                    isSelected={selectedId === node.id}
-                    dimmed={Boolean(selectedId && lineageSet && !lineageSet.has(node.id))}
-                    onSelectNode={onSelectNode}
-                    onOpenNode={onOpenNode}
-                  />
-                ))}
+        <div role="tree" aria-label={label}>
+          {cols.map((colIdx) => {
+            const stageLabel = `STAGE ${String(colIdx + 1).padStart(2, "0")}`;
+            return (
+              <div key={colIdx} className="yg-spine-stage">
+                <div className="yg-spine-stage-cap">{stageLabel}</div>
+                <div className="yg-spine-list">
+                  {(byCol.get(colIdx) ?? []).map((node) => (
+                    <TrajectorySpineNode
+                      key={node.id}
+                      node={node}
+                      orderedIds={orderedIds}
+                      isSelected={selectedId === node.id}
+                      isTabStop={activeFocusId === node.id}
+                      dimmed={Boolean(selectedId && lineageSet && !lineageSet.has(node.id))}
+                      registerRef={registerRef}
+                      focusNode={focusNode}
+                      onFocusNode={setFocusedId}
+                      onSelectNode={onSelectNode}
+                      onOpenNode={onOpenNode}
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </section>
     );
   }
@@ -1233,10 +1337,15 @@ export function TrajectoryGraph({
           <TrajectoryCanvasNode
             key={node.id}
             node={node}
+            orderedIds={orderedIds}
             nodeWidth={nodeWidth}
             nodeHeight={nodeHeight}
             isSelected={selectedId === node.id}
+            isTabStop={activeFocusId === node.id}
             dimmed={Boolean(selectedId && lineageSet && !lineageSet.has(node.id))}
+            registerRef={registerRef}
+            focusNode={focusNode}
+            onFocusNode={setFocusedId}
             onSelectNode={onSelectNode}
             onOpenNode={onOpenNode}
           />

@@ -14,6 +14,10 @@ import {
 
 // packages/web/src/controls/atelier.tsx
 import {
+  SegmentedControl as SDKSegmentedControl,
+  SegmentedControlItem as SDKSegmentedControlItem
+} from "@ui-sdk/react/segmented-control";
+import {
   useCallback,
   useEffect,
   useId,
@@ -360,11 +364,15 @@ function CoordinateRail({
     else moveFocus(0, -1);
   }
   return /* @__PURE__ */ jsxs(
-    "div",
+    SDKSegmentedControl,
     {
       ref: railRef,
-      role: "tablist",
       "aria-label": label,
+      value,
+      loop: true,
+      onValueChange: (next) => {
+        if (next) onValueChange(next);
+      },
       className: cx("yg-coordinate-rail", className),
       "data-full": fullWidth || void 0,
       style: cssVars({
@@ -376,27 +384,33 @@ function CoordinateRail({
         options.map((option, index) => {
           const selected = option.id === value;
           const code = option.index === void 0 ? String(index + 1).padStart(2, "0") : option.index;
-          return /* @__PURE__ */ jsxs(
-            "button",
+          return /* @__PURE__ */ jsx(
+            SDKSegmentedControlItem,
             {
-              ref: (node) => {
-                itemRefs.current[index] = node;
-              },
-              type: "button",
-              role: "tab",
-              className: "yg-coordinate-rail-item",
-              "aria-selected": selected,
+              value: option.id,
               disabled: option.disabled,
-              tabIndex: index === tabStopIndex ? 0 : -1,
-              "data-selected": selected || void 0,
-              onClick: () => {
-                if (!option.disabled) onValueChange(option.id);
-              },
-              onKeyDown: (event) => handleKeyDown(event, index),
-              children: [
-                code && /* @__PURE__ */ jsx("span", { className: "yg-coordinate-rail-index", children: code }),
-                /* @__PURE__ */ jsx("span", { className: "yg-coordinate-rail-label", children: option.label })
-              ]
+              render: (itemProps) => /* @__PURE__ */ jsxs(
+                "button",
+                {
+                  ...itemProps,
+                  ref: (node) => {
+                    itemRefs.current[index] = node;
+                  },
+                  type: "button",
+                  className: "yg-coordinate-rail-item",
+                  disabled: option.disabled,
+                  tabIndex: index === tabStopIndex ? 0 : -1,
+                  "data-selected": selected || void 0,
+                  onClick: () => {
+                    if (!option.disabled) onValueChange(option.id);
+                  },
+                  onKeyDown: (event) => handleKeyDown(event, index),
+                  children: [
+                    code && /* @__PURE__ */ jsx("span", { className: "yg-coordinate-rail-index", children: code }),
+                    /* @__PURE__ */ jsx("span", { className: "yg-coordinate-rail-label", children: option.label })
+                  ]
+                }
+              )
             },
             option.id
           );

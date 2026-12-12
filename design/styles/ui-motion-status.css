@@ -169,13 +169,11 @@
     .yg-task-list [data-active] > details > .yg-task-line::after {
       content: "";
       position: absolute;
-      inset-inline-start: 0;
+      inset-inline: 0;
       inset-block-end: 0;
-      inline-size: 32%;
       block-size: 1px;
-      background: var(--yg-brand);
-      opacity: .65;
-      animation: yg-task-ruler 1.4s ease-in-out infinite alternate;
+      background: var(--yg-border-strong);
+      opacity: .72;
       pointer-events: none;
     }
     .yg-task-marker path[pathLength] {
@@ -192,7 +190,6 @@
       transition: none;
     }
   }
-  @keyframes yg-task-ruler { from { transform: translateX(0); } to { transform: translateX(212%); } }
   @keyframes yg-task-check { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @keyframes yg-task-disclose { from { translate: 0 -4px; } }
   @media (pointer: coarse) {

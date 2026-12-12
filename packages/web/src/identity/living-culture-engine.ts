@@ -657,52 +657,74 @@ export function bindLivingCulturePlayback(
     return [1, 1];
   }
 
+  let lastStepAt = 0;
+
+  function isCalmIdle(now: number, elapsed: number): boolean {
+    if (hovered || trackCursor || externalGaze !== null || pokeStart !== null) return false;
+    if (now < blinkEndAt || now >= nextBlinkAt - 32) return false;
+    return (
+      (curState === "ready" && curProp === null && elapsed > 0.6) ||
+      (curState === "done" && elapsed > 1.8)
+    );
+  }
+
+  function advanceSprings(target: PoseTarget, stepDt: number) {
+    const k = agility;
+    const damp = Math.sqrt(k);
+    stepAxis(sp.bodyX, target.tx, 155 * k, 18 * damp, stepDt);
+    stepAxis(sp.bodyY, target.ty, 190 * k, 18 * damp, stepDt);
+    stepAxis(sp.rot, target.trot, 145 * k, 16.5 * damp, stepDt);
+    stepAxis(sp.sq, target.tsq, 235 * k, 19.5 * damp, stepDt);
+    stepAxis(sp.gazeX, target.tgx, 145, 17, stepDt);
+    stepAxis(sp.gazeY, target.tgy, 145, 17, stepDt);
+    stepAxis(sp.lidL, target.lidL, 500, 29, stepDt);
+    stepAxis(sp.lidR, target.lidR, 500, 29, stepDt);
+    stepAxis(sp.eyeScale, target.eyeScale, 240, 22, stepDt);
+    const secTarget = Math.max(-1.2, Math.min(1.2, -sp.bodyX.v * 0.035 - sp.rot.v * 0.015));
+    stepAxis(sp.secondary, secTarget, 85, 10.5, stepDt);
+  }
+
+  function syncPropsDom(now: number, elapsed: number, t: number) {
+    const objNode = svg.querySelector<SVGGElement>(".yg-lc-obj");
+    if (objNode) {
+      applyObjectDomTransform(
+        objNode,
+        curProp,
+        computeObjectMotion(curProp, curState, elapsed, t, culture.phaseSeed),
+      );
+    }
+    if (propSlots.length === 0) return;
+    const pokeElapsed = pokeStart === null ? null : Math.max(0, (now - pokeStart) / 1000);
+    if (pokeElapsed !== null && pokeElapsed >= 0.36) pokeStart = null;
+    const specs = computeAnimatedPropSpecs(
+      curState,
+      curProp,
+      prevProp,
+      elapsed,
+      now,
+      culture.phaseSeed,
+      pokeElapsed,
+    );
+    applyPropSpecsToDom(propSlots, specs, propCache);
+  }
+
   const instance: CulturePlaybackInstance = {
     step(now, dt) {
       if (!visible || isDocumentHidden() || !animated || media?.matches) return false;
+      const elapsed = Math.max(0, (now - stateStart) / 1000);
+      if (isCalmIdle(now, elapsed) && lastStepAt > 0 && now - lastStepAt < 55) {
+        return true;
+      }
+      const stepDt = lastStepAt > 0 ? Math.min(0.05, Math.max(dt, (now - lastStepAt) / 1000)) : dt;
+      lastStepAt = now;
 
       const t = (now + culture.phaseSeed * 1000) / 1000;
-      const elapsed = Math.max(0, (now - stateStart) / 1000);
       const [blinkL, blinkR] = nextBlinkLids(now, t);
       const target = computePoseTarget(curState, curProp, culture, t, elapsed, blinkL, blinkR);
       applyGazeOverrides(target, curState, curProp, externalGaze, trackCursor || hovered, svg);
-
-      const k = agility;
-      stepAxis(sp.bodyX, target.tx, 155 * k, 18 * Math.sqrt(k), dt);
-      stepAxis(sp.bodyY, target.ty, 190 * k, 18 * Math.sqrt(k), dt);
-      stepAxis(sp.rot, target.trot, 145 * k, 16.5 * Math.sqrt(k), dt);
-      stepAxis(sp.sq, target.tsq, 235 * k, 19.5 * Math.sqrt(k), dt);
-      stepAxis(sp.gazeX, target.tgx, 145, 17, dt);
-      stepAxis(sp.gazeY, target.tgy, 145, 17, dt);
-      stepAxis(sp.lidL, target.lidL, 500, 29, dt);
-      stepAxis(sp.lidR, target.lidR, 500, 29, dt);
-      stepAxis(sp.eyeScale, target.eyeScale, 240, 22, dt);
-
-      const secTarget = Math.max(-1.2, Math.min(1.2, -sp.bodyX.v * 0.035 - sp.rot.v * 0.015));
-      stepAxis(sp.secondary, secTarget, 85, 10.5, dt);
-
+      advanceSprings(target, stepDt);
       applyPose(target.breath, target.wave, target.eyeMode);
-
-      const objNode = svg.querySelector<SVGGElement>(".yg-lc-obj");
-      if (objNode) {
-        const objFrame = computeObjectMotion(curProp, curState, elapsed, t, culture.phaseSeed);
-        applyObjectDomTransform(objNode, curProp, objFrame);
-      }
-
-      if (propSlots.length > 0) {
-        const pokeElapsed = pokeStart === null ? null : Math.max(0, (now - pokeStart) / 1000);
-        if (pokeElapsed !== null && pokeElapsed >= 0.36) pokeStart = null;
-        const specs = computeAnimatedPropSpecs(
-          curState,
-          curProp,
-          prevProp,
-          elapsed,
-          now,
-          culture.phaseSeed,
-          pokeElapsed,
-        );
-        applyPropSpecsToDom(propSlots, specs, propCache);
-      }
+      syncPropsDom(now, elapsed, t);
       return true;
     },
   };

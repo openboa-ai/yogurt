@@ -442,23 +442,23 @@ function isAchromaticRgb(str) {
       );
 
       // 3. CoordinateRail keyboard roving selection + disabled-selected tab-order fallback
-      const deskTab = root.getByRole("tab", { name: /Desk/ }).first();
-      await deskTab.focus();
+      const deskRadio = root.getByRole("radio", { name: /Desk/ }).first();
+      await deskRadio.focus();
       await page.keyboard.press("ArrowRight");
       assert.equal(await root.locator("[data-plane-value]").textContent(), "ledger");
       await page.keyboard.press("End");
       assert.equal(await root.locator("[data-plane-value]").textContent(), "guard");
 
-      const disabledSelectedRail = root.getByRole("tablist", { name: "Disabled-selected rail" });
+      const disabledSelectedRail = root.getByRole("radiogroup", { name: "Disabled-selected rail" });
       assert.equal(
         await disabledSelectedRail
-          .getByRole("tab", { name: /Locked Desk/ })
+          .getByRole("radio", { name: /Locked Desk/ })
           .getAttribute("tabindex"),
         "-1",
       );
       assert.equal(
         await disabledSelectedRail
-          .getByRole("tab", { name: /Active Ledger/ })
+          .getByRole("radio", { name: /Active Ledger/ })
           .getAttribute("tabindex"),
         "0",
       );
@@ -704,10 +704,10 @@ function isAchromaticRgb(str) {
         const gcRect = gateCarriage.getBoundingClientRect();
         const railEl = box.querySelector(".yg-coordinate-rail");
         const railCarriage = railEl.querySelector(".yg-coordinate-rail-carriage");
-        const selectedTab = railEl.querySelector('[aria-selected="true"]');
+        const selectedOption = railEl.querySelector('[aria-checked="true"]');
         const rRect = railEl.getBoundingClientRect();
         const rcRect = railCarriage.getBoundingClientRect();
-        const stRect = selectedTab.getBoundingClientRect();
+        const stRect = selectedOption.getBoundingClientRect();
         return {
           gateInside: gcRect.left >= gRect.left - 1 && gcRect.right <= gRect.right + 1,
           railInside: rcRect.left >= rRect.left - 1 && rcRect.right <= rRect.right + 1,

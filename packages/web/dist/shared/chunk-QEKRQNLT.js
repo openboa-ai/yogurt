@@ -805,6 +805,8 @@ function Switch({
 }
 function Checkbox({
   label,
+  help,
+  error,
   id,
   className,
   disabled,
@@ -813,18 +815,38 @@ function Checkbox({
 }) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
+  const labelId = `${inputId}-label`;
+  const helpId = help ? `${inputId}-help` : void 0;
+  const errorId = error ? `${inputId}-error` : void 0;
+  const describedBy2 = [helpId, errorId].filter(Boolean).join(" ") || void 0;
+  const isInvalid = Boolean(invalid || error);
   return /* @__PURE__ */ jsxs(
     "div",
     {
       className: cx("yg-choice yg-checkbox", className),
       "data-disabled": disabled || void 0,
-      "data-invalid": invalid || void 0,
+      "data-invalid": isInvalid || void 0,
       children: [
-        /* @__PURE__ */ jsx(SDKCheckbox, { ...props, id: inputId, disabled, "aria-invalid": invalid || void 0, children: /* @__PURE__ */ jsx(CheckboxIndicator, { keepMounted: true, children: /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: [
-          /* @__PURE__ */ jsx("path", { className: "yg-checkbox-check", d: "M6.24 12.96 10.32 16.8 18.24 7.68" }),
-          /* @__PURE__ */ jsx("path", { className: "yg-checkbox-mixed", d: "M7 12h10" })
-        ] }) }) }),
-        /* @__PURE__ */ jsx("label", { htmlFor: inputId, children: /* @__PURE__ */ jsx("span", { children: label }) })
+        /* @__PURE__ */ jsx(
+          SDKCheckbox,
+          {
+            ...props,
+            id: inputId,
+            disabled,
+            "aria-invalid": isInvalid || void 0,
+            "aria-labelledby": labelId,
+            "aria-describedby": describedBy2,
+            children: /* @__PURE__ */ jsx(CheckboxIndicator, { keepMounted: true, children: /* @__PURE__ */ jsxs("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", children: [
+              /* @__PURE__ */ jsx("path", { className: "yg-checkbox-check", d: "M6.24 12.96 10.32 16.8 18.24 7.68" }),
+              /* @__PURE__ */ jsx("path", { className: "yg-checkbox-mixed", d: "M7 12h10" })
+            ] }) })
+          }
+        ),
+        /* @__PURE__ */ jsx("label", { htmlFor: inputId, children: /* @__PURE__ */ jsxs("span", { children: [
+          /* @__PURE__ */ jsx("span", { id: labelId, children: label }),
+          help && /* @__PURE__ */ jsx("span", { id: helpId, className: "yg-help", children: help }),
+          error && /* @__PURE__ */ jsx("span", { id: errorId, className: "yg-error", role: "alert", children: error })
+        ] }) })
       ]
     }
   );
@@ -836,12 +858,18 @@ function RadioGroup({
   onValueChange,
   disabled,
   invalid,
+  help,
+  error,
   name,
   presentation = "standard",
   columns
 }) {
   const groupId = useId();
-  return /* @__PURE__ */ jsxs("fieldset", { className: "yg-fieldset", "data-invalid": invalid || void 0, children: [
+  const helpId = help ? `${groupId}-help` : void 0;
+  const errorId = error ? `${groupId}-error` : void 0;
+  const describedBy2 = [helpId, errorId].filter(Boolean).join(" ") || void 0;
+  const isInvalid = Boolean(invalid || error);
+  return /* @__PURE__ */ jsxs("fieldset", { className: "yg-fieldset", "data-invalid": isInvalid || void 0, children: [
     /* @__PURE__ */ jsx("legend", { className: "yg-label", children: label }),
     /* @__PURE__ */ jsx(
       SDKRadio,
@@ -850,7 +878,8 @@ function RadioGroup({
         "data-aligned": columns !== void 0 || void 0,
         style: columns === void 0 ? void 0 : { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` },
         "aria-label": label,
-        "aria-invalid": invalid || void 0,
+        "aria-invalid": isInvalid || void 0,
+        "aria-describedby": describedBy2,
         value,
         name,
         disabled,
@@ -902,7 +931,9 @@ function RadioGroup({
           ) }, option.id)
         )
       }
-    )
+    ),
+    help && /* @__PURE__ */ jsx("p", { id: helpId, className: "yg-help", children: help }),
+    error && /* @__PURE__ */ jsx("p", { id: errorId, className: "yg-error", role: "alert", children: error })
   ] });
 }
 function Combobox({

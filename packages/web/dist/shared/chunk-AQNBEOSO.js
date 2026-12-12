@@ -1,7 +1,7 @@
 "use client";
 import {
   AgentAvatar
-} from "./chunk-3EFNQBCH.js";
+} from "./chunk-DI7U5WOX.js";
 import {
   Icon,
   cssVars
@@ -760,8 +760,27 @@ function AgentMesh({
     }
   );
 }
-function handleTrajectoryNodeKeyDown(event, nodeId, isSelected, onSelectNode, onOpenNode) {
+function resolveTrajectoryKeyTarget(key, nodeId, orderedIds) {
+  const idx = orderedIds.indexOf(nodeId);
+  if (idx < 0 || orderedIds.length === 0) return null;
+  if (key === "ArrowDown" || key === "ArrowRight") {
+    return orderedIds[(idx + 1) % orderedIds.length] ?? null;
+  }
+  if (key === "ArrowUp" || key === "ArrowLeft") {
+    return orderedIds[(idx - 1 + orderedIds.length) % orderedIds.length] ?? null;
+  }
+  if (key === "Home") return orderedIds[0] ?? null;
+  if (key === "End") return orderedIds[orderedIds.length - 1] ?? null;
+  return null;
+}
+function handleTrajectoryNodeKeyDown(event, nodeId, orderedIds, isSelected, focusNode, onSelectNode, onOpenNode) {
   if (event.target !== event.currentTarget) return;
+  const navTarget = resolveTrajectoryKeyTarget(event.key, nodeId, orderedIds);
+  if (navTarget) {
+    event.preventDefault();
+    focusNode(navTarget);
+    return;
+  }
   if (event.key !== " " && event.key !== "Enter") return;
   event.preventDefault();
   if (onSelectNode) onSelectNode(isSelected ? null : nodeId);
@@ -769,23 +788,41 @@ function handleTrajectoryNodeKeyDown(event, nodeId, isSelected, onSelectNode, on
 }
 function TrajectorySpineNode({
   node,
+  orderedIds,
   isSelected,
+  isTabStop,
   dimmed,
+  registerRef,
+  focusNode,
+  onFocusNode,
   onSelectNode,
   onOpenNode
 }) {
   return /* @__PURE__ */ jsxs(
     "div",
     {
+      ref: (el) => registerRef(node.id, el),
       role: "treeitem",
       "aria-selected": isSelected,
-      tabIndex: 0,
+      tabIndex: isTabStop ? 0 : -1,
       className: "yg-trajectory-node yg-trajectory-node-spine",
       "data-selected": isSelected ? "true" : "false",
       "data-dimmed": dimmed ? "true" : "false",
-      onClick: () => onSelectNode?.(isSelected ? null : node.id),
+      onFocus: () => onFocusNode(node.id),
+      onClick: () => {
+        onFocusNode(node.id);
+        onSelectNode?.(isSelected ? null : node.id);
+      },
       onDoubleClick: () => onOpenNode?.(node.id),
-      onKeyDown: (e) => handleTrajectoryNodeKeyDown(e, node.id, isSelected, onSelectNode, onOpenNode),
+      onKeyDown: (e) => handleTrajectoryNodeKeyDown(
+        e,
+        node.id,
+        orderedIds,
+        isSelected,
+        focusNode,
+        onSelectNode,
+        onOpenNode
+      ),
       children: [
         node.ownerAgent && /* @__PURE__ */ jsx(
           AgentGlyph,
@@ -829,19 +866,25 @@ function TrajectorySpineNode({
 }
 function TrajectoryCanvasNode({
   node,
+  orderedIds,
   nodeWidth,
   nodeHeight,
   isSelected,
+  isTabStop,
   dimmed,
+  registerRef,
+  focusNode,
+  onFocusNode,
   onSelectNode,
   onOpenNode
 }) {
   return /* @__PURE__ */ jsxs(
     "div",
     {
+      ref: (el) => registerRef(node.id, el),
       role: "treeitem",
       "aria-selected": isSelected,
-      tabIndex: 0,
+      tabIndex: isTabStop ? 0 : -1,
       className: "yg-trajectory-node",
       "data-selected": isSelected ? "true" : "false",
       "data-dimmed": dimmed ? "true" : "false",
@@ -852,9 +895,21 @@ function TrajectoryCanvasNode({
         "--yg-node-width": `${nodeWidth}px`,
         "--yg-node-min-height": `${nodeHeight}px`
       }),
-      onClick: () => onSelectNode?.(isSelected ? null : node.id),
+      onFocus: () => onFocusNode(node.id),
+      onClick: () => {
+        onFocusNode(node.id);
+        onSelectNode?.(isSelected ? null : node.id);
+      },
       onDoubleClick: () => onOpenNode?.(node.id),
-      onKeyDown: (e) => handleTrajectoryNodeKeyDown(e, node.id, isSelected, onSelectNode, onOpenNode),
+      onKeyDown: (e) => handleTrajectoryNodeKeyDown(
+        e,
+        node.id,
+        orderedIds,
+        isSelected,
+        focusNode,
+        onSelectNode,
+        onOpenNode
+      ),
       children: [
         node.ownerAgent && /* @__PURE__ */ jsx("div", { className: "yg-trajectory-glyph-col", children: /* @__PURE__ */ jsx(
           AgentGlyph,
@@ -912,31 +967,52 @@ function TrajectoryGraph({
   label = "Causal trajectory graph",
   className = ""
 }) {
+  const [focusedId, setFocusedId] = useState(selectedId ?? nodes[0]?.id ?? null);
+  const nodeRefs = useRef(/* @__PURE__ */ new Map());
+  const orderedNodes = useMemo(
+    () => [...nodes].sort((a, b) => a.col - b.col || a.row - b.row || a.id.localeCompare(b.id)),
+    [nodes]
+  );
+  const orderedIds = useMemo(() => orderedNodes.map((n) => n.id), [orderedNodes]);
+  const activeFocusId = (focusedId && orderedIds.includes(focusedId) ? focusedId : null) ?? (selectedId && orderedIds.includes(selectedId) ? selectedId : null) ?? orderedIds[0] ?? null;
+  function registerRef(id, el) {
+    if (el) nodeRefs.current.set(id, el);
+    else nodeRefs.current.delete(id);
+  }
+  function focusNode(nextId) {
+    setFocusedId(nextId);
+    nodeRefs.current.get(nextId)?.focus();
+  }
   if (viewMode === "spine") {
     const byCol = /* @__PURE__ */ new Map();
-    for (const n of nodes) {
+    for (const n of orderedNodes) {
       const list = byCol.get(n.col) ?? [];
       list.push(n);
       byCol.set(n.col, list);
     }
     const cols = [...byCol.keys()].sort((a, b) => a - b);
-    return /* @__PURE__ */ jsx("section", { className: `yg-trajectory-spine ${className}`.trim(), "aria-label": label, children: cols.map((colIdx) => {
+    return /* @__PURE__ */ jsx("section", { className: `yg-trajectory-spine ${className}`.trim(), "aria-label": label, children: /* @__PURE__ */ jsx("div", { role: "tree", "aria-label": label, children: cols.map((colIdx) => {
       const stageLabel = `STAGE ${String(colIdx + 1).padStart(2, "0")}`;
       return /* @__PURE__ */ jsxs("div", { className: "yg-spine-stage", children: [
         /* @__PURE__ */ jsx("div", { className: "yg-spine-stage-cap", children: stageLabel }),
-        /* @__PURE__ */ jsx("div", { className: "yg-spine-list", role: "tree", "aria-label": stageLabel, children: (byCol.get(colIdx) ?? []).map((node) => /* @__PURE__ */ jsx(
+        /* @__PURE__ */ jsx("div", { className: "yg-spine-list", children: (byCol.get(colIdx) ?? []).map((node) => /* @__PURE__ */ jsx(
           TrajectorySpineNode,
           {
             node,
+            orderedIds,
             isSelected: selectedId === node.id,
+            isTabStop: activeFocusId === node.id,
             dimmed: Boolean(selectedId && lineageSet && !lineageSet.has(node.id)),
+            registerRef,
+            focusNode,
+            onFocusNode: setFocusedId,
             onSelectNode,
             onOpenNode
           },
           node.id
         )) })
       ] }, colIdx);
-    }) });
+    }) }) });
   }
   return /* @__PURE__ */ jsx("section", { className: `yg-trajectory-shell ${className}`.trim(), "aria-label": label, children: /* @__PURE__ */ jsxs(
     "div",
@@ -972,10 +1048,15 @@ function TrajectoryGraph({
           TrajectoryCanvasNode,
           {
             node,
+            orderedIds,
             nodeWidth,
             nodeHeight,
             isSelected: selectedId === node.id,
+            isTabStop: activeFocusId === node.id,
             dimmed: Boolean(selectedId && lineageSet && !lineageSet.has(node.id)),
+            registerRef,
+            focusNode,
+            onFocusNode: setFocusedId,
             onSelectNode,
             onOpenNode
           },

@@ -560,6 +560,87 @@ export function MetricValue({
   );
 }
 
+interface SparklineGeometry {
+  path: string | null;
+  dots: { key: string; x: number; y: number }[];
+}
+
+function buildSparklineGeometry(
+  values?: readonly (number | null | undefined)[],
+): SparklineGeometry {
+  if (!values || values.length === 0) return { path: null, dots: [] };
+  const finiteValues = values.filter(
+    (entry): entry is number => typeof entry === "number" && Number.isFinite(entry),
+  );
+  if (finiteValues.length === 0) return { path: null, dots: [] };
+  const min = Math.min(...finiteValues);
+  const max = Math.max(...finiteValues);
+  const span = max - min || 1;
+  const denom = Math.max(1, values.length - 1);
+  const segments: string[] = [];
+  const dots: { key: string; x: number; y: number }[] = [];
+  let run: { x: number; y: number; index: number }[] = [];
+
+  const flush = () => {
+    if (run.length === 1 && run[0]) {
+      dots.push({ key: `dot-${run[0].index}`, x: run[0].x, y: run[0].y });
+    } else if (run.length > 1) {
+      segments.push(
+        run
+          .map((pt, idx) => `${idx === 0 ? "M" : "L"}${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`)
+          .join(" "),
+      );
+    }
+    run = [];
+  };
+
+  for (let i = 0; i < values.length; i += 1) {
+    const entry = values[i];
+    if (typeof entry === "number" && Number.isFinite(entry)) {
+      const x = values.length === 1 ? 60 : (i / denom) * 120;
+      const y = 26 - ((entry - min) / span) * 22;
+      run.push({ x, y, index: i });
+    } else {
+      flush();
+    }
+  }
+  flush();
+
+  return {
+    path: segments.length > 0 ? segments.join(" ") : null,
+    dots,
+  };
+}
+
+function resolveMetricValue(
+  value: number | string | null | undefined,
+  unavailable?: string,
+): number | string | null {
+  if (unavailable || value === null || value === undefined) return null;
+  if (typeof value === "number" && !Number.isFinite(value)) return null;
+  return value;
+}
+
+function MetricSparklineSvg({ spark }: { spark: SparklineGeometry }) {
+  if (!spark.path && spark.dots.length === 0) return null;
+  return (
+    <svg className="yg-metric-spark" viewBox="0 0 120 30" aria-hidden="true">
+      {spark.path && (
+        <path
+          d={spark.path}
+          fill="none"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
+      {spark.dots.map((pt) => (
+        <circle key={pt.key} className="yg-metric-spark-dot" cx={pt.x} cy={pt.y} r="1.75" />
+      ))}
+    </svg>
+  );
+}
+
 export function MetricCard({
   label,
   value,
@@ -570,41 +651,40 @@ export function MetricCard({
   deltaStyle = "percent",
   detail,
   sparkline,
+  source,
+  asOf,
+  unavailable,
   className,
 }: {
   label: string;
-  value: number | string;
+  value: number | string | null | undefined;
   currency?: string;
   locale?: string;
   splitDecimals?: boolean;
   delta?: number;
   deltaStyle?: "percent" | "decimal" | "currency";
   detail?: string;
-  sparkline?: readonly number[];
+  sparkline?: readonly (number | null | undefined)[];
+  source?: string;
+  asOf?: string;
+  unavailable?: string;
   className?: string;
 }) {
+  const resolvedValue = resolveMetricValue(value, unavailable);
+  const isUnavailable = resolvedValue === null;
   const deltaInfo =
-    delta !== undefined ? formatDelta(delta, { locale, style: deltaStyle, currency }) : null;
-
-  const finiteSpark = sparkline?.filter(Number.isFinite) ?? [];
-  const sparkPath =
-    finiteSpark.length > 1
-      ? (() => {
-          const min = Math.min(...finiteSpark);
-          const max = Math.max(...finiteSpark);
-          const span = max - min || 1;
-          return finiteSpark
-            .map((v, i) => {
-              const x = (i / (finiteSpark.length - 1)) * 120;
-              const y = 26 - ((v - min) / span) * 22;
-              return `${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
-            })
-            .join(" ");
-        })()
+    !isUnavailable && delta !== undefined && Number.isFinite(delta)
+      ? formatDelta(delta, { locale, style: deltaStyle, currency })
       : null;
+  const spark = isUnavailable ? { path: null, dots: [] } : buildSparklineGeometry(sparkline);
+  const provenanceParts = [source, asOf].filter(Boolean);
+  const footerDetail = unavailable ?? detail;
 
   return (
-    <section className={cx("yg-metric-card", className)}>
+    <section
+      className={cx("yg-metric-card", className)}
+      data-unavailable={isUnavailable ? "true" : undefined}
+    >
       <header className="yg-metric-head">
         <span className="yg-metric-label">{label}</span>
         {deltaInfo && (
@@ -614,25 +694,28 @@ export function MetricCard({
         )}
       </header>
       <div className="yg-metric-body">
-        <MetricValue
-          value={value}
-          currency={currency}
-          locale={locale}
-          splitDecimals={splitDecimals}
-        />
-        {sparkPath && (
-          <svg className="yg-metric-spark" viewBox="0 0 120 30" aria-hidden="true">
-            <path
-              d={sparkPath}
-              fill="none"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+        {resolvedValue === null ? (
+          <span
+            className="yg-metric-value"
+            data-unavailable="true"
+            title={unavailable ?? "Unavailable"}
+          >
+            {"\u2014"}
+          </span>
+        ) : (
+          <MetricValue
+            value={resolvedValue}
+            currency={currency}
+            locale={locale}
+            splitDecimals={splitDecimals}
+          />
         )}
+        <MetricSparklineSvg spark={spark} />
       </div>
-      {detail && <span className="yg-help">{detail}</span>}
+      {footerDetail && <span className="yg-help">{footerDetail}</span>}
+      {provenanceParts.length > 0 && (
+        <footer className="yg-metric-provenance">{provenanceParts.join(" · ")}</footer>
+      )}
     </section>
   );
 }

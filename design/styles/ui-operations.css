@@ -187,6 +187,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    * { transition: none; animation: none; }
+    .yg-root :is(.yg-work-event, .yg-routine-row, .yg-attention-inbox) * {
+      transition: none;
+      animation: none;
+    }
   }
 }

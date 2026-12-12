@@ -81,7 +81,9 @@ export declare function Switch({ label, help, id, className, disabled, invalid, 
     defaultChecked?: boolean;
     onCheckedChange?: (value: boolean) => void;
 }): import("react/jsx-runtime").JSX.Element;
-export declare function Checkbox({ label, id, className, disabled, invalid, ...props }: Checkable & {
+export declare function Checkbox({ label, help, error, id, className, disabled, invalid, ...props }: Checkable & {
+    help?: string;
+    error?: string;
     checked?: boolean | "indeterminate";
     defaultChecked?: boolean | "indeterminate";
     onCheckedChange?: (value: boolean | "indeterminate") => void;
@@ -93,6 +95,8 @@ export interface Choices {
     onValueChange: (value: string) => void;
     disabled?: boolean;
     invalid?: boolean;
+    help?: string;
+    error?: string;
     name?: string;
 }
 type SwatchOption = Option & {
@@ -109,7 +113,7 @@ type RadioGroupProps = Omit<Choices, "options"> & ({
     options: SwatchOption[];
     columns?: number;
 });
-export declare function RadioGroup({ label, options, value, onValueChange, disabled, invalid, name, presentation, columns, }: RadioGroupProps): import("react/jsx-runtime").JSX.Element;
+export declare function RadioGroup({ label, options, value, onValueChange, disabled, invalid, help, error, name, presentation, columns, }: RadioGroupProps): import("react/jsx-runtime").JSX.Element;
 export declare function Combobox({ id, label, options, value, onValueChange, disabled, name, help, error, layout, hiddenLabel, placeholder, size, className, }: Choices & Pick<FieldInfo, "id" | "help" | "error" | "layout" | "hiddenLabel"> & {
     placeholder?: string;
     size?: ControlSize;

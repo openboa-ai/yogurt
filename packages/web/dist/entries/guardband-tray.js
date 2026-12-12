@@ -1,7 +1,7 @@
 "use client";
 import {
   GuardbandTray
-} from "../shared/chunk-QLDZVD7N.js";
+} from "../shared/chunk-VX7ZCTUI.js";
 import "../shared/chunk-XS6O3APU.js";
 export {
   GuardbandTray

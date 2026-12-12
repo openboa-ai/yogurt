@@ -1068,25 +1068,41 @@ export function Switch({
 
 export function Checkbox({
   label,
+  help,
+  error,
   id,
   className,
   disabled,
   invalid,
   ...props
 }: Checkable & {
+  help?: string;
+  error?: string;
   checked?: boolean | "indeterminate";
   defaultChecked?: boolean | "indeterminate";
   onCheckedChange?: (value: boolean | "indeterminate") => void;
 }) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
+  const labelId = `${inputId}-label`;
+  const helpId = help ? `${inputId}-help` : undefined;
+  const errorId = error ? `${inputId}-error` : undefined;
+  const describedBy = [helpId, errorId].filter(Boolean).join(" ") || undefined;
+  const isInvalid = Boolean(invalid || error);
   return (
     <div
       className={cx("yg-choice yg-checkbox", className)}
       data-disabled={disabled || undefined}
-      data-invalid={invalid || undefined}
+      data-invalid={isInvalid || undefined}
     >
-      <SDKCheckbox {...props} id={inputId} disabled={disabled} aria-invalid={invalid || undefined}>
+      <SDKCheckbox
+        {...props}
+        id={inputId}
+        disabled={disabled}
+        aria-invalid={isInvalid || undefined}
+        aria-labelledby={labelId}
+        aria-describedby={describedBy}
+      >
         <CheckboxIndicator keepMounted>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path className="yg-checkbox-check" d="M6.24 12.96 10.32 16.8 18.24 7.68" />
@@ -1095,7 +1111,19 @@ export function Checkbox({
         </CheckboxIndicator>
       </SDKCheckbox>
       <label htmlFor={inputId}>
-        <span>{label}</span>
+        <span>
+          <span id={labelId}>{label}</span>
+          {help && (
+            <span id={helpId} className="yg-help">
+              {help}
+            </span>
+          )}
+          {error && (
+            <span id={errorId} className="yg-error" role="alert">
+              {error}
+            </span>
+          )}
+        </span>
       </label>
     </div>
   );
@@ -1108,6 +1136,8 @@ export interface Choices {
   onValueChange: (value: string) => void;
   disabled?: boolean;
   invalid?: boolean;
+  help?: string;
+  error?: string;
   name?: string;
 }
 
@@ -1125,13 +1155,19 @@ export function RadioGroup({
   onValueChange,
   disabled,
   invalid,
+  help,
+  error,
   name,
   presentation = "standard",
   columns,
 }: RadioGroupProps) {
   const groupId = useId();
+  const helpId = help ? `${groupId}-help` : undefined;
+  const errorId = error ? `${groupId}-error` : undefined;
+  const describedBy = [helpId, errorId].filter(Boolean).join(" ") || undefined;
+  const isInvalid = Boolean(invalid || error);
   return (
-    <fieldset className="yg-fieldset" data-invalid={invalid || undefined}>
+    <fieldset className="yg-fieldset" data-invalid={isInvalid || undefined}>
       <legend className="yg-label">{label}</legend>
       <SDKRadio
         className={
@@ -1148,7 +1184,8 @@ export function RadioGroup({
             : { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }
         }
         aria-label={label}
-        aria-invalid={invalid || undefined}
+        aria-invalid={isInvalid || undefined}
+        aria-describedby={describedBy}
         value={value}
         name={name}
         disabled={disabled}
@@ -1204,6 +1241,16 @@ export function RadioGroup({
           ),
         )}
       </SDKRadio>
+      {help && (
+        <p id={helpId} className="yg-help">
+          {help}
+        </p>
+      )}
+      {error && (
+        <p id={errorId} className="yg-error" role="alert">
+          {error}
+        </p>
+      )}
     </fieldset>
   );
 }

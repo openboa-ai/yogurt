@@ -16,25 +16,25 @@ import {
   ContextMenu,
   Navbar,
   Tree
-} from "./shared/chunk-OH6S4CSM.js";
+} from "./shared/chunk-SSSMC74E.js";
 import {
   InputGroup,
   InputOTP,
   Slider,
   Toggle,
   ToggleGroup
-} from "./shared/chunk-3JSWRZCA.js";
+} from "./shared/chunk-IFQYD4PS.js";
 import {
   FreeCultureTray,
   HonestRealityTray,
   QuantizedLedger
-} from "./shared/chunk-EFV7THZ2.js";
+} from "./shared/chunk-KMKD3OGY.js";
 import {
   DiffViewer,
   MarkdownView,
   extractMarkdownToc,
   parseUnifiedDiff
-} from "./shared/chunk-6I3G6NHG.js";
+} from "./shared/chunk-HEIBNBTB.js";
 import {
   RoutineRow,
   WorkEvent
@@ -49,12 +49,12 @@ import {
   AgentRelay,
   CommandBar,
   TrajectoryGraph
-} from "./shared/chunk-6US5POJI.js";
+} from "./shared/chunk-AQNBEOSO.js";
 import {
   AgentRow,
   RuntimePanel,
   agentPresenceLabels
-} from "./shared/chunk-2WMWH4UZ.js";
+} from "./shared/chunk-6Y4YHXBA.js";
 import {
   ResourceRow,
   ThreadRow,
@@ -72,7 +72,7 @@ import {
   SERVICE_OPTICAL_CELLS,
   Transcript,
   getAgentFamily
-} from "./shared/chunk-3EFNQBCH.js";
+} from "./shared/chunk-DI7U5WOX.js";
 import {
   LIVING_CULTURE_FORMS,
   LIVING_CULTURE_PIGMENTS,
@@ -80,7 +80,7 @@ import {
   LIVING_CULTURE_PROP_LABELS,
   LivingCultureAvatar,
   resolveLivingCulture
-} from "./shared/chunk-ZO3VJNO3.js";
+} from "./shared/chunk-4BC2HPYK.js";
 import {
   Avatar,
   Card,
@@ -102,7 +102,7 @@ import {
   List,
   ListRow,
   SelectionList
-} from "./shared/chunk-RCFGIW4N.js";
+} from "./shared/chunk-WRUYRPE4.js";
 import {
   ActionMenu,
   Dialog,
@@ -121,7 +121,7 @@ import {
   Pagination,
   SegmentedControl,
   Tabs
-} from "./shared/chunk-M4RIE2S6.js";
+} from "./shared/chunk-A7FNNAER.js";
 import {
   Chart,
   DataTable,
@@ -135,7 +135,7 @@ import {
   formatDelta,
   formatNumber,
   normalizeMinusSign
-} from "./shared/chunk-QBCG5J6M.js";
+} from "./shared/chunk-V6GFSBED.js";
 import {
   TaskList
 } from "./shared/chunk-GZVPFMRO.js";
@@ -144,14 +144,14 @@ import {
 } from "./shared/chunk-LYNZRS32.js";
 import {
   HoldButton
-} from "./shared/chunk-DJVB6QWL.js";
+} from "./shared/chunk-GPW4IBTJ.js";
 import {
   MentionPicker
 } from "./shared/chunk-XFIWPHEB.js";
 import {
   StreamingReply,
   ThinkingIndicator
-} from "./shared/chunk-NAIVY5SR.js";
+} from "./shared/chunk-7KRGBEIE.js";
 import "./shared/chunk-WOCLHERA.js";
 import {
   Badge,
@@ -172,7 +172,7 @@ import {
   CoordinateRail,
   GuardbandTray,
   KineticGlyph
-} from "./shared/chunk-QLDZVD7N.js";
+} from "./shared/chunk-VX7ZCTUI.js";
 import {
   Checkbox,
   Combobox,
@@ -191,7 +191,7 @@ import {
   TextField,
   Textarea,
   TokenInput
-} from "./shared/chunk-LPSZNT5D.js";
+} from "./shared/chunk-QEKRQNLT.js";
 import {
   words
 } from "./shared/chunk-5GJUJT3P.js";

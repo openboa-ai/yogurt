@@ -1,8 +1,8 @@
 "use client";
 import {
   Tabs
-} from "../shared/chunk-M4RIE2S6.js";
-import "../shared/chunk-QLDZVD7N.js";
+} from "../shared/chunk-A7FNNAER.js";
+import "../shared/chunk-VX7ZCTUI.js";
 import "../shared/chunk-EKDQ5OA4.js";
 import "../shared/chunk-XS6O3APU.js";
 export {

@@ -204,7 +204,7 @@
   .yg-md-quote {
     margin: 0;
     padding: var(--boa-space-6) var(--boa-space-12);
-    border-inline-start: 2px solid var(--yg-brand);
+    border-inline-start: 2px solid var(--yg-border-strong);
     background: var(--yg-z-recessed);
     border-radius: 0 var(--yg-radius-small) var(--yg-radius-small) 0;
     color: var(--yg-muted);

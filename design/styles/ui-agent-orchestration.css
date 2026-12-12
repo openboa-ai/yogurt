@@ -43,16 +43,6 @@
   .yg-agent-glyph-dot[data-tone="danger"] { background: var(--yg-danger-fill); }
   .yg-agent-glyph-dot[data-tone="success"] { background: var(--yg-success-fill); }
 
-  @keyframes yg-glyph-orbit-spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .yg-agent-glyph[data-orbit="true"] .yg-agent-glyph-orbit {
-      animation: yg-glyph-orbit-spin 8.5s linear infinite;
-    }
-  }
-
   /* ------------------------------------------------------------------------
    * 2. AgentRelay — Inline Borderless Daisy-Chain Handoff Filaments
    * --------------------------------------------------------------------- */
@@ -161,18 +151,8 @@
   }
   .yg-relay-bead {
     fill: var(--yg-inverse);
-    opacity: 0;
-  }
-  @keyframes yg-relay-travel {
-    0% { transform: translateX(0px); opacity: 0; }
-    14% { opacity: 0.92; }
-    84% { opacity: 0.92; }
-    100% { transform: translateX(78px); opacity: 0; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .yg-relay-bead {
-      animation: yg-relay-travel 2.4s cubic-bezier(0.32, 0, 0.2, 1) infinite;
-    }
+    transform: translateX(40px);
+    opacity: 0.9;
   }
 
   /* ------------------------------------------------------------------------
@@ -344,23 +324,12 @@
   .yg-mesh-photon {
     fill: none;
     stroke: var(--yg-text);
-    stroke-width: 2.25;
+    stroke-width: 1.75;
     stroke-linecap: round;
-    stroke-dasharray: 3 260;
-    opacity: 0.88;
+    opacity: 0.65;
   }
   .yg-mesh-photon[data-kind="blocker"] {
     stroke: var(--yg-danger);
-  }
-  @keyframes yg-mesh-photon-glide {
-    from { stroke-dashoffset: 263; }
-    to { stroke-dashoffset: 0; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .yg-mesh-photon {
-      animation: yg-mesh-photon-glide 3.4s linear infinite;
-      animation-delay: var(--yg-photon-delay, 0s);
-    }
   }
 
   .yg-mesh-node {

@@ -981,7 +981,11 @@
   .yg-swatch-choice [role="radio"][aria-checked="true"] {
     box-shadow: inset 0 0 0 2px var(--yg-surface), inset 0 0 0 4px var(--yg-text);
   }
-  .yg-swatch-choice [role="radio"]:disabled { cursor: default; filter: grayscale(0.65); }
+  .yg-swatch-choice [role="radio"]:disabled {
+    cursor: default;
+    background-color: color-mix(in srgb, var(--yg-swatch-color) 36%, var(--yg-z-recessed));
+    box-shadow: inset 0 0 0 1px var(--yg-state-disabled-border);
+  }
 
   /* InputOTP */
   .yg-otp-slots > span::before {
@@ -2579,18 +2583,12 @@
     opacity: 0.84;
   }
 
-  /* Status pulse */
+  /* Status emphasis halo (zero infinite idle pulse) */
   .yg-status[data-dot-only="true"] {
     gap: 0;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .yg-status[data-pulse="true"] .yg-status-dot {
-      animation: yg-status-pulse 2s var(--yg-settle) infinite;
-    }
-  }
-  @keyframes yg-status-pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.42; }
+  .yg-status[data-pulse="true"] .yg-status-dot {
+    box-shadow: 0 0 0 2px var(--yg-tone-bg);
   }
 
   /* Progress comparison bar */

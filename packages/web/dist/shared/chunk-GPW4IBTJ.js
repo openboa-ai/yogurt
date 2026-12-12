@@ -1,7 +1,7 @@
 "use client";
 import {
   KineticGlyph
-} from "./chunk-QLDZVD7N.js";
+} from "./chunk-VX7ZCTUI.js";
 import {
   Icon,
   clearCanvas,

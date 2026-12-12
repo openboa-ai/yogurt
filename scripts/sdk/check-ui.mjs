@@ -713,6 +713,20 @@ for (const [file, css] of styleContents) {
     `design/styles/${file} must not use CSS gradients`,
   );
   assert(
+    !/filter\s*:\s*(?:blur|grayscale)\(/i.test(css),
+    `design/styles/${file} must not use forbidden blur() or grayscale() filters`,
+  );
+  assert(
+    !/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{\s*\*\s*\{/.test(css),
+    `design/styles/${file} must not declare an unscoped global * reduced-motion override`,
+  );
+  assert(
+    !/border(?:-[a-z-]+)?\s*:[^;]*var\(--yg-(?:brand|danger|warning|success|action|accent)\)/.test(
+      css,
+    ),
+    `design/styles/${file} must not use chromatic borders (0% colored borders)`,
+  );
+  assert(
     !/(?:gray-green|--boa-field|--boa-ink|#f2f2ed|--radix-popper)/i.test(css),
     `design/styles/${file} contains removed legacy token`,
   );

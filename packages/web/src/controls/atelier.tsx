@@ -1,5 +1,9 @@
 "use client";
 import {
+  SegmentedControl as SDKSegmentedControl,
+  SegmentedControlItem as SDKSegmentedControlItem,
+} from "@ui-sdk/react/segmented-control";
+import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
@@ -468,10 +472,14 @@ export function CoordinateRail({
   }
 
   return (
-    <div
+    <SDKSegmentedControl
       ref={railRef}
-      role="tablist"
       aria-label={label}
+      value={value}
+      loop
+      onValueChange={(next) => {
+        if (next) onValueChange(next);
+      }}
       className={cx("yg-coordinate-rail", className)}
       data-full={fullWidth || undefined}
       style={cssVars({
@@ -484,29 +492,34 @@ export function CoordinateRail({
         const selected = option.id === value;
         const code = option.index === undefined ? String(index + 1).padStart(2, "0") : option.index;
         return (
-          <button
+          <SDKSegmentedControlItem
             key={option.id}
-            ref={(node) => {
-              itemRefs.current[index] = node;
-            }}
-            type="button"
-            role="tab"
-            className="yg-coordinate-rail-item"
-            aria-selected={selected}
+            value={option.id}
             disabled={option.disabled}
-            tabIndex={index === tabStopIndex ? 0 : -1}
-            data-selected={selected || undefined}
-            onClick={() => {
-              if (!option.disabled) onValueChange(option.id);
-            }}
-            onKeyDown={(event) => handleKeyDown(event, index)}
-          >
-            {code && <span className="yg-coordinate-rail-index">{code}</span>}
-            <span className="yg-coordinate-rail-label">{option.label}</span>
-          </button>
+            render={(itemProps) => (
+              <button
+                {...itemProps}
+                ref={(node) => {
+                  itemRefs.current[index] = node;
+                }}
+                type="button"
+                className="yg-coordinate-rail-item"
+                disabled={option.disabled}
+                tabIndex={index === tabStopIndex ? 0 : -1}
+                data-selected={selected || undefined}
+                onClick={() => {
+                  if (!option.disabled) onValueChange(option.id);
+                }}
+                onKeyDown={(event) => handleKeyDown(event, index)}
+              >
+                {code && <span className="yg-coordinate-rail-index">{code}</span>}
+                <span className="yg-coordinate-rail-label">{option.label}</span>
+              </button>
+            )}
+          />
         );
       })}
-    </div>
+    </SDKSegmentedControl>
   );
 }
 

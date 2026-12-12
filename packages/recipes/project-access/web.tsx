@@ -17,7 +17,7 @@ import {
   Status,
   TextField,
 } from "@openboa/yogurt";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 export type ProjectRole = "view" | "edit";
 type Member = { id: string; name: string; detail?: string; role: ProjectRole | "owner" };
@@ -72,16 +72,28 @@ function AccessForm({
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<ProjectRole>("view");
   const [review, setReview] = useState<{ id: string; revision: string }>();
-  const [copiedId, setCopiedId] = useState<string>();
+  const [copyFeedback, setCopyFeedback] = useState<{ id: string; state: "copied" | "failed" }>();
+  const copyRequestSeq = useRef(0);
   const member =
     review?.revision === revision
       ? members.find((item) => item.id === review.id && item.role !== "owner")
       : undefined;
 
-  function copyMemberId(id: string) {
-    setCopiedId(id);
-    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(id).catch(() => undefined);
+  async function copyMemberId(id: string) {
+    const seq = ++copyRequestSeq.current;
+    if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
+      setCopyFeedback({ id, state: "failed" });
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(id);
+      if (copyRequestSeq.current === seq) {
+        setCopyFeedback({ id, state: "copied" });
+      }
+    } catch {
+      if (copyRequestSeq.current === seq) {
+        setCopyFeedback({ id, state: "failed" });
+      }
     }
   }
 
@@ -187,7 +199,7 @@ function AccessForm({
                       triggerVariant="more"
                       triggerSize="compact"
                       onSelect={(actionId) => {
-                        if (actionId === "copy-id") copyMemberId(item.id);
+                        if (actionId === "copy-id") void copyMemberId(item.id);
                         else if (actionId === "remove") setReview({ id: item.id, revision });
                       }}
                       items={[
@@ -210,7 +222,14 @@ function AccessForm({
             />
           ))}
         </List>
-        {copiedId && <Status tone="success">Copied member ID: {copiedId}</Status>}
+        {copyFeedback?.state === "copied" && (
+          <Status tone="success">Copied member ID: {copyFeedback.id}</Status>
+        )}
+        {copyFeedback?.state === "failed" && (
+          <Status tone="danger">
+            Could not copy member ID ({copyFeedback.id}). Select it manually.
+          </Status>
+        )}
         {member && onRemove && (
           <ConfirmDialog
             open

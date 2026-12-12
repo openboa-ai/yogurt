@@ -1,8 +1,7 @@
 "use client";
 import {
   ThinkingIndicator
-} from "../shared/chunk-NAIVY5SR.js";
-import "../shared/chunk-XS6O3APU.js";
+} from "../shared/chunk-7KRGBEIE.js";
 export {
   ThinkingIndicator
 };

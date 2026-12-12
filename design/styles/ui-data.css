@@ -259,6 +259,22 @@
     flex: none;
     stroke: var(--yg-chart-1);
   }
+  .yg-metric-spark-dot {
+    fill: var(--yg-chart-1);
+    stroke: none;
+  }
+  .yg-metric-value[data-unavailable="true"] {
+    color: var(--yg-muted);
+  }
+  .yg-metric-provenance {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--boa-space-6);
+    font: var(--yg-font-meta);
+    font-variant-numeric: tabular-nums;
+    color: var(--yg-muted);
+  }
 
   .yg-bars { min-inline-size: 0; }
   .yg-bars :is(figcaption, small) { overflow-wrap: break-word; }

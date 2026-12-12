@@ -445,7 +445,7 @@ async function checkColorRoles(browser, colorScheme) {
       .locator('[data-component="attention-inbox"] .yg-signal-dot[aria-label="Unread"]')
       .first();
     await unread.waitFor({ state: "visible" });
-    await expectRole(unread, "brand-ink");
+    await expectRole(unread, "brand");
 
     const bottom = await show("bottom-bar");
     const barFill = await neutral(bottom.getByRole("tablist"));

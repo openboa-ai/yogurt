@@ -371,47 +371,4 @@
       transition: none;
     }
   }
-  .yg-viewport-shutter {
-    position: fixed;
-    inset: 0;
-    inline-size: 100vw;
-    block-size: 100vh;
-    pointer-events: none;
-    z-index: 2147483647;
-  }
-}
-
-@keyframes yg-viewport-dot-wipe {
-  from {
-    mask-position: var(--yg-wipe-from, -3360px 0px);
-    -webkit-mask-position: var(--yg-wipe-from, -3360px 0px);
-  }
-  to {
-    mask-position: var(--yg-wipe-to, 0px 0px);
-    -webkit-mask-position: var(--yg-wipe-to, 0px 0px);
-  }
-}
-
-html[data-yg-viewport-wipe]::view-transition,
-html[data-yg-viewport-wipe]::view-transition-group(root),
-html[data-yg-viewport-wipe]::view-transition-image-pair(root),
-html[data-yg-viewport-wipe]::view-transition-old(root),
-html[data-yg-viewport-wipe]::view-transition-new(root) {
-  pointer-events: none;
-}
-
-html[data-yg-viewport-wipe]::view-transition-old(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-html[data-yg-viewport-wipe]::view-transition-new(root) {
-  mix-blend-mode: normal;
-  mask-image: var(--yg-wipe-mask);
-  -webkit-mask-image: var(--yg-wipe-mask);
-  mask-size: 6400px 16px;
-  -webkit-mask-size: 6400px 16px;
-  mask-repeat: repeat-y;
-  -webkit-mask-repeat: repeat-y;
-  animation: yg-viewport-dot-wipe var(--yg-wipe-duration, 460ms) cubic-bezier(0.22, 1, 0.36, 1) both;
 }

@@ -4,13 +4,13 @@ import {
   FreeCultureTray,
   HonestRealityTray,
   QuantizedLedger
-} from "./shared/chunk-EFV7THZ2.js";
+} from "./shared/chunk-KMKD3OGY.js";
 import {
   DiffViewer,
   MarkdownView,
   extractMarkdownToc,
   parseUnifiedDiff
-} from "./shared/chunk-6I3G6NHG.js";
+} from "./shared/chunk-HEIBNBTB.js";
 import {
   RoutineRow,
   WorkEvent
@@ -25,11 +25,11 @@ import {
   AgentRelay,
   CommandBar,
   TrajectoryGraph
-} from "./shared/chunk-6US5POJI.js";
+} from "./shared/chunk-AQNBEOSO.js";
 import {
   AgentRow,
   RuntimePanel
-} from "./shared/chunk-2WMWH4UZ.js";
+} from "./shared/chunk-6Y4YHXBA.js";
 import {
   ResourceRow,
   ThreadRow
@@ -39,7 +39,7 @@ import {
   Message,
   Transcript,
   getAgentFamily
-} from "./shared/chunk-3EFNQBCH.js";
+} from "./shared/chunk-DI7U5WOX.js";
 import {
   LIVING_CULTURE_FORMS,
   LIVING_CULTURE_PIGMENTS,
@@ -47,16 +47,16 @@ import {
   LIVING_CULTURE_PROP_LABELS,
   LivingCultureAvatar,
   resolveLivingCulture
-} from "./shared/chunk-ZO3VJNO3.js";
+} from "./shared/chunk-4BC2HPYK.js";
 import {
   Trace
 } from "./shared/chunk-LBACWHPS.js";
 import {
   Receipt
 } from "./shared/chunk-OJQ5LJMD.js";
-import "./shared/chunk-RCFGIW4N.js";
+import "./shared/chunk-WRUYRPE4.js";
 import "./shared/chunk-FLHUGV72.js";
-import "./shared/chunk-M4RIE2S6.js";
+import "./shared/chunk-A7FNNAER.js";
 import {
   TaskList
 } from "./shared/chunk-GZVPFMRO.js";
@@ -65,18 +65,18 @@ import {
 } from "./shared/chunk-LYNZRS32.js";
 import {
   HoldButton
-} from "./shared/chunk-DJVB6QWL.js";
+} from "./shared/chunk-GPW4IBTJ.js";
 import {
   MentionPicker
 } from "./shared/chunk-XFIWPHEB.js";
 import {
   StreamingReply,
   ThinkingIndicator
-} from "./shared/chunk-NAIVY5SR.js";
+} from "./shared/chunk-7KRGBEIE.js";
 import "./shared/chunk-WOCLHERA.js";
 import "./shared/chunk-UZ5J2RQ3.js";
-import "./shared/chunk-QLDZVD7N.js";
-import "./shared/chunk-LPSZNT5D.js";
+import "./shared/chunk-VX7ZCTUI.js";
+import "./shared/chunk-QEKRQNLT.js";
 import "./shared/chunk-5GJUJT3P.js";
 import "./shared/chunk-EKDQ5OA4.js";
 import "./shared/chunk-XS6O3APU.js";
