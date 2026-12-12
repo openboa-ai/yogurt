@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { AgentNativeExample } from "./agent-native-examples";
 import { AgentProfileExample } from "./agent-profile-example";
 import { AgentWorkspaceExample } from "./agent-workspace-examples";
 import { OperationsExample } from "./operations-examples";
@@ -27,4 +28,10 @@ export const scopedExamples: Readonly<Partial<Record<string, ComponentType<{ id:
   "sidebar-layout": SidebarExample,
   "agent-sidebar": SidebarExample,
   "project-sidebar": SidebarExample,
+  "fleet-strip": AgentNativeExample,
+  "execution-timeline": AgentNativeExample,
+  "provenance-badge": AgentNativeExample,
+  "context-scope-bar": AgentNativeExample,
+  "budget-guardband": AgentNativeExample,
+  "approval-folio": AgentNativeExample,
 };

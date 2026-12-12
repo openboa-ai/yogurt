@@ -2059,9 +2059,9 @@ function LivingCultureAvatar({
 }
 
 export {
-  renderOpticalOperator,
   LIVING_CULTURE_PROPS,
   LIVING_CULTURE_PROP_LABELS,
+  renderOpticalOperator,
   LIVING_CULTURE_FORMS,
   LIVING_CULTURE_PIGMENTS,
   resolveLivingCulture,

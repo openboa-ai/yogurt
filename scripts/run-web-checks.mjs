@@ -64,6 +64,7 @@ const checks = [
   "checks/web-v1-foundation.cjs",
   "checks/web-yogurt-2-atelier.cjs",
   "checks/web-atelier-invariants.cjs",
+  "checks/web-agent-native.cjs",
 ];
 
 const filters = process.argv.slice(2);

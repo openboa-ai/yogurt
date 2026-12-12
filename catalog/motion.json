@@ -265,11 +265,6 @@
     "role": "Still"
   },
   {
-    "id": "trace",
-    "treatment": "Reveal a detail only on request. Keep completed steps stable and mark only actual active work.",
-    "role": "Outcome"
-  },
-  {
     "id": "input-otp",
     "treatment": "Track the actual caret and filled slots from a single input. Commit typing, paste and deletion immediately.",
     "role": "Field"
@@ -312,11 +307,6 @@
   {
     "id": "runtime-panel",
     "treatment": "Open the authorized preview from its edge. Report availability and focus according to the actual panel state.",
-    "role": "Composition"
-  },
-  {
-    "id": "work-event",
-    "treatment": "Add observed events in order and preserve the reading anchor. Cue only the currently running step.",
     "role": "Composition"
   },
   {
@@ -448,6 +438,36 @@
     "id": "honest-reality-tray",
     "role": "Outcome",
     "treatment": "Hold the 5x5 × unavailable matrix still until the host confirms recovery from Retry."
+  },
+  {
+    "id": "fleet-strip",
+    "role": "Layer",
+    "treatment": "Keep the pill quiet while healthy and open the fleet popover cleanly from its trigger without ambient loops."
+  },
+  {
+    "id": "execution-timeline",
+    "role": "Outcome",
+    "treatment": "Append observed tool steps in order, reveal stdout on demand, and hold HonestRealityTray still on stream loss."
+  },
+  {
+    "id": "provenance-badge",
+    "role": "Still",
+    "treatment": "Hold source, revision, and timestamp steady with crisp glyph contrast across verification states."
+  },
+  {
+    "id": "context-scope-bar",
+    "role": "Selection",
+    "treatment": "Reflect added, pruned, or stale context chips immediately while preserving token-weight legibility."
+  },
+  {
+    "id": "budget-guardband",
+    "role": "Direct",
+    "treatment": "Couple GuardbandTray slot quantization directly to CalibratedVernier limit input and BinaryGate arming."
+  },
+  {
+    "id": "approval-folio",
+    "role": "Direct",
+    "treatment": "Pair calibrated Bayer hold friction with stale-revision locks and settle cleanly into an auditable receipt."
   },
   {
     "id": "project-settings",

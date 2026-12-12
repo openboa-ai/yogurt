@@ -747,20 +747,6 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "trace",
-      "type": "registry:ui",
-      "title": "Trace",
-      "description": "Inspect the observed steps in a run.",
-      "files": [
-        {
-          "path": "ui/trace.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { Trace } from \"@openboa/yogurt/trace\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "input-otp",
       "type": "registry:ui",
       "title": "InputOTP",
@@ -882,20 +868,6 @@
           "path": "ui/runtime-panel.tsx",
           "type": "registry:ui",
           "content": "\"use client\";\n\nexport { RuntimePanel } from \"@openboa/yogurt/runtime-panel\";\n"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "work-event",
-      "type": "registry:ui",
-      "title": "WorkEvent",
-      "description": "Read a task, handoff, routine or result in the conversation timeline.",
-      "files": [
-        {
-          "path": "ui/work-event.tsx",
-          "type": "registry:ui",
-          "content": "\"use client\";\n\nexport { WorkEvent } from \"@openboa/yogurt/work-event\";\n"
         }
       ]
     },
@@ -1260,6 +1232,90 @@
           "path": "ui/honest-reality-tray.tsx",
           "type": "registry:ui",
           "content": "\"use client\";\n\nexport { HonestRealityTray } from \"@openboa/yogurt/honest-reality-tray\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "fleet-strip",
+      "type": "registry:ui",
+      "title": "FleetStrip",
+      "description": "Supervise an active fleet quietly and escalate only on waiting, blocked, or budget breaches.",
+      "files": [
+        {
+          "path": "ui/fleet-strip.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { FleetStrip } from \"@openboa/yogurt/fleet-strip\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "execution-timeline",
+      "type": "registry:ui",
+      "title": "ExecutionTimeline",
+      "description": "Inspect ordered tool calls, outputs, exit codes, artifacts, and stream disconnects honestly.",
+      "files": [
+        {
+          "path": "ui/execution-timeline.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { ExecutionTimeline, ToolStep, Trace, WorkEvent } from \"@openboa/yogurt/execution-timeline\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "provenance-badge",
+      "type": "registry:ui",
+      "title": "ProvenanceBadge",
+      "description": "Attach source, revision, timestamp, and verification state directly to any claim or output.",
+      "files": [
+        {
+          "path": "ui/provenance-badge.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { ProvenanceBadge } from \"@openboa/yogurt/provenance-badge\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "context-scope-bar",
+      "type": "registry:ui",
+      "title": "ContextScopeBar",
+      "description": "Show, inspect, and prune active files, branches, and memory scopes with token weights.",
+      "files": [
+        {
+          "path": "ui/context-scope-bar.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { ContextScopeBar } from \"@openboa/yogurt/context-scope-bar\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "budget-guardband",
+      "type": "registry:ui",
+      "title": "BudgetGuardband",
+      "description": "Monitor live quota usage, adjust hard ceilings, and arm or disarm autonomous continuation.",
+      "files": [
+        {
+          "path": "ui/budget-guardband.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { BudgetGuardband } from \"@openboa/yogurt/budget-guardband\";\n"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "approval-folio",
+      "type": "registry:ui",
+      "title": "ApprovalFolio",
+      "description": "Review reversibility, risk tier, and blast radius, then commit with calibrated physical friction.",
+      "files": [
+        {
+          "path": "ui/approval-folio.tsx",
+          "type": "registry:ui",
+          "content": "\"use client\";\n\nexport { ApprovalFolio } from \"@openboa/yogurt/approval-folio\";\n"
         }
       ]
     },

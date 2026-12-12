@@ -6,8 +6,14 @@ import {
   EmptyResult
 } from "./chunk-O2RDWWIG.js";
 import {
+  Badge
+} from "./chunk-BOEHGWN5.js";
+import {
   SegmentedControl
 } from "./chunk-UGRNKOLV.js";
+import {
+  Button
+} from "./chunk-EKDQ5OA4.js";
 import {
   Icon,
   cx
@@ -401,37 +407,112 @@ function DiffUnifiedLineView({
     /* @__PURE__ */ jsx("span", { className: "yg-diff-code", children: codeContent })
   ] });
 }
-function DiffFileBody({ file, mode }) {
+function DiffHunkHeaderBar({
+  hunkId,
+  text,
+  decision,
+  onDecision,
+  onComment
+}) {
+  return /* @__PURE__ */ jsxs("div", { className: "yg-diff-hunk-bar", "data-decision": decision, children: [
+    /* @__PURE__ */ jsx("span", { className: "yg-diff-hunk-header", children: text }),
+    /* @__PURE__ */ jsxs("div", { className: "yg-diff-hunk-actions", children: [
+      !onDecision && decision && /* @__PURE__ */ jsx(Badge, { tone: decision === "accepted" ? "success" : "danger", children: decision === "accepted" ? "Accepted" : "Rejected" }),
+      onDecision && /* @__PURE__ */ jsxs(Fragment, { children: [
+        /* @__PURE__ */ jsx(
+          Button,
+          {
+            size: "compact",
+            emphasis: decision === "accepted" ? "filled" : "quiet",
+            "aria-pressed": decision === "accepted",
+            onClick: () => onDecision(hunkId, "accepted"),
+            children: "Accept"
+          }
+        ),
+        /* @__PURE__ */ jsx(
+          Button,
+          {
+            size: "compact",
+            emphasis: decision === "rejected" ? "filled" : "quiet",
+            tone: decision === "rejected" ? "danger" : "neutral",
+            "aria-pressed": decision === "rejected",
+            onClick: () => onDecision(hunkId, "rejected"),
+            children: "Reject"
+          }
+        )
+      ] }),
+      onComment && /* @__PURE__ */ jsx(Button, { size: "compact", emphasis: "quiet", onClick: () => onComment(hunkId), children: "Comment" })
+    ] })
+  ] });
+}
+function DiffFileBody({
+  file,
+  mode,
+  controls
+}) {
   if (file.binary) {
     return /* @__PURE__ */ jsx("div", { className: "yg-diff-empty-notice", children: "Binary file changed." });
   }
   if (file.lines.length === 0) {
     return /* @__PURE__ */ jsx("div", { className: "yg-diff-empty-notice", children: file.status === "renamed" ? `Renamed from ${file.oldPath} to ${file.newPath} without content changes.` : "No textual line changes." });
   }
+  const interactive = Boolean(controls.onHunkDecision || controls.onHunkComment);
   if (mode === "split") {
     const splitRows = pairLinesForSplit(file.lines);
-    return /* @__PURE__ */ jsx("div", { className: "yg-diff-split-table", children: splitRows.map((pair) => /* @__PURE__ */ jsx(DiffSplitRowView, { pair }, pair.id)) });
+    let hunkOrdinal2 = 0;
+    return /* @__PURE__ */ jsx("div", { className: "yg-diff-split-table", children: splitRows.map((pair) => {
+      if (interactive && pair.left?.kind === "hunk") {
+        const hunkId = `${file.id}:hunk-${hunkOrdinal2++}`;
+        return /* @__PURE__ */ jsx(
+          DiffHunkHeaderBar,
+          {
+            hunkId,
+            text: pair.left.text,
+            decision: controls.hunkDecisions?.[hunkId],
+            onDecision: controls.onHunkDecision,
+            onComment: controls.onHunkComment
+          },
+          pair.id
+        );
+      }
+      return /* @__PURE__ */ jsx(DiffSplitRowView, { pair }, pair.id);
+    }) });
   }
   const unifiedInline = buildUnifiedInlineMap(file.lines);
+  let hunkOrdinal = 0;
   const entries = file.lines.map((line, index) => ({
     id: `u-${index}-${line.kind}-${line.oldNum ?? "n"}-${line.newNum ?? "n"}`,
     index,
-    line
+    line,
+    hunkId: line.kind === "hunk" ? `${file.id}:hunk-${hunkOrdinal++}` : null
   }));
-  return /* @__PURE__ */ jsx("div", { className: "yg-diff-unified-table", children: entries.map((entry) => /* @__PURE__ */ jsx(
-    DiffUnifiedLineView,
-    {
-      line: entry.line,
-      inline: unifiedInline.get(entry.index) ?? null
-    },
-    entry.id
-  )) });
+  return /* @__PURE__ */ jsx("div", { className: "yg-diff-unified-table", children: entries.map(
+    (entry) => interactive && entry.hunkId ? /* @__PURE__ */ jsx(
+      DiffHunkHeaderBar,
+      {
+        hunkId: entry.hunkId,
+        text: entry.line.text,
+        decision: controls.hunkDecisions?.[entry.hunkId],
+        onDecision: controls.onHunkDecision,
+        onComment: controls.onHunkComment
+      },
+      entry.id
+    ) : /* @__PURE__ */ jsx(
+      DiffUnifiedLineView,
+      {
+        line: entry.line,
+        inline: unifiedInline.get(entry.index) ?? null
+      },
+      entry.id
+    )
+  ) });
 }
 function DiffFileSection({
   file,
   mode,
   isCollapsed,
-  onToggle
+  onToggle,
+  controls
 }) {
   return /* @__PURE__ */ jsxs("section", { className: "yg-diff-file", children: [
     /* @__PURE__ */ jsxs("header", { className: "yg-diff-file-head", children: [
@@ -460,9 +541,14 @@ function DiffFileSection({
         ] })
       ] })
     ] }),
-    !isCollapsed && /* @__PURE__ */ jsx("div", { className: "yg-diff-body", children: /* @__PURE__ */ jsx(DiffFileBody, { file, mode }) })
+    !isCollapsed && /* @__PURE__ */ jsx("div", { className: "yg-diff-body", children: /* @__PURE__ */ jsx(DiffFileBody, { file, mode, controls }) })
   ] });
 }
+var DIFF_RISK_BADGE = {
+  low: { label: "Low risk", tone: "neutral" },
+  medium: { label: "Medium risk", tone: "warning" },
+  high: { label: "High risk", tone: "danger" }
+};
 function DiffViewer({
   diff,
   mode: controlledMode,
@@ -470,6 +556,11 @@ function DiffViewer({
   defaultMode = "unified",
   hideToolbar = false,
   emptyTitle = "No changes",
+  riskTier,
+  provenance,
+  hunkDecisions,
+  onHunkDecision,
+  onHunkComment,
   className
 }) {
   const [internalMode, setInternalMode] = useState(defaultMode);
@@ -480,15 +571,24 @@ function DiffViewer({
   };
   const [collapsed, setCollapsed] = useState({});
   const files = useMemo(() => parseUnifiedDiff(diff), [diff]);
+  const controls = { hunkDecisions, onHunkDecision, onHunkComment };
   if (files.length === 0) {
     return /* @__PURE__ */ jsx(EmptyResult, { empty: emptyTitle, description: "No file differences were found." });
   }
   return /* @__PURE__ */ jsxs("div", { className: cx("yg-diff-viewer", className), children: [
     !hideToolbar && /* @__PURE__ */ jsxs("div", { className: "yg-diff-toolbar", children: [
-      /* @__PURE__ */ jsxs("span", { className: "yg-meta", children: [
-        files.length,
-        " ",
-        files.length === 1 ? "file" : "files"
+      /* @__PURE__ */ jsxs("div", { className: "yg-diff-toolbar-meta", children: [
+        /* @__PURE__ */ jsxs("span", { className: "yg-meta", children: [
+          files.length,
+          " ",
+          files.length === 1 ? "file" : "files"
+        ] }),
+        riskTier && /* @__PURE__ */ jsx(Badge, { tone: DIFF_RISK_BADGE[riskTier].tone, children: DIFF_RISK_BADGE[riskTier].label }),
+        provenance && /* @__PURE__ */ jsxs("span", { className: "yg-meta", children: [
+          provenance.source,
+          provenance.revision ? ` \xB7 ${provenance.revision}` : "",
+          provenance.asOf ? ` \xB7 ${provenance.asOf}` : ""
+        ] })
       ] }),
       /* @__PURE__ */ jsx(
         SegmentedControl,
@@ -513,7 +613,8 @@ function DiffViewer({
         file,
         mode,
         isCollapsed: Boolean(collapsed[file.id]),
-        onToggle: () => setCollapsed((prev) => ({ ...prev, [file.id]: !prev[file.id] }))
+        onToggle: () => setCollapsed((prev) => ({ ...prev, [file.id]: !prev[file.id] })),
+        controls
       },
       file.id
     ))

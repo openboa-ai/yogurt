@@ -1,5 +1,7 @@
 "use client";
 import { type ReactNode, useMemo, useState } from "react";
+import { Button } from "../controls/actions.js";
+import { Badge } from "../controls/feedback.js";
 import { SegmentedControl } from "../controls/navigation.js";
 import { cx, Icon } from "../foundation/foundation.js";
 import { EmptyResult } from "./collections.js";
@@ -498,7 +500,77 @@ function DiffUnifiedLineView({
   );
 }
 
-function DiffFileBody({ file, mode }: { file: ParsedDiffFile; mode: DiffViewMode }) {
+export type DiffHunkDecision = "accepted" | "rejected";
+export type DiffRiskTier = "low" | "medium" | "high";
+
+interface DiffHunkControls {
+  hunkDecisions?: Readonly<Record<string, DiffHunkDecision>>;
+  onHunkDecision?: (hunkId: string, decision: DiffHunkDecision) => void;
+  onHunkComment?: (hunkId: string) => void;
+}
+
+function DiffHunkHeaderBar({
+  hunkId,
+  text,
+  decision,
+  onDecision,
+  onComment,
+}: {
+  hunkId: string;
+  text: string;
+  decision?: DiffHunkDecision;
+  onDecision?: (hunkId: string, next: DiffHunkDecision) => void;
+  onComment?: (hunkId: string) => void;
+}) {
+  return (
+    <div className="yg-diff-hunk-bar" data-decision={decision}>
+      <span className="yg-diff-hunk-header">{text}</span>
+      <div className="yg-diff-hunk-actions">
+        {!onDecision && decision && (
+          <Badge tone={decision === "accepted" ? "success" : "danger"}>
+            {decision === "accepted" ? "Accepted" : "Rejected"}
+          </Badge>
+        )}
+        {onDecision && (
+          <>
+            <Button
+              size="compact"
+              emphasis={decision === "accepted" ? "filled" : "quiet"}
+              aria-pressed={decision === "accepted"}
+              onClick={() => onDecision(hunkId, "accepted")}
+            >
+              Accept
+            </Button>
+            <Button
+              size="compact"
+              emphasis={decision === "rejected" ? "filled" : "quiet"}
+              tone={decision === "rejected" ? "danger" : "neutral"}
+              aria-pressed={decision === "rejected"}
+              onClick={() => onDecision(hunkId, "rejected")}
+            >
+              Reject
+            </Button>
+          </>
+        )}
+        {onComment && (
+          <Button size="compact" emphasis="quiet" onClick={() => onComment(hunkId)}>
+            Comment
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function DiffFileBody({
+  file,
+  mode,
+  controls,
+}: {
+  file: ParsedDiffFile;
+  mode: DiffViewMode;
+  controls: DiffHunkControls;
+}) {
   if (file.binary) {
     return <div className="yg-diff-empty-notice">Binary file changed.</div>;
   }
@@ -511,31 +583,59 @@ function DiffFileBody({ file, mode }: { file: ParsedDiffFile; mode: DiffViewMode
       </div>
     );
   }
+  const interactive = Boolean(controls.onHunkDecision || controls.onHunkComment);
   if (mode === "split") {
     const splitRows = pairLinesForSplit(file.lines);
+    let hunkOrdinal = 0;
     return (
       <div className="yg-diff-split-table">
-        {splitRows.map((pair) => (
-          <DiffSplitRowView key={pair.id} pair={pair} />
-        ))}
+        {splitRows.map((pair) => {
+          if (interactive && pair.left?.kind === "hunk") {
+            const hunkId = `${file.id}:hunk-${hunkOrdinal++}`;
+            return (
+              <DiffHunkHeaderBar
+                key={pair.id}
+                hunkId={hunkId}
+                text={pair.left.text}
+                decision={controls.hunkDecisions?.[hunkId]}
+                onDecision={controls.onHunkDecision}
+                onComment={controls.onHunkComment}
+              />
+            );
+          }
+          return <DiffSplitRowView key={pair.id} pair={pair} />;
+        })}
       </div>
     );
   }
   const unifiedInline = buildUnifiedInlineMap(file.lines);
+  let hunkOrdinal = 0;
   const entries = file.lines.map((line, index) => ({
     id: `u-${index}-${line.kind}-${line.oldNum ?? "n"}-${line.newNum ?? "n"}`,
     index,
     line,
+    hunkId: line.kind === "hunk" ? `${file.id}:hunk-${hunkOrdinal++}` : null,
   }));
   return (
     <div className="yg-diff-unified-table">
-      {entries.map((entry) => (
-        <DiffUnifiedLineView
-          key={entry.id}
-          line={entry.line}
-          inline={unifiedInline.get(entry.index) ?? null}
-        />
-      ))}
+      {entries.map((entry) =>
+        interactive && entry.hunkId ? (
+          <DiffHunkHeaderBar
+            key={entry.id}
+            hunkId={entry.hunkId}
+            text={entry.line.text}
+            decision={controls.hunkDecisions?.[entry.hunkId]}
+            onDecision={controls.onHunkDecision}
+            onComment={controls.onHunkComment}
+          />
+        ) : (
+          <DiffUnifiedLineView
+            key={entry.id}
+            line={entry.line}
+            inline={unifiedInline.get(entry.index) ?? null}
+          />
+        ),
+      )}
     </div>
   );
 }
@@ -545,11 +645,13 @@ function DiffFileSection({
   mode,
   isCollapsed,
   onToggle,
+  controls,
 }: {
   file: ParsedDiffFile;
   mode: DiffViewMode;
   isCollapsed: boolean;
   onToggle: () => void;
+  controls: DiffHunkControls;
 }) {
   return (
     <section className="yg-diff-file">
@@ -571,12 +673,21 @@ function DiffFileSection({
       </header>
       {!isCollapsed && (
         <div className="yg-diff-body">
-          <DiffFileBody file={file} mode={mode} />
+          <DiffFileBody file={file} mode={mode} controls={controls} />
         </div>
       )}
     </section>
   );
 }
+
+const DIFF_RISK_BADGE: Record<
+  DiffRiskTier,
+  { label: string; tone: "neutral" | "warning" | "danger" }
+> = {
+  low: { label: "Low risk", tone: "neutral" },
+  medium: { label: "Medium risk", tone: "warning" },
+  high: { label: "High risk", tone: "danger" },
+};
 
 export function DiffViewer({
   diff,
@@ -585,6 +696,11 @@ export function DiffViewer({
   defaultMode = "unified",
   hideToolbar = false,
   emptyTitle = "No changes",
+  riskTier,
+  provenance,
+  hunkDecisions,
+  onHunkDecision,
+  onHunkComment,
   className,
 }: {
   diff: string;
@@ -593,6 +709,11 @@ export function DiffViewer({
   defaultMode?: DiffViewMode;
   hideToolbar?: boolean;
   emptyTitle?: string;
+  riskTier?: DiffRiskTier;
+  provenance?: { source: string; asOf?: string; revision?: string };
+  hunkDecisions?: Readonly<Record<string, DiffHunkDecision>>;
+  onHunkDecision?: (hunkId: string, decision: DiffHunkDecision) => void;
+  onHunkComment?: (hunkId: string) => void;
   className?: string;
 }) {
   const [internalMode, setInternalMode] = useState<DiffViewMode>(defaultMode);
@@ -603,6 +724,7 @@ export function DiffViewer({
   };
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const files = useMemo(() => parseUnifiedDiff(diff), [diff]);
+  const controls: DiffHunkControls = { hunkDecisions, onHunkDecision, onHunkComment };
 
   if (files.length === 0) {
     return <EmptyResult empty={emptyTitle} description="No file differences were found." />;
@@ -612,9 +734,21 @@ export function DiffViewer({
     <div className={cx("yg-diff-viewer", className)}>
       {!hideToolbar && (
         <div className="yg-diff-toolbar">
-          <span className="yg-meta">
-            {files.length} {files.length === 1 ? "file" : "files"}
-          </span>
+          <div className="yg-diff-toolbar-meta">
+            <span className="yg-meta">
+              {files.length} {files.length === 1 ? "file" : "files"}
+            </span>
+            {riskTier && (
+              <Badge tone={DIFF_RISK_BADGE[riskTier].tone}>{DIFF_RISK_BADGE[riskTier].label}</Badge>
+            )}
+            {provenance && (
+              <span className="yg-meta">
+                {provenance.source}
+                {provenance.revision ? ` · ${provenance.revision}` : ""}
+                {provenance.asOf ? ` · ${provenance.asOf}` : ""}
+              </span>
+            )}
+          </div>
           <SegmentedControl
             label="Diff layout"
             size="compact"
@@ -638,6 +772,7 @@ export function DiffViewer({
           mode={mode}
           isCollapsed={Boolean(collapsed[file.id])}
           onToggle={() => setCollapsed((prev) => ({ ...prev, [file.id]: !prev[file.id] }))}
+          controls={controls}
         />
       ))}
     </div>

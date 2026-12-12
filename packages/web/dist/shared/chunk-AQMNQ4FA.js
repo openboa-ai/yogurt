@@ -1,7 +1,7 @@
 "use client";
 import {
   LivingCultureAvatar
-} from "./chunk-4BC2HPYK.js";
+} from "./chunk-AKGZDOR5.js";
 import {
   CausalShutter,
   KineticGlyph

@@ -3,6 +3,9 @@ import {
   ActionMenu
 } from "./chunk-Y74Y2JRE.js";
 import {
+  KineticGlyph
+} from "./chunk-VX7ZCTUI.js";
+import {
   Button,
   IconButton
 } from "./chunk-EKDQ5OA4.js";
@@ -414,6 +417,47 @@ function ComposerAttachment({
     onRemove && /* @__PURE__ */ jsx4(IconButton, { icon: "close", label: `Remove ${name}`, onClick: onRemove })
   ] });
 }
+var RUN_STATE_LABEL = {
+  running: "Run active",
+  paused: "Run paused",
+  waiting: "Waiting for guidance"
+};
+function ComposerRunControlBar({
+  runState,
+  draft,
+  onSteer,
+  onPause,
+  onResume,
+  onFork,
+  onTakeover,
+  onStop
+}) {
+  const glyphVariant = runState === "paused" ? "minus" : "asterisk";
+  const glyphTone = runState === "waiting" ? "warning" : runState === "running" ? "brand" : "neutral";
+  return /* @__PURE__ */ jsxs4("section", { className: "yg-run-control-bar", "aria-label": "Active run controls", children: [
+    /* @__PURE__ */ jsxs4("span", { className: "yg-run-control-state", children: [
+      /* @__PURE__ */ jsx4(KineticGlyph, { variant: glyphVariant, size: 11, tone: glyphTone }),
+      /* @__PURE__ */ jsx4("span", { children: RUN_STATE_LABEL[runState] })
+    ] }),
+    /* @__PURE__ */ jsxs4("div", { className: "yg-run-control-actions", children: [
+      onSteer && /* @__PURE__ */ jsx4(
+        Button,
+        {
+          emphasis: "soft",
+          size: "compact",
+          disabled: !draft.trim(),
+          onClick: () => onSteer(draft.trim()),
+          children: "Steer"
+        }
+      ),
+      runState === "paused" && onResume && /* @__PURE__ */ jsx4(Button, { emphasis: "quiet", size: "compact", onClick: onResume, children: "Resume" }),
+      runState === "running" && onPause && /* @__PURE__ */ jsx4(Button, { emphasis: "quiet", size: "compact", onClick: onPause, children: "Pause" }),
+      onFork && /* @__PURE__ */ jsx4(Button, { emphasis: "quiet", size: "compact", onClick: onFork, children: "Fork" }),
+      onTakeover && /* @__PURE__ */ jsx4(Button, { emphasis: "quiet", size: "compact", onClick: onTakeover, children: "Takeover" }),
+      onStop && /* @__PURE__ */ jsx4(Button, { emphasis: "quiet", tone: "danger", size: "compact", onClick: onStop, children: "Abort" })
+    ] })
+  ] });
+}
 function Composer({
   value,
   onValueChange,
@@ -425,6 +469,12 @@ function Composer({
   onTool,
   pending = false,
   onStop,
+  runState = "idle",
+  onSteer,
+  onPause,
+  onResume,
+  onFork,
+  onTakeover,
   label = "Message",
   placeholder,
   toolLabel = "Tools",
@@ -461,6 +511,19 @@ function Composer({
       },
       children: [
         hasHeader && /* @__PURE__ */ jsx4("div", { className: "yg-composer-header", children: header }),
+        runState !== "idle" && /* @__PURE__ */ jsx4(
+          ComposerRunControlBar,
+          {
+            runState,
+            draft: value,
+            onSteer,
+            onPause,
+            onResume,
+            onFork,
+            onTakeover,
+            onStop
+          }
+        ),
         attachments.length > 0 && /* @__PURE__ */ jsx4("ul", { className: "yg-composer-sources", "aria-label": "Attachments", children: attachments.map((item) => /* @__PURE__ */ jsx4("li", { children: /* @__PURE__ */ jsx4(
           ComposerAttachment,
           {
@@ -527,7 +590,28 @@ function Composer({
                 onSelect: onTool
               }
             ),
-            contextChips?.map((chip) => /* @__PURE__ */ jsx4("span", { className: "yg-composer-chip", "data-tone": chip.tone ?? "neutral", children: chip.label }, chip.id))
+            contextChips?.map((chip) => /* @__PURE__ */ jsxs4(
+              "span",
+              {
+                className: "yg-composer-chip",
+                "data-tone": chip.stale ? "warning" : chip.tone ?? "neutral",
+                children: [
+                  /* @__PURE__ */ jsx4("span", { children: chip.label }),
+                  chip.tokens !== void 0 && /* @__PURE__ */ jsx4("span", { className: "yg-meta", children: `${Math.round(chip.tokens / 100) / 10}k` }),
+                  chip.onRemove && /* @__PURE__ */ jsx4(
+                    "button",
+                    {
+                      type: "button",
+                      className: "yg-composer-chip-remove",
+                      "aria-label": `Remove ${chip.label}`,
+                      onClick: chip.onRemove,
+                      children: /* @__PURE__ */ jsx4(Icon, { name: "close", size: 14 })
+                    }
+                  )
+                ]
+              },
+              chip.id
+            ))
           ] }),
           /* @__PURE__ */ jsxs4("div", { className: "yg-composer-tools", children: [
             companion,

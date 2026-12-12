@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "fleet-strip",
+  "type": "registry:ui",
+  "title": "FleetStrip",
+  "description": "Supervise an active fleet quietly and escalate only on waiting, blocked, or budget breaches.",
+  "files": [
+    {
+      "path": "ui/fleet-strip.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { FleetStrip } from \"@openboa/yogurt/fleet-strip\";\n"
+    }
+  ]
+}

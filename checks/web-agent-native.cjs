@@ -1,0 +1,330 @@
+const assert = require("node:assert/strict");
+const { join } = require("node:path");
+const { chromium } = require("playwright-core");
+const { buildSync } = require("esbuild");
+
+const ROOT = join(__dirname, "..");
+
+const fullCss = buildSync({
+  stdin: {
+    resolveDir: ROOT,
+    loader: "css",
+    contents: `
+      @import "./design/styles/core.css";
+      @import "./design/styles/agent-kit.css";
+    `,
+  },
+  bundle: true,
+  write: false,
+  loader: { ".woff2": "dataurl" },
+}).outputFiles[0].text;
+
+const bundle = buildSync({
+  stdin: {
+    resolveDir: ROOT,
+    sourcefile: "slice5-agent-native-fixture.jsx",
+    loader: "jsx",
+    contents: `
+      import React, { useState } from "react";
+      import { createRoot } from "react-dom/client";
+      import { Yogurt, Stack } from "./packages/web/dist/index.js";
+      import {
+        FleetStrip,
+        ExecutionTimeline,
+        ProvenanceBadge,
+        ContextScopeBar,
+        BudgetGuardband,
+        ApprovalFolio,
+        StreamingReply,
+        DiffViewer,
+        Composer,
+        Receipt,
+      } from "./packages/web/dist/agent-kit.js";
+
+      const SAMPLE_DIFF = [
+        "diff --git a/src/policy.ts b/src/policy.ts",
+        "--- a/src/policy.ts",
+        "+++ b/src/policy.ts",
+        "@@ -10,3 +10,4 @@ export function gate(used: number, max: number) {",
+        "-  return used > max ? 'warn' : 'ok';",
+        "+  return used > max ? 'halt' : 'ok';",
+        " }",
+      ].join("\\n");
+
+      function Probe() {
+        const [selectedRun, setSelectedRun] = useState("r1");
+        const [retried, setRetried] = useState(0);
+        const [resumed, setResumed] = useState(0);
+        const [artifactOpened, setArtifactOpened] = useState("");
+        const [hunks, setHunks] = useState({});
+        const [draft, setDraft] = useState("Prioritize security tests first");
+        const [steered, setSteered] = useState("");
+        const [scopes, setScopes] = useState([
+          { id: "c1", label: "src/policy.ts", kind: "file", tokens: 3200 },
+          { id: "c2", label: "telemetry-cache", kind: "memory", tokens: 5000, stale: true },
+        ]);
+        const [limit, setLimit] = useState(80);
+        const [autoContinue, setAutoContinue] = useState(false);
+        const [receipt, setReceipt] = useState(null);
+
+        return (
+          <Yogurt appearance="light" data-slice5-root>
+            <Stack gap={16}>
+              {/* Moment 1: Quiet healthy FleetStrip vs Escalated FleetStrip */}
+              <div data-test="fleet-healthy">
+                <FleetStrip
+                  label="Healthy fleet"
+                  runs={[
+                    { id: "r0", agentId: "arch-mandarin", name: "Builder", roleLabel: "Build", state: "working", summary: "Compiling SDK" },
+                  ]}
+                />
+              </div>
+              <div data-test="fleet-escalated">
+                <FleetStrip
+                  label="Live fleet"
+                  selectedRunId={selectedRun}
+                  onSelectRun={setSelectedRun}
+                  runs={[
+                    { id: "r1", agentId: "arch-mandarin", name: "Builder", roleLabel: "Build", state: "working", summary: "Running tests" },
+                    { id: "r2", agentId: "pear-slate", name: "Releaser", roleLabel: "Release", state: "waiting", summary: "Needs approval", needsAction: true },
+                  ]}
+                />
+                <span data-test="selected-run">{selectedRun}</span>
+              </div>
+
+              {/* Moment 2: ExecutionTimeline + StreamingReply + Interactive Hunk DiffViewer + ProvenanceBadge */}
+              <ExecutionTimeline
+                label="Run #77"
+                streamState="disconnected"
+                onRetryStream={() => setRetried((n) => n + 1)}
+                onOpenArtifact={setArtifactOpened}
+                steps={[
+                  {
+                    id: "s1",
+                    title: "Run policy suite",
+                    tool: "npm.test",
+                    state: "done",
+                    duration: "240ms",
+                    exitCode: 0,
+                    stdout: "All 12 policy guards passed.",
+                    artifacts: [{ id: "art-9", label: "policy.log", kind: "log" }],
+                    source: "ci-runner",
+                    asOf: "14:00 UTC",
+                  },
+                ]}
+              />
+              <span data-test="retry-count">{retried}</span>
+              <span data-test="artifact-opened">{artifactOpened}</span>
+
+              <StreamingReply
+                format="markdown"
+                value={"## Verification summary\\nPolicy checks completed."}
+                status="interrupted"
+                provenance={{ source: "Worker-02", asOf: "14:01 UTC" }}
+                onResume={() => setResumed((n) => n + 1)}
+              />
+              <span data-test="resume-count">{resumed}</span>
+
+              <DiffViewer
+                diff={SAMPLE_DIFF}
+                riskTier="high"
+                provenance={{ source: "git", revision: "rev 7" }}
+                hunkDecisions={hunks}
+                onHunkDecision={(hunkId, next) => setHunks((prev) => ({ ...prev, [hunkId]: next }))}
+              />
+
+              <ProvenanceBadge source="Ledger" revision="rev 7" asOf="14:02 UTC" status="stale" />
+
+              {/* Moment 3: Active-run SteerComposer + ContextScopeBar + BudgetGuardband */}
+              <ContextScopeBar
+                items={scopes}
+                maxTokens={12000}
+                onRemove={(id) => setScopes((prev) => prev.filter((item) => item.id !== id))}
+              />
+              <Composer
+                value={draft}
+                onValueChange={setDraft}
+                onSend={() => {}}
+                runState="running"
+                onSteer={setSteered}
+                onPause={() => {}}
+                onFork={() => {}}
+                onTakeover={() => {}}
+                onStop={() => {}}
+              />
+              <span data-test="steered">{steered}</span>
+              <BudgetGuardband
+                used={60}
+                limit={limit}
+                max={120}
+                autoContinue={autoContinue}
+                onLimitChange={setLimit}
+                onAutoContinueChange={setAutoContinue}
+              />
+
+              {/* Moment 4: ApprovalFolio (irreversible hold + stale lock) + Receipt */}
+              <div data-test="stale-folio">
+                <ApprovalFolio
+                  id="dec-stale"
+                  revision="4"
+                  title="Drop staging snapshot"
+                  consequence="Cannot be undone."
+                  reversibility="irreversible"
+                  source="Ops"
+                  asOf="14:03 UTC"
+                  stale
+                  onApprove={() => {}}
+                />
+              </div>
+              <div data-test="live-folio">
+                <ApprovalFolio
+                  id="dec-live"
+                  revision="5"
+                  title="Promote release 2.0"
+                  consequence="Publishes package metadata."
+                  reversibility="reversible"
+                  source="Release Desk"
+                  asOf="14:04 UTC"
+                  receipt={receipt}
+                  onApprove={({ id, revision }) =>
+                    setReceipt({
+                      id: id + "-r" + revision,
+                      state: "confirmed",
+                      description: "Release 2.0 promoted.",
+                      source: "Release Desk",
+                      revision,
+                      asOf: "14:05 UTC",
+                      facts: [{ id: "f1", label: "Version", value: "2.0.0" }],
+                    })
+                  }
+                />
+              </div>
+              <Receipt
+                record={{
+                  id: "req-unknown-9",
+                  state: "unknown",
+                  description: "Awaiting ledger acknowledgement.",
+                }}
+              />
+            </Stack>
+          </Yogurt>
+        );
+      }
+
+      createRoot(document.getElementById("root")).render(<Probe />);
+    `,
+  },
+  bundle: true,
+  write: false,
+  format: "iife",
+  platform: "browser",
+  loader: { ".css": "empty", ".module.css": "empty" },
+}).outputFiles[0].text;
+
+(async () => {
+  const browser = await chromium.launch({
+    channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome",
+  });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 960 } });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.setContent(
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${fullCss}</style></head><body><div id="root"></div></body></html>`,
+    );
+    await page.addScriptTag({ content: bundle });
+    await page.locator("[data-slice5-root]").waitFor();
+
+    // Moment 1: FleetStrip quiet vs escalated + popover run selection
+    const healthyTrigger = page.locator('[data-test="fleet-healthy"] .yg-fleet-strip-trigger');
+    assert.equal(
+      await healthyTrigger.getAttribute("data-tone"),
+      null,
+      "Healthy fleet stays monochrome",
+    );
+    const escalatedTrigger = page.locator('[data-test="fleet-escalated"] .yg-fleet-strip-trigger');
+    assert.equal(await escalatedTrigger.getAttribute("data-tone"), "warning");
+    await escalatedTrigger.click();
+    await page.getByRole("button", { name: /Releaser/ }).click();
+    assert.equal(await page.locator('[data-test="selected-run"]').textContent(), "r2");
+
+    // Moment 2: ExecutionTimeline disclosure + artifact + HonestRealityTray retry
+    await page.getByText("Run policy suite").click();
+    await page.getByText("All 12 policy guards passed.").waitFor({ state: "visible" });
+    await page.getByRole("button", { name: /policy\.log/ }).click();
+    assert.equal(await page.locator('[data-test="artifact-opened"]').textContent(), "art-9");
+    await page
+      .locator(".yg-execution-timeline .yg-reality-tray")
+      .getByRole("button", { name: /Retry/ })
+      .click();
+    assert.equal(await page.locator('[data-test="retry-count"]').textContent(), "1");
+
+    // Structured StreamingReply interrupted + Resume
+    await page.getByText("Interrupted — partial output").waitFor();
+    await page.locator(".yg-streaming-structured").getByRole("button", { name: "Resume" }).click();
+    assert.equal(await page.locator('[data-test="resume-count"]').textContent(), "1");
+
+    // Interactive Hunk DiffViewer accept/reject
+    const acceptBtn = page.locator(".yg-diff-hunk-bar").getByRole("button", { name: "Accept" });
+    await acceptBtn.click();
+    assert.equal(await acceptBtn.getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator(".yg-diff-hunk-bar").getAttribute("data-decision"), "accepted");
+    const rejectBtn = page.locator(".yg-diff-hunk-bar").getByRole("button", { name: "Reject" });
+    await rejectBtn.click();
+    assert.equal(await page.locator(".yg-diff-hunk-bar").getAttribute("data-decision"), "rejected");
+
+    // Moment 3: ContextScopeBar token sum + chip removal + SteerComposer preserves draft
+    assert.match(
+      await page.locator(".yg-context-scope-weight").textContent(),
+      /8\.2k \/ 12\.0k tok/,
+    );
+    await page.getByRole("button", { name: "Remove telemetry-cache" }).click();
+    assert.match(
+      await page.locator(".yg-context-scope-weight").textContent(),
+      /3\.2k \/ 12\.0k tok/,
+    );
+
+    await page.locator(".yg-run-control-bar").getByRole("button", { name: "Steer" }).click();
+    assert.equal(
+      await page.locator('[data-test="steered"]').textContent(),
+      "Prioritize security tests first",
+    );
+    assert.equal(
+      await page.locator(".yg-composer textarea").inputValue(),
+      "Prioritize security tests first",
+      "Steering must preserve operator draft",
+    );
+
+    // BudgetGuardband binary gate toggle
+    const gate = page.locator(".yg-budget-guardband").getByRole("switch");
+    assert.equal(await gate.getAttribute("aria-checked"), "false");
+    await gate.click();
+    assert.equal(await gate.getAttribute("aria-checked"), "true");
+
+    // Moment 4: Stale irreversible ApprovalFolio locks Bayer HoldButton; live ApprovalFolio transitions to Receipt
+    const staleHold = page
+      .locator('[data-test="stale-folio"]')
+      .getByRole("button", { name: /Hold to approve/ });
+    assert.equal(await staleHold.isDisabled(), true, "Stale revision must lock HoldButton");
+    await page.locator('[data-test="stale-folio"] .yg-reality-tray').waitFor();
+
+    await page.locator('[data-test="live-folio"]').getByRole("button", { name: "Approve" }).click();
+    await page.locator('[data-test="live-folio"] .yg-receipt').waitFor();
+    assert.match(
+      await page.locator('[data-test="live-folio"] .yg-receipt').textContent(),
+      /dec-live-r5/,
+    );
+
+    // Unknown Receipt shows HonestRealityTray
+    assert.equal(
+      await page.locator(".yg-receipt .yg-reality-tray").count(),
+      1,
+      "Unknown Receipt must surface HonestRealityTray",
+    );
+
+    assert.deepEqual(errors, [], `Page errors: ${errors.join("; ")}`);
+    console.log("Yogurt 2.0 Slice 5 AI-Native Agent-OS primitives verified across all 4 moments.");
+  } finally {
+    await browser.close();
+  }
+})();

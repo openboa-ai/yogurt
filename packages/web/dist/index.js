@@ -39,44 +39,45 @@ import {
   normalizeMinusSign
 } from "./shared/chunk-IG3LBTDJ.js";
 import {
-  FreeCultureTray,
-  HonestRealityTray,
-  QuantizedLedger
-} from "./shared/chunk-KMKD3OGY.js";
+  ApprovalFolio,
+  BudgetGuardband,
+  ContextScopeBar,
+  ExecutionTimeline,
+  FleetStrip,
+  ProvenanceBadge,
+  ToolStep
+} from "./shared/chunk-2K5PFNVN.js";
+import {
+  ActivityIsland
+} from "./shared/chunk-LYNZRS32.js";
+import {
+  StreamingReply
+} from "./shared/chunk-I5PKDAYC.js";
+import {
+  TaskList
+} from "./shared/chunk-GZVPFMRO.js";
 import {
   DiffViewer,
   MarkdownView,
   extractMarkdownToc,
   parseUnifiedDiff
-} from "./shared/chunk-MST6HJJ6.js";
-import {
-  ActivityIsland
-} from "./shared/chunk-LYNZRS32.js";
-import {
-  HoldButton
-} from "./shared/chunk-GPW4IBTJ.js";
-import {
-  StreamingReply
-} from "./shared/chunk-UT54YBYV.js";
-import {
-  TaskList
-} from "./shared/chunk-GZVPFMRO.js";
-import {
-  AgentRow,
-  RuntimePanel,
-  agentPresenceLabels
-} from "./shared/chunk-P7IBX65L.js";
+} from "./shared/chunk-U6KWON4M.js";
 import {
   Composer,
   MentionPicker,
   VoiceControl
-} from "./shared/chunk-5N2JIBGR.js";
+} from "./shared/chunk-SW4VBWQB.js";
 import {
   AgentMesh,
   AgentRelay,
   CommandBar,
   TrajectoryGraph
-} from "./shared/chunk-ZRJSG6QV.js";
+} from "./shared/chunk-7BYSANJA.js";
+import {
+  AgentRow,
+  RuntimePanel,
+  agentPresenceLabels
+} from "./shared/chunk-Z6QTA2EY.js";
 import {
   Avatar,
   Card,
@@ -88,7 +89,15 @@ import {
 import {
   ConfirmDialog,
   Receipt
-} from "./shared/chunk-OJQ5LJMD.js";
+} from "./shared/chunk-DBCHOK6G.js";
+import {
+  FreeCultureTray,
+  HonestRealityTray,
+  QuantizedLedger
+} from "./shared/chunk-AQMNQ4FA.js";
+import {
+  HoldButton
+} from "./shared/chunk-GPW4IBTJ.js";
 import {
   Activity,
   AgentAvatar,
@@ -101,7 +110,7 @@ import {
   SERVICE_OPTICAL_CELLS,
   Transcript,
   getAgentFamily
-} from "./shared/chunk-DI7U5WOX.js";
+} from "./shared/chunk-3THSYTV2.js";
 import {
   LIVING_CULTURE_FORMS,
   LIVING_CULTURE_PIGMENTS,
@@ -109,7 +118,7 @@ import {
   LIVING_CULTURE_PROP_LABELS,
   LivingCultureAvatar,
   resolveLivingCulture
-} from "./shared/chunk-4BC2HPYK.js";
+} from "./shared/chunk-AKGZDOR5.js";
 import {
   EmptyResult,
   FilterBar,
@@ -223,11 +232,13 @@ export {
   AgentMesh,
   AgentRelay,
   AgentRow,
+  ApprovalFolio,
   Avatar,
   Badge,
   BinaryGate,
   BottomAction,
   Breadcrumb,
+  BudgetGuardband,
   Button,
   ButtonGroup,
   Calendar,
@@ -243,6 +254,7 @@ export {
   Composer,
   ConfirmDialog,
   ContextMenu,
+  ContextScopeBar,
   CoordinateRail,
   CopyButton,
   DataTable,
@@ -252,11 +264,13 @@ export {
   Disclosure as DisclosureRow,
   Divider,
   EmptyResult,
+  ExecutionTimeline,
   Field,
   FieldError,
   FieldGroup,
   FileDrop,
   FilterBar,
+  FleetStrip,
   FormRow,
   FreeCultureTray,
   Grid,
@@ -303,6 +317,7 @@ export {
   PopoverTitle,
   Progress,
   ProjectMark,
+  ProvenanceBadge,
   QuantizedLedger,
   RadioGroup,
   ReadingAnchor,
@@ -347,6 +362,7 @@ export {
   Toggle,
   ToggleGroup,
   TokenInput,
+  ToolStep,
   Tooltip,
   TooltipArrow,
   Trace,

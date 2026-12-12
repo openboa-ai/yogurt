@@ -57,6 +57,8 @@ export const componentAliases = new Map<string, { component: string; preview?: s
   ["routine-row", { component: "list-row" }],
   ["mention-picker", { component: "composer" }],
   ["voice-control", { component: "composer" }],
+  ["trace", { component: "execution-timeline" }],
+  ["work-event", { component: "execution-timeline" }],
   ["result", { component: "empty-result" }],
 ]);
 

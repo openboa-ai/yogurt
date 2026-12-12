@@ -1,0 +1,14 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "provenance-badge",
+  "type": "registry:ui",
+  "title": "ProvenanceBadge",
+  "description": "Attach source, revision, timestamp, and verification state directly to any claim or output.",
+  "files": [
+    {
+      "path": "ui/provenance-badge.tsx",
+      "type": "registry:ui",
+      "content": "\"use client\";\n\nexport { ProvenanceBadge } from \"@openboa/yogurt/provenance-badge\";\n"
+    }
+  ]
+}

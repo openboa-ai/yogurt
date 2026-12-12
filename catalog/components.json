@@ -1310,30 +1310,6 @@
     "densitySupport": true
   },
   {
-    "id": "trace",
-    "name": "Trace",
-    "family": "Identity & conversation",
-    "module": "editorial",
-    "description": "Inspect the observed steps in a run.",
-    "guidance": {
-      "useWhen": "Inspect named run steps and their observed details.",
-      "combineWith": [
-        "accordion"
-      ],
-      "avoid": "Do not report an unobserved step as complete.",
-      "verify": [
-        "working",
-        "complete",
-        "failed",
-        "keyboard disclosure"
-      ]
-    },
-    "tier": "agent-kit",
-    "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
-  },
-  {
     "id": "input-otp",
     "name": "InputOTP",
     "family": "Forms",
@@ -1547,30 +1523,6 @@
     "tier": "agent-kit",
     "status": "stable",
     "zRole": "z-raised",
-    "densitySupport": true
-  },
-  {
-    "id": "work-event",
-    "name": "WorkEvent",
-    "family": "Workspaces",
-    "module": "operations",
-    "description": "Read a task, handoff, routine or result in the conversation timeline.",
-    "guidance": {
-      "useWhen": "Show a named event and its observed state in a timeline.",
-      "combineWith": [
-        "transcript",
-        "badge"
-      ],
-      "avoid": "Do not report completion before it is confirmed by the host.",
-      "verify": [
-        "state label",
-        "time",
-        "optional open action"
-      ]
-    },
-    "tier": "agent-kit",
-    "status": "stable",
-    "zRole": "ambient",
     "densitySupport": true
   },
   {
@@ -2228,6 +2180,160 @@
     "tier": "agent-kit",
     "status": "stable",
     "zRole": "z-recessed",
+    "densitySupport": true
+  },
+  {
+    "id": "fleet-strip",
+    "name": "FleetStrip",
+    "family": "Agent orchestration",
+    "module": "agent-native",
+    "description": "Supervise an active fleet quietly and escalate only on waiting, blocked, or budget breaches.",
+    "guidance": {
+      "useWhen": "Surface peripheral fleet status without interrupting calm work unless human action is needed.",
+      "combineWith": [
+        "free-culture-tray",
+        "budget-guardband"
+      ],
+      "avoid": "Do not flash chromatic badges when all runs are healthy.",
+      "verify": [
+        "healthy quiet state",
+        "waiting escalation",
+        "popover run jump"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
+  },
+  {
+    "id": "execution-timeline",
+    "name": "ExecutionTimeline",
+    "family": "Workspaces",
+    "module": "agent-native",
+    "exports": [
+      "ToolStep",
+      "Trace",
+      "WorkEvent"
+    ],
+    "description": "Inspect ordered tool calls, outputs, exit codes, artifacts, and stream disconnects honestly.",
+    "guidance": {
+      "useWhen": "Present verifiable step-by-step agent execution with expandable stdout, stderr, and artifacts.",
+      "combineWith": [
+        "provenance-badge",
+        "honest-reality-tray",
+        "diff-viewer"
+      ],
+      "avoid": "Never mask stream disconnects as spinning progress.",
+      "verify": [
+        "step disclosure",
+        "exit code failure",
+        "disconnected reality tray"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
+  },
+  {
+    "id": "provenance-badge",
+    "name": "ProvenanceBadge",
+    "family": "Feedback",
+    "module": "agent-native",
+    "description": "Attach source, revision, timestamp, and verification state directly to any claim or output.",
+    "guidance": {
+      "useWhen": "Anchor generated facts, diffs, or receipts to their observed upstream source and age.",
+      "combineWith": [
+        "record-facts",
+        "execution-timeline",
+        "approval-folio"
+      ],
+      "avoid": "Never fabricate verified status when upstream provenance is stale or unavailable.",
+      "verify": [
+        "verified",
+        "stale",
+        "unavailable"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-recessed",
+    "densitySupport": true
+  },
+  {
+    "id": "context-scope-bar",
+    "name": "ContextScopeBar",
+    "family": "Workspaces",
+    "module": "agent-native",
+    "description": "Show, inspect, and prune active files, branches, and memory scopes with token weights.",
+    "guidance": {
+      "useWhen": "Let operators verify and trim exactly what context an agent can see before steering or sending.",
+      "combineWith": [
+        "composer",
+        "budget-guardband"
+      ],
+      "avoid": "Do not hide stale or heavy context attachments from the operator.",
+      "verify": [
+        "token weight sum",
+        "stale highlight",
+        "chip removal"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-recessed",
+    "densitySupport": true
+  },
+  {
+    "id": "budget-guardband",
+    "name": "BudgetGuardband",
+    "family": "Agent orchestration",
+    "module": "agent-native",
+    "description": "Monitor live quota usage, adjust hard ceilings, and arm or disarm autonomous continuation.",
+    "guidance": {
+      "useWhen": "Expose enforceable cost, token, or step guardbands beside autonomous agent execution.",
+      "combineWith": [
+        "guardband-tray",
+        "calibrated-vernier",
+        "switch"
+      ],
+      "avoid": "Do not allow silent runaway spend without a visible ceiling and pause gate.",
+      "verify": [
+        "within headroom",
+        "breach marker",
+        "vernier limit adjustment"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-raised",
+    "densitySupport": true
+  },
+  {
+    "id": "approval-folio",
+    "name": "ApprovalFolio",
+    "family": "Decisions",
+    "module": "agent-native",
+    "description": "Review reversibility, risk tier, and blast radius, then commit with calibrated physical friction.",
+    "guidance": {
+      "useWhen": "Gate consequential or irreversible agent actions with revision-bound evidence and live receipts.",
+      "combineWith": [
+        "diff-viewer",
+        "hold-button",
+        "receipt",
+        "provenance-badge"
+      ],
+      "avoid": "Never commit an irreversible action with a single accidental click or stale revision.",
+      "verify": [
+        "irreversible hold commitment",
+        "stale revision lock",
+        "receipt transition"
+      ]
+    },
+    "tier": "agent-kit",
+    "status": "stable",
+    "zRole": "z-raised",
     "densitySupport": true
   }
 ]

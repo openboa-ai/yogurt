@@ -2,6 +2,7 @@
 
 import { type ReactNode, useId, useRef, useState } from "react";
 import { Button, IconButton } from "../controls/actions.js";
+import { KineticGlyph } from "../controls/atelier.js";
 import { ActionMenu } from "../controls/layers.js";
 import { Icon } from "../foundation/foundation.js";
 import { MentionOptions, useMention } from "./mention-controller.js";
@@ -48,10 +49,91 @@ export interface ComposerTool {
   disabled?: boolean;
 }
 
+export type ComposerRunState = "idle" | "running" | "paused" | "waiting";
+
 export interface ComposerContextChip {
   id: string;
   label: string;
   tone?: "neutral" | "brand" | "accent" | "warning";
+  tokens?: number;
+  stale?: boolean;
+  onRemove?: () => void;
+  onInspect?: () => void;
+}
+
+const RUN_STATE_LABEL: Record<Exclude<ComposerRunState, "idle">, string> = {
+  running: "Run active",
+  paused: "Run paused",
+  waiting: "Waiting for guidance",
+};
+
+function ComposerRunControlBar({
+  runState,
+  draft,
+  onSteer,
+  onPause,
+  onResume,
+  onFork,
+  onTakeover,
+  onStop,
+}: {
+  runState: Exclude<ComposerRunState, "idle">;
+  draft: string;
+  onSteer?: (guidance: string) => void;
+  onPause?: () => void;
+  onResume?: () => void;
+  onFork?: () => void;
+  onTakeover?: () => void;
+  onStop?: () => void;
+}) {
+  const glyphVariant = runState === "paused" ? "minus" : "asterisk";
+  const glyphTone =
+    runState === "waiting" ? "warning" : runState === "running" ? "brand" : "neutral";
+  return (
+    <section className="yg-run-control-bar" aria-label="Active run controls">
+      <span className="yg-run-control-state">
+        <KineticGlyph variant={glyphVariant} size={11} tone={glyphTone} />
+        <span>{RUN_STATE_LABEL[runState]}</span>
+      </span>
+      <div className="yg-run-control-actions">
+        {onSteer && (
+          <Button
+            emphasis="soft"
+            size="compact"
+            disabled={!draft.trim()}
+            onClick={() => onSteer(draft.trim())}
+          >
+            Steer
+          </Button>
+        )}
+        {runState === "paused" && onResume && (
+          <Button emphasis="quiet" size="compact" onClick={onResume}>
+            Resume
+          </Button>
+        )}
+        {runState === "running" && onPause && (
+          <Button emphasis="quiet" size="compact" onClick={onPause}>
+            Pause
+          </Button>
+        )}
+        {onFork && (
+          <Button emphasis="quiet" size="compact" onClick={onFork}>
+            Fork
+          </Button>
+        )}
+        {onTakeover && (
+          <Button emphasis="quiet" size="compact" onClick={onTakeover}>
+            Takeover
+          </Button>
+        )}
+        {onStop && (
+          <Button emphasis="quiet" tone="danger" size="compact" onClick={onStop}>
+            Abort
+          </Button>
+        )}
+      </div>
+    </section>
+  );
 }
 
 export function Composer({
@@ -65,6 +147,12 @@ export function Composer({
   onTool,
   pending = false,
   onStop,
+  runState = "idle",
+  onSteer,
+  onPause,
+  onResume,
+  onFork,
+  onTakeover,
   label = "Message",
   placeholder,
   toolLabel = "Tools",
@@ -86,6 +174,12 @@ export function Composer({
   onTool?: (id: string) => void;
   pending?: boolean;
   onStop?: () => void;
+  runState?: ComposerRunState;
+  onSteer?: (guidance: string) => void;
+  onPause?: () => void;
+  onResume?: () => void;
+  onFork?: () => void;
+  onTakeover?: () => void;
   label?: string;
   placeholder?: string;
   toolLabel?: string;
@@ -125,6 +219,18 @@ export function Composer({
       }}
     >
       {hasHeader && <div className="yg-composer-header">{header}</div>}
+      {runState !== "idle" && (
+        <ComposerRunControlBar
+          runState={runState}
+          draft={value}
+          onSteer={onSteer}
+          onPause={onPause}
+          onResume={onResume}
+          onFork={onFork}
+          onTakeover={onTakeover}
+          onStop={onStop}
+        />
+      )}
       {attachments.length > 0 && (
         <ul className="yg-composer-sources" aria-label="Attachments">
           {attachments.map((item) => (
@@ -206,8 +312,25 @@ export function Composer({
             />
           )}
           {contextChips?.map((chip) => (
-            <span key={chip.id} className="yg-composer-chip" data-tone={chip.tone ?? "neutral"}>
-              {chip.label}
+            <span
+              key={chip.id}
+              className="yg-composer-chip"
+              data-tone={chip.stale ? "warning" : (chip.tone ?? "neutral")}
+            >
+              <span>{chip.label}</span>
+              {chip.tokens !== undefined && (
+                <span className="yg-meta">{`${Math.round(chip.tokens / 100) / 10}k`}</span>
+              )}
+              {chip.onRemove && (
+                <button
+                  type="button"
+                  className="yg-composer-chip-remove"
+                  aria-label={`Remove ${chip.label}`}
+                  onClick={chip.onRemove}
+                >
+                  <Icon name="close" size={14} />
+                </button>
+              )}
             </span>
           ))}
         </div>

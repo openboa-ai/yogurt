@@ -27,7 +27,11 @@
     "markdown-view",
     "tree",
     "metric-card",
-    "file-drop"
+    "file-drop",
+    "execution-timeline",
+    "context-scope-bar",
+    "budget-guardband",
+    "approval-folio"
   ],
   "wideFamilies": [
     "Blocks"
