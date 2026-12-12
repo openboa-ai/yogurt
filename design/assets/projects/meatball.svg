@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" role="img" aria-label="Meatball">
-  <title>meatball</title>
-  <path d="M 50 18 C 69 18, 84 31, 84 52 C 84 72, 69 86, 50 86 C 31 86, 16 72, 16 52 C 16 31, 31 18, 50 18 Z" fill="#D58673"/>
-  <path d="M 22 39 C 28 26, 38 18, 50 18 C 62 18, 72 26, 78 39 C 73 43.5, 67 44, 62 40.5 C 57 37, 52 38, 48 42 C 43 46.5, 36 46, 31 41.5 C 27 38, 24 38, 22 39 Z" fill="#B65442"/>
-  <path d="M 53 23 C 56 13, 66 10, 74 14 C 71 23, 62 27, 53 23 Z" fill="#8EA284"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" role="img" aria-labelledby="title description">
+  <title id="title">meatball</title>
+  <desc id="description">A flat-matte coral meatball topped with a crimson glaze wave and sage leaf.</desc>
+  <path id="body" data-token="terracotta.300" fill="#D58673" d="M 50 18 C 69 18, 84 31, 84 52 C 84 72, 69 86, 50 86 C 31 86, 16 72, 16 52 C 16 31, 31 18, 50 18 Z"/>
+  <path id="glaze" data-token="terracotta.500" fill="#B65442" d="M 22 39 C 28 26, 38 18, 50 18 C 62 18, 72 26, 78 39 C 73 43.5, 67 44, 62 40.5 C 57 37, 52 38, 48 42 C 43 46.5, 36 46, 31 41.5 C 27 38, 24 38, 22 39 Z"/>
+  <path id="leaf" data-token="sage.400" fill="#8EA284" d="M 53 23 C 56 13, 66 10, 74 14 C 71 23, 62 27, 53 23 Z"/>
 </svg>

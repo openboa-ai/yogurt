@@ -41,8 +41,10 @@ try {
   for (const [key, source] of Object.entries(brand.sources)) {
     brand.sources[key] = sitePath(source);
   }
-  for (const key of ["symbol", "lockup", "wordmark"]) {
-    brand.signature[key] = sitePath(brand.signature[key]);
+  for (const key of ["symbol", "geometric", "lockup", "wordmark"]) {
+    if (brand.signature[key]) {
+      brand.signature[key] = sitePath(brand.signature[key]);
+    }
   }
   await writeFile(brandFile, `${JSON.stringify(brand, null, 2)}\n`);
   await rm(output, { recursive: true, force: true });

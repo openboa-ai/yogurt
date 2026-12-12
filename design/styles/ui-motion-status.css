@@ -126,7 +126,7 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .yg-task-list [data-state="running"] { --yg-task-mark: var(--yg-brand); }
+  .yg-task-list [data-state="running"] { --yg-task-mark: var(--yg-brand-ink); }
   .yg-task-list [data-state="done"] { --yg-task-mark: var(--yg-success); }
   .yg-task-list [data-state="failed"] { --yg-task-mark: var(--yg-danger); }
   .yg-task-list [data-state="done"] .yg-task-marker { background: var(--yg-success-soft); }
@@ -152,7 +152,7 @@
       inset-block-end: 0;
       inline-size: 32%;
       block-size: 1px;
-      background: var(--yg-brand);
+      background: var(--yg-brand-ink);
       opacity: .65;
       animation: yg-task-ruler 1.4s ease-in-out infinite alternate;
       pointer-events: none;

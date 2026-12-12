@@ -2426,6 +2426,19 @@
     background: var(--yg-danger-soft);
     border-color: var(--yg-border-strong);
   }
+  .yg-checkbox[data-invalid] [role="checkbox"]:is([data-state="checked"], [data-state="indeterminate"], [data-checked], [data-indeterminate]),
+  .yg-radio[aria-invalid="true"] [role="radio"]:is([data-state="checked"], [data-checked]),
+  .yg-switch[data-invalid] [role="switch"]:is([data-state="checked"], [data-checked], [aria-checked="true"]) {
+    background: var(--yg-danger);
+    border-color: transparent;
+  }
+  .yg-checkbox[data-invalid] [role="checkbox"]:is([data-state="checked"], [data-state="indeterminate"], [data-checked], [data-indeterminate]) svg {
+    stroke: var(--yg-on-danger);
+  }
+  .yg-radio[aria-invalid="true"] [role="radio"]:is([data-state="checked"], [data-checked]) > span,
+  .yg-switch[data-invalid] [role="switch"]:is([data-state="checked"], [data-checked], [aria-checked="true"]) > span {
+    background: var(--yg-on-danger);
+  }
   .yg-value-slider[data-invalid] .yg-value-slider-track {
     background: var(--yg-danger-soft);
   }

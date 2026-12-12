@@ -28,6 +28,10 @@
       "name": "sourdough",
       "shortcode": ":sourdough:",
       "description": "A flat-matte ochre sourdough boule with two clean diagonal scores.",
+      "cutouts": [
+        "M 38 30 L 45 30 L 36 50 C 35 52, 32.5 52.2, 31.4 50.6 C 30.5 49.3, 30.8 47.6, 31.6 46 L 38 30 Z",
+        "M 57 30 L 64 30 L 55 50 C 54 52, 51.5 52.2, 50.4 50.6 C 49.5 49.3, 49.8 47.6, 50.6 46 L 57 30 Z"
+      ],
       "layers": [
         {
           "name": "boule",
@@ -62,6 +66,7 @@
       "name": "coffee",
       "shortcode": ":coffee:",
       "description": "An adaptive flat-matte coffee mug with an ochre collar and rising steam.",
+      "adaptive": { "light": "neutral.850", "dark": "neutral.100" },
       "layers": [
         {
           "name": "steam",
@@ -69,8 +74,15 @@
           "path": "M 44 31 C 40 26, 40 21, 44 16 C 46.5 13, 46.5 10.5, 44.5 8 C 49.5 10.5, 51.5 15, 48.5 20 C 46 24, 46 27.5, 44 31 Z"
         },
         {
+          "name": "handle",
+          "color": "currentColor",
+          "strokeWidth": 7.5,
+          "strokeLinecap": "round",
+          "path": "M 69 44 L 76 44 C 82.5 44, 87 48.8, 87 55.5 C 87 62.2, 82.5 67, 76 67 L 69 67"
+        },
+        {
           "name": "mug",
-          "color": "neutral.850",
+          "color": "currentColor",
           "path": "M 18 39 C 18 37.3, 19.3 36, 21 36 L 68 36 C 69.7 36, 71 37.3, 71 39 L 71 67 C 71 78, 62 86, 51 86 L 38 86 C 27 86, 18 78, 18 67 Z"
         },
         {

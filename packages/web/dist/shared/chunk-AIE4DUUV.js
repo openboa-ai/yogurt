@@ -1,7 +1,7 @@
 "use client";
 import {
   AgentAvatar
-} from "./chunk-LCL6FAW6.js";
+} from "./chunk-UCCNAKIC.js";
 import {
   Icon,
   cssVars
