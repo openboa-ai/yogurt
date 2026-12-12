@@ -7169,6 +7169,20 @@ html[data-yg-viewport-wipe]::view-transition-new(root) {
   .yg-artifact-preview {
     min-width: 0;
     overflow-wrap: break-word;
+    padding: var(--yg-inset-regular);
+    border-radius: var(--yg-radius-panel);
+    background: var(--yg-z-recessed);
+  }
+  .yg-artifact-preview-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--boa-space-8);
+  }
+  .yg-artifact-preview-head > .yg-heading {
+    margin: 0;
+    font: var(--yg-font-card-title);
   }
   .yg-artifact-preview p { margin-bottom: 0; }
   .yg-composer-tools, .yg-composer-footer { min-inline-size: 0; }

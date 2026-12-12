@@ -790,14 +790,14 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
           '#probe-run-inspector .yg-row[aria-current="true"]',
         ).length;
         const cardCount = document.querySelectorAll("#probe-run-inspector .yg-card").length;
-        const traceBadges = document.querySelectorAll(
-          "#probe-run-inspector .yg-trace summary .yg-badge",
+        const timelineSteps = document.querySelectorAll(
+          "#probe-run-inspector .yg-execution-timeline .yg-tool-step .yg-kinetic-glyph",
         ).length;
         return {
           hasSelectedPrefix: text.includes("Selected ·"),
           currentCount,
           cardCount,
-          traceBadges,
+          timelineSteps,
         };
       });
       assert.equal(runCheck.hasSelectedPrefix, false, 'RunInspector must not inject "Selected · "');
@@ -810,7 +810,10 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
         runCheck.cardCount >= 2,
         "RunInspector must frame both Run history list and detail panel in Cards",
       );
-      assert(runCheck.traceBadges >= 2, "RunInspector Trace steps must render styled Badges");
+      assert(
+        runCheck.timelineSteps >= 2,
+        "RunInspector ExecutionTimeline steps must render KineticGlyph state indicators",
+      );
 
       // Check K: Sidebar separate focus stops & AgentWorkspace frame + soft compact Computer button
       const wsCheck = await page.evaluate(() => {

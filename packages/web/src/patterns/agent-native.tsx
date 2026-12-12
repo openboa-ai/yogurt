@@ -12,7 +12,11 @@ import {
 } from "../controls/atelier.js";
 import { Badge } from "../controls/feedback.js";
 import { cx, Heading, Icon, Stack, type Tone } from "../foundation/foundation.js";
-import type { LivingCultureState } from "../identity/living-culture.js";
+import type {
+  LivingCultureForm,
+  LivingCulturePigment,
+  LivingCultureState,
+} from "../identity/living-culture.js";
 import { type FreeCultureItem, FreeCultureTray, HonestRealityTray } from "./atelier-instruments.js";
 import { Receipt, type ReceiptRecord } from "./decisions.js";
 import { HoldButton } from "./motion-confirm.js";
@@ -97,6 +101,8 @@ export function ProvenanceBadge({
 export interface FleetRunSummary {
   id: string;
   agentId: string;
+  form?: LivingCultureForm;
+  pigment?: LivingCulturePigment;
   name: string;
   roleLabel: string;
   state: LivingCultureState;
@@ -174,6 +180,8 @@ export function FleetStrip({
   const cultures: FreeCultureItem[] = runs.map((run) => ({
     id: run.id,
     seed: run.agentId,
+    form: run.form,
+    pigment: run.pigment,
     state: run.state,
     roleLabel: run.roleLabel,
     summary: run.summary,

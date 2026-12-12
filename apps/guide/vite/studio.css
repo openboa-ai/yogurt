@@ -129,23 +129,6 @@
     inline-size: 32px;
     block-size: 32px;
   }
-  .studio-bot-presence {
-    position: absolute;
-    inset-inline-end: -1px;
-    inset-block-end: -1px;
-    inline-size: 9px;
-    block-size: 9px;
-    border-radius: 50%;
-    border: 2px solid var(--yg-surface);
-    background: var(--yg-success);
-  }
-  .studio-bot-list .yg-agent-row[aria-current="true"] .studio-bot-presence {
-    border-color: light-dark(var(--yg-canvas), var(--yg-raised));
-  }
-  .studio-bot-presence[data-tone="warning"] { background: var(--yg-warning); }
-  .studio-bot-presence[data-tone="brand"] { background: var(--yg-brand-ink); }
-  .studio-bot-presence[data-tone="success"] { background: var(--yg-success); }
-  .studio-bot-presence[data-tone="neutral"] { background: var(--yg-success); }
   .studio-empty-filter { padding: 6px 10px; }
 
   /* Workspace nav items */
@@ -265,6 +248,23 @@
   }
   .studio-mono { font-family: var(--boa-font-mono); font-variant-numeric: tabular-nums; }
   .studio-stream-switcher { display: inline-flex; flex: none; }
+  .studio-toolbar .studio-fleet-trigger {
+    min-block-size: 28px;
+    block-size: 28px;
+    padding-inline: 10px;
+    box-shadow: none;
+  }
+  .studio-diff-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .studio-diff-title {
+    font: var(--yg-font-mono-xs);
+    color: var(--yg-muted);
+  }
 
   /* Thread + Right Drawer Split */
   .studio-thread-layout {
@@ -305,13 +305,6 @@
     max-block-size: none;
     padding-block: 14px 8px;
     padding-inline: 2px;
-  }
-  .studio-thread .yg-trace-header {
-    padding: 7px 14px;
-  }
-  .studio-thread .yg-trace summary {
-    min-block-size: 34px;
-    padding: 5px 14px;
   }
   .studio-thread .yg-transcript > .yg-scroll > * { flex-shrink: 0; }
   .studio-thread .yg-message {
@@ -381,43 +374,6 @@
   .studio-composer-dock .yg-composer {
     inline-size: 100%;
     max-inline-size: 100%;
-  }
-
-  /* Inline Diff Card */
-  .studio-inline-diff {
-    border: 1px solid var(--yg-border-subtle);
-    border-radius: var(--yg-radius-card);
-    overflow: hidden;
-    background: var(--yg-surface);
-    font-family: var(--boa-font-mono);
-    font-size: 0.75rem;
-    line-height: 1.65;
-  }
-  .studio-inline-diff-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 9px var(--boa-space-16);
-    border-block-end: 1px solid var(--yg-border-subtle);
-    font-family: var(--boa-font-family);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--yg-muted);
-  }
-  .studio-diff-stat-add { color: var(--yg-success); }
-  .studio-diff-stat-del { color: var(--yg-danger); }
-  .studio-inline-diff-line {
-    padding: 4px var(--boa-space-16);
-    white-space: pre-wrap;
-    overflow-wrap: break-word;
-  }
-  .studio-inline-diff-line[data-kind="del"] {
-    background: color-mix(in srgb, var(--yg-danger) 10%, transparent);
-    color: var(--yg-danger);
-  }
-  .studio-inline-diff-line[data-kind="add"] {
-    background: color-mix(in srgb, var(--yg-success) 10%, transparent);
-    color: var(--yg-success);
   }
 
   /* Calm Approval Gate Card (zero left stripe, zero shadow) */
@@ -514,32 +470,11 @@
   .studio-kv-list dd { margin: 0; color: var(--yg-text); font: var(--yg-font-compact); font-weight: 520; text-align: end; }
   .studio-kv-list dd.studio-mono { font-family: var(--boa-font-mono); font-size: 0.75rem; }
 
-  .studio-sources-list {
-    border-radius: 14px;
-    background: light-dark(var(--yg-canvas), var(--yg-canvas));
-    border: 1px solid var(--yg-border-subtle);
-    overflow: hidden;
+  .studio-inspector .yg-context-scope-bar {
+    background: var(--yg-canvas);
   }
-  .studio-sources-list .yg-list {
-    gap: 0;
-  }
-  .studio-sources-list .yg-list > li + li {
-    border-block-start: 1px solid var(--yg-border-subtle);
-  }
-  .studio-sources-list .yg-row {
-    border-radius: 0;
-    padding: 9px 14px;
-    min-block-size: 48px;
-  }
-  .studio-sources-list .yg-row-title {
-    font: var(--yg-font-compact);
-    font-weight: 520;
-  }
-  .studio-sources-list .yg-row-desc,
-  .studio-sources-list .yg-help {
-    font-family: var(--boa-font-mono);
-    font-size: 0.6875rem;
-    color: var(--yg-text-subtle);
+  .studio-inspector .yg-budget-guardband {
+    background: var(--yg-canvas);
   }
   .studio-drawer-actions {
     padding-block-start: 8px;
@@ -681,7 +616,8 @@
     .studio-toolbar-lead { align-items: flex-start; }
     .studio-sidebar-toggle-slot { padding-block-start: 2px; }
     .studio-conversation-head { flex-wrap: wrap; gap: var(--boa-space-8); }
-    .studio-conversation-actions { gap: var(--boa-space-6); width: 100%; justify-content: space-between; }
+    .studio-conversation-actions { flex-wrap: wrap; gap: var(--boa-space-6); width: 100%; justify-content: space-between; }
+    .studio-toolbar .studio-fleet-trigger .yg-fleet-strip-label { display: none; }
     .studio-topic-crumb,
     .studio-crumb-sep { display: none; }
     .studio-thread .yg-composer-footer, .studio-thread .yg-composer-tools { gap: var(--yg-gap-tight); }

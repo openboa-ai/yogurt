@@ -17,32 +17,48 @@ type Panel = (typeof panels)[number];
 const streamTabs = ["Stream", "Trace", "Diff"] as const;
 type StreamTab = (typeof streamTabs)[number];
 
-const kaiTraceEvents: Y.TraceEvent[] = [
-  {
-    id: "fetch-register",
-    index: "01",
-    title: "Fetch research register",
-    latency: "120ms",
-    state: "complete",
-    detail: "Loaded 4 observations for Nov 24 morning brief from shared research register.",
-  },
-  {
-    id: "reconcile-readings",
-    index: "02",
-    title: "Reconcile morning readings",
-    latency: "210ms",
-    state: "complete",
-    detail: "REG-01, REG-02 and REG-03 align within 0.4% variance across primary sensors.",
-  },
-  {
-    id: "verify-timestamp",
-    index: "03",
-    title: "Verify source timestamp · REG-04",
-    latency: "84ms",
-    state: "flagged",
-    detail: "REG-04 is missing a verified collection timestamp. Gate held pending operator review.",
-  },
-];
+function buildKaiToolSteps(gateState: GateState): Y.ToolStepRecord[] {
+  const approved = gateState === "approved";
+  return [
+    {
+      id: "fetch-register",
+      title: "Fetch research register",
+      tool: "register.read",
+      duration: "120ms",
+      exitCode: 0,
+      state: "done",
+      args: "--date 2026-11-24 --stations 4",
+      stdout: "Loaded 4 observations for Nov 24 morning brief from shared research register.",
+      artifacts: [{ id: "brief", label: "Morning brief.md", kind: "doc" }],
+      source: "Research register",
+      asOf: "08:12Z",
+    },
+    {
+      id: "reconcile-readings",
+      title: "Reconcile morning readings",
+      tool: "reconcile.diff",
+      duration: "210ms",
+      exitCode: 0,
+      state: "done",
+      args: "--variance-cap 0.5%",
+      stdout: "REG-01, REG-02 and REG-03 align within 0.4% variance across primary sensors.",
+      artifacts: [{ id: "log", label: "Observation log.csv", kind: "csv" }],
+    },
+    {
+      id: "verify-timestamp",
+      title: "Verify source timestamp · REG-04",
+      tool: "sensor.verify",
+      duration: "84ms",
+      exitCode: approved ? 0 : 1,
+      state: approved ? "done" : "cancelled",
+      stdout: approved ? "REG-04 timestamp verified by operator approval." : undefined,
+      stderr: approved
+        ? undefined
+        : "REG-04 is missing a verified collection timestamp. Gate held pending operator review.",
+      artifacts: [{ id: "script", label: "validate-observations.ts", kind: "code" }],
+    },
+  ];
+}
 
 const briefDiffSample = `--- a/Morning brief.md
 +++ b/Morning brief.md
@@ -53,34 +69,23 @@ const briefDiffSample = `--- a/Morning brief.md
 -REG-04  pending timestamp  needs-attention
 +REG-04  2026-11-24T08:15Z  verified`;
 
-const attachedSources = [
+const initialScopeSources = [
+  { id: "brief", fileId: "brief", label: "Morning brief.md", kind: "file" as const, tokens: 4800 },
+  { id: "log", fileId: "log", label: "Observation log.csv", kind: "file" as const, tokens: 6200 },
   {
-    id: "REG-01",
-    fileId: "brief",
-    name: "Morning brief.md",
-    state: "Verified",
-    tone: "success" as const,
-  },
-  {
-    id: "REG-02",
-    fileId: "log",
-    name: "Observation log.csv",
-    state: "Verified",
-    tone: "success" as const,
-  },
-  {
-    id: "REG-03",
+    id: "guide",
     fileId: "guide",
-    name: "Release checklist.md",
-    state: "Verified",
-    tone: "success" as const,
+    label: "Release checklist.md",
+    kind: "policy" as const,
+    tokens: 1800,
   },
   {
-    id: "REG-04",
+    id: "script",
     fileId: "script",
-    name: "Field sensor reading",
-    state: "Flagged",
-    tone: "warning" as const,
+    label: "REG-04 sensor",
+    kind: "tool" as const,
+    tokens: 1400,
+    flagOnGate: true,
   },
 ];
 
@@ -162,16 +167,6 @@ function buildOpeningEntries(current: Conversation): Entry[] {
   ];
 }
 
-function sourceStatus(
-  src: (typeof attachedSources)[number],
-  gateState: GateState,
-): { tone: "success" | "warning"; state: string } {
-  if (src.id !== "REG-04") return { tone: src.tone, state: src.state };
-  if (gateState === "approved") return { tone: "success", state: "Verified" };
-  if (gateState === "held") return { tone: src.tone, state: "Held" };
-  return { tone: src.tone, state: src.state };
-}
-
 function KaiGateCard({
   gateState,
   setGateState,
@@ -197,9 +192,13 @@ function KaiGateCard({
           <Y.Heading level={4}>Source verification gate</Y.Heading>
           <Y.Badge tone={gateState === "approved" ? "success" : "warning"}>{badgeLabel}</Y.Badge>
         </Y.Inline>
-        <Y.Text variant="meta" className="studio-mono">
-          {gateState === "approved" ? "4 / 4 verified" : "3 / 4 verified"}
-        </Y.Text>
+        <Y.ProvenanceBadge
+          source="Research register"
+          revision="rev 4"
+          asOf="2026-11-24T08:15Z"
+          timeLabel="08:15Z"
+          status={gateState === "approved" ? "verified" : "stale"}
+        />
       </Y.Inline>
       <Y.Text variant="help">{helpText}</Y.Text>
       <Y.Inline justify="between" align="center" gap={8} className="studio-gate-actions">
@@ -224,6 +223,22 @@ function KaiGateCard({
           </Y.Button>
         </Y.Inline>
       </Y.Inline>
+      {gateState === "approved" && (
+        <Y.Receipt
+          record={{
+            id: "RCPT-409",
+            state: "confirmed",
+            description: "Morning brief approved for handoff.",
+            source: "Research register",
+            asOf: "08:16Z",
+            revision: "rev 4",
+            facts: [
+              { id: "coverage", label: "Coverage", value: "4 / 4 verified" },
+              { id: "rev", label: "Revision", value: "rev 4" },
+            ],
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -231,33 +246,39 @@ function KaiGateCard({
 function KaiStartExtras({
   gateState,
   setGateState,
+  hunkDecisions,
+  onHunkDecision,
   onInspectBrief,
+  onOpenArtifact,
 }: {
   gateState: GateState;
   setGateState: React.Dispatch<React.SetStateAction<GateState>>;
+  hunkDecisions: Readonly<Record<string, Y.DiffHunkDecision>>;
+  onHunkDecision: (hunkId: string, decision: Y.DiffHunkDecision) => void;
   onInspectBrief: (source: HTMLElement) => void;
+  onOpenArtifact: (artifactId: string) => void;
 }) {
   return (
     <>
-      <Y.Trace label="Worked on Kai’s computer" events={kaiTraceEvents} />
-      <section className="studio-inline-diff" aria-label="Morning brief diff summary">
-        <div className="studio-inline-diff-head">
-          <span>Morning brief.md</span>
-          <span className="studio-mono">
-            <span className="studio-diff-stat-add">+2</span>{" "}
-            <span className="studio-diff-stat-del">-1</span>
-          </span>
-        </div>
-        <div className="studio-inline-diff-line" data-kind="del">
-          - REG-04 field reading: pending confirmation
-        </div>
-        <div className="studio-inline-diff-line" data-kind="add">
-          + REG-04 field reading: flagged (missing source timestamp)
-        </div>
-        <div className="studio-inline-diff-line" data-kind="add">
-          + Coverage: 3 of 4 sources verified before release
-        </div>
-      </section>
+      <Y.ExecutionTimeline
+        label="Worked on Kai’s computer"
+        steps={buildKaiToolSteps(gateState)}
+        streamState={gateState === "held" ? "disconnected" : "complete"}
+        unavailableReason={
+          gateState === "held"
+            ? "REG-04 held pending timestamp confirmation. Resume or approve when ready."
+            : undefined
+        }
+        onOpenArtifact={onOpenArtifact}
+      />
+      <Y.DiffViewer
+        diff={briefDiffSample}
+        hideToolbar
+        riskTier="medium"
+        provenance={{ source: "Morning brief.md", revision: "rev 4", asOf: "08:15Z" }}
+        hunkDecisions={hunkDecisions}
+        onHunkDecision={onHunkDecision}
+      />
       <KaiGateCard
         gateState={gateState}
         setGateState={setGateState}
@@ -272,6 +293,12 @@ function ContextInspectorPane({
   runMeta,
   modelName,
   gateState,
+  scopeIds,
+  onRemoveScope,
+  budgetLimit,
+  onBudgetLimitChange,
+  autoContinue,
+  onAutoContinueChange,
   onOpenFile,
   onOpenPanel,
 }: {
@@ -279,9 +306,25 @@ function ContextInspectorPane({
   runMeta: RunMeta;
   modelName: string;
   gateState: GateState;
+  scopeIds: readonly string[];
+  onRemoveScope: (id: string) => void;
+  budgetLimit: number;
+  onBudgetLimitChange: (limit: number) => void;
+  autoContinue: boolean;
+  onAutoContinueChange: (enabled: boolean) => void;
   onOpenFile: (target: StudioFile | undefined) => void;
   onOpenPanel: (next: Panel, source?: HTMLElement) => void;
 }) {
+  const scopeItems: Y.ContextScopeItem[] = initialScopeSources
+    .filter((item) => scopeIds.includes(item.id))
+    .map((item) => ({
+      id: item.id,
+      label: item.label,
+      kind: item.kind,
+      tokens: item.tokens,
+      stale: Boolean(item.flagOnGate && gateState !== "approved"),
+    }));
+
   return (
     <div className="studio-computer-pane">
       <Y.Stack gap={16}>
@@ -296,42 +339,35 @@ function ContextInspectorPane({
               <dd>{modelName}</dd>
             </div>
             <div>
-              <dt>Context</dt>
-              <dd className="studio-mono">{runMeta.tokens}</dd>
-            </div>
-            <div>
               <dt>Gate</dt>
               <dd>{runMeta.gate}</dd>
             </div>
           </dl>
         </div>
-        <Y.Stack gap={8}>
-          <Y.Text variant="meta" className="studio-inspector-kicker">
-            Attached sources
-          </Y.Text>
-          <div className="studio-sources-list">
-            <Y.List label="Attached sources">
-              {attachedSources.map((src) => {
-                const status = sourceStatus(src, gateState);
-                const targetFile = studioFiles.find((item) => item.id === src.fileId);
-                return (
-                  <Y.ListRow
-                    key={src.id}
-                    title={src.name}
-                    description={src.id}
-                    trailing={<Y.Badge tone={status.tone}>{status.state}</Y.Badge>}
-                    onActivate={() => {
-                      if (targetFile) {
-                        onOpenFile(targetFile);
-                        onOpenPanel("Files");
-                      }
-                    }}
-                  />
-                );
-              })}
-            </Y.List>
-          </div>
-        </Y.Stack>
+        <Y.ContextScopeBar
+          label="Context scope"
+          items={scopeItems}
+          maxTokens={budgetLimit * 1000}
+          onInspect={(id) => {
+            const targetFile = studioFiles.find((item) => item.id === id);
+            if (targetFile) {
+              onOpenFile(targetFile);
+              onOpenPanel("Files");
+            }
+          }}
+          onRemove={onRemoveScope}
+        />
+        <Y.BudgetGuardband
+          label="Run budget"
+          used={14}
+          limit={budgetLimit}
+          max={32}
+          unit="k tok"
+          step={2}
+          autoContinue={autoContinue}
+          onLimitChange={onBudgetLimitChange}
+          onAutoContinueChange={onAutoContinueChange}
+        />
       </Y.Stack>
       <Y.Stack gap={8} align="stretch" className="studio-drawer-actions">
         <Y.Button emphasis="soft" onClick={(event) => onOpenPanel("Computer", event.currentTarget)}>
@@ -461,6 +497,12 @@ function InboxInspectorBody({
   modelName,
   onModelChange,
   gateState,
+  scopeIds,
+  onRemoveScope,
+  budgetLimit,
+  onBudgetLimitChange,
+  autoContinue,
+  onAutoContinueChange,
   file,
   setFile,
   threads,
@@ -483,6 +525,12 @@ function InboxInspectorBody({
   modelName: string;
   onModelChange: (next: string) => void;
   gateState: GateState;
+  scopeIds: readonly string[];
+  onRemoveScope: (id: string) => void;
+  budgetLimit: number;
+  onBudgetLimitChange: (limit: number) => void;
+  autoContinue: boolean;
+  onAutoContinueChange: (enabled: boolean) => void;
   file: StudioFile | undefined;
   setFile: React.Dispatch<React.SetStateAction<StudioFile | undefined>>;
   threads: readonly string[];
@@ -512,6 +560,12 @@ function InboxInspectorBody({
           runMeta={runMeta}
           modelName={modelName}
           gateState={gateState}
+          scopeIds={scopeIds}
+          onRemoveScope={onRemoveScope}
+          budgetLimit={budgetLimit}
+          onBudgetLimitChange={onBudgetLimitChange}
+          autoContinue={autoContinue}
+          onAutoContinueChange={onAutoContinueChange}
           onOpenFile={setFile}
           onOpenPanel={onOpenPanel}
         />
@@ -615,10 +669,13 @@ function InboxMessageItem({
   isPinned,
   gateState,
   setGateState,
+  hunkDecisions,
+  onHunkDecision,
   onToggleReaction,
   onReply,
   onTogglePin,
   onInspectBrief,
+  onOpenArtifact,
 }: {
   message: Entry;
   runMeta: RunMeta;
@@ -626,10 +683,13 @@ function InboxMessageItem({
   isPinned: boolean;
   gateState: GateState;
   setGateState: React.Dispatch<React.SetStateAction<GateState>>;
+  hunkDecisions: Readonly<Record<string, Y.DiffHunkDecision>>;
+  onHunkDecision: (hunkId: string, decision: Y.DiffHunkDecision) => void;
   onToggleReaction: () => void;
   onReply: () => void;
   onTogglePin: () => void;
   onInspectBrief: (source: HTMLElement) => void;
+  onOpenArtifact: (artifactId: string) => void;
 }) {
   return (
     <Y.Message
@@ -662,7 +722,10 @@ function InboxMessageItem({
           <KaiStartExtras
             gateState={gateState}
             setGateState={setGateState}
+            hunkDecisions={hunkDecisions}
+            onHunkDecision={onHunkDecision}
             onInspectBrief={onInspectBrief}
+            onOpenArtifact={onOpenArtifact}
           />
         )}
       </Y.Stack>
@@ -678,6 +741,8 @@ function InboxToolbar({
   setStreamTab,
   contextTitle,
   gazeFor,
+  fleetRuns,
+  onSelectConversation,
   onSelectDetail,
 }: {
   current: Conversation;
@@ -687,6 +752,8 @@ function InboxToolbar({
   setStreamTab: (next: StreamTab) => void;
   contextTitle: string;
   gazeFor: (id: string) => Y.GazeState;
+  fleetRuns: readonly Y.FleetRunSummary[];
+  onSelectConversation: (id: string) => void;
   onSelectDetail: (id: string) => void;
 }) {
   const settingsPanel = current.kind === "agent" ? "Agent settings" : "Members";
@@ -712,6 +779,13 @@ function InboxToolbar({
         </Y.Inline>
       </Y.Inline>
       <Y.Inline className="studio-conversation-actions" align="center" gap={6}>
+        <Y.FleetStrip
+          label="Fleet"
+          runs={fleetRuns}
+          selectedRunId={current.id}
+          onSelectRun={onSelectConversation}
+          className="studio-fleet-trigger"
+        />
         <span className="studio-stream-switcher">
           <Y.SegmentedControl
             label="Stream view"
@@ -754,11 +828,14 @@ function InboxStreamPane({
   pinnedIds,
   gateState,
   isBusy,
+  hunkDecisions,
   setGateState,
+  onHunkDecision,
   onToggleReaction,
   onReply,
   onTogglePin,
   onInspectBrief,
+  onOpenArtifact,
 }: {
   streamTab: StreamTab;
   current: Conversation;
@@ -769,17 +846,30 @@ function InboxStreamPane({
   pinnedIds: readonly string[];
   gateState: GateState;
   isBusy: boolean;
+  hunkDecisions: Readonly<Record<string, Y.DiffHunkDecision>>;
   setGateState: React.Dispatch<React.SetStateAction<GateState>>;
+  onHunkDecision: (hunkId: string, decision: Y.DiffHunkDecision) => void;
   onToggleReaction: (messageId: string) => void;
   onReply: (author: string) => void;
   onTogglePin: (messageId: string) => void;
   onInspectBrief: (source: HTMLElement) => void;
+  onOpenArtifact: (artifactId: string) => void;
 }) {
   if (streamTab === "Trace") {
     return (
       <Y.ScrollArea label="Execution trace view" className="studio-alt-view">
         <Y.Stack gap={12}>
-          <Y.Trace label="Worked on Kai’s computer" events={kaiTraceEvents} />
+          <Y.ExecutionTimeline
+            label="Worked on Kai’s computer"
+            steps={buildKaiToolSteps(gateState)}
+            streamState={gateState === "held" ? "disconnected" : "complete"}
+            unavailableReason={
+              gateState === "held"
+                ? "REG-04 held pending timestamp confirmation. Resume or approve when ready."
+                : undefined
+            }
+            onOpenArtifact={onOpenArtifact}
+          />
           <Y.RecordFacts
             title="Run telemetry"
             source="Sourdough runtime"
@@ -803,7 +893,23 @@ function InboxStreamPane({
     return (
       <Y.ScrollArea label="Brief diff view" className="studio-alt-view">
         <Y.Stack gap={12}>
-          <Y.CodeBlock language="diff · Morning brief.md" code={briefDiffSample} />
+          <div className="studio-diff-header">
+            <span className="studio-diff-title">diff · Morning brief.md</span>
+            <Y.ProvenanceBadge
+              source="Research register"
+              revision="rev 4"
+              asOf="2026-11-24T08:15Z"
+              timeLabel="08:15Z"
+              status={gateState === "approved" ? "verified" : "stale"}
+            />
+          </div>
+          <Y.DiffViewer
+            diff={briefDiffSample}
+            riskTier="medium"
+            provenance={{ source: "Morning brief.md", revision: "rev 4", asOf: "08:15Z" }}
+            hunkDecisions={hunkDecisions}
+            onHunkDecision={onHunkDecision}
+          />
         </Y.Stack>
       </Y.ScrollArea>
     );
@@ -825,10 +931,13 @@ function InboxStreamPane({
           isPinned={pinnedIds.includes(message.id)}
           gateState={gateState}
           setGateState={setGateState}
+          hunkDecisions={hunkDecisions}
+          onHunkDecision={onHunkDecision}
           onToggleReaction={() => onToggleReaction(message.id)}
           onReply={() => onReply(message.author)}
           onTogglePin={() => onTogglePin(message.id)}
           onInspectBrief={onInspectBrief}
+          onOpenArtifact={onOpenArtifact}
         />
       ))}
       {isBusy && (
@@ -961,6 +1070,7 @@ function InboxComposerDock({
   targetLabel,
   draft,
   isBusy,
+  runState,
   chips,
   items,
   attachedIds,
@@ -968,6 +1078,11 @@ function InboxComposerDock({
   onClearReply,
   onDraftChange,
   onSend,
+  onSteer,
+  onPause,
+  onResume,
+  onFork,
+  onTakeover,
   onAddAttachment,
   onRemoveAttachment,
   onVoiceNote,
@@ -977,6 +1092,7 @@ function InboxComposerDock({
   targetLabel: string;
   draft: string;
   isBusy: boolean;
+  runState: Y.ComposerRunState;
   chips: RunMeta["chips"];
   items: readonly Conversation[];
   attachedIds: readonly string[];
@@ -984,6 +1100,11 @@ function InboxComposerDock({
   onClearReply: () => void;
   onDraftChange: (value: string) => void;
   onSend: (text: string, attachmentIds?: string[]) => void;
+  onSteer: (guidance: string) => void;
+  onPause: () => void;
+  onResume: () => void;
+  onFork: () => void;
+  onTakeover: () => void;
   onAddAttachment: () => void;
   onRemoveAttachment: (id: string) => void;
   onVoiceNote: () => void;
@@ -1006,6 +1127,12 @@ function InboxComposerDock({
           value={draft}
           onValueChange={onDraftChange}
           pending={isBusy}
+          runState={runState}
+          onSteer={onSteer}
+          onPause={onPause}
+          onResume={onResume}
+          onFork={onFork}
+          onTakeover={onTakeover}
           onSend={(message) => onSend(message.text, message.attachmentIds)}
           contextChips={chips}
           mentionPeople={items
@@ -1062,6 +1189,16 @@ function responderName(conversation: Conversation): string {
   return conversation.kind === "agent" ? conversation.name : "Kai";
 }
 
+function resolveComposerRunState(
+  isBusy: boolean,
+  isSolActive: boolean,
+  isPaused: boolean,
+): Y.ComposerRunState {
+  if (isPaused) return "paused";
+  if (isBusy || isSolActive) return "running";
+  return "idle";
+}
+
 function useInlineInspector(
   frame: React.RefObject<HTMLDivElement | null>,
   setPanel: React.Dispatch<React.SetStateAction<Panel | null>>,
@@ -1103,6 +1240,8 @@ export function Inbox({
   busy,
   setBusy,
   gazeFor,
+  fleetRuns,
+  onSelectConversation,
   onOpenLibrary,
 }: {
   items: Conversation[];
@@ -1115,6 +1254,8 @@ export function Inbox({
   busy: Record<string, boolean>;
   setBusy: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
   gazeFor: (id: string) => Y.GazeState;
+  fleetRuns: readonly Y.FleetRunSummary[];
+  onSelectConversation: (id: string) => void;
   onOpenLibrary: () => void;
 }) {
   const [entries, setEntries] = useState<Record<string, Entry[]>>({});
@@ -1126,6 +1267,14 @@ export function Inbox({
   const [reactions, setReactions] = useState<Record<string, boolean>>({});
   const [reply, setReply] = useState("");
   const [panel, setPanel] = useState<Panel | null>(initialPanelState);
+  const [hunkDecisions, setHunkDecisions] = useState<Record<string, Y.DiffHunkDecision>>({});
+  const [scopeIds, setScopeIds] = useState<string[]>(() =>
+    initialScopeSources.map((item) => item.id),
+  );
+  const [budgetLimit, setBudgetLimit] = useState(24);
+  const [autoContinue, setAutoContinue] = useState(false);
+  const [pausedRuns, setPausedRuns] = useState<Record<string, boolean>>({});
+  const [stoppedSol, setStoppedSol] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const previousSelected = useRef(selected);
@@ -1176,6 +1325,32 @@ export function Inbox({
   const messages = [...(!thread ? opening : []), ...(entries[threadKey] ?? [])];
   const contextTitle = conversationContextTitle(activeConversation);
   const panelTitle = resolvePanelTitle(panel, contextTitle);
+  const composerRunState = resolveComposerRunState(
+    Boolean(busy[threadKey]),
+    activeConversation.id === "sol" && !stoppedSol,
+    Boolean(pausedRuns[threadKey]),
+  );
+
+  function openArtifactById(artifactId: string) {
+    const target = studioFiles.find((item) => item.id === artifactId);
+    if (!target) return;
+    setFile(target);
+    openPanel("Files");
+  }
+
+  function handleSelectDetail(id: string) {
+    setFile(undefined);
+    if (id === "new-thread") {
+      startThread();
+      return;
+    }
+    const matched = panels.find((panelId) => panelId === id);
+    if (matched) openPanel(matched);
+  }
+
+  function handleHunkDecision(hunkId: string, decision: Y.DiffHunkDecision) {
+    setHunkDecisions((previous) => ({ ...previous, [hunkId]: decision }));
+  }
 
   function append(key: string, author: string, text: string) {
     const message = { id: crypto.randomUUID(), author, text };
@@ -1218,6 +1393,14 @@ export function Inbox({
     }));
   }
 
+  function stopRun() {
+    window.clearTimeout(timers.current[threadKey]);
+    delete timers.current[threadKey];
+    setBusy((previous) => ({ ...previous, [threadKey]: false }));
+    setPausedRuns((previous) => ({ ...previous, [threadKey]: false }));
+    if (activeConversation.id === "sol") setStoppedSol(true);
+  }
+
   const inspectorBody = (
     <InboxInspectorBody
       panel={panel}
@@ -1230,6 +1413,12 @@ export function Inbox({
         setModel((previous) => ({ ...previous, [activeConversation.id]: next }))
       }
       gateState={gateState}
+      scopeIds={scopeIds}
+      onRemoveScope={(id) => setScopeIds((previous) => previous.filter((item) => item !== id))}
+      budgetLimit={budgetLimit}
+      onBudgetLimitChange={setBudgetLimit}
+      autoContinue={autoContinue}
+      onAutoContinueChange={setAutoContinue}
       file={file}
       setFile={setFile}
       threads={threads[activeConversation.id] ?? []}
@@ -1264,15 +1453,9 @@ export function Inbox({
             setStreamTab={setStreamTab}
             contextTitle={contextTitle}
             gazeFor={gazeFor}
-            onSelectDetail={(id) => {
-              setFile(undefined);
-              if (id === "new-thread") {
-                startThread();
-                return;
-              }
-              const matched = panels.find((panelId) => panelId === id);
-              if (matched) openPanel(matched);
-            }}
+            fleetRuns={fleetRuns}
+            onSelectConversation={onSelectConversation}
+            onSelectDetail={handleSelectDetail}
           />,
           toolbarTarget,
         )}
@@ -1289,7 +1472,9 @@ export function Inbox({
             pinnedIds={pinnedIds}
             gateState={gateState}
             isBusy={!!busy[threadKey]}
+            hunkDecisions={hunkDecisions}
             setGateState={setGateState}
+            onHunkDecision={handleHunkDecision}
             onToggleReaction={(messageId) =>
               setReactions((previous) => ({ ...previous, [messageId]: !previous[messageId] }))
             }
@@ -1299,11 +1484,13 @@ export function Inbox({
               openPanel("Files", source);
               setFile(studioFiles[0]);
             }}
+            onOpenArtifact={openArtifactById}
           />
           <InboxComposerDock
             targetLabel={thread || activeConversation.name}
             draft={drafts[threadKey] ?? ""}
             isBusy={!!busy[threadKey]}
+            runState={composerRunState}
             chips={runMeta.chips}
             items={items}
             attachedIds={attachments[threadKey] ?? []}
@@ -1313,6 +1500,14 @@ export function Inbox({
               setDrafts((previous) => ({ ...previous, [threadKey]: value }))
             }
             onSend={send}
+            onSteer={(guidance) => {
+              append(threadKey, "You", `Steered run: ${guidance}`);
+              setDrafts((previous) => ({ ...previous, [threadKey]: "" }));
+            }}
+            onPause={() => setPausedRuns((previous) => ({ ...previous, [threadKey]: true }))}
+            onResume={() => setPausedRuns((previous) => ({ ...previous, [threadKey]: false }))}
+            onFork={startThread}
+            onTakeover={stopRun}
             onAddAttachment={() => setAttach(true)}
             onRemoveAttachment={(id) =>
               setAttachments((previous) => ({
@@ -1327,11 +1522,7 @@ export function Inbox({
                 [threadKey]: "Review the sample sources in the morning brief.",
               }))
             }
-            onStop={() => {
-              window.clearTimeout(timers.current[threadKey]);
-              delete timers.current[threadKey];
-              setBusy((previous) => ({ ...previous, [threadKey]: false }));
-            }}
+            onStop={stopRun}
           />
         </div>
 

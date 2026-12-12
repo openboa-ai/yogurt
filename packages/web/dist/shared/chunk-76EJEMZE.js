@@ -122,6 +122,8 @@ function FleetStrip({
   const cultures = runs.map((run) => ({
     id: run.id,
     seed: run.agentId,
+    form: run.form,
+    pigment: run.pigment,
     state: run.state,
     roleLabel: run.roleLabel,
     summary: run.summary

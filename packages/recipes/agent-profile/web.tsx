@@ -104,7 +104,9 @@ export function AgentProfile({
                 { id: "dome-coral", label: "Dome · Coral" },
                 { id: "drop-teal", label: "Drop · Teal" },
                 { id: "mound-violet", label: "Mound · Violet" },
-                { id: "puff-rose", label: "Puff · Rose" },
+                { id: "puff-sky", label: "Puff · Sky" },
+                { id: "cloud-rose", label: "Cloud · Rose" },
+                { id: "sprout-moss", label: "Sprout · Moss" },
               ]}
               onValueChange={(appearance) => {
                 if (appearance) onChange({ ...draft, appearance });

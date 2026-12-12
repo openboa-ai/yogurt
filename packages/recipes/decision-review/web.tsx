@@ -8,6 +8,8 @@ import {
   type DecisionRef,
   type Fact,
   type Observation,
+  Receipt,
+  type ReceiptRecord,
   RecordFacts,
   Status,
 } from "@openboa/yogurt";
@@ -22,6 +24,7 @@ export function DecisionReview({
   onHold,
   pending = false,
   result,
+  receipt,
   state,
 }: {
   title: string;
@@ -32,6 +35,7 @@ export function DecisionReview({
   onHold?: () => void;
   pending?: boolean;
   result?: string;
+  receipt?: ReceiptRecord;
   state?: "pending" | "held" | "approved" | "rejected";
 }) {
   const [open, setOpen] = useState(false);
@@ -68,12 +72,14 @@ export function DecisionReview({
       }
     >
       <RecordFacts facts={facts} {...observation} />
+      {receipt && <Receipt record={receipt} pending={pending} />}
       <ConfirmDialog
         decision={decision}
         open={open}
         onOpenChange={setOpen}
         onConfirm={onConfirm}
         pending={pending}
+        commitment={decision.reversibility === "irreversible" ? "hold" : "click"}
       />
     </Card>
   );

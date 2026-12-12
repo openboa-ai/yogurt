@@ -23,7 +23,7 @@ export type Conversation = {
   time: string;
   summary: string;
   kind: "agent" | "channel";
-  art: "Kai" | "Sol" | Y.AgentVariant;
+  art: Y.AgentVariant;
   color?: Y.AgentColor;
 };
 export type Entry = { id: string; author: string; text: string };

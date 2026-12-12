@@ -23,6 +23,51 @@ const createKindOptions = [
   { id: "folder", label: "Folder" },
 ] as const;
 
+function parseVariant(variant: string): {
+  form?: Y.LivingCultureForm;
+  pigment?: Y.LivingCulturePigment;
+} {
+  const [rawForm, rawPigment] = variant.split("-");
+  return {
+    form: Y.LIVING_CULTURE_FORMS.find((item) => item === rawForm),
+    pigment: Y.LIVING_CULTURE_PIGMENTS.find((item) => item === rawPigment),
+  };
+}
+
+function summarizeBotRun(bot: Conversation, gateState: GateState): string {
+  if (bot.id === "kai") {
+    if (gateState === "approved") return "Morning brief approved · 4/4 verified";
+    if (gateState === "held") return "REG-04 held pending timestamp";
+    return "Review gate: REG-04 missing timestamp";
+  }
+  if (bot.id === "sol") return "Reconciling observation log stations";
+  return bot.summary;
+}
+
+function buildFleetRuns(
+  items: readonly Conversation[],
+  gateState: GateState,
+  gazeFor: (id: string) => Y.GazeState,
+): Y.FleetRunSummary[] {
+  return items
+    .filter((item) => item.kind === "agent")
+    .map((bot) => {
+      const { form, pigment } = parseVariant(bot.art);
+      return {
+        id: bot.id,
+        agentId: bot.id,
+        form,
+        pigment: bot.color ?? pigment,
+        name: bot.name,
+        roleLabel: bot.role,
+        state: gazeFor(bot.id),
+        summary: summarizeBotRun(bot, gateState),
+        elapsed: bot.id === "kai" ? "414ms" : bot.id === "sol" ? "268ms" : bot.time,
+        needsAction: bot.id === "kai" && gateState !== "approved",
+      };
+    });
+}
+
 export function StudioWorkspace({
   appearance,
   material = "neutral",
@@ -90,17 +135,7 @@ export function StudioWorkspace({
     return "ready";
   }
 
-  function statusFor(item: Conversation): {
-    label: string;
-    tone: "warning" | "brand" | "success" | "neutral";
-  } {
-    const gaze = gazeFor(item.id);
-    if (gaze === "waiting")
-      return { label: gateState === "held" ? "Held" : "Review gate", tone: "warning" };
-    if (gaze === "working") return { label: "Working", tone: "brand" };
-    if (gaze === "done") return { label: "Approved", tone: "success" };
-    return { label: "Ready", tone: "neutral" };
-  }
+  const fleetRuns = buildFleetRuns(items, gateState, gazeFor);
 
   function saveNewConversation(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -120,7 +155,7 @@ export function StudioWorkspace({
             ? "I’m ready to review a sample with you."
             : "This conversation is ready for the team.",
         kind: createKind,
-        art: "Sol",
+        art: "pear-ochre",
       };
       setItems((previous) => [...previous, next]);
       selectConversation(next.id);
@@ -218,6 +253,8 @@ export function StudioWorkspace({
         busy={busy}
         setBusy={setBusy}
         gazeFor={gazeFor}
+        fleetRuns={fleetRuns}
+        onSelectConversation={selectConversation}
         onOpenLibrary={() => navigate("library")}
       />
     ),
@@ -307,7 +344,6 @@ export function StudioWorkspace({
                 <div className="studio-bot-list">
                   {visibleBots.map((bot) => {
                     const gaze = gazeFor(bot.id);
-                    const status = statusFor(bot);
                     const isCurrent = view === "conversations" && selected === bot.id;
                     return (
                       <Y.AgentRow
@@ -328,11 +364,6 @@ export function StudioWorkspace({
                                 size={32}
                                 state={gaze}
                                 label=""
-                              />
-                              <span
-                                className="studio-bot-presence"
-                                data-tone={status.tone}
-                                aria-hidden="true"
                               />
                             </span>
                           ),
@@ -420,6 +451,13 @@ export function StudioWorkspace({
                     {workspaceViews.find((item) => item.id === view)?.label}
                   </Y.Heading>
                   <Y.Inline className="studio-workspace-menu" gap={6}>
+                    <Y.FleetStrip
+                      label="Fleet"
+                      runs={fleetRuns}
+                      selectedRunId={selected}
+                      onSelectRun={selectConversation}
+                      className="studio-fleet-trigger"
+                    />
                     <Y.Button
                       emphasis="quiet"
                       size="compact"

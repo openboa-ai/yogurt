@@ -515,12 +515,18 @@ async function checkHostedGuide(browser, origin) {
         `${route} initial light`,
       );
       await togglePage.getByRole("button", { name: "Use dark appearance" }).click();
+      await togglePage.waitForFunction(
+        () => document.querySelector(".guide-shell")?.getAttribute("data-appearance") === "dark",
+      );
       assert.equal(
         await togglePage.locator(".guide-shell").getAttribute("data-appearance"),
         "dark",
         `${route} toggled dark`,
       );
       await togglePage.getByRole("button", { name: "Use light appearance" }).click();
+      await togglePage.waitForFunction(
+        () => document.querySelector(".guide-shell")?.getAttribute("data-appearance") === "light",
+      );
       assert.equal(
         await togglePage.locator(".guide-shell").getAttribute("data-appearance"),
         "light",

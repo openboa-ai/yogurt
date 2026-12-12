@@ -5,6 +5,7 @@ import {
   ButtonGroup,
   Card,
   EmptyResult,
+  ExecutionTimeline,
   Heading,
   List,
   ListRow,
@@ -12,7 +13,8 @@ import {
   Stack,
   Status,
   type Tone,
-  Trace,
+  type ToolStepRecord,
+  type ToolStepState,
   type TraceEvent,
 } from "@openboa/yogurt";
 import { type ReactNode, useId } from "react";
@@ -26,17 +28,41 @@ const states = {
   cancelled: { label: "Cancelled", tone: "neutral" },
 } satisfies Record<string, { label: string; tone: Tone }>;
 
+type RunState = keyof typeof states;
+
 export interface RunRecord {
   id: string;
   title: string;
   time?: string;
-  state: keyof typeof states;
+  state: RunState;
   summary?: string;
   steps: readonly TraceEvent[];
   result?: ReactNode;
   canRetry?: boolean;
   canCancel?: boolean;
   pending?: boolean;
+}
+
+function mapTraceState(state?: TraceEvent["state"]): ToolStepState {
+  if (state === "working") return "running";
+  if (state === "failed") return "failed";
+  if (state === "flagged") return "cancelled";
+  return "done";
+}
+
+function toToolSteps(steps: readonly TraceEvent[]): ToolStepRecord[] {
+  return steps.map((step) => {
+    const mapped = mapTraceState(step.state);
+    const detailText = typeof step.detail === "string" ? step.detail : undefined;
+    return {
+      id: step.id,
+      title: step.title,
+      state: mapped,
+      duration: step.latency,
+      stdout: mapped === "failed" ? undefined : detailText,
+      stderr: mapped === "failed" ? detailText : undefined,
+    };
+  });
 }
 
 function RunHistoryCard({
@@ -74,6 +100,74 @@ function RunHistoryCard({
   );
 }
 
+function resolveRunStreamState(state: RunState): "live" | "disconnected" | "complete" {
+  if (state === "running") return "live";
+  if (state === "blocked" || state === "failed") return "disconnected";
+  return "complete";
+}
+
+function resolveUnavailableReason(state: RunState): string | undefined {
+  if (state === "blocked") {
+    return "Execution paused at a verification gate. Review findings before retrying.";
+  }
+  if (state === "failed") {
+    return "Run halted with an error. Inspect step stderr before retrying.";
+  }
+  return undefined;
+}
+
+function canRetryRun(run: RunRecord, onRetry?: (id: string) => void): boolean {
+  return Boolean(onRetry && run.canRetry && (run.state === "blocked" || run.state === "failed"));
+}
+
+function canCancelRun(run: RunRecord, onCancel?: (id: string) => void): boolean {
+  return Boolean(
+    onCancel &&
+      run.canCancel &&
+      (run.state === "queued" || run.state === "running" || run.state === "blocked"),
+  );
+}
+
+function RunDetailActions({
+  run,
+  showCancel,
+  showRetry,
+  onCancel,
+  onRetry,
+}: {
+  run: RunRecord;
+  showCancel: boolean;
+  showRetry: boolean;
+  onCancel?: (id: string) => void;
+  onRetry?: (id: string) => void;
+}) {
+  if (!showCancel && !showRetry) return undefined;
+  return (
+    <ButtonGroup label="Run actions" justify="end">
+      {showCancel && onCancel && (
+        <Button
+          emphasis="quiet"
+          size="compact"
+          pending={run.pending}
+          onClick={() => onCancel(run.id)}
+        >
+          Cancel run
+        </Button>
+      )}
+      {showRetry && onRetry && (
+        <Button
+          emphasis="filled"
+          tone="brand"
+          pending={run.pending}
+          onClick={() => onRetry(run.id)}
+        >
+          Retry run
+        </Button>
+      )}
+    </ButtonGroup>
+  );
+}
+
 function RunDetailCard({
   run,
   detailId,
@@ -88,39 +182,9 @@ function RunDetailCard({
   renderResult?: (run: RunRecord) => ReactNode;
 }) {
   const status = states[run.state];
-  const showRetry = Boolean(
-    onRetry && run.canRetry && (run.state === "blocked" || run.state === "failed"),
-  );
-  const showCancel = Boolean(
-    onCancel &&
-      run.canCancel &&
-      (run.state === "queued" || run.state === "running" || run.state === "blocked"),
-  );
-  const actions =
-    showRetry || showCancel ? (
-      <ButtonGroup label="Run actions" justify="end">
-        {showCancel && onCancel && (
-          <Button
-            emphasis="quiet"
-            size="compact"
-            pending={run.pending}
-            onClick={() => onCancel(run.id)}
-          >
-            Cancel run
-          </Button>
-        )}
-        {showRetry && onRetry && (
-          <Button
-            emphasis="filled"
-            tone="brand"
-            pending={run.pending}
-            onClick={() => onRetry(run.id)}
-          >
-            Retry run
-          </Button>
-        )}
-      </ButtonGroup>
-    ) : undefined;
+  const showRetry = canRetryRun(run, onRetry);
+  const showCancel = canCancelRun(run, onCancel);
+  const actions = RunDetailActions({ run, showCancel, showRetry, onCancel, onRetry });
 
   return (
     <Card
@@ -134,7 +198,15 @@ function RunDetailCard({
         <span id={detailId} className="yg-sr-only">
           {run.title}
         </span>
-        {run.steps.length > 0 && <Trace label="Steps" events={[...run.steps]} />}
+        {run.steps.length > 0 && (
+          <ExecutionTimeline
+            label="Steps"
+            steps={toToolSteps(run.steps)}
+            streamState={resolveRunStreamState(run.state)}
+            unavailableReason={resolveUnavailableReason(run.state)}
+            onRetryStream={showRetry && onRetry ? () => onRetry(run.id) : undefined}
+          />
+        )}
         {(run.result != null || renderResult) && (
           <Stack gap={4}>
             <Heading level={4}>Result</Heading>

@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import type { LivingCultureState } from "../identity/living-culture.js";
+import type { LivingCultureForm, LivingCulturePigment, LivingCultureState } from "../identity/living-culture.js";
 import { type ReceiptRecord } from "./decisions.js";
 export { Trace, type TraceEvent } from "./editorial.js";
 export { WorkEvent, type WorkEventRecord } from "./operations.js";
@@ -17,6 +17,8 @@ export declare function ProvenanceBadge({ source, asOf, timeLabel, revision, sta
 export interface FleetRunSummary {
     id: string;
     agentId: string;
+    form?: LivingCultureForm;
+    pigment?: LivingCulturePigment;
     name: string;
     roleLabel: string;
     state: LivingCultureState;

@@ -5,6 +5,8 @@ import {
   Card,
   EmptyResult,
   FormRow,
+  Heading,
+  ProvenanceBadge,
   type ResourceKind,
   ResourceRow,
   SearchField,
@@ -20,6 +22,8 @@ export interface LibraryArtifact {
   kind: ResourceKind;
   detail?: string;
   pinned?: boolean;
+  source?: string;
+  asOf?: string;
   preview?: ReactNode;
 }
 
@@ -128,13 +132,21 @@ export function ArtifactLibrary({
               ))}
             </ul>
             {selected && (
-              <Card title={selected.name} className="yg-artifact-preview" variant="raised">
-                <section aria-label={`${selected.name} preview`}>
-                  {selected.preview ?? (
-                    <Text variant="help">{selected.detail ?? "Preview unavailable."}</Text>
-                  )}
-                </section>
-              </Card>
+              <section className="yg-artifact-preview" aria-label={`${selected.name} preview`}>
+                <Stack gap={10}>
+                  <header className="yg-artifact-preview-head">
+                    <Heading level={3}>{selected.name}</Heading>
+                    {selected.source && (
+                      <ProvenanceBadge source={selected.source} asOf={selected.asOf} />
+                    )}
+                  </header>
+                  <div>
+                    {selected.preview ?? (
+                      <Text variant="help">{selected.detail ?? "Preview unavailable."}</Text>
+                    )}
+                  </div>
+                </Stack>
+              </section>
             )}
           </div>
         )}
