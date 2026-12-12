@@ -46,7 +46,7 @@ import {
   FleetStrip,
   ProvenanceBadge,
   ToolStep
-} from "./shared/chunk-BHJLDW42.js";
+} from "./shared/chunk-VG2DMF2R.js";
 import {
   ActivityIsland
 } from "./shared/chunk-LYNZRS32.js";
@@ -72,12 +72,12 @@ import {
   AgentRelay,
   CommandBar,
   TrajectoryGraph
-} from "./shared/chunk-7BYSANJA.js";
+} from "./shared/chunk-5QKMDUZ7.js";
 import {
   AgentRow,
   RuntimePanel,
   agentPresenceLabels
-} from "./shared/chunk-Z6QTA2EY.js";
+} from "./shared/chunk-55V4Y2O4.js";
 import {
   Avatar,
   Card,
@@ -89,7 +89,7 @@ import {
 import {
   ConfirmDialog,
   Receipt
-} from "./shared/chunk-NT2NSKIO.js";
+} from "./shared/chunk-5LHRVM4C.js";
 import {
   FreeCultureTray,
   HonestRealityTray,
@@ -110,7 +110,7 @@ import {
   SERVICE_OPTICAL_CELLS,
   Transcript,
   getAgentFamily
-} from "./shared/chunk-3THSYTV2.js";
+} from "./shared/chunk-IJRR5SAO.js";
 import {
   LIVING_CULTURE_FORMS,
   LIVING_CULTURE_PIGMENTS,

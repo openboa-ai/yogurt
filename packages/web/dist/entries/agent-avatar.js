@@ -2,7 +2,7 @@
 import {
   AgentAvatar,
   getAgentFamily
-} from "../shared/chunk-3THSYTV2.js";
+} from "../shared/chunk-IJRR5SAO.js";
 import {
   LIVING_CULTURE_FORMS,
   LIVING_CULTURE_PIGMENTS,

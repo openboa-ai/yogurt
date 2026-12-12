@@ -1,7 +1,7 @@
 "use client";
 import {
   Receipt
-} from "./chunk-NT2NSKIO.js";
+} from "./chunk-5LHRVM4C.js";
 import {
   FreeCultureTray,
   HonestRealityTray
@@ -216,6 +216,11 @@ var STEP_GLYPH = {
   failed: { glyph: "cross", tone: "danger", label: "Failed" },
   cancelled: { glyph: "minus", tone: "warning", label: "Cancelled" }
 };
+function hasToolStepDetail(step) {
+  return Boolean(
+    step.args || step.stdout || step.stderr || step.detail != null || step.artifacts && step.artifacts.length > 0
+  );
+}
 function ToolStep({
   step,
   defaultOpen = false,
@@ -223,9 +228,7 @@ function ToolStep({
   className
 }) {
   const meta = STEP_GLYPH[step.state];
-  const hasDetail = Boolean(
-    step.args || step.stdout || step.stderr || step.artifacts && step.artifacts.length > 0
-  );
+  const hasDetail = hasToolStepDetail(step);
   const exitFailed = step.exitCode !== void 0 && step.exitCode !== 0;
   const summaryBody = /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsx("span", { className: "yg-tool-step-glyph", "aria-hidden": "true", children: /* @__PURE__ */ jsx(KineticGlyph, { variant: meta.glyph, size: 12, tone: meta.tone }) }),
@@ -264,6 +267,7 @@ function ToolStep({
             /* @__PURE__ */ jsx("span", { className: "yg-tool-step-kicker", children: "Stderr" }),
             /* @__PURE__ */ jsx("pre", { className: "yg-tool-step-pre", children: step.stderr })
           ] }),
+          step.detail != null && /* @__PURE__ */ jsx("div", { className: "yg-tool-step-block", children: step.detail }),
           step.artifacts && step.artifacts.length > 0 && /* @__PURE__ */ jsx("div", { className: "yg-tool-step-artifacts", children: step.artifacts.map((art) => /* @__PURE__ */ jsxs(
             "button",
             {

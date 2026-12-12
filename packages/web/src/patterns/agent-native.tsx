@@ -284,6 +284,7 @@ export interface ToolStepRecord {
   args?: string;
   stdout?: string;
   stderr?: string;
+  detail?: ReactNode;
   artifacts?: readonly ToolArtifactRef[];
   source?: string;
   asOf?: string;
@@ -300,6 +301,16 @@ const STEP_GLYPH: Record<
   cancelled: { glyph: "minus", tone: "warning", label: "Cancelled" },
 };
 
+function hasToolStepDetail(step: ToolStepRecord): boolean {
+  return Boolean(
+    step.args ||
+      step.stdout ||
+      step.stderr ||
+      step.detail != null ||
+      (step.artifacts && step.artifacts.length > 0),
+  );
+}
+
 export function ToolStep({
   step,
   defaultOpen = false,
@@ -312,9 +323,7 @@ export function ToolStep({
   className?: string;
 }) {
   const meta = STEP_GLYPH[step.state];
-  const hasDetail = Boolean(
-    step.args || step.stdout || step.stderr || (step.artifacts && step.artifacts.length > 0),
-  );
+  const hasDetail = hasToolStepDetail(step);
   const exitFailed = step.exitCode !== undefined && step.exitCode !== 0;
 
   const summaryBody = (
@@ -371,6 +380,7 @@ export function ToolStep({
             <pre className="yg-tool-step-pre">{step.stderr}</pre>
           </div>
         )}
+        {step.detail != null && <div className="yg-tool-step-block">{step.detail}</div>}
         {step.artifacts && step.artifacts.length > 0 && (
           <div className="yg-tool-step-artifacts">
             {step.artifacts.map((art) => (

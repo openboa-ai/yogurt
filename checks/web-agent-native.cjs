@@ -27,7 +27,7 @@ const bundle = buildSync({
     contents: `
       import React, { useState } from "react";
       import { createRoot } from "react-dom/client";
-      import { Yogurt, Stack } from "./packages/web/dist/index.js";
+      import { Yogurt, Stack, ConfirmDialog } from "./packages/web/dist/index.js";
       import {
         FleetStrip,
         ExecutionTimeline,
@@ -66,6 +66,7 @@ const bundle = buildSync({
         const [limit, setLimit] = useState(80);
         const [autoContinue, setAutoContinue] = useState(false);
         const [receipt, setReceipt] = useState(null);
+        const [holdDialogOpen, setHoldDialogOpen] = useState(false);
 
         return (
           <Yogurt appearance="light" data-slice5-root>
@@ -107,6 +108,7 @@ const bundle = buildSync({
                     duration: "240ms",
                     exitCode: 0,
                     stdout: "All 12 policy guards passed.",
+                    detail: <a href="#reconnect-notes">Reconnect project notes</a>,
                     artifacts: [{ id: "art-9", label: "policy.log", kind: "log" }],
                     source: "ci-runner",
                     asOf: "14:00 UTC",
@@ -227,6 +229,26 @@ const bundle = buildSync({
                   onApprove={() => Promise.reject(new Error("Policy service unavailable"))}
                 />
               </div>
+              <button type="button" data-test="open-hold-dialog" onClick={() => setHoldDialogOpen(true)}>
+                Open hold confirm
+              </button>
+              <ConfirmDialog
+                open={holdDialogOpen}
+                onOpenChange={setHoldDialogOpen}
+                autoClose={false}
+                commitment="hold"
+                holdDurationMs={220}
+                decision={{
+                  id: "dec-hold-reject",
+                  revision: "1",
+                  title: "Purge cold archive",
+                  consequence: "Irreversible archive deletion.",
+                  reversibility: "irreversible",
+                  confirmLabel: "Hold to purge",
+                  available: true,
+                }}
+                onConfirm={() => Promise.reject(new Error("Archive lock busy"))}
+              />
               <Receipt
                 record={{
                   id: "req-unknown-9",
@@ -276,9 +298,10 @@ const bundle = buildSync({
     await page.getByRole("button", { name: /Releaser/ }).click();
     assert.equal(await page.locator('[data-test="selected-run"]').textContent(), "r2");
 
-    // Moment 2: ExecutionTimeline disclosure + artifact + HonestRealityTray retry
+    // Moment 2: ExecutionTimeline disclosure + rich JSX detail + artifact + HonestRealityTray retry
     await page.getByText("Run policy suite").click();
     await page.getByText("All 12 policy guards passed.").waitFor({ state: "visible" });
+    await page.getByRole("link", { name: "Reconnect project notes" }).waitFor({ state: "visible" });
     await page.getByRole("button", { name: /policy\.log/ }).click();
     assert.equal(await page.locator('[data-test="artifact-opened"]').textContent(), "art-9");
     await page
@@ -389,6 +412,23 @@ const bundle = buildSync({
       false,
       "Failed non-hold ApprovalFolio must remain retryable",
     );
+
+    // ConfirmDialog hold path awaits host promise and surfaces rejection instead of false success
+    await page.locator('[data-test="open-hold-dialog"]').click();
+    const holdConfirmBtn = page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: /Hold to purge/ });
+    await holdConfirmBtn.waitFor({ state: "visible" });
+    await holdConfirmBtn.hover();
+    await page.mouse.down();
+    await page.waitForTimeout(360);
+    await page.mouse.up();
+    await page
+      .getByRole("alertdialog")
+      .getByText("Archive lock busy")
+      .waitFor({ state: "visible" });
+    assert.equal(await holdConfirmBtn.getAttribute("data-phase"), "error");
+    await page.keyboard.press("Escape");
 
     // Unknown Receipt shows HonestRealityTray
     assert.equal(

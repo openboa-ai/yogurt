@@ -482,18 +482,21 @@ function observeEntryVisibility(node, onVisible) {
   return () => observer.disconnect();
 }
 function useDualFaceSweep(face, sweepNonce, options) {
-  const entryEnabled = shouldRunEntrySweep(face, options);
+  const entrySweepOption = options?.entrySweep;
   const entryDelayMs = options?.entryDelayMs ?? 340;
   const targetRef = options?.targetRef;
   const prevFaceRef = useRef(face);
   const prevNonceRef = useRef(sweepNonce);
-  const entryDoneRef = useRef(!entryEnabled);
-  const [sweep, setSweep] = useState(
-    () => entryEnabled ? { from: face === "geometric" ? "organic" : "geometric", to: face, progress: -1 } : null
-  );
+  const entryDoneRef = useRef(false);
+  const [sweep, setSweep] = useState(null);
   useEffect(() => {
-    if (entryDoneRef.current || !entryEnabled) return;
+    if (entryDoneRef.current) return;
+    if (!shouldRunEntrySweep(face, { entrySweep: entrySweepOption })) {
+      entryDoneRef.current = true;
+      return;
+    }
     const fromFace = face === "geometric" ? "organic" : "geometric";
+    setSweep({ from: fromFace, to: face, progress: -1 });
     let timerId = 0;
     let stopSweep = null;
     let started = false;
@@ -512,7 +515,7 @@ function useDualFaceSweep(face, sweepNonce, options) {
       if (timerId) window.clearTimeout(timerId);
       stopSweep?.();
     };
-  }, [entryEnabled, entryDelayMs, face, targetRef]);
+  }, [entrySweepOption, entryDelayMs, face, targetRef]);
   useEffect(() => {
     const faceChanged = prevFaceRef.current !== face;
     const nonceChanged = sweepNonce !== void 0 && prevNonceRef.current !== sweepNonce;

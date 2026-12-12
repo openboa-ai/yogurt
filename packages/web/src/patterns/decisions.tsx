@@ -93,7 +93,7 @@ export function ConfirmDialog({
     commitment === "hold" ||
     (commitment === undefined && decision.reversibility === "irreversible");
 
-  function executeConfirm() {
+  function executeConfirm(): Promise<void> | void {
     if (
       pending ||
       sent.current ||
@@ -108,13 +108,14 @@ export function ConfirmDialog({
     if (autoClose) onOpenChange(false);
     try {
       const result = onConfirm({ ...opened.current });
-      if (!autoClose && isPromiseLike(result)) {
-        void Promise.resolve(result).then(
+      if (isPromiseLike(result)) {
+        return Promise.resolve(result).then(
           () => {
-            sent.current = false;
+            if (!autoClose) sent.current = false;
           },
-          () => {
-            sent.current = false;
+          (error: unknown) => {
+            if (!autoClose) sent.current = false;
+            throw error;
           },
         );
       }
@@ -169,7 +170,12 @@ export function ConfirmDialog({
                   tone={decision.destructive ? "danger" : "brand"}
                   pending={pending}
                   disabled={!decision.available || !!changed}
-                  onClick={executeConfirm}
+                  onClick={() => {
+                    const result = executeConfirm();
+                    if (isPromiseLike(result)) {
+                      void Promise.resolve(result).catch(() => undefined);
+                    }
+                  }}
                 >
                   {decision.confirmLabel}
                 </Button>

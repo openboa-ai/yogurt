@@ -74,13 +74,14 @@ function ConfirmDialog({
     if (autoClose) onOpenChange(false);
     try {
       const result = onConfirm({ ...opened.current });
-      if (!autoClose && isPromiseLike(result)) {
-        void Promise.resolve(result).then(
+      if (isPromiseLike(result)) {
+        return Promise.resolve(result).then(
           () => {
-            sent.current = false;
+            if (!autoClose) sent.current = false;
           },
-          () => {
-            sent.current = false;
+          (error) => {
+            if (!autoClose) sent.current = false;
+            throw error;
           }
         );
       }
@@ -122,7 +123,12 @@ function ConfirmDialog({
                   tone: decision.destructive ? "danger" : "brand",
                   pending,
                   disabled: !decision.available || !!changed,
-                  onClick: executeConfirm,
+                  onClick: () => {
+                    const result = executeConfirm();
+                    if (isPromiseLike(result)) {
+                      void Promise.resolve(result).catch(() => void 0);
+                    }
+                  },
                   children: decision.confirmLabel
                 }
               ))

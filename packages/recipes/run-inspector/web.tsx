@@ -54,6 +54,8 @@ function toToolSteps(steps: readonly TraceEvent[]): ToolStepRecord[] {
   return steps.map((step) => {
     const mapped = mapTraceState(step.state);
     const detailText = typeof step.detail === "string" ? step.detail : undefined;
+    const richDetail =
+      typeof step.detail !== "string" && step.detail != null ? step.detail : undefined;
     return {
       id: step.id,
       title: step.title,
@@ -61,6 +63,7 @@ function toToolSteps(steps: readonly TraceEvent[]): ToolStepRecord[] {
       duration: step.latency,
       stdout: mapped === "failed" ? undefined : detailText,
       stderr: mapped === "failed" ? detailText : undefined,
+      detail: richDetail,
     };
   });
 }

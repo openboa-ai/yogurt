@@ -56,6 +56,7 @@ export interface ToolStepRecord {
     args?: string;
     stdout?: string;
     stderr?: string;
+    detail?: ReactNode;
     artifacts?: readonly ToolArtifactRef[];
     source?: string;
     asOf?: string;
