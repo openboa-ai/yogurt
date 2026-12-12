@@ -2,7 +2,7 @@
 import {
   AgentAvatar,
   agentPresenceLabels
-} from "./chunk-UCCNAKIC.js";
+} from "./chunk-45RBDAS7.js";
 import {
   Status
 } from "./chunk-NLGZK3SS.js";

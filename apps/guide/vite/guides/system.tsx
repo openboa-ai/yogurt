@@ -237,7 +237,7 @@ const semanticRoleTiers = [
     title: "Tier 4A · Monochrome ink, Matte Mandarin primary & mineral accent",
     caption: "Monochrome ink, primary brand and secondary accent bindings",
     description:
-      "Monochrome Ink drives ordinary controls; Matte Mandarin (#EB8434) with Matte Carbon ink (#141414) carries one commitment action per decision zone; mineral Coral is strictly secondary.",
+      "Monochrome Ink drives ordinary controls; Velvet Matte Mandarin (#DF9647) with Matte Charcoal ink (#1A1A18) carries one commitment action per decision zone, and all chromatic fills stay identical across Day and Night.",
     roles: [
       {
         key: "inverse",
@@ -250,14 +250,14 @@ const semanticRoleTiers = [
         label: "Primary Matte Mandarin (Unified UI)",
         token: "--yg-action",
         purpose:
-          "Unified #EB8434 (orange.500) primary commitment fill paired strictly with #141414 Carbon Ink (6.92:1 AA+) across Day and Night",
+          "Unified #DF9647 (orange.500) primary commitment fill paired strictly with #1A1A18 Matte Charcoal ink (7.13:1 AAA) across Day and Night",
       },
       {
         key: "brand-ink",
         label: "Matte Mandarin Text & Links",
         token: "--yg-brand-ink",
         purpose:
-          "Adaptive AA brand text (#A64B0C Day / #EB8434 Night) for links, labels and charts",
+          "Adaptive AA brand text (#925414 Day / #DF9647 Night) for links, labels and charts",
       },
       {
         key: "action-soft",

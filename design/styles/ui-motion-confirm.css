@@ -87,8 +87,8 @@
   }
 
   .yg-hold-confirm[data-tone="danger"][data-done] {
-    background: var(--yg-danger);
-    color: var(--yg-on-danger);
+    background: var(--yg-danger-fill);
+    color: var(--yg-on-danger-fill);
   }
 
   .yg-hold-confirm[data-done] .yg-confirm-fill {

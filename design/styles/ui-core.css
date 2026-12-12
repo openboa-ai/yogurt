@@ -412,10 +412,10 @@
     box-shadow: 0 0 0 1.5px var(--yg-z-overlay), 0 0 0 3.5px var(--yg-focus-ring);
   }
   .yg-button[data-tone="danger"] {
-    --yg-button-fill: var(--yg-danger);
-    --yg-button-ink: var(--yg-on-danger);
-    --yg-button-hover: var(--yg-danger-hover);
-    --yg-button-press: var(--yg-danger-press);
+    --yg-button-fill: var(--yg-danger-fill);
+    --yg-button-ink: var(--yg-on-danger-fill);
+    --yg-button-hover: var(--yg-danger-fill-hover);
+    --yg-button-press: var(--yg-danger-fill-press);
     --yg-button-soft: var(--yg-danger-soft);
     --yg-button-soft-hover: var(--yg-danger-soft-hover);
     --yg-button-soft-border: var(--yg-border-subtle);
@@ -2388,8 +2388,8 @@
 @layer components.yg {
   /* Button status outcomes */
   .yg-button[data-status="success"] {
-    background: var(--yg-success);
-    color: var(--yg-on-success);
+    background: var(--yg-success-fill);
+    color: var(--yg-on-success-fill);
   }
   .yg-button[data-status="error"] {
     background: var(--yg-danger-soft);
@@ -2429,15 +2429,15 @@
   .yg-checkbox[data-invalid] [role="checkbox"]:is([data-state="checked"], [data-state="indeterminate"], [data-checked], [data-indeterminate]),
   .yg-radio[aria-invalid="true"] [role="radio"]:is([data-state="checked"], [data-checked]),
   .yg-switch[data-invalid] [role="switch"]:is([data-state="checked"], [data-checked], [aria-checked="true"]) {
-    background: var(--yg-danger);
+    background: var(--yg-danger-fill);
     border-color: transparent;
   }
   .yg-checkbox[data-invalid] [role="checkbox"]:is([data-state="checked"], [data-state="indeterminate"], [data-checked], [data-indeterminate]) svg {
-    stroke: var(--yg-on-danger);
+    stroke: var(--yg-on-danger-fill);
   }
   .yg-radio[aria-invalid="true"] [role="radio"]:is([data-state="checked"], [data-checked]) > span,
   .yg-switch[data-invalid] [role="switch"]:is([data-state="checked"], [data-checked], [aria-checked="true"]) > span {
-    background: var(--yg-on-danger);
+    background: var(--yg-on-danger-fill);
   }
   .yg-value-slider[data-invalid] .yg-value-slider-track {
     background: var(--yg-danger-soft);
@@ -2621,9 +2621,9 @@
   .yg-comparison-segment[data-tone="chart-3"], .yg-comparison-item i[data-tone="chart-3"] { background: var(--yg-chart-3); }
   .yg-comparison-segment[data-tone="chart-4"], .yg-comparison-item i[data-tone="chart-4"] { background: var(--yg-chart-4); }
   .yg-comparison-segment[data-tone="brand"], .yg-comparison-item i[data-tone="brand"] { background: var(--yg-brand); }
-  .yg-comparison-segment[data-tone="success"], .yg-comparison-item i[data-tone="success"] { background: var(--yg-success); }
-  .yg-comparison-segment[data-tone="warning"], .yg-comparison-item i[data-tone="warning"] { background: var(--yg-warning); }
-  .yg-comparison-segment[data-tone="danger"], .yg-comparison-item i[data-tone="danger"] { background: var(--yg-danger); }
+  .yg-comparison-segment[data-tone="success"], .yg-comparison-item i[data-tone="success"] { background: var(--yg-success-fill); }
+  .yg-comparison-segment[data-tone="warning"], .yg-comparison-item i[data-tone="warning"] { background: var(--yg-warning-fill); }
+  .yg-comparison-segment[data-tone="danger"], .yg-comparison-item i[data-tone="danger"] { background: var(--yg-danger-fill); }
   .yg-comparison-legend {
     display: flex;
     flex-wrap: wrap;

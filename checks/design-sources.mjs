@@ -137,10 +137,11 @@ test("multi-target token generation covers tailwind, dtcg and macOS native heade
   );
   const dtcg = JSON.parse(dtcgRaw);
   assert.equal(dtcg.color.orange["500"].$value.colorSpace, "srgb");
-  assert.equal(dtcg.color.orange["500"].$value.hex, "#eb8434");
-  assert.equal(dtcg.color.orange["700"].$value.hex, "#a64b0c");
-  assert.equal(dtcg.color.neutral["100"].$value.hex, "#f4f4f4");
-  assert.equal(dtcg.color.neutral["850"].$value.hex, "#141414");
+  assert.equal(dtcg.color.orange["500"].$value.hex, "#df9647");
+  assert.equal(dtcg.color.orange["700"].$value.hex, "#925414");
+  assert.equal(dtcg.color.neutral["0"].$value.hex, "#f7f7f5");
+  assert.equal(dtcg.color.neutral["100"].$value.hex, "#ecece9");
+  assert.equal(dtcg.color.neutral["850"].$value.hex, "#1a1a18");
   assert(
     dtcg.materials.paper && dtcg.materials.mist,
     "DTCG export must include paper and mist materials",

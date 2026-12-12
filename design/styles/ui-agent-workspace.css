@@ -57,12 +57,12 @@
     block-size: 8px;
     border-radius: 50%;
     border: 2px solid var(--yg-surface);
-    background: var(--yg-success);
+    background: var(--yg-success-fill);
   }
-  .yg-agent-row-presence[data-state="waiting"] { background: var(--yg-warning); }
+  .yg-agent-row-presence[data-state="waiting"] { background: var(--yg-warning-fill); }
   .yg-agent-row-presence[data-state="working"],
-  .yg-agent-row-presence[data-state="thinking"] { background: var(--yg-brand-ink); }
-  .yg-agent-row-presence[data-state="blocked"] { background: var(--yg-danger); }
+  .yg-agent-row-presence[data-state="thinking"] { background: var(--yg-brand); }
+  .yg-agent-row-presence[data-state="blocked"] { background: var(--yg-danger-fill); }
   .yg-agent-row[aria-current="true"] .yg-agent-row-presence { border-color: var(--yg-raised); }
   .yg-agent-row-sep {
     color: var(--yg-text-subtle);

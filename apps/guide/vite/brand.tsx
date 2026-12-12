@@ -62,7 +62,7 @@ const artwork = [
     width: 48,
     height: 48,
     detail:
-      "Matte Mandarin (#EB8434) squircle with a 6-spoke negative-space asterisk for brand signatures and app icons.",
+      "Velvet Matte Mandarin (#DF9647) squircle with a 6-spoke negative-space asterisk for brand signatures and app icons.",
   },
   {
     title: "Geometric monotone mark",
@@ -283,9 +283,9 @@ export function BrandPage() {
             times.
           </Text>
           <Text>
-            Matte Mandarin (<code>orange.500</code>, #EB8434) paired with Matte Carbon ink (
-            <code>neutral.850</code>, #141414) carries OpenBoa’s single primary commitment signal
-            across Day and Night on pure achromatic surfaces.
+            Velvet Matte Mandarin (<code>orange.500</code>, #DF9647) paired with Matte Charcoal ink
+            (<code>neutral.850</code>, #1A1A18) carries OpenBoa’s single primary commitment signal
+            across Day and Night on glare-free matte surfaces.
           </Text>
           <Inline gap={16}>
             <Link href="/tokens#type">Type scale</Link>
