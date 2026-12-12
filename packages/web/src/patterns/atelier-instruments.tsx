@@ -174,8 +174,8 @@ export interface QuantizedLedgerRow {
   readonly title: string;
   /** Formatted right-aligned telemetry metric (e.g. "+0.4%", "14=14", "× 14m"). */
   readonly valueLabel: string;
-  /** Normalized 0..1 reading mapped onto the 10-bead monochrome density track. */
-  readonly ratio: number;
+  /** Normalized 0..1 reading mapped onto the 10-bead monochrome density track, or null/NaN when unavailable. */
+  readonly ratio?: number | null;
   readonly status?: "verified" | "breach" | "pending" | "neutral";
   /** Optional concise state word shown beside the mineral status glyph (e.g. "approval", "verified", "halted"). */
   readonly stateLabel?: string;
@@ -246,6 +246,39 @@ function QuantizedLedgerTrace({
   );
 }
 
+function QuantizedLedgerDensityTrack({ ratio }: { ratio?: number | null }) {
+  if (typeof ratio !== "number" || !Number.isFinite(ratio)) {
+    return (
+      <span
+        className="yg-ledger-beads yg-ledger-beads-unavailable"
+        data-unavailable="true"
+        role="img"
+        aria-label="Density unavailable"
+      >
+        <span aria-hidden="true">{"\u2014"}</span>
+      </span>
+    );
+  }
+  const clampedRatio = Math.max(0, Math.min(1, ratio));
+  const filledBeads = Math.max(
+    0,
+    Math.min(BEAD_SLOTS.length, Math.round(clampedRatio * BEAD_SLOTS.length)),
+  );
+  const anchorRank = filledBeads - 1;
+  return (
+    <span className="yg-ledger-beads" aria-hidden="true">
+      {BEAD_SLOTS.map((bead) => (
+        <span
+          key={bead.id}
+          className="yg-ledger-bead"
+          data-lit={bead.rank < filledBeads || undefined}
+          data-anchor={bead.rank === anchorRank || undefined}
+        />
+      ))}
+    </span>
+  );
+}
+
 function QuantizedLedgerItem({
   row,
   isOpen,
@@ -257,12 +290,6 @@ function QuantizedLedgerItem({
 }) {
   const traceSteps = row.trace ?? [];
   const hasTrace = Boolean(traceSteps.length > 0 || row.detail);
-  const clampedRatio = Math.max(0, Math.min(1, Number.isFinite(row.ratio) ? row.ratio : 0));
-  const filledBeads = Math.max(
-    0,
-    Math.min(BEAD_SLOTS.length, Math.round(clampedRatio * BEAD_SLOTS.length)),
-  );
-  const anchorRank = filledBeads - 1;
   const statusGlyph = row.status ? LEDGER_STATUS_GLYPHS[row.status] : null;
   const stateWord = row.stateLabel ?? statusGlyph?.word ?? "\u2014";
   const pmVariant: KineticGlyphVariant = hasTrace ? (isOpen ? "minus" : "plus") : "dot";
@@ -294,16 +321,7 @@ function QuantizedLedgerItem({
             )}
             <span>{stateWord}</span>
           </span>
-          <span className="yg-ledger-beads" aria-hidden="true">
-            {BEAD_SLOTS.map((bead) => (
-              <span
-                key={bead.id}
-                className="yg-ledger-bead"
-                data-lit={bead.rank < filledBeads || undefined}
-                data-anchor={bead.rank === anchorRank || undefined}
-              />
-            ))}
-          </span>
+          <QuantizedLedgerDensityTrack ratio={row.ratio} />
           <span className="yg-ledger-value">{row.valueLabel}</span>
         </button>
       </div>

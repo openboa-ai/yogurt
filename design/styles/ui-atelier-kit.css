@@ -197,6 +197,12 @@
     align-items: center;
     gap: 4px;
   }
+  .yg-ledger-beads-unavailable {
+    font-family: var(--boa-font-mono);
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--yg-muted);
+  }
   .yg-ledger-bead {
     inline-size: 4px;
     block-size: 4px;

@@ -32,8 +32,8 @@ export interface QuantizedLedgerRow {
     readonly title: string;
     /** Formatted right-aligned telemetry metric (e.g. "+0.4%", "14=14", "× 14m"). */
     readonly valueLabel: string;
-    /** Normalized 0..1 reading mapped onto the 10-bead monochrome density track. */
-    readonly ratio: number;
+    /** Normalized 0..1 reading mapped onto the 10-bead monochrome density track, or null/NaN when unavailable. */
+    readonly ratio?: number | null;
     readonly status?: "verified" | "breach" | "pending" | "neutral";
     /** Optional concise state word shown beside the mineral status glyph (e.g. "approval", "verified", "halted"). */
     readonly stateLabel?: string;

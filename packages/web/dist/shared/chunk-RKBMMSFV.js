@@ -1,7 +1,7 @@
 "use client";
 import {
   AgentAvatar
-} from "./chunk-HVHHTEO7.js";
+} from "./chunk-KW73YBKE.js";
 import {
   Status
 } from "./chunk-NLGZK3SS.js";

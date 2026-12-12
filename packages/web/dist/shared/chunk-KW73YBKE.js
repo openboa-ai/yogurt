@@ -3,7 +3,7 @@ import {
   LIVING_CULTURE_FORMS,
   LIVING_CULTURE_PIGMENTS,
   LivingCultureAvatar
-} from "./chunk-VSSVB3HN.js";
+} from "./chunk-OCDTFP2Q.js";
 import {
   words
 } from "./chunk-5GJUJT3P.js";

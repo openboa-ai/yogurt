@@ -220,6 +220,7 @@ const bundle = buildSync({
 
               <LivingCultureAvatar seed="standalone-1" state="blocked" size={48} animated={false} label="Blocked culture" />
               <LivingCultureAvatar seed="standalone-2" state="done" size={48} animated={false} label="Done culture" />
+              <LivingCultureAvatar seed="standalone-3" state="ready" size={48} animated={false} label="Static ready culture" />
 
               <QuantizedLedger
                 label="Run ledger"
@@ -231,6 +232,20 @@ const bundle = buildSync({
                     ratio: 0.9,
                     status: "verified",
                     trace: ["step-1", "step-2"],
+                  },
+                  {
+                    id: "r2",
+                    title: "Zero errors",
+                    valueLabel: "0",
+                    ratio: 0,
+                    status: "verified",
+                  },
+                  {
+                    id: "r3",
+                    title: "Missing feed",
+                    valueLabel: "unavailable",
+                    ratio: Number.NaN,
+                    status: "breach",
                   },
                 ]}
               />
@@ -365,6 +380,23 @@ function isAchromaticRgb(str) {
         staticMutations,
         0,
         `${mode} animated={false} LivingCultureAvatar must skip per-frame DOM mutations`,
+      );
+      const staticReadyCssAnimations = await root
+        .locator('[aria-label="Static ready culture"]')
+        .evaluate((svg) => svg.getAnimations({ subtree: true }).length);
+      assert.equal(
+        staticReadyCssAnimations,
+        0,
+        `${mode} LivingCultureAvatar must not inherit legacy CSS eye animations`,
+      );
+      const animatedWorkingCssAnimations = await root
+        .getByRole("option", { name: /Verifier/ })
+        .locator(".yg-living-culture")
+        .evaluate((svg) => svg.getAnimations({ subtree: true }).length);
+      assert.equal(
+        animatedWorkingCssAnimations,
+        0,
+        `${mode} animated LivingCultureAvatar must not stack legacy CSS eye keyframes on top of soft-body engine`,
       );
 
       // 2. BinaryGate toggle + #EB8434 armed dot + keyboard focus-visible ring + opaque disabled gate
@@ -523,6 +555,14 @@ function isAchromaticRgb(str) {
       await page.waitForTimeout(240);
       assert.ok((await ledgerTrace.evaluate((el) => el.getBoundingClientRect().height)) > 20);
       assert.equal(await root.locator(".yg-ledger-stem li").count(), 2);
+      const zeroRow = root.locator(".yg-ledger-item").nth(1);
+      assert.equal(await zeroRow.locator(".yg-ledger-bead").count(), 10);
+      assert.equal(await zeroRow.locator(".yg-ledger-bead[data-lit]").count(), 0);
+      assert.equal(await zeroRow.locator("[data-unavailable]").count(), 0);
+      const unavailableRow = root.locator(".yg-ledger-item").nth(2);
+      assert.equal(await unavailableRow.locator(".yg-ledger-bead").count(), 0);
+      assert.equal(await unavailableRow.locator('[data-unavailable="true"]').count(), 1);
+      assert.equal(await unavailableRow.locator('[data-unavailable="true"]').textContent(), "—");
 
       // 8. HonestRealityTray borderless 5x5 dot-matrix × (9 diagonal dots), zero border, Retry callback
       const reality = root.locator(".yg-reality-tray");

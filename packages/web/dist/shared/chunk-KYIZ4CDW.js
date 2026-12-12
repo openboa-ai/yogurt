@@ -1,7 +1,7 @@
 "use client";
 import {
   LivingCultureAvatar
-} from "./chunk-VSSVB3HN.js";
+} from "./chunk-OCDTFP2Q.js";
 import {
   CausalShutter,
   KineticGlyph,
@@ -152,6 +152,35 @@ function QuantizedLedgerTrace({
     }
   );
 }
+function QuantizedLedgerDensityTrack({ ratio }) {
+  if (typeof ratio !== "number" || !Number.isFinite(ratio)) {
+    return /* @__PURE__ */ jsx(
+      "span",
+      {
+        className: "yg-ledger-beads yg-ledger-beads-unavailable",
+        "data-unavailable": "true",
+        role: "img",
+        "aria-label": "Density unavailable",
+        children: /* @__PURE__ */ jsx("span", { "aria-hidden": "true", children: "\u2014" })
+      }
+    );
+  }
+  const clampedRatio = Math.max(0, Math.min(1, ratio));
+  const filledBeads = Math.max(
+    0,
+    Math.min(BEAD_SLOTS.length, Math.round(clampedRatio * BEAD_SLOTS.length))
+  );
+  const anchorRank = filledBeads - 1;
+  return /* @__PURE__ */ jsx("span", { className: "yg-ledger-beads", "aria-hidden": "true", children: BEAD_SLOTS.map((bead) => /* @__PURE__ */ jsx(
+    "span",
+    {
+      className: "yg-ledger-bead",
+      "data-lit": bead.rank < filledBeads || void 0,
+      "data-anchor": bead.rank === anchorRank || void 0
+    },
+    bead.id
+  )) });
+}
 function QuantizedLedgerItem({
   row,
   isOpen,
@@ -159,12 +188,6 @@ function QuantizedLedgerItem({
 }) {
   const traceSteps = row.trace ?? [];
   const hasTrace = Boolean(traceSteps.length > 0 || row.detail);
-  const clampedRatio = Math.max(0, Math.min(1, Number.isFinite(row.ratio) ? row.ratio : 0));
-  const filledBeads = Math.max(
-    0,
-    Math.min(BEAD_SLOTS.length, Math.round(clampedRatio * BEAD_SLOTS.length))
-  );
-  const anchorRank = filledBeads - 1;
   const statusGlyph = row.status ? LEDGER_STATUS_GLYPHS[row.status] : null;
   const stateWord = row.stateLabel ?? statusGlyph?.word ?? "\u2014";
   const pmVariant = hasTrace ? isOpen ? "minus" : "plus" : "dot";
@@ -194,15 +217,7 @@ function QuantizedLedgerItem({
             ),
             /* @__PURE__ */ jsx("span", { children: stateWord })
           ] }),
-          /* @__PURE__ */ jsx("span", { className: "yg-ledger-beads", "aria-hidden": "true", children: BEAD_SLOTS.map((bead) => /* @__PURE__ */ jsx(
-            "span",
-            {
-              className: "yg-ledger-bead",
-              "data-lit": bead.rank < filledBeads || void 0,
-              "data-anchor": bead.rank === anchorRank || void 0
-            },
-            bead.id
-          )) }),
+          /* @__PURE__ */ jsx(QuantizedLedgerDensityTrack, { ratio: row.ratio }),
           /* @__PURE__ */ jsx("span", { className: "yg-ledger-value", children: row.valueLabel })
         ]
       }

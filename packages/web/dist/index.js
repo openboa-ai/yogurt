@@ -28,7 +28,7 @@ import {
   FreeCultureTray,
   HonestRealityTray,
   QuantizedLedger
-} from "./shared/chunk-LVI3A7LF.js";
+} from "./shared/chunk-KYIZ4CDW.js";
 import {
   DiffViewer,
   MarkdownView,
@@ -49,12 +49,12 @@ import {
   AgentRelay,
   CommandBar,
   TrajectoryGraph
-} from "./shared/chunk-VVJEV7EG.js";
+} from "./shared/chunk-2WE4UQ5O.js";
 import {
   AgentRow,
   RuntimePanel,
   agentPresenceLabels
-} from "./shared/chunk-3KG3AUZS.js";
+} from "./shared/chunk-RKBMMSFV.js";
 import {
   ResourceRow,
   ThreadRow,
@@ -69,13 +69,13 @@ import {
   ReadingAnchor,
   Transcript,
   getAgentFamily
-} from "./shared/chunk-HVHHTEO7.js";
+} from "./shared/chunk-KW73YBKE.js";
 import {
   LIVING_CULTURE_FORMS,
   LIVING_CULTURE_PIGMENTS,
   LivingCultureAvatar,
   resolveLivingCulture
-} from "./shared/chunk-VSSVB3HN.js";
+} from "./shared/chunk-OCDTFP2Q.js";
 import {
   Avatar,
   Card,

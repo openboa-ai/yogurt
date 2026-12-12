@@ -4045,7 +4045,7 @@
       "$extensions": {
         "ai.openboa.modes": {
           "light": "{color.orange.50}",
-          "dark": "{color.orange.900}"
+          "dark": "{color.orange.950}"
         }
       }
     },
@@ -4054,7 +4054,7 @@
       "$extensions": {
         "ai.openboa.modes": {
           "light": "{color.orange.100}",
-          "dark": "{color.orange.800}"
+          "dark": "{color.orange.900}"
         }
       }
     },
@@ -4144,7 +4144,7 @@
       "$extensions": {
         "ai.openboa.modes": {
           "light": "{color.orange.50}",
-          "dark": "{color.orange.900}"
+          "dark": "{color.orange.950}"
         }
       }
     },
@@ -4153,7 +4153,7 @@
       "$extensions": {
         "ai.openboa.modes": {
           "light": "{color.orange.100}",
-          "dark": "{color.orange.800}"
+          "dark": "{color.orange.900}"
         }
       }
     },
@@ -4234,7 +4234,7 @@
       "$extensions": {
         "ai.openboa.modes": {
           "light": "{color.terracotta.50}",
-          "dark": "{color.terracotta.900}"
+          "dark": "{color.terracotta.950}"
         }
       }
     },
@@ -4243,7 +4243,7 @@
       "$extensions": {
         "ai.openboa.modes": {
           "light": "{color.terracotta.100}",
-          "dark": "{color.terracotta.800}"
+          "dark": "{color.terracotta.900}"
         }
       }
     },
@@ -4338,20 +4338,20 @@
       }
     },
     "danger-soft": {
+      "$value": "{color.red.50}",
+      "$extensions": {
+        "ai.openboa.modes": {
+          "light": "{color.red.50}",
+          "dark": "{color.red.950}"
+        }
+      }
+    },
+    "danger-soft-hover": {
       "$value": "{color.red.100}",
       "$extensions": {
         "ai.openboa.modes": {
           "light": "{color.red.100}",
           "dark": "{color.red.900}"
-        }
-      }
-    },
-    "danger-soft-hover": {
-      "$value": "{color.red.200}",
-      "$extensions": {
-        "ai.openboa.modes": {
-          "light": "{color.red.200}",
-          "dark": "{color.red.800}"
         }
       }
     },
@@ -4428,20 +4428,20 @@
       }
     },
     "success-soft": {
+      "$value": "{color.sage.50}",
+      "$extensions": {
+        "ai.openboa.modes": {
+          "light": "{color.sage.50}",
+          "dark": "{color.sage.950}"
+        }
+      }
+    },
+    "success-soft-hover": {
       "$value": "{color.sage.100}",
       "$extensions": {
         "ai.openboa.modes": {
           "light": "{color.sage.100}",
           "dark": "{color.sage.900}"
-        }
-      }
-    },
-    "success-soft-hover": {
-      "$value": "{color.sage.200}",
-      "$extensions": {
-        "ai.openboa.modes": {
-          "light": "{color.sage.200}",
-          "dark": "{color.sage.800}"
         }
       }
     },
@@ -4518,20 +4518,20 @@
       }
     },
     "warning-soft": {
+      "$value": "{color.ochre.50}",
+      "$extensions": {
+        "ai.openboa.modes": {
+          "light": "{color.ochre.50}",
+          "dark": "{color.ochre.950}"
+        }
+      }
+    },
+    "warning-soft-hover": {
       "$value": "{color.ochre.100}",
       "$extensions": {
         "ai.openboa.modes": {
           "light": "{color.ochre.100}",
           "dark": "{color.ochre.900}"
-        }
-      }
-    },
-    "warning-soft-hover": {
-      "$value": "{color.ochre.200}",
-      "$extensions": {
-        "ai.openboa.modes": {
-          "light": "{color.ochre.200}",
-          "dark": "{color.ochre.800}"
         }
       }
     },

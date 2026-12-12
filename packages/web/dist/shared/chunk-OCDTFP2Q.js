@@ -574,6 +574,7 @@ function LivingCultureAvatar({
             className: "yg-lc-eyes yg-eyes",
             "data-gaze": state,
             "data-eye-mode": initialEyeMode,
+            "data-static": "true",
             fill: "var(--boa-color-neutral-850)",
             stroke: "var(--boa-color-neutral-850)",
             children: [
