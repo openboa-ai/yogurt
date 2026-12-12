@@ -73,8 +73,8 @@
     "brand-press": ["orange.600", "orange.600"],
     "on-brand": ["neutral.850", "neutral.850"],
     "brand-ink": ["orange.700", "orange.500"],
-    "brand-soft": ["orange.50", "orange.900"],
-    "brand-soft-hover": ["orange.100", "orange.800"],
+    "brand-soft": ["orange.50", "orange.950"],
+    "brand-soft-hover": ["orange.100", "orange.900"],
     "brand-border": [
       { "token": "neutral.850", "alpha": 0.12 },
       { "token": "neutral.0", "alpha": 0.12 }
@@ -84,8 +84,8 @@
     "action-press": ["orange.600", "orange.600"],
     "on-action": ["neutral.850", "neutral.850"],
     "action-ink": ["orange.700", "orange.500"],
-    "action-soft": ["orange.50", "orange.900"],
-    "action-soft-hover": ["orange.100", "orange.800"],
+    "action-soft": ["orange.50", "orange.950"],
+    "action-soft-hover": ["orange.100", "orange.900"],
     "action-border": [
       { "token": "neutral.850", "alpha": 0.12 },
       { "token": "neutral.0", "alpha": 0.12 }
@@ -94,8 +94,8 @@
     "accent-hover": ["terracotta.700", "terracotta.200"],
     "accent-press": ["terracotta.800", "terracotta.400"],
     "on-accent": ["neutral.0", "neutral.850"],
-    "accent-soft": ["terracotta.50", "terracotta.900"],
-    "accent-soft-hover": ["terracotta.100", "terracotta.800"],
+    "accent-soft": ["terracotta.50", "terracotta.950"],
+    "accent-soft-hover": ["terracotta.100", "terracotta.900"],
     "accent-border": [
       { "token": "neutral.850", "alpha": 0.12 },
       { "token": "neutral.0", "alpha": 0.12 }
@@ -106,8 +106,8 @@
     "danger-hover": ["red.800", "red.300"],
     "danger-press": ["red.900", "red.500"],
     "on-danger": ["neutral.0", "neutral.950"],
-    "danger-soft": ["red.100", "red.900"],
-    "danger-soft-hover": ["red.200", "red.800"],
+    "danger-soft": ["red.50", "red.950"],
+    "danger-soft-hover": ["red.100", "red.900"],
     "danger-border": [
       { "token": "neutral.850", "alpha": 0.12 },
       { "token": "neutral.0", "alpha": 0.12 }
@@ -116,8 +116,8 @@
     "success-hover": ["sage.800", "sage.200"],
     "success-press": ["sage.900", "sage.400"],
     "on-success": ["neutral.0", "neutral.850"],
-    "success-soft": ["sage.100", "sage.900"],
-    "success-soft-hover": ["sage.200", "sage.800"],
+    "success-soft": ["sage.50", "sage.950"],
+    "success-soft-hover": ["sage.100", "sage.900"],
     "success-border": [
       { "token": "neutral.850", "alpha": 0.12 },
       { "token": "neutral.0", "alpha": 0.12 }
@@ -126,8 +126,8 @@
     "warning-hover": ["ochre.800", "ochre.200"],
     "warning-press": ["ochre.900", "ochre.400"],
     "on-warning": ["neutral.0", "neutral.850"],
-    "warning-soft": ["ochre.100", "ochre.900"],
-    "warning-soft-hover": ["ochre.200", "ochre.800"],
+    "warning-soft": ["ochre.50", "ochre.950"],
+    "warning-soft-hover": ["ochre.100", "ochre.900"],
     "warning-border": [
       { "token": "neutral.850", "alpha": 0.12 },
       { "token": "neutral.0", "alpha": 0.12 }
