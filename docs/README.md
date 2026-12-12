@@ -2,7 +2,9 @@
 
 [Use Yogurt on web and Zig](using-yogurt.md) · [Live components and brand tokens](../apps/guide/generated/components.html)
 
-Start with the visual direction when composing a screen. Start with a task intent when changing the shared system. Each promise has a paired design and one or more reviewable engineering changes. Product teams can use the current guide while proposed changes move through review.
+Use the [design hierarchy](design-system-rules.md#from-philosophy-to-ui-details) to trace a detail to its purpose and [test whether a separate rule is necessary](design-system-rules.md#when-is-a-separate-rule-necessary) before adding one. See the [repository order](../AGENTS.md#governing-hierarchy--strict-precedence-order), [shared philosophy](../TASTE.md), [product principles](../WHITEPAPER.md#5-six-core-principles) and [system principles](../PRINCIPLES.md#eight-universal-design-principles) for the governing texts.
+
+For Yogurt 2.0, follow the [Flat Matte Atelier specification](engineering/foundations/yogurt-2-0-atelier/spec.md), use the [art direction](design-direction.md) to compose a screen and apply the [UI quality criteria](design-system-rules.md#ui-quality-criteria) to review it. When changing the shared system, find the task intent and paired design below. Check the [decision and evidence status](status.md) before treating a proposal as a requirement.
 
 The [Yogurt skills proposal](engineering/adoption/U19D-guide-and-evaluate-skills/spec.md) covers product decisions, implementation, review, GitHub feedback and evaluating skill quality and model cost.
 

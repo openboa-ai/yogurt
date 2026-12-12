@@ -11,11 +11,15 @@ const fixtureBundle = buildSync({
     contents: `
     import React from 'react';
     import { createRoot } from 'react-dom/client';
-    import { Accordion } from './packages/web/src/controls/advanced.tsx';
+    import { Accordion, DisclosureRow } from './packages/web/src/controls/advanced.tsx';
     import { createYogurtAgent } from './packages/web/src/agent.ts';
     window.disclosureAgent = createYogurtAgent({ allow: step => step.label === 'Focus accordion' && step.action === 'setValue' });
+    const link = <a href="#accordion">Review details 42</a>;
     createRoot(document.getElementById('disclosure-test-root')).render(
-      <Accordion label="Focus accordion" items={[{ id: 'first', title: 'First section', content: <input aria-label="Inside section" /> }]} />
+      <>
+        <Accordion label="Focus accordion" items={[{ id: 'first', title: 'First section', content: <>{link}<br /><input aria-label="Inside section" /></> }]} />
+        <DisclosureRow label="More information">{link}<br />End of details.</DisclosureRow>
+      </>
     );
   `,
   },
@@ -25,6 +29,175 @@ const fixtureBundle = buildSync({
   format: "iife",
   loader: { ".css": "empty", ".module.css": "empty" },
 }).outputFiles[0].text;
+
+async function checkDisclosureFrames(control, reduced) {
+  const samples = await control.evaluate(async (root, reduce) => {
+    const frame = () => new Promise(requestAnimationFrame);
+    const trigger = root.querySelector("button");
+    const bar = trigger.querySelector(".yg-kg-bar-v");
+    const horizontal = trigger.querySelector(".yg-kg-bar-h");
+    const panel = () => root.querySelector(".yg-accordion-content, .yg-disclosure-content");
+    const animations = () => [...bar.getAnimations(), ...(panel()?.getAnimations() ?? [])];
+    const read = () => ({
+      height: panel()?.getBoundingClientRect().height ?? 0,
+      vertical: Number(getComputedStyle(bar).opacity),
+      horizontal:
+        horizontal.getBoundingClientRect().width * Number(getComputedStyle(horizontal).opacity),
+      moving: animations().length,
+      veil: !!root.querySelector(".yg-shutter-veil"),
+    });
+    async function change() {
+      trigger.click();
+      await frame();
+      await frame();
+      if (!reduce) {
+        for (const animation of animations()) {
+          animation.pause();
+          animation.currentTime = animation.effect.getComputedTiming().endTime / 4;
+        }
+      }
+      return read();
+    }
+    async function finish() {
+      for (const animation of animations()) animation.finish();
+      await frame();
+      await frame();
+      return read();
+    }
+
+    const closed = read();
+    const opening = await change();
+    const open = await finish();
+    const closing = await change();
+    const returning = await change();
+    const restored = await finish();
+    await change();
+    const end = await finish();
+    return { closed, opening, open, closing, returning, restored, end };
+  }, reduced);
+  const { closed, opening, open, closing, returning, restored, end } = samples;
+  const label = await control.locator("button").first().innerText();
+  assert.equal(closed.vertical, 1, label);
+  assert.equal(open.vertical, 0, label);
+  assert(open.height > 0, label);
+  assert(closed.horizontal > 0, label);
+  for (const sample of Object.values(samples)) {
+    assert.equal(sample.horizontal, closed.horizontal, `${label} horizontal stroke moved`);
+  }
+  assert.equal(restored.height, open.height, label);
+  assert.equal(restored.vertical, 0, label);
+  assert.equal(end.height, 0, label);
+  assert.equal(end.vertical, 1, label);
+  if (reduced) {
+    assert(
+      Object.values(samples).every((sample) => !sample.veil),
+      label,
+    );
+    assert.deepEqual(opening, open, label);
+    assert.deepEqual(closing, closed, label);
+    assert.deepEqual(returning, open, label);
+    assert.equal(opening.moving + closing.moving + returning.moving, 0, label);
+    return;
+  }
+  for (const sample of [opening, closing]) {
+    assert(sample.height > 0 && sample.height < open.height, `${label} panel skipped travel`);
+    assert(sample.vertical > 0 && sample.vertical < 1, `${label} glyph skipped travel`);
+  }
+  assert(
+    returning.height > closing.height && returning.height < open.height,
+    `${label} reopen jumped`,
+  );
+  assert(returning.vertical < closing.vertical && returning.vertical > 0, `${label} glyph jumped`);
+}
+
+async function checkDisclosureInk(control) {
+  const result = await control.evaluate(async (root) => {
+    const trigger = root.querySelector("button");
+    const veil = () => root.querySelector(".yg-shutter-veil");
+    const ranges = () =>
+      [...(CSS.highlights.get("yg-incoming") ?? [])].filter((r) => root.contains(r.startContainer));
+    const frame = () => new Promise(requestAnimationFrame);
+    async function until(condition) {
+      const deadline = performance.now() + 1500;
+      do {
+        await frame();
+        if (condition()) return;
+      } while (performance.now() < deadline);
+      throw new Error(`${trigger.textContent} missed an ink phase`);
+    }
+
+    trigger.click();
+    await until(() => ranges().length > 0);
+    const first = veil();
+    const firstRanges = ranges();
+    const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+    const singleSlots = firstRanges.every((range) => {
+      const text = range.toString();
+      return text.trim() && Array.from(graphemes.segment(text)).length === 1;
+    });
+    const foreground = getComputedStyle(root.querySelector("a"), "::highlight(yg-incoming)").color;
+    trigger.click();
+    await frame();
+    const cleared =
+      !first.isConnected && firstRanges.every((r) => !CSS.highlights.get("yg-incoming")?.has(r));
+
+    trigger.click();
+    await until(() => ranges().length > 0);
+    root.querySelector("a").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    await frame();
+    const releasedOnInput = !veil() && !ranges().length;
+    trigger.click();
+    await frame();
+    trigger.click();
+    await until(() => ranges().length > 0);
+    const canvas = veil();
+    const link = root.querySelector("a");
+    const passesPointer = getComputedStyle(canvas).pointerEvents === "none";
+    let painted = false;
+    let inGap = false;
+    let stable = true;
+    await until(() => {
+      if (!canvas.isConnected) return true;
+      const { width, height } = canvas;
+      const pixels = canvas.getContext("2d").getImageData(0, 0, width, height).data;
+      // Both fixture lines end before the final quarter of the content box.
+      for (let i = 3; i < pixels.length; i += 4) {
+        if (!pixels[i]) continue;
+        painted = true;
+        if (Math.floor(i / 4) % width >= width * 0.75) inGap = true;
+      }
+      stable &&= link.isConnected && link.textContent === "Review details 42";
+      return false;
+    });
+    return {
+      singleSlots,
+      foreground,
+      cleared,
+      passesPointer,
+      releasedOnInput,
+      painted,
+      inGap,
+      stable,
+      pending: ranges().length,
+    };
+  });
+  assert.deepEqual(result, {
+    singleSlots: true,
+    foreground: "rgba(0, 0, 0, 0)",
+    cleared: true,
+    passesPointer: true,
+    releasedOnInput: true,
+    painted: true,
+    inGap: false,
+    stable: true,
+    pending: 0,
+  });
+  await control.getByRole("link", { name: "Review details 42" }).focus();
+  await control.getByRole("button").press("Enter");
+  await control
+    .locator(".yg-accordion-content, .yg-disclosure-content")
+    .waitFor({ state: "hidden" });
+}
 
 (async () => {
   const browser = await chromium.launch({ channel: "chrome" });
@@ -37,7 +210,31 @@ const fixtureBundle = buildSync({
       await page.goto(`${gallery}#accordion`);
       const accordion = page.locator('.specimen[data-component="accordion"]');
       const button = accordion.getByRole("button", { name: "Who can open this view?" });
+      await page.keyboard.press("Tab");
       await button.focus();
+      const focus = await button.evaluate(async (el) => {
+        const mark = el.querySelector(".yg-kinetic-glyph");
+        await Promise.all(mark.getAnimations().map((a) => a.finished));
+        return [
+          el.matches(":focus-visible"),
+          getComputedStyle(el).boxShadow,
+          getComputedStyle(mark).backgroundColor,
+          getComputedStyle(mark).color,
+        ];
+      });
+      assert.equal(focus[0], true);
+      assert.equal(focus[1], "none");
+      assert.notEqual(focus[2], "rgba(0, 0, 0, 0)");
+      assert.notEqual(focus[2], focus[3]);
+      assert(
+        await accordion
+          .locator(".yg-accordion > *")
+          .evaluateAll(
+            (items) =>
+              items.length > 0 &&
+              items.every((el) => getComputedStyle(el).borderBottomWidth === "0px"),
+          ),
+      );
       await page.keyboard.press("Enter");
       assert.equal(await button.getAttribute("aria-expanded"), "true");
       const panel = accordion.locator(".yg-accordion-content").first();
@@ -91,6 +288,14 @@ const fixtureBundle = buildSync({
       const fixture = page.locator("#disclosure-test-root");
       const fixtureButton = fixture.getByRole("button", { name: "First section" });
       await fixtureButton.waitFor();
+      for (const reduced of [false, true]) {
+        await page.emulateMedia({ reducedMotion: reduced ? "reduce" : "no-preference" });
+        await checkDisclosureFrames(fixture.locator(".yg-accordion"), reduced);
+        await checkDisclosureFrames(fixture.locator(".yg-disclosure"), reduced);
+      }
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await checkDisclosureInk(fixture.locator(".yg-accordion"));
+      await checkDisclosureInk(fixture.locator(".yg-disclosure"));
       await page.waitForFunction(() =>
         window.disclosureAgent?.snapshot().some((item) => item.label === "Focus accordion"),
       );
@@ -136,8 +341,38 @@ const fixtureBundle = buildSync({
         await skeleton.evaluate((node) => getComputedStyle(node).animationName),
         "yg-skeleton-breathe",
       );
+      const band = () =>
+        skeleton.evaluate((node) => {
+          const pass = getComputedStyle(node, "::after");
+          return [pass.animationName, pass.maskImage !== "none", getComputedStyle(node).overflow];
+        });
+      assert.deepEqual(await band(), ["yg-line-pass", true, "hidden"]);
+      assert.equal(await skeleton.locator("svg").count(), 0);
       await page.emulateMedia({ reducedMotion: "reduce" });
       assert.equal(await skeleton.evaluate((node) => getComputedStyle(node).animationName), "none");
+      assert.deepEqual((await band()).slice(0, 2), ["none", false]);
+      assert.notEqual(await skeleton.evaluate((node) => getComputedStyle(node).maskImage), "none");
+      await page.emulateMedia({ forcedColors: "active" });
+      assert.equal(await skeleton.evaluate((node) => getComputedStyle(node).maskImage), "none");
+      await page.emulateMedia({ forcedColors: "none" });
+      await page.goto(`${gallery}#spinner`);
+      const busy = page.locator('.specimen .yg-loading[role="status"]').first();
+      await busy.waitFor();
+      assert.equal(await busy.getAttribute("aria-label"), "Loading reviews");
+      const phases = () =>
+        busy.evaluate((node) =>
+          node
+            .getAnimations({ subtree: true })
+            .map((a) => a.animationName)
+            .sort(),
+        );
+      assert.deepEqual(await phases(), []);
+      const bounds = await busy.boundingBox();
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      assert.deepEqual(await phases(), ["yg-optical-open", "yg-optical-open", "yg-optical-stem"]);
+      assert.deepEqual(await busy.boundingBox(), bounds);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      assert.deepEqual(await phases(), []);
       await page.close();
     }
     console.log("Accordion, disclosure and skeleton motion verified at 320 and 1440 px.");

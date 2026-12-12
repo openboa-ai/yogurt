@@ -35,7 +35,9 @@ import {
 } from "@ui-sdk/react/tree";
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { cssVars, cx, Icon, type IconName, type Option } from "../foundation/foundation.js";
+import { InkArrival } from "../foundation/ink-arrival.js";
 import { Button, IconButton } from "./actions.js";
+import { KineticGlyph } from "./atelier.js";
 import { Dialog, Disclosure, DisclosureRow } from "./layers.js";
 
 export { Disclosure, DisclosureRow };
@@ -148,7 +150,7 @@ export function Accordion(props: AccordionProps) {
               )}
             >
               {item.title}
-              <Icon name="down" size={14} />
+              <KineticGlyph variant="plus" />
             </AccordionTrigger>
           </AccordionHeader>
           <AccordionPanel
@@ -162,7 +164,11 @@ export function Accordion(props: AccordionProps) {
               />
             )}
           >
-            <div className="yg-accordion-inner">{item.content}</div>
+            {({ open }) => (
+              <InkArrival active={open} className="yg-accordion-inner">
+                {item.content}
+              </InkArrival>
+            )}
           </AccordionPanel>
         </AccordionItem>
       ))}
@@ -196,18 +202,22 @@ export function ContextMenu({
           <div {...props} aria-hidden={!state.open || undefined} inert={!state.open} />
         )}
       >
-        {items.map((item) => (
-          <MenuItem
-            key={item.id}
-            value={item.id}
-            label={item.label}
-            disabled={item.disabled}
-            render={<SDKButton type="button" />}
-            onSelect={() => onSelect(item.id)}
-          >
-            {item.label}
-          </MenuItem>
-        ))}
+        {({ open }) => (
+          <InkArrival active={open}>
+            {items.map((item) => (
+              <MenuItem
+                key={item.id}
+                value={item.id}
+                label={item.label}
+                disabled={item.disabled}
+                render={<SDKButton type="button" />}
+                onSelect={() => onSelect(item.id)}
+              >
+                {item.label}
+              </MenuItem>
+            ))}
+          </InkArrival>
+        )}
       </MenuContent>
     </Menu>
   );
@@ -306,41 +316,43 @@ export function Command({
         {inline && shown.some((item) => !item.disabled) && (
           <span className="yg-inline-command-marker" aria-hidden="true" />
         )}
-        {items.map((item) => (
-          <CommandItem
-            key={item.id}
-            value={item.id}
-            label={item.label}
-            disabled={item.disabled}
-            shortcut={inline && open && item.shortcut ? `alt+${item.shortcut}` : undefined}
-            aria-describedby={!inline && item.hint ? `${panelId}-${item.id}` : undefined}
-          >
-            {({ highlighted }) => (
-              <>
-                {!inline && item.icon && <Icon name={item.icon} size={14} />}
-                <span className="yg-command-copy">
-                  <span>{item.label}</span>
-                  {!inline && item.hint && (
-                    <span className="yg-help" id={`${panelId}-${item.id}`}>
-                      {item.hint}
-                    </span>
-                  )}
-                </span>
-                {inline && item.shortcut ? (
-                  <span aria-hidden="true">
-                    <kbd title={`Alt + ${item.shortcut}`}>{item.shortcut}</kbd>
+        <InkArrival active={open}>
+          {items.map((item) => (
+            <CommandItem
+              key={item.id}
+              value={item.id}
+              label={item.label}
+              disabled={item.disabled}
+              shortcut={inline && open && item.shortcut ? `alt+${item.shortcut}` : undefined}
+              aria-describedby={!inline && item.hint ? `${panelId}-${item.id}` : undefined}
+            >
+              {({ highlighted }) => (
+                <>
+                  {!inline && item.icon && <Icon name={item.icon} size={14} />}
+                  <span className="yg-command-copy">
+                    <span>{item.label}</span>
+                    {!inline && item.hint && (
+                      <span className="yg-help" id={`${panelId}-${item.id}`}>
+                        {item.hint}
+                      </span>
+                    )}
                   </span>
-                ) : (
-                  highlighted && (
+                  {inline && item.shortcut ? (
                     <span aria-hidden="true">
-                      <kbd>↵</kbd>
+                      <kbd title={`Alt + ${item.shortcut}`}>{item.shortcut}</kbd>
                     </span>
-                  )
-                )}
-              </>
-            )}
-          </CommandItem>
-        ))}
+                  ) : (
+                    highlighted && (
+                      <span aria-hidden="true">
+                        <kbd>↵</kbd>
+                      </span>
+                    )
+                  )}
+                </>
+              )}
+            </CommandItem>
+          ))}
+        </InkArrival>
       </CommandList>
       <CommandEmpty className="yg-help">No matching commands</CommandEmpty>
     </SDKCommand>
@@ -438,15 +450,17 @@ export function Navbar(props: NavbarProps) {
           data-orientation="horizontal"
           data-expanded={props.expanded}
         >
-          {props.destinations.map((item) => (
-            <Link
-              key={item.id}
-              href={item.href}
-              aria-current={item.id === props.current ? (props.currentKind ?? "page") : undefined}
-            >
-              {item.label}
-            </Link>
-          ))}
+          <InkArrival active={sectionsOpen} skipInitial className="yg-navbar-links">
+            {props.destinations.map((item) => (
+              <Link
+                key={item.id}
+                href={item.href}
+                aria-current={item.id === props.current ? (props.currentKind ?? "page") : undefined}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </InkArrival>
         </nav>
         <div className="yg-navbar-actions">
           <IconButton
@@ -501,6 +515,11 @@ export function Calendar({ label, value, min, max, onValueChange, className }: D
     <SDKCalendar
       aria-label={label}
       className={cx("yg-calendar", className)}
+      onFocusCapture={({ currentTarget, target }) => {
+        if (currentTarget.scrollWidth > currentTarget.clientWidth) {
+          target.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
+      }}
       value={selected}
       defaultMonth={(selected ?? minDate)?.slice(0, 7)}
       min={minDate}

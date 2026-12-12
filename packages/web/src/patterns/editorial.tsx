@@ -2,8 +2,10 @@
 import { AvatarFallback, AvatarImage, Avatar as SDKAvatar } from "@ui-sdk/react/avatar";
 import { type ReactNode, useId, useState } from "react";
 import { CopyButton } from "../controls/actions.js";
+import { KineticGlyph } from "../controls/atelier.js";
 import { Badge } from "../controls/feedback.js";
 import { cssVars, cx, type Density, Heading, Icon, type Tone } from "../foundation/foundation.js";
+import { DetailInk } from "./detail-ink.js";
 
 type Content = { children: ReactNode };
 type NamedSection = Content & {
@@ -101,7 +103,7 @@ export function PageHeader({
 export function Spinner({ label = "Loading" }: { label?: string }) {
   return (
     <span className="yg-loading" role="status" aria-label={label}>
-      <span className="yg-spinner" aria-hidden="true" />
+      <KineticGlyph variant="asterisk" className="yg-spinner" />
     </span>
   );
 }
@@ -200,16 +202,20 @@ export function Trace({ label, events }: { label: string; events: TraceEvent[] }
           const stepIndex = e.index ?? String(i + 1).padStart(2, "0");
           return (
             <li key={e.id}>
-              <details>
-                <summary>
-                  <span className="yg-trace-index">{stepIndex}</span>
-                  <span className="yg-trace-title">{e.title}</span>
-                  {e.latency && <span className="yg-trace-latency">{e.latency}</span>}
-                  {state && <Badge tone={state.tone}>{state.label}</Badge>}
-                  <Icon name="down" size={14} />
-                </summary>
-                <div>{e.detail}</div>
-              </details>
+              <DetailInk
+                reveal={typeof e.detail === "string" && (!e.state || e.state === "complete")}
+                summary={
+                  <summary>
+                    <span className="yg-trace-index">{stepIndex}</span>
+                    <span className="yg-trace-title">{e.title}</span>
+                    {e.latency && <span className="yg-trace-latency">{e.latency}</span>}
+                    {state && <Badge tone={state.tone}>{state.label}</Badge>}
+                    <Icon name="down" size={14} />
+                  </summary>
+                }
+              >
+                {e.detail}
+              </DetailInk>
             </li>
           );
         })}

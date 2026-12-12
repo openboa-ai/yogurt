@@ -81,27 +81,27 @@
   },
   {
     "id": "select",
-    "treatment": "Enter near the trigger and commit the value, trigger label and selected option together. Recover focus immediately on dismiss.",
+    "treatment": "Reveal option labels once at the trigger. Keep the value and check visible. Commit selection and recover focus on dismissal.",
     "role": "Layer"
   },
   {
     "id": "combobox",
-    "treatment": "Update the active suggestion under the keyboard while keeping focus and identity consistent with the input.",
+    "treatment": "Reveal suggestions once when the list opens. Keep the input steady and restore all labels on typing or navigation.",
     "role": "Layer"
   },
   {
     "id": "checkbox",
-    "treatment": "Set checked state immediately and settle a short mark transition within fixed bounds.",
+    "treatment": "Set checked state immediately. Sweep the Bayer fill inside the box and keep the check or mixed line legible above it.",
     "role": "Selection"
   },
   {
     "id": "radio-group",
-    "treatment": "Update the true selection on the input and settle the indicator in place without shifting option labels.",
+    "treatment": "Update selection immediately. Confine the Bayer fill to the changing radio faces and keep the dot clear and labels steady.",
     "role": "Selection"
   },
   {
     "id": "switch",
-    "treatment": "Move the thumb toward its actual checked position. Rapid reversal follows the newest value.",
+    "treatment": "Move the Bayer edge and thumb on the same curve. Reverse from the visible position and settle to a uniform track at either end.",
     "role": "Selection"
   },
   {
@@ -116,7 +116,7 @@
   },
   {
     "id": "tabs",
-    "treatment": "Activate the tab and panel together. Move only the selected marker and preserve valid keyboard focus.",
+    "treatment": "Activate the tab and panel together. Carry a Bayer edge on the moving solid marker and resolve incoming text in place. Sweep the background only where the paint changed.",
     "role": "Selection"
   },
   {
@@ -131,17 +131,17 @@
   },
   {
     "id": "action-menu",
-    "treatment": "Open close to the trigger with a short edge-origin entrance. Escape and selection close with immediate focus recovery.",
+    "treatment": "Open from the trigger with a short Bayer edge. Resolve the labels once. Preserve check marks and return focus on selection or Escape.",
     "role": "Layer"
   },
   {
     "id": "popover",
-    "treatment": "Make the relationship to its anchor visible with a restrained entrance and an opaque, readable surface.",
+    "treatment": "Reveal an opaque surface from its anchor. Resolve incoming text in place until the first interaction.",
     "role": "Layer"
   },
   {
     "id": "dialog",
-    "treatment": "Introduce the focused layer briefly, put focus in immediately and restore a valid return target on close.",
+    "treatment": "Resolve the heading while the layer opens. Focus immediately, keep actions readable and return focus on dismissal.",
     "role": "Layer"
   },
   {
@@ -181,7 +181,7 @@
   },
   {
     "id": "skeleton",
-    "treatment": "Reserve the final content footprint with a steady placeholder.",
+    "treatment": "Reserve the final content footprint. Pass a restrained Bayer pattern through the placeholder lines and keep their geometry fixed.",
     "role": "Outcome"
   },
   {
@@ -266,7 +266,7 @@
   },
   {
     "id": "input-otp",
-    "treatment": "Track the actual caret and filled slots from a single input. Commit typing, paste and deletion immediately.",
+    "treatment": "Track one input's caret and show edits immediately. Only the active slot gets a Bayer fill as the plus sign contracts to a focus point.",
     "role": "Field"
   },
   {
@@ -281,17 +281,17 @@
   },
   {
     "id": "accordion",
-    "treatment": "Reveal content from the heading and preserve valid focus. Rapid reversal follows the latest expanded set.",
+    "treatment": "Resolve the incoming words as the panel opens. Keep the heading steady, preserve focus and follow the latest expanded set on reversal.",
     "role": "Layer"
   },
   {
     "id": "context-menu",
-    "treatment": "Anchor to the clicked item or keyboard target and dismiss with immediate focus recovery.",
+    "treatment": "Resolve incoming labels at the pointer or keyboard anchor. Restore labels on navigation and focus on dismissal.",
     "role": "Layer"
   },
   {
     "id": "navbar",
-    "treatment": "Keep the page label and actions steady. Locate the press or selection feedback at the actual action.",
+    "treatment": "Keep the page label and actions steady. Reveal compact navigation labels only on opening.",
     "role": "Selection"
   },
   {
@@ -316,7 +316,7 @@
   },
   {
     "id": "sidebar-layout",
-    "treatment": "Coordinate drawer or rail movement from its anchor while keeping the reading inset, scroll and focus valid.",
+    "treatment": "Coordinate drawer or rail movement from its anchor. Resolve newly opened submenu labels without disturbing the reading inset, scroll or focus.",
     "role": "Composition"
   },
   {
@@ -372,7 +372,7 @@
   {
     "id": "command",
     "role": "Layer",
-    "treatment": "Open modal or inline command surface cleanly and track highlighted option immediately."
+    "treatment": "Resolve command labels once on opening. Keep shortcuts readable and track the highlighted option immediately while filtering."
   },
   {
     "id": "diff-viewer",
@@ -402,7 +402,7 @@
   {
     "id": "task-list",
     "role": "Outcome",
-    "treatment": "Track active step progress and animate verified checkmarks on completion."
+    "treatment": "Track progress and animate verified checkmarks. Resolve child labels on reopen and keep failures immediately readable."
   },
   {
     "id": "kinetic-glyph",
@@ -447,7 +447,7 @@
   {
     "id": "execution-timeline",
     "role": "Outcome",
-    "treatment": "Append observed tool steps in order, reveal stdout on demand, and hold HonestRealityTray still on stream loss."
+    "treatment": "Append observed steps in order. Resolve newly disclosed descriptions while keeping output and errors readable. Hold HonestRealityTray still on stream loss."
   },
   {
     "id": "provenance-badge",

@@ -152,7 +152,13 @@ async function checkStudioRubric(browser, origin) {
           sendBg: getComputedStyle(send).backgroundColor,
           sendRadius: getComputedStyle(send).borderRadius,
           approveBg: getComputedStyle(approve).backgroundColor,
-          approveRadius: getComputedStyle(approve).borderRadius,
+          approveFace: {
+            radius: getComputedStyle(approve).borderRadius,
+            clip: getComputedStyle(approve).backgroundClip,
+            inline: getComputedStyle(approve).borderInlineStartWidth,
+            block: getComputedStyle(approve).borderBlockStartWidth,
+            height: approve.clientHeight,
+          },
         };
       });
       assert.equal(
@@ -170,9 +176,10 @@ async function checkStudioRubric(browser, origin) {
         inverseRgb,
         `J-STU-02 (${appearance}) Approve brief must use unified brand blue, distinct from monochrome Send`,
       );
-      assert.equal(
-        btnColors.approveRadius,
-        "2px",
+      // Subtract the hit inset on each axis to measure the 2px painted corner.
+      assert.deepEqual(
+        btnColors.approveFace,
+        { radius: "2px / 4px", clip: "padding-box", inline: "0px", block: "2px", height: 20 },
         `J-STU-02 (${appearance}) Approve brief compact button must use 2px flat-matte geometry`,
       );
 
@@ -519,8 +526,8 @@ async function checkRecipesRubric(browser, origin) {
     assert.equal(al.bw, "0px", "J-REC-05 borderless tonal folio");
     assert.equal(al.radius, "4px", "J-REC-05 framed root 4px flat-matte radius");
     assert(
-      al.searchH >= 27 && al.searchH <= 32 && al.selectH >= 27 && al.selectH <= 32,
-      `J-REC-05 filters 28-32px (${JSON.stringify(al)})`,
+      al.searchH === 24 && al.selectH === 24,
+      `J-REC-05 compact filters 24px (${JSON.stringify(al)})`,
     );
 
     // J-REC-06: attention-inbox (badge cap <= 1/row & Receipt heading hierarchy)
@@ -677,7 +684,7 @@ async function checkRecipesRubric(browser, origin) {
       };
     });
     assert(ol.offset <= 88, `J-REC-10 header offset <= 88px (got ${ol.offset}px)`);
-    assert.equal(ol.runH, 28, `J-REC-10 Run now 28px (got ${ol.runH}px)`);
+    assert.equal(ol.runH, 24, `J-REC-10 compact Run now 24px (got ${ol.runH}px)`);
 
     // J-REC-11: project-access
     await page.goto(`${origin}/patterns/project-access`);
@@ -716,12 +723,12 @@ async function checkRecipesRubric(browser, origin) {
         mRow: Math.round(mRow),
       };
     });
-    assert.deepEqual(pa.inviteH, [32, 32, 32], `J-REC-11 invite heights (${JSON.stringify(pa)})`);
+    assert.deepEqual(pa.inviteH, [28, 28, 28], `J-REC-11 invite heights (${JSON.stringify(pa)})`);
     assert(pa.bottomDiff <= 1.5, `J-REC-11 invite bottom alignment (${JSON.stringify(pa)})`);
     assert.equal(pa.ownerTone, "neutral", `J-REC-11 Owner badge neutral (${JSON.stringify(pa)})`);
     assert(
-      Math.abs(pa.mSel - 28) <= 1 && Math.abs(pa.mMenu - 28) <= 1,
-      `J-REC-11 member controls 28px (${JSON.stringify(pa)})`,
+      Math.abs(pa.mSel - 24) <= 1 && Math.abs(pa.mMenu - 24) <= 1,
+      `J-REC-11 member controls 24px (${JSON.stringify(pa)})`,
     );
     assert(pa.mRow <= 48, `J-REC-11 member row <= 48px (${JSON.stringify(pa)})`);
 
@@ -869,7 +876,7 @@ async function checkGuideRubric(browser, origin) {
       brand.h1Fs >= 40 && brand.h1Fs <= 84,
       `J-GUI-02 hero h1 40-84px (${JSON.stringify(brand)})`,
     );
-    assert.equal(brand.primaryH, 32, `J-GUI-02 primary CTA 32px (${JSON.stringify(brand)})`);
+    assert.equal(brand.primaryH, 28, `J-GUI-02 primary CTA 28px (${JSON.stringify(brand)})`);
     assert.equal(brand.primaryTone, "brand", "J-GUI-02 primary CTA brand");
     assert.equal(brand.secondaryEmph, "soft", "J-GUI-02 secondary CTA soft");
     assert(brand.bodyGap <= 40, `J-GUI-08 brand body gap <= 40px (${JSON.stringify(brand)})`);
@@ -910,7 +917,7 @@ async function checkGuideRubric(browser, origin) {
     if (cat.chipRadius)
       assert.equal(cat.chipRadius, "999px", `J-GUI-03 chip radius 999px (${cat.chipRadius})`);
     assert(
-      cat.text.includes("32 px high · 3 px flat-matte"),
+      cat.text.includes("28 px high · 3 px flat-matte"),
       "J-GUI-04 Button live specimen label matches brand.json",
     );
     assert(
@@ -1200,6 +1207,35 @@ async function checkCoreAndTouchRubric(browser) {
       );
       assert(h >= 43.5, `J-CORE-14 touch target ${hash} (${sel}) must be >= 44px (got ${h})`);
     }
+    await touchPage.setViewportSize({ width: 320, height: 844 });
+    await touchPage.goto(`${componentsUrl}#command-bar`);
+    const bar = touchPage.locator(".specimen .yg-command-bar").first();
+    const input = bar.getByRole("textbox", { name: "Executive command" });
+    await input.fill("Review file 42");
+    assert(
+      await input.evaluate((field) => field.scrollWidth <= field.clientWidth),
+      "the entire short command stays readable beside the mode and submit controls",
+    );
+    assert(
+      await bar.evaluate((form) => {
+        const bounds = form.getBoundingClientRect();
+        const controls = form.querySelectorAll(
+          ":scope > button, :scope > input, button.yg-command-bar-mode",
+        );
+        return [...controls].every((control) => {
+          const box = control.getBoundingClientRect();
+          return (
+            box.width >= 44 &&
+            box.height >= 44 &&
+            box.left >= bounds.left &&
+            box.right <= bounds.right
+          );
+        });
+      }),
+      "touch controls stay inside the command bar with at least 44px targets",
+    );
+    await input.press("Enter");
+    assert.equal(await input.inputValue(), "", "Enter submits the command after reflow");
   } finally {
     await touchCtx.close();
   }

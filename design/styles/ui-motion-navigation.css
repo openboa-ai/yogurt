@@ -20,6 +20,29 @@
     min-inline-size: 0;
     overflow-wrap: break-word;
   }
+  .yg-breadcrumb .yg-link {
+    color: var(--yg-muted);
+    text-decoration-color: var(--yg-border-strong);
+  }
+  @media (hover: hover) {
+    .yg-breadcrumb .yg-link:hover {
+      color: var(--yg-text);
+      text-decoration-color: currentColor;
+    }
+  }
+  .yg-breadcrumb .yg-link:active {
+    color: var(--yg-inverse);
+    text-decoration-color: currentColor;
+  }
+  @media (pointer: coarse) {
+    .yg-breadcrumb .yg-link {
+      display: grid;
+      place-items: center;
+      min-inline-size: var(--yg-size-touch);
+      min-block-size: var(--yg-size-touch);
+      overflow-wrap: break-word;
+    }
+  }
   .yg-breadcrumb:dir(rtl) .yg-icon,
   .yg-navbar:dir(rtl) > .yg-icon-button:first-child .yg-icon { rotate: 180deg; }
   .yg-navigation-menu li > button[data-state="open"] { background: var(--yg-field); }
@@ -61,7 +84,7 @@
     }
   }
 
-  .yg-tabs .yg-selection-marker {
+  .yg-tabs [role="tablist"] > .yg-selection-marker {
     transition: none;
     --yg-selection-x: var(--active-tab-left, 0px);
     --yg-selection-y: var(--active-tab-top, 0px);
@@ -81,19 +104,40 @@
     transition: none;
   }
 
-  .yg-tabs [role="tab"] { min-block-size: var(--yg-size-regular); }
-  .yg-tabs [role="tab"]:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
+  /* Subtract just the two moving fronts. The center stays solid and the
+     labels are siblings of the masked face, so their ink never breaks up. */
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    @supports (mask-composite: exclude) {
+      .yg-tabs[data-presentation="pill"] .yg-selection-marker[data-moving],
+      .yg-segment > .yg-selection-marker,
+      .yg-coordinate-rail-carriage {
+        --yg-edge-band: calc(16 * var(--yg-cell-detail));
+        /* Keep a low-contrast version of the grain behind the letter strokes. */
+        --yg-ink-band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3Crect width='1' height='1' opacity='.78'/%3E%3C/svg%3E");
+        mask-image: var(--yg-ink-band), var(--yg-solid-mask), var(--yg-bayer-band), var(--yg-bayer-band);
+        mask-size: 100% var(--boa-space-12), 100% 100%, auto calc(4 * var(--yg-cell-detail)), auto calc(4 * var(--yg-cell-detail));
+        mask-repeat: no-repeat, no-repeat, repeat-y, repeat-y;
+        mask-position: center, center,
+          calc(var(--yg-edge-left, 0px) - var(--yg-edge-band)) top,
+          calc(100% + var(--yg-edge-band) - var(--yg-edge-right, 0px)) top;
+        mask-composite: add, exclude, add;
+      }
+    }
   }
+
+  .yg-tabs [role="tab"] { min-block-size: var(--yg-size-regular); }
   .yg-segment > button:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
     position: relative;
     z-index: 1;
   }
 
   @media (forced-colors: none) {
+    .yg-tabs[data-presentation] [role="tab"]:focus-visible,
+    .yg-segment > button:focus-visible,
+    .yg-nav-list a:focus-visible {
+      outline: none;
+      box-shadow: var(--yg-keyboard-focus);
+    }
     .yg-selection-marker[data-ready] {
       display: block;
     }
@@ -111,31 +155,32 @@
   .yg-segment > button[data-state="on"] { color: var(--yg-text); }
 
   @media (forced-colors: active) {
+    .yg-tabs [role="tab"]:focus-visible,
+    .yg-segment > button:focus-visible {
+      outline: var(--boa-stroke-focus) solid Highlight;
+      outline-offset: -2px;
+    }
     .yg-tabs [role="tab"][aria-selected="true"] {
       text-decoration: underline;
       text-underline-offset: var(--boa-space-2);
     }
   }
 
-  .yg-sidebar-layout[data-panel="rail"] {
-    --yg-sidebar-track: minmax(0, 52px);
-  }
-
   @media (prefers-reduced-motion: no-preference) {
+    .yg-breadcrumb .yg-link {
+      transition: color var(--yg-motion-press), text-decoration-color var(--yg-motion-press);
+    }
     .yg-menu-bar > button, .yg-navigation-menu li > button {
       transition: background-color var(--yg-motion-settle), color var(--yg-motion-settle);
     }
-    .yg-navigation-menu li > button > .yg-icon { transition: rotate var(--yg-motion-layer); }
-    .yg-tabs [role="tabpanel"]:not([hidden]) {
-      animation: yg-section-arrive var(--yg-change) var(--yg-settle);
-    }
+    .yg-navigation-menu li > button > .yg-icon { transition: rotate var(--yg-motion-expand); }
   }
 
   @keyframes yg-section-arrive {
     from { translate: 0 var(--boa-space-4); }
   }
 
-  /* The pill is the shared resting and selected presentation. */
+  /* The rail and traveling face use concentric corners at the shared inset. */
   .yg-tabs[data-presentation="pill"] [role="tablist"] {
     box-sizing: border-box;
     flex-wrap: nowrap;
@@ -144,16 +189,16 @@
     scrollbar-width: none;
     gap: 0;
     padding: var(--yg-tab-pill-padding);
-    border-radius: var(--yg-radius-pill);
+    border-radius: var(--yg-radius-panel);
     background: var(--yg-surface);
     border: 0;
   }
   .yg-tabs[data-presentation="pill"] [role="tablist"]::-webkit-scrollbar { display: none; }
   .yg-tabs[data-presentation="pill"] [role="tab"] {
     flex: none;
-    min-block-size: 26px;
-    padding: 3px clamp(10px, 2vi, var(--yg-inset-regular));
-    border-radius: var(--yg-radius-pill);
+    min-block-size: var(--yg-tab-pill-height);
+    padding: var(--boa-space-2) var(--yg-inset-regular);
+    border-radius: var(--yg-radius-small);
     white-space: nowrap;
     font: var(--yg-font-label);
   }
@@ -171,21 +216,48 @@
     background: color-mix(in srgb, var(--yg-on-inverse) 18%, transparent);
     color: var(--yg-on-inverse);
   }
-  .yg-tabs[data-presentation="pill"] .yg-selection-marker {
+  .yg-tabs[data-presentation="pill"] > [role="tablist"] > .yg-selection-marker {
     border: 0;
-    border-radius: var(--yg-radius-pill);
+    border-radius: var(--yg-radius-small);
     background: var(--yg-inverse);
   }
   @media (forced-colors: none) {
+    /* Touch retains the same outer hit box as other actions. */
+    @media (pointer: coarse) {
+      .yg-tabs[data-presentation="pill"] [role="tablist"] {
+        background: transparent;
+      }
+      .yg-tabs[data-presentation="pill"] [role="tablist"]::before {
+        content: "";
+        position: absolute;
+        z-index: -2;
+        inset: var(--yg-button-touch-face-inset) 0;
+        border-radius: inherit;
+        background: var(--yg-surface);
+        pointer-events: none;
+      }
+      .yg-tabs[data-presentation="pill"] [role="tablist"] > :is([role="tab"], .yg-selection-marker) {
+        border-block: var(--yg-button-touch-face-inset) solid transparent;
+        border-radius: var(--yg-radius-small) / calc(var(--yg-radius-small) + var(--yg-button-touch-face-inset));
+        background-clip: padding-box;
+      }
+    }
+    /* One moving fill. Keep every letter readable as it passes. */
+    .yg-tabs[data-presentation="pill"] [role="tablist"] > .yg-selection-marker[data-ready] ~ [role="tab"] {
+      transition-property: background-color;
+    }
+    .yg-tabs[data-presentation="pill"] [role="tablist"] > .yg-selection-marker[data-moving] ~ [role="tab"] {
+      transition: none;
+      background: transparent;
+      color: color-mix(in srgb, var(--boa-color-neutral-0) 86%, transparent);
+      mix-blend-mode: difference;
+    }
+    .yg-tabs[data-presentation="pill"] .yg-selection-marker[data-moving] ~ [role="tab"] .yg-segment-count {
+      background: transparent;
+      color: inherit;
+    }
     .yg-tabs[data-presentation="pill"] [role="tablist"]:has(> .yg-selection-marker[data-ready]) > [aria-selected="true"] {
       background: transparent;
-    }
-  }
-
-  @media (forced-colors: none) {
-    .yg-tabs[data-presentation="pill"] [role="tab"]:focus-visible {
-      outline: none;
-      box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
     }
   }
 }

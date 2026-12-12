@@ -26,8 +26,8 @@ const assert = require("node:assert/strict");
       const links = await related.getByRole("link").all();
       assert.equal(links.length, 5);
       const targets = [
-        ["Copy", "motion-copy-button"],
-        ["Hold to confirm", "motion-hold-button"],
+        ["Copy", "copy-button"],
+        ["Hold to confirm", "hold-button"],
         ["IconButton", "icon-button"],
         ["ActionMenu", "action-menu"],
         ["ConfirmDialog", "confirm-dialog"],

@@ -64,6 +64,7 @@ const bundle = buildSync({
           { id: "c2", label: "telemetry-cache", kind: "memory", tokens: 5000, stale: true },
         ]);
         const [limit, setLimit] = useState(80);
+        const [sessionLimit, setSessionLimit] = useState(100);
         const [autoContinue, setAutoContinue] = useState(false);
         const [receipt, setReceipt] = useState(null);
         const [holdDialogOpen, setHoldDialogOpen] = useState(false);
@@ -130,12 +131,14 @@ const bundle = buildSync({
 
               <StreamingReply
                 format="markdown"
+                active
                 value={"## Verification summary\\nPolicy checks completed."}
                 status="interrupted"
                 provenance={{ source: "Worker-02", asOf: "14:01 UTC" }}
                 onResume={() => setResumed((n) => n + 1)}
               />
               <span data-test="resume-count">{resumed}</span>
+              <StreamingReply value="" status="streaming" provenance={{ source: "Test reports" }} />
 
               <DiffViewer
                 diff={SAMPLE_DIFF}
@@ -227,6 +230,17 @@ const bundle = buildSync({
                   onLimitChange={() => {}}
                 />
               </div>
+              <div data-test="adjustable-guardband">
+                <BudgetGuardband
+                  label="Session budget"
+                  used={101}
+                  limit={sessionLimit}
+                  max={120}
+                  unit="tok"
+                  step={10}
+                  onLimitChange={setSessionLimit}
+                />
+              </div>
               <div data-test="nan-guardband">
                 <BudgetGuardband
                   label="Unavailable telemetry guardband"
@@ -286,6 +300,9 @@ const bundle = buildSync({
                   ]}
                   maxTokens={200}
                 />
+              </div>
+              <div data-test="boundary-scope">
+                <ContextScopeBar items={[{ id: "report", label: "Report", tokens: 1001 }]} maxTokens={1000} />
               </div>
               <div data-test="chip-inspect-composer">
                 <Composer
@@ -378,6 +395,11 @@ const bundle = buildSync({
 
     // Structured StreamingReply interrupted + Resume
     await page.getByText("Interrupted — partial output").waitFor();
+    const waiting = page.locator('.yg-streaming-structured[data-status="streaming"]');
+    assert.equal(await waiting.getAttribute("aria-busy"), "true");
+    assert.equal(await waiting.locator(".yg-meta").textContent(), "Streaming response…");
+    const interrupted = page.locator('.yg-streaming-structured[data-status="interrupted"]');
+    assert.equal(await interrupted.getAttribute("aria-busy"), null);
     await page
       .locator(".yg-streaming-structured")
       .first()
@@ -417,6 +439,11 @@ const bundle = buildSync({
     assert.match(await roHunkBar.textContent(), /Accepted/);
 
     // Moment 3: ContextScopeBar token sum + chip removal + SteerComposer preserves draft
+    const boundary = page.locator('[data-test="boundary-scope"]');
+    const weight = boundary.locator(".yg-context-scope-weight");
+    assert.equal(await weight.textContent(), "1,001 / 1,000 tok");
+    assert.equal(await weight.getAttribute("data-over"), "true");
+    assert.equal(await boundary.locator(".yg-context-scope-tok").textContent(), "1,001");
     assert.match(
       await page.locator(".yg-context-scope-weight").first().textContent(),
       /8\.2k \/ 12\.0k tok/,
@@ -445,6 +472,13 @@ const bundle = buildSync({
     assert.equal(await gate.getAttribute("aria-checked"), "true");
 
     const overBudget = page.locator('[data-test="overbudget-guardband"]');
+    const adjustable = page.locator('[data-test="adjustable-guardband"]');
+    const readout = adjustable.locator(".yg-vernier-readout");
+    assert.equal(await readout.textContent(), "100");
+    assert.equal(await adjustable.getByRole("slider").getAttribute("aria-valuenow"), "100");
+    assert.equal(await adjustable.getByRole("button", { name: /Decrease/ }).isDisabled(), true);
+    await adjustable.getByRole("button", { name: /Increase/ }).click();
+    assert.equal(await readout.textContent(), "110");
     const overReadout = await overBudget.locator(".yg-vernier-readout").textContent();
     assert.equal(overReadout?.trim(), "100", "Over-budget ceiling must stay at 100, never 130");
     assert.equal(

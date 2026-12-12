@@ -184,7 +184,7 @@ function CausalShutterExample() {
       <Y.Divider />
       <Y.CausalShutter mode="optical" triggerKey={opticalKey}>
         <Y.Inline justify="between" align="center" gap={12}>
-          <Y.Text variant="help">Diagonal 8-glyph optical curtain (260ms · 0% idle).</Y.Text>
+          <Y.Text variant="help">A diagonal sweep reveals the next record.</Y.Text>
           <Y.Button
             size="compact"
             emphasis="soft"
@@ -196,7 +196,7 @@ function CausalShutterExample() {
       </Y.CausalShutter>
       <Y.CausalShutter mode="dither" triggerKey={ditherKey}>
         <Y.Inline justify="between" align="center" gap={12}>
-          <Y.Text variant="help">4×4 Ordered Bayer halftone wipe (270ms · 0% idle).</Y.Text>
+          <Y.Text variant="help">A fine halftone reveals the next surface.</Y.Text>
           <Y.Button size="compact" emphasis="soft" onClick={() => setDitherKey((prev) => prev + 1)}>
             Bayer wipe
           </Y.Button>

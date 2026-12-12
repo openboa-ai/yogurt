@@ -2,10 +2,10 @@
   .yg-agent-row {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--boa-space-10);
     width: 100%;
     min-block-size: var(--yg-list-row-height);
-    padding: 4px 10px;
+    padding: var(--boa-space-4) var(--yg-list-row-inset);
     color: var(--yg-text);
     background: transparent;
     border: 0;
@@ -16,19 +16,12 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .yg-agent-row { transition: background-color var(--yg-press) var(--yg-settle), box-shadow var(--yg-press) var(--yg-settle); }
-    .yg-agent-row-state { transition: color var(--yg-motion-settle); }
-    .yg-agent-row-new { animation: yg-pagination-arrive var(--yg-motion-indicator) both; }
-    .yg-runtime-preview { animation: yg-section-arrive var(--yg-change) var(--yg-settle) both; }
+    .yg-agent-row { transition: background-color var(--yg-motion-press); }
   }
 
   @media (hover: hover) {
     .yg-agent-row:hover {
       background: var(--yg-hover);
-    }
-
-    .yg-agent-row[aria-current="true"]:hover {
-      background: var(--yg-z-raised);
     }
   }
 
@@ -36,9 +29,13 @@
     background: var(--yg-z-raised);
   }
 
+  .yg-agent-row:active {
+    background: var(--yg-state-active);
+  }
+
   .yg-agent-row:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
+    box-shadow: var(--yg-keyboard-focus);
   }
 
   .yg-agent-row-art,
@@ -56,6 +53,7 @@
 
   .yg-agent-row-copy {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     flex: 1;
     min-inline-size: 0;
     gap: 0;
@@ -64,7 +62,7 @@
   .yg-agent-row-context {
     display: flex;
     align-items: baseline;
-    gap: var(--boa-space-6);
+    gap: var(--boa-space-4);
     min-inline-size: 0;
   }
 
@@ -78,10 +76,13 @@
   .yg-agent-row-signals { flex: none; column-gap: var(--boa-space-4); white-space: nowrap; }
 
   .yg-agent-row-name {
+    min-inline-size: 0;
     font: var(--yg-font-action);
     font-weight: 560;
     letter-spacing: var(--yg-tracking-action);
-    overflow-wrap: break-word;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .yg-agent-row-state,
@@ -116,15 +117,12 @@
   }
 
   .yg-agent-row-time {
-    align-self: flex-start;
-    max-inline-size: 100%;
+    flex: none;
+    max-inline-size: 50%;
     overflow: hidden;
     text-overflow: ellipsis;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-  }
-
-  .yg-agent-row-new {
   }
 
   .yg-agent-workspace,
@@ -289,10 +287,10 @@
   }
 
   .yg-runtime-preview {
-    padding: var(--boa-space-12);
+    padding: var(--yg-inset-regular);
     max-inline-size: 100%;
     overflow: auto;
-    background: var(--yg-surface);
+    background: var(--yg-z-recessed);
     border: 0;
     border-radius: var(--yg-radius-control);
   }
@@ -321,7 +319,7 @@
     justify-content: space-between;
     gap: var(--yg-list-row-gap);
     min-block-size: var(--yg-list-row-height);
-    padding: var(--boa-space-6) var(--yg-list-row-inset);
+    padding-block: var(--boa-space-6);
   }
   .yg-runtime-sample-item + .yg-runtime-sample-item {
     border-block-start: 1px solid var(--yg-border-subtle);
@@ -413,9 +411,13 @@
     color: var(--yg-state-disabled-fg);
     cursor: not-allowed;
   }
+  @media (hover: hover) {
+    .yg-prompt-action:enabled:hover { background: var(--yg-inverse-hover); }
+  }
+  .yg-prompt-action:enabled:active { background: var(--yg-inverse-press); }
   .yg-prompt-action:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
+    box-shadow: var(--yg-keyboard-focus);
   }
   .yg-prompt-arrow,
   .yg-prompt-stop { grid-area: 1 / 1; }
@@ -439,10 +441,9 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .yg-prompt-editor { transition: block-size var(--yg-motion-expand); }
-    .yg-prompt-action { transition: scale var(--yg-press) var(--yg-settle), background-color var(--yg-change) var(--yg-settle), color var(--yg-change) var(--yg-settle); }
+    .yg-prompt-action { transition: background-color var(--yg-motion-press), color var(--yg-motion-press); }
     .yg-prompt-arrow,
     .yg-prompt-stop { transition: scale var(--yg-motion-press), rotate var(--yg-motion-press); }
-    .yg-prompt-action:not(:disabled):active { scale: .9; }
   }
   @media (prefers-reduced-motion: reduce) {
     .yg-prompt-editor,
@@ -451,6 +452,7 @@
     .yg-prompt-stop { transition: none; }
   }
   @media (forced-colors: active) {
+    .yg-agent-row:focus-visible,
     .yg-prompt-action:focus-visible { outline: var(--boa-stroke-focus) solid Highlight; outline-offset: 3px; box-shadow: none; }
   }
 }

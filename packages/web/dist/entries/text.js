@@ -1,7 +1,7 @@
 "use client";
 import {
   Text
-} from "../shared/chunk-XS6O3APU.js";
+} from "../shared/chunk-B2YHVBVQ.js";
 export {
   Text
 };

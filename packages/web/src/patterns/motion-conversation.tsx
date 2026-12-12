@@ -56,7 +56,7 @@ function StreamingReplyFooter({
   const isIncomplete = status === "partial" || status === "interrupted";
   if (!isIncomplete && !provenance) return null;
   const glyphVariant = status === "streaming" ? "asterisk" : isIncomplete ? "minus" : "equals";
-  const glyphTone = isIncomplete ? "warning" : status === "streaming" ? "brand" : "neutral";
+  const glyphTone = isIncomplete ? "warning" : "neutral";
   const sourceTail = provenance
     ? `· ${provenance.source}${provenance.asOf ? ` · ${provenance.asOf}` : ""}`
     : null;
@@ -78,7 +78,6 @@ function StreamingReplyFooter({
 
 function StructuredStreamingReply({
   value,
-  active,
   format,
   steps,
   status,
@@ -87,7 +86,6 @@ function StructuredStreamingReply({
   className,
 }: {
   value: string;
-  active: boolean;
   format: "plain" | "markdown";
   steps?: ReactNode;
   status: StreamingReplyStatus;
@@ -95,6 +93,7 @@ function StructuredStreamingReply({
   onResume?: () => void;
   className?: string;
 }) {
+  const active = status === "streaming";
   return (
     <div
       className={cx("yg-streaming-structured", className)}
@@ -109,7 +108,10 @@ function StructuredStreamingReply({
           <p className="yg-streaming-plain">{value}</p>
         )
       ) : (
-        <span className="yg-meta">{active ? "Streaming response…" : "No response received."}</span>
+        <span className="yg-meta yg-streaming-placeholder">
+          {active && !provenance && <KineticGlyph variant="asterisk" className="yg-spinner" />}
+          {active ? "Streaming response…" : "No response received."}
+        </span>
       )}
       <StreamingReplyFooter status={status} provenance={provenance} onResume={onResume} />
     </div>
@@ -147,15 +149,14 @@ export function StreamingReply({
       box.style.setProperty("--yg-reply-available", `${max}px`);
       const inline = value ? max : Math.min(max, thinking.offsetWidth + 28);
       const block = Math.max(40, words.offsetHeight + 18);
-      const waitOpacity = Number(active && !value);
       box.style.setProperty("--yg-reply-width", `${inline}px`);
       box.style.setProperty("--yg-reply-height", `${block}px`);
-      box.style.setProperty("--yg-reply-waiting", String(waitOpacity));
     };
     if (active) wasActive.current = true;
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(words);
+    observer.observe(thinking);
     observer.observe(box);
     return () => {
       observer.disconnect();
@@ -166,7 +167,6 @@ export function StreamingReply({
     return (
       <StructuredStreamingReply
         value={value}
-        active={active}
         format={format}
         steps={steps}
         status={resolvedStatus}
@@ -184,8 +184,13 @@ export function StreamingReply({
         aria-busy={active || undefined}
         data-streaming={streaming || undefined}
       >
-        <span ref={wait} className="yg-streaming-wait" aria-hidden={!active || !!value}>
-          {active || value ? "Thinking" : ""}
+        <span ref={wait} className="yg-streaming-wait">
+          {active && !value && (
+            <>
+              <KineticGlyph variant="asterisk" className="yg-spinner" />
+              Thinking
+            </>
+          )}
         </span>
         <div ref={reply} className="yg-streaming-body">
           {tokenizeStreamingText(value).map((token) =>

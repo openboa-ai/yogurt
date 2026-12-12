@@ -1,7 +1,7 @@
 "use client";
 import {
   Grid
-} from "../shared/chunk-XS6O3APU.js";
+} from "../shared/chunk-B2YHVBVQ.js";
 export {
   Grid
 };

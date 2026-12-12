@@ -121,11 +121,10 @@ body {
 }
 .preview-tools .yg-heading { font: var(--yg-font-heading); }
 .specimen {
-  background: var(--yg-surface);
-  border: 1px solid var(--yg-border-subtle);
+  background: var(--yg-canvas);
   border-radius: var(--yg-radius-card);
-  min-height: var(--yg-specimen-min-height);
-  padding: var(--boa-space-16);
+  min-height: var(--yg-specimen-compact-height);
+  padding: var(--yg-specimen-inset);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
@@ -140,47 +139,37 @@ body {
 }
 .specimen-matrix {
   display: grid;
-  gap: 0;
-  inline-size: 100%;
-  background: var(--yg-canvas);
-  border: 1px solid var(--yg-border-subtle);
-  border-radius: var(--yg-radius-card);
-  padding: var(--boa-space-6) var(--boa-space-16);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--yg-gap-section);
 }
 .specimen-matrix-row {
   display: grid;
   grid-template-columns: minmax(5.5rem, 6.75rem) minmax(0, 1fr);
   align-items: center;
-  gap: var(--boa-space-12);
-  padding-block: var(--boa-space-12);
+  gap: var(--yg-gap-panel);
 }
-.specimen-matrix-row + .specimen-matrix-row {
-  border-block-start: 1px solid var(--yg-border-subtle);
-}
-.specimen-matrix-label {
-  color: var(--yg-muted);
-  font: var(--yg-font-meta);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+@media (width > 38rem) {
+  .specimen-matrix-row:has(> [data-stack="true"]) > .specimen-matrix-label {
+    align-self: start;
+    padding-block-start: var(--yg-gap-inline);
+  }
 }
 .specimen-matrix-cells {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--boa-space-8) var(--boa-space-10);
+  gap: var(--yg-gap-inline);
   min-inline-size: 0;
 }
 .specimen-matrix-cells[data-stack="true"] {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   align-items: start;
-  gap: var(--boa-space-12);
+  gap: var(--yg-gap-panel);
 }
 @media (max-width: 38rem) {
-  .specimen-matrix { padding: var(--boa-space-4) var(--boa-space-12); }
   .specimen-matrix-row { grid-template-columns: minmax(0, 1fr); gap: var(--boa-space-6); }
 }
-.specimen[data-layout="compact"] { min-height: var(--yg-specimen-compact-height); }
 .specimen[data-layout="compact"] .specimen-inner {
   inline-size: fit-content;
   max-inline-size: 100%;
@@ -224,9 +213,6 @@ body {
 .variant-body {
   margin: var(--boa-space-12) 0;
   min-block-size: 0;
-}
-.specimen:is([data-component="numeric-spinner"], [data-variant-component="slider"]) {
-  background: var(--yg-canvas);
 }
 .surface-comparison {
   display: grid;
@@ -288,8 +274,7 @@ body {
     padding: var(--boa-space-8) 0 var(--boa-space-24);
   }
   .specimen {
-    min-height: 155px;
-    padding: var(--yg-inset-sheet) var(--boa-space-20);
+    padding-inline: var(--yg-inset-row);
   }
   .catalog-identity {
     font-size: 20px;
@@ -307,9 +292,6 @@ body {
   }
   .catalog-header {
     gap: var(--yg-gap-inline);
-  }
-  .specimen {
-    padding-inline: var(--yg-inset-row);
   }
   .preview-tools .yg-segment button {
     padding-inline: 7px;
@@ -428,7 +410,18 @@ body {
   }
 }
 
-.specimen[data-component="calendar"] .specimen-inner {width:fit-content;max-width:100%;}
+.specimen[data-component="calendar"] .specimen-inner {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}
+@media (pointer: coarse) and (max-width: 26rem) {
+  /* Center the calendar across the guide gutters when its seven targets need them. */
+  .specimen[data-component="calendar"] {
+    grid-template-columns: 100vi;
+    justify-content: center;
+    padding-inline: 0;
+  }
+}
 .sidebar-sample-main {
   min-block-size: 17rem;
   block-size: 100%;

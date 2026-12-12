@@ -33,13 +33,14 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .yg-workspace-row,
-    button.yg-workspace-row-body { transition: background-color var(--yg-press) var(--yg-settle); }
+    button.yg-workspace-row-body { transition: background-color var(--yg-motion-settle); }
+    button.yg-workspace-row-body:active { transition: background-color var(--yg-motion-press); }
   }
 
   @media (hover: hover) {
-    button.yg-workspace-row-body:hover { background: var(--yg-hover); }
-    button.yg-workspace-row-body[aria-current="true"]:hover { background: var(--yg-hover); }
+    button.yg-workspace-row-body:hover { background: var(--yg-state-hover); }
   }
+  button.yg-workspace-row-body:active { background: var(--yg-state-active); }
 
   .yg-thread-row {
     min-block-size: var(--yg-list-row-height);
@@ -118,7 +119,8 @@
 
   .yg-project-identity {
     display: flex;
-    align-items: center;
+    flex: 1 1 11rem;
+    align-items: flex-start;
     gap: var(--boa-space-12);
     min-inline-size: 0;
     overflow-wrap: break-word;
@@ -148,12 +150,14 @@
   }
 
   @media (pointer: coarse) {
+    button.yg-workspace-row-body,
     .yg-resource-row > .yg-button {
       min-block-size: var(--yg-size-touch);
     }
   }
 
-  .yg-project-identity { flex: 1 1 16rem; }
   .yg-project-description, .yg-project-instructions { max-inline-size: 70ch; }
-  button.yg-workspace-row-body:focus-visible { outline: none; box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo); }
+  @media (forced-colors: none) {
+    button.yg-workspace-row-body:focus-visible { outline: none; box-shadow: var(--yg-keyboard-focus); }
+  }
 }

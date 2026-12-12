@@ -15,7 +15,7 @@ const assert = require("node:assert/strict");
         `${pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href}#card`,
       );
       const cards = page.locator(".variation .specimen");
-      for (const [density, padding] of Object.entries({ compact: 12, regular: 16, spacious: 20 })) {
+      for (const [density, padding] of Object.entries({ compact: 10, regular: 12, spacious: 16 })) {
         const card = cards.locator(`.yg-card[data-density="${density}"]`);
         await card.waitFor();
         const geometry = await card.evaluate((el) => {

@@ -51,6 +51,39 @@ const catalog = [...require("../catalog/components.json"), ...require("../catalo
           });
           if (misalignment > 1)
             failures.push([scheme, width, entry.id, "misalignment", misalignment]);
+          if (width === 320 && ["table", "calendar"].includes(entry.id)) {
+            for (const frame of await example.locator(".yg-table-scroll, .yg-calendar").all()) {
+              assert(
+                await frame.evaluate((node) => node.scrollWidth <= node.clientWidth + 1),
+                `${entry.id} should fit all columns`,
+              );
+            }
+          }
+          if (width === 320 && ["agent-mesh", "trajectory-graph"].includes(entry.id)) {
+            const nodes = example.locator(".yg-mesh-node, .yg-trajectory-node");
+            const isMesh = entry.id === "agent-mesh";
+            assert.equal(await nodes.count(), isMesh ? 3 : 2);
+            assert(await example.locator(".yg-stacked-links").isVisible());
+            const bounds = await nodes.evaluateAll((list) =>
+              list.map((node) => {
+                const { left, right, top, bottom } = node.getBoundingClientRect();
+                return { left, right, top, bottom };
+              }),
+            );
+            for (const [index, rect] of bounds.entries()) {
+              assert(rect.left >= 0 && rect.right <= 320 && rect.bottom - rect.top >= 44);
+              if (index) assert(rect.top >= bounds[index - 1].bottom);
+            }
+            if (isMesh) {
+              await nodes.last().press("Enter");
+              assert.equal(await nodes.last().getAttribute("data-selected"), "true");
+              await nodes.last().press("Escape");
+              assert.equal(await nodes.last().getAttribute("data-selected"), "false");
+            } else {
+              await nodes.first().press("ArrowDown");
+              assert(await nodes.last().evaluate((node) => node === document.activeElement));
+            }
+          }
           renders++;
         } catch (e) {
           failures.push([scheme, width, entry.id, String(e).slice(0, 160)]);
@@ -70,13 +103,16 @@ const catalog = [...require("../catalog/components.json"), ...require("../catalo
         const table = root.getByRole("table", { name: "Weekly readings" });
         const header = table.getByRole("columnheader", { name: "Reviews" });
         const sort = header.getByRole("button");
+        const initialWidth = (await sort.boundingBox()).width;
         await sort.click();
         const readings = table.locator("tbody tr td:last-child");
         assert.deepEqual(await readings.allTextContents(), ["4", "6", "8", "10", "No reading"]);
         assert.equal(await header.getAttribute("aria-sort"), "ascending");
+        assert.equal((await sort.boundingBox()).width, initialWidth);
         await sort.press("Enter");
         assert.deepEqual(await readings.allTextContents(), ["10", "8", "6", "4", "No reading"]);
         assert.equal(await header.getAttribute("aria-sort"), "descending");
+        assert.equal((await sort.boundingBox()).width, initialWidth);
         root = await show("accordion");
         await root.getByRole("button", { name: "Who can open this view?" }).click();
         assert.ok(await root.getByText("People with access to Sourdough.").isVisible());
@@ -100,8 +136,22 @@ const catalog = [...require("../catalog/components.json"), ...require("../catalo
         await root.getByText("Review pinned", { exact: true }).waitFor();
         root = await show("toggle");
         const toggle = root.getByRole("button", { name: "Meatball" });
+        const pass = () =>
+          toggle.evaluate((node) => {
+            const mask = getComputedStyle(node, "::before");
+            return [mask.maskPosition, mask.maskImage !== "none"];
+          });
+        const [rest, masked] = await pass();
+        assert(masked);
         await toggle.click();
         assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+        await toggle.evaluate((node) =>
+          Promise.allSettled(node.getAnimations({ subtree: true }).map((a) => a.finished)),
+        );
+        assert.notEqual((await pass())[0], rest);
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        assert.equal((await pass())[1], false);
+        await page.emulateMedia({ reducedMotion: "no-preference" });
         root = await show("project-settings");
         const frequency = root.getByRole("combobox", { name: "Frequency" });
         await frequency.click();

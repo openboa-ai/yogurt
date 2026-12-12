@@ -12,7 +12,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkProject } from "../bin/check-project.mjs";
 import { assertNoPurgedCss } from "../scripts/sdk/dead-css-guard.mjs";
 import { dimension } from "../scripts/tokens/dimension.mjs";
@@ -21,6 +21,37 @@ import { generateTokens } from "../scripts/tokens/generate.mjs";
 const kit = fileURLToPath(new URL("../", import.meta.url));
 const read = (path) => readFileSync(path, "utf8");
 const json = (path) => JSON.parse(read(join(kit, path)));
+
+test("the selection index covers the component and block catalogs by entry ID", () => {
+  const entries = [...json("catalog/components.json"), ...json("catalog/blocks.json")];
+  const ids = new Set(entries.map(({ id }) => id));
+  const index = read(join(kit, "docs/component-composition.md"));
+  const choices = new Set();
+  for (const [, firstColumn] of index.matchAll(/^\|([^|\n]+)\|/gm)) {
+    for (const [, id] of firstColumn.matchAll(/`([^`]+)`/g)) choices.add(id);
+  }
+  assert.deepEqual(
+    [...choices].filter((id) => !ids.has(id)),
+    [],
+    "Unknown selection IDs",
+  );
+  assert.deepEqual(
+    [...ids].filter((id) => !choices.has(id)),
+    [],
+    "Catalog entries missing from the selection index",
+  );
+});
+
+test("the offline playbook and task patterns use the current component entries", () => {
+  execFileSync(process.execPath, [join(kit, "scripts/export-playbook.mjs"), "--check"]);
+  const ids = new Set(json("catalog/components.json").map(({ id }) => id));
+  for (const { id, sdk } of json("catalog/patterns.json").components) {
+    assert.ok(ids.has(id), `Unknown component in catalog/patterns.json: ${id}`);
+    assert.equal(sdk.web.entry, `@openboa/yogurt/${id}`);
+    assert.equal(sdk.web.registry, `registry/${id}.json`);
+  }
+});
+
 function scratch(t) {
   const dir = mkdtempSync(join(tmpdir(), "yogurt-source-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -40,7 +71,7 @@ test("living culture matrix covers 12x8 composable sculptural organic forms and 
   assert.ok(LIVING_CULTURE_PIGMENTS.includes(first.pigment));
 });
 
-test("a token edit reaches the React stylesheet and checking never overwrites a stale output", (t) => {
+test("a token edit reaches the React stylesheet and checking never overwrites a stale output", async (t) => {
   generateTokens({ check: true });
   const root = scratch(t);
   const sources = json("catalog/brand.json").sources;
@@ -50,6 +81,7 @@ test("a token edit reaches the React stylesheet and checking never overwrites a 
     sources.roles,
     "design/styles/tokens.css",
     "design/styles/ui-tokens.css",
+    "packages/web/src/foundation/motion-cells.ts",
   ]) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     copyFileSync(join(kit, path), join(root, path));
@@ -57,6 +89,7 @@ test("a token edit reaches the React stylesheet and checking never overwrites a 
   const ui = json(sources.roles);
   const gap = dimension(json(sources.primitives), ui.geometry, "gap-stack") + 3;
   ui.geometry["gap-stack"] = gap;
+  ui.motionCell.control += 1;
   writeFileSync(join(root, sources.roles), JSON.stringify(ui));
   const css = join(root, "design/styles/ui-tokens.css");
   const before = read(css);
@@ -64,6 +97,15 @@ test("a token edit reaches the React stylesheet and checking never overwrites a 
   assert.equal(read(css), before);
   generateTokens({ root });
   assert(read(css).includes(`--yg-gap-stack: ${gap}px;`));
+  const cell = ui.motionCell.control;
+  assert(read(css).includes(`--yg-cell-control: ${cell}px;`));
+  const { motion } = JSON.parse(read(join(root, "design/tokens/tokens.dtcg.json")));
+  assert.deepEqual(motion.cell.control.$value, { value: cell, unit: "px" });
+  const generated = await import(
+    pathToFileURL(join(root, "packages/web/src/foundation/motion-cells.ts")).href
+  );
+  assert.equal(generated.motionCell.control, cell);
+  assert.equal(generated.SWEEP_DURATION_MS, ui.motion.sweep);
   generateTokens({ root, check: true });
 });
 
@@ -116,6 +158,7 @@ test("multi-target token generation covers tailwind, dtcg and macOS native heade
     sources.roles,
     "design/styles/tokens.css",
     "design/styles/ui-tokens.css",
+    "packages/web/src/foundation/motion-cells.ts",
     "design/styles/tailwind-theme.css",
     "design/tokens/tokens.dtcg.json",
     "design/tokens/native/macos-surfaces.json",

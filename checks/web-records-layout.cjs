@@ -63,7 +63,10 @@ const assert = require("node:assert/strict");
             "content must clear the sidebar",
           );
         }
-        assert(box.x - listGeometry.outer.right >= 20, "record details need space from the list");
+        assert(
+          Math.round(box.x - listGeometry.outer.right) === 16,
+          "record details need space from the list",
+        );
         assert(
           await detail
             .locator(".yg-facts")

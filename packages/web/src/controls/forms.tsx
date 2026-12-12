@@ -38,7 +38,7 @@ import {
   SelectValue,
 } from "@ui-sdk/react/select";
 import { Switch as SDKSwitch, SwitchThumb } from "@ui-sdk/react/switch";
-import { BinaryGate, type BinaryGateProps } from "./atelier.js";
+import { BinaryGate, type BinaryGateProps, KineticGlyph } from "./atelier.js";
 
 export { BinaryGate, type BinaryGateProps };
 
@@ -60,6 +60,7 @@ import {
   useState,
 } from "react";
 import { type ControlSize, cssVars, cx, Icon, type Option } from "../foundation/foundation.js";
+import { InkArrival } from "../foundation/ink-arrival.js";
 import { words } from "../foundation/words.js";
 import { IconButton } from "./actions.js";
 
@@ -290,7 +291,7 @@ export function TextField({
                 cancelImperativeOverflow(next, details, props.maxLength)
               }
             />
-            {busy && <span className="yg-spinner" aria-hidden="true" />}
+            {busy && <KineticGlyph variant="asterisk" className="yg-spinner" />}
           </SDKInputGroup>
         );
       }}
@@ -345,7 +346,7 @@ export function SearchField({
             onKeyDown={onKeyDown}
           />
           {busy ? (
-            <span className="yg-spinner" aria-hidden="true" />
+            <KineticGlyph variant="asterisk" className="yg-spinner" />
           ) : value && !disabled ? (
             <IconButton
               label={`Clear ${label.toLowerCase()}`}
@@ -398,12 +399,10 @@ function SuggestionLetters({
   });
 }
 
-function isCaretAtEnd(input: HTMLTextAreaElement) {
+function canShowGhost(input: HTMLTextAreaElement, allowIdle = false) {
+  if (input.scrollTop || input.scrollLeft) return false;
+  if (allowIdle && input.ownerDocument.activeElement !== input) return true;
   return input.selectionStart === input.value.length && input.selectionEnd === input.value.length;
-}
-
-function isCaretIdleOrAtEnd(input: HTMLTextAreaElement) {
-  return input.ownerDocument.activeElement !== input || isCaretAtEnd(input);
 }
 
 function exceedsMaxLength(length: number, maxLength?: number) {
@@ -452,29 +451,20 @@ function resolveTextareaLabelEnd({
 }
 
 function GhostMirror({
-  rolling,
-  accepted,
   current,
   available,
   suffix,
 }: {
-  rolling: boolean;
-  accepted: { prefix: string; suffix: string } | null;
   current: string;
   available: boolean;
   suffix: string;
 }) {
   return (
-    <div className="yg-ghost-mirror" aria-hidden="true" data-accepted={rolling || undefined}>
-      <span>{rolling ? accepted?.prefix : current}</span>
+    <div className="yg-ghost-mirror" aria-hidden="true">
+      <span>{current}</span>
       {available && (
         <span className="yg-ghost-suffix">
           <SuggestionLetters text={suffix} interval={8} cap={200} />
-        </span>
-      )}
-      {rolling && accepted && (
-        <span className="yg-ghost-accepted">
-          <SuggestionLetters text={accepted.suffix} interval={16} cap={400} />
         </span>
       )}
     </div>
@@ -489,26 +479,23 @@ function canAcceptSuggestionKey(
   disabled: boolean | undefined,
   readOnly: boolean | undefined,
   maxLength: number | undefined,
-): string | null {
-  const keySuffix =
-    input.value && suggestion.startsWith(input.value) ? suggestion.slice(input.value.length) : "";
+): boolean {
   const hasModifier = event.shiftKey || event.altKey || event.ctrlKey || event.metaKey;
   const isAcceptKey = event.key === "Tab" || event.key === "ArrowRight";
-  if (
-    !keySuffix ||
-    disabled ||
-    readOnly ||
-    exceedsMaxLength(suggestion.length, maxLength) ||
-    event.defaultPrevented ||
-    event.nativeEvent.isComposing ||
-    hasModifier ||
-    !isAcceptKey ||
-    !isCaretAtEnd(input) ||
-    input.value !== current
-  ) {
-    return null;
-  }
-  return keySuffix;
+  return (
+    isAcceptKey &&
+    !hasModifier &&
+    !event.defaultPrevented &&
+    !event.nativeEvent.isComposing &&
+    !disabled &&
+    !readOnly &&
+    !exceedsMaxLength(suggestion.length, maxLength) &&
+    current.length > 0 &&
+    input.value === current &&
+    suggestion.length > current.length &&
+    suggestion.startsWith(current) &&
+    canShowGhost(input)
+  );
 }
 
 function useTextareaGhostEffects({
@@ -518,7 +505,6 @@ function useTextareaGhostEffects({
   isControlledRef,
   setLocalValue,
   setAtEnd,
-  setAccepted,
 }: {
   textarea: React.RefObject<HTMLTextAreaElement | null>;
   suggestion?: string;
@@ -526,15 +512,16 @@ function useTextareaGhostEffects({
   isControlledRef: React.RefObject<boolean>;
   setLocalValue: (value: string) => void;
   setAtEnd: (value: boolean) => void;
-  setAccepted: (value: { prefix: string; suffix: string } | null) => void;
 }) {
   useLayoutEffect(() => {
     const input = textarea.current;
     if (suggestion === undefined || !input) return;
     if (!isControlledRef.current) setLocalValue(input.value);
-    setAtEnd(isCaretIdleOrAtEnd(input));
-    setAccepted(null);
-  }, [isControlledRef, setAccepted, setAtEnd, setLocalValue, suggestion, textarea]);
+    const syncCaret = () => setAtEnd(canShowGhost(input, true));
+    syncCaret();
+    input.addEventListener("scroll", syncCaret);
+    return () => input.removeEventListener("scroll", syncCaret);
+  }, [isControlledRef, setAtEnd, setLocalValue, suggestion, textarea]);
 
   useEffect(() => {
     const input = textarea.current;
@@ -548,8 +535,7 @@ function useTextareaGhostEffects({
       timer = setTimeout(() => {
         if (event.defaultPrevented || textarea.current !== input) return;
         if (!isControlledRef.current) setLocalValue(input.value);
-        setAtEnd(isCaretIdleOrAtEnd(input));
-        setAccepted(null);
+        setAtEnd(canShowGhost(input, true));
       }, 0);
     };
     form.addEventListener("reset", reset);
@@ -557,7 +543,7 @@ function useTextareaGhostEffects({
       form.removeEventListener("reset", reset);
       if (timer) clearTimeout(timer);
     };
-  }, [formAttr, isControlledRef, setAccepted, setAtEnd, setLocalValue, suggestion, textarea]);
+  }, [formAttr, isControlledRef, setAtEnd, setLocalValue, suggestion, textarea]);
 }
 
 export function Textarea({
@@ -586,8 +572,6 @@ export function Textarea({
   const [localValue, setLocalValue] = useState(() => String(defaultValue ?? ""));
   const [completionController] = useState(createInputController);
   const [atEnd, setAtEnd] = useState(true);
-  const [accepted, setAccepted] = useState<{ prefix: string; suffix: string } | null>(null);
-  const accepting = useRef(false);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const isControlledRef = useRef(value != null);
   isControlledRef.current = value != null;
@@ -600,16 +584,6 @@ export function Textarea({
     !props.disabled &&
     !props.readOnly &&
     !exceedsMaxLength(suggestion?.length ?? 0, props.maxLength);
-  const rolling = accepted !== null && accepted.prefix + accepted.suffix === current;
-
-  useEffect(() => {
-    if (!accepted) return;
-    const timer = setTimeout(
-      () => setAccepted(null),
-      Math.min(400, Array.from(accepted.suffix).length * 16) + 420,
-    );
-    return () => clearTimeout(timer);
-  }, [accepted]);
 
   useTextareaGhostEffects({
     textarea,
@@ -618,7 +592,6 @@ export function Textarea({
     isControlledRef,
     setLocalValue,
     setAtEnd,
-    setAccepted,
   });
 
   const labelEndNode = resolveTextareaLabelEnd({
@@ -633,7 +606,7 @@ export function Textarea({
     props.onKeyDown?.(event);
     if (!suggestion) return;
     const input = event.currentTarget;
-    const keySuffix = canAcceptSuggestionKey(
+    const canAccept = canAcceptSuggestionKey(
       event,
       input,
       current,
@@ -642,46 +615,35 @@ export function Textarea({
       props.readOnly,
       props.maxLength,
     );
-    if (!keySuffix) return;
-    accepting.current = true;
-    try {
-      const prefix = input.value;
-      if (completionController.setValue(suggestion)) {
-        event.preventDefault();
-        setAccepted({ prefix, suffix: keySuffix });
-        if (value == null) setLocalValue(input.value);
-      }
-    } finally {
-      accepting.current = false;
+    if (canAccept && completionController.setValue(suggestion)) {
+      event.preventDefault();
+      if (value == null) setLocalValue(input.value);
     }
   }
 
   function handleChange(event: React.ChangeEvent<HTMLTextAreaElement>) {
-    if (hasSuggestion) {
-      if (!accepting.current) setAccepted(null);
-      setAtEnd(isCaretAtEnd(event.currentTarget));
-    }
+    if (hasSuggestion) setAtEnd(canShowGhost(event.currentTarget));
     if (value == null) setLocalValue(event.currentTarget.value);
     props.onChange?.(event);
   }
 
   const handleKeyUp: ComponentProps<"textarea">["onKeyUp"] = hasSuggestion
     ? (event) => {
-        setAtEnd(isCaretAtEnd(event.currentTarget));
+        setAtEnd(canShowGhost(event.currentTarget));
         props.onKeyUp?.(event);
       }
     : props.onKeyUp;
 
   const handleMouseUp: ComponentProps<"textarea">["onMouseUp"] = hasSuggestion
     ? (event) => {
-        setAtEnd(isCaretAtEnd(event.currentTarget));
+        setAtEnd(canShowGhost(event.currentTarget));
         props.onMouseUp?.(event);
       }
     : props.onMouseUp;
 
   const handleSelect: ComponentProps<"textarea">["onSelect"] = hasSuggestion
     ? (event) => {
-        setAtEnd(isCaretAtEnd(event.currentTarget));
+        setAtEnd(canShowGhost(event.currentTarget));
         onSelect?.(event);
       }
     : onSelect;
@@ -698,13 +660,7 @@ export function Textarea({
         <>
           <SDKInputGroup className={groupClassName} data-busy={busy || undefined}>
             {hasSuggestion && (
-              <GhostMirror
-                rolling={rolling}
-                accepted={accepted}
-                current={current}
-                available={available}
-                suffix={suffix}
-              />
+              <GhostMirror current={current} available={available} suffix={suffix} />
             )}
             <SDKTextarea
               {...props}
@@ -718,7 +674,6 @@ export function Textarea({
                 available && `${binding.id}-suggestion`,
               )}
               aria-invalid={binding["aria-invalid"] ?? props["aria-invalid"]}
-              data-accepted={rolling || undefined}
               value={textareaValue}
               defaultValue={textareaDefaultValue}
               onChange={handleChange}
@@ -733,7 +688,7 @@ export function Textarea({
           </SDKInputGroup>
           {hasSuggestion && (
             <span
-              className="yg-ghost-hint"
+              className="yg-ghost-hint yg-sr-only"
               id={`${binding.id}-suggestion`}
               aria-hidden={!available}
               data-visible={available}
@@ -951,20 +906,24 @@ export function Select({
             align="start"
             collisionPadding={8}
           >
-            {options.map((option) => (
-              <SelectItem
-                key={option.id}
-                value={option.id}
-                label={option.label}
-                disabled={option.disabled}
-                className="yg-select-option"
-              >
-                <span className="yg-select-option-label">{option.label}</span>
-                <SelectItemIndicator className="yg-select-option-check">
-                  <Icon name="check" size={14} />
-                </SelectItemIndicator>
-              </SelectItem>
-            ))}
+            {({ open }) => (
+              <InkArrival active={open}>
+                {options.map((option) => (
+                  <SelectItem
+                    key={option.id}
+                    value={option.id}
+                    label={option.label}
+                    disabled={option.disabled}
+                    className="yg-select-option"
+                  >
+                    <span className="yg-select-option-label">{option.label}</span>
+                    <SelectItemIndicator className="yg-select-option-check">
+                      <Icon name="check" size={14} />
+                    </SelectItemIndicator>
+                  </SelectItem>
+                ))}
+              </InkArrival>
+            )}
           </SelectContent>
         </SDKSelect>
       )}
@@ -1368,23 +1327,27 @@ export function Combobox({
             align="start"
             collisionPadding={8}
           >
-            <ComboboxList aria-label={label}>
-              {options.map((option) => (
-                <ComboboxItem
-                  key={option.id}
-                  value={option.id}
-                  label={option.label}
-                  disabled={option.disabled}
-                  className="yg-select-option"
-                >
-                  <span className="yg-select-option-label">{option.label}</span>
-                  <ComboboxItemIndicator className="yg-select-option-check">
-                    <Icon name="check" size={14} />
-                  </ComboboxItemIndicator>
-                </ComboboxItem>
-              ))}
-            </ComboboxList>
-            <ComboboxEmpty className="yg-help">{words["state.no-matches"]}</ComboboxEmpty>
+            {({ open }) => (
+              <InkArrival active={open}>
+                <ComboboxList aria-label={label}>
+                  {options.map((option) => (
+                    <ComboboxItem
+                      key={option.id}
+                      value={option.id}
+                      label={option.label}
+                      disabled={option.disabled}
+                      className="yg-select-option"
+                    >
+                      <span className="yg-select-option-label">{option.label}</span>
+                      <ComboboxItemIndicator className="yg-select-option-check">
+                        <Icon name="check" size={14} />
+                      </ComboboxItemIndicator>
+                    </ComboboxItem>
+                  ))}
+                </ComboboxList>
+                <ComboboxEmpty className="yg-help">{words["state.no-matches"]}</ComboboxEmpty>
+              </InkArrival>
+            )}
           </ComboboxContent>
         </SDKCombobox>
       )}

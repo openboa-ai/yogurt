@@ -23,8 +23,6 @@ export interface ServiceOrganicSpec {
   readonly cutouts?: readonly string[];
 }
 
-export const OPTICAL_SWEEP_GLYPHS = ["·", "+", "−", "=", "×", "*", "1", "0"] as const;
-
 export const OPENBOA_GEOMETRIC_BEADS: readonly (readonly [number, number, number, number])[] = [
   [26.15, 10.25, 1.45, 0.34],
   [34.1, 10.25, 1.45, 0.34],

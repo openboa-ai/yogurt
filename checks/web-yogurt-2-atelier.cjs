@@ -26,8 +26,10 @@ const bundle = buildSync({
         Button,
         OpenBoaMark,
         ProjectMark,
+        Tabs,
         KineticGlyph,
         CausalShutter,
+        runViewportShutter,
         BinaryGate,
         CoordinateRail,
         CalibratedVernier,
@@ -43,6 +45,8 @@ const bundle = buildSync({
         LIVING_CULTURE_FORMS,
         LIVING_CULTURE_PIGMENTS,
       } from "./packages/web/dist/agent-kit.js";
+
+      window.runViewportShutter = runViewportShutter;
 
       function AtelierProbe({ appearance }) {
         const [armed, setArmed] = useState(false);
@@ -313,8 +317,54 @@ const bundle = buildSync({
         );
       }
 
+      function InkProbe() {
+        const [revision, setRevision] = useState(0);
+        const raised = revision >= 2 && revision !== 4;
+        return (
+          <div data-ink-probe>
+            <Button onClick={() => setRevision(n => n + 1)}>Update labels</Button>
+            {["optical", "dither"].map(mode => (
+              <CausalShutter key={mode} mode={mode} triggerKey={revision}>
+                <div data-ink-lines tabIndex={mode === "optical" && revision >= 4 ? 0 : undefined}
+                  style={{backgroundColor: raised ? "var(--yg-surface)" : "var(--yg-canvas)"}}>
+                  <span>Morning brief {revision}</span>
+                  {revision < 4 ? <span>Reviewed</span> : (
+                    <div style={{display:"flex", gap:12}}>
+                      <span>Reviewed</span>
+                      <span role="log">Last update</span>
+                      <span contentEditable="plaintext-only" suppressContentEditableWarning>Draft</span>
+                    </div>
+                  )}
+                </div>
+              </CausalShutter>
+            ))}
+          </div>
+        );
+      }
+
+      function MarkProbe() {
+        const [face, setFace] = useState("geometric");
+        const [tab, setTab] = useState("first");
+        return (
+          <Yogurt appearance="light">
+            <Button onClick={() => setFace(f => f === "geometric" ? "organic" : "geometric")}>
+              Flip
+            </Button>
+            <span style={{ color: "var(--yg-brand)" }}><ProjectMark project="yogurt" face={face} label="Cup" entrySweep={false} /></span>
+            <ProjectMark project="coffee" label="Delayed" entryDelayMs={800} />
+            <Tabs label="Projects" value={tab} onValueChange={setTab}
+              items={[
+                {id: "first", label: "First", panel: "First"},
+                {id: "second", label: "Second", panel: <ProjectMark project="yogurt" label="Nested" />},
+              ]}
+            />
+            <InkProbe />
+          </Yogurt>
+        );
+      }
+
       createRoot(document.getElementById("root")).render(
-        <div>
+        document.querySelector("[data-mark-test]") ? <MarkProbe /> : <div>
           <AtelierProbe appearance="light" />
           <AtelierProbe appearance="dark" />
         </div>,
@@ -337,11 +387,265 @@ function isAchromaticRgb(str) {
   return Math.max(...channels) - Math.min(...channels) <= 4;
 }
 
+function sampleShutterInk(canvas) {
+  const { width, height } = canvas;
+  const bounds = canvas.getBoundingClientRect();
+  const rows = [...canvas.parentElement.querySelectorAll("[data-ink-lines] span")].map((span) => {
+    const range = document.createRange();
+    range.selectNodeContents(span);
+    const box = range.getBoundingClientRect();
+    return {
+      left: Math.floor(((box.left - bounds.left) * width) / bounds.width),
+      right: Math.ceil(((box.right - bounds.left) * width) / bounds.width),
+      top: Math.floor(((box.top - bounds.top) * height) / bounds.height),
+      bottom: Math.ceil(((box.bottom - bounds.top) * height) / bounds.height),
+    };
+  });
+  const data = canvas.getContext("2d").getImageData(0, 0, width, height).data;
+  const counts = { first: 0, second: 0, outside: 0, left: 0, right: 0, gap: 0 };
+  const left = Math.min(rows[0].left, rows[1].left);
+  const right = Math.max(rows[0].right, rows[1].right);
+  for (let pixel = 0; pixel < width * height; pixel++) {
+    if (data[pixel * 4 + 3] === 0) continue;
+    const x = pixel % width;
+    const y = Math.floor(pixel / width);
+    const row = rows.findIndex((r) => x >= r.left && x < r.right && y >= r.top && y < r.bottom);
+    if (row === 0) counts.first++;
+    else if (row === 1) counts.second++;
+    else counts.outside++;
+    if (x < left) counts.left++;
+    if (x >= right) counts.right++;
+    if (y >= rows[0].bottom && y < rows[1].top) counts.gap++;
+  }
+  return counts;
+}
+
+async function checkShutterInk(page) {
+  const scope = page.locator("[data-ink-probe]");
+  const trigger = () =>
+    scope.getByRole("button", { name: "Update labels" }).evaluate((el) => el.click());
+  const frames = { optical: [], dither: [] };
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await trigger();
+  for (let frame = 0; frame < 12; frame++) {
+    await page.clock.runFor(32);
+    for (const mode of ["optical", "dither"]) {
+      const canvas = scope.locator(`[data-mode="${mode}"] .yg-shutter-veil`);
+      frames[mode].push(await canvas.evaluate(sampleShutterInk, undefined, { timeout: 1500 }));
+    }
+  }
+  const bayer = scope.locator('[data-mode="dither"]');
+  assert.match(
+    await bayer
+      .locator(".yg-causal-shutter-content")
+      .evaluate((el) => getComputedStyle(el).clipPath),
+    /polygon\(/,
+  );
+  assert(
+    Number(await bayer.evaluate((el) => el.style.getPropertyValue("--yg-shutter-progress"))) > 0.9,
+  );
+  for (const [index, ink] of frames.optical.entries()) {
+    assert.equal(ink.outside, 0, `Optical ink escaped the text on frame ${index}`);
+  }
+  for (const row of ["first", "second"]) {
+    assert(frames.optical.filter((f) => f[row] > 0).length >= 2, `No optical sweep on ${row} line`);
+  }
+  for (const region of ["left", "right", "gap"]) {
+    assert(
+      frames.dither.some((f) => f[region] > 0),
+      `Dither omitted the ${region} region`,
+    );
+  }
+  await page.clock.runFor(96);
+  assert.equal(await scope.locator("canvas").count(), 0);
+  await trigger();
+  const changing = scope.locator('[data-mode="optical"] .yg-shutter-veil');
+  const painted = [];
+  for (let frame = 0; frame < 12; frame++) {
+    await page.clock.runFor(32);
+    painted.push(await changing.evaluate(sampleShutterInk, undefined, { timeout: 1500 }));
+  }
+  for (const region of ["left", "right", "gap"]) {
+    assert(
+      painted.some((f) => f[region] > 0),
+      `Optical missed the changed ${region} surface`,
+    );
+  }
+  await page.clock.runFor(96);
+  assert.equal(await scope.locator("canvas").count(), 0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await trigger();
+  await page.clock.runFor(96);
+  assert.equal(await scope.locator("canvas").count(), 0, "Reduced motion must skip both sweeps");
+  assert.equal(await scope.getByText("Morning brief 3", { exact: true }).count(), 2);
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const surface = scope.locator('[data-mode="optical"] [data-ink-lines]');
+  const paint = () => surface.evaluate((el) => getComputedStyle(el).backgroundColor);
+  const original = await paint();
+  await scope.getByRole("button", { name: "Update labels" }).focus();
+  await trigger();
+  const midway = await surface.evaluate((el) => {
+    const animation = el.getAnimations().find((a) => a.effect.getKeyframes()[0].backgroundColor);
+    if (!animation) throw new Error("No solid surface transition");
+    animation.pause();
+    animation.currentTime = animation.effect.getTiming().duration * 0.35;
+    return {
+      visible: getComputedStyle(el).backgroundColor,
+      destination: animation.effect.getKeyframes().at(-1).backgroundColor,
+    };
+  });
+  assert.notEqual(midway.visible, original);
+  assert.notEqual(midway.visible, midway.destination);
+  await trigger();
+  const reverse = await surface.evaluate((el) =>
+    el.getAnimations().flatMap((a) => {
+      const frames = a.effect.getKeyframes();
+      if (!frames[0].backgroundColor) return [];
+      return [[frames[0].backgroundColor, frames.at(-1).backgroundColor]];
+    }),
+  );
+  assert.deepEqual(reverse, [[midway.visible, original]], "Reverse from visible paint to target");
+  const pending = () =>
+    surface.evaluate((el) =>
+      [...(CSS.highlights.get("yg-incoming") ?? [])].some((r) => el.contains(r.startContainer)),
+    );
+  assert(await pending(), "The returning words must have an active optical reveal");
+  const protectedInk = await surface.evaluate((el) => {
+    const ranges = [...(CSS.highlights.get("yg-incoming") ?? [])];
+    return [...el.querySelectorAll('[role="log"], [contenteditable="plaintext-only"]')].map(
+      (node) => ranges.some((r) => node.contains(r.startContainer)),
+    );
+  });
+  assert.deepEqual(protectedInk, [false, false], "Live and editable text must remain readable");
+  await surface.focus();
+  assert(await pending(), "Programmatic focus must not interrupt the reveal");
+  await scope.getByRole("button", { name: "Update labels" }).focus();
+  assert(await pending(), "Optical text must still be pending before the keydown");
+  await page.keyboard.press("Tab");
+  assert(await surface.evaluate((el) => el === document.activeElement));
+  assert.equal(await pending(), false, "Tab must immediately restore the real letters");
+  await page.clock.runFor(480);
+  assert.equal(await paint(), original);
+  assert.equal(await scope.locator("canvas").count(), 0);
+}
+
+async function checkViewportShutter(page) {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.evaluate(() => {
+    const finishes = [];
+    document.startViewTransition = (update) => {
+      update();
+      return { finished: new Promise((resolve) => finishes.push(resolve)) };
+    };
+    window.runViewportShutter(() => undefined, { direction: "ltr" });
+    window.runViewportShutter(() => undefined, { direction: "rtl" });
+    window.finishLatestWipe = finishes[1];
+    finishes[0]();
+  });
+  const hasMask = () =>
+    page.evaluate(() => Boolean(document.documentElement.style.getPropertyValue("--yg-wipe-mask")));
+  assert.equal(await hasMask(), true, "Finishing the old wipe must leave the new mask intact");
+  await page.evaluate(() => window.finishLatestWipe());
+  assert.equal(await hasMask(), false, "The latest wipe releases its mask");
+
+  await page.evaluate(() => {
+    document.startViewTransition = undefined;
+    window.runViewportShutter(() => undefined, { direction: "rtl" });
+  });
+  await page.clock.runFor(112);
+  const sides = await page.locator(".yg-viewport-shutter").evaluate((canvas) => {
+    const { width, height } = canvas;
+    const ctx = canvas.getContext("2d");
+    return [0, width / 2].map((x) =>
+      ctx.getImageData(x, 0, width / 2, height).data.some((channel) => channel > 0),
+    );
+  });
+  assert.deepEqual(sides, [false, true], "An RTL fallback starts on the right in an LTR document");
+  await page.evaluate(() => {
+    window.applied = [];
+    window.runViewportShutter(() => {
+      window.applied.push("first");
+      window.runViewportShutter(() => window.applied.push("nested"));
+    });
+  });
+  await page.clock.runFor(32);
+  await page.evaluate(() => window.runViewportShutter(() => window.applied.push("second")));
+  await page.clock.runFor(500);
+  assert.deepEqual(await page.evaluate(() => window.applied), ["first", "second", "nested"]);
+  assert.equal(await page.locator(".yg-viewport-shutter").count(), 0);
+  for (const reduced of [false, true]) {
+    await page.evaluate(() => {
+      window.applied = [];
+      window.runViewportShutter(() => window.applied.push("first"), { durationMs: 460 });
+    });
+    await page.clock.runFor(32);
+    if (reduced) await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.evaluate(() => {
+      window.runViewportShutter(() => window.applied.push("last"), { durationMs: 100 });
+    });
+    assert.equal(await page.locator(".yg-viewport-shutter").count(), reduced ? 0 : 1);
+    await page.clock.runFor(500);
+    assert.deepEqual(await page.evaluate(() => window.applied), ["first", "last"]);
+    assert.equal(await page.locator(".yg-viewport-shutter").count(), 0);
+  }
+}
+
+async function checkMarkContinuity(browser) {
+  const page = await browser.newPage({ reducedMotion: "no-preference" });
+  await page.clock.install({ time: new Date(0) });
+  await page.clock.pauseAt(new Date(1000));
+  await page.setContent(`<style>${css}
+    [data-ink-probe] { width: 420px }
+    [data-ink-lines] { display: grid; justify-items: center; gap: 96px; padding: 24px; font: 20px/28px sans-serif }
+  </style><div data-mark-test id="root"></div>`);
+  await page.addScriptTag({ content: bundle });
+  const cup = page.getByRole("img", { name: "Cup" });
+  const flip = () => page.getByRole("button", { name: "Flip" }).evaluate((el) => el.click());
+  const band = cup.locator(".yg-mark-sweep-band");
+  await cup.waitFor();
+  await page.getByRole("tab", { name: "Second" }).evaluate((el) => el.click());
+  const nested = page.getByRole("img", { name: "Nested" });
+  await nested.waitFor();
+  await flip();
+  await page.clock.runFor(144);
+  const middle = await band.innerHTML({ timeout: 1500 });
+  const colors = await band.evaluate((el) =>
+    [...el.children].map((glyph) => {
+      const style = getComputedStyle(glyph);
+      return style.fill === "none" ? style.stroke : style.fill;
+    }),
+  );
+  assert(colors.length > 0 && colors.every(isAchromaticRgb), "Unexpected color in mark sweep");
+  await flip();
+  assert.equal(await band.innerHTML(), middle, "Reversal must retain the visible boundary");
+  await page.clock.runFor(220);
+  assert.equal(await band.count(), 0, "A return only covers the distance already traveled");
+  assert.equal(await cup.getAttribute("data-face"), "geometric");
+  await page.clock.runFor(120);
+  assert.equal(await nested.locator(".yg-mark-sweep-band").count(), 0, "No second reveal");
+  assert((await nested.locator("circle").count()) > 0, "Tab has settled on the optical face");
+  await flip();
+  await page.clock.runFor(96);
+  assert.equal(await band.count(), 1);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await band.waitFor({ state: "detached", timeout: 1500 });
+  assert.equal(await cup.getAttribute("data-face"), "organic");
+  await page.clock.runFor(360);
+  const delayed = page.getByRole("img", { name: "Delayed" });
+  assert.equal(await delayed.locator(".yg-mark-sweep-band").count(), 0);
+  assert((await delayed.locator("circle").count()) > 0, "Reduced motion cancels a pending entry");
+  await checkShutterInk(page);
+  await checkViewportShutter(page);
+  await page.close();
+}
+
 (async () => {
   const browser = await chromium.launch({
     channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome",
   });
   try {
+    await checkMarkContinuity(browser);
     const page = await browser.newPage({
       viewport: { width: 1280, height: 1000 },
       reducedMotion: "no-preference",
@@ -430,9 +734,10 @@ function isAchromaticRgb(str) {
         unfocusedShadow,
         `${mode} focused BinaryGate must expose focus-visible ring shadow`,
       );
-      const dotColor = await gate
-        .locator(".yg-binary-gate-dot")
-        .evaluate((el) => getComputedStyle(el).backgroundColor);
+      const dotColor = await gate.locator(".yg-binary-gate-dot").evaluate(async (el) => {
+        await Promise.all(el.getAnimations().map((animation) => animation.finished));
+        return getComputedStyle(el).backgroundColor;
+      });
       assert.equal(dotColor, "rgb(226, 125, 49)", `${mode} armed gate dot must be #E27D31`);
       const disabledGate = root.getByRole("switch", { name: "Locked gate" });
       assert.equal(
@@ -571,15 +876,27 @@ function isAchromaticRgb(str) {
       // 7. QuantizedLedger 4-column hairline rows + left expander + smooth inert trace expansion
       const ledgerTrigger = root.locator(".yg-ledger-trigger").first();
       const ledgerTrace = root.locator(".yg-ledger-trace").first();
+      const ledgerVeil = ledgerTrace.locator(".yg-shutter-veil");
       assert.equal(await ledgerTrigger.getByRole("img", { name: "Verified" }).count(), 1);
       assert.equal(await ledgerTrigger.locator('.yg-ledger-pm svg[aria-hidden="true"]').count(), 1);
       assert.equal(await ledgerTrigger.getAttribute("aria-expanded"), "false");
       assert.notEqual(await ledgerTrace.getAttribute("inert"), null);
       assert.ok((await ledgerTrace.evaluate((el) => el.getBoundingClientRect().height)) < 1);
+      assert.equal(await ledgerVeil.count(), 0);
+      await ledgerTrigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
       await ledgerTrigger.click();
+      await ledgerVeil.waitFor({ state: "attached", timeout: 2000 });
       assert.equal(await ledgerTrigger.getAttribute("aria-expanded"), "true");
       assert.equal(await ledgerTrace.getAttribute("inert"), null);
-      await page.waitForTimeout(240);
+      await ledgerVeil.waitFor({ state: "detached", timeout: 2000 });
+      assert.equal(
+        await ledgerTrace.evaluate((trace) => {
+          const ranges = CSS.highlights.get("yg-incoming") ?? [];
+          return [...ranges].some((range) => trace.contains(range.startContainer));
+        }),
+        false,
+        `${mode} ledger must release its glyph replacement ranges`,
+      );
       assert.ok((await ledgerTrace.evaluate((el) => el.getBoundingClientRect().height)) > 20);
       assert.equal(await root.locator(".yg-ledger-stem li").count(), 2);
       const zeroRow = root.locator(".yg-ledger-item").nth(1);
@@ -612,19 +929,15 @@ function isAchromaticRgb(str) {
         .locator('.yg-causal-shutter[data-sweeping="true"]')
         .first()
         .evaluate((el) => ({
-          progressVar: el.style.getPropertyValue("--yg-shutter-progress"),
-          contentClip: getComputedStyle(el.querySelector(".yg-causal-shutter-content")).clipPath,
+          contentText: el.querySelector(".yg-causal-shutter-content").textContent,
+          masked: getComputedStyle(el.querySelector(".yg-causal-shutter-content")).clipPath,
+          pending: CSS.highlights.get("yg-incoming")?.size,
         }));
-      assert.ok(
-        Number(sweepProbe.progressVar) > 0 && Number(sweepProbe.progressVar) <= 1,
-        `${mode} CausalShutter must drive --yg-shutter-progress during sweep (got ${sweepProbe.progressVar})`,
-      );
-      assert.match(
-        sweepProbe.contentClip,
-        /inset\(/,
-        `${mode} CausalShutter content must reveal via wavefront-coupled clip-path`,
-      );
+      assert.equal(sweepProbe.contentText, "Fire shutterSwitch shutter mode");
+      assert.equal(sweepProbe.masked, "none", "Static surfaces must stay in place");
+      assert(sweepProbe.pending > 0, "Only words ahead of the front should be replaced by glyphs");
       await root.locator(".yg-shutter-veil").waitFor({ state: "detached" });
+      assert.equal(await page.evaluate(() => CSS.highlights.has("yg-incoming")), false);
       assert.equal(
         await root.getByRole("button", { name: "Fire shutter" }).textContent(),
         "Fire shutter",

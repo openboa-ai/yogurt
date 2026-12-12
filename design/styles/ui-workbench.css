@@ -8,6 +8,7 @@
   }
   .yg-diff-toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--yg-gap-inline);
@@ -24,7 +25,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--yg-gap-inline);
-    padding: var(--boa-space-6) var(--boa-space-10);
+    padding: var(--boa-space-4) var(--boa-space-8);
     background: var(--yg-z-recessed);
     border-block-end: 1px solid var(--yg-border-subtle);
   }
@@ -40,17 +41,24 @@
     font: var(--yg-font-mono-sm);
     cursor: pointer;
     min-inline-size: 0;
+    min-block-size: var(--yg-size-compact);
   }
-  .yg-diff-file-toggle:hover {
-    background: var(--yg-state-hover);
+  @media (hover: hover) {
+    .yg-diff-file-toggle:hover { background: var(--yg-state-hover); }
   }
   .yg-diff-file-toggle:active {
     background: var(--yg-state-active);
   }
+  .yg-diff-file-toggle:focus-visible {
+    outline: none;
+    box-shadow: var(--yg-keyboard-focus);
+  }
+  .yg-diff-file-toggle > svg { flex: none; }
   .yg-diff-file-path {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    min-inline-size: 0;
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: break-word;
   }
   .yg-diff-stats {
     display: inline-flex;
@@ -73,10 +81,19 @@
   }
   .yg-diff-line {
     display: grid;
-    grid-template-columns: 3.25rem 3.25rem 1.25rem minmax(0, 1fr);
+    grid-template-columns: 3rem 3rem 1.25rem minmax(0, 1fr);
     padding: 1px var(--boa-space-8);
     min-block-size: 20px;
     align-items: start;
+  }
+  /* Size both gutters once per file so long line numbers never shift the code. */
+  @supports (grid-template-columns: subgrid) {
+    .yg-diff-unified-table {
+      display: grid;
+      grid-template-columns: max-content max-content 1.25rem minmax(0, 1fr);
+    }
+    .yg-diff-unified-table > * { grid-column: 1 / -1; }
+    .yg-diff-line { grid-template-columns: subgrid; }
   }
   .yg-diff-line[data-kind="hunk"] {
     padding-block: var(--boa-space-4);
@@ -138,6 +155,7 @@
   }
   .yg-diff-num {
     color: var(--yg-text-subtle);
+    min-inline-size: 3ch;
     text-align: end;
     padding-inline-end: var(--boa-space-8);
     user-select: none;
@@ -148,19 +166,14 @@
     user-select: none;
   }
   .yg-diff-code {
-    white-space: pre;
-    color: var(--yg-text);
-    min-inline-size: 0;
-  }
-  .yg-diff-split-cell .yg-diff-code {
     white-space: pre-wrap;
     overflow-wrap: break-word;
     word-break: normal;
+    color: var(--yg-text);
+    min-inline-size: 0;
   }
   [data-kind="hunk"] .yg-diff-code {
     color: var(--yg-muted);
-    white-space: pre-wrap;
-    overflow-wrap: break-word;
   }
   .yg-diff-mark-add {
     background: color-mix(in srgb, var(--yg-success) 26%, transparent);
@@ -196,7 +209,8 @@
   }
   .yg-md-inline-code {
     font: var(--yg-font-mono-sm);
-    padding: 1px 6px;
+    padding: 1px var(--boa-space-4);
+    box-decoration-break: clone;
     border-radius: var(--yg-radius-inset);
     background: var(--yg-z-recessed);
     color: var(--yg-text);
@@ -204,9 +218,8 @@
   .yg-md-quote {
     margin: 0;
     padding: var(--boa-space-6) var(--boa-space-12);
-    border-inline-start: 2px solid var(--yg-border-strong);
     background: var(--yg-z-recessed);
-    border-radius: 0 var(--yg-radius-small) var(--yg-radius-small) 0;
+    border-radius: var(--yg-radius-small);
     color: var(--yg-muted);
   }
   .yg-md-list,
@@ -229,19 +242,43 @@
     display: inline-grid;
     place-items: center;
     border-radius: var(--yg-radius-inset);
-    border: 1px solid var(--yg-border-control);
-    background: var(--yg-z-recessed);
+    background: var(--yg-border-strong);
     color: var(--yg-on-inverse);
     flex: none;
   }
   .yg-md-checkbox[data-checked="true"] {
     background: var(--yg-inverse);
-    border-color: var(--yg-inverse);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .yg-diff-file-toggle {
-      transition: none;
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .yg-diff-file-toggle { transition: background-color var(--yg-motion-press); }
+    /* Keep the file, diff lines and statistics stationary during a toggle. */
+    @supports (mask-position: 0 0) {
+      .yg-diff-file-toggle { position: relative; isolation: isolate; }
+      .yg-diff-file-toggle::before {
+        --yg-pass-width: calc(16 * var(--yg-cell-detail));
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        pointer-events: none;
+        background: currentColor;
+        opacity: .12;
+        mask: var(--yg-bayer-band) calc(-1 * var(--yg-pass-width)) 0 / auto calc(4 * var(--yg-cell-detail)) repeat-y;
+        transition: mask-position var(--yg-motion-expand);
+      }
+      .yg-diff-file-toggle[aria-expanded="true"]::before {
+        mask-position: calc(100% + var(--yg-pass-width)) 0;
+      }
+      .yg-diff-file-toggle:dir(rtl)::before { transform: scaleX(-1); }
+    }
+  }
+  @media (forced-colors: active) {
+    .yg-diff-file-toggle:focus-visible {
+      outline: var(--boa-stroke-focus) solid Highlight;
+      outline-offset: 2px;
+      box-shadow: none;
     }
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { cx } from "../foundation/foundation.js";
+import { describeOpticalOperator, type OpticalOperatorSpec } from "../foundation/optical.js";
 import {
   bindLivingCulturePlayback,
   LIVING_CULTURE_FORMS,
@@ -29,7 +30,6 @@ import {
   LIVING_CULTURE_PROP_SLOTS,
   type OpticalPropSlotSpec,
 } from "./living-culture-props.js";
-import { describeOpticalOperator, type OpticalOperatorSpec } from "./optical-operators.js";
 
 export {
   LIVING_CULTURE_FORMS,

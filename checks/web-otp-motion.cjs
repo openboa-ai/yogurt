@@ -48,6 +48,43 @@ const { chromium, webkit } = require("playwright-core");
       assert.deepEqual(await backgrounds(), resting);
       await page.keyboard.press("Tab");
       await checkFirstSlot();
+      await input.press("7");
+      assert.equal(await input.inputValue(), "7");
+      const handoff = await cells.nth(1).evaluate((slot) => {
+        const mask = () => getComputedStyle(slot, "::before");
+        const animations = slot.getAnimations({ subtree: true });
+        const edge = animations.find((a) => a.transitionProperty?.includes("mask-position"));
+        const point = animations.find((a) => a.animationName === "yg-optical-point");
+        const positions = [];
+        if (edge) {
+          edge.pause();
+          for (const time of [0, 0.25, 1]) {
+            edge.currentTime = time * edge.effect.getTiming().duration;
+            positions.push(mask().maskPosition);
+          }
+          edge.finish();
+        }
+        return {
+          active: slot.hasAttribute("data-active"),
+          optical: Boolean(point),
+          positions,
+          size: mask().maskSize,
+          image: mask().maskImage,
+          digit: slot.previousElementSibling.textContent,
+          other: slot.nextElementSibling.getAnimations({ subtree: true }).length,
+        };
+      });
+      assert.equal(handoff.active, true);
+      assert.equal(handoff.digit, "7");
+      assert.equal(handoff.other, 0);
+      assert.equal(handoff.optical, reducedMotion === "no-preference");
+      if (reducedMotion === "reduce") {
+        assert.equal(handoff.image, "none");
+        assert.equal(handoff.positions.length, 0);
+      } else {
+        assert.equal(handoff.size, "auto 16px");
+        assert.equal(new Set(handoff.positions).size, 3);
+      }
       await input.fill("12a345678");
       assert.equal(await input.inputValue(), "123456");
       await otp.getByRole("status").getByText("Verified").waitFor();

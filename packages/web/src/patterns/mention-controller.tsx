@@ -253,7 +253,6 @@ export function MentionOptions({ mention }: { mention: ReturnType<typeof useMent
               aria-selected={i === index}
               type="button"
               tabIndex={-1}
-              style={cssVars({ "--yg-mention-index": i })}
               onPointerMove={(event) => {
                 if (event.pointerType === "mouse") setActiveId(person.id);
               }}

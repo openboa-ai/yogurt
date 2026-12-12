@@ -88,6 +88,7 @@ const variants = new Set([
   "list",
   "list-row",
   "action-menu",
+  "dialog",
   "empty-result",
   "badge",
   "status",
@@ -388,8 +389,8 @@ const hostedButtonActions = [
 ] as const;
 
 const offlineButtonActions = [
-  ["motion-copy-button", "Copy"],
-  ["motion-hold-button", "Hold to confirm"],
+  ["copy-button", "Copy"],
+  ["hold-button", "Hold to confirm"],
   ["icon-button", "IconButton"],
   ["action-menu", "ActionMenu"],
   ["confirm-dialog", "ConfirmDialog"],

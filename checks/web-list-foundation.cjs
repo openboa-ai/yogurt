@@ -22,7 +22,7 @@ const assert = require("node:assert/strict");
       for (const row of await rows.all()) {
         const h = (await row.boundingBox()).height;
         assert(h >= 32 && h <= 44, `Desktop list row height expected 32-44px, got ${h}`);
-        assert.equal(await row.evaluate((el) => getComputedStyle(el).columnGap), "10px");
+        assert.equal(await row.evaluate((el) => getComputedStyle(el).columnGap), "8px");
       }
       await root.getByRole("button", { name: /Field notes/ }).click();
       await root.getByRole("status").filter({ hasText: "Opened Field notes." }).waitFor();

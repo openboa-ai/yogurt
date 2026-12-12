@@ -191,43 +191,65 @@ const actions = {
   "note-pagination": (root) => show(root, "Next", "Note 2 of 3"),
   "notification-bell": (root) => show(root, "Notifications", "Notifications on"),
   notifications: async (root, page) => {
-    await show(root, "Add notification", "Update 1 received.");
-    await show(root, "Add notification", "Update 2 received.");
-    await show(root, "Add notification", "Update 3 received.");
-    await show(root, "Add notification", "Update 4 received.");
-    await click(root, "Show all 4");
-    const stack = root.locator(".yg-toast-stack-stage");
-    await page.waitForFunction(
-      () => document.querySelector(".yg-toast-stack-stage").offsetHeight > 150,
-    );
-    const top = stack.locator(".yg-toast-swipe").first();
+    const message = (id) => `Update ${id} received.`;
+    const stack = root.getByRole("region", { name: "Recent notifications" });
+    const toasts = root.locator(".yg-toast");
+    const checkStack = async (ids) => {
+      for (const id of ids) await byText(stack, message(id)).waitFor();
+      await toasts.evaluateAll((nodes) =>
+        Promise.allSettled(nodes.flatMap((node) => node.getAnimations().map((a) => a.finished))),
+      );
+      assert.deepEqual(await stack.locator(".yg-toast-title").allTextContents(), ids.map(message));
+      const boxes = await toasts.evaluateAll((nodes) =>
+        nodes.map((node) => node.getBoundingClientRect().toJSON()),
+      );
+      assert.equal(boxes.length, ids.length);
+      for (const [index, box] of boxes.entries()) {
+        assert.ok(box.height > 0 && box.width > 0);
+        assert.ok(box.top >= (boxes[index - 1]?.bottom ?? 0));
+        assert.ok(box.bottom <= page.viewportSize().height);
+      }
+    };
+    for (const id of [1, 2, 3, 4]) await show(root, "Add notification", message(id));
+    // The viewport queues the oldest notification while three newer ones are visible.
+    await byText(root, message(1)).waitFor({ state: "detached" });
+    await page.keyboard.press("F6");
+    const top = stack.locator(".yg-toast[data-front][data-expanded]:focus");
+    await byText(top, message(4)).waitFor();
+    await checkStack([4, 3, 2]);
     const bounds = await top.boundingBox();
-    await page.mouse.move(bounds.x + 16, bounds.y + 20);
+    await page.mouse.move(bounds.x + 8, bounds.y + bounds.height / 2);
     await page.mouse.down();
-    await page.mouse.move(bounds.x + 145, bounds.y + 20, { steps: 8 });
+    await page.mouse.move(bounds.x + 145, bounds.y + bounds.height / 2, { steps: 8 });
     await page.mouse.up();
-    await byText(root, "Update 4 received.").waitFor({ state: "detached" });
-    const remaining = byText(root, "Update 1 received.");
-    await remaining.waitFor();
-    await byText(root, "Update 2 received.").waitFor();
-    await byText(root, "Update 3 received.").waitFor();
-    const colors = await remaining.evaluate((node) => ({
+    await byText(root, message(4)).waitFor({ state: "detached" });
+    await checkStack([3, 2, 1]);
+    const colors = await byText(stack, message(1)).evaluate((node) => ({
       foreground: getComputedStyle(node).color,
       background: getComputedStyle(node.closest(".yg-toast")).backgroundColor,
     }));
     assert.notEqual(colors.foreground, colors.background);
     for (const id of [1, 2, 3]) {
-      const entry = byText(root, `Update ${id} received.`).locator(
-        "xpath=ancestor::*[@data-yg-toast-id]",
-      );
-      await entry.getByRole("button", { name: "Dismiss notification" }).click();
-      if (id === 3) {
-        await page.waitForFunction(() =>
-          document.querySelector('#notifications [data-yg-toast-id="3"][data-exiting]'),
-        );
-      }
+      const entry = toasts.filter({ hasText: message(id) });
+      // Without an exit animation the ending state can last less than a frame.
+      const exit = await entry.evaluateHandle((node) => {
+        let started = false;
+        const observer = new MutationObserver(() => {
+          started = true;
+        });
+        observer.observe(node, { attributeFilter: ["data-ending-style"] });
+        return () => {
+          observer.disconnect();
+          return started;
+        };
+      });
+      await click(entry, "Dismiss notification");
       await entry.waitFor({ state: "detached" });
+      assert.ok(await exit.evaluate((read) => read()), `Missing exit for notification ${id}`);
+      await exit.dispose();
     }
+    await stack.waitFor({ state: "hidden" });
+    assert.equal(await toasts.count(), 0);
   },
   "number-stepper": async (root) => {
     await click(root, "Add guest");
@@ -378,16 +400,6 @@ const actions = {
     await byText(root, "Example controls").click();
     await show(root, "Complete step", "2 of 3 done");
   },
-  "thinking-indicator": async (root, page) => {
-    await click(root, "Start thinking");
-    await root.getByRole("status", { name: "Thinking" }).waitFor();
-    await page.waitForFunction(() =>
-      Array.from(document.querySelectorAll("#thinking-indicator .yg-thinking-dots i"))
-        .slice(1)
-        .some((dot) => Number.parseFloat(dot.style.translate.split(" ")[1]) < -0.4),
-    );
-    await click(root, "Stop thinking");
-  },
   "toggle-switch": async (root) => {
     const item = root.getByRole("switch", { name: /Low power/ });
     await item.click();
@@ -430,6 +442,36 @@ const actions = {
   },
 };
 
+// Thinking now belongs to the AgentAvatar specimen, outside the pattern index.
+async function verifyThinking(page) {
+  await page.goto(new URL("components.html#agent-avatar", guide).href);
+  const root = page.locator('.specimen[data-component="agent-avatar"]');
+  const choose = async (label) => {
+    await root.getByRole("combobox", { name: "Agent state" }).click();
+    await page.getByRole("option", { name: label, exact: true }).click();
+    assert.equal(await root.getByRole("status").textContent(), label);
+  };
+  await choose("Thinking");
+  const selector = '.specimen[data-component="agent-avatar"] .yg-lc-obj[data-prop="bulb"]';
+  const bulb = page.locator(selector);
+  await bulb.waitFor();
+  const initialY = await bulb.evaluate((node) => node.getCTM().f);
+  await page.waitForFunction(
+    ({ selector, initialY }) => {
+      const node = document.querySelector(selector);
+      return (
+        node &&
+        Number(getComputedStyle(node).opacity) > 0 &&
+        Math.abs(node.getCTM().f - initialY) > 0.4
+      );
+    },
+    { selector, initialY },
+    { timeout: 4000 },
+  );
+  await choose("Ready");
+  await bulb.waitFor({ state: "hidden" });
+}
+
 (async () => {
   const browser = await chromium.launch({
     channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome",
@@ -441,12 +483,16 @@ const actions = {
       permissions: ["clipboard-read", "clipboard-write"],
     });
     const index = await context.newPage();
+    const errors = [];
+    index.on("pageerror", (error) => errors.push(error.message));
     await index.goto(guide);
     const entries = index.locator('[aria-label="Pattern index"] a');
     await entries.first().waitFor({ state: "attached" });
     const ids = await entries.evaluateAll((links) => links.map((link) => link.hash.slice(1)));
-    await index.close();
     assert.deepEqual(Object.keys(actions).sort(), ids.slice().sort());
+    await verifyThinking(index);
+    assert.deepEqual(errors, []);
+    await index.close();
     const queue = ids.slice();
     await Promise.all(
       Array.from({ length: 4 }, async () => {

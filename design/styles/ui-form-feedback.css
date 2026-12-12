@@ -1,0 +1,97 @@
+@layer components.yg {
+  .yg-ghost-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--yg-gap-inline);
+    inline-size: 100%;
+  }
+  .yg-ghost-head > :is(.yg-ghost-key, .yg-textarea-count) {
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+  .yg-ghost-key {
+    font: var(--yg-font-meta);
+    color: var(--yg-muted);
+  }
+  /* Match the editor's line boxes. Only the proposed suffix paints here. */
+  .yg-ghost-mirror {
+    position: absolute;
+    inset: 0 var(--yg-inset-regular);
+    padding-block: var(--yg-gap-inline);
+    font: var(--yg-font-editor);
+    letter-spacing: var(--yg-tracking-body);
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    overflow: clip;
+    color: var(--yg-text-subtle);
+    pointer-events: none;
+    user-select: none;
+  }
+  .yg-ghost-mirror > span:first-child { visibility: hidden; }
+  .yg-ghost-suffix { word-break: break-all; }
+  .yg-ghost-input textarea { position: relative; }
+  .yg-ghost-input:has(textarea[wrap="off"]) .yg-ghost-mirror { white-space: pre; }
+  @media (pointer: coarse) {
+    .yg-ghost-mirror { font: var(--yg-font-touch); }
+  }
+  @media (forced-colors: active) {
+    .yg-ghost-suffix { color: GrayText; text-decoration: underline dotted; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .yg-ghost-input:focus-within .yg-ghost-suffix .yg-ghost-word > span {
+      animation: yg-suggest var(--yg-motion-layer) var(--yg-ghost-delay, 0ms) backwards;
+    }
+    @keyframes yg-suggest {
+      from { color: var(--yg-muted); }
+    }
+
+    .yg-tree-group {
+      height: var(--tree-group-height, auto);
+      overflow: clip;
+      overflow-clip-margin: var(--boa-space-2);
+      transition: height var(--yg-motion-expand);
+    }
+    .yg-tree-group:is([data-starting-style], [data-ending-style]) { height: 0; }
+
+    @supports (mask-position: 0 0) {
+      :is(.yg-select-option, .yg-tree-row, .yg-token-chip) {
+        position: relative;
+        isolation: isolate;
+      }
+      :is(.yg-select-option, .yg-tree-row, .yg-token-chip)::after {
+        --yg-pass-width: calc(16 * var(--yg-cell-detail));
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: -1;
+        border-radius: inherit;
+        background: currentColor;
+        opacity: .1;
+        mask: var(--yg-bayer-band) calc(-1 * var(--yg-pass-width)) 0 / auto calc(4 * var(--yg-cell-detail)) repeat-y;
+      }
+      :is(.yg-select-option, .yg-tree-row, .yg-token-chip):dir(rtl)::after {
+        transform: scaleX(-1);
+      }
+      /* Leaving a row resets its band immediately, even during fast key repeat. */
+      .yg-select-option[data-highlighted]:not([data-disabled], [aria-disabled="true"])::after,
+      .yg-tree-item[data-selected]:not([data-disabled]) > .yg-tree-row::after {
+        mask-position: calc(100% + var(--yg-pass-width)) 0;
+        transition: mask-position var(--yg-motion-press);
+      }
+
+      .yg-token-chip::after {
+        mask-image: var(--yg-inline-edge);
+        mask-position: calc(100% + 40 * var(--yg-cell-detail)) 0;
+      }
+      .yg-token-editor:focus .yg-token-chip::after {
+        transition: mask-position var(--yg-motion-settle);
+      }
+      @starting-style {
+        .yg-token-editor:focus .yg-token-chip::after {
+          mask-position: calc(-24 * var(--yg-cell-detail)) 0;
+        }
+      }
+    }
+  }
+}

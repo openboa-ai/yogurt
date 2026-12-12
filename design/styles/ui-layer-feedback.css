@@ -1,0 +1,95 @@
+@layer components.yg {
+  /* Only the incoming edge carries ink. Keep the mask off the surface,
+     its shadow and the focused control inside it. */
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    @supports (mask-position: 0 0) {
+      :is(.yg-dialog[open], .yg-alert-dialog[data-open], .yg-popup-menu[data-open],
+          .yg-popover[data-open], .yg-tip[data-open]):not([data-ending-style]) {
+        &::before {
+          --yg-edge-entry: var(--yg-motion-layer);
+          --yg-edge-depth: calc(6 * var(--yg-cell-detail));
+          --yg-edge-start: 0 0;
+          content: "";
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          pointer-events: none;
+          border-radius: inherit;
+          background: currentColor;
+          opacity: .14;
+          mask: var(--yg-panel-edge) 0 calc(-1 * var(--yg-edge-depth)) / auto var(--yg-edge-depth) repeat-x;
+          transition: mask-position var(--yg-edge-entry);
+        }
+        &.yg-dialog::before {
+          --yg-edge-entry: var(--yg-panel) var(--yg-settle);
+        }
+        &:not(.yg-dialog)[data-side="bottom"]::before { scale: 1 -1; }
+
+        /* Side popovers and wide sheets enter along the inline axis. */
+        &:where(:not(.yg-dialog):is([data-side="left"], [data-side="right"]))::before {
+          --yg-edge-start: calc(-8 * var(--yg-cell-detail)) 0;
+          mask: var(--yg-bayer-band) calc(-16 * var(--yg-cell-detail)) 0 / auto calc(4 * var(--yg-cell-detail)) repeat-y;
+        }
+        &:not(.yg-dialog)[data-side="right"]::before { scale: -1 1; }
+        @media (width > 38rem) {
+          &:where(.yg-sheet)::before {
+            --yg-edge-start: calc(-8 * var(--yg-cell-detail)) 0;
+            mask: var(--yg-bayer-band) calc(-16 * var(--yg-cell-detail)) 0 / auto calc(4 * var(--yg-cell-detail)) repeat-y;
+          }
+          &.yg-sheet:dir(rtl)::before { scale: -1 1; }
+        }
+
+        &[data-starting-style]::before {
+          transition: none;
+          mask-position: var(--yg-edge-start);
+        }
+        @starting-style {
+          &::before { mask-position: var(--yg-edge-start); }
+        }
+      }
+    }
+  }
+
+  /* Arrival owns translate. Follow the SDK gesture directly and fade at
+     the released position only after the SDK has accepted dismissal. */
+  .yg-sdk-toast {
+    transform: translate(var(--toast-swipe-x, 0px), var(--toast-swipe-y, 0px));
+  }
+  .yg-sdk-toast[data-ending-style] {
+    pointer-events: none;
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .yg-sdk-toast:not([data-swiping], [data-ending-style]) {
+      transition: transform var(--yg-motion-settle);
+    }
+    .yg-sdk-toast[data-ending-style] {
+      transition: opacity var(--yg-layer-exit) var(--yg-settle);
+    }
+  }
+}
+
+@layer components.yg-patterns {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    @supports (mask-position: 0 0) {
+      /* One entrance per newly mounted preview. Streaming updates leave the
+         surface intact. The header can acknowledge a different selection. */
+      :is(.yg-runtime-preview, .yg-artifact-preview, .yg-run-inspector-layout > .yg-card:nth-child(2):has(> .yg-card-header)) {
+        position: relative;
+        isolation: isolate;
+        &::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          pointer-events: none;
+          background: currentColor;
+          opacity: .09;
+          mask: var(--yg-bayer-band) calc(-16 * var(--yg-cell-control)) 0 / auto calc(4 * var(--yg-cell-control)) repeat-y;
+          animation: yg-placeholder-pass var(--yg-motion-expand);
+        }
+        &:dir(rtl)::before { transform: scaleX(-1); }
+      }
+    }
+  }
+}

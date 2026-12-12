@@ -138,34 +138,53 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    gap: 0;
   }
   .yg-chart-range[data-dense="true"] > .yg-chart-tick {
     position: static;
     translate: none;
+    flex: 1 1 0;
     max-inline-size: none;
     text-align: center;
   }
+  /* Each endpoint owns half an interval. A missing reading can't shift its neighbors. */
+  .yg-chart-range[data-dense="true"] > .yg-chart-tick:is(:first-child, :last-child) {
+    flex-grow: .5;
+  }
   .yg-chart-range[data-dense="true"] > .yg-chart-tick:first-child { text-align: start; }
-  .yg-chart-range[data-dense="true"] > .yg-chart-tick:last-child { text-align: end; }
+  .yg-chart-range[data-dense="true"] > .yg-chart-tick:last-child:not(:only-child) { text-align: end; }
   .yg-chart-range > span:last-child { text-align: end; }
   .yg-chart > .yg-meta { margin: 0; overflow-wrap: break-word; }
   .yg-chart details { margin: 0; }
   .yg-chart summary {
-    display: inline-flex;
+    display: inline-grid;
+    grid-template-columns: var(--boa-space-10) auto;
     align-items: center;
-    gap: 6px;
+    gap: var(--yg-gap-inline);
     list-style: none;
-    padding: 4px 12px;
-    border-radius: var(--boa-radius-round);
-    border: var(--yg-card-border-width) solid var(--yg-border-chrome);
-    background: var(--yg-z-raised);
+    min-block-size: var(--yg-size-regular);
+    padding-inline: var(--yg-gap-tight);
+    border-radius: var(--yg-radius-control);
+    background: transparent;
     color: var(--yg-muted);
     font: var(--yg-font-compact);
     cursor: pointer;
-    transition: background-color var(--yg-press) var(--yg-settle),
-      color var(--yg-press) var(--yg-settle);
+    transition: background-color var(--yg-motion-press), color var(--yg-motion-press);
   }
   .yg-chart summary::-webkit-details-marker { display: none; }
+  .yg-chart summary::before,
+  .yg-chart summary::after {
+    content: "";
+    grid-area: 1 / 1;
+    justify-self: center;
+    inline-size: var(--boa-space-10);
+    border-block-start: var(--boa-stroke-rule) solid currentColor;
+  }
+  .yg-chart summary::after { transform: rotate(90deg); }
+  .yg-chart details[open] > summary::after { transform: rotate(90deg) scaleX(0); }
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .yg-chart summary::after { transition: transform var(--yg-motion-expand); }
+  }
   @media (hover: hover) {
     .yg-chart summary:hover {
       background: var(--yg-hover);
@@ -177,8 +196,7 @@
   }
   .yg-chart summary:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
-    border-radius: var(--boa-radius-round);
+    box-shadow: var(--yg-keyboard-focus);
   }
   @media (forced-colors: active) {
     .yg-chart summary:focus-visible {

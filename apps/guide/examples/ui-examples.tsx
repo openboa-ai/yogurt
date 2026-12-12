@@ -669,7 +669,7 @@ function OverlayPanelExample({ kind }: { kind: "dialog" | "sheet" }) {
   const Panel = kind === "dialog" ? Y.Dialog : Y.Sheet;
   return (
     <SpecimenMatrix>
-      <MatrixRow label="Interactive">
+      <MatrixRow label={kind === "sheet" ? "Sheet" : "Interactive"}>
         <Y.Button emphasis="soft" onClick={() => setOpen(true)}>
           {samples.dialog.title}
         </Y.Button>
@@ -874,7 +874,7 @@ function TabsExample() {
           }))}
         />
       </MatrixRow>
-      <MatrixRow label="Pill" stack>
+      <MatrixRow label="Solid" stack>
         <Y.Tabs
           presentation="pill"
           label="Workspace view"
@@ -1295,7 +1295,7 @@ function AgentConversationExample({ id, variation }: { id: string; variation: bo
             setNote("Directive queued.");
             setQuery("");
           }}
-          placeholder="Direct Verifier or delegate an initiative…"
+          placeholder="Direct Verifier or delegate…"
           inputLabel="Executive command"
           canSubmit={query.trim().length > 0}
           modes={[
@@ -1402,7 +1402,7 @@ function NavigationOverlayExample({ id, variation }: { id: string; variation: bo
       );
     case "dialog":
     case "sheet":
-      return <OverlayPanelExample kind={id} />;
+      return <OverlayPanelExample kind={variation ? "sheet" : id} />;
     case "tooltip":
       return (
         <Y.Tooltip label="Add a saved view">

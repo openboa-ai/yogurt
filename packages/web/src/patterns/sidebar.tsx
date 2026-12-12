@@ -12,6 +12,7 @@ import {
 } from "react";
 import { Button, IconButton } from "../controls/actions.js";
 import { type ControlSize, cssVars, cx, Icon } from "../foundation/foundation.js";
+import { InkArrival } from "../foundation/ink-arrival.js";
 
 type SidebarState = {
   controls: string;
@@ -458,7 +459,11 @@ export function SidebarSubmenu({
         aria-hidden={!expanded}
         inert={!expanded}
       >
-        <div>{children}</div>
+        <div>
+          <InkArrival active={expanded} skipInitial>
+            {children}
+          </InkArrival>
+        </div>
       </div>
     </div>
   );

@@ -41,8 +41,11 @@ import {
   useState,
 } from "react";
 import { cx, Icon, type Option } from "../foundation/foundation.js";
+import { InkArrival } from "../foundation/ink-arrival.js";
 import { words } from "../foundation/words.js";
 import { Button, type ButtonProps, type ButtonSize, IconButton } from "./actions.js";
+
+import { KineticGlyph } from "./atelier.js";
 
 export function Disclosure({
   label,
@@ -68,10 +71,14 @@ export function Disclosure({
     >
       <CollapsibleTrigger className="yg-disclosure-trigger">
         <span>{label}</span>
-        <Icon name="down" size={14} />
+        <KineticGlyph variant="plus" />
       </CollapsibleTrigger>
       <CollapsiblePanel className="yg-disclosure-panel yg-disclosure-content">
-        <div className="yg-disclosure-body">{children}</div>
+        {({ open }) => (
+          <InkArrival active={open} expansionOnly className="yg-disclosure-body">
+            {children}
+          </InkArrival>
+        )}
       </CollapsiblePanel>
     </SDKCollapsible>
   );
@@ -126,6 +133,49 @@ export function ActionMenu({ presentation = "anchored", ...props }: ActionMenuPr
     selectionIndicator === "leading" ||
     (selectionIndicator !== "none" && items.some((item) => item.checked !== undefined));
   const resolvedAlign = align ?? (triggerVariant === "more" ? "end" : "start");
+  const rows = items.map((item, index) => {
+    const itemContent = (
+      <>
+        {hasLeadingRail && (
+          <span className="yg-menu-check-rail" aria-hidden="true">
+            {item.checked && <Icon name="check" size={14} />}
+          </span>
+        )}
+        <span className="yg-menu-item-label">{item.label}</span>
+      </>
+    );
+    return (
+      <Fragment key={item.id}>
+        {item.separatorBefore && index > 0 && <MenuSeparator className="yg-menu-separator" />}
+        {item.checked !== undefined ? (
+          <MenuCheckboxItem
+            value={item.id}
+            label={item.label}
+            disabled={item.disabled}
+            checked={item.checked}
+            closeOnSelect
+            data-tone={item.tone === "danger" ? "danger" : undefined}
+            data-checked={item.checked ? "" : undefined}
+            render={<SDKButton type="button" />}
+            onCheckedChange={() => onSelect(item.id)}
+          >
+            {itemContent}
+          </MenuCheckboxItem>
+        ) : (
+          <MenuItem
+            value={item.id}
+            label={item.label}
+            disabled={item.disabled}
+            data-tone={item.tone === "danger" ? "danger" : undefined}
+            render={<SDKButton type="button" />}
+            onSelect={() => onSelect(item.id)}
+          >
+            {itemContent}
+          </MenuItem>
+        )}
+      </Fragment>
+    );
+  });
   return (
     <Menu loop>
       {triggerVariant === "more" ? (
@@ -161,49 +211,7 @@ export function ActionMenu({ presentation = "anchored", ...props }: ActionMenuPr
           <div {...contentProps} aria-hidden={!state.open || undefined} inert={!state.open} />
         )}
       >
-        {items.map((item, index) => {
-          const itemContent = (
-            <>
-              {hasLeadingRail && (
-                <span className="yg-menu-check-rail" aria-hidden="true">
-                  {item.checked && <Icon name="check" size={14} />}
-                </span>
-              )}
-              <span className="yg-menu-item-label">{item.label}</span>
-            </>
-          );
-          return (
-            <Fragment key={item.id}>
-              {item.separatorBefore && index > 0 && <MenuSeparator className="yg-menu-separator" />}
-              {item.checked !== undefined ? (
-                <MenuCheckboxItem
-                  value={item.id}
-                  label={item.label}
-                  disabled={item.disabled}
-                  checked={item.checked}
-                  closeOnSelect
-                  data-tone={item.tone === "danger" ? "danger" : undefined}
-                  data-checked={item.checked ? "" : undefined}
-                  render={<SDKButton type="button" />}
-                  onCheckedChange={() => onSelect(item.id)}
-                >
-                  {itemContent}
-                </MenuCheckboxItem>
-              ) : (
-                <MenuItem
-                  value={item.id}
-                  label={item.label}
-                  disabled={item.disabled}
-                  data-tone={item.tone === "danger" ? "danger" : undefined}
-                  render={<SDKButton type="button" />}
-                  onSelect={() => onSelect(item.id)}
-                >
-                  {itemContent}
-                </MenuItem>
-              )}
-            </Fragment>
-          );
-        })}
+        {({ open }) => <InkArrival active={open}>{rows}</InkArrival>}
       </MenuContent>
     </Menu>
   );
@@ -370,7 +378,11 @@ function ExpandingActionMenu({ label, items, onSelect, triggerText = label }: Ac
           )}
           onKeyDownCapture={handleMenuKeyDown}
         >
-          <div className="yg-action-menu-options">{options}</div>
+          <div className="yg-action-menu-options">
+            <InkArrival active={open} className="yg-action-menu-rows">
+              {options}
+            </InkArrival>
+          </div>
         </PopoverContent>
       </div>
     </SDKPopover>
@@ -424,7 +436,7 @@ export function Popover({
         aria-label={label}
         render={(props) => <div {...props} role="dialog" aria-label={label} />}
       >
-        {children}
+        {({ open }) => <InkArrival active={open}>{children}</InkArrival>}
       </PopoverContent>
     </SDKPopover>
   );
@@ -521,7 +533,7 @@ function Modal({
             }}
           />
         )}
-        <div className="yg-modal-header">
+        <InkArrival active={open} className="yg-modal-header">
           <h2 id={id} className="yg-heading">
             {title}
           </h2>
@@ -530,7 +542,7 @@ function Modal({
             label={words["action.close"]}
             onClick={() => onOpenChange(false)}
           />
-        </div>
+        </InkArrival>
         {description && (
           <p id={`${id}-desc`} className="yg-help">
             {description}

@@ -12,13 +12,9 @@ import {
 import { Tabs as SDKTabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import { type ComponentProps, type ReactNode, useLayoutEffect, useRef } from "react";
 import { cx, Icon, type IconName, type Option } from "../foundation/foundation.js";
+import { InkArrival, type PanelPaints } from "../foundation/ink-arrival.js";
 import { Button, type ButtonProps } from "./actions.js";
-import {
-  CausalShutter,
-  type CoordinateOption,
-  CoordinateRail,
-  type CoordinateRailProps,
-} from "./atelier.js";
+import { type CoordinateOption, CoordinateRail, type CoordinateRailProps } from "./atelier.js";
 
 export { type CoordinateOption, CoordinateRail, type CoordinateRailProps };
 
@@ -208,6 +204,7 @@ export function Tabs({
   }, [presentation]);
   const enabled = items.filter((o) => !o.disabled);
   const selected = enabled.some((i) => i.id === value) ? value : enabled[0]?.id;
+  const panelPaints = useRef<PanelPaints>(new Map());
   return (
     <SDKTabs
       className={cx("yg-tabs", className)}
@@ -283,13 +280,11 @@ export function Tabs({
         items.map((o) => (
           <TabsPanel key={o.id} value={o.id} keepMounted tabIndex={0}>
             {transition === "optical" ? (
-              <CausalShutter
-                mode="optical"
-                triggerKey={selected === o.id ? o.id : "idle"}
-                decodeText={false}
-              >
-                {o.panel}
-              </CausalShutter>
+              <div className="yg-causal-shutter" data-mode="optical">
+                <InkArrival active={selected === o.id} skipInitial panelPaints={panelPaints}>
+                  {o.panel}
+                </InkArrival>
+              </div>
             ) : (
               o.panel
             )}
@@ -310,6 +305,15 @@ export function Pagination({
   onPageChange: (page: number) => void;
   label?: string;
 }) {
+  const pageValue = useRef<HTMLSpanElement>(null);
+  const previousPage = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const last = previousPage.current;
+    if (pageValue.current && last !== null && last !== page) {
+      pageValue.current.dataset.direction = page > last ? "next" : "previous";
+    }
+    previousPage.current = pages > 0 ? page : null;
+  }, [page, pages]);
   if (pages < 1) return null;
   return (
     <SDKPagination
@@ -323,7 +327,7 @@ export function Pagination({
         Previous
       </PaginationPrevious>
       <span className="yg-meta" aria-live="polite">
-        <span className="yg-pagination-value" key={page}>
+        <span className="yg-pagination-value" key={page} ref={pageValue}>
           {page}
         </span>{" "}
         of {pages}

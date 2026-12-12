@@ -10,6 +10,95 @@ Use a change to test this boundary. If the inset for regular cards changes, chan
 
 Check the system from a team's first use. Can someone find the control by its purpose, use its default in a real composition and receive a fix by updating one dependency? A copied focus handler, a guide-only style override or a repeated question about the same state gives the maintainer a specific place to investigate. It may expose a hard-to-find entry, a missing option or a defect in the implementation.
 
+## From philosophy to UI details
+
+Yogurt follows the order in `AGENTS.md`. Each level answers a narrower question. A lower level can specify how to meet a commitment above it. It cannot override that commitment.
+
+| Level | Question it answers | Where the decision lives |
+| --- | --- | --- |
+| 1. Philosophy | How do we decide what deserves to exist? | The shared `TASTE.md` governs how we question a premise and judge a tradeoff. |
+| 2. Product purpose and principles | What must every generation of Yogurt preserve? | `WHITEPAPER.md` defines the product, six core principles, explicit refusals and the boundary between lasting commitments and changing visual treatments. |
+| 3. System and software principles | How do we make those commitments dependable across products? | `PRINCIPLES.md` sets eight engineering principles, including a single owner for each fact, explicit boundaries and independent verification. |
+| 4. Design and implementation | What does this version require of a particular surface or control? | The versioned design specification, scoped engineering contracts, shared rules, tokens, components and checks give those commitments concrete form. |
+
+### How a design principle becomes a rule
+
+Within level 4, the seven governing principles of *Flat Matte Atelier* define Yogurt 2.0. The four design pillars on the guide home introduce selected features of that language. The specification in the source checkout is `docs/engineering/foundations/yogurt-2-0-atelier/spec.md`.
+
+- **Principles** describe what must hold across designs, including those we have yet to draw.
+- **Rules** name the condition and the relationship to preserve. The [brand rules](../catalog/brand.json), [screen composition](screen-composition.md) and [motion guide](motion.md) cover different decisions.
+- **Specifications and implementation** give the rule a precise behavior or measure. Resolve it through [shared roles](../design/tokens/ui.json) and [public components](../catalog/components.json). Keep each decision at its [editable source](#one-source-for-ui).
+
+**Review tests the whole chain.** The [UI quality criteria](#ui-quality-criteria) help a reviewer trace a result back to the rule and its purpose. Evidence shows what happened under the conditions observed.
+
+A person scanning a list needs to spot missing work. The whitepaper's signal discipline protects that attention. The host supplies the state. Yogurt determines how to display it. [Place persistent labels](screen-composition.md#spatial-placement-grammar-and-visual-critique) beside the name. If every entry says “Ready”, try removing that label. Where comparison depends on it, use a neutral [Badge](component-composition.md#feedback-and-data). Reserve Status for a meaningful change. Can someone find the missing item without color? Does refreshing an unchanged list stay quiet?
+
+If sources disagree, check the governing level, version and scope. Keep studies and unaccepted proposals in their original context. When a renderer differs from its specification, report the discrepancy against the tested revision. A discrepancy alone gives no reason to adopt a second rule.
+
+### When is a separate rule necessary?
+
+**What would fail if we kept one decision?** Apply this question to a proposed rule, variant, token, component or new document.
+
+1. Identify the person, the task and the existing commitment at stake. Remove the proposed distinction and try the simplest shared treatment in both contexts.
+2. If both tasks still work, keep one decision and remove the duplicate. If a task suffers, name the exact loss. Try resolving it with the existing rule, different content or a different arrangement.
+3. Separate only what must vary. Show the concrete conflict, such as a misleading action, lost access or a change that belongs to a different owner. Keep the common behavior in one place. Record the reason and scope next to the decision. Revisit the split when the reason disappears.
+
+For instance, two products with different labels can share a menu. Choosing a setting must preserve a selected value, while running a command must report an effect. Treating them as one interaction would make a command look like a persistent choice. The controls can still share their visual roles and dismissal behavior.
+
+Use the same test on this guide. A page, skill or example that needs an existing decision should point to its owner. Keep only the application specific to that reader. Automate a check once the simpler design holds in use and its failure can be reproduced.
+
+## UI quality criteria
+
+**What changed, and what should stay easy to follow?** Name the task, the first thing to notice and the next action. For a new control, say what someone would lose if it were gone. Apply the same test to each divider, label, surface and movement. Keep the smallest combination that preserves meaning, recognition and control.
+
+### Five review questions
+
+1. **Does the interface tell the truth before and after an action?** Distinguish a measured zero from missing or stale evidence. Check the object and consequence before confirmation, then distinguish the request from the verified result.
+2. **Can the person continue where they left off?** Follow the reading position, intended target and unfinished work. When the task changes, check the new context and the way back.
+3. **Does the shape predict the interaction?** Compare familiar controls at their working size. Check optical balance between neighbors and recognition across the solid and geometric faces.
+4. **Does the most important thing read first?** Check the order established by type, grouping and matte surfaces. Remove color, then restore it and see where attention goes.
+5. **Can the person follow what changed?** Reverse direction while dragging a value. The value should follow the input throughout. Check the surroundings for competing movement and verify that motion comes to rest.
+
+### Detail at working size
+
+Establish the reading order with alignment, spacing and differences in matte tone. Use a solid fill for the action that carries the task. Keep a fine seam only where adjacent items become hard to track without it. A small `+` can register the intersection of two edges on a drawing. A plus on a control implies an action, so keep decorative registration marks out of the tab order and away from hit targets. Keyboard focus, invalid states and high contrast must remain easy to identify.
+
+Give every visible state change a traceable beginning and end. Keep an anchor while the meaningful part changes. A disclosure retains its horizontal stroke, a slider retains its track and a mark retains its silhouette. Use [transition scope](motion.md#scope-of-a-transition) to check what should stay still.
+
+### Eleven review cases
+
+Try the cases that exercise the task. Vary size, language and input method. Carry the relationship into a new composition and verify the result on the installed version.
+
+| Decision | What to keep | How to spot a failure or justify a difference |
+| --- | --- | --- |
+| Comparing rows | Align the trailing edges of comparable values. Reserve space for a selection mark. | Select a row, change 9 to 10 and extend its name. The value column and next target should stay put. Opening detail can change the layout. |
+| Using controls together | Align fields, selects, buttons and icon buttons in one task row at the same baseline and height. Match usable targets for the input method. | Check the visible surfaces and hit areas separately with pointer and touch. Wrap in task order before shrinking a target. |
+| Changing a mark | Preserve the solid colors and geometric silhouette. Sweep only the changing shape. Keep the name and description immediately readable, even when they change. | Reverse halfway and continue from the visible boundary. Reject a jump, an extra orange flash or overlapping panel and mark sweeps. Keep orange that belongs to the mark or a real signal. A group can move when the group itself changes. |
+| Saving | Respond to the press immediately. Claim success only for the confirmed operation, record and revision. | Delay, reject and reorder replies. Local draft confirmation covers only that draft. Preserve edits on failure. If the result is unknown, give a way to check before retrying. |
+| Continuing an edit | Keep the record, draft, caret or selection, focus and reading position together. | Narrow a panel into a sheet and widen it again. Resume typing in the same place. On dismissal return focus to the opener or a logical successor. Respect an explicit discard or record change. |
+| Shaping a control | Give a command short corners and a switch a rounded path for its thumb. | Put the two side by side. The outlines should help predict the gesture. A familiar round play control can carry its own meaning. |
+| Showing a selection | Use the shared [cell spacing](motion.md#motion-cell-spacing) on the changing fill. Keep the value and selection mark readable throughout. | Inspect middle frames at actual size. Look for cells visible beside the moving thumb and a clean, uniform track at both ends. |
+| Balancing marks | Keep masters, aspect ratios, colors and target boxes intact. Adjust inner size and optical center only as needed. | Compare neighbors at small and regular sizes on both surfaces, in both faces. A correction for one heavy silhouette can unbalance another. |
+| Reading quantities | Give comparable digits tabular width and visual priority. Keep each unit close on the same baseline. | Read long translated labels and larger text. For 950 ms and 1.2 s, use a common unit or make the difference unmistakable before reducing unit emphasis. |
+| Grouping content | Put supporting copy closer to its title than to the next item. | Wrap a description to two lines and remove the divider. Restore a rule where tracking a row across many columns depends on it. |
+| Showing depth | Keep editable wells and tracks darker than the ground, with the active thumb above them in both Day and Night. | Check the thumb, selection and keyboard focus together. Keep read-only content flat where a recess would suggest editing. |
+| Directing attention | Keep repeated routine status neutral. Use words or shape as well as color for an exception. Give at most one commitment per decision the strongest action treatment. | Insert a missing item among ready ones. Check that it remains identifiable in grayscale. Success can take precedence when its arrival is the news. |
+
+### Review outcomes
+
+Inspect the part alone, next to its peers and in a real task. Remove one cue at a time and compare with the same data. Start at actual size and normal speed. Then inspect the press, the middle of the transition, a reversal, cancellation, failure and the settled result. Repeat with keyboard, zoom, long labels and reduced motion. Check focus, accessible name and state, which record changed and how many times the action ran. Use the [screen checks](screen-composition.md#visual-critique-checks) and [transition review](motion.md#reviewing-a-composed-transition) for the relevant surfaces and interactions.
+
+Resolve conflicts in order. Protect truth, access and control first. Preserve continuity and recognition next. Choose the visual treatment among candidates that satisfy both.
+
+- **Block** if someone could act on a false result, affect the wrong record, trigger a duplicate action, lose work, lose keyboard focus or lose access to the task. For instance, a repeated press after deleting a row must never silently delete the next record.
+- **Revise** when a repeatable shift, misleading emphasis, surface collision, flash or discontinuity makes the person reorient. A clean final frame cannot clear a broken transition.
+- **Keep or vary** when the task and relationships hold. Document the specific benefit, tradeoff and scope of any departure. Test it on a second composition before generalizing. A departure from a requirement follows the [scoped exception process](#scoped-exceptions).
+- **Unverified** applies to every state or environment still unseen. Separate prototype observations, browser results, installed WebView behavior and device checks.
+
+For example, compare two time limits as 950 ms and 1,200 ms. Edit the second value, submit it, switch to a narrow sheet and edit again before the reply arrives. The earlier reply may confirm the submitted revision. The current draft must still show its new value, editing position and unsaved state. This one sequence tests the number column, the layout change and the truth of the feedback together.
+
+Record the task, what must stay stable, the smallest reproduction, observed result, environment, decision and any untested conditions. Route a recurring defect to its [shared owner](#one-source-for-ui).
+
 ## One source for UI
 
 This rule starts inside Yogurt. The guide, Studio, templates and examples are consumers of the same public components that products and agents install.
@@ -38,17 +127,17 @@ The Vite development guide watches the token sources. `npm run check:tokens` com
 | Common behavior | Reuse the shared implementation when it has the same purpose and state contract. This includes drawer dismissal and focus return, selection, loading and accessible feedback. Product code supplies route selection, permissions and effects. |
 | Product composition | Own the screen's layout, content hierarchy, navigation groups and available actions. Combine the shared parts to express the task. An editable preset is a starting point when a known composition fits. Its project-specific details stay in the product. |
 
-Choose the simplest public API that expresses the task. For example, an action menu offers commands such as Rename or Archive. A select remembers the chosen setting. Both may open a list, but a person expects different results after making a choice. Use the appropriate control and let the host perform the command or save the setting.
+Choose the simplest public API that expresses the task. [Test whether a separate rule is necessary](#when-is-a-separate-rule-necessary) before introducing another variant.
 
 When a role or state is missing, identify the input and expected result on the project's SDK pin. Extend the existing part if the missing behavior belongs to its contract. Use its slots or compose controls when only the arrangement changes. A new public ID earns its place when it serves a distinct interaction. Keep a product-specific composition local until another real use shares its behavior.
 
-Use a component typography role for copy, fields, labels, actions and values. Browser and desktop WebView share Rethink Sans, role sizes, role-specific tracking and line heights. Apply the action face to action labels and the body face to other text. Use the metadata role for compact context and the badge role for single-line indicators. Keep brand and wordmark typography separate from interface roles.
+Use the [type roles](#typography) for copy, fields, labels, actions and values. Keep brand and wordmark typography separate from interface roles.
 
 ## Choosing and combining controls
 
-The installed component catalog stores each reviewed control's `guidance` with its stable ID. It identifies an appropriate use, companion controls, an unsuitable use and states to check. The component guide presents the same guidance. Resolve the relevant IDs through the Yogurt skill's installed SDK lookup to retrieve the guidance alongside public React imports. The task pattern catalog describes complete workflows and their host-owned inputs.
+The installed component catalog stores each reviewed control's `guidance` with its stable ID. It identifies an appropriate use, companion controls, an unsuitable use and states to check. The component guide presents the same guidance. Check IDs and public React imports against the project's pinned SDK. A [compatible Yogurt plugin](using-yogurt.md#set-up-an-agent) can look up both the guidance and the imports. The task pattern catalog describes complete workflows and their host-owned inputs.
 
-Guidance is being added as components are reviewed. An entry without it is a documented coverage gap. Inspect the current component contract and target support before composing with it. An entry's guidance does not by itself qualify its renderer or grant an agent access to product data.
+Check the [selection index](component-composition.md) for choices that look alike. A missing entry or incomplete guidance is a gap to investigate. Verify renderer support on the actual target. The host decides what information and actions are available.
 
 For a new or revised control, document the choices in the order someone makes them. Give the task and public entry first, then a working default, the useful parts or variants, and the input or event the host supplies. Show the states that change a decision, including relevant keyboard, accessibility and motion behavior. A simple control can do this in one example. Keep role values in the token source and support claims in the target record so a guide cannot silently acquire its own specification.
 
@@ -68,27 +157,30 @@ Design review checks the reuse decision and the screen. Run `yogurt check` again
 
 ## Interface geometry
 
-Yogurt `2.0.0` (*Flat Matte Atelier*) enforces a **97% quiet monochrome matte architecture** with a **3% calibrated Day/Night unified matte pigment signal**, **dual-face brand/service identity** (`Organic Solid` ↔ `Cutting-Edge Optical`), **causal quantized optical shutter motion (`· + − = × * 1 0`)**, **permanent organic solid living-culture bodies paired with optical peripheral props**, crisp flat-matte geometry, 4-axis root scoping, zero colored borders, and a Tailwind-compatible CSS `@layer` cascade contract in `design/tokens/brand.json` and `design/tokens/ui.json` with zero pure `#FFFFFF` / `#000000`, zero CSS gradients, and zero backdrop blur:
+Apply *Flat Matte Atelier* through the [brand contract](../catalog/brand.json). The [palette and dimensions](../design/tokens/brand.json) define the available values. The [UI bindings](../design/tokens/ui.json) assign them to roles, including density and appearance overrides. Use those roles directly. Keep the [package and stylesheet choices](using-yogurt.md#multi-target-exports) separate from visual decisions.
 
-- **Tier 1 · Glare-Free Bidirectional Z-Axis Surface Ladder (15-stop neutral materials)**: Both Light and Dark modes follow one overhead-light physical rule (darker = recessed `-Z`, lighter = raised `+Z`) with uniform CIE `L*` steps (`ΔL* 1.4..4.5`) across `neutral` (*Matte Grey-White `#ECECE9`* / *Matte Charcoal `#1A1A18`*, zero pure `#FFFFFF` or `#000000`), `paper`, and `mist` (`z-groove` → `z-recessed` → `z-ground` → `z-raised` → `z-thumb` → `z-overlay`). Mode-aware dark drop shadows + `1px` specular top lip lift floating overlays (`Dialog`, `ConfirmDialog`, `Sheet`, `Popover`, `ActionMenu`, `Toast`, `ActivityIsland`) cleanly in browser Top Layer, while subtle recessed grooves (`--yg-optical-recess`) and thumb relief (`--yg-optical-thumb`) articulate controls. `data-contrast="high"` and `@media (prefers-contrast: more)` restore crisp `1.5px` high-contrast borders.
-- **Tier 2 & 3 · 4-level text, 8-state interaction tokens & unified Day/Night operational signals**: `--yg-text`, `--yg-muted`, `--yg-text-subtle`, `--yg-text-disabled`; explicit `--yg-state-hover`, `--yg-state-active`, `--yg-state-selected`, `--yg-state-disabled-{bg,fg,border}` (zero opacity haze on disabled controls); unified single-hex Day/Night matte enamel fills (`--yg-danger-fill` `#C24740` + `#F7F7F5`, `--yg-success-fill` `#537957` + `#F7F7F5`, `--yg-warning-fill` `#C69A48` + `#1A1A18`, `--yg-accent-fill` `#D58673` + `#1A1A18`) paired with adaptive AA inline text stops; CVD-safe `--yg-chart-1..8`; and financial `--yg-delta-up/down/flat` with `data-market-convention="western" | "kr"`.
-- **Tier 4 · Monochrome Everyday UI + Matte Orange (`#E27D31`) Focal Commitment & Zero Colored Borders (`0%`)**: Routine controls (`Button[filled]`, `Switch`, `Checkbox`, `Radio`, `Toggle`, `Tabs`, `Slider`, `Composer` Send), focus rings (`--yg-focus-ring`), and all semantic borders stay strictly monochrome (`0%` colored borders). Primary commitment (`--yg-brand`, `--yg-action`, `--yg-signal-brand`) unifies across Day and Night to Matte Orange `orange.500` (`#E27D31`) paired strictly with Matte Charcoal `neutral.850` (`#1A1A18`, `5.99:1` AA+); inline brand text (`--yg-brand-ink`) adapts to `orange.700` (`#994A10`, `5.37:1` on Day ground) in Day and `orange.500` (`#E27D31`, `5.99:1`) in Night.
-- **Dual-Face Identity & Causal Optical Shutter Motion (`· + − = × * 1 0`)**: OpenBoa and all four services (`yogurt`, `sourdough`, `meatball`, `coffee`) expose synchronized 1:1 Organic Solid and Cutting-Edge Optical (`11×11` Swiss beads + `+ − = ×` vector operators) faces that morph via a silhouette-clipped `11×11` quantized tile shutter (`440ms`, zero idle motion, instant swap under `prefers-reduced-motion`). Living Culture avatars always preserve their calm organic solid silhouette while expressing operational states (`thinking`, `working`, `waiting`, `blocked`, and radial `done` bursts) via optical peripheral props that materialize and vanish cleanly through the same shutter grammar.
-- **Tailwind-compatible CSS `@layer` cascade & 2-Tier stylesheets**: `design/styles/core.css` and `design/styles/agent-kit.css` (composed by `design/styles/ui.css`) declare `@layer theme, base, components, utilities;` with sublayers `theme.yg, components.ui-sdk, components.yg-base, components.yg, components.yg-patterns, utilities.yg;` so Yogurt tokens, base resets, Tier 2 Core components, and Tier 3 Agent-OS & Workbench patterns compose predictably alongside Tailwind CSS v4 utilities regardless of import order.
-- **Flat Matte Atelier geometry & orthogonal density**: Strict integer radius whitelist `{0, 2, 3, 4, 6, 8, 999}px` (`2px` inset/badge, `3px` controls/keys, `4px` cards/panels, `6px` popovers/sheets, `999px` pills); control heights `24px` micro, `28px` compact, `32px` regular, `36px` comfortable, `44px` spacious/touch; orthogonal `data-density="compact" | "default" | "comfortable"` with a strict `11px` integer font floor.
-- **2-Tier Component Split**: Tier 2 Core (`@openboa/yogurt`, 82 components) covers general web/desktop application primitives, dual-face marks (`OpenBoaMark`, `OpenBoaLockup`, `OpenBoaWordmark`, `ProjectMark`), and Flat Matte Atelier instruments (`KineticGlyph`, `CausalShutter`, `BinaryGate`, `CoordinateRail`, `CalibratedVernier`, `GuardbandTray`, 64-glyph optical `Icon`). Tier 3 Agent-OS & Workbench Kit (`@openboa/yogurt/agent-kit`, 27 components) supplies unnamed living cultures, honest operational trays, orchestration, and workbench surfaces (`LivingCultureAvatar`, `FreeCultureTray`, `QuantizedLedger`, `HonestRealityTray`, `AgentRelay`, `AgentMesh`, `TrajectoryGraph`, `CommandBar`, `ActivityIsland`, `HoldButton`, `TaskList`, `StreamingReply`, `MentionPicker`, `Composer`, `DiffViewer`, `MarkdownView`).
+| Decision | Rule | Inspect in context |
+| --- | --- | --- |
+| Depth | Across neutral, paper and mist, recessed controls read darker than the ground. Raised controls read lighter. Use groove, recessed, ground, raised, thumb and overlay roles for their intended planes. | A thumb should remain distinct from its track in both appearances. Reserve shadows for floating layers. Keep static surfaces flat, without gradients, backdrop blur, pure white or pure black. |
+| Shape and density | Use the shared radius for the part. Reserve a fully rounded track for travel or a recognized pill role. Choose the control size for the task and input method independently of surrounding density. | Compare adjacent controls while a label changes. Check the usable area as well as the visible outline. [Control sizes](using-yogurt.md#control-sizes-and-action-shapes) |
+| Attention | Follow the brand's 97/3 balance. Use neutral routine controls, focus rings and borders. Reserve Matte Orange for the brand or at most one focal commitment in a decision. | Keep semantic fills stable across Day and Night. Use the adaptive ink roles for text. Check the meaning of a signal with hue removed. |
+| Edges | Show state through a change of fill or a local mark. Keep a resting row, its last item and a selected card free of decorative rules. | Inspect borders, outlines and shadows at rest, on hover, after a pointer click and on keyboard focus. A focus indicator must remain visible in forced colors. |
+| State | Distinguish hover, press, selection, focus and disabled states. Use each control's disabled treatment. Avoid fading the entire control with an opacity override. | Check focus on top of selection and when contrast increases. A disabled item must remain legible without looking available. |
+| Data | Use chart roles for series and the host's market convention for signed changes. Preserve units, direction and observation time. | A missing observation must be distinguishable from zero. Check comparisons using words, signs or shape as well as hue. |
+| Identity | Keep the solid and geometric faces of a mark recognizable within the same silhouette. Keep a Living Culture body solid while its peripheral cues change. | Check both faces at actual size. Verify a change of state with [reduced motion](motion.md#reviewing-a-composed-transition) and with the artwork hidden. |
 
-Stack independent rows with the stack gap and group neighboring controls with the inline gap. Use the tight gap for a label and its supporting content. Apply the layer inset to anchored menus, the panel inset to cards and the sheet inset to modal content. Place icons and labels on a common centerline. Keep a control's hit area and the space it reserves stable while its state changes.
+Measure WCAG AA contrast against the actual adjacent surface in each state, including intermediate frames. Check ordinary text at 4.5:1 or higher, qualifying large text at 3:1 or higher and required non-text boundaries and state cues at 3:1 or higher.
 
 ### Typography
 
-Use Rethink Sans variable font for Latin interface text (`heading: 560`, `ui: 500`, `body: 420`, `value: 540`, `wordmark: 700`), metric-matched `"Yogurt CJK"` (`Pretendard Variable` Korean `unicode-range` + `size-adjust: 95%`, global `word-break: keep-all; overflow-wrap: break-word;`) for Korean/CJK prose, and `"JetBrains Mono"` (`--boa-font-mono`, `--yg-font-mono-xs..lg`) for code, indices, identifiers, and telemetry. Format numeric metrics through `formatNumber`, `formatCurrencyParts`, and `formatDelta` using tabular figures (`tabular-nums`) and typographic minus (`U+2212`). Apply display and heading roles to titles, the action role to control labels and the body role to reading text. Use help and metadata roles (`>= 11px`) for supporting information. Use the assigned `--yg-tracking-*` and integer line height tokens to preserve hierarchy and readability in dense controls.
+Set Latin interface text in Rethink Sans and Korean text in the metric-matched Yogurt CJK face. Keep Korean words together and allow long strings to wrap. Use JetBrains Mono for code, indices, identifiers and telemetry. Choose display and heading roles for titles, action for control labels, body for reading and help or metadata for supporting text. Use the assigned tracking and line heights and respect the 11 px type floor.
 
-Use the [desktop composition guide](screen-composition.md) for shell, layout, spatial placement grammar and action defaults, and the [component selection index](component-composition.md) to choose parts and editable recipes by purpose.
+Use `formatNumber`, `formatCurrencyParts` and `formatDelta` for numeric metrics. Use tabular figures and a typographic minus (`U+2212`). Keep values and units together at the [spacing and density](screen-composition.md#type-density-and-surfaces) the task requires.
+
 
 ## Engineering boundaries, proportionality, and exceptions
 
-Yogurt enforces strict boundaries proportional to a shared design system and UI component library. See [engineering standards](engineering/standards.md) for the complete mechanical gate specification (`Biome v2`, hardened TypeScript, AST architecture guards, docs hygiene, and `npm run verify`):
+The table summarizes the boundaries for a shared UI library. The source checkout contains the full checks for Biome, TypeScript, architecture, documentation and `npm run verify` in `docs/engineering/standards.md`.
 
 | Boundary | Normative Rule in Yogurt | Verification / Enforcement |
 | --- | --- | --- |

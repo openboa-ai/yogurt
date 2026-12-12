@@ -2,6 +2,7 @@
   /* 1. ProvenanceBadge */
   .yg-provenance-badge {
     display: inline-flex;
+    inline-size: fit-content;
     align-items: center;
     flex-wrap: wrap;
     gap: var(--boa-space-4);
@@ -24,8 +25,6 @@
   }
   .yg-provenance-interactive {
     cursor: pointer;
-    transition: background-color var(--yg-press) var(--yg-settle),
-      color var(--yg-press) var(--yg-settle);
   }
   @media (hover: hover) {
     .yg-provenance-interactive:hover {
@@ -35,7 +34,7 @@
   }
   .yg-provenance-interactive:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
+    box-shadow: var(--yg-keyboard-focus);
   }
 
   /* 2. FleetStrip */
@@ -53,8 +52,6 @@
     font: var(--yg-font-action);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
-    box-shadow: var(--yg-optical-thumb);
-    transition: background-color var(--yg-press) var(--yg-settle);
   }
   .yg-fleet-strip-trigger[data-tone="warning"] {
     background: var(--yg-warning-soft);
@@ -77,7 +74,7 @@
   }
   .yg-fleet-strip-trigger:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
+    box-shadow: var(--yg-keyboard-focus);
   }
   .yg-fleet-strip-trigger[aria-expanded="true"] .yg-island-chevron {
     rotate: 180deg;
@@ -118,11 +115,10 @@
     color: var(--yg-text);
     text-align: start;
     cursor: pointer;
-    transition: background-color var(--yg-press) var(--yg-settle);
   }
   .yg-fleet-run-item[aria-current="true"] {
     background: var(--yg-z-raised);
-    box-shadow: inset 0 0 0 1.5px var(--yg-inverse);
+    color: var(--yg-text);
   }
   @media (hover: hover) {
     .yg-fleet-run-item:hover {
@@ -131,7 +127,7 @@
   }
   .yg-fleet-run-item:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
+    box-shadow: var(--yg-keyboard-focus);
   }
   .yg-fleet-run-head {
     display: flex;
@@ -161,8 +157,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--boa-space-8);
-    padding: var(--boa-space-10) var(--boa-space-16);
-    border-block-end: 1px solid var(--yg-border-subtle);
+    padding: var(--yg-gap-inline) var(--yg-inset-panel);
   }
   .yg-execution-timeline-head > .yg-heading {
     margin: 0;
@@ -181,22 +176,18 @@
     margin: 0;
     padding: 0;
   }
-  .yg-execution-timeline-list > li + li {
-    border-block-start: 1px solid var(--yg-border-subtle);
-  }
   .yg-tool-step-static,
   .yg-tool-step-summary {
     display: flex;
     align-items: center;
-    gap: var(--boa-space-10);
-    min-block-size: 38px;
-    padding: var(--boa-space-8) var(--boa-space-16);
+    gap: var(--yg-gap-inline);
+    min-block-size: var(--yg-size-row);
+    padding: var(--boa-space-6) var(--yg-inset-panel);
     color: var(--yg-text);
     list-style: none;
   }
   .yg-tool-step-summary {
     cursor: pointer;
-    transition: background-color var(--yg-press) var(--yg-settle);
   }
   .yg-tool-step-summary::-webkit-details-marker {
     display: none;
@@ -208,8 +199,9 @@
   }
   .yg-tool-step-summary:focus-visible {
     outline: none;
-    box-shadow: inset 0 0 0 1.5px var(--yg-focus-ring);
+    box-shadow: inset 0 0 0 1px var(--yg-border-strong);
   }
+  .yg-tool-step-summary:active { background: var(--yg-state-active); }
   .yg-tool-step-glyph {
     display: inline-grid;
     place-items: center;
@@ -221,7 +213,7 @@
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: var(--boa-space-6);
+    gap: var(--boa-space-2) var(--boa-space-6);
     flex: 1;
     min-inline-size: 0;
   }
@@ -247,7 +239,6 @@
   }
   .yg-tool-step-chevron {
     color: var(--yg-text-subtle);
-    transition: rotate var(--yg-motion-layer);
   }
   .yg-tool-step[open] .yg-tool-step-chevron {
     rotate: 180deg;
@@ -255,7 +246,8 @@
   .yg-tool-step-body {
     display: grid;
     gap: var(--boa-space-10);
-    padding: var(--boa-space-4) var(--boa-space-16) var(--boa-space-12) calc(var(--boa-space-16) + 26px);
+    padding: var(--yg-gap-tight) var(--yg-inset-panel) var(--yg-gap-panel);
+    padding-inline-start: calc(var(--yg-inset-panel) + 16px + var(--yg-gap-inline));
   }
   .yg-tool-step-block {
     display: grid;
@@ -303,7 +295,6 @@
     color: var(--yg-text);
     font: var(--yg-font-compact);
     cursor: pointer;
-    transition: background-color var(--yg-press) var(--yg-settle);
   }
   @media (hover: hover) {
     .yg-tool-artifact-chip:hover {
@@ -312,7 +303,15 @@
   }
   .yg-tool-artifact-chip:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 1.5px var(--yg-focus-ring), 0 0 0 3.5px var(--yg-focus-halo);
+    box-shadow: var(--yg-keyboard-focus);
+  }
+  @media (forced-colors: active) {
+    .yg-tool-step-summary:focus-visible,
+    .yg-tool-artifact-chip:focus-visible {
+      outline: var(--boa-stroke-focus) solid Highlight;
+      outline-offset: -2px;
+      box-shadow: none;
+    }
   }
   .yg-execution-timeline-reality {
     padding: var(--boa-space-12) var(--boa-space-16);
@@ -361,8 +360,9 @@
     display: inline-flex;
     align-items: center;
     gap: var(--boa-space-2);
-    min-block-size: 28px;
-    padding: 2px var(--boa-space-4) 2px var(--boa-space-10);
+    max-inline-size: 100%;
+    min-block-size: var(--yg-size-regular);
+    padding-inline: var(--yg-inset-regular) var(--yg-gap-tight);
     border: 0;
     border-radius: var(--boa-radius-round);
     background: var(--yg-z-raised);
@@ -376,6 +376,7 @@
   .yg-context-scope-trigger,
   .yg-context-scope-static {
     display: inline-flex;
+    min-inline-size: 0;
     align-items: center;
     gap: var(--boa-space-6);
     padding: 0 var(--boa-space-4) 0 0;
@@ -387,9 +388,13 @@
   .yg-context-scope-trigger {
     cursor: pointer;
   }
+  .yg-context-scope-name {
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
   .yg-context-scope-trigger:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 1.5px var(--yg-focus-ring);
+    box-shadow: var(--yg-keyboard-focus);
     border-radius: var(--yg-radius-small);
   }
   .yg-context-scope-tok {
@@ -402,9 +407,17 @@
     font-weight: 600;
   }
   .yg-context-scope-remove {
-    --yg-action-height: 22px;
-    inline-size: 22px;
-    block-size: 22px;
+    --yg-action-height: var(--yg-size-compact);
+    inline-size: var(--yg-size-compact);
+    block-size: var(--yg-size-compact);
+  }
+  @media (pointer: coarse) {
+    .yg-context-scope-trigger,
+    .yg-provenance-interactive,
+    .yg-tool-step-summary,
+    .yg-tool-artifact-chip {
+      min-block-size: var(--yg-size-touch);
+    }
   }
 
   /* 5. BudgetGuardband */
@@ -417,15 +430,11 @@
     background: var(--yg-z-raised);
     min-inline-size: 0;
   }
-  .yg-budget-guardband-gate {
-    padding-block-start: var(--boa-space-8);
-    border-block-start: 1px solid var(--yg-border-subtle);
-  }
 
   /* 6. ApprovalFolio */
   .yg-approval-folio {
     display: grid;
-    gap: var(--boa-space-16);
+    gap: var(--yg-gap-panel);
     padding: var(--yg-inset-panel);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-card);
@@ -455,8 +464,7 @@
     align-items: center;
     justify-content: flex-end;
     gap: var(--boa-space-8);
-    padding-block-start: var(--boa-space-10);
-    border-block-start: 1px solid var(--yg-border-subtle);
+    padding-block-start: var(--yg-gap-tight);
   }
 
   /* 7. Upgraded Run Control Bar in Composer + Structured StreamingReply + Receipt */
@@ -496,7 +504,7 @@
   }
   .yg-composer-chip-remove:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 1.5px var(--yg-focus-ring);
+    box-shadow: var(--yg-keyboard-focus);
   }
 
   .yg-streaming-structured {
@@ -635,18 +643,26 @@
   }
   .yg-composer-chip-trigger:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 1.5px var(--yg-focus-ring);
+    box-shadow: var(--yg-keyboard-focus);
     border-radius: var(--yg-radius-small);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .yg-provenance-interactive,
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .yg-provenance-badge,
     .yg-fleet-strip-trigger,
+    .yg-context-scope-chip {
+      transition: background-color var(--yg-motion-press), color var(--yg-motion-press);
+    }
     .yg-fleet-run-item,
     .yg-tool-step-summary,
-    .yg-tool-step-chevron,
     .yg-tool-artifact-chip {
-      transition: none;
+      transition: background-color var(--yg-motion-press);
     }
+    .yg-context-scope-weight,
+    .yg-streaming-status {
+      transition: color var(--yg-motion-settle);
+    }
+    .yg-diff-hunk-bar { transition: background-color var(--yg-motion-settle); }
+    .yg-tool-step-chevron { transition: rotate var(--yg-motion-expand); }
   }
 }

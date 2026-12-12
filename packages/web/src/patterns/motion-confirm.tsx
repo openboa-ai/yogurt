@@ -120,7 +120,7 @@ function HoldButtonLabel({
         <Icon name="check" size={16} className="yg-hold-check" />
       ) : phase === "pending" ? (
         <>
-          <span className="yg-spinner" aria-hidden="true" />
+          <KineticGlyph variant="asterisk" className="yg-spinner" />
           {pendingLabel}
         </>
       ) : (
@@ -158,7 +158,7 @@ function BayerHoldContent({
     <span className="yg-hold-bayer-row">
       <span className="yg-hold-bayer-left">
         {phase === "pending" ? (
-          <span className="yg-spinner" aria-hidden="true" />
+          <KineticGlyph variant="asterisk" className="yg-spinner" />
         ) : (
           <KineticGlyph variant={glyphVariant} size={12} />
         )}
