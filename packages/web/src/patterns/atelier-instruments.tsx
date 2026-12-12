@@ -1,7 +1,7 @@
 "use client";
 import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
 import { Button } from "../controls/actions.js";
-import { KineticGlyph, type KineticGlyphVariant } from "../controls/atelier.js";
+import { CausalShutter, KineticGlyph, type KineticGlyphVariant } from "../controls/atelier.js";
 import { isNodeRtl } from "../foundation/bayer-shutter.js";
 import { cx } from "../foundation/foundation.js";
 import {
@@ -148,15 +148,17 @@ export function FreeCultureTray({
         })}
       </div>
       {activeCulture?.summary && (
-        <div className="yg-culture-tray-foot" role="status">
-          <span
-            className="yg-culture-foot-dot"
-            data-state={activeCulture.state}
-            aria-hidden="true"
-          />
-          <span className="yg-culture-foot-role">{activeCulture.roleLabel}</span>
-          <span className="yg-culture-foot-summary">{activeCulture.summary}</span>
-        </div>
+        <CausalShutter mode="optical" triggerKey={`${activeCulture.id}:${activeCulture.state}`}>
+          <div className="yg-culture-tray-foot" role="status">
+            <span
+              className="yg-culture-foot-dot"
+              data-state={activeCulture.state}
+              aria-hidden="true"
+            />
+            <span className="yg-culture-foot-role">{activeCulture.roleLabel}</span>
+            <span className="yg-culture-foot-summary">{activeCulture.summary}</span>
+          </div>
+        </CausalShutter>
       )}
     </div>
   );

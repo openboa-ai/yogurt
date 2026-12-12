@@ -3,9 +3,6 @@ import {
   FreeCultureTray,
   HoldButton,
   HonestRealityTray,
-  LIVING_CULTURE_FORMS,
-  LIVING_CULTURE_PIGMENTS,
-  LivingCultureAvatar,
   type LivingCultureForm,
   type LivingCulturePigment,
   type LivingCultureState,
@@ -176,7 +173,9 @@ function CausalShutterExample() {
         />
         <Y.Inline justify="between" align="center" gap={8}>
           <Y.Text variant="meta">causal 4×4 bayer fill on press · * folds to = on receipt</Y.Text>
-          <Y.Text variant="meta">REV #{48 + commits}</Y.Text>
+          <Y.CausalShutter mode="dither" triggerKey={commits}>
+            <Y.Text variant="meta">REV #{48 + commits}</Y.Text>
+          </Y.CausalShutter>
         </Y.Inline>
       </Y.Stack>
       <Y.Divider />
@@ -285,64 +284,6 @@ function GuardbandExample() {
         max={100}
         unit="%"
       />
-    </Y.Stack>
-  );
-}
-
-function LivingCultureExample() {
-  const [form, setForm] = useState<LivingCultureForm>("pear");
-  const [pigment, setPigment] = useState<LivingCulturePigment>("ochre");
-  const [state, setState] = useState<LivingCultureState>("working");
-  return (
-    <Y.Stack gap={16}>
-      <Y.CoordinateRail
-        label="Living culture state"
-        value={state}
-        onValueChange={(next) => {
-          if (isCultureState(next)) setState(next);
-        }}
-        options={CULTURE_STATE_OPTIONS}
-        fullWidth
-      />
-      <Y.Inline gap={20} align="center">
-        <LivingCultureAvatar
-          seed={`${form}-${pigment}`}
-          form={form}
-          pigment={pigment}
-          state={state}
-          size={84}
-          trackCursor
-        />
-        <Y.Stack gap={8}>
-          <Y.Text variant="meta">
-            {form} · {pigment} · {state}
-          </Y.Text>
-          <Y.Inline gap={4}>
-            {LIVING_CULTURE_FORMS.map((f) => (
-              <Y.Button
-                key={f}
-                size="compact"
-                emphasis={form === f ? "filled" : "quiet"}
-                onClick={() => setForm(f)}
-              >
-                {f}
-              </Y.Button>
-            ))}
-          </Y.Inline>
-          <Y.Inline gap={4}>
-            {LIVING_CULTURE_PIGMENTS.map((p) => (
-              <Y.Button
-                key={p}
-                size="compact"
-                emphasis={pigment === p ? "filled" : "quiet"}
-                onClick={() => setPigment(p)}
-              >
-                {p}
-              </Y.Button>
-            ))}
-          </Y.Inline>
-        </Y.Stack>
-      </Y.Inline>
     </Y.Stack>
   );
 }
@@ -617,8 +558,6 @@ export function AtelierExample({ id }: { id: string }) {
       return <VernierAndGuardbandExample />;
     case "guardband-tray":
       return <GuardbandExample />;
-    case "living-culture-avatar":
-      return <LivingCultureExample />;
     case "free-culture-tray":
       return <FreeCultureExample />;
     case "quantized-ledger":

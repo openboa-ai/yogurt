@@ -36,7 +36,7 @@ async function checkWorkspaces(browser, width, theme) {
       background: getComputedStyle(node).backgroundColor,
       radius: getComputedStyle(node).borderRadius,
       shadow: getComputedStyle(node).boxShadow,
-      paths: node.querySelectorAll(".yg-avatar-body > path").length,
+      paths: node.querySelectorAll(".yg-lc-body > path").length,
     }));
     assert.deepEqual(silhouette, {
       background: "rgba(0, 0, 0, 0)",
@@ -133,8 +133,8 @@ async function checkWorkspaces(browser, width, theme) {
     await button(root, "Discard");
     assert.equal(await name.inputValue(), "Kai");
     await name.fill("Kai · Release lead");
-    await root.getByRole("combobox", { name: "Silhouette" }).click();
-    await page.getByRole("option", { name: "Sol", exact: true }).click();
+    await root.getByRole("combobox", { name: "Living culture" }).click();
+    await page.getByRole("option", { name: "Pear · Ochre", exact: true }).click();
     await button(root, "Save profile");
     await root.getByText("Profile saved", { exact: true }).waitFor();
 

@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" role="img" aria-label="Coffee">
-  <title>coffee</title>
-  <style>:root{color:#141414}@media(prefers-color-scheme:dark){:root{color:#EFEFEF}}</style>
-  <path d="M 44 31 C 40 26, 40 21, 44 16 C 46.5 13, 46.5 10.5, 44.5 8 C 49.5 10.5, 51.5 15, 48.5 20 C 46 24, 46 27.5, 44 31 Z" fill="#D5B77E"/>
-  <path d="M 69 44 L 76 44 C 82.5 44, 87 48.8, 87 55.5 C 87 62.2, 82.5 67, 76 67 L 69 67" stroke="currentColor" stroke-width="7.5" stroke-linecap="round" fill="none"/>
-  <path d="M 18 39 C 18 37.3, 19.3 36, 21 36 L 68 36 C 69.7 36, 71 37.3, 71 39 L 71 67 C 71 78, 62 86, 51 86 L 38 86 C 27 86, 18 78, 18 67 Z" fill="currentColor"/>
-  <rect x="18" y="45" width="53" height="7" fill="#D5B77E"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" role="img" aria-labelledby="title description">
+  <title id="title">coffee</title>
+  <desc id="description">An adaptive flat-matte coffee mug with an ochre collar and rising steam.</desc>
+  <style>:root{color:#141414}@media(prefers-color-scheme:dark){:root{color:#F4F4F4}}</style>
+  <path id="steam" data-token="ochre.400" fill="#D5B77E" d="M 44 31 C 40 26, 40 21, 44 16 C 46.5 13, 46.5 10.5, 44.5 8 C 49.5 10.5, 51.5 15, 48.5 20 C 46 24, 46 27.5, 44 31 Z"/>
+  <path id="handle" data-token="currentColor" fill="none" stroke="currentColor" stroke-width="7.5" stroke-linecap="round" d="M 69 44 L 76 44 C 82.5 44, 87 48.8, 87 55.5 C 87 62.2, 82.5 67, 76 67 L 69 67"/>
+  <path id="mug" data-token="currentColor" fill="currentColor" d="M 18 39 C 18 37.3, 19.3 36, 21 36 L 68 36 C 69.7 36, 71 37.3, 71 39 L 71 67 C 71 78, 62 86, 51 86 L 38 86 C 27 86, 18 78, 18 67 Z"/>
+  <path id="collar" data-token="ochre.400" fill="#D5B77E" d="M 18 45 L 71 45 L 71 52 L 18 52 Z"/>
 </svg>

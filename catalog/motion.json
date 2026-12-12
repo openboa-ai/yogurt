@@ -271,7 +271,7 @@
   },
   {
     "id": "agent-avatar",
-    "treatment": "Keep the original open silhouette and notch. Let gaze lead each 2D turn, with quieter movement at roster size and a still pose for reduced motion.",
+    "treatment": "Drive 120fps volume-preserving 6x6 living-culture soft-body physics and eye choreography across six causal states, pausing offscreen and holding clean stills under reduced motion.",
     "role": "Presence"
   },
   {
@@ -538,11 +538,6 @@
     "id": "guardband-tray",
     "role": "Still",
     "treatment": "Keep quantized slots stable and swap only breached positions to Oxide Crimson × markers."
-  },
-  {
-    "id": "living-culture-avatar",
-    "role": "Presence",
-    "treatment": "Drive volume-preserving soft-body contour and secondary eye-lag across six causal states, pausing offscreen and under reduced motion."
   },
   {
     "id": "free-culture-tray",

@@ -197,11 +197,12 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: var(--boa-space-10);
     inline-size: min(100%, var(--yg-drop-measure));
     min-block-size: 196px;
-    padding: var(--boa-space-32) var(--yg-inset-regular) var(--boa-space-20);
-    border: 1px dashed var(--yg-border-control);
-    border-radius: var(--yg-radius-feature);
+    padding: var(--boa-space-24);
+    border: 1px dashed var(--yg-border-subtle);
+    border-radius: var(--yg-radius-panel);
     background: var(--yg-z-recessed);
     text-align: center;
     cursor: pointer;
@@ -250,8 +251,7 @@
   .yg-file-drop-copy {
     display: grid;
     justify-items: center;
-    gap: var(--yg-gap-tight);
-    margin-top: var(--boa-space-16);
+    gap: var(--boa-space-4);
     min-inline-size: 0;
   }
   .yg-file-drop-copy strong { font: var(--yg-font-action); }

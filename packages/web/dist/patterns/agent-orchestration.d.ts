@@ -2,7 +2,7 @@ import { type ReactNode } from "react";
 import { type AgentColor, type AgentVariant, type GazeState } from "../identity/identity.js";
 export type AgentSignalTone = "neutral" | "brand" | "success" | "warning" | "danger";
 export interface AgentGlyphProps {
-    agent?: "Kai" | "Sol" | AgentVariant;
+    agent?: AgentVariant;
     color?: AgentColor;
     state?: GazeState;
     size?: number;
@@ -21,7 +21,7 @@ export interface AgentRelayStep {
     id: string;
     name: string;
     caption?: string;
-    agent?: "Kai" | "Sol" | AgentVariant;
+    agent?: AgentVariant;
     color?: AgentColor;
     state?: GazeState;
     isBoard?: boolean;
@@ -43,7 +43,7 @@ export interface AgentMeshNode {
     id: string;
     name: string;
     role?: string;
-    agent?: "Kai" | "Sol" | AgentVariant;
+    agent?: AgentVariant;
     color?: AgentColor;
     state?: GazeState;
     tier: "board" | "executive" | "specialist";
@@ -84,7 +84,7 @@ export interface TrajectoryNode {
     statusLabel: string;
     statusTone: AgentSignalTone;
     ownerName?: string;
-    ownerAgent?: "Kai" | "Sol" | AgentVariant;
+    ownerAgent?: AgentVariant;
     ownerColor?: AgentColor;
     ownerState?: GazeState;
     unblocksCount?: number;

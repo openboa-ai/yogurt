@@ -20,10 +20,12 @@ export interface CausalShutterProps {
     triggerKey?: string | number;
     /** Normalized progress (0..1) for mode="bayer". At 0 the canvas stays unmounted and quiet. */
     progress?: number;
+    /** Synchronize background text nodes with quantized 0/1/8-glyph decode along the wavefront (default true in sweep modes). */
+    decodeText?: boolean;
     children?: ReactNode;
     className?: string;
 }
-export declare function CausalShutter({ mode, triggerKey, progress, children, className, }: CausalShutterProps): import("react/jsx-runtime").JSX.Element;
+export declare function CausalShutter({ mode, triggerKey, progress, decodeText, children, className, }: CausalShutterProps): import("react/jsx-runtime").JSX.Element;
 export interface BinaryGateProps {
     label: string;
     checked: boolean;

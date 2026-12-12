@@ -57,6 +57,12 @@
     position: relative;
     z-index: 1;
   }
+  .yg-causal-shutter[data-sweeping] .yg-causal-shutter-content {
+    clip-path: inset(0 calc((1 - var(--yg-shutter-progress, 1)) * 100%) 0 0);
+  }
+  .yg-causal-shutter[data-sweeping]:dir(rtl) .yg-causal-shutter-content {
+    clip-path: inset(0 0 0 calc((1 - var(--yg-shutter-progress, 1)) * 100%));
+  }
   .yg-shutter-veil,
   .yg-bayer-canvas {
     position: absolute;

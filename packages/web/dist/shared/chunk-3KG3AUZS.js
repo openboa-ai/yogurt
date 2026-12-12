@@ -1,8 +1,7 @@
 "use client";
 import {
-  AgentAvatar,
-  agentPresenceLabels
-} from "./chunk-LCL6FAW6.js";
+  AgentAvatar
+} from "./chunk-HVHHTEO7.js";
 import {
   Status
 } from "./chunk-NLGZK3SS.js";
@@ -14,6 +13,16 @@ import {
   Stack,
   Text
 } from "./chunk-NB4ZIF2J.js";
+
+// packages/web/src/identity/agent-motion-data.ts
+var agentPresenceLabels = {
+  "ready": "Ready",
+  "thinking": "Thinking",
+  "working": "Working",
+  "waiting": "Waiting for you",
+  "blocked": "Blocked",
+  "done": "Finished"
+};
 
 // packages/web/src/patterns/agent-workspace.tsx
 import { useId } from "react";
@@ -131,6 +140,7 @@ function RuntimePanel({
 }
 
 export {
+  agentPresenceLabels,
   AgentRow,
   RuntimePanel
 };

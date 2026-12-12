@@ -14,9 +14,7 @@ const GENERATED_SDK_FILES = new Set([
   "packages/web/src/index.ts",
   "packages/web/src/foundation/words.ts",
   "packages/web/src/identity/art-data.ts",
-  "packages/web/src/identity/agent-family-data.ts",
   "packages/web/src/identity/agent-motion-data.ts",
-  "packages/web/src/identity/avatar-pose-data.ts",
 ]);
 
 const ALLOWED_SDK_LAYER_IMPORTS = {

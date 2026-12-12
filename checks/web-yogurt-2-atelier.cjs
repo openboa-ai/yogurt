@@ -489,13 +489,23 @@ function isAchromaticRgb(str) {
         `${mode} breached GuardbandTray must keep pure achromatic border (got ${breachedBorder})`,
       );
 
-      // 6. FreeCultureTray partition-free listbox navigation
+      // 6. FreeCultureTray partition-free listbox navigation + wavefront footer decode settle
       const firstCulture = root.getByRole("option", { name: /Verifier/ });
       await firstCulture.focus();
       await page.keyboard.press("ArrowRight");
       assert.equal(
         await root.getByRole("option", { name: /Planner/ }).getAttribute("aria-selected"),
         "true",
+      );
+      await page.waitForFunction(
+        (m) => {
+          const scope = document.querySelector(`[data-atelier-root="${m}"]`);
+          const foot = scope?.querySelector(".yg-culture-tray-foot")?.textContent ?? "";
+          const veils = scope?.querySelectorAll(".yg-shutter-veil").length ?? 0;
+          return /Waiting on input/.test(foot) && veils === 0;
+        },
+        mode,
+        { timeout: 2000 },
       );
       assert.match(await root.locator(".yg-culture-tray-foot").textContent(), /Waiting on input/);
 
@@ -525,20 +535,50 @@ function isAchromaticRgb(str) {
       await reality.getByRole("button", { name: "Retry" }).click();
       assert.equal(await root.locator("[data-retry-count]").textContent(), "1");
 
-      // 9. CausalShutter 2D Canvas zero idle + optical sweep + dither wipe + mode reset + 4px Bayer fill
+      // 9. CausalShutter 2D Canvas zero idle + wavefront clip-path + quantized 0/1/8-glyph text decode + rapid re-trigger + 4px Bayer fill
       assert.equal(await root.locator(".yg-shutter-veil").count(), 0);
       assert.equal(await root.locator(".yg-bayer-canvas").count(), 0);
       await root.getByRole("button", { name: "Fire shutter" }).click();
       await root.locator(".yg-shutter-veil").waitFor({ state: "attached" });
+      await page.waitForTimeout(40);
+      const sweepProbe = await root
+        .locator('.yg-causal-shutter[data-sweeping="true"]')
+        .first()
+        .evaluate((el) => ({
+          progressVar: el.style.getPropertyValue("--yg-shutter-progress"),
+          contentClip: getComputedStyle(el.querySelector(".yg-causal-shutter-content")).clipPath,
+        }));
+      assert.ok(
+        Number(sweepProbe.progressVar) > 0 && Number(sweepProbe.progressVar) <= 1,
+        `${mode} CausalShutter must drive --yg-shutter-progress during sweep (got ${sweepProbe.progressVar})`,
+      );
+      assert.match(
+        sweepProbe.contentClip,
+        /inset\(/,
+        `${mode} CausalShutter content must reveal via wavefront-coupled clip-path`,
+      );
       await root.locator(".yg-shutter-veil").waitFor({ state: "detached" });
+      assert.equal(
+        await root.getByRole("button", { name: "Fire shutter" }).textContent(),
+        "Fire shutter",
+        `${mode} CausalShutter must restore exact final text after sweep`,
+      );
       await root.getByRole("button", { name: "Fire dither wipe" }).click();
       await root.locator(".yg-shutter-veil").waitFor({ state: "attached" });
       await root.locator(".yg-shutter-veil").waitFor({ state: "detached" });
+      assert.equal(
+        await root.getByRole("button", { name: "Fire dither wipe" }).textContent(),
+        "Fire dither wipe",
+      );
       await root.getByRole("button", { name: "Fire shutter" }).click();
       await root.locator(".yg-shutter-veil").waitFor({ state: "attached" });
       await root.getByRole("button", { name: "Switch shutter mode" }).click();
       await root.getByRole("button", { name: "Switch shutter mode" }).click();
       assert.equal(await root.locator(".yg-shutter-veil").count(), 0);
+      assert.equal(
+        await root.getByRole("button", { name: "Fire shutter" }).textContent(),
+        "Fire shutter",
+      );
       await root.getByRole("button", { name: "Toggle bayer" }).click();
       const bayerCanvas = root.locator(".yg-bayer-canvas");
       await bayerCanvas.waitFor({ state: "attached" });

@@ -1301,20 +1301,26 @@
     "id": "agent-avatar",
     "name": "AgentAvatar",
     "exports": [
-      "getAgentFamily"
+      "LivingCultureAvatar",
+      "getAgentFamily",
+      "resolveLivingCulture",
+      "LIVING_CULTURE_FORMS",
+      "LIVING_CULTURE_PIGMENTS"
     ],
     "family": "Identity & conversation",
     "module": "identity",
-    "description": "Show the identity of an agent.",
+    "description": "Unnamed composable 6x6 organic living culture avatar with 120fps soft-body physics and six causal states.",
     "guidance": {
-      "useWhen": "Identify an agent and depict its observed state.",
+      "useWhen": "Represent an autonomous worker deterministically across 6 organic forms and 6 mineral pigments with live state choreography.",
       "combineWith": [
+        "free-culture-tray",
         "agent-row",
         "message"
       ],
-      "avoid": "Do not rely on animation alone to communicate the state.",
+      "avoid": "Do not hardcode legacy character names into host UI or rely on animation alone to communicate state.",
       "verify": [
-        "state label",
+        "deterministic seed resolution",
+        "all six causal states",
         "small size",
         "reduced motion",
         "offscreen playback"
@@ -2629,34 +2635,6 @@
     "densitySupport": true
   },
   {
-    "id": "living-culture-avatar",
-    "name": "LivingCultureAvatar",
-    "exports": [
-      "resolveLivingCulture"
-    ],
-    "family": "Identity & conversation",
-    "module": "living-culture",
-    "description": "Unnamed composable 6x6 organic living culture avatar with soft-body physics and six causal states.",
-    "guidance": {
-      "useWhen": "Represent an autonomous worker deterministically across the 6 organic forms and 6 mineral pigments with live state choreography.",
-      "combineWith": [
-        "free-culture-tray",
-        "calibrated-vernier"
-      ],
-      "avoid": "Do not hardcode fixed character names into host UI or trap individual avatars inside bordered cards.",
-      "verify": [
-        "deterministic seed resolution",
-        "all six causal states",
-        "reduced motion",
-        "offscreen pause"
-      ]
-    },
-    "tier": "agent-kit",
-    "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
-  },
-  {
     "id": "free-culture-tray",
     "name": "FreeCultureTray",
     "family": "Agent orchestration",
@@ -2665,7 +2643,7 @@
     "guidance": {
       "useWhen": "Present active autonomous workers side by side on one recessed matte surface without individual avatar boxes.",
       "combineWith": [
-        "living-culture-avatar",
+        "agent-avatar",
         "calibrated-vernier"
       ],
       "avoid": "Do not draw card partitions between living cultures or omit plain operational state labels.",

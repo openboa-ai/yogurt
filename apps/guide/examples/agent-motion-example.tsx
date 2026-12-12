@@ -4,12 +4,15 @@ import {
   agentPresenceLabels,
   Button,
   Inline,
+  LIVING_CULTURE_FORMS,
+  LIVING_CULTURE_PIGMENTS,
+  type LivingCultureForm,
+  type LivingCulturePigment,
   Select,
   Stack,
   Text,
 } from "@openboa/yogurt";
 import { useEffect, useRef, useState } from "react";
-import avatarMotion from "../../../design/assets/agents/avatar-motion.json";
 
 const states = [
   "ready",
@@ -21,9 +24,12 @@ const states = [
 ] as const satisfies readonly AgentPresence[];
 const options = states.map((id) => ({ id, label: agentPresenceLabels[id] }));
 const sequence = ["thinking", "working", "waiting", "blocked", "done", "ready"] as const;
+const STEP_MS = 1800;
 
 export function AgentMotionExample({ both = false, variation = false }) {
   const [state, setState] = useState<AgentPresence>("ready");
+  const [form, setForm] = useState<LivingCultureForm>(variation ? "dome" : "pear");
+  const [pigment, setPigment] = useState<LivingCulturePigment>(variation ? "coral" : "ochre");
   const [playing, setPlaying] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -43,8 +49,8 @@ export function AgentMotionExample({ both = false, variation = false }) {
     setPlaying(true);
     setState(sequence[0]);
     let elapsed = 0;
-    timers.current = sequence.map((state, index) => {
-      elapsed += avatarMotion.clips[state].duration + 260;
+    timers.current = sequence.map((_, index) => {
+      elapsed += STEP_MS;
       return setTimeout(() => {
         const next = sequence[index + 1];
         if (next) setState(next);
@@ -56,20 +62,69 @@ export function AgentMotionExample({ both = false, variation = false }) {
   return (
     <Stack gap={16}>
       <div className="agent-motion-stage">
-        {(both ? (["Kai", "Sol"] as const) : ([variation ? "Sol" : "Kai"] as const)).map(
-          (agent) => (
-            <div className="agent-motion-sample" key={agent}>
-              <AgentAvatar agent={agent} state={state} size={both ? 96 : 72} label="" />
-              <Text>{agent}</Text>
+        {both ? (
+          (
+            [
+              ["arch", "sage", "Planner"],
+              ["pear", "ochre", "Verifier"],
+              ["dome", "coral", "Builder"],
+            ] as const
+          ).map(([f, p, role]) => (
+            <div className="agent-motion-sample" key={role}>
+              <AgentAvatar form={f} pigment={p} state={state} size={84} trackCursor label="" />
+              <Text variant="meta">{role}</Text>
             </div>
-          ),
+          ))
+        ) : (
+          <div className="agent-motion-sample">
+            <AgentAvatar
+              form={form}
+              pigment={pigment}
+              state={state}
+              size={84}
+              trackCursor
+              label=""
+            />
+            <Text variant="meta">
+              {form} · {pigment}
+            </Text>
+          </div>
         )}
       </div>
+      {!both && (
+        <Stack gap={8}>
+          <Inline gap={6}>
+            {LIVING_CULTURE_FORMS.map((f) => (
+              <Button
+                key={f}
+                size="compact"
+                emphasis={form === f ? "filled" : "quiet"}
+                onClick={() => setForm(f)}
+              >
+                {f}
+              </Button>
+            ))}
+          </Inline>
+          <Inline gap={6}>
+            {LIVING_CULTURE_PIGMENTS.map((p) => (
+              <Button
+                key={p}
+                size="compact"
+                emphasis={pigment === p ? "filled" : "quiet"}
+                onClick={() => setPigment(p)}
+              >
+                {p}
+              </Button>
+            ))}
+          </Inline>
+        </Stack>
+      )}
       {both && (
         <Inline gap={8} className="agent-motion-roster">
           <Text variant="help">Roster size</Text>
-          <AgentAvatar agent="Kai" size={24} state={state} label="Kai" />
-          <AgentAvatar agent="Sol" size={24} state={state} label="Sol" />
+          <AgentAvatar form="arch" pigment="sage" size={24} state={state} label="Planner" />
+          <AgentAvatar form="pear" pigment="ochre" size={24} state={state} label="Verifier" />
+          <AgentAvatar form="dome" pigment="coral" size={24} state={state} label="Builder" />
         </Inline>
       )}
       <Text variant="help" className="agent-motion-status" role="status">

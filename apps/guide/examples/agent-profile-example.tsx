@@ -6,7 +6,7 @@ import { AgentProfile, type AgentProfileDraft } from "../../../packages/recipes/
 
 const initialProfile: AgentProfileDraft = {
   name: "Kai",
-  appearance: "Kai",
+  appearance: "arch-sage",
   scopeId: "agent",
   instructions: "Draft release notes from reviewed changes and flag decisions that need me.",
 };

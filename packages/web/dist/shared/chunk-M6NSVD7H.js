@@ -4,7 +4,7 @@ import {
   clearCanvas,
   paintBayerFill,
   prefersReducedMotion
-} from "./chunk-7ESULUGO.js";
+} from "./chunk-6HMD5ZLI.js";
 import {
   Icon,
   cssVars,

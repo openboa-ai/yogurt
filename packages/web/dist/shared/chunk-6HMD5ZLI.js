@@ -27,6 +27,20 @@ var BAYER_4X4 = [
 var OPTICAL_GLYPHS = [".", "+", "\u2212", "=", "\xD7", "*", "1", "0"];
 var MAX_DPR = 2;
 var MAX_GRID_DIM = 240;
+var SWEEP_STEP_MS = 28;
+var MAX_DECODE_NODES = 12;
+var MAX_DECODE_CHARS = 220;
+var SKIP_DECODE_TAGS = /* @__PURE__ */ new Set([
+  "INPUT",
+  "TEXTAREA",
+  "SELECT",
+  "OPTION",
+  "CODE",
+  "PRE",
+  "SCRIPT",
+  "STYLE",
+  "SVG"
+]);
 var OPTICAL_SWEEP_MS = 260;
 var DITHER_SWEEP_MS = 270;
 function prefersReducedMotion() {
@@ -71,6 +85,76 @@ function clearCanvas(canvas) {
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+function isSkippableTextParent(parent) {
+  if (!parent) return true;
+  if (SKIP_DECODE_TAGS.has(parent.tagName)) return true;
+  return Boolean(
+    parent.closest("input, textarea, select, code, pre, svg, [contenteditable='true']")
+  );
+}
+function collectTextTargets(container) {
+  if (!container || typeof document === "undefined" || typeof document.createTreeWalker !== "function") {
+    return [];
+  }
+  const entries = [];
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  let totalChars = 0;
+  let current = walker.nextNode();
+  while (current && entries.length < MAX_DECODE_NODES && totalChars < MAX_DECODE_CHARS) {
+    const textNode = current instanceof Text ? current : null;
+    const raw = textNode?.nodeValue ?? "";
+    if (textNode && raw.trim().length > 0 && !isSkippableTextParent(textNode.parentElement)) {
+      entries.push({ node: textNode, original: raw, lastWritten: raw, detached: false });
+      totalChars += raw.length;
+    }
+    current = walker.nextNode();
+  }
+  return entries;
+}
+function resolveGlyphForChar(ch, index, tick) {
+  if (ch >= "0" && ch <= "9") return (tick + index & 1) === 0 ? "0" : "1";
+  return OPTICAL_GLYPHS[tick * 3 + index * 5 & 7] ?? "*";
+}
+function buildDecodedString(original, progress, tick, rtl) {
+  const len = original.length;
+  if (len === 0 || progress >= 1) return original;
+  const lockAt = progress * 1.18 - 0.18;
+  let out = "";
+  for (let i = 0; i < len; i += 1) {
+    const ch = original[i] ?? "";
+    if (ch <= " ") {
+      out += ch;
+      continue;
+    }
+    const norm = rtl ? 1 - i / len : i / len;
+    out += norm <= lockAt ? ch : resolveGlyphForChar(ch, i, tick);
+  }
+  return out;
+}
+function applyDecodedText(entries, progress, tick, rtl) {
+  for (const entry of entries) {
+    if (entry.detached || !entry.node.isConnected) {
+      entry.detached = true;
+      continue;
+    }
+    if (entry.node.nodeValue !== entry.lastWritten) {
+      entry.detached = true;
+      continue;
+    }
+    const next = buildDecodedString(entry.original, progress, tick, rtl);
+    entry.node.nodeValue = next;
+    entry.lastWritten = next;
+  }
+}
+function restoreDecodedText(entries) {
+  for (const entry of entries) {
+    if (entry.detached || !entry.node.isConnected) continue;
+    if (entry.node.nodeValue === entry.lastWritten) {
+      entry.node.nodeValue = entry.original;
+      entry.lastWritten = entry.original;
+    }
+  }
 }
 function paintOpticalFrame(ctx, width, height, progress, color, rtl) {
   ctx.clearRect(0, 0, width, height);
@@ -152,35 +236,60 @@ function paintBayerFill(canvas, progress, colorToken = "--yg-brand") {
     paintBayerRow(ctx, r, cols, cell, front, rtl);
   }
 }
-function runCanvasSweep(canvas, kind, onDone) {
+function paintSweepKind(canvas, kind, progress, color, rtl) {
+  const surface = prepareCanvas(canvas);
+  if (!surface) return;
+  if (kind === "optical") {
+    paintOpticalFrame(surface.ctx, surface.width, surface.height, progress, color, rtl);
+  } else {
+    paintDitherFrame(surface.ctx, surface.width, surface.height, progress, color, rtl);
+  }
+}
+function runCanvasSweep(canvas, kind, onDone, options = {}) {
+  const hostEl = options.hostEl ?? null;
   if (prefersReducedMotion() || typeof requestAnimationFrame === "undefined") {
     clearCanvas(canvas);
+    hostEl?.style.removeProperty("--yg-shutter-progress");
     onDone();
     return () => {
     };
   }
   const duration = kind === "optical" ? OPTICAL_SWEEP_MS : DITHER_SWEEP_MS;
-  const token = kind === "optical" ? "--yg-text" : "--yg-brand";
-  const color = resolveCanvasTokenColor(canvas, token);
+  const color = resolveCanvasTokenColor(canvas, kind === "optical" ? "--yg-text" : "--yg-brand");
   const rtl = isNodeRtl(canvas);
+  const textTargets = options.decodeText !== false ? collectTextTargets(options.contentEl) : [];
   const startedAt = typeof performance !== "undefined" ? performance.now() : 0;
+  let lastPaintAt = -SWEEP_STEP_MS;
+  let tickIndex = 0;
   let rafId = 0;
   let cancelled = false;
+  hostEl?.style.setProperty("--yg-shutter-progress", "0.06");
+  const finalize = () => {
+    clearCanvas(canvas);
+    restoreDecodedText(textTargets);
+    hostEl?.style.removeProperty("--yg-shutter-progress");
+  };
   const tick = (now) => {
     if (cancelled) return;
     const progress = Math.min(1, Math.max(0, (now - startedAt) / duration));
-    const surface = prepareCanvas(canvas);
-    if (surface) {
-      if (kind === "optical") {
-        paintOpticalFrame(surface.ctx, surface.width, surface.height, progress, color, rtl);
-      } else {
-        paintDitherFrame(surface.ctx, surface.width, surface.height, progress, color, rtl);
-      }
+    if (progress < 1 && now - lastPaintAt < SWEEP_STEP_MS) {
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+    lastPaintAt = now;
+    tickIndex += 1;
+    hostEl?.style.setProperty(
+      "--yg-shutter-progress",
+      Math.min(1, progress * 1.08 + 0.06).toFixed(3)
+    );
+    paintSweepKind(canvas, kind, progress, color, rtl);
+    if (textTargets.length > 0) {
+      applyDecodedText(textTargets, progress, tickIndex, rtl);
     }
     if (progress < 1) {
       rafId = requestAnimationFrame(tick);
     } else {
-      clearCanvas(canvas);
+      finalize();
       onDone();
     }
   };
@@ -188,7 +297,7 @@ function runCanvasSweep(canvas, kind, onDone) {
   return () => {
     cancelled = true;
     if (rafId) cancelAnimationFrame(rafId);
-    clearCanvas(canvas);
+    finalize();
   };
 }
 
@@ -318,6 +427,9 @@ function KineticGlyph({
 }
 function CausalShutterSweepCanvas({
   mode,
+  hostRef,
+  contentRef,
+  decodeText,
   onComplete
 }) {
   const ref = useRef(null);
@@ -326,19 +438,26 @@ function CausalShutterSweepCanvas({
   useLayoutEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    return runCanvasSweep(canvas, mode, () => doneRef.current());
-  }, [mode]);
+    return runCanvasSweep(canvas, mode, () => doneRef.current(), {
+      hostEl: hostRef.current,
+      contentEl: contentRef.current,
+      decodeText
+    });
+  }, [mode, hostRef, contentRef, decodeText]);
   return /* @__PURE__ */ jsx("canvas", { ref, className: "yg-shutter-veil" });
 }
 function CausalShutter({
   mode = "optical",
   triggerKey = 0,
   progress = 0,
+  decodeText = true,
   children,
   className
 }) {
   const [sweepRun, setSweepRun] = useState({ id: 0, active: false });
   const previousKey = useRef(triggerKey);
+  const hostRef = useRef(null);
+  const contentRef = useRef(null);
   const bayerCanvasRef = useRef(null);
   const isSweepMode = mode === "optical" || mode === "dither";
   useLayoutEffect(() => {
@@ -377,13 +496,24 @@ function CausalShutter({
   return /* @__PURE__ */ jsxs(
     "div",
     {
+      ref: hostRef,
       className: cx("yg-causal-shutter", className),
       "data-mode": mode,
       "data-sweeping": sweepRun.active || void 0,
       "data-bayer-active": bayerActive || void 0,
       children: [
-        /* @__PURE__ */ jsx("div", { className: "yg-causal-shutter-content", children }),
-        isSweepMode && sweepRun.active && /* @__PURE__ */ jsx(CausalShutterSweepCanvas, { mode, onComplete: handleSweepComplete }, sweepRun.id),
+        /* @__PURE__ */ jsx("div", { ref: contentRef, className: "yg-causal-shutter-content", children }),
+        isSweepMode && sweepRun.active && /* @__PURE__ */ jsx(
+          CausalShutterSweepCanvas,
+          {
+            mode,
+            hostRef,
+            contentRef,
+            decodeText,
+            onComplete: handleSweepComplete
+          },
+          sweepRun.id
+        ),
         bayerActive && /* @__PURE__ */ jsx("canvas", { ref: bayerCanvasRef, className: "yg-bayer-canvas" })
       ]
     }

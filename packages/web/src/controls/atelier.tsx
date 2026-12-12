@@ -170,15 +170,23 @@ export interface CausalShutterProps {
   triggerKey?: string | number;
   /** Normalized progress (0..1) for mode="bayer". At 0 the canvas stays unmounted and quiet. */
   progress?: number;
+  /** Synchronize background text nodes with quantized 0/1/8-glyph decode along the wavefront (default true in sweep modes). */
+  decodeText?: boolean;
   children?: ReactNode;
   className?: string;
 }
 
 function CausalShutterSweepCanvas({
   mode,
+  hostRef,
+  contentRef,
+  decodeText,
   onComplete,
 }: {
   mode: "optical" | "dither";
+  hostRef: { current: HTMLDivElement | null };
+  contentRef: { current: HTMLDivElement | null };
+  decodeText: boolean;
   onComplete: () => void;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -188,8 +196,12 @@ function CausalShutterSweepCanvas({
   useLayoutEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    return runCanvasSweep(canvas, mode, () => doneRef.current());
-  }, [mode]);
+    return runCanvasSweep(canvas, mode, () => doneRef.current(), {
+      hostEl: hostRef.current,
+      contentEl: contentRef.current,
+      decodeText,
+    });
+  }, [mode, hostRef, contentRef, decodeText]);
 
   return <canvas ref={ref} className="yg-shutter-veil" />;
 }
@@ -198,11 +210,14 @@ export function CausalShutter({
   mode = "optical",
   triggerKey = 0,
   progress = 0,
+  decodeText = true,
   children,
   className,
 }: CausalShutterProps) {
   const [sweepRun, setSweepRun] = useState({ id: 0, active: false });
   const previousKey = useRef(triggerKey);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const bayerCanvasRef = useRef<HTMLCanvasElement>(null);
   const isSweepMode = mode === "optical" || mode === "dither";
 
@@ -245,14 +260,24 @@ export function CausalShutter({
 
   return (
     <div
+      ref={hostRef}
       className={cx("yg-causal-shutter", className)}
       data-mode={mode}
       data-sweeping={sweepRun.active || undefined}
       data-bayer-active={bayerActive || undefined}
     >
-      <div className="yg-causal-shutter-content">{children}</div>
+      <div ref={contentRef} className="yg-causal-shutter-content">
+        {children}
+      </div>
       {isSweepMode && sweepRun.active && (
-        <CausalShutterSweepCanvas key={sweepRun.id} mode={mode} onComplete={handleSweepComplete} />
+        <CausalShutterSweepCanvas
+          key={sweepRun.id}
+          mode={mode}
+          hostRef={hostRef}
+          contentRef={contentRef}
+          decodeText={decodeText}
+          onComplete={handleSweepComplete}
+        />
       )}
       {bayerActive && <canvas ref={bayerCanvasRef} className="yg-bayer-canvas" />}
     </div>

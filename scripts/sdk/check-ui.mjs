@@ -853,8 +853,12 @@ for (const { id, name, exports = [] } of catalog) {
   assert(existsSync(`packages/web/dist/entries/${id}.d.ts`));
   assert(json(`registry/${id}.json`).files[0].content.includes(`@openboa/yogurt/${id}`));
   const entry = await import(new URL(`packages/web/dist/entries/${id}.js`, root).href);
-  for (const symbol of [name, ...exports])
-    assert.equal(typeof entry[symbol], "function", `${id} / ${symbol}`);
+  assert.equal(typeof entry[name], "function", `${id} / ${name}`);
+  for (const symbol of exports)
+    assert.ok(
+      typeof entry[symbol] === "function" || Array.isArray(entry[symbol]),
+      `${id} / ${symbol} expected function or array, got ${typeof entry[symbol]}`,
+    );
 }
 const noticesTxt = readFileSync("packages/web/dist/THIRD-PARTY-NOTICES.txt", "utf8");
 assert(

@@ -28,13 +28,7 @@ import {
   FreeCultureTray,
   HonestRealityTray,
   QuantizedLedger
-} from "./shared/chunk-LT5JNUGV.js";
-import {
-  LIVING_CULTURE_FORMS,
-  LIVING_CULTURE_PIGMENTS,
-  LivingCultureAvatar,
-  resolveLivingCulture
-} from "./shared/chunk-LAHKLBUS.js";
+} from "./shared/chunk-LVI3A7LF.js";
 import {
   DiffViewer,
   MarkdownView,
@@ -55,11 +49,12 @@ import {
   AgentRelay,
   CommandBar,
   TrajectoryGraph
-} from "./shared/chunk-UG7OSIO7.js";
+} from "./shared/chunk-VVJEV7EG.js";
 import {
   AgentRow,
-  RuntimePanel
-} from "./shared/chunk-HY6UNYKZ.js";
+  RuntimePanel,
+  agentPresenceLabels
+} from "./shared/chunk-3KG3AUZS.js";
 import {
   ResourceRow,
   ThreadRow,
@@ -68,15 +63,19 @@ import {
 import {
   Activity,
   AgentAvatar,
-  Gaze,
   Message,
   OpenBoaMark,
   ProjectMark,
   ReadingAnchor,
   Transcript,
-  agentPresenceLabels,
   getAgentFamily
-} from "./shared/chunk-LCL6FAW6.js";
+} from "./shared/chunk-HVHHTEO7.js";
+import {
+  LIVING_CULTURE_FORMS,
+  LIVING_CULTURE_PIGMENTS,
+  LivingCultureAvatar,
+  resolveLivingCulture
+} from "./shared/chunk-VSSVB3HN.js";
 import {
   Avatar,
   Card,
@@ -140,7 +139,7 @@ import {
 } from "./shared/chunk-ELL6M7MD.js";
 import {
   HoldButton
-} from "./shared/chunk-K47CPNE4.js";
+} from "./shared/chunk-M6NSVD7H.js";
 import {
   BinaryGate,
   CalibratedVernier,
@@ -148,7 +147,7 @@ import {
   CoordinateRail,
   GuardbandTray,
   KineticGlyph
-} from "./shared/chunk-7ESULUGO.js";
+} from "./shared/chunk-6HMD5ZLI.js";
 import {
   MentionPicker
 } from "./shared/chunk-HO2VVPUD.js";
@@ -264,7 +263,6 @@ export {
   FilterBar,
   FormRow,
   FreeCultureTray,
-  Gaze,
   Grid,
   GridList,
   GuardbandTray,

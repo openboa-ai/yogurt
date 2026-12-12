@@ -469,7 +469,19 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
       );
     case "hold-button":
       return (
-        <Y.Stack gap={8}>
+        <Y.Stack gap={12}>
+          <Y.HoldButton
+            variant="bayer"
+            tone="brand"
+            fullWidth
+            durationMs={800}
+            label="Hold 0.8s to commit 4.4%"
+            holdingLabel="Holding 4.4%…"
+            doneLabel="Committed 4.4%"
+            onConfirm={async () => {
+              confirm("Execution ceiling committed after 4×4 Bayer hold.");
+            }}
+          />
           <Y.HoldButton
             label="Hold to publish release"
             pendingLabel="Publishing…"
@@ -529,7 +541,6 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
     case "coordinate-rail":
     case "calibrated-vernier":
     case "guardband-tray":
-    case "living-culture-avatar":
     case "free-culture-tray":
     case "quantized-ledger":
     case "honest-reality-tray":

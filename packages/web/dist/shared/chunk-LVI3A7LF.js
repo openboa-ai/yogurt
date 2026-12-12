@@ -1,11 +1,12 @@
 "use client";
 import {
   LivingCultureAvatar
-} from "./chunk-LAHKLBUS.js";
+} from "./chunk-VSSVB3HN.js";
 import {
+  CausalShutter,
   KineticGlyph,
   isNodeRtl
-} from "./chunk-7ESULUGO.js";
+} from "./chunk-6HMD5ZLI.js";
 import {
   Button
 } from "./chunk-JYPFKERW.js";
@@ -107,7 +108,7 @@ function FreeCultureTray({
         culture.id
       );
     }) }),
-    activeCulture?.summary && /* @__PURE__ */ jsxs("div", { className: "yg-culture-tray-foot", role: "status", children: [
+    activeCulture?.summary && /* @__PURE__ */ jsx(CausalShutter, { mode: "optical", triggerKey: `${activeCulture.id}:${activeCulture.state}`, children: /* @__PURE__ */ jsxs("div", { className: "yg-culture-tray-foot", role: "status", children: [
       /* @__PURE__ */ jsx(
         "span",
         {
@@ -118,7 +119,7 @@ function FreeCultureTray({
       ),
       /* @__PURE__ */ jsx("span", { className: "yg-culture-foot-role", children: activeCulture.roleLabel }),
       /* @__PURE__ */ jsx("span", { className: "yg-culture-foot-summary", children: activeCulture.summary })
-    ] })
+    ] }) })
   ] });
 }
 var BEAD_SLOTS = Array.from(

@@ -96,7 +96,7 @@ export function LivingCultureAvatar({
       width={size}
       height={size}
       viewBox="0 0 100 100"
-      className={cx("yg-living-culture", className)}
+      className={cx("yg-living-culture yg-agent-avatar", className)}
       data-form={culture.form}
       data-pigment={culture.pigment}
       data-state={state}
@@ -116,7 +116,8 @@ export function LivingCultureAvatar({
           fill={LIVING_CULTURE_PIGMENT_VARS[culture.pigment]}
         />
         <g
-          className="yg-lc-eyes"
+          className="yg-lc-eyes yg-eyes"
+          data-gaze={state}
           data-eye-mode={initialEyeMode}
           fill="var(--boa-color-neutral-850)"
           stroke="var(--boa-color-neutral-850)"

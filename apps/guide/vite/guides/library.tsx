@@ -4,6 +4,8 @@ import {
   Card,
   type GazeState,
   Inline,
+  LIVING_CULTURE_FORMS,
+  LIVING_CULTURE_PIGMENTS,
   Link,
   ProjectMark,
   SegmentedControl,
@@ -14,7 +16,6 @@ import {
   Text,
 } from "@openboa/yogurt";
 import { useState } from "react";
-import shapes from "../../../../design/assets/agents/silhouettes.json";
 import food from "../../../../design/assets/projects/emoji.json";
 import { GuideGrid, GuidePage, GuideSection } from "./layout";
 
@@ -111,10 +112,10 @@ function Motion() {
           }}
         />
         <Inline gap={24}>
-          <AgentAvatar agent="Kai" state={state} size={96} />
-          <AgentAvatar agent="Kai" state={state} size={24} />
+          <AgentAvatar form="pear" pigment="ochre" state={state} size={96} trackCursor />
+          <AgentAvatar form="pear" pigment="ochre" state={state} size={24} />
         </Inline>
-        <Text role="status">Kai · {states.find(([id]) => id === state)?.[1]}</Text>
+        <Text role="status">Planner · {states.find(([id]) => id === state)?.[1]}</Text>
       </Stack>
     </Surface>
   );
@@ -197,80 +198,71 @@ export function DesignSources() {
           ))}
         </Inline>
       </GuideSection>
-      <GuideSection id="agents" title="Agent shapes">
+      <GuideSection id="agents" title="Living cultures">
         <Text>
-          A rounded silhouette and a shallow notch identify an agent at roster and detail sizes. Use
-          the named shape and approved palette together.
+          Six organic soft-body forms paired with six mineral pigments form 36 deterministic unnamed
+          living cultures with 120fps physics and zero hardcoded character names.
         </Text>
         <Inline gap={16}>
-          {shapes.shapes.map((shape) => (
-            <Link
-              key={shape.file}
-              href={`/assets/agents/${shape.file}`}
-              aria-label={`Download ${shape.name}`}
-              emphasis="quiet"
-              download
-            >
-              <img src={`/assets/agents/${shape.file}`} width="32" height="32" alt="" />
-            </Link>
+          {LIVING_CULTURE_FORMS.map((form, idx) => (
+            <AgentAvatar
+              key={form}
+              form={form}
+              pigment={LIVING_CULTURE_PIGMENTS[idx] ?? "sage"}
+              size={44}
+              state="ready"
+              label={form}
+            />
           ))}
         </Inline>
         <Inline gap={16}>
-          <Link href="/agents">Open the agent family</Link>
-          <Link href="/assets/agents/silhouettes.json" download>
-            Shape inventory
-          </Link>
+          <Link href="/agents">Open the 6×6 living culture gallery</Link>
         </Inline>
       </GuideSection>
       <GuideSection id="motion" title="Agent motion">
         <Text>
-          Compare the same state at 96 and 24 px. Read the text label alongside the motion.
+          Compare the same causal state at 96 and 24 px. Read the text label alongside the motion.
         </Text>
         <Motion />
-        <Link href="/assets/agents/eye-motion.json" download>
-          Motion values and eye anchors
+        <Link href="/assets/agents/presence-motion.json" download>
+          Causal presence state vocabulary
         </Link>
       </GuideSection>
       <GuideSection id="data" title="Data visualization">
         <Text>
-          A bar compares a count from a common zero. Blue identifies the same measure on each row.
+          A bar compares a count from a common zero. Pure mineral color identifies the same measure
+          on each row.
         </Text>
         <GuideGrid>
-          <Card
-            title="Fitted notch positions"
-            action={
-              <Link href="/assets/charts/notch-positions.svg" download>
-                Download SVG
-              </Link>
-            }
-          >
-            <img
-              src="/assets/charts/notch-positions.svg"
-              alt="Kai four, Sol three, Round star two."
-              width="390"
-              height="147"
-            />
+          <Card title="6×6 Living culture matrix">
+            <Text variant="help">
+              Every host seed hashes cleanly across 6 organic silhouettes and 6 mineral pigments
+              with guaranteed WCAG AA eye contrast.
+            </Text>
           </Card>
-          <Table caption="Positions by shape">
+          <Table caption="Composable culture dimensions">
             <thead>
               <tr>
-                <th scope="col">Shape</th>
-                <th scope="col">Positions</th>
+                <th scope="col">Axis</th>
+                <th scope="col">Count</th>
               </tr>
             </thead>
             <tbody>
-              {["Kai", "Sol", "Round star"].map((name) => (
-                <tr key={name}>
-                  <th scope="row">{name}</th>
-                  <td>{shapes.shapes.find((shape) => shape.name === name)?.positions.length}</td>
-                </tr>
-              ))}
+              <tr>
+                <th scope="row">Organic forms</th>
+                <td>{LIVING_CULTURE_FORMS.length}</td>
+              </tr>
+              <tr>
+                <th scope="row">Mineral pigments</th>
+                <td>{LIVING_CULTURE_PIGMENTS.length}</td>
+              </tr>
+              <tr>
+                <th scope="row">Causal states</th>
+                <td>{states.length}</td>
+              </tr>
             </tbody>
           </Table>
         </GuideGrid>
-        <Link href="/assets/charts/notch-positions.csv" download>
-          Download data
-        </Link>
       </GuideSection>
     </GuidePage>
   );

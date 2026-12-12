@@ -38,7 +38,7 @@ export const conversations: Conversation[] = [
     summary:
       "I reconciled three of the four readings on my computer and drafted the update. One field sensor entry is still missing a source timestamp, so I paused before publishing.",
     kind: "agent",
-    art: "Kai",
+    art: "arch-sage",
   },
   {
     id: "sol",
@@ -49,7 +49,7 @@ export const conversations: Conversation[] = [
     summary:
       "I reconciled the observation log and flagged one delayed station entry for follow-up.",
     kind: "agent",
-    art: "Sol",
+    art: "pear-ochre",
   },
   {
     id: "noa",
@@ -60,8 +60,8 @@ export const conversations: Conversation[] = [
     summary:
       "Weekly release notes are drafted and ready for handoff whenever the morning brief clears.",
     kind: "agent",
-    art: "wide-oval-top",
-    color: "slate.300",
+    art: "drop-teal",
+    color: "teal",
   },
   {
     id: "release",
@@ -71,7 +71,7 @@ export const conversations: Conversation[] = [
     time: "Mon",
     summary: "Two checks remain before the release.",
     kind: "channel",
-    art: "Sol",
+    art: "pear-ochre",
   },
   {
     id: "field-notes",
@@ -81,7 +81,7 @@ export const conversations: Conversation[] = [
     time: "Fri",
     summary: "Friday’s readings are now in the register.",
     kind: "channel",
-    art: "Kai",
+    art: "arch-sage",
   },
 ];
 

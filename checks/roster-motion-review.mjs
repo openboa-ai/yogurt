@@ -59,7 +59,7 @@ const contents = `
             "Which row is waiting for you, which is working, and which is thinking?"}</Text>
           <ul aria-label="Roster" key={sequence}>
             {rows.map(({letter, state}) => <li key={letter}>
-              <AgentAvatar agent="Kai" size={24} state={state} label="" />
+              <AgentAvatar agent="planner-01" size={24} state={state} label="" />
               <Text>{letter}</Text>
               {reduced && <Text variant="meta">{agentPresenceLabels[state]}</Text>}
             </li>)}
@@ -132,29 +132,25 @@ try {
       const accessible = await roster.ariaSnapshot();
       if (reducedMotion === "reduce") {
         for (const { state } of rows) assert.match(accessible, new RegExp(labels[state]));
-        assert.deepEqual(
-          await avatars.evaluateAll((nodes) =>
-            nodes.map((node) => node.getAnimations({ subtree: true }).length),
-          ),
-          [0, 0, 0],
+        const firstPaths = await avatars.evaluateAll((nodes) =>
+          nodes.map((node) => node.querySelector(".yg-lc-contour")?.getAttribute("d") || ""),
         );
+        await page.waitForTimeout(180);
+        const laterPaths = await avatars.evaluateAll((nodes) =>
+          nodes.map((node) => node.querySelector(".yg-lc-contour")?.getAttribute("d") || ""),
+        );
+        assert.deepEqual(laterPaths, firstPaths);
       } else {
         assert.deepEqual(visibleLabels, ["A", "B", "C"]);
         assert.doesNotMatch(accessible, /thinking|working|waiting for you/i);
         await avatars.evaluateAll(async (nodes) => {
-          const tracks = nodes.map((node) =>
-            node.getAnimations({ subtree: true }).find((track) => track.id === "yg-avatar-body"),
-          );
-          if (tracks.some((track) => !track)) throw Error("An avatar lacks a live body track.");
-          await Promise.all(tracks.map((track) => track.ready));
-          const first = tracks.map((track) => track.currentTime);
+          const paths = nodes.map((node) => node.querySelector(".yg-lc-contour"));
+          if (paths.some((path) => !path)) throw Error("An avatar lacks a live body contour.");
+          const first = paths.map((path) => path.getAttribute("d") || "");
           await new Promise((resolve) => setTimeout(resolve, 180));
-          if (
-            tracks.some(
-              (track, index) => track.playbackRate !== 1 || track.currentTime - first[index] < 100,
-            )
-          ) {
-            throw Error("An avatar did not advance at normal speed.");
+          const second = paths.map((path) => path.getAttribute("d") || "");
+          if (second.some((d, index) => !d || d === first[index])) {
+            throw Error("An avatar soft-body contour did not deform over time.");
           }
         });
         const first = await avatars.first().elementHandle();
@@ -165,16 +161,10 @@ try {
           const nodes = [...document.querySelectorAll(".yg-agent-avatar")];
           return (
             nodes.length === 3 &&
-            nodes.every((node) =>
-              node
-                .getAnimations({ subtree: true })
-                .some(
-                  (track) =>
-                    track.id === "yg-avatar-body" &&
-                    track.playbackRate === 1 &&
-                    track.playState === "running",
-                ),
-            )
+            nodes.every((node) => {
+              const body = node.querySelector(".yg-lc-contour");
+              return Boolean(body?.getAttribute("d"));
+            })
           );
         });
         await first.dispose();

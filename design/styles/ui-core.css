@@ -2133,10 +2133,6 @@
   .yg-legend i { width: 12px; height: 3px; border-radius: var(--boa-radius-round); background: var(--yg-brand-ink); }
   .yg-chart details { margin-top: var(--boa-space-12); }
   .yg-chart summary { width: fit-content; }
-  .yg-avatar-body .yg-eye-round { opacity: var(--yg-mark-round, 1); }
-  .yg-avatar-body .yg-eye-cross { opacity: var(--yg-mark-cross, 0); }
-  .yg-avatar-body .yg-eye-smile { opacity: var(--yg-mark-smile, 0); }
-  .yg-avatar-body { transform-box: view-box; transform-origin: center; }
   .yg-mark,
   .yg-agent-avatar { display: inline-block; vertical-align: middle; flex: none; }
   .yg-message { display: grid; gap: var(--boa-space-4); padding-block: var(--boa-space-8); overflow-wrap: break-word; }
@@ -2425,6 +2421,19 @@
   .yg-toggle[aria-invalid="true"] {
     background: var(--yg-danger-soft);
     border-color: var(--yg-border-strong);
+  }
+  .yg-checkbox[data-invalid] [role="checkbox"]:is([data-state="checked"], [data-state="indeterminate"], [data-checked], [data-indeterminate]),
+  .yg-radio[aria-invalid="true"] [role="radio"]:is([data-state="checked"], [data-checked]),
+  .yg-switch[data-invalid] [role="switch"]:is([data-state="checked"], [data-checked], [aria-checked="true"]) {
+    background: var(--yg-danger);
+    border-color: transparent;
+  }
+  .yg-checkbox[data-invalid] [role="checkbox"]:is([data-state="checked"], [data-state="indeterminate"], [data-checked], [data-indeterminate]) svg {
+    stroke: var(--yg-on-danger);
+  }
+  .yg-radio[aria-invalid="true"] [role="radio"]:is([data-state="checked"], [data-checked]) > span,
+  .yg-switch[data-invalid] [role="switch"]:is([data-state="checked"], [data-checked], [aria-checked="true"]) > span {
+    background: var(--yg-on-danger);
   }
   .yg-value-slider[data-invalid] .yg-value-slider-track {
     background: var(--yg-danger-soft);
@@ -2776,6 +2785,8 @@
   }
   .yg-file-drop-trigger {
     margin-block-start: var(--boa-space-4);
+    background: var(--yg-z-raised);
+    box-shadow: inset 0 0 0 1px var(--yg-border-subtle);
   }
 
   /* Meter indicator */

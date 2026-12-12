@@ -14,7 +14,7 @@ import {
 export type AgentSignalTone = "neutral" | "brand" | "success" | "warning" | "danger";
 
 export interface AgentGlyphProps {
-  agent?: "Kai" | "Sol" | AgentVariant;
+  agent?: AgentVariant;
   color?: AgentColor;
   state?: GazeState;
   size?: number;
@@ -30,7 +30,7 @@ export interface AgentGlyphProps {
 }
 
 export function AgentGlyph({
-  agent = "Kai",
+  agent = "arch-sage",
   color,
   state = "ready",
   size = 40,
@@ -135,7 +135,7 @@ export interface AgentRelayStep {
   id: string;
   name: string;
   caption?: string;
-  agent?: "Kai" | "Sol" | AgentVariant;
+  agent?: AgentVariant;
   color?: AgentColor;
   state?: GazeState;
   isBoard?: boolean;
@@ -247,7 +247,7 @@ export interface AgentMeshNode {
   id: string;
   name: string;
   role?: string;
-  agent?: "Kai" | "Sol" | AgentVariant;
+  agent?: AgentVariant;
   color?: AgentColor;
   state?: GazeState;
   tier: "board" | "executive" | "specialist";
@@ -949,7 +949,7 @@ export interface TrajectoryNode {
   statusLabel: string;
   statusTone: AgentSignalTone;
   ownerName?: string;
-  ownerAgent?: "Kai" | "Sol" | AgentVariant;
+  ownerAgent?: AgentVariant;
   ownerColor?: AgentColor;
   ownerState?: GazeState;
   unblocksCount?: number;

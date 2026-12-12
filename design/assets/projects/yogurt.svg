@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" role="img" aria-label="Yogurt">
-  <title>yogurt</title>
-  <path d="M 22 31 C 22 28.5, 24 27, 27 27 L 54 27 C 61 27, 65 23, 70 17.5 C 73.5 13.8, 79 14.5, 81 18.5 C 83 22.5, 80 28.5, 73 31 L 22 31 Z" fill="#8EA284"/>
-  <path d="M 21 38 L 79 38 L 73 79 C 72.2 84.2, 68 88, 62.5 88 L 37.5 88 C 32 88, 27.8 84.2, 27 79 L 21 38 Z" fill="#82AAA5"/>
-  <rect x="16" y="30" width="68" height="10" rx="5" fill="#E6EAE9"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" role="img" aria-labelledby="title description">
+  <title id="title">yogurt</title>
+  <desc id="description">A flat-matte mineral teal yogurt cup with a soft rim and peeled sage lid.</desc>
+  <path id="peel" data-token="sage.400" fill="#8EA284" d="M 22 31 C 22 28.5, 24 27, 27 27 L 54 27 C 61 27, 65 23, 70 17.5 C 73.5 13.8, 79 14.5, 81 18.5 C 83 22.5, 80 28.5, 73 31 L 22 31 Z"/>
+  <path id="cup" data-token="teal.400" fill="#82AAA5" d="M 21 38 L 79 38 L 73 79 C 72.2 84.2, 68 88, 62.5 88 L 37.5 88 C 32 88, 27.8 84.2, 27 79 L 21 38 Z"/>
+  <path id="rim" data-token="teal.100" fill="#E3ECEC" d="M 21 30 L 79 30 C 81.8 30, 84 32.2, 84 35 C 84 37.8, 81.8 40, 79 40 L 21 40 C 18.2 40, 16 37.8, 16 35 C 16 32.2, 18.2 30, 21 30 Z"/>
 </svg>

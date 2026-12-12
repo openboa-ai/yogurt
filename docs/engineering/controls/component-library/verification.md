@@ -87,7 +87,7 @@ The comparison shows a design difference. Human recognition accuracy was not mea
 
 ## 0.1.0-local.9 · distinct and longer state gestures
 
-[Performance specification](spec.md#revision-6-follow-up--longer-state-performances) · [Timings and gestures](../../../motion.md#eye-and-body-motion)
+[Performance specification](spec.md#revision-6-follow-up--longer-state-performances) · [Timings and gestures](../../../motion.md#living-culture-soft-body-physics-66-matrix)
 
 | Target | Observation |
 | --- | --- |
@@ -99,7 +99,7 @@ The comparison shows a design difference. Human recognition accuracy was not mea
 
 ## 0.1.0-local.8 · eye and body motion
 
-[Specification revision 6](spec.md#eye-and-body-acting--local-follow-up-revision-6) · [Authored avatar clips](../../../../design/assets/agents/avatar-motion.json)
+[Specification revision 6](spec.md#eye-and-body-acting--local-follow-up-revision-6) · [Causal presence vocabulary](../../../../design/assets/agents/presence-motion.json)
 
 | Target | Observation |
 | --- | --- |

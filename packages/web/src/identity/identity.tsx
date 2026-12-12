@@ -1,20 +1,35 @@
 "use client";
-import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import { Inline } from "../foundation/foundation.js";
 import { words } from "../foundation/words.js";
+import type { agentPresenceLabels } from "./agent-motion-data.js";
+import { marks } from "./art-data.js";
 import {
-  type AgentColor,
-  type AgentVariant,
-  agentColors,
-  agentShapes,
-  agentVariants,
-} from "./agent-family-data.js";
-import { agentPresenceLabels, loopingGazes } from "./agent-motion-data.js";
-import { agents, marks } from "./art-data.js";
-import { bindAvatarPlayback } from "./avatar-playback.js";
-import { eyeMarks } from "./avatar-pose-data.js";
+  LIVING_CULTURE_FORMS,
+  LIVING_CULTURE_PIGMENTS,
+  LivingCultureAvatar,
+  type LivingCultureForm,
+  type LivingCulturePigment,
+  type LivingCultureState,
+} from "./living-culture.js";
 export type Project = keyof typeof marks;
 export type OpenBoaMarkFace = "organic" | "geometric";
+export type AgentColor = LivingCulturePigment;
+export type AgentVariant =
+  | LivingCultureForm
+  | `${LivingCultureForm}-${LivingCulturePigment}`
+  | string;
+export {
+  LIVING_CULTURE_FORMS,
+  LIVING_CULTURE_PIGMENTS,
+  LivingCultureAvatar,
+  type LivingCultureAvatarProps,
+  type LivingCultureForm,
+  type LivingCulturePigment,
+  type LivingCultureState,
+  type ResolvedLivingCulture,
+  resolveLivingCulture,
+} from "./living-culture.js";
 
 const OPENBOA_GEOMETRIC_BEADS: readonly (readonly [number, number, number, number])[] = [
   [26.15, 10.25, 1.45, 0.34],
@@ -224,9 +239,18 @@ export function OpenBoaMark({
 }
 
 export function getAgentFamily() {
-  return { colors: agentColors, shapes: agentShapes, variants: agentVariants };
+  return {
+    forms: LIVING_CULTURE_FORMS,
+    pigments: LIVING_CULTURE_PIGMENTS,
+    combinations: LIVING_CULTURE_FORMS.flatMap((form) =>
+      LIVING_CULTURE_PIGMENTS.map((pigment) => ({
+        id: `${form}-${pigment}` as const,
+        form,
+        pigment,
+      })),
+    ),
+  };
 }
-export type { AgentColor, AgentVariant };
 export function ProjectMark({
   project,
   label,
@@ -286,129 +310,73 @@ export function ProjectMark({
   );
 }
 export type GazeState = keyof typeof agentPresenceLabels;
-export function Gaze({
-  state = "ready",
-  animated = true,
-  x = 51,
-  y = 50,
-}: {
+
+function parseCultureShorthand(input?: string): {
+  readonly form?: LivingCultureForm;
+  readonly pigment?: LivingCulturePigment;
+} {
+  if (!input) return {};
+  const normalized = input.trim().toLowerCase();
+  const matchedForm = LIVING_CULTURE_FORMS.find((item) => item === normalized);
+  if (matchedForm) return { form: matchedForm };
+  const sep = normalized.indexOf("-");
+  if (sep > 0) {
+    const f = LIVING_CULTURE_FORMS.find((item) => item === normalized.slice(0, sep));
+    const p = LIVING_CULTURE_PIGMENTS.find((item) => item === normalized.slice(sep + 1));
+    if (f && p) return { form: f, pigment: p };
+  }
+  return {};
+}
+
+export interface AgentAvatarProps {
+  /** Deterministic seed or shorthand (`"arch"`, `"pear-ochre"`, `"planner-01"`). */
+  agent?: AgentVariant;
+  /** Optional explicit seed override. */
+  seed?: string;
+  /** Explicit organic living-culture silhouette. */
+  form?: LivingCultureForm;
+  /** Explicit mineral pigment fill. */
+  pigment?: LivingCulturePigment;
+  /** Alias for pigment. */
+  color?: AgentColor;
   state?: GazeState;
   animated?: boolean;
-  x?: number;
-  y?: number;
-}) {
-  const eyes = useRef<SVGGElement>(null);
-  useEffect(() => {
-    const element = eyes.current;
-    const avatar = element?.ownerSVGElement;
-    const loops = loopingGazes.some((gaze) => gaze === state);
-    if (!animated || !loops || !element || !avatar || !globalThis.IntersectionObserver) {
-      return;
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry) element.toggleAttribute("data-offscreen", !entry.isIntersecting);
-    });
-    observer.observe(avatar);
-    return () => {
-      observer.disconnect();
-      element.removeAttribute("data-offscreen");
-    };
-  }, [animated, state]);
-  return (
-    <g
-      ref={eyes}
-      className="yg-eyes"
-      data-gaze={state}
-      data-static={!animated || undefined}
-      fill="var(--boa-color-neutral-950)"
-    >
-      <circle className="yg-eye" cx={x - 13} cy={y} r="2.45" />
-      <circle className="yg-eye" cx={x + 13} cy={y} r="2.45" />
-    </g>
-  );
-}
-function resolveAgentArt(agent: keyof typeof agents | AgentVariant) {
-  if (agent === "Kai" || agent === "Sol") {
-    return { art: agents[agent], shape: undefined };
-  }
-  const variant = agentVariants[agent];
-  const shape = agentShapes[variant.shape];
-  return {
-    shape,
-    art: {
-      path: variant.path,
-      fill: agentColors[shape.color],
-      x: shape.center[0],
-      y: shape.center[1],
-    },
-  };
+  size?: number;
+  trackCursor?: boolean;
+  externalGaze?: number | null;
+  label?: string;
+  className?: string;
 }
 
 export function AgentAvatar({
   agent,
+  seed,
+  form,
+  pigment,
+  color,
   state = "ready",
   animated = true,
   size = 48,
+  trackCursor = false,
+  externalGaze = null,
   label,
-  color,
-}: {
-  agent: keyof typeof agents | AgentVariant;
-  state?: GazeState;
-  animated?: boolean;
-  size?: number;
-  label?: string;
-  color?: AgentColor;
-}) {
-  const { art, shape } = resolveAgentArt(agent);
-  const profile = shape?.motion ?? (agent === "Sol" ? "sol" : "kai");
-  const fit = shape?.fit;
-  const root = useRef<SVGSVGElement>(null);
-  const playback = useRef<ReturnType<typeof bindAvatarPlayback>>(undefined);
-  const latestPlayback = useRef({ state, animated });
-  latestPlayback.current = { state, animated };
-  useLayoutEffect(() => {
-    if (!root.current) return;
-    const binding = bindAvatarPlayback(root.current, profile, size, fit);
-    playback.current = binding;
-    binding?.update(latestPlayback.current.state, latestPlayback.current.animated);
-    return () => {
-      binding?.dispose();
-      playback.current = undefined;
-    };
-  }, [profile, size, fit]);
-  useLayoutEffect(() => {
-    playback.current?.update(state, animated);
-  }, [state, animated]);
+  className,
+}: AgentAvatarProps) {
+  const parsed = parseCultureShorthand(agent);
+  const resolvedState: LivingCultureState = state;
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="-8 -5 116 116"
-      role={label === "" ? undefined : "img"}
-      aria-hidden={label === "" || undefined}
-      aria-label={
-        label === ""
-          ? undefined
-          : (label ?? `${shape?.name ?? agent} · ${agentPresenceLabels[state]}`)
-      }
-      className="yg-agent-avatar"
-      ref={root}
-    >
-      <g className="yg-avatar-body">
-        <path d={art.path} fill={color ? agentColors[color] : art.fill} />
-        <g className="yg-eyes" data-gaze={state} data-static fill="var(--boa-color-neutral-950)">
-          {[-13, 13].map((offset) => (
-            <g key={offset} transform={`translate(${art.x + offset} ${art.y})`}>
-              <g className="yg-eye">
-                <circle className="yg-eye-round" r="2.45" />
-                <path className="yg-eye-cross" d={eyeMarks.cross} transform="scale(2.45)" />
-                <path className="yg-eye-smile" d={eyeMarks.smile} transform="scale(2.45)" />
-              </g>
-            </g>
-          ))}
-        </g>
-      </g>
-    </svg>
+    <LivingCultureAvatar
+      seed={seed ?? agent ?? "culture-01"}
+      form={form ?? parsed.form}
+      pigment={pigment ?? color ?? parsed.pigment}
+      state={resolvedState}
+      size={size}
+      animated={animated}
+      trackCursor={trackCursor}
+      externalGaze={externalGaze}
+      label={label}
+      className={className}
+    />
   );
 }
 export function Activity({

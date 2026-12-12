@@ -1,7 +1,7 @@
 "use client";
 import {
   AgentAvatar
-} from "./chunk-LCL6FAW6.js";
+} from "./chunk-HVHHTEO7.js";
 import {
   Icon,
   cssVars
@@ -14,7 +14,7 @@ import { Toggle as SDKToggle } from "@ui-sdk/react/toggle";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { jsx, jsxs } from "react/jsx-runtime";
 function AgentGlyph({
-  agent = "Kai",
+  agent = "arch-sage",
   color,
   state = "ready",
   size = 40,

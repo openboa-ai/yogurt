@@ -186,28 +186,14 @@ The keypad emits individual actions. Private mode inserts random spacers on open
 [Verification](engineering/controls/component-library/verification.md)
 
 
-## Agent variants
+## Living culture avatars
 
-Choose a stable variant ID and an optional shared color token. The default fill comes from the original silhouette. Use the app's agent name as the accessible label when available. The behavior works through the same avatar component as Kai and Sol. Use `getAgentFamily()` from the same entry point to list registered variants and color tokens.
+Pass a deterministic host seed (or explicit `form` and `pigment`) to `AgentAvatar` (`LivingCultureAvatar`). Every worker resolves cleanly onto the unnamed 6×6 matrix (6 organic forms × 6 mineral pigments) with 120fps soft-body physics and six causal states. Use `getAgentFamily()` from the same entry point to inspect all 36 combinations.
 
 ```tsx
 import { AgentAvatar } from "@openboa/yogurt/agent-avatar";
 
-<AgentAvatar agent="round-star-right" state="thinking" size={24} color="blue.300" />
+<AgentAvatar agent="pear-ochre" state="thinking" size={48} trackCursor />
 ```
 
-[Agent family gallery](../apps/guide/generated/agents.html) · [Motion](motion.md#agent-family)
-
-## Agent name data
-
-The SDK provides 1,170 short names. Each row has a `name`, fitted `variant` and palette `color`. Use a row as a suggested pairing or combine its name with an appearance chosen by the app. The app owns selection and uniqueness.
-
-```js
-import identities from "@openboa/yogurt/agent-names" with { type: "json" };
-```
-
-
-
-```zig
-const identities = @import("yogurt/agent-names.zig").identities;
-```
+[Living culture gallery](../apps/guide/generated/agents.html) · [Motion](motion.md#living-culture-soft-body-physics-66-matrix)

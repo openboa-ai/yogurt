@@ -19,8 +19,7 @@
     "words": "design/content/terms.json",
     "components": "catalog/components.json",
     "projectArtwork": "design/assets/projects/emoji.json",
-    "agentShapes": "design/assets/agents/silhouettes.json",
-    "eyeMotion": "design/assets/agents/eye-motion.json"
+    "presenceMotion": "design/assets/agents/presence-motion.json"
   },
   "rules": [
     {

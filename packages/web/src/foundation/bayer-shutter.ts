@@ -8,10 +8,37 @@ export const BAYER_4X4: readonly (readonly number[])[] = [
 const OPTICAL_GLYPHS = [".", "+", "\u2212", "=", "\u00d7", "*", "1", "0"] as const;
 const MAX_DPR = 2;
 const MAX_GRID_DIM = 240;
+const SWEEP_STEP_MS = 28;
+const MAX_DECODE_NODES = 12;
+const MAX_DECODE_CHARS = 220;
+const SKIP_DECODE_TAGS = new Set([
+  "INPUT",
+  "TEXTAREA",
+  "SELECT",
+  "OPTION",
+  "CODE",
+  "PRE",
+  "SCRIPT",
+  "STYLE",
+  "SVG",
+]);
 export const OPTICAL_SWEEP_MS = 260;
 export const DITHER_SWEEP_MS = 270;
 
 export type CanvasSweepKind = "optical" | "dither";
+
+export interface CanvasSweepOptions {
+  readonly hostEl?: HTMLElement | null;
+  readonly contentEl?: HTMLElement | null;
+  readonly decodeText?: boolean;
+}
+
+interface DecodedTextEntry {
+  readonly node: Text;
+  readonly original: string;
+  lastWritten: string;
+  detached: boolean;
+}
 
 export function prefersReducedMotion(): boolean {
   return (
@@ -74,6 +101,96 @@ export function clearCanvas(canvas: HTMLCanvasElement | null): void {
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function isSkippableTextParent(parent: Element | null): boolean {
+  if (!parent) return true;
+  if (SKIP_DECODE_TAGS.has(parent.tagName)) return true;
+  return Boolean(
+    parent.closest("input, textarea, select, code, pre, svg, [contenteditable='true']"),
+  );
+}
+
+function collectTextTargets(container: HTMLElement | null | undefined): DecodedTextEntry[] {
+  if (
+    !container ||
+    typeof document === "undefined" ||
+    typeof document.createTreeWalker !== "function"
+  ) {
+    return [];
+  }
+  const entries: DecodedTextEntry[] = [];
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+  let totalChars = 0;
+  let current = walker.nextNode();
+  while (current && entries.length < MAX_DECODE_NODES && totalChars < MAX_DECODE_CHARS) {
+    const textNode = current instanceof Text ? current : null;
+    const raw = textNode?.nodeValue ?? "";
+    if (textNode && raw.trim().length > 0 && !isSkippableTextParent(textNode.parentElement)) {
+      entries.push({ node: textNode, original: raw, lastWritten: raw, detached: false });
+      totalChars += raw.length;
+    }
+    current = walker.nextNode();
+  }
+  return entries;
+}
+
+function resolveGlyphForChar(ch: string, index: number, tick: number): string {
+  if (ch >= "0" && ch <= "9") return ((tick + index) & 1) === 0 ? "0" : "1";
+  return OPTICAL_GLYPHS[(tick * 3 + index * 5) & 7] ?? "*";
+}
+
+function buildDecodedString(
+  original: string,
+  progress: number,
+  tick: number,
+  rtl: boolean,
+): string {
+  const len = original.length;
+  if (len === 0 || progress >= 1) return original;
+  const lockAt = progress * 1.18 - 0.18;
+  let out = "";
+  for (let i = 0; i < len; i += 1) {
+    const ch = original[i] ?? "";
+    if (ch <= " ") {
+      out += ch;
+      continue;
+    }
+    const norm = rtl ? 1 - i / len : i / len;
+    out += norm <= lockAt ? ch : resolveGlyphForChar(ch, i, tick);
+  }
+  return out;
+}
+
+function applyDecodedText(
+  entries: readonly DecodedTextEntry[],
+  progress: number,
+  tick: number,
+  rtl: boolean,
+): void {
+  for (const entry of entries) {
+    if (entry.detached || !entry.node.isConnected) {
+      entry.detached = true;
+      continue;
+    }
+    if (entry.node.nodeValue !== entry.lastWritten) {
+      entry.detached = true;
+      continue;
+    }
+    const next = buildDecodedString(entry.original, progress, tick, rtl);
+    entry.node.nodeValue = next;
+    entry.lastWritten = next;
+  }
+}
+
+function restoreDecodedText(entries: readonly DecodedTextEntry[]): void {
+  for (const entry of entries) {
+    if (entry.detached || !entry.node.isConnected) continue;
+    if (entry.node.nodeValue === entry.lastWritten) {
+      entry.node.nodeValue = entry.original;
+      entry.lastWritten = entry.original;
+    }
+  }
 }
 
 function paintOpticalFrame(
@@ -190,40 +307,75 @@ export function paintBayerFill(
   }
 }
 
+function paintSweepKind(
+  canvas: HTMLCanvasElement,
+  kind: CanvasSweepKind,
+  progress: number,
+  color: string,
+  rtl: boolean,
+): void {
+  const surface = prepareCanvas(canvas);
+  if (!surface) return;
+  if (kind === "optical") {
+    paintOpticalFrame(surface.ctx, surface.width, surface.height, progress, color, rtl);
+  } else {
+    paintDitherFrame(surface.ctx, surface.width, surface.height, progress, color, rtl);
+  }
+}
+
 export function runCanvasSweep(
   canvas: HTMLCanvasElement,
   kind: CanvasSweepKind,
   onDone: () => void,
+  options: CanvasSweepOptions = {},
 ): () => void {
+  const hostEl = options.hostEl ?? null;
   if (prefersReducedMotion() || typeof requestAnimationFrame === "undefined") {
     clearCanvas(canvas);
+    hostEl?.style.removeProperty("--yg-shutter-progress");
     onDone();
     return () => {};
   }
 
   const duration = kind === "optical" ? OPTICAL_SWEEP_MS : DITHER_SWEEP_MS;
-  const token = kind === "optical" ? "--yg-text" : "--yg-brand";
-  const color = resolveCanvasTokenColor(canvas, token);
+  const color = resolveCanvasTokenColor(canvas, kind === "optical" ? "--yg-text" : "--yg-brand");
   const rtl = isNodeRtl(canvas);
+  const textTargets = options.decodeText !== false ? collectTextTargets(options.contentEl) : [];
   const startedAt = typeof performance !== "undefined" ? performance.now() : 0;
+  let lastPaintAt = -SWEEP_STEP_MS;
+  let tickIndex = 0;
   let rafId = 0;
   let cancelled = false;
+
+  hostEl?.style.setProperty("--yg-shutter-progress", "0.06");
+
+  const finalize = () => {
+    clearCanvas(canvas);
+    restoreDecodedText(textTargets);
+    hostEl?.style.removeProperty("--yg-shutter-progress");
+  };
 
   const tick = (now: number) => {
     if (cancelled) return;
     const progress = Math.min(1, Math.max(0, (now - startedAt) / duration));
-    const surface = prepareCanvas(canvas);
-    if (surface) {
-      if (kind === "optical") {
-        paintOpticalFrame(surface.ctx, surface.width, surface.height, progress, color, rtl);
-      } else {
-        paintDitherFrame(surface.ctx, surface.width, surface.height, progress, color, rtl);
-      }
+    if (progress < 1 && now - lastPaintAt < SWEEP_STEP_MS) {
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+    lastPaintAt = now;
+    tickIndex += 1;
+    hostEl?.style.setProperty(
+      "--yg-shutter-progress",
+      Math.min(1, progress * 1.08 + 0.06).toFixed(3),
+    );
+    paintSweepKind(canvas, kind, progress, color, rtl);
+    if (textTargets.length > 0) {
+      applyDecodedText(textTargets, progress, tickIndex, rtl);
     }
     if (progress < 1) {
       rafId = requestAnimationFrame(tick);
     } else {
-      clearCanvas(canvas);
+      finalize();
       onDone();
     }
   };
@@ -232,6 +384,6 @@ export function runCanvasSweep(
   return () => {
     cancelled = true;
     if (rafId) cancelAnimationFrame(rafId);
-    clearCanvas(canvas);
+    finalize();
   };
 }

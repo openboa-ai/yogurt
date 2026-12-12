@@ -35,7 +35,7 @@ function MotionReview() {
             <div className="agent-motion-comparison-row" key={replay}>
               {comparisonStates.map((state) => (
                 <div className="agent-motion-comparison-sample" key={state}>
-                  <AgentAvatar agent="Kai" size={24} state={state} label="" />
+                  <AgentAvatar form="arch" pigment="sage" size={24} state={state} label="" />
                   <Text variant="help">{agentPresenceLabels[state]}</Text>
                 </div>
               ))}

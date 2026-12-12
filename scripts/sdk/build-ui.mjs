@@ -10,16 +10,12 @@ import {
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
-import { validateAgentNames } from "../agents/agent-names.mjs";
 import { generateTokens } from "../tokens/generate.mjs";
 
 process.chdir(fileURLToPath(new URL("../..", import.meta.url)));
 generateTokens();
 await import("./words.mjs");
 await import("../agents/agent-motion.mjs");
-await import("../agents/avatar-motion.mjs");
-await import("../agents/agent-family.mjs");
-validateAgentNames();
 const read = (p) => readFileSync(p, "utf8");
 const catalog = JSON.parse(read("catalog/components.json"));
 const blocks = JSON.parse(read("catalog/blocks.json"));
@@ -100,24 +96,12 @@ for (const [key, file] of Object.entries({
 }))
   art[key] =
     `data:image/svg+xml;base64,${Buffer.from(read(`design/assets/${file}`)).toString("base64")}`;
-const agents = {};
-for (const name of ["Kai", "Sol"]) {
-  const svg = read(`design/assets/agents/${name.toLowerCase()}.svg`);
-  const [, id, fill] = svg.match(/<use href="#([^"]+)" fill="([^"]+)"/);
-  const path = svg.match(new RegExp(`<path id="${id}" d="([^"]+)"`))[1];
-  const [, x, y] = svg.match(/<circle cx="([^"]+)" cy="([^"]+)"/);
-  agents[name] = { path, fill, x: Number(x) + 13, y: Number(y) };
-}
 writeFileSync(
   `${src}/identity/art-data.ts`,
   "// Generated from the original OpenBoa masters.\nexport const marks: Record<" +
     Object.keys(art).map(JSON.stringify).join(" | ") +
     ", string> = " +
     JSON.stringify(art, null, 2) +
-    ";\nexport const agents: Record<" +
-    Object.keys(agents).map(JSON.stringify).join(" | ") +
-    ", {path:string;fill:string;x:number;y:number}> = " +
-    JSON.stringify(agents, null, 2) +
     ";\n",
 );
 for (const e of catalog) {

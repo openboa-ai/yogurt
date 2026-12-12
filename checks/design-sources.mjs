@@ -14,7 +14,6 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { checkProject } from "../bin/check-project.mjs";
-import { validateAgentNames } from "../scripts/agents/agent-names.mjs";
 import { assertNoPurgedCss } from "../scripts/sdk/dead-css-guard.mjs";
 import { dimension } from "../scripts/tokens/dimension.mjs";
 import { generateTokens } from "../scripts/tokens/generate.mjs";
@@ -28,13 +27,17 @@ function scratch(t) {
   return dir;
 }
 
-test("agent name data covers the fitted avatar combinations", async () => {
-  validateAgentNames();
-  const { default: identities } = await import("@openboa/yogurt/agent-names", {
-    with: { type: "json" },
-  });
-  assert.deepEqual(identities, json("design/content/agent-names.json"));
-  assert.equal(identities.length, 1170);
+test("living culture matrix covers 6x6 composable organic forms and mineral pigments", async () => {
+  const { LIVING_CULTURE_FORMS, LIVING_CULTURE_PIGMENTS, resolveLivingCulture } = await import(
+    "../packages/web/src/identity/living-culture-engine.ts"
+  );
+  assert.equal(LIVING_CULTURE_FORMS.length, 6);
+  assert.equal(LIVING_CULTURE_PIGMENTS.length, 6);
+  const first = resolveLivingCulture("planner-01");
+  const repeat = resolveLivingCulture("planner-01");
+  assert.deepEqual(first, repeat);
+  assert.ok(LIVING_CULTURE_FORMS.includes(first.form));
+  assert.ok(LIVING_CULTURE_PIGMENTS.includes(first.pigment));
 });
 
 test("a token edit reaches the React stylesheet and checking never overwrites a stale output", (t) => {

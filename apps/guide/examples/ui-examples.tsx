@@ -1187,21 +1187,28 @@ function AgentConversationExample({ id, variation }: { id: string; variation: bo
     case "agent-glyph":
       return (
         <Y.Inline gap={20} align="center">
-          <Y.AgentGlyph agent="Kai" state="working" size={48} label="Kai working" />
-          <Y.AgentGlyph agent="Sol" state="thinking" size={48} label="Sol thinking" />
-          <Y.AgentGlyph isBoard size={40} label="Board Chairman" />
+          <Y.AgentGlyph agent="arch-sage" state="working" size={48} label="Verifier working" />
+          <Y.AgentGlyph agent="pear-ochre" state="thinking" size={48} label="Planner thinking" />
+          <Y.AgentGlyph agent="dome-coral" state="done" size={48} label="Builder verified" />
+          <Y.AgentGlyph isBoard size={40} label="Board Oversight" />
         </Y.Inline>
       );
     case "agent-relay":
       return (
         <Y.AgentRelay
           steps={[
-            { id: "sol", name: "Sol", caption: "Research", agent: "Sol", state: "ready" },
             {
-              id: "kai",
-              name: "Kai",
+              id: "planner",
+              name: "Planner",
+              caption: "Research",
+              agent: "pear-ochre",
+              state: "ready",
+            },
+            {
+              id: "verifier",
+              name: "Verifier",
               caption: "Reviewing",
-              agent: "Kai",
+              agent: "arch-sage",
               state: "working",
               edgeLabel: "14.2K TOK",
               edgeActive: true,
@@ -1222,22 +1229,22 @@ function AgentConversationExample({ id, variation }: { id: string; variation: bo
         <Y.AgentMesh
           variant={variation ? "ensemble" : "canvas"}
           nodes={[
-            { id: "board", name: "Board Chairman", tier: "board", isBoard: true },
+            { id: "board", name: "Board Oversight", tier: "board", isBoard: true },
             {
-              id: "ceo",
-              name: "Kai",
+              id: "verifier",
+              name: "Verifier",
               role: "Executive Lead",
-              agent: "Kai",
+              agent: "arch-sage",
               state: "working",
               tier: "executive",
               statusLabel: "Working",
               statusTone: "brand",
             },
             {
-              id: "fin",
-              name: "Sol",
-              role: "Finance",
-              agent: "Sol",
+              id: "planner",
+              name: "Planner",
+              role: "Risk & Policy",
+              agent: "pear-ochre",
               state: "ready",
               tier: "specialist",
               statusLabel: "Ready",
@@ -1245,18 +1252,18 @@ function AgentConversationExample({ id, variation }: { id: string; variation: bo
             },
           ]}
           edges={[
-            { id: "e1", from: "ceo", to: "fin", kind: "authority", label: "MANDATE" },
+            { id: "e1", from: "verifier", to: "planner", kind: "authority", label: "MANDATE" },
             {
               id: "e2",
-              from: "fin",
-              to: "ceo",
+              from: "planner",
+              to: "verifier",
               kind: "peer_review",
               active: true,
               label: "PEER REVIEW",
             },
             {
               id: "e3",
-              from: "ceo",
+              from: "verifier",
               to: "board",
               kind: "escalation",
               active: true,
@@ -1278,8 +1285,8 @@ function AgentConversationExample({ id, variation }: { id: string; variation: bo
               eyebrow: "P1 · INITIATIVE",
               statusLabel: "In progress",
               statusTone: "brand",
-              ownerName: "Kai",
-              ownerAgent: "Kai",
+              ownerName: "Verifier",
+              ownerAgent: "arch-sage",
               ownerState: "working",
               unblocksCount: 1,
               col: 0,
@@ -1293,8 +1300,8 @@ function AgentConversationExample({ id, variation }: { id: string; variation: bo
               eyebrow: "P2 · 18.4K TOK",
               statusLabel: "Needs approval",
               statusTone: "warning",
-              ownerName: "Sol",
-              ownerAgent: "Sol",
+              ownerName: "Planner",
+              ownerAgent: "pear-ochre",
               ownerState: "waiting",
               col: 1,
               row: 0,
@@ -1310,14 +1317,14 @@ function AgentConversationExample({ id, variation }: { id: string; variation: bo
     case "command-bar":
       return (
         <Y.CommandBar
-          leading={<Y.AgentGlyph agent="Kai" state="working" size={28} showOrbit={false} />}
+          leading={<Y.AgentGlyph agent="arch-sage" state="working" size={28} showOrbit={false} />}
           value={query}
           onChange={setQuery}
           onSubmit={() => {
             setNote("Directive queued.");
             setQuery("");
           }}
-          placeholder="Direct Kai or delegate an initiative…"
+          placeholder="Direct Verifier or delegate an initiative…"
           inputLabel="Executive command"
           canSubmit={query.trim().length > 0}
           modes={[
@@ -1333,7 +1340,11 @@ function AgentConversationExample({ id, variation }: { id: string; variation: bo
       );
     case "message":
       return (
-        <Y.Message speaker="Kai" time="09:12" avatar={<Y.AgentAvatar agent="Kai" size={28} />}>
+        <Y.Message
+          speaker="Verifier"
+          time="09:12"
+          avatar={<Y.AgentAvatar agent="arch-sage" size={28} />}
+        >
           Three notes are ready for review.
         </Y.Message>
       );

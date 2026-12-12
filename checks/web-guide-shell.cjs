@@ -399,7 +399,7 @@ async function checkGuide(browser, width) {
       "true",
     );
     await chooseSelect(page.getByRole("combobox", { name: "Agent state", exact: true }), "Blocked");
-    await page.getByText("Kai · Blocked", { exact: true }).waitFor();
+    await page.getByText("Planner · Blocked", { exact: true }).waitFor();
     await page.goto(`${base}/emoji.html?emoji=1f60a`);
     await page
       .locator("#emoji-name")
