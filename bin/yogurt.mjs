@@ -22,6 +22,11 @@ function run() {
       console.log(`${item.id}  ${item.description ?? item.guidance?.useWhen ?? ""}`);
     return;
   }
+  if (args[0] === "add" && args[1] === "conversation-panel") {
+    throw Error(
+      "This recipe has been retired. Use yogurt add work-direction --target web and bind the edit to the object's revision.",
+    );
+  }
   const block = blocks.find((e) => e.id === args[1]);
   const item = block ?? catalog.find((e) => e.id === args[1]);
   if (args[0] !== "add" || !item) throw Error(usage);

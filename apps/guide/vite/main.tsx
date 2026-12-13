@@ -84,7 +84,7 @@ const globalSearchItems = [
   {
     id: "g:examples",
     title: "Sourdough Studio",
-    detail: "Example · Multi-pane AI agent cockpit",
+    detail: "Example · Inspect autonomous work and resolve a missing source",
     href: "/examples",
   },
 ];
@@ -123,6 +123,8 @@ function hostedUrl(url: URL) {
   const canonical = canonicalGuideUrl(url);
   if (!canonical) return null;
   const next = new URL(canonical, url.origin);
+  if (/^\/(components|patterns)\/conversation-panel\/?$/.test(next.pathname))
+    return `/patterns/work-direction${next.search}${next.hash}`;
   const page = matchGuidePath(next.pathname);
   if (page?.id === "components") return resolveComponentRedirect(next) ?? canonical;
   if (page?.id === "workflows") return "/playbook";

@@ -9,11 +9,11 @@ codex plugin add yogurt@openboa-yogurt
 
 Use a commit that contains the marketplace and plugin. For a local candidate, point the marketplace at the candidate checkout.
 
-Give a skill the root of the adopting project and its target. For an npm web app, install the locked SDK and provide `yogurt.config.json`. Resolving the context checks the project and installed npm locks and uses Node's actual import resolution. For a Native-only app, declare the SDK root and version in `nativeSdk` in that same config. Set its revision to the full Git commit of a clean checkout. For an extracted archive, use `sha256:<archive-digest>` and declare the relative archive path. The resolver verifies the archive and the guidance inputs before returning the installed paths.
+Give the skill the root of the consuming project with its locked npm install and `yogurt.config.json`. The resolver checks both npm locks and Node’s actual import resolution. Use `web` for the React SDK in a browser or desktop WebView. Verify the packaged WebView separately.
 
 Use `yogurt-ui` for a design decision, `yogurt-build` for implementation, `yogurt-review` for observed results and `yogurt-feedback` for triage or filing. Codex displays them under the `yogurt:` plugin namespace. Each entry resolves the project's own kit. Keep separately pinned consumers in separate project roots.
 
-For an installed-resource diagnostic, run `node <plugin-root>/bin/resolve-sdk.mjs <project-root> <web|native> --inspect`. It reports the validated version and revision, available guidance paths, missing paths and compatibility status. Use `web` to inspect files from an npm pin. Use `native` to inspect a declared Native installation. Runtime behavior needs evidence from the rendered application.
+For an installed-resource diagnostic, run `node <plugin-root>/bin/resolve-sdk.mjs <project-root> web --inspect`. It reports the validated version and revision, available guidance paths, missing paths and compatibility status. Runtime behavior needs evidence from the rendered application.
 
 Give `yogurt-build` a request in the user's terms, such as “Find a record and return from its detail with the same search.” The skill resolves the pin and opens its design entry, where the task map leads to the appropriate pattern or recipe. Once you know the IDs, look them up together from the consumer root.
 
@@ -21,7 +21,9 @@ Give `yogurt-build` a request in the user's terms, such as “Find a record and 
 node "<plugin-root>/bin/resolve-sdk.mjs" . web --lookup pattern.review-decision pattern.track-request
 ```
 
-The result includes the pinned version, state checks, public imports and exact declaration files. Small declaration modules are included once. A null declaration body points to a file you can read when you need its props. For a Native pin, change `web` to `native` to get the installed templates and their copy commands.
+The result includes the pinned version, state checks, public imports and exact declaration files. Small declaration modules are included once. A null declaration body points to a file you can read when you need its props.
+
+For autonomous work, start with the installed `DESIGN.md` and `docs/workspace-patterns.md`. Open on the work and let people edit the affected object. Selecting an agent reveals their contributions. Exclude chat, message composers and thread destinations, even from secondary panes. Resolve `execution-timeline` for attributed `WorkEvent` rows. Add `agent-mesh` when relationships explain the work. Find editable blocks such as `work-direction`, `agent-workspace` and `project-workspace` with `yogurt list`.
 
 Run the resolver with `--agent-guide` in place of `--lookup` to print the pinned instruction index. Add that section to the project's own `AGENTS.md` to make rules, patterns and common bindings available during ordinary UI work. Run it again after changing the SDK pin. The command prints the section for review and does not edit repository files.
 

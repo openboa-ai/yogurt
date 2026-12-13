@@ -207,7 +207,15 @@ export function FleetStrip({
           tone={stats.tone === "neutral" ? "neutral" : stats.tone}
         />
         <span className="yg-fleet-strip-label">{label}</span>
-        <span className="yg-fleet-strip-summary">{stats.headline}</span>
+        <InkArrival
+          inline
+          active
+          skipInitial
+          triggerKey={stats.headline}
+          className="yg-fleet-strip-summary"
+        >
+          {stats.headline}
+        </InkArrival>
         {budgetSummary && <span className="yg-fleet-strip-budget">{budgetSummary}</span>}
         <Icon name="down" size={14} className="yg-island-chevron" />
       </PopoverTrigger>
@@ -402,6 +410,7 @@ export function ToolStep({
               key={art.id}
               type="button"
               className="yg-tool-artifact-chip"
+              disabled={!onOpenArtifact}
               onClick={() => onOpenArtifact?.(art.id)}
             >
               <Icon name="file" size={14} />
@@ -438,6 +447,7 @@ export function ExecutionTimeline({
   const headingId = useId();
   const completed = steps.filter((step) => step.state === "done").length;
   const failed = steps.filter((step) => step.state === "failed").length;
+  const counts = `${completed}/${steps.length} done${failed > 0 ? ` · ${failed} failed` : ""}`;
   const showRealityTray = streamState === "disconnected" || streamState === "unavailable";
 
   return (
@@ -450,10 +460,15 @@ export function ExecutionTimeline({
         <Heading id={headingId} level={3}>
           {label}
         </Heading>
-        <span className="yg-execution-timeline-counts">
-          {`${completed}/${steps.length} done`}
-          {failed > 0 ? ` · ${failed} failed` : ""}
-        </span>
+        <InkArrival
+          inline
+          active
+          skipInitial
+          triggerKey={counts}
+          className="yg-execution-timeline-counts"
+        >
+          {counts}
+        </InkArrival>
       </header>
       <ol className="yg-execution-timeline-list">
         {steps.map((step) => (

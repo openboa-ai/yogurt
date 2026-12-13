@@ -143,19 +143,25 @@ export function MetricRecipe({ recipe }: { recipe: Recipe }) {
   if (!metric) return null;
   const [unit, labels, values] = metric;
   const points = labels.map((label, index) => {
-    const rawValue = values[index] ?? 0;
+    const rawValue = values[index];
     return {
       id: label,
       label,
-      value: period === "current" ? rawValue : Math.round(rawValue * 7) / 10,
+      value:
+        rawValue == null ? null : period === "current" ? rawValue : Math.round(rawValue * 7) / 10,
     };
   });
   if (id === "traffic-mix") {
-    const total = points.reduce((sum, point) => sum + point.value, 0) || 100;
+    const readings = points.flatMap((point) =>
+      point.value == null ? [] : [{ ...point, value: point.value }],
+    );
+    const total = readings.reduce((sum, point) => sum + point.value, 0);
+    if (readings.length !== points.length || total !== 100)
+      return <Y.Text variant="help">Traffic breakdown unavailable.</Y.Text>;
     const radius = 44;
     const circumference = 2 * Math.PI * radius;
     let cumulative = 0;
-    const segments = points.map((point, index) => {
+    const segments = readings.map((point, index) => {
       const fraction = point.value / total;
       const offset = -cumulative * circumference;
       cumulative += fraction;

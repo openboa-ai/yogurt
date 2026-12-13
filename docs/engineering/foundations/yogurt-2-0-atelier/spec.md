@@ -82,3 +82,12 @@ All changes MUST pass:
 3. `npm run build && npm run gallery && npm run gallery:agents && npm run guide:build`.
 4. `npm run check:agents && npm run check:web` (real Chromium browser verification across Light/Dark and all 3 materials).
 5. Manual 2× Retina visual review in Day & Night modes with zero console errors.
+
+## Autonomous work in the shared kit
+
+Apply the [four human moments](../../../../DESIGN.md#autonomous-work) to the existing Agent Kit and editable patterns. The public boundaries are host records, identity keys, content slots and intent callbacks. No timers create work, choose a scope, grant permission or infer completion.
+
+- `AgentMesh` can show a pulse across each active relationship. Preserve distinct nodes through selection, simultaneous transfers and updates. Make direction and state available without motion. Empty or unobserved activity does not imply success.
+- `WorkEvent` can present a compact attributed log. Keep time, identity, state and the evidence action readable while the changed title resolves. Do not rewrite a historical observation after a later decision.
+- The workspace opens on observed work. Selecting a person opens their work and evidence. Change a field on the object with WorkDirection. Keep its draft, revision, scope and exclusions visible. A newer source blocks the save without erasing the edit. No message composer, chat destination or thread is required or offered in a work surface.
+- Exercise the public entry with one and many agents, parallel edges, an isolated agent, no active edges, long text, keyboard selection, reduced motion and a narrow viewport. Test that a local decision cannot verify missing evidence. Run the guide and installed examples in both appearances.

@@ -8,59 +8,60 @@ import {
   FleetStrip,
   ProvenanceBadge,
   ToolStep
-} from "./shared/chunk-XXROF6RW.js";
+} from "./shared/chunk-6CWIJE3G.js";
 import {
   ActivityIsland
-} from "./shared/chunk-TDOFSOHX.js";
+} from "./shared/chunk-V3FTCIMV.js";
 import {
   StreamingReply
-} from "./shared/chunk-XQURIYHY.js";
+} from "./shared/chunk-2XXQENB7.js";
 import {
   TaskList
-} from "./shared/chunk-TC2EZZHF.js";
+} from "./shared/chunk-GSH46FBA.js";
 import {
   DiffViewer,
   MarkdownView,
   extractMarkdownToc,
   parseUnifiedDiff
-} from "./shared/chunk-HNYFKAZ6.js";
+} from "./shared/chunk-7BU6VE5Z.js";
 import {
   Composer,
   MentionPicker,
   VoiceControl
-} from "./shared/chunk-EICDNMRH.js";
+} from "./shared/chunk-HS4O6R57.js";
 import {
   AgentMesh,
   AgentRelay,
   CommandBar,
   TrajectoryGraph
-} from "./shared/chunk-NALR6AN3.js";
+} from "./shared/chunk-2JKNPHEJ.js";
 import {
   AgentRow,
   RuntimePanel
-} from "./shared/chunk-2CYS4JES.js";
+} from "./shared/chunk-DVTEU57I.js";
+import "./shared/chunk-TAYYIDOO.js";
 import {
   Trace
-} from "./shared/chunk-FSQ6HKRG.js";
-import "./shared/chunk-ZA7D3BLY.js";
+} from "./shared/chunk-JHL6JOBR.js";
+import "./shared/chunk-MI5DGDHL.js";
 import "./shared/chunk-ZPAPWPNG.js";
 import {
   Receipt
-} from "./shared/chunk-7QFGZCDJ.js";
+} from "./shared/chunk-JAG2TGEL.js";
 import {
   FreeCultureTray,
   HonestRealityTray,
   QuantizedLedger
-} from "./shared/chunk-52EKQEQ3.js";
+} from "./shared/chunk-FNLC4GK3.js";
 import {
   HoldButton
-} from "./shared/chunk-I7TYTVGV.js";
+} from "./shared/chunk-EMMJKZQL.js";
 import {
   AgentAvatar,
   Message,
   Transcript,
   getAgentFamily
-} from "./shared/chunk-DVK2PQYZ.js";
+} from "./shared/chunk-NX4DYQIG.js";
 import {
   LIVING_CULTURE_FORMS,
   LIVING_CULTURE_PIGMENTS,
@@ -68,24 +69,24 @@ import {
   LIVING_CULTURE_PROP_LABELS,
   LivingCultureAvatar,
   resolveLivingCulture
-} from "./shared/chunk-IDQZLZTS.js";
+} from "./shared/chunk-D3PU3MW2.js";
 import {
   ResourceRow,
   ThreadRow
-} from "./shared/chunk-42GCFTWY.js";
+} from "./shared/chunk-7LD6AFAM.js";
 import {
   RoutineRow,
   WorkEvent
-} from "./shared/chunk-WCOCGWVR.js";
-import "./shared/chunk-ENKGA5TE.js";
-import "./shared/chunk-7ZE6F2DP.js";
-import "./shared/chunk-RQKAO4FZ.js";
-import "./shared/chunk-VMVKOMVK.js";
+} from "./shared/chunk-PWSRL7IX.js";
+import "./shared/chunk-VQ64IEE2.js";
+import "./shared/chunk-BTZISYY4.js";
+import "./shared/chunk-4X36FHL6.js";
+import "./shared/chunk-VSERGWBX.js";
 import "./shared/chunk-5GJUJT3P.js";
-import "./shared/chunk-SSYNHYAK.js";
-import "./shared/chunk-LAKTQNVT.js";
-import "./shared/chunk-6RUWQXAJ.js";
-import "./shared/chunk-BT72AIN7.js";
+import "./shared/chunk-ZC624D3C.js";
+import "./shared/chunk-IH2CR4DZ.js";
+import "./shared/chunk-JQIFSRTY.js";
+import "./shared/chunk-FVLOSTPX.js";
 export {
   ActivityIsland,
   AgentAvatar,

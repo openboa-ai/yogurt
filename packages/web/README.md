@@ -8,7 +8,7 @@ Each component has a typed `@openboa/yogurt/<id>` entry. Load `@openboa/yogurt/s
 | --- | --- |
 | `src/foundation/` | The Yogurt root, layout and type primitives, and generated English vocabulary |
 | `src/controls/` | Individual actions, forms, navigation, overlays, feedback and data displays |
-| `src/patterns/` | Task-level compositions such as workspace, review, collection and conversation surfaces |
+| `src/patterns/` | Task-level compositions such as workspace, review, collection and work inspection |
 | `src/identity/` | Project marks, agent avatars, motion playback and generated artwork data |
 | `src/entries/` and `src/index.ts` | Generated source entry points derived from the component catalog |
 | `dist/` | Generated imports and TypeScript declarations packaged by the root SDK manifest |

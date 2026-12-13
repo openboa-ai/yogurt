@@ -93,7 +93,8 @@ import { ProjectSettings, type Preferences } from "./packages/recipes/project-se
 import { AgentProfile, type AgentProfileDraft } from "./packages/recipes/agent-profile/web.tsx";
 import { OperationsLibrary } from "./packages/recipes/operations-library/web.tsx";
 import { AttentionInbox, type AttentionItem } from "./packages/recipes/attention-inbox/web.tsx";
-import { ConversationPanel, type ThreadMessage } from "./packages/recipes/conversation-panel/web.tsx";
+import { ConversationPanel, type ThreadMessage } from "./checks/fixtures/legacy-conversation-panel.tsx";
+import { WorkDirection } from "./packages/recipes/work-direction/web.tsx";
 import { DecisionReview } from "./packages/recipes/decision-review/web.tsx";
 import { CollectionBrowser } from "./packages/recipes/collection-browser/web.tsx";
 import { RunInspector, type RunRecord } from "./packages/recipes/run-inspector/web.tsx";
@@ -200,11 +201,10 @@ function RecipesAuditApp() {
   const [selectedRun, setSelectedRun] = useState("run_1");
 
   // AgentWorkspace state
+  const direction = {objectId:"brief",revision:"4",value:"Keep the final newline.\\n"};
+  const [edited,setEdited] = useState(direction);
+  const [saved,setSaved] = useState("");
   const [activeAgent, setActiveAgent] = useState("kai");
-  const [wsDraft, setWsDraft] = useState("");
-  const [wsMessages, setWsMessages] = useState<ThreadMessage[]>([
-    { id: "wm1", speaker: "Kai", body: "Morning brief is ready for review.", time: "09:12" },
-  ]);
 
   return (
     <Yogurt appearance={appearance} className="p3-root">
@@ -443,6 +443,11 @@ function RecipesAuditApp() {
           </div>
         </section>
 
+        <section id="probe-direction">
+          <WorkDirection title="Brief rule" label="Source rule" observed={direction} draft={edited}
+             scope="One brief." onChange={setEdited} onSave={next=>setSaved(next.value)} onDiscard={()=>setEdited(direction)}/>
+          <output>{saved}</output>
+        </section>
         <section id="probe-agent-workspace">
           <AgentWorkspace
             agents={[
@@ -451,18 +456,13 @@ function RecipesAuditApp() {
             ]}
             currentId={activeAgent}
             onSelectAgent={setActiveAgent}
-            renderConversation={() => (
-              <ConversationPanel
-                messages={wsMessages}
-                revision={wsMessages.length}
-                draft={wsDraft}
-                onDraftChange={setWsDraft}
-                onSend={(body) => {
-                  setWsMessages((prev) => [...prev, { id: "wm" + (prev.length + 1), speaker: "You", body, time: "Just now" }]);
-                  setWsDraft("");
-                }}
-              />
-            )}
+            renderWork={(agent) => <Stack gap={8}>
+              <Text>{agent.preview}</Text>
+              <WorkDirection title="Morning brief" label="Review rule"
+                observed={{objectId:agent.id,revision:"1",value:"Use verified sources."}}
+                draft={{objectId:"prior",revision:"1",value:"Different record draft"}}
+                scope="This brief only." onChange={()=>{}} onSave={()=>{}} onDiscard={()=>{}} />
+            </Stack>}
             renderRuntime={() => <Text variant="help">Simulated computer runtime.</Text>}
           />
         </section>
@@ -747,7 +747,7 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
       assert.equal(opsCheck.attTabsPres, "underline", "AttentionInbox must use underline Tabs");
       assert.equal(opsCheck.attFramed, true, "AttentionInbox must be framed in Card");
 
-      // Check G: ConversationPanel sends via Composer
+      // Existing consumers still use the legacy Composer and Transcript composition.
       await page
         .locator("#probe-conversation .yg-composer textarea")
         .fill("Confirmed source timestamp.");
@@ -756,7 +756,7 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
       const convText = await page.locator("#probe-conversation .yg-transcript").innerText();
       assert(
         convText.includes("Confirmed source timestamp."),
-        "ConversationPanel must send via Composer",
+        "Legacy ConversationPanel must send via Composer",
       );
 
       // Check H: DecisionReview intrinsic right-aligned button (not 100%-stretched)
@@ -839,10 +839,24 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
       assert.equal(
         wsCheck.wsBorder,
         "none",
-        "AgentWorkspace must render as borderless tonal 2-pane surface in 0.3.0",
+        "AgentWorkspace must render as a borderless tonal surface",
       );
       assert.equal(wsCheck.compEmphasis, "soft", "AgentWorkspace Computer button must be soft");
       assert.equal(wsCheck.compSize, "compact", "AgentWorkspace Computer button must be compact");
+      const direction = page.locator("#probe-direction");
+      const field = direction.getByRole("textbox", { name: "Source rule" });
+      assert.equal(await field.inputValue(), "Keep the final newline.\n");
+      assert(await direction.getByRole("button", { name: "Save change" }).isDisabled());
+      await field.press("Enter");
+      assert.equal(await direction.locator("output").textContent(), "");
+      const exact = "  Preserve indentation.\n";
+      await field.fill(exact);
+      await field.press("Enter");
+      assert.equal(await direction.locator("output").textContent(), exact);
+      const work = page.locator("#probe-agent-workspace");
+      await work.getByText(/This edit belongs to another item/).waitFor();
+      assert.equal(await work.getByRole("textbox", { name: "Review rule" }).count(), 0);
+      assert.equal(await work.getByRole("button", { name: "Save change" }).count(), 0);
 
       assert.deepEqual(
         errors,
@@ -890,39 +904,43 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
       );
       await page.goto(`http://yogurt.local/studio?appearance=${appearance}`);
       await page.evaluate(() => document.fonts.ready);
-      await page.waitForSelector(".studio-demo .yg-composer");
+      await page.getByRole("button", { name: "View Kai’s work", exact: true }).click();
+      await page.getByRole("region", { name: "Source checks", exact: true }).waitFor();
       await page.waitForTimeout(250);
 
-      // Verify framed shell, active bot card, monochrome circular Send CTA & compact toolbar buttons
+      // Verify the framed shell, current owner, neutral inspection action and compact controls.
       const studioMetrics = await page.evaluate(() => {
         const shell = document.querySelector(".studio-demo");
-        const activeAgent = document.querySelector(
-          '.studio-bot-list .yg-agent-row[aria-current="true"]',
+        const rail = shell.querySelector(".yg-sidebar-panel");
+        const title = shell.querySelector(".studio-toolbar .studio-view-title");
+        const inspect = document.querySelector(
+          '.studio-work-detail .studio-gate-actions button[data-emphasis="quiet"]',
         );
-        const sendBtn = document.querySelector('.studio-thread .yg-composer button[type="submit"]');
         const toolbarBtns = [...document.querySelectorAll(".studio-toolbar button")].map((b) =>
           Math.round(b.getBoundingClientRect().height),
         );
         return {
           shellBorder: getComputedStyle(shell).borderTopStyle,
-          activeBorder: getComputedStyle(activeAgent).borderTopStyle,
-          sendTone: sendBtn.getAttribute("data-tone"),
+          duplicateAgents: rail.querySelectorAll(
+            ".yg-agent-row, .yg-agent-avatar, .yg-pulse-node, .studio-bot-list",
+          ).length,
+          owner: title.querySelector(".studio-agent-name").textContent,
+          ownerAvatars: title.querySelectorAll(".yg-agent-avatar").length,
+          inspectionTone: inspect.getAttribute("data-tone"),
+          chatSurfaces: shell.querySelectorAll(".yg-composer, .yg-transcript, .studio-thread")
+            .length,
           toolbarBtnHeights: toolbarBtns,
         };
       });
       assert.equal(studioMetrics.shellBorder, "solid", "Studio shell must be framed");
-      assert.equal(
-        studioMetrics.activeBorder,
-        "solid",
-        "Active Studio agent item must have hairline border",
-      );
-      assert.equal(
-        studioMetrics.sendTone,
-        "neutral",
-        "Studio Composer Send button must be monochrome tone=neutral",
-      );
+      assert.equal(studioMetrics.duplicateAgents, 0, "Studio navigation must omit the roster");
+      assert.equal(studioMetrics.owner, "Kai", "The toolbar must identify the current owner");
+      assert.equal(studioMetrics.ownerAvatars, 1, "Show one owner beside the work title");
+      assert.equal(studioMetrics.inspectionTone, "neutral", "Inspect brief must stay monochrome");
+      assert.equal(studioMetrics.chatSurfaces, 0, "Studio only mounts work surfaces");
       assert(
-        studioMetrics.toolbarBtnHeights.every((h) => h <= 34),
+        studioMetrics.toolbarBtnHeights.length > 0 &&
+          studioMetrics.toolbarBtnHeights.every((h) => h <= 34),
         `Studio toolbar buttons must share compact height: ${JSON.stringify(studioMetrics.toolbarBtnHeights)}`,
       );
 
@@ -995,6 +1013,8 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
       );
       await page.goto("http://yogurt.local/studio?appearance=light");
       await page.waitForSelector(".studio-demo");
+      await page.getByRole("button", { name: "View Kai’s work", exact: true }).click();
+      await page.getByRole("region", { name: "Source checks" }).waitFor();
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
       );
@@ -1009,7 +1029,7 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
         import { createRoot } from "react-dom/client";
         import {
           Yogurt, Stack, Button, Breadcrumb, Combobox, ContextMenu, Dialog, Sheet,
-          Tooltip, DisclosureRow, Progress, DataTable, Calendar, Text,
+          Tooltip, DisclosureRow, Progress, DataTable, Calendar, Text, List, ThreadRow,
         } from "@openboa/yogurt";
         import { ProjectWorkspace } from "./packages/recipes/project-workspace/web.tsx";
         import { ArtifactLibrary } from "./packages/recipes/artifact-library/web.tsx";
@@ -1051,10 +1071,12 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
                     { id: "2", cells: { name: "Alpha", count: 9 } },
                   ]}
                 />
+                <List label="Archived activity">
+                  <ThreadRow thread={{id:"t1", title:"Morning brief", unread:true,updatedAt:{dateTime:"2026-11-23",label:"09:00"}}} onOpen={()=>{}}/>
+                </List>
                 <ProjectWorkspace
                   projects={[{
                     id: "p1", title: "Sourdough", mark: "sourdough",
-                    threads: [{ id: "t1", title: "Morning brief", unread: true, updatedAt: { dateTime: "2026-11-23", label: "09:00" } }],
                     sources: [{ id: "s1", title: "Brief.md", kind: "file", detail: "2 KB", pinned }],
                   }]}
                   projectId={projId}
@@ -1141,6 +1163,11 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
           .locator('.yg-thread-row .yg-row-title-line .yg-signal-dot[aria-label="Unread"]')
           .count(),
         1,
+      );
+      assert.equal(
+        await page.locator(".yg-thread-row .yg-badge").filter({ hasText: "Unread" }).count(),
+        0,
+        "ThreadRow shows only one unread signal",
       );
       const pinSpec = page.getByRole("button", { name: "Pin Spec", exact: true });
       await pinSpec.click();

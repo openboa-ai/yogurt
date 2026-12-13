@@ -29,6 +29,7 @@ const bundle = buildSync({
       import { createRoot } from "react-dom/client";
       import { Yogurt, Stack, ConfirmDialog } from "./packages/web/dist/index.js";
       import {
+        AgentMesh,
         FleetStrip,
         ExecutionTimeline,
         ProvenanceBadge,
@@ -39,6 +40,8 @@ const bundle = buildSync({
         DiffViewer,
         Composer,
         Receipt,
+        WorkEvent,
+        LivingCultureAvatar,
       } from "./packages/web/dist/agent-kit.js";
 
       const SAMPLE_DIFF = [
@@ -51,8 +54,34 @@ const bundle = buildSync({
         " }",
       ].join("\\n");
 
+      function PulseProbe() {
+        const [size, setSize] = useState(1);
+        const [active, setActive] = useState(true);
+        const [parallel, setParallel] = useState(true);
+        const nodes = Array.from({length: size}, (_, i) => ({
+          id: "p" + i, name: "Agent " + i, state: "ready"
+        }));
+        return (
+          <div data-test="pulse">
+            <button type="button" onClick={() => setSize(3)}>Small team</button>
+            <button type="button" onClick={() => setSize(100)}>Expand team</button>
+            <button type="button" onClick={() => setParallel(false)}>End peer review</button>
+            <button type="button" onClick={() => setActive(false)}>Stop links</button>
+            <AgentMesh variant="pulse" nodes={nodes} edges={[
+              {id:"a", from:"p0", to:"p1", kind:"peer_review", active: active && parallel},
+              {id:"f",from:"p0",to:"p1",kind:"delegation",active},
+              {id:"b", from:"p0", to:"p12", kind:"delegation", active},
+              {id:"c", from:"p3", to:"p0", kind:"blocker"},
+              {id:"d", from:"p0", to:"missing", kind:"escalation", active:true},
+              {id:"e", from:"p0", to:"p0", kind:"authority", active:true},
+            ]} renderPeek={node => <span>Inspect {node.name}</span>} />
+          </div>
+        );
+      }
+
       function Probe() {
         const [selectedRun, setSelectedRun] = useState("r1");
+        const [openedEvent, setOpenedEvent] = useState("");
         const [retried, setRetried] = useState(0);
         const [resumed, setResumed] = useState(0);
         const [artifactOpened, setArtifactOpened] = useState("");
@@ -339,6 +368,27 @@ const bundle = buildSync({
                   description: "Awaiting ledger acknowledgement.",
                 }}
               />
+              <div data-test="work-log">
+                <WorkEvent
+                  variant="log"
+                  actor={{ name: "Ari", avatar: <LivingCultureAvatar seed="ari" animated={false} /> }}
+                  event={{
+                    id: "sync-4",
+                    kind: "artifact",
+                    title: openedEvent ? "Rechecking sources" : "Reading sources",
+                    detail: "One source unavailable",
+                    state: "running",
+                    time: "14:05:03",
+                    dateTime: "2026-12-13T14:05:03Z",
+                  }}
+                  inlineMeta={<span>Build 43</span>}
+                  actions={<button type="button" onClick={() => setOpenedEvent("")}>Reset row</button>}
+                  onOpen={setOpenedEvent}
+                />
+                <WorkEvent variant="log" event={{id: "queued", kind: "routine", title: "Awaiting input"}} />
+                <span data-test="opened-event">{openedEvent}</span>
+              </div>
+              <PulseProbe />
             </Stack>
           </Yogurt>
         );
@@ -598,6 +648,120 @@ const bundle = buildSync({
       "Unknown Receipt must surface HonestRealityTray",
     );
 
+    // Host-controlled activity rows expose real actors, actions and time even during a reveal.
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const log = page.locator('[data-test="work-log"]');
+    const passive = log.getByRole("article", { name: "Awaiting input" });
+    assert.equal(await passive.locator("button,time,.yg-work-actor").count(), 0);
+    assert.equal(await log.locator(".yg-shutter-veil").count(), 0);
+    const entry = log.getByRole("article", { name: "Reading sources" });
+    await entry.getByText("Ari").waitFor();
+    assert.equal(await entry.locator("time").getAttribute("datetime"), "2026-12-13T14:05:03Z");
+    await log.evaluate((node) => {
+      const observer = new MutationObserver(() => {
+        if (node.querySelector('.yg-causal-shutter[data-mode="optical"] .yg-shutter-veil')) {
+          node.dataset.didReveal = "true";
+          observer.disconnect();
+        }
+      });
+      observer.observe(node, { childList: true, subtree: true });
+    });
+    await entry.getByRole("button", { name: "Open Reading sources" }).press("Enter");
+    assert.equal(await log.locator('[data-test="opened-event"]').textContent(), "sync-4");
+    const updated = log.getByRole("article", { name: "Rechecking sources" });
+    for (const value of ["Ari", "14:05:03", "In progress", "Build 43", "One source unavailable"]) {
+      await updated.getByText(value, { exact: true }).waitFor();
+    }
+    assert.equal(await log.getAttribute("data-did-reveal"), "true");
+    await log.locator(".yg-shutter-veil").waitFor({ state: "detached" });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await updated.getByRole("button", { name: "Reset row" }).click();
+    await entry.waitFor();
+    assert.equal(await log.locator(".yg-shutter-veil").count(), 0);
+    await log.evaluate((node) => {
+      node.style.width = "256px";
+    });
+    assert(await entry.evaluate((node) => node.scrollWidth <= node.clientWidth + 1));
+    const mesh = page.locator('[data-test="pulse"]');
+    const buttons = mesh.locator(".yg-pulse-node");
+    const waves = mesh.locator(".yg-pulse-wave");
+    assert.equal(await buttons.count(), 1);
+    assert.equal(await waves.count(), 0);
+    const size = () => buttons.first().evaluate((node) => node.getBoundingClientRect().width);
+    const solo = await size();
+    await mesh.getByText("Small team").click();
+    assert.equal(await buttons.count(), 3);
+    const small = await size();
+    await mesh.getByText("Expand team").click();
+    assert.equal(await buttons.count(), 100);
+    assert(solo > small && small > (await size()), "Art scales with team size in the same space");
+    const span = () =>
+      mesh.locator(".yg-pulse-field").evaluate((field) => {
+        const nodes = [...field.querySelectorAll("button")].map((node) =>
+          node.getBoundingClientRect(),
+        );
+        return (
+          (Math.max(...nodes.map((node) => node.right)) -
+            Math.min(...nodes.map((node) => node.left))) /
+          field.clientWidth
+        );
+      });
+    assert((await span()) > 0.85, "A large team uses the available width");
+    assert.equal(
+      await buttons.evaluateAll(
+        (nodes) => new Set(nodes.map((n) => n.getAttribute("aria-label"))).size,
+      ),
+      100,
+    );
+    assert.equal(await waves.count(), 3);
+    assert.equal(
+      await waves.evaluateAll((paths) => new Set(paths.map((p) => p.getAttribute("d"))).size),
+      3,
+    );
+    assert.equal(await waves.first().evaluate((el) => getComputedStyle(el).animationName), "none");
+    await buttons.first().press("Enter");
+    assert.equal(await buttons.first().getAttribute("aria-pressed"), "true");
+    await mesh.getByText("Inspect Agent 0", { exact: true }).waitFor();
+    await mesh.getByText("Agent 0 → Agent 1 · peer review (active)", { exact: true }).waitFor();
+    await mesh.getByText("Agent 3 → Agent 0 · blocker", { exact: true }).waitFor();
+    await page.keyboard.press("ArrowRight");
+    assert(await buttons.nth(1).evaluate((el) => el === document.activeElement));
+    await page.keyboard.press("End");
+    assert(await buttons.last().evaluate((el) => el === document.activeElement));
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    assert(
+      await waves.evaluateAll((paths) => paths.every((path) => path.getAnimations().length === 1)),
+    );
+    await mesh.getByText("End peer review").click();
+    assert.equal(await waves.count(), 2);
+    await mesh.getByText("Stop links").click();
+    assert.equal(await waves.count(), 0);
+    await mesh.evaluate((el) => {
+      el.style.width = "320px";
+    });
+    await page.waitForFunction(
+      () => {
+        const field = document.querySelector("[data-test=pulse] .yg-pulse-field");
+        const box = field.getBoundingClientRect();
+        const rects = Array.from(field.querySelectorAll("button"), (b) =>
+          b.getBoundingClientRect(),
+        );
+        return rects.every(
+          (r, i) =>
+            r.left >= box.left - 0.5 &&
+            r.right <= box.right + 0.5 &&
+            rects
+              .slice(i + 1)
+              .every(
+                (s) =>
+                  Math.min(s.right, r.right) - Math.max(s.left, r.left) <= 0.5 ||
+                  Math.min(s.bottom, r.bottom) - Math.max(s.top, r.top) <= 0.5,
+              ),
+        );
+      },
+      null,
+      { timeout: 2500 },
+    );
     assert.deepEqual(errors, [], `Page errors: ${errors.join("; ")}`);
     console.log("Yogurt 2.0 Slice 5 AI-Native Agent-OS primitives verified across all 4 moments.");
   } finally {

@@ -213,7 +213,7 @@ function CausalShutterSweepCanvas({
       decodeText,
     });
     const unsubscribe =
-      mode === "optical" && contentEl && !decodeText
+      contentEl && !decodeText
         ? watchInkActivity(contentEl, () => {
             cancel();
             done();
@@ -245,6 +245,12 @@ export function CausalShutter({
   const isSweepMode = mode === "optical" || mode === "dither";
 
   useLayoutEffect(() => {
+    // Retained routes keep their state while hidden. Only the incoming route owns ink.
+    if (hostRef.current?.closest("[hidden]")) {
+      previousKey.current = triggerKey;
+      setSweepRun((prev) => (prev.active ? { id: prev.id, active: false } : prev));
+      return;
+    }
     if (mode === "optical" && hostRef.current && !prefersReducedMotion()) {
       surfaces.current = sampleSurfaces(hostRef.current, surfaces.current.paints);
     }

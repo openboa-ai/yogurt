@@ -3,7 +3,7 @@
   "name": "transcript",
   "type": "registry:ui",
   "title": "Transcript",
-  "description": "Read a thread while new replies arrive.",
+  "description": "Compatibility primitive for existing integrations. Use work-direction for edits and execution-timeline for activity.",
   "files": [
     {
       "path": "ui/transcript.tsx",

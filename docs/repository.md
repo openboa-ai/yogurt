@@ -44,7 +44,7 @@ The original brand assets and copy have one editable owner. Each role color refe
 | Which screen states to show | Derive the list from the product’s actual inputs. Distinguish empty, filtered, pending, denied, stale and unknown wherever those conditions have different consequences. |
 | How far to follow the platform | Preserve the meaning, copy and recovery across targets. Let focus, menu presentation, back navigation and touch behavior follow the platform. |
 
-Build forms and fields, navigation and overlays, collections and detail views, feedback, data visualization and agent conversations in the order working screens need them. A component entry should show when to choose it, its public inputs, real variants and interaction on each supported target. A pattern entry supplies hierarchy and the order in which people encounter those components.
+Build forms and fields, navigation and overlays, collections and detail views, feedback, data visualization and [autonomous workspaces](workspace-patterns.md) in the order working screens need them. A component entry should show when to choose it, its public inputs, real variants and interaction on each supported target. A pattern entry supplies hierarchy and the order in which people encounter those components.
 
 ## Give each design tool a job
 

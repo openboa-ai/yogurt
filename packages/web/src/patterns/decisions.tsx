@@ -15,6 +15,7 @@ import {
   type KineticGlyphVariant,
 } from "../controls/atelier.js";
 import { Heading, Stack } from "../foundation/foundation.js";
+import { InkArrival } from "../foundation/ink-arrival.js";
 import { words } from "../foundation/words.js";
 import { HonestRealityTray } from "./atelier-instruments.js";
 import { HoldButton } from "./motion-confirm.js";
@@ -134,9 +135,9 @@ export function ConfirmDialog({
           <div {...props} aria-hidden={!state.open || undefined} inert={!state.open} />
         )}
       >
-        <div className="yg-modal-header">
+        <InkArrival active={open} className="yg-modal-header">
           <AlertDialogTitle className="yg-heading">{decision.title}</AlertDialogTitle>
-        </div>
+        </InkArrival>
         {decision.consequence && (
           <AlertDialogDescription className="yg-help">
             {decision.consequence}
@@ -248,7 +249,13 @@ export function Receipt({
           />
         </span>
       </div>
-      <div>{record.description}</div>
+      {typeof record.description === "string" ? (
+        <InkArrival active key={record.description}>
+          {record.description}
+        </InkArrival>
+      ) : (
+        <div>{record.description}</div>
+      )}
       {record.facts && record.facts.length > 0 && (
         <dl className="yg-receipt-facts">
           {record.facts.map((fact) => (

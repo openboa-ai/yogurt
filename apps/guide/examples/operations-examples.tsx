@@ -1,6 +1,7 @@
 import {
   Button,
   ButtonGroup,
+  CausalShutter,
   Dialog,
   type RoutineRecord,
   RoutineRow,
@@ -34,7 +35,7 @@ const initialRoutines: RoutineRecord[] = [
     id: "check",
     title: "Review the intake queue",
     cadence: "Friday at 14:00",
-    lastRun: "Connection expired",
+    lastRun: "Team drive access expired",
     state: "failed",
     canRun: false,
   },
@@ -59,7 +60,7 @@ const connections: CapabilityRecord[] = [
   {
     id: "drive",
     title: "Team drive",
-    detail: "Reconnect to read shared notes.",
+    detail: "The intake review needs read access to the project notes folder.",
     state: "disconnected",
   },
 ];
@@ -67,15 +68,17 @@ const initialItems: AttentionItem[] = [
   {
     id: "release",
     title: "Release note drafted",
-    detail: "Kai needs a decision before putting the note into the shared release folder.",
+    detail: "Kai removed the unverified launch date. Revision 7 is ready for the release team.",
     kind: "review",
     time: "09:42",
+    dateTime: "2026-11-20T09:42:00Z",
     state: "waiting",
     unread: true,
     attention: true,
     review: {
-      revision: "release-7",
-      consequence: "The revised note will become visible in the shared release folder.",
+      revision: "7",
+      consequence:
+        "Share revision 7 without a launch date in the team’s release folder. The public page stays unchanged. Cancel to keep the draft private.",
       available: true,
       confirmLabel: "Approve draft",
     },
@@ -83,9 +86,10 @@ const initialItems: AttentionItem[] = [
   {
     id: "handoff",
     title: "Sol has the handoff",
-    detail: "Kai handed the three remaining items on the project checklist to Sol.",
+    detail: "Sol took over the two open checks for the release date and support coverage.",
     kind: "handoff",
     time: "09:13",
+    dateTime: "2026-11-20T09:13:00Z",
     state: "done",
     unread: true,
     attention: false,
@@ -93,9 +97,10 @@ const initialItems: AttentionItem[] = [
   {
     id: "review-summary",
     title: "Weekly review summary",
-    detail: "Six decisions and two follow-up items.",
+    detail: "Six decisions recorded. Two checks remain open.",
     kind: "artifact",
-    time: "Yesterday",
+    time: "Nov 19",
+    dateTime: "2026-11-19",
     state: "ready",
     unread: false,
     attention: false,
@@ -112,10 +117,10 @@ export function OperationsExample({ id }: { id: string }) {
   const [attention, setAttention] = useState(initialItems);
   const [receipts, setReceipts] = useState<Record<string, AttentionReceipt>>({});
   const [inspection, setInspection] = useState<Inspection | null>(null);
+  const [showOutput, setShowOutput] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [cadence, setCadence] = useState("");
   const [result, setResult] = useState("");
-  const [showOutput, setShowOutput] = useState(false);
 
   function runRoutine(routineId: string) {
     const routine = routines.find((item) => item.id === routineId);
@@ -153,8 +158,10 @@ export function OperationsExample({ id }: { id: string }) {
           title: routine.title,
           detail: [
             routine.cadence,
-            routine.nextRun && `Next run: ${routine.nextRun}`,
-            routine.lastRun && `Latest run: ${routine.lastRun}`,
+            routine.nextRun && `Next run ${routine.nextRun}`,
+            routine.lastRun && `Latest run · ${routine.lastRun}`,
+            routine.canRun === false &&
+              "The workspace owner must reconnect Team drive before the queue can be read.",
           ]
             .filter(Boolean)
             .join(" · "),
@@ -165,12 +172,23 @@ export function OperationsExample({ id }: { id: string }) {
     if (item) setInspection({ title: item.title, detail: item.detail });
   }
 
-  const sampleEvent = initialItems[2];
+  const sampleEvent = initialItems.find((item) => item.id === "review-summary");
   if (id === "work-event" && sampleEvent) {
     return (
       <Stack gap={12}>
-        <WorkEvent event={sampleEvent} onOpen={() => setShowOutput((open) => !open)} />
-        {showOutput && <Text>The release checklist and the culture report are still open.</Text>}
+        <WorkEvent
+          variant="log"
+          actor={{ name: "Kai" }}
+          event={sampleEvent}
+          onOpen={() => setShowOutput(true)}
+        />
+        <Dialog title={sampleEvent.title} open={showOutput} onOpenChange={setShowOutput}>
+          <Stack gap={8}>
+            <Text>Sol verified the copy and distribution list.</Text>
+            <Text>The launch date and support lead still need confirmation.</Text>
+            <Text variant="meta">Release checklist · Run 2 · Nov 19, 16:04 UTC</Text>
+          </Stack>
+        </Dialog>
       </Stack>
     );
   }
@@ -185,6 +203,10 @@ export function OperationsExample({ id }: { id: string }) {
           )
         }
         onReview={({ id: itemId, revision }) => {
+          const item = attention.find((entry) => entry.id === itemId);
+          if (!item?.review?.available || item.review.revision !== revision || receipts[itemId]) {
+            return;
+          }
           setReceipts((current) => ({
             ...current,
             [itemId]: {
@@ -192,11 +214,20 @@ export function OperationsExample({ id }: { id: string }) {
               revision,
               state: "confirmed",
               description: "Draft approved in this preview.",
+              source: "Team release folder",
             },
           }));
           setAttention((items) =>
             items.map((item) =>
-              item.id === itemId ? { ...item, attention: false, state: "done" } : item,
+              item.id === itemId
+                ? {
+                    ...item,
+                    attention: false,
+                    unread: false,
+                    state: "done",
+                    detail: "The team copy omits the launch date. The public page is unchanged.",
+                  }
+                : item,
             ),
           );
         }}
@@ -228,7 +259,7 @@ export function OperationsExample({ id }: { id: string }) {
           onRunRoutine={runRoutine}
         />
       )}
-      {result && <Status>{result}</Status>}
+      <CausalShutter triggerKey={result}>{result && <Status>{result}</Status>}</CausalShutter>
       {editing && (
         <Dialog
           title="Edit schedule"
@@ -238,6 +269,8 @@ export function OperationsExample({ id }: { id: string }) {
           }}
         >
           <Stack gap={12}>
+            <Text variant="label">{routines.find((routine) => routine.id === editing)?.title}</Text>
+            <Text variant="help">Only future runs in this preview use the new schedule.</Text>
             <Select
               label="Run schedule"
               value={cadence}

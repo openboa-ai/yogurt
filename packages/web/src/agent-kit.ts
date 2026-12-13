@@ -52,6 +52,8 @@ export {
   type AgentMeshEdgeKind,
   type AgentMeshNode,
   type AgentMeshProps,
+  type AgentPulseNode,
+  type AgentPulseProps,
   AgentRelay,
   type AgentRelayProps,
   type AgentRelayStep,

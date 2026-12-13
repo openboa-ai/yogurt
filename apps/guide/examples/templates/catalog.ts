@@ -133,7 +133,7 @@ export const studies = [
   {
     id: "type",
     title: "Typography",
-    detail: "Compare hierarchy and reading rhythm on documentation, records and conversation.",
+    detail: "Compare hierarchy and reading rhythm across documentation, records and work logs.",
   },
   {
     id: "chart",

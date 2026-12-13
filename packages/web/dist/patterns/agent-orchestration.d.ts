@@ -24,6 +24,8 @@ export interface AgentRelayProps {
 export declare function AgentRelay({ steps, size, label, onSelectStep, className, }: AgentRelayProps): import("react/jsx-runtime").JSX.Element | null;
 export type AgentMeshEdgeKind = "authority" | "peer_review" | "delegation" | "blocker" | "escalation";
 export interface AgentMeshNode {
+    /** Noninteractive identity art, shared with the corresponding roster or log entry. */
+    avatar?: ReactNode;
     id: string;
     name: string;
     role?: string;
@@ -59,7 +61,18 @@ export interface AgentMeshProps {
     renderPeek?: (node: AgentMeshNode) => ReactNode;
     className?: string;
 }
-export declare function AgentMesh({ nodes, edges, variant, density, label, selectedId: controlledSelectedId, onSelectNode, onOpenNode, renderPeek, className, }: AgentMeshProps): import("react/jsx-runtime").JSX.Element;
+/** Pulse placement follows identity and activity, without requiring a reporting hierarchy. */
+export interface AgentPulseNode extends Omit<AgentMeshNode, "tier"> {
+    tier?: AgentMeshNode["tier"];
+}
+export interface AgentPulseProps extends Omit<AgentMeshProps, "nodes" | "variant" | "renderPeek"> {
+    variant: "pulse";
+    nodes: readonly AgentPulseNode[];
+    renderPeek?: (node: AgentPulseNode) => ReactNode;
+}
+export declare function AgentMesh(props: AgentMeshProps | AgentPulseProps): React.JSX.Element;
+export declare function AgentMesh(props: AgentPulseProps): React.JSX.Element;
+export declare function AgentMesh(props: AgentMeshProps): React.JSX.Element;
 export type TrajectoryEdgeKind = "child" | "blocks" | "follows_up" | "relates_to";
 export interface TrajectoryNode {
     id: string;

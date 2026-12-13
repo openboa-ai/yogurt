@@ -90,8 +90,8 @@ export function AgentSidebar({
       {(onNew || footer) && (
         <SidebarFooter>
           {onNew && (
-            <Button emphasis="soft" onClick={onNew}>
-              New conversation
+            <Button emphasis="soft" data-sidebar-dismiss onClick={onNew}>
+              New task
             </Button>
           )}
           {footer}

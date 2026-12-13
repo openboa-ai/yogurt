@@ -2,75 +2,176 @@
 
 import {
   AgentAvatar,
-  type AgentPresence,
+  AgentMesh,
   AgentRow,
   type AgentSummary,
   Button,
-  Composer,
-  Message,
+  CausalShutter,
   RuntimePanel,
   type RuntimeState,
   Stack,
   Status,
   Text,
-  Transcript,
+  WorkEvent,
+  type WorkEventRecord,
 } from "@openboa/yogurt";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import samples from "../../../catalog/specimens/components.json";
 import { AgentWorkspace } from "../../../packages/recipes/agent-workspace/web";
+import { type DirectionDraft, WorkDirection } from "../../../packages/recipes/work-direction/web";
 
-const roster: AgentSummary[] = [
-  {
-    id: "kai",
-    name: samples["agent-row"].name,
-    art: "Kai",
-    role: "Release lead",
-    state: "waiting",
-    preview: samples["agent-row"].preview,
-    time: samples["agent-row"].time,
-    dateTime: "2026-11-20T09:41:00+09:00",
-    pinned: true,
-    unread: true,
-  },
-  {
-    id: "sol",
-    name: "Sol",
-    art: "Sol",
-    role: "Research lead",
-    state: "working",
-    preview: "Comparing the November records.",
-    time: "9:34 AM",
-    dateTime: "2026-11-20T09:34:00+09:00",
-    group: "Sourdough",
-  },
-];
-
-interface SampleMessage {
-  id: string;
-  speaker: string;
-  text: string;
-}
-
-const initial: Record<string, SampleMessage[]> = {
-  kai: [
-    {
-      id: "k1",
-      speaker: "Kai",
-      text: "The release notes are ready. Two entries need your review before I can close the checklist.",
-    },
-  ],
-  sol: [
-    {
-      id: "s1",
-      speaker: "Sol",
-      text: "I have the November records. I’ll check the two missing readings first.",
-    },
-  ],
+const releaseReview: WorkEventRecord = {
+  id: "release-notes-review",
+  kind: "review",
+  title: samples["agent-row"].preview,
+  time: samples["agent-row"].time,
+  dateTime: "2026-11-20T09:41:00+09:00",
+};
+const handoff: WorkEventRecord = {
+  id: "november-exceptions",
+  kind: "handoff",
+  title: "Sending the list of missing November readings to Kai for release review.",
+  time: "9:42 AM",
+  dateTime: "2026-11-20T09:42:00+09:00",
+  state: "running",
 };
 
-function RuntimePreview({ name }: { name: string }) {
+const kai: AgentSummary = {
+  id: "kai",
+  name: samples["agent-row"].name,
+  art: "Kai",
+  role: "Release lead",
+  state: "waiting",
+  preview: releaseReview.title,
+  time: releaseReview.time,
+  dateTime: releaseReview.dateTime,
+  pinned: true,
+};
+const sol: AgentSummary = {
+  id: "sol",
+  name: "Sol",
+  art: "Sol",
+  role: "Research lead",
+  state: "working",
+  preview: handoff.title,
+  time: handoff.time,
+  dateTime: handoff.dateTime,
+  group: "Sourdough",
+};
+const observations = [
+  { agent: kai, event: releaseReview },
+  { agent: sol, event: handoff },
+];
+
+const notes = {
+  release: {
+    field: "Release note",
+    text: "Keep the rollout on hold until both checklist entries are reviewed.",
+    scope: "Only the release draft changes. Publishing stays on hold.",
+  },
+  records: {
+    field: "Comparison rule",
+    text: "Leave missing readings out of the November comparison.",
+    scope: "Only the comparison rule changes. Source readings stay intact.",
+  },
+  onboarding: {
+    field: "Onboarding note",
+    text: "Review the setup guide before the first handoff.",
+    scope: "Only the onboarding draft changes. The shared guide stays intact.",
+  },
+};
+type NoteId = keyof typeof notes;
+type Edit = { saved?: DirectionDraft; draft?: DirectionDraft };
+
+function WorkNote({
+  note,
+  edit,
+  onChange,
+}: {
+  note: NoteId;
+  edit: Edit;
+  onChange: (next: Edit) => void;
+}) {
+  const { field, scope, text } = notes[note];
+  const observed = edit.saved ?? { objectId: note, revision: "1", value: text };
+  const editing = edit.draft !== undefined;
+  const target = useRef<HTMLDivElement>(null);
+  const wasEditing = useRef(editing);
+  useLayoutEffect(() => {
+    if (editing === wasEditing.current) return;
+    wasEditing.current = editing;
+    target.current?.querySelector<HTMLElement>(editing ? "input, textarea" : "button")?.focus();
+  }, [editing]);
+
   return (
-    <section className="yg-runtime-sample" aria-label={`${name} workspace preview`}>
+    <div ref={target}>
+      {edit.draft && (
+        <WorkDirection
+          title={`Edit ${field.toLowerCase()}`}
+          label={field}
+          observed={observed}
+          draft={edit.draft}
+          scope={scope}
+          onChange={(draft) => onChange({ ...edit, draft })}
+          onDiscard={() => onChange({ saved: edit.saved })}
+          onSave={(next) => {
+            onChange({ saved: { ...next, revision: String(Number(observed.revision) + 1) } });
+          }}
+        />
+      )}
+      <div hidden={editing}>
+        <Stack gap={8}>
+          <Text variant="meta">{field}</Text>
+          <CausalShutter triggerKey={observed.revision}>
+            <Text>{observed.value}</Text>
+          </CausalShutter>
+          <div>
+            <Button
+              size="compact"
+              emphasis="soft"
+              onClick={() => onChange({ ...edit, draft: observed })}
+            >
+              Edit {field.toLowerCase()}
+            </Button>
+          </div>
+          {!editing && edit.saved && <Status>Draft saved in this preview.</Status>}
+        </Stack>
+      </div>
+    </div>
+  );
+}
+
+export function useWorkNotes() {
+  const [edits, setEdits] = useState<Partial<Record<NoteId, Edit>>>({});
+  return {
+    valueFor: (id: NoteId) => edits[id]?.saved?.value ?? notes[id].text,
+    renderNote: (id: NoteId) => (
+      <WorkNote
+        key={id}
+        note={id}
+        edit={edits[id] ?? {}}
+        onChange={(next) => setEdits((current) => ({ ...current, [id]: next }))}
+      />
+    ),
+  };
+}
+
+function noteFor(agent: AgentSummary) {
+  return agent.id === "kai" ? "release" : "records";
+}
+
+function RuntimePreview({ agent, value }: { agent: AgentSummary; value?: string }) {
+  if (agent.id === "sol") {
+    return (
+      <section aria-label="Sol workspace preview">
+        <Text variant="meta">November records</Text>
+        <Text>Two readings are missing.</Text>
+        {value && <Text>{value}</Text>}
+      </section>
+    );
+  }
+  return (
+    <section className="yg-runtime-sample" aria-label={`${agent.name} workspace preview`}>
       <Text variant="meta">Release notebook</Text>
       <div className="yg-runtime-sample-item">
         <Text>Changelog</Text>
@@ -80,53 +181,21 @@ function RuntimePreview({ name }: { name: string }) {
         <Text>Release checklist</Text>
         <Text variant="meta">2 open</Text>
       </div>
+      {value && <Text>{value}</Text>}
     </section>
   );
 }
 
 export function AgentWorkspaceExample({ id }: { id: string }) {
-  const [currentId, setCurrentId] = useState("kai");
+  const [currentId, setCurrentId] = useState<string>();
   const [selected, setSelected] = useState(false);
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const [threads, setThreads] = useState(initial);
+  const { renderNote, valueFor } = useWorkNotes();
   const [runtime, setRuntime] = useState<Record<string, RuntimeState>>({
     kai: "waiting",
     sol: "working",
   });
   const [watching, setWatching] = useState<Record<string, boolean>>({});
-  const [presence, setPresence] = useState<Record<string, AgentPresence>>({});
-  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>[]>());
-  useEffect(() => {
-    const running = timers.current;
-    return () => {
-      for (const entries of running.values()) {
-        for (const timer of entries) clearTimeout(timer);
-      }
-    };
-  }, []);
-  const agents = roster.map((agent) => ({ ...agent, state: presence[agent.id] ?? agent.state }));
-
-  function report(id: string, state: AgentPresence) {
-    setPresence((previous) => ({ ...previous, [id]: state }));
-  }
-
-  function stop(id: string) {
-    timers.current.get(id)?.forEach(clearTimeout);
-    timers.current.delete(id);
-    report(id, "ready");
-  }
-
-  function run(id: string) {
-    timers.current.get(id)?.forEach(clearTimeout);
-    report(id, "thinking");
-    timers.current.set(id, [
-      setTimeout(() => report(id, "working"), 540),
-      setTimeout(() => {
-        report(id, "done");
-        timers.current.delete(id);
-      }, 2480),
-    ]);
-  }
+  const agents = [kai, sol];
 
   function setRuntimeFor(agent: string, state: RuntimeState) {
     setRuntime((previous) => ({ ...previous, [agent]: state }));
@@ -144,13 +213,21 @@ export function AgentWorkspaceExample({ id }: { id: string }) {
           state === "offline"
             ? "The preview is temporarily unavailable."
             : isWatching
-              ? "Live preview is open."
-              : "The agent’s work stays here while you read the conversation."
+              ? "Showing the saved draft in this preview."
+              : "Watch the screen to inspect the saved draft."
         }
-        preview={<RuntimePreview name={agent.name} />}
-        onWatch={() => setWatching((previous) => ({ ...previous, [agent.id]: true }))}
+        preview={
+          <RuntimePreview agent={agent} value={isWatching ? valueFor(noteFor(agent)) : undefined} />
+        }
+        onWatch={
+          isWatching
+            ? undefined
+            : () => setWatching((previous) => ({ ...previous, [agent.id]: true }))
+        }
         onRequestControl={() => setRuntimeFor(agent.id, "controlled")}
-        onReturnControl={() => setRuntimeFor(agent.id, "working")}
+        onReturnControl={() =>
+          setRuntimeFor(agent.id, agent.state === "waiting" ? "waiting" : "working")
+        }
         onReconnect={() => setRuntimeFor(agent.id, "available")}
       />
     );
@@ -184,64 +261,63 @@ export function AgentWorkspaceExample({ id }: { id: string }) {
       agents={agents}
       currentId={currentId}
       onSelectAgent={setCurrentId}
-      renderRuntime={renderComputer}
-      renderConversation={(agent) => {
-        const messages = threads[agent.id] ?? [];
-        const status = presence[agent.id];
-        const busy = status === "thinking" || status === "working";
-        return (
-          <Stack gap={16}>
-            <Transcript
-              label={`Conversation with ${agent.name}`}
-              readingAnchor="when-away"
-              revision={`${messages.length}:${status === undefined ? "previous" : "current"}`}
-            >
-              {messages.map((message) => (
-                <Message
-                  key={message.id}
-                  speaker={message.speaker}
-                  avatar={
-                    message.speaker === agent.name && agent.art ? (
-                      <AgentAvatar agent={agent.art} size={24} label="" state={agent.state} />
-                    ) : undefined
-                  }
-                >
-                  {message.text}
-                </Message>
-              ))}
-              {busy && agent.art && (
-                <div className="yg-conversation-presence" aria-hidden="true">
-                  <AgentAvatar agent={agent.art} state={status} size={32} label="" />
-                </div>
-              )}
-            </Transcript>
-            <Composer
-              label={`Message ${agent.name}`}
-              value={drafts[agent.id] ?? ""}
-              pending={busy}
-              onStop={() => stop(agent.id)}
-              onValueChange={(value) =>
-                setDrafts((previous) => ({ ...previous, [agent.id]: value }))
-              }
-              onSend={({ text }) => {
-                setThreads((previous) => ({
-                  ...previous,
-                  [agent.id]: [
-                    ...(previous[agent.id] ?? []),
-                    {
-                      id: crypto.randomUUID(),
-                      speaker: "You",
-                      text,
-                    },
-                  ],
-                }));
-                setDrafts((previous) => ({ ...previous, [agent.id]: "" }));
-                run(agent.id);
-              }}
-            />
+      onShowOverview={() => setCurrentId(undefined)}
+      overview={
+        <Stack gap={16}>
+          <AgentMesh
+            variant="pulse"
+            label="Release review"
+            nodes={agents.map(({ id, name, role, art, state, preview }) => ({
+              id,
+              name,
+              role,
+              agent: art,
+              state,
+              focusTitle: preview,
+            }))}
+            edges={[
+              {
+                id: handoff.id,
+                from: sol.id,
+                to: kai.id,
+                kind: "peer_review",
+                label: "Missing November readings",
+                active: handoff.state === "running",
+              },
+            ]}
+            onOpenNode={setCurrentId}
+          />
+          <Stack gap={4} role="log" aria-label="Recent work">
+            {observations.map(({ agent, event }) => (
+              <WorkEvent
+                key={event.id}
+                variant="log"
+                actor={{
+                  name: agent.name,
+                  avatar: <AgentAvatar agent={agent.art} label="" size={20} animated={false} />,
+                }}
+                event={event}
+                onOpen={() => setCurrentId(agent.id)}
+              />
+            ))}
           </Stack>
-        );
-      }}
+        </Stack>
+      }
+      renderRuntime={renderComputer}
+      renderWork={(agent) => (
+        <Stack gap={12}>
+          <WorkEvent
+            event={{
+              ...(agent.id === kai.id ? releaseReview : handoff),
+              detail:
+                agent.id === "kai"
+                  ? "Release notebook · Two checklist entries are open, including Sol’s November comparison. The draft has not been published."
+                  : "November records · Two readings are missing. The comparison is incomplete.",
+            }}
+          />
+          {renderNote(noteFor(agent))}
+        </Stack>
+      )}
     />
   );
 }

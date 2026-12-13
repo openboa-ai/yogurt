@@ -14,6 +14,14 @@ function intersectsViewport(content: HTMLElement) {
   );
 }
 
+function canDrawInk() {
+  return (
+    typeof requestAnimationFrame === "function" &&
+    !prefersReducedMotion() &&
+    !window.matchMedia?.("(forced-colors: active)").matches
+  );
+}
+
 function hiddenInk(content: HTMLElement) {
   return content.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) === false;
 }
@@ -39,9 +47,12 @@ export function watchInkActivity(content: HTMLElement, stop: () => void) {
   const controller = new AbortController();
   const options = { capture: true, signal: controller.signal };
   const doc = content.ownerDocument;
-  for (const event of ["keydown", "pointerdown", "input"]) {
+  for (const event of ["keydown", "pointerdown"]) {
     doc.addEventListener(event, stop, options);
   }
+  // Selects can synchronize a hidden form control after their visible value
+  // changes. That event must not cancel every new label in the document.
+  content.addEventListener("input", stop, options);
   // Only scrolling inside the measured content can move a line separately
   // from its canvas. An opening panel may itself move with its anchor.
   content.addEventListener("scroll", stop, options);
@@ -75,6 +86,7 @@ export function InkArrival({
   inline = false,
   expansionOnly = false,
   skipInitial = false,
+  triggerKey,
   panelPaints,
   className,
   children,
@@ -83,6 +95,7 @@ export function InkArrival({
   inline?: boolean;
   expansionOnly?: boolean;
   skipInitial?: boolean;
+  triggerKey?: string;
   panelPaints?: { current: PanelPaints };
   className?: string;
   children: ReactNode;
@@ -95,17 +108,12 @@ export function InkArrival({
   const veil = useRef<HTMLCanvasElement>(null);
   const [drawing, setDrawing] = useState<Surfaces["changed"] | null>(null);
   const initiallyVisible = useRef(skipInitial && active);
+  const firstKey = useRef(triggerKey);
 
   useLayoutEffect(() => {
-    if (!active) initiallyVisible.current = false;
+    initiallyVisible.current &&= active && firstKey.current === triggerKey;
     const content = host.current;
-    if (
-      !active ||
-      !content ||
-      typeof requestAnimationFrame !== "function" ||
-      prefersReducedMotion() ||
-      window.matchMedia?.("(forced-colors: active)").matches
-    ) {
+    if (!active || !content || !canDrawInk()) {
       setDrawing(null);
       return;
     }
@@ -115,7 +123,7 @@ export function InkArrival({
     const changed = surfaces?.changed ?? [];
     const visible = changed.length || content.textContent?.trim();
     setDrawing(!initiallyVisible.current && visible ? changed : null);
-  }, [active, panelPaints]);
+  }, [active, panelPaints, triggerKey]);
 
   useLayoutEffect(() => {
     const canvas = veil.current;
@@ -133,7 +141,8 @@ export function InkArrival({
     // have no starting phase and must keep their already visible text.
     const deadline = performance.now() + SWEEP_DURATION_MS / 2;
     let frame = requestAnimationFrame(function ready(now) {
-      if (now > deadline || prefersReducedMotion()) return finish();
+      if (now > deadline || prefersReducedMotion() || content.closest("[data-sweeping]"))
+        return finish();
       const starting = panel?.hasAttribute("data-starting-style");
       opening ||= !!starting;
       if (!opening) return finish();

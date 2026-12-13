@@ -9,10 +9,10 @@ Write one sentence specifying the person, the object and the action or informati
 | Task | Start with | Add only when the task needs it |
 | --- | --- | --- |
 | Read an introduction, guide or settings section | One reading column with PageHeader, section headings and Stack. | Add in-page links when the document has distinct sections people revisit. |
-| Find a component, record or conversation | SidebarLayout, grouped destination items and one selected detail. | Add search for a long directory. Use a resizable pane only when people need to compare two substantial surfaces simultaneously. |
+| Find a component, record or artifact | SidebarLayout, grouped destination items and one selected detail. | Add search for a long directory. Use a resizable pane only when people need to compare two substantial surfaces simultaneously. |
 | Monitor or compare records | PageHeader, a filter region, then List or DataTable. | Add metrics or charts when they answer a named question. Put large sets of commands behind an ActionMenu. |
 | Find work that needs attention | Show the current scope and a quiet summary. Bring a blocked task or pending decision forward with its reason. | Open evidence or a specific decision on demand. [Monitor work](#monitor-work-and-resolve-an-exception) |
-| Read or send messages | Keep the transcript, composer and activity near the relevant turn. | Add thread navigation or an inspector when switching or checking prior work matters. |
+| Change the direction of ongoing work | Open the affected object with its owner, evidence and editable value. | Show proposed changes and exclusions as the product identifies them. [Autonomous workspace](#autonomous-workspace) |
 | Review and commit a consequential action | Keep the exact object and consequence together. Use ConfirmDialog with explicit alternatives and observed result feedback. | Use an existing decision or receipt recipe when it fits. Add a sheet when the person needs additional context before acting. |
 
 ## Shell, navigation and panes
@@ -57,7 +57,7 @@ Resolve the [UI bindings](../design/tokens/ui.json) at the chosen density. Use t
 | Screen | Composition and state to preserve | Acceptance |
 | --- | --- | --- |
 | Project workspace | SidebarLayout and grouped project destinations → task pane → optional inspector. Host owns the project, selected task, scope and unread state. | Switch projects, reopen a deep link, and resize or hide the inspector without losing the selected task or shifting its reading edge. |
-| Agent conversation | AgentRow with identity and readable state → Transcript and Message → anchored Composer. Activity and Trace open near the relevant turn. Put structured output in the appropriate list, facts or table. | An interrupted stream leaves a readable partial result. Scrolling up stays put during streaming. The reader can return to newest, identify a blocker and perform recovery without guessing from motion. |
+| Autonomous workspace | Work in progress and latest results → attributed log → selected object and evidence. Keep the actor visible through each step. | Follow two changes in parallel. Inspect one and edit its object while the other progresses. A new event preserves the draft and reading position. |
 | Record collection | PageHeader → SearchField or FilterBar → ListRow or DataTable → selected details with RecordFacts. | Search, filter and clear independently. An empty filtered set, denied access and a failed read are distinct. Preserve query and selection across temporary detail. |
 | Decision review | Context and observed revision → consequences → safe cancellation and explicit confirmation → Receipt with the observed outcome. | Cancel sends zero commits. A repeated activation creates at most one request. An unknown outcome keeps the original receipt available. |
 | Settings | PageHeader and grouped fields. Separate immediate preferences from changes that require Save. | Changing an immediate preference affects only that setting. An invalid draft keeps input and reveals the local error and recovery. |
@@ -85,13 +85,31 @@ Check an invalid draft, a successful save and a failed save that preserves input
 
 Start with the scope of work. A fleet summary can use FleetStrip. When several items need judgment, use the `attention-inbox` block. Open the affected record with its evidence, time and available actions. Ask for confirmation before a consequential change and keep the receipt tied to that record.
 
-Check three conditions with the same data. Healthy work stays quiet. An unavailable observation remains distinguishable from a measured zero. A new exception is announced once and can be inspected without losing the original selection. Return to the same scope after dismissal.
+Check three conditions with the same data. Routine work stays visible without demanding attention. An unavailable observation remains distinguishable from a measured zero. A new exception is announced once and can be inspected without losing the original selection. Return to the same scope after dismissal.
 
-### Conversation and workspace
+### Autonomous workspace
 
-Start with `conversation-panel` for the transcript and composer. Add `agent-workspace` when switching threads or inspecting work belongs to the same task. Use SidebarLayout for persistent destinations. Give the conversation the main reading region and keep the composer anchored to the transcript it submits to. Keep thread identity, draft, scroll intent and interruption facts in the host.
+Open on the work a person would want to check. With one agent, show the result and its owner. When relationships explain parallel work, let the network fill its available area. Scale the people and spacing together as the team grows. Keep each person reachable through their avatar, keyboard navigation or search. Omit a permanent second roster. On wide screens, place the selected object beside the network and run one compact log across the full width below both. On narrow screens, keep the decision and the evidence together before the network and log. Selecting an agent shows their contribution. Selecting an event opens its evidence. Omit chat, threads and composers throughout the workspace.
 
-Exercise send, a pending or interrupted reply and return to an earlier thread. Readable status and recovery belong by the affected reply. At narrow widths, disclose the sidebar or inspector and preserve the selected conversation and draft.
+Use [work-direction](../registry/work-direction.json) on an editable object. For example, when a person moves a deadline, keep the new date beside the affected item. Show any dependent dates the host proposes to move and which dates it will leave alone. If the original revision changes, preserve the draft for review. Only an action that requires human judgment should pause.
+
+At a narrow width, open the object in the available pane and restore focus to its source on return. Check this path as events arrive and with motion reduced. [Workspace patterns](workspace-patterns.md) cover the host inputs and recovery checks.
+
+### Studio screen review
+
+Use the Studio example at `/examples` in the matching Yogurt guide as a repeatable walkthrough. Review the same sample on a wide light canvas and a narrow dark canvas, then repeat the decision path with reduced motion. Check the first frame, a change in progress, the settled result and the return trip. The sample replays local observations. A product supplies its own people, work, permissions and outcomes.
+
+| Surface | What to verify |
+| --- | --- |
+| Overview and log | Follow one pulse to its recipient while unrelated transfers continue. Search for an individual outside the main group. Opening a log entry keeps that observation fixed as the replay advances. |
+| Work and tasks | Follow the same person, source and decision across views. Pause a review or approve the brief and check both the network and task status. Return to a different person's unsaved draft through history. |
+| Workflows and schedule | Reorder a step and inspect the output before approval. Edit a start time and check the next run, day marker and search result. Switching off the last start leaves a visible inactive mark. |
+| Files and customers | Filter the records, inspect the owner and selected item together and check the result of removing the selection. Reconcile the visible count with the list. |
+| Usage | Change the scope and period. Check the unit, date, breakdown and aggregate against the same sample. |
+| Extensions and providers | Inspect the scope a connection would have before enabling it. Keep local previews distinguishable from external access. |
+| Settings and help | Preview an appearance, discard it, then save a different choice. Every category remains reachable on a phone. A feedback preview states where the text stays. |
+
+On each screen, verify that the object and its next action remain adjacent when columns collapse. Give changed text an optical transition and changed areas a bounded Bayer transition where movement helps locate the change. A live pulse requires an active relationship. Confirm the same meaning without motion. In the Yogurt repository, exercise `checks/web-studio-workspace.cjs` and `checks/web-template-gallery.cjs` against the built guide. In a consuming project, repeat the equivalent actions using the host’s own records.
 
 ## Spatial placement grammar and visual critique
 
@@ -101,7 +119,7 @@ Apply these six placement criteria to every Yogurt `2.0` (*Flat Matte Atelier*) 
 2. **Trailing action isolation**: Reserve the trailing edge strictly for interactive controls (`Select`, `ActionMenu` `...` overflow triggers, `Button`) or comparable timestamps/values — never mix passive status badges with trailing controls.
 3. **Control baseline and height parity** — Choose a [shared size](using-yogurt.md#control-sizes-and-action-shapes) for inputs, selects and submit buttons in the same task row. Align their lower edges and verify their actual hit areas with the intended input method.
 4. **Intrinsic action sizing**: Keep actions inside vertical `Stack` containers and card footers at intrinsic width rather than stretching to 100%, with right-aligned `[Discard (quiet)] [Primary (filled brand)]` confirmation groups.
-5. **Framed hierarchy and material containment**: Center focused tasks (`ProjectAccess`, `ProjectSettings`, `AgentProfile`, `DecisionReview`, `OperationsLibrary`, `AttentionInbox`, `CollectionBrowser`, `RunInspector`) inside flat framed `Card` surfaces (`--yg-raised` + `--yg-border-subtle`, zero static drop shadow, zero colored borders) at readable container measure (`--yg-container-medium`), while full-width multi-pane workspaces (`AgentWorkspace`, `ProjectWorkspace`, `Sourdough Studio`) span the viewport with hairline dividers.
+5. **Framed hierarchy and material containment**: Center focused tasks (`ProjectAccess`, `ProjectSettings`, `AgentProfile`, `DecisionReview`, `OperationsLibrary`, `AttentionInbox`, `CollectionBrowser`, `RunInspector`) inside flat framed `Card` surfaces (`--yg-raised` + `--yg-border-subtle`, zero static drop shadow, zero colored borders) at readable container measure (`--yg-container-medium`), while full-width multi-pane workspaces (`AgentWorkspace`, `ProjectWorkspace`) span the viewport with hairline dividers.
 6. **Single reading edge and focus continuity**: Align headings, labels, rows, and primary content to one leading edge per pane; preserve crisp achromatic `:focus-visible` outlines (`--yg-focus-ring`), sibling focus stops (no nested interactive buttons), zero initial mount fly-in on `Tabs`/`SegmentedControl`, and clean focus restoration on overlay dismissal.
 
 ### Visual critique checks
@@ -114,7 +132,7 @@ Before shipping a screen or recipe, inspect live Light and Dark renders (at `144
 - Zero CSS gradients, zero colored borders, and zero static card drop shadows; tight shadows reserved for floating transient layers (`Popover`, `ActionMenu`, `Select` popup, `Dialog`, `Sheet`, `Toast`).
 - Inspect the boundaries of controls and overlays against adjacent surfaces. Compare the disabled background, foreground and border with the [resolved state roles](../design/tokens/ui.json) for that appearance and material.
 - Check [attention and state](design-system-rules.md#interface-geometry) in context. Add one missing observation to a list of routine results. Inspect the list without hue, then restore it. Verify that the primary commitment and the exception are distinguishable and each points to the right object.
-- Consumer structural hygiene: `SidebarHeader` titles stay single-line (`white-space: nowrap`), fixed `ToastViewport` containers declare an explicit `inline-size` (never collapsing to narrow columns), sticky headers do not overlap scrolled content, `ActivityIsland` labels stay untruncated, `<List divided>` wraps valid list-item children (`ListRow`, `WorkEvent`, `ThreadRow`, `AgentRow`, `ResourceRow`, `RoutineRow`), inline `.yg-decision-card` confirmations avoid double-nested `.yg-facts` wells, and app CSS binds bare verified tokens from `design/styles/ui-tokens.css` with zero literal hex/rgb fallbacks.
+- Consumer structural hygiene: `SidebarHeader` titles stay single-line (`white-space: nowrap`), fixed `ToastViewport` containers declare an explicit `inline-size` (never collapsing to narrow columns), sticky headers do not overlap scrolled content, `ActivityIsland` labels stay untruncated, `<List divided>` accepts list items (wrap an article such as `WorkEvent` or a button such as `AgentRow` in `<li>`), inline `.yg-decision-card` confirmations avoid double-nested `.yg-facts` wells, and app CSS binds bare verified tokens from `design/styles/ui-tokens.css` with zero literal hex/rgb fallbacks.
 - Exercise Select and Popover by keyboard and pointer in Chromium and in WebKit where available. Record the renderer and condition for each result.
 
 ## Put the guidance to work

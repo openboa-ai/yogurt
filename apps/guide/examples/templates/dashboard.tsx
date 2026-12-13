@@ -1,9 +1,9 @@
 import {
-  Card,
+  AgentAvatar,
+  CausalShutter,
   Chart,
   DataTable,
   EmptyResult,
-  Grid,
   Heading,
   Inline,
   ProjectMark,
@@ -18,8 +18,9 @@ import {
   Stack,
   Status,
   Text,
+  WorkEvent,
 } from "@openboa/yogurt";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 const releases = [
   { id: "2.4", name: "Workspace 2.4", owner: "Studio", state: "In review", tasks: 12 },
@@ -39,16 +40,66 @@ const columns = [
   },
 ];
 
+const week = [
+  { id: "mon", label: "Mon", value: 3 },
+  { id: "tue", label: "Tue", value: 8 },
+  { id: "wed", label: "Wed", value: 6 },
+  { id: "thu", label: "Thu", value: 12 },
+];
+const month = [
+  { id: "first", label: "Nov 2", value: 9 },
+  { id: "second", label: "Nov 9", value: 18 },
+  { id: "third", label: "Nov 16", value: week.reduce((count, day) => count + day.value, 0) },
+];
+
+function Delivery() {
+  const [period, setPeriod] = useState("week");
+  const points = period === "week" ? week : month;
+  return (
+    <Stack gap={8} className="template-delivery">
+      <Inline align="center" justify="between">
+        <CausalShutter triggerKey={period}>
+          <Heading level={3}>
+            {points.reduce((sum, point) => sum + point.value, 0)} tasks completed
+          </Heading>
+        </CausalShutter>
+        <SegmentedControl
+          label="Chart period"
+          options={[
+            { id: "week", label: "This week" },
+            { id: "month", label: "This month" },
+          ]}
+          value={period}
+          onValueChange={setPeriod}
+        />
+      </Inline>
+      <CausalShutter mode="dither" triggerKey={period}>
+        <Chart
+          title="Work completed"
+          series={period === "week" ? "Daily" : "Week beginning"}
+          unit="tasks"
+          source="Sample release register"
+          asOf="2026-11-19T12:00:00Z"
+          timeLabel="19 Nov · 12:00 UTC"
+          points={points}
+        />
+      </CausalShutter>
+    </Stack>
+  );
+}
+
 export function DashboardPreview() {
   const [section, setSection] = useState("overview");
   const [query, setQuery] = useState("");
-  const [period, setPeriod] = useState("week");
+  const search = useRef<HTMLDivElement>(null);
   const items = [
     { id: "overview", label: "Overview" },
     { id: "releases", label: "Release register" },
   ];
   const matches = releases.filter((release) =>
-    `${release.name} ${release.owner}`.toLowerCase().includes(query.trim().toLowerCase()),
+    `${release.name} ${release.owner} ${release.state}`
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
   );
   return (
     <div className="template-navigation">
@@ -80,76 +131,65 @@ export function DashboardPreview() {
           </>
         }
       >
-        <Stack gap={24} className="template-workspace">
+        <Stack gap={16} className="template-workspace">
           <Inline>
             <SidebarTrigger />
-            <Heading>{items.find((item) => item.id === section)?.label}</Heading>
+            <CausalShutter triggerKey={section}>
+              <Heading>{items.find((item) => item.id === section)?.label}</Heading>
+            </CausalShutter>
           </Inline>
           {section === "overview" && (
             <>
-              <Grid gap={12}>
-                <Card title="Published">
-                  <strong className="template-metric">12</strong>
-                  <Text variant="help"> releases this quarter</Text>
-                </Card>
-                <Card title="In review">
-                  <strong className="template-metric">4</strong>
-                  <Text variant="help"> awaiting a decision</Text>
-                </Card>
-                <Card title="Open tasks">
-                  <strong className="template-metric">28</strong>
-                  <Text variant="help"> across the workspace</Text>
-                </Card>
-              </Grid>
-              <Stack gap={12}>
-                <SegmentedControl
-                  label="Chart period"
-                  options={[
-                    { id: "week", label: "This week" },
-                    { id: "month", label: "This month" },
-                  ]}
-                  value={period}
-                  onValueChange={setPeriod}
-                />
-                <Chart
-                  title="Work completed"
-                  series="Completed"
-                  unit="tasks"
-                  source="Sample release register"
-                  asOf="2026-11-21T12:00:00Z"
-                  points={(period === "week" ? [3, 8, 6, 12] : [9, 18, 24, 28]).map(
-                    (value, index) => ({
-                      id: String(index),
-                      label:
-                        period === "week"
-                          ? (["Mon", "Tue", "Wed", "Thu"][index] ?? "")
-                          : `Week ${index + 1}`,
-                      value,
-                    }),
-                  )}
-                />
-              </Stack>
+              {releases
+                .filter((release) => release.state === "In review")
+                .map((release) => (
+                  <WorkEvent
+                    key={release.id}
+                    variant="log"
+                    actor={{
+                      name: "Theo",
+                      avatar: <AgentAvatar seed="Theo" size={22} label="" animated={false} />,
+                    }}
+                    event={{
+                      id: release.id,
+                      kind: "review",
+                      title: `${release.name} in review`,
+                      reference: release.owner,
+                      detail: "Requested an archived search example.",
+                    }}
+                    onOpen={() => {
+                      search.current?.querySelector("input")?.focus();
+                      setSection("releases");
+                      setQuery(release.name);
+                    }}
+                  />
+                ))}
+              <Delivery />
             </>
           )}
           <Stack gap={12}>
-            <SearchField label="Find a release" value={query} onValueChange={setQuery} />
-            {matches.length ? (
-              <DataTable
-                caption="Release register"
-                columns={columns}
-                rows={matches.map((release) => ({
-                  id: release.id,
-                  cells: {
-                    name: release.name,
-                    owner: release.owner,
-                    state: <Status>{release.state}</Status>,
-                    tasks: release.tasks,
-                  },
-                }))}
-              />
-            ) : (
-              <EmptyResult query={query} onClear={() => setQuery("")} />
-            )}
+            <div ref={search}>
+              <SearchField label="Find a release" value={query} onValueChange={setQuery} />
+            </div>
+            <CausalShutter triggerKey={matches.map((release) => release.id).join("/")}>
+              {matches.length ? (
+                <DataTable
+                  caption="Release register"
+                  columns={columns}
+                  rows={matches.map((release) => ({
+                    id: release.id,
+                    cells: {
+                      name: release.name,
+                      owner: release.owner,
+                      state: <Status>{release.state}</Status>,
+                      tasks: release.tasks,
+                    },
+                  }))}
+                />
+              ) : (
+                <EmptyResult query={query} onClear={() => setQuery("")} />
+              )}
+            </CausalShutter>
           </Stack>
         </Stack>
       </SidebarLayout>

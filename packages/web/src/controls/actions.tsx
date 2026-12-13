@@ -73,6 +73,16 @@ function resolveButtonMeta({
   };
 }
 
+function ActionCopy({ active, children }: { active: boolean; children: ReactNode }) {
+  return typeof children === "string" ? (
+    <InkArrival inline active={active} triggerKey={children} skipInitial>
+      {children}
+    </InkArrival>
+  ) : (
+    children
+  );
+}
+
 function ButtonLabel({
   effectiveStatus,
   isPending,
@@ -105,7 +115,7 @@ function ButtonLabel({
         {isOutcome && !labeledOutcome && (
           <Icon name={effectiveStatus === "success" ? "check" : "close"} size={14} />
         )}
-        {children}
+        <ActionCopy active={!showLabel}>{children}</ActionCopy>
       </span>
       {(hasPendingLabel || isPending || labeledOutcome) && (
         <span

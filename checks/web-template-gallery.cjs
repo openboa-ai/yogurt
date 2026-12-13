@@ -97,6 +97,49 @@ async function checkGallery(browser, origin, width) {
     await page.getByText("Settings saved", { exact: true }).waitFor();
 
     const stage = page.locator(".template-stage");
+    await page.goto(`${origin}/patterns/work-direction`);
+    const rule = stage.getByRole("textbox", { name: "Inclusion rule" });
+    const save = stage.getByRole("button", { name: "Save change" });
+    await rule.fill("Use verified readings only.");
+    await stage.getByRole("button", { name: "Simulate a newer revision" }).click();
+    assert(await save.isDisabled());
+    assert.equal(await rule.inputValue(), "Use verified readings only.");
+    await stage.getByText(/The original changed/).waitFor();
+    await stage.getByRole("button", { name: "Discard" }).click();
+    assert.equal(await rule.inputValue(), "Include readings with a verified timestamp.");
+
+    await page.getByRole("button", { name: "Reset preview" }).click();
+    const edit = "Exclude REG-04 until Sol verifies its collection time.";
+    await rule.fill(edit);
+    await stage.getByRole("button", { name: "Simulate a newer revision" }).click();
+    await stage.getByText("Current rule · Revision 5", { exact: true }).waitFor();
+    await stage.getByText("Include readings with a verified timestamp.", { exact: true }).waitFor();
+    await stage.getByRole("button", { name: "Keep my edit as a draft" }).click();
+    assert.equal(await rule.inputValue(), edit);
+    await stage.getByText("Revision 5", { exact: true }).waitFor();
+    assert(await save.isEnabled(), "Keeping an edit must still require a separate save");
+    await save.click();
+    await stage.getByText("Saved revision 6 in this preview.", { exact: true }).waitFor();
+    assert(await save.isDisabled());
+    await rule.fill("Temporary change");
+    await stage.getByRole("button", { name: "Discard" }).click();
+    assert.equal(await rule.inputValue(), edit, "Discard restores the saved edit from revision 6");
+
+    await page.goto(`${origin}/patterns/decision-review`);
+    const dialog = page.getByRole("alertdialog");
+    for (const [action, location] of [
+      ["Archive review", "Archived views"],
+      ["Restore review", "Active views"],
+    ]) {
+      await stage.getByRole("button", { name: action, exact: true }).click();
+      await dialog.getByText(/Both follow-ups stay open/).waitFor();
+      await dialog.getByRole("button", { name: action, exact: true }).click();
+      await dialog.waitFor({ state: "hidden" });
+      await stage.getByText(location, { exact: true }).waitFor();
+      await stage.getByText("2 stay open in Tasks", { exact: true }).waitFor();
+    }
+    assert.equal(await stage.getByText("Review archived", { exact: true }).count(), 0);
+
     await page.goto(`${origin}/patterns/invite`);
     await stage.getByRole("textbox", { name: "Work email" }).fill("alex@example.test");
     await chooseSelect(page, stage.getByRole("combobox", { name: "Access" }), "Viewer");
@@ -134,13 +177,21 @@ async function checkGallery(browser, origin, width) {
     await stage.getByRole("switch", { name: "Review reminders" }).click();
     await stage.getByRole("button", { name: "Save preferences" }).click();
     await stage.getByText("Preferences saved", { exact: true }).waitFor();
-    await stage.getByText(/density="compact"/).waitFor();
+    const snippet = stage.locator(".yg-code code");
+    const settingsCode = await snippet.innerText();
+    assert.match(settingsCode, /density="compact"/);
+    assert.match(settingsCode, /onCheckedChange=\{props.onEnabledChange\}/);
+    await chooseSelect(page, stage.getByRole("combobox", { name: "Task" }), "Register");
+    const registerCode = await snippet.innerText();
+    assert.match(registerCode, /<RecordFacts/);
+    assert.match(registerCode, /props.onCommit\(props.release.version\)/);
     await page.getByRole("button", { name: "Reset preview" }).click();
     await stage.locator('.yg-card[data-density="regular"]').waitFor();
 
     await page.goto(`${origin}/patterns/type`);
-    await chooseSelect(page, stage.getByRole("combobox", { name: "Content" }), "Conversation");
-    await stage.getByRole("heading", { name: "Review notes" }).waitFor();
+    await chooseSelect(page, stage.getByRole("combobox", { name: "Content" }), "Work log");
+    await stage.getByRole("heading", { name: "Release activity", exact: true }).waitFor();
+    await stage.getByText("Verified 18 of 20 observations", { exact: true }).waitFor();
 
     await page.goto(`${origin}/patterns/chart`);
     await stage.getByRole("radio", { name: "Missing readings", exact: true }).click();
@@ -152,6 +203,19 @@ async function checkGallery(browser, origin, width) {
     if (width < 810) await stage.getByRole("button", { name: "Toggle documents" }).click();
     await stage.getByRole("button", { name: "Archive", exact: true }).click();
     await stage.getByRole("heading", { name: "Archive", exact: true }).waitFor();
+
+    for (const [route, action] of [
+      ["signin-email", "Email me a sign-in link"],
+      ["signup-email", "Email me a sign-up link"],
+    ]) {
+      await page.goto(`${origin}/patterns/${route}`);
+      const email = stage.getByRole("textbox", { name: "Work email" });
+      await email.fill("alex@example.test");
+      await stage.getByRole("button", { name: action, exact: true }).click();
+      await stage.getByText("No email was sent.", { exact: true }).waitFor();
+      await stage.getByRole("button", { name: "Start again" }).click();
+      assert.equal(await email.inputValue(), "");
+    }
 
     await page.goto(`${origin}/patterns/signup-split`);
     await stage.getByRole("button", { name: "Create account" }).click();
@@ -179,17 +243,107 @@ async function checkGallery(browser, origin, width) {
     assert.equal(await picker.evaluate((element) => element === document.activeElement), true);
 
     await page.goto(`${origin}/examples/sourdough`);
+    await stage.getByRole("heading", { name: "18 of 20 observations have a source" }).waitFor();
+    assert.equal(await stage.getByRole("textbox", { name: "Message Kai" }).count(), 0);
+    const workspace = stage.getByRole("region", { name: "Agent workspace" });
+    assert.equal(await workspace.getByRole("navigation", { name: "Agent roster" }).count(), 0);
+    const log = workspace.getByRole("log", { name: "Recent work" });
+    assert.equal(await log.getByRole("article").count(), 3);
+    const observations = await log.getByRole("article").allTextContents();
+    const research = stage.getByRole("region", { name: "Research team" });
+    const transfer = research.locator('.yg-pulse-wave[data-edge="check"]');
+    assert.equal(await transfer.count(), 1);
+    const [network, brief, logBox] = await Promise.all([
+      research.boundingBox(),
+      workspace.locator(".yg-work-brief").boundingBox(),
+      log.boundingBox(),
+    ]);
+    assert.equal(network.x, logBox.x);
+    assert(Math.abs(brief.x + brief.width - logBox.x - logBox.width) < 1);
+    assert(logBox.y >= Math.max(network.y + network.height, brief.y + brief.height));
+    if (width === 1440) {
+      assert(network.x + network.width < brief.x);
+      assert(network.width > brief.width);
+    } else {
+      assert(network.y >= brief.y + brief.height);
+    }
+    await stage.getByRole("button", { name: "Edit review question" }).click();
     await stage
-      .getByText("Two observations need review.", { exact: true })
-      .waitFor({ state: width >= 840 ? "visible" : "attached" });
+      .getByRole("textbox", { name: "Review question" })
+      .fill("Which station lost its timestamp?");
+    await stage.getByRole("button", { name: "Save change" }).click();
+    for (const [actor, title, evidence] of [
+      ["Kai", "Two observations need review.", /Two readings in the morning brief lack sources/],
+      ["Vale", "Comparing source records.", /Two missing sources are being checked/],
+    ]) {
+      const event = log.getByRole("button", { name: `Open ${title}`, exact: true });
+      await event.press("Enter");
+      const original = page.getByRole("dialog", {
+        name: `${actor} · Research brief 2.4`,
+        exact: true,
+      });
+      await original.getByText(title, { exact: true }).waitFor();
+      await original.getByText("Which readings are missing a source?", { exact: true }).waitFor();
+      await original.getByText(evidence).waitFor();
+      await original.getByText(/Research register · 2026-11-21T12:00:00Z/).waitFor();
+      assert.equal(
+        await original.getByText(/Which station lost its timestamp|Research brief 2\.5/).count(),
+        0,
+      );
+      assert.equal(await page.getByRole("button", { name: "Mark reviewed" }).count(), 0);
+      await page.keyboard.press("Escape");
+      await original.waitFor({ state: "hidden" });
+      await stage.getByText(/Research brief 2\.5 · Private/).waitFor();
+      assert.equal(await log.getByRole("article").count(), 3);
+    }
+    await research.getByRole("button", { name: /^Kai,/ }).press("Enter");
+    await stage.getByText(/Current · Research brief 2\.5/).waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Kai");
+    await stage.getByText(/Which station lost its timestamp/).waitFor();
+    await stage.getByText(/Two readings in the morning brief lack sources/).waitFor();
+    assert.equal(await workspace.getByRole("navigation", { name: "Agent roster" }).count(), 0);
     await stage.getByRole("button", { name: "Computer", exact: true }).click();
     await stage.getByText("18 of 20 observations", { exact: true }).waitFor();
     await stage.getByRole("button", { name: "Close computer", exact: true }).click();
     await stage.getByRole("button", { name: "Mark reviewed" }).click();
     await stage.getByText("Review recorded", { exact: true }).waitFor();
-    await stage.getByRole("textbox", { name: "Message Kai" }).fill("Check the research register.");
-    await stage.getByRole("button", { name: "Send", exact: true }).click();
-    await stage.getByText(/Sample response:/).waitFor();
+    await stage.getByText(/two missing sources stay flagged/).waitFor();
+    assert.equal(await stage.locator(".yg-composer, .yg-transcript, .yg-message").count(), 0);
+    assert.equal(await stage.getByRole("button", { name: /conversation|thread|chat/i }).count(), 0);
+    const back = stage.getByRole("button", { name: "Back to work overview" });
+    await back.click();
+    await stage.getByText(/Research brief 2\.5 · Private/).waitFor();
+    assert.equal(await transfer.count(), 1);
+    assert.equal(await log.getByRole("article").count(), 4);
+    assert.deepEqual((await log.getByRole("article").allTextContents()).slice(0, 3), observations);
+    const receipt = log.getByRole("button", { name: "Open Reviewed research brief 2.5." });
+    await receipt.waitFor();
+    await research.getByRole("button", { name: /^Vale,/ }).click();
+    await stage.getByText(/Which station lost its timestamp/).waitFor();
+    await stage.getByText(/Two missing sources are being checked/).waitFor();
+    await back.click();
+    await research.getByRole("button", { name: /^Sol,/ }).click();
+    assert.equal(await stage.getByText(/Which station lost its timestamp/).count(), 0);
+    await back.click();
+    await stage.getByRole("button", { name: "Edit review question" }).click();
+    await stage
+      .getByRole("textbox", { name: "Review question" })
+      .fill("Which readings need another source?");
+    await stage.getByRole("button", { name: "Save change" }).click();
+    await stage.getByText(/Research brief 2\.6 · Private/).waitFor();
+    assert.deepEqual((await log.getByRole("article").allTextContents()).slice(0, 3), observations);
+    await receipt.press("Enter");
+    const history = page.getByRole("dialog", { name: "Review · Research brief 2.5" });
+    await history.getByText("Which station lost its timestamp?", { exact: true }).waitFor();
+    await history.getByText(/Research register · 2026-11-21T12:00:00Z/).waitFor();
+    await history.getByText(/Two sources were missing/).waitFor();
+    assert.equal(await history.getByText(/Which readings need another source/).count(), 0);
+    await page.keyboard.press("Escape");
+    await history.waitFor({ state: "hidden" });
+    await stage.getByText(/Research brief 2\.6 · Private/).waitFor();
+    await research.getByRole("button", { name: /^Kai,/ }).click();
+    await stage.getByRole("button", { name: "Mark reviewed" }).waitFor();
+    assert.equal(await stage.getByText("Review recorded", { exact: true }).count(), 0);
     assert.deepEqual(errors, []);
     console.log(`${width}px: recommended patterns and workspace interactions passed.`);
   } finally {

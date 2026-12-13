@@ -3,7 +3,7 @@
   "name": "streaming-reply",
   "type": "registry:ui",
   "title": "StreamingReply",
-  "description": "Incrementally arriving agent reply container with reduced-motion fallback.",
+  "description": "Compatibility primitive for existing integrations. Use work-direction for edits and execution-timeline for activity.",
   "files": [
     {
       "path": "ui/streaming-reply.tsx",

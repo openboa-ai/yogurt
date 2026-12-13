@@ -1,23 +1,29 @@
 # Workspace patterns
 
-Agent workspaces keep the current teammate, conversation and computer state in view. Project workspaces keep a project's chats, sources and decisions together. Both use the same controls, with the original OpenBoa silhouette for agents and the product's own mark for projects.
+Open [autonomous work](../DESIGN.md#autonomous-work) on the outcome or the object being changed. A returning person should see what changed, who did it and what remains uncertain. Selecting an agent opens their work. Selecting an event opens its evidence without losing the reader’s place. Exclude chat screens, thread navigation and message inputs from all panes.
 
-[Sidebar compositions](sidebar.md) supply shared panel behavior with editable agent and project examples.
+## Compose the work surface
 
-## Browse the patterns
-
-| Task | Yogurt entries | Behavior to try |
+| Need | Start with | Check in the product |
 | --- | --- | --- |
-| Find a teammate | [AgentWorkspace](../apps/guide/generated/components.html#agent-workspace), [AgentRow](../apps/guide/generated/components.html#agent-row), [AgentAvatar](../apps/guide/generated/components.html#agent-avatar) | Search the roster, recover from no matches, change agents and return to the original draft. The silhouette has a transparent surround. |
-| Set an agent's role and scope | [AgentProfile](../apps/guide/generated/components.html#agent-profile), [ProjectSettings](../apps/guide/generated/components.html#project-settings) | Compare the two original silhouettes, edit the working instructions or memory scope, then save or discard the same agent's draft. |
-| Check an agent's work | [RuntimePanel](../apps/guide/generated/components.html#runtime-panel), [AgentWorkspace](../apps/guide/generated/components.html#agent-workspace) | Inspect availability, watch, request control, return it or recover from a lost connection through host-provided actions. |
-| Work in a project | [ProjectWorkspace](../apps/guide/generated/components.html#project-workspace), [ThreadRow](../apps/guide/generated/components.html#thread-row) | Switch projects and browse each project's chats, sources and instructions. A draft and the context of selected sources follow their owning project. |
-| Start or continue a conversation | [Composer](../apps/guide/generated/components.html#composer), [VoiceControl](../apps/guide/generated/components.html#voice-control), [Message](../apps/guide/generated/components.html#message), [WorkEvent](../apps/guide/generated/components.html#work-event), [Transcript](../apps/guide/generated/components.html#transcript) | Add or remove a source, choose an available tool, send or stop. The thread can carry artifacts, activity, handoffs and local review controls. |
-| Find a source or delivered result | [ArtifactLibrary](../apps/guide/generated/components.html#artifact-library), [ResourceRow](../apps/guide/generated/components.html#resource-row), [Attachment](../apps/guide/generated/components.html#attachment) | Search typed entries, filter, pin, open a preview and clear the filter. Unavailable preview contents are described in words. |
-| Review work that needs a person | [AttentionInbox](../apps/guide/generated/components.html#attention-inbox), [DecisionReview](../apps/guide/generated/components.html#decision-review), [Receipt](../apps/guide/generated/components.html#receipt) | Filter unread and attention items. Read the reviewed revision, cancel or explicitly approve, then find the matching receipt. |
-| Manage routines and connected capabilities | [OperationsLibrary](../apps/guide/generated/components.html#operations-library), [RoutineRow](../apps/guide/generated/components.html#routine-row), [RunInspector](../apps/guide/generated/components.html#run-inspector) | Inspect a skill, connection or schedule. Open a run's steps and result. Retry or cancel when enabled by the host. |
-| Share a project | [ProjectAccess](../apps/guide/generated/components.html#project-access), [ConfirmDialog](../apps/guide/generated/components.html#confirm-dialog) | Inspect roles, request an invite and confirm a member removal against the current revision. |
+| Understand one agent’s work | Show their name, stable avatar and latest result. Use [AgentWorkspace](../registry/agent-workspace.json) when switching between agents matters. | Switch away and return. Selection, evidence and unsaved edits belong to the same agent and object. |
+| Follow work in parallel | Use [AgentMesh](../registry/agent-mesh.json) with `variant="pulse"` when relationships explain the work. Give each participant a stable ID. Set `active` only on edges reporting an actual transfer. | Inspect one, three and a hundred participants at the same width. Larger teams use smaller artwork with distinct hit targets. Check that the visible pulse travels from sender to receiver through the middle of the link. With reduced motion, read direction and state without movement. Show two simultaneous transfers, then end one. Keep both identities legible and the other transfer intact. Independent activity needs no edge. |
+| Inspect a change | Put [WorkEvent](../registry/execution-timeline.json) rows in one full-width log below the work and its evidence. Use `variant="log"` with the actor, observed time and change. Use a trace `reference` if a timestamp is unavailable. Open the corresponding source or result by event ID. | Read the same account with motion reduced. If data becomes stale, disclose its age and recovery path. Never infer inactivity from a missing update. |
+| Change direction | Use [WorkDirection](../registry/work-direction.json) to edit the artifact in place. Show the user's edit separately from inferred changes and explain which items stayed unchanged. | Keep an exception to one proposed change through the next edit. Show a draft until the host confirms the revision. |
+| Intervene once | Use [DecisionReview](../registry/decision-review.json) for a specific action requiring human judgment. Show scope, consequence and the reviewed revision. | Leave without confirming. Only the dependent action should wait. On return, match the [receipt](../registry/receipt.json) to the record and revision before showing success. |
+
+## Choose an editable block
+
+| Task | Block and host responsibilities |
+| --- | --- |
+| Open the work before choosing an agent | Pass `overview` to `AgentWorkspace` with no `currentId`. Use `onSelectAgent` to select an ID, `renderWork(agent)` for detail and `onShowOverview` to clear the selection. Keep the agent picker on demand while work is visible. Add `renderRuntime` only for available inspection or control. |
+| Keep work in project scope | Pass `renderWork(project)` to [ProjectWorkspace](../registry/project-workspace.json). Keep selected sources and instructions with their project. |
+| Edit one object | Give `WorkDirection` an `observed` value and a `draft`, each with `objectId`, `revision` and `value`. Explain the impact through `scope` and `unchanged`. A stale draft blocks submission. Recheck the object and revision in `onSave` before committing. |
+| Navigate or configure | Choose a [sidebar](sidebar.md) by what the user switches between. Keep identity in [AgentProfile](../registry/agent-profile.json), preferences in [ProjectSettings](../registry/project-settings.json) and membership in [ProjectAccess](../registry/project-access.json). |
+| Find evidence or handle an exception | Open [ArtifactLibrary](../registry/artifact-library.json) for outputs. Link [OperationsLibrary](../registry/operations-library.json) to [RunInspector](../registry/run-inspector.json) for one execution. Reserve [AttentionInbox](../registry/attention-inbox.json) for items requiring attention. |
 
 ## Host responsibilities
 
-The patterns use the shared Yogurt tokens. The gallery exercises local drafts and typed sample states. Full template marketplaces, organization charts, publishing, account enrollment, connector credential screens, live calls and computer streaming depend on product-specific service contracts. The consumer supplies the state, authorization and result behind each available action. A hosted product may show additional signed-in screens and entitlements. [Install the patterns](using-yogurt.md#editable-blocks) · [Target evidence](engineering/controls/component-library/verification.md)
+The host supplies observed state, identity, ordering, access, effect callbacks and receipts. Reuse the same IDs across the overview, log and detail. The host decides what an edit implies and what it can change. Keep company and project marks distinct from an individual's portrait. Use [HonestRealityTray](../registry/honest-reality-tray.json) when lost observations prevent inspection. Label simulated work in examples and keep it out of production data.
+
+[Install the patterns](using-yogurt.md#editable-blocks) · [Target evidence](engineering/controls/component-library/verification.md)

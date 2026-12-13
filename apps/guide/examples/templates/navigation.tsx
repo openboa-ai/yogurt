@@ -1,8 +1,10 @@
 import {
   ActionMenu,
+  AgentAvatar,
   Button,
   Calendar,
   Card,
+  CausalShutter,
   Dialog,
   Heading,
   Icon,
@@ -21,39 +23,54 @@ import {
   Stack,
   Status,
   Text,
+  WorkEvent,
 } from "@openboa/yogurt";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import {
+  type DirectionDraft,
+  WorkDirection,
+} from "../../../../packages/recipes/work-direction/web";
 
 const destinations = [
   {
     id: "overview",
     label: "Overview",
     icon: "home",
-    detail: "See work in progress and the next release.",
+    detail: "Release 2.4",
+    state: "In review",
+    note: "The team can finish testing while the brief is under review.",
   },
   {
     id: "brief",
     label: "Release brief",
     icon: "copy",
-    detail: "Review the scope and decisions for the next release.",
+    detail: "Release 2.4 · Scope",
+    state: "Draft",
+    note: "Include the new workspace search. Keep the billing changes out of this release.",
   },
   {
     id: "notes",
     label: "Review notes",
     icon: "menu",
-    detail: "Read feedback collected during the release review.",
+    detail: "Release 2.4 · Search",
+    state: "In review",
+    note: "Show how to find an archived document by its previous name.",
   },
   {
     id: "archive",
     label: "Archive",
     icon: "bookmark",
-    detail: "Find completed work and past decisions.",
+    detail: "Release 2.3",
+    state: "Published",
+    note: "Added keyboard navigation to the document picker.",
   },
   {
     id: "settings",
     label: "Settings",
     icon: "person",
-    detail: "Manage preferences for this workspace.",
+    detail: "Release notifications",
+    state: "Mentions only",
+    note: "Only direct mentions interrupt the team during review.",
   },
 ] as const;
 
@@ -193,6 +210,132 @@ function NavigationDirectory({
   }
 }
 
+function ReleaseDocument({ detail }: { detail: Destination }) {
+  const [brief, setBrief] = useState<DirectionDraft>({
+    objectId: "workspace-2.4",
+    revision: "1",
+    value: destinations[1].note,
+  });
+  const [draft, setDraft] = useState<DirectionDraft>();
+  const sentence = useRef<HTMLDivElement>(null);
+  const editing = draft !== undefined;
+  const previous = useRef(editing);
+  useLayoutEffect(() => {
+    if (previous.current === editing) return;
+    previous.current = editing;
+    sentence.current?.querySelector<HTMLElement>(editing ? "textarea" : "button")?.focus();
+  }, [editing]);
+
+  if (detail.id === "archive" || detail.id === "settings") {
+    return (
+      <Stack gap={12}>
+        <Inline justify="between">
+          <Heading level={3}>{detail.detail}</Heading>
+          <Status>{detail.state}</Status>
+        </Inline>
+        <Text>{detail.note}</Text>
+      </Stack>
+    );
+  }
+
+  const notes = detail.id === "notes";
+  return (
+    <Stack gap={16}>
+      <Inline justify="between">
+        <Heading level={3}>{detail.detail}</Heading>
+        <Status>{detail.state}</Status>
+      </Inline>
+      {detail.id === "overview" && <Text>{detail.note}</Text>}
+      <div ref={sentence}>
+        <CausalShutter triggerKey={draft && !notes ? "editing" : brief.revision}>
+          {draft && !notes ? (
+            <WorkDirection
+              title="Release 2.4"
+              label="Release scope"
+              observed={brief}
+              draft={draft}
+              scope="Updates the private brief and the scope shown with review notes."
+              unchanged="Existing feedback and published releases stay unchanged."
+              onChange={setDraft}
+              onSave={(next) => {
+                setBrief({ ...next, revision: String(Number(brief.revision) + 1) });
+                setDraft(undefined);
+              }}
+              onDiscard={() => setDraft(undefined)}
+            />
+          ) : (
+            <Card className="yg-direction">
+              <Stack gap={8}>
+                <div className="yg-direction-heading">
+                  <Text variant="label">Release scope</Text>
+                  <Text variant="meta" mono>
+                    Private · rev {brief.revision}
+                  </Text>
+                </div>
+                {notes ? (
+                  <Text>{brief.value}</Text>
+                ) : (
+                  <Button
+                    className="yg-direction-read"
+                    emphasis="quiet"
+                    aria-label={`Edit release scope. ${brief.value}`}
+                    onClick={() => setDraft(brief)}
+                  >
+                    <span>{brief.value}</span>
+                    <Icon name="edit" size={16} />
+                  </Button>
+                )}
+              </Stack>
+            </Card>
+          )}
+        </CausalShutter>
+      </div>
+      <Stack gap={6}>
+        <Heading level={4}>Review history</Heading>
+        <WorkEvent
+          variant="log"
+          actor={{
+            name: "Mira",
+            avatar: <AgentAvatar seed="Mira" size={22} animated={false} label="" />,
+          }}
+          event={{
+            id: "test",
+            kind: "task",
+            reference: "rev 1",
+            title: "Tested search on shared documents",
+          }}
+        />
+        <WorkEvent
+          variant="log"
+          actor={{
+            name: "Theo",
+            avatar: <AgentAvatar seed="Theo" size={22} animated={false} label="" />,
+          }}
+          event={{
+            id: "review",
+            kind: "review",
+            reference: "rev 1",
+            title: "Requested an archived search example",
+            detail: notes ? detail.note : undefined,
+          }}
+        />
+        {brief.revision !== "1" && (
+          <WorkEvent
+            variant="log"
+            actor={{ name: "You" }}
+            event={{
+              id: "revision",
+              kind: "artifact",
+              reference: `rev ${brief.revision}`,
+              title: "Changed the private release scope",
+            }}
+          />
+        )}
+      </Stack>
+    </Stack>
+  );
+}
+
 function NavigationWorkspaceBody({
   id,
   detail,
@@ -211,10 +354,12 @@ function NavigationWorkspaceBody({
   onChoose: (value: string) => void;
 }) {
   return (
-    <Stack gap={24} className="template-workspace">
+    <Stack gap={16} className="template-workspace">
       <Inline className={id === "sticky" ? "template-sticky" : undefined}>
         {!noTriggerLayouts.has(id) && <SidebarTrigger />}
-        <Heading>{detail.label}</Heading>
+        <CausalShutter triggerKey={detail.id}>
+          <Heading>{detail.label}</Heading>
+        </CausalShutter>
         {id === "dialog" && (
           <Button emphasis="soft" onClick={onOpenPicker}>
             Find a destination
@@ -228,20 +373,30 @@ function NavigationWorkspaceBody({
           </Popover>
         )}
       </Inline>
-      <Text>{detail.detail}</Text>
-      {id === "calendar" && <Status>Schedule for {date}</Status>}
-      {id === "nested-panes" && <Status>{project} workspace</Status>}
-      <Card title="Release 2.4" description="Product operations">
-        <Stack gap={12}>
-          <Status>In review</Status>
-          <Text>Share the brief after the remaining feedback is resolved.</Text>
-        </Stack>
-      </Card>
+      {id === "calendar" && (
+        <CausalShutter triggerKey={date}>
+          <Status>Schedule for {date}</Status>
+        </CausalShutter>
+      )}
+      {id === "nested-panes" && (
+        <CausalShutter triggerKey={project}>
+          <Status>{project} workspace</Status>
+        </CausalShutter>
+      )}
+      <CausalShutter triggerKey={detail.id}>
+        <ReleaseDocument detail={detail} />
+      </CausalShutter>
       {id === "sticky" &&
-        ["Earlier this week", "Decisions", "Release history", "Follow-up"].map((title) => (
-          <Card key={title} title={title}>
-            <Text>Keep this context within the selected workspace.</Text>
-          </Card>
+        [
+          ["Earlier this week", "Studio added search for active and archived documents."],
+          ["Decisions", "The release stays limited to workspace search."],
+          ["Release history", "Version 2.3 shipped the keyboard picker."],
+          ["Follow-up", "Add the archived search example to the brief."],
+        ].map(([title, note]) => (
+          <Stack key={title} gap={4}>
+            <Heading level={4}>{title}</Heading>
+            <Text>{note}</Text>
+          </Stack>
         ))}
     </Stack>
   );
@@ -315,7 +470,7 @@ function NavigationMainPane({
                 title={detail.label}
                 facts={[
                   { id: "owner", label: "Owner", value: "Studio" },
-                  { id: "state", label: "State", value: "In review" },
+                  { id: "state", label: "State", value: detail.state },
                 ]}
                 source="Release register"
                 asOf="2026-11-21T12:00:00Z"

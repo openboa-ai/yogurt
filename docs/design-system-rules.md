@@ -35,6 +35,14 @@ A person scanning a list needs to spot missing work. The whitepaper's signal dis
 
 If sources disagree, check the governing level, version and scope. Keep studies and unaccepted proposals in their original context. When a renderer differs from its specification, report the discrepancy against the tested revision. A discrepancy alone gives no reason to adopt a second rule.
 
+### Work that continues without input
+
+Use the [autonomous work composition](../DESIGN.md#autonomous-work). A person can inspect a result or change the object directly. Selecting an agent reveals their contribution. Never turn an agent into a message recipient or add a chat screen, thread or composer, even as a secondary action.
+
+Test with no human input first. A reader can identify an individual, follow concurrent work and distinguish observed facts from proposals. Request a decision only when an action requires human judgment. Show the consequence on that object and let other work proceed.
+
+Make the organic identity stable and the geometric signal causal. The same person retains the same silhouette, name and pigment across roster, event, work and decision. A link pulses only during an observed transfer. A stopped stream must leave its last observation and uncertainty readable. With motion off, the same relationships, direction and evidence remain available.
+
 ### When is a separate rule necessary?
 
 **What would fail if we kept one decision?** Apply this question to a proposed rule, variant, token, component or new document.
@@ -95,7 +103,7 @@ Resolve conflicts in order. Protect truth, access and control first. Preserve co
 - **Keep or vary** when the task and relationships hold. Document the specific benefit, tradeoff and scope of any departure. Test it on a second composition before generalizing. A departure from a requirement follows the [scoped exception process](#scoped-exceptions).
 - **Unverified** applies to every state or environment still unseen. Separate prototype observations, browser results, installed WebView behavior and device checks.
 
-For example, compare two time limits as 950 ms and 1,200 ms. Edit the second value, submit it, switch to a narrow sheet and edit again before the reply arrives. The earlier reply may confirm the submitted revision. The current draft must still show its new value, editing position and unsaved state. This one sequence tests the number column, the layout change and the truth of the feedback together.
+For example, compare two time limits as 950 ms and 1,200 ms. Edit the second value, submit it, switch to a narrow sheet and edit again before the save completes. The earlier result may confirm the submitted revision. The current draft must still show its new value, editing position and unsaved state. This one sequence tests the number column, the layout change and the truth of the feedback together.
 
 Record the task, what must stay stable, the smallest reproduction, observed result, environment, decision and any untested conditions. Route a recurring defect to its [shared owner](#one-source-for-ui).
 

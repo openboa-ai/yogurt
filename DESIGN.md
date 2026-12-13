@@ -12,6 +12,21 @@ Follow the [design hierarchy](docs/design-system-rules.md#from-philosophy-to-ui-
 
 Use alignment and matte contrast to group controls. Start with the regular [control sizes](docs/using-yogurt.md) and keep the touch target intact. When state changes, follow the [motion rules](docs/motion.md#scope-of-a-transition) to decide which pixels belong to the change. Check the [cell spacing](docs/motion.md#motion-cell-spacing) at actual size halfway through the transition.
 
+## Autonomous work
+
+Open on the work itself. A person returning can see what changed, who owns it and what remains unverified. Selecting an agent reveals their work. To give direction, edit the affected object. Keep chat screens, threads, message composers and recipient pickers out of every route, including secondary panes.
+
+Give each agent a recognizable organic silhouette. Use precise geometry to show relationships and compact rows to report events. The host supplies the facts that make the system feel alive. Let independent work continue when one action needs a decision.
+
+| Human moment | Compose from the public kit | What the host must supply |
+| --- | --- | --- |
+| Notice work in parallel | `AgentMesh` with `variant="pulse"` and attributed `WorkEvent` rows with `variant="log"` | Stable identities and observed relationships. Pulse each link only for the duration of a verified transfer. |
+| Inspect an outcome | Open the source from its event. Use `RunInspector`, `RecordFacts` or `ExecutionTimeline` at the level of detail needed. | Observation time, scope, revision and evidence. Show missing evidence and recovery in place. |
+| Change direction | Use `WorkDirection` to edit a field on the affected object. Keep the person's edit separate from any inferred changes. | Proposed scope, exclusions, conflicts and a way to reverse a local edit. Do not apply a suggestion as a standing rule. |
+| Resolve an exception | Surface the affected action with `DecisionReview` or `ApprovalFolio`. Keep the rest of the work visible. | Why this person is needed, exact consequence, safe fallback and a matching receipt before claiming an effect. |
+
+Use the [workspace recipes](docs/workspace-patterns.md) to open on an overview or a selected result. Derive each view from the same host records. A single agent needs no invented counterpart. Scale avatars and spacing to the available width and participant count. Keep each person reachable through the network or an on-demand picker. A wide layout places the object beside the network and one log across the full width below them. Omit duplicate rosters. Leave ordinary tasks such as settings and sign-in focused on their own object.
+
 ## Find the task
 
 For desktop screens, start with the [screen composition guide](docs/screen-composition.md) and look up the chosen parts in the [component selection index](docs/component-composition.md).
@@ -24,7 +39,7 @@ For desktop screens, start with the [screen composition guide](docs/screen-compo
 | Find out what happened after a command was sent | `pattern.track-request` |
 | Adjust preferences or save a group of changes | [Settings composition](docs/screen-composition.md#settings) |
 | Find work that needs a decision | [Monitor work and resolve an exception](docs/screen-composition.md#monitor-work-and-resolve-an-exception) |
-| Read a conversation and respond in a workspace | [Conversation composition](docs/screen-composition.md#conversation-and-workspace) |
+| Inspect ongoing work or change its direction | [Autonomous workspace](docs/screen-composition.md#autonomous-workspace) |
 
 Run `node scripts/describe-pattern.mjs --list` from the installed SDK root. For example, `node scripts/describe-pattern.mjs pattern.review-decision web` returns the product inputs, parts, state rules, copy, keyboard behavior and acceptance examples. The selected target reports installed file availability alongside the documented support level. Record the chosen pattern IDs and the actual renderer evidence alongside the project's intent. [Pattern catalog](catalog/patterns.json)
 
@@ -36,7 +51,7 @@ Use the [brand contract](catalog/brand.json) to recognize the same family across
 | --- | --- | --- |
 | What must someone notice? | Start with the object, its state and the available action. Reserve emphasis for a real exception or a consequential choice. | [Reading order and placement](docs/screen-composition.md#spatial-placement-grammar-and-visual-critique) |
 | What belongs together? | Group with spacing and type before adding a surface or a divider. Preserve the reading edge as labels wrap. | [Geometry and type](docs/design-system-rules.md#interface-geometry) |
-| Who or what is acting? | Keep company, project, person and agent identities distinct. Use the original marks and keep names legible through a change of face. | [Identity choices](docs/component-composition.md#identity-conversation-and-workspaces) · [Company signature](design/assets/logo/openboa-lockup.svg) |
+| Who or what is acting? | Keep company, project, person and agent identities distinct. Use the original marks and keep names legible through a change of face. | [Identity choices](docs/component-composition.md#identity-and-workspaces) · [Company signature](design/assets/logo/openboa-lockup.svg) |
 | What has actually happened? | Name the object and the available action. Distinguish a sent request from a verified effect. Offer recovery where the problem occurred. | [Product language](design/content/terms.json) · [Feedback and data](docs/component-composition.md#feedback-and-data) |
 | What should move? | Apply the [motion defaults](docs/motion.md#motion-defaults) to changed text, surfaces and geometry. Preserve focus and the ability to interrupt. | [Motion roles](catalog/motion.json) · [Transition review](docs/motion.md#reviewing-a-composed-transition) |
 

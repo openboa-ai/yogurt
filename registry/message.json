@@ -3,7 +3,7 @@
   "name": "message",
   "type": "registry:ui",
   "title": "Message",
-  "description": "Keep an utterance and its speaker together.",
+  "description": "Compatibility primitive for existing integrations. Use work-direction for edits and execution-timeline for activity.",
   "files": [
     {
       "path": "ui/message.tsx",

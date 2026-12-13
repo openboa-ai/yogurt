@@ -63,17 +63,17 @@ The first column gives the entry to look up. A named export can share that entry
 | `table`, `chart`, `metric-card` | Align comparable values in a table. Use a chart to read a series over a range or a metric card for one key quantity. Retain units and a readable value. DataTable shares the table entry. |
 | `guardband-tray`, `budget-guardband`, `quantized-ledger` | Compare a reading with a limit, expose the actual constraints on a run, or inspect the observations behind a ranked set of values. |
 
-## Identity, conversation and workspaces
+## Identity and workspaces
 
 | IDs | How to combine them |
 | --- | --- |
 | `project-mark`, `avatar`, `agent-avatar` | Identify a project, person or agent with the corresponding artwork. Keep the name and observed state readable across appearances. |
 | `agent-row`, `runtime-panel` | Identify a worker in a list. Disclose its actual runtime context and available actions when the person inspects it. |
-| `message`, `transcript`, `composer` | Keep authorship in each message, reading position in the transcript and the unsent draft in context. MentionPicker and VoiceControl share the composer entry. |
 | `code-block`, `diff-viewer`, `markdown-view` | Show a code sample, inspect a change or read a report. Preserve the link to the original artifact and revision. |
-| `context-scope-bar`, `command-bar`, `approval-folio` | Inspect the material in scope before issuing a command. Review consequential proposals with their revision, supporting evidence and receipt. |
-| `free-culture-tray`, `fleet-strip`, `agent-mesh` | Choose an agent group for identity, a fleet summary for exceptions or a collaboration view for relationships. |
-| `agent-relay`, `trajectory-graph`, `execution-timeline` | Distinguish a handoff, the dependencies that block work and the observed sequence of events. Trace and WorkEvent share the timeline entry. |
+| `context-scope-bar`, `approval-folio` | Show which sources a change affects. Review a consequential proposal with its revision, evidence and receipt. |
+| `command-bar` | Limit a command to one named operation on the selected object. Give the action a specific verb. Never use this as an open prompt or message input. |
+| `free-culture-tray`, `fleet-strip`, `agent-mesh` | Keep individuals recognizable in a group. Use a fleet summary for exceptions or a network for relationships. Pulse only the connections carrying observed transfers. |
+| `agent-relay`, `trajectory-graph`, `execution-timeline` | Distinguish a handoff, the dependencies that block work and the observed sequence of events. Use `WorkEvent` with `variant="log"` for compact events that identify the actor and open the evidence. |
 
 ## Interactive Web patterns
 
@@ -82,7 +82,7 @@ Start with the interaction's [motion role](../catalog/motion.json). Verify rever
 | IDs | When to choose them |
 | --- | --- |
 | `kinetic-glyph`, `causal-shutter` | Let a local symbol show a change of state or a single transition explain a changing region. Check that the parent and child do not compete. |
-| `streaming-reply`, `task-list`, `activity-island` | Stream actual output as it arrives, expose individual steps when they matter and keep background progress peripheral. Preserve partial work on interruption. |
+| `task-list`, `activity-island` | Expose individual steps when they matter and keep background progress peripheral. Preserve partial work on interruption. |
 
 
 ## Editable screen recipes
@@ -94,6 +94,13 @@ Follow the [worked compositions](screen-composition.md#worked-compositions) for 
 | `project-settings`, `project-access` | Use settings for preferences and editable configuration. Use access for roles and permissions with explicit effects. |
 | `collection-browser`, `artifact-library` | Use the collection browser for finding a record and viewing its details. Use the artifact library for finding and inspecting outputs. |
 | `decision-review`, `attention-inbox` | Review one decision when its object and consequence are known. Use an inbox when several tasks need a person's attention and each has its own recovery path. |
-| `conversation-panel`, `agent-workspace`, `agent-profile` | Use the conversation for exchange, the workspace for continuing agent work, and the profile for identity and settings. |
+| `agent-workspace`, `agent-profile` | Open on work and its evidence. Selecting an agent reveals their contribution. Use the profile for identity. |
+| `work-direction` | Edit one field on the object. Keep the draft, its original revision and any proposed effects distinct. |
 | `project-workspace`, `operations-library`, `run-inspector` | Use the project workspace for scoped work, the operations library for events and routines, and the run inspector for evidence about one execution. |
 | `agent-sidebar`, `project-sidebar` | Choose the sidebar by what the user is switching between. Keep scope and active destination visible at every size. |
+
+## Compatibility inventory
+
+| IDs | Migration |
+| --- | --- |
+| `message`, `transcript`, `composer`, `streaming-reply` | Retained for existing consumers only. For new and revised workspaces, move observed activity into the work log and direction onto the object. Remove chat routes and secondary entry points. |

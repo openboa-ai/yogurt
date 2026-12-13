@@ -2,6 +2,7 @@
 
 import {
   Button,
+  CausalShutter,
   EmptyResult,
   FilterBar,
   Heading,
@@ -20,18 +21,15 @@ import {
   Stack,
   Tabs,
   Text,
-  ThreadRow,
   type WorkspaceResource,
-  type WorkspaceThread,
 } from "@openboa/yogurt";
-import { type ReactNode, useState } from "react";
+import { Fragment, type ReactNode, useState } from "react";
 
 export interface WorkspaceProject {
   id: string;
   title: string;
   description?: string;
   mark?: Project;
-  threads: readonly WorkspaceThread[];
   sources: readonly WorkspaceResource[];
   instructions?: string;
 }
@@ -40,93 +38,37 @@ export interface ProjectWorkspaceProps {
   projects: readonly WorkspaceProject[];
   projectId: string | null;
   onProjectChange: (projectId: string) => void;
-  selection?: { projectId: string; threadId?: string; sourceId?: string };
-  onOpenThread?: (projectId: string, threadId: string) => void;
+  selection?: { projectId: string; sourceId?: string };
   onOpenSource?: (projectId: string, sourceId: string) => void;
   onPinSource?: (projectId: string, sourceId: string, pinned: boolean) => void;
-  onNewChat?: (projectId: string) => void;
   onAddSource?: (projectId: string) => void;
   onEditInstructions?: (projectId: string) => void;
   onShare?: (projectId: string) => void;
   onCreateProject?: () => void;
-  composer?: (projectId: string) => ReactNode;
+  /** Open the project's work alongside its sources and instructions. */
+  renderWork?: (project: WorkspaceProject) => ReactNode;
 }
 
 function matches(query: string, ...fields: (string | undefined)[]) {
   return fields.join(" ").toLowerCase().includes(query.trim().toLowerCase());
 }
 
-function ProjectChatsPanel({
-  project,
-  selectedThreadId,
-  search,
-  onSearchChange,
-  onOpenThread,
-  newChat,
-  composer,
-}: {
-  project: WorkspaceProject;
-  selectedThreadId?: string;
-  search: string;
-  onSearchChange: (value: string) => void;
-  onOpenThread?: (projectId: string, threadId: string) => void;
-  newChat?: ReactNode;
-  composer?: (projectId: string) => ReactNode;
-}) {
-  const threads = project.threads.filter((row) => matches(search, row.title, row.preview));
-  return (
-    <Stack gap={12}>
-      {composer?.(project.id)}
-      {project.threads.length > 0 && (
-        <FilterBar
-          label="Find a project chat"
-          hiddenLabel
-          placeholder="Find a project chat..."
-          query={search}
-          onQueryChange={onSearchChange}
-        >
-          {newChat}
-        </FilterBar>
-      )}
-      {threads.length > 0 ? (
-        <List label={`${project.title} chats`}>
-          {threads.map((thread) => (
-            <ThreadRow
-              key={thread.id}
-              thread={thread}
-              selected={thread.id === selectedThreadId}
-              onOpen={onOpenThread && ((id) => onOpenThread(project.id, id))}
-            />
-          ))}
-        </List>
-      ) : search.trim() ? (
-        <EmptyResult query={search} onClear={() => onSearchChange("")} />
-      ) : (
-        <EmptyResult title="No project chats yet" action={newChat}>
-          Start a chat with this project's context.
-        </EmptyResult>
-      )}
-    </Stack>
-  );
-}
-
 function ProjectSourcesPanel({
   project,
   selectedSourceId,
-  search,
-  onSearchChange,
   onOpenSource,
   onPinSource,
   addSource,
 }: {
   project: WorkspaceProject;
-  selectedSourceId?: string;
-  search: string;
-  onSearchChange: (value: string) => void;
-  onOpenSource?: (projectId: string, sourceId: string) => void;
-  onPinSource?: (projectId: string, sourceId: string, pinned: boolean) => void;
+  selectedSourceId: string | undefined;
+  onOpenSource: ProjectWorkspaceProps["onOpenSource"];
+  onPinSource: ProjectWorkspaceProps["onPinSource"];
   addSource?: ReactNode;
 }) {
+  const [search, setSearch] = useState("");
+  const onOpen = onOpenSource?.bind(null, project.id);
+  const onPinChange = onPinSource?.bind(null, project.id);
   const sources = project.sources.filter((row) =>
     matches(search, row.title, resourceLabels[row.kind], row.detail),
   );
@@ -138,7 +80,7 @@ function ProjectSourcesPanel({
           hiddenLabel
           placeholder="Find a project source..."
           query={search}
-          onQueryChange={onSearchChange}
+          onQueryChange={setSearch}
         >
           {addSource}
         </FilterBar>
@@ -150,13 +92,13 @@ function ProjectSourcesPanel({
               key={resource.id}
               resource={resource}
               selected={resource.id === selectedSourceId}
-              onOpen={onOpenSource && ((id) => onOpenSource(project.id, id))}
-              onPinChange={onPinSource && ((id, pinned) => onPinSource(project.id, id, pinned))}
+              {...(onOpen && { onOpen })}
+              {...(onPinChange && { onPinChange })}
             />
           ))}
         </List>
       ) : search.trim() ? (
-        <EmptyResult query={search} onClear={() => onSearchChange("")} />
+        <EmptyResult query={search} onClear={() => setSearch("")} />
       ) : (
         <EmptyResult title="No project sources yet" action={addSource}>
           Add files, links or saved work for this project.
@@ -166,29 +108,30 @@ function ProjectSourcesPanel({
   );
 }
 
+function useProjectPanel(projectId: string, firstTab: string) {
+  const [{ id, tab, pass }, setPanel] = useState({ id: projectId, tab: firstTab, pass: 0 });
+  const visibleTab = tab === "sources" || tab === "instructions" ? tab : firstTab;
+  if (id !== projectId) {
+    // Tabs already reveals an incoming tab. Wipe only a replacement in the same slot.
+    setPanel({ id: projectId, tab: firstTab, pass: visibleTab === firstTab ? pass + 1 : pass });
+  }
+  return { visibleTab, pass, setTab: (tab: string) => setPanel({ id, tab, pass }) };
+}
+
 function ProjectView({
   project,
   selection,
-  onOpenThread,
   onOpenSource,
   onPinSource,
-  onNewChat,
   onAddSource,
   onEditInstructions,
   onShare,
-  composer,
+  renderWork,
 }: Omit<ProjectWorkspaceProps, "projects" | "projectId" | "onProjectChange" | "onCreateProject"> & {
   project: WorkspaceProject;
 }) {
-  const [tab, setTab] = useState("chats");
-  const [threadSearch, setThreadSearch] = useState("");
-  const [sourceSearch, setSourceSearch] = useState("");
+  const { visibleTab, pass, setTab } = useProjectPanel(project.id, renderWork ? "work" : "sources");
   const current = selection?.projectId === project.id ? selection : undefined;
-  const newChat = onNewChat && (
-    <Button emphasis="soft" size="compact" onClick={() => onNewChat(project.id)}>
-      New chat
-    </Button>
-  );
   const addSource = onAddSource && (
     <Button emphasis="soft" size="compact" onClick={() => onAddSource(project.id)}>
       Add source
@@ -199,6 +142,21 @@ function ProjectView({
       Edit instructions
     </Button>
   );
+  const sources = (
+    <ProjectSourcesPanel
+      key={project.id}
+      project={project}
+      selectedSourceId={current?.sourceId}
+      onOpenSource={onOpenSource}
+      onPinSource={onPinSource}
+      addSource={addSource}
+    />
+  );
+  const firstPanel = (
+    <CausalShutter mode="dither" triggerKey={pass}>
+      <Fragment key={project.id}>{renderWork ? renderWork(project) : sources}</Fragment>
+    </CausalShutter>
+  );
 
   return (
     <Stack gap={16} className="yg-project-view">
@@ -206,12 +164,16 @@ function ProjectView({
         <div className="yg-project-identity">
           {project.mark && <ProjectMark project={project.mark} label="" />}
           <div>
-            <Heading level={2}>{project.title}</Heading>
-            {project.description && (
-              <Text variant="help" className="yg-project-description">
-                {project.description}
-              </Text>
-            )}
+            <CausalShutter triggerKey={project.title}>
+              <Heading level={2}>{project.title}</Heading>
+            </CausalShutter>
+            <CausalShutter triggerKey={project.description ?? ""}>
+              {project.description && (
+                <Text variant="help" className="yg-project-description">
+                  {project.description}
+                </Text>
+              )}
+            </CausalShutter>
           </div>
         </div>
         {onShare && (
@@ -223,38 +185,14 @@ function ProjectView({
       <Tabs
         label="Project content"
         presentation="underline"
-        value={tab}
+        value={visibleTab}
         onValueChange={setTab}
         items={[
-          {
-            id: "chats",
-            label: "Chats",
-            panel: (
-              <ProjectChatsPanel
-                project={project}
-                selectedThreadId={current?.threadId}
-                search={threadSearch}
-                onSearchChange={setThreadSearch}
-                onOpenThread={onOpenThread}
-                newChat={newChat}
-                composer={composer}
-              />
-            ),
-          },
+          ...(renderWork ? [{ id: "work", label: "Work", panel: firstPanel }] : []),
           {
             id: "sources",
             label: "Sources",
-            panel: (
-              <ProjectSourcesPanel
-                project={project}
-                selectedSourceId={current?.sourceId}
-                search={sourceSearch}
-                onSearchChange={setSourceSearch}
-                onOpenSource={onOpenSource}
-                onPinSource={onPinSource}
-                addSource={addSource}
-              />
-            ),
+            panel: renderWork ? sources : firstPanel,
           },
           {
             id: "instructions",
@@ -266,7 +204,7 @@ function ProjectView({
               </Stack>
             ) : (
               <EmptyResult title="No instructions yet" action={editInstructions}>
-                Set guidelines for conversations in this project.
+                Set guidelines for work in this project.
               </EmptyResult>
             ),
           },
@@ -338,11 +276,11 @@ export function ProjectWorkspace({
             <SidebarTrigger label="Projects" showLabel />
           </div>
           {project ? (
-            <ProjectView key={project.id} project={project} {...view} />
+            <ProjectView project={project} {...view} />
           ) : (
             <EmptyResult title={projects.length ? "Choose a project" : "No projects available"}>
               {projects.length
-                ? "Pick an available project to see its chats and sources."
+                ? "Pick an available project to see its work and sources."
                 : "A project will appear here once it is available to you."}
             </EmptyResult>
           )}

@@ -1,73 +1,252 @@
 import {
-  Badge,
+  AgentAvatar,
+  Avatar,
   Button,
   Card,
+  CausalShutter,
   Heading,
   Icon,
   Inline,
   Link,
   PageHeader,
+  ProjectMark,
   Select,
   Stack,
+  Switch,
   Text,
 } from "@openboa/yogurt";
 import { useState } from "react";
 import blocks from "../../../catalog/blocks.json";
-import { dashboard, studies } from "../examples/templates/catalog";
+import { studies, templateGroups } from "../examples/templates/catalog";
 import { MetricRecipe, RecordRecipe } from "../examples/templates/recipe-data";
 import { FormRecipe } from "../examples/templates/recipe-forms";
 import { FoundationRecipe, StateRecipe } from "../examples/templates/recipe-states";
 import { type Recipe, recipeFamilies } from "../examples/templates/recipes";
 
-const fullWidthPatterns = new Set([
-  "agent-workspace",
-  "project-workspace",
-  "agent-sidebar",
-  "project-sidebar",
-]);
-
 const recommendedGroups = [
   {
     id: "workspace",
-    title: "Workspace",
-    detail: "Multi-pane shells, navigation sidebars, settings and project access controls.",
-    patterns: [
-      "agent-workspace",
-      "project-workspace",
-      "agent-sidebar",
-      "project-sidebar",
-      "project-settings",
-      "project-access",
-    ],
+    title: "Follow the work",
+    detail: "Find the owner and see what can continue.",
+    patterns: ["agent-workspace", "project-workspace", "operations-library"],
   },
   {
     id: "records",
-    title: "Records and decisions",
-    detail:
-      "Searchable collections, revision-bound approvals, operational libraries and run diagnostics.",
-    patterns: [
-      "collection-browser",
-      "decision-review",
-      "operations-library",
-      "artifact-library",
-      "run-inspector",
-    ],
+    title: "Inspect the evidence",
+    detail: "Trace a result to its source and spot gaps.",
+    patterns: ["run-inspector", "artifact-library", "collection-browser"],
   },
   {
     id: "collaboration",
-    title: "Collaboration",
-    detail: "Ongoing agent conversations, attention queues and editable agent profiles.",
-    patterns: ["conversation-panel", "attention-inbox", "agent-profile"],
+    title: "Resolve an exception",
+    detail: "Decide which action can proceed.",
+    patterns: ["attention-inbox", "decision-review"],
+  },
+  {
+    id: "scope",
+    title: "Set direction and access",
+    detail: "Edit a rule or permission where it applies.",
+    patterns: ["work-direction", "agent-profile", "project-settings", "project-access"],
+  },
+  {
+    id: "navigation",
+    title: "Move between workspaces",
+    detail: "Keep each selection and draft with its owner.",
+    patterns: ["agent-sidebar", "project-sidebar"],
   },
 ];
+
+// These samples are inert. The link beside each one opens the working pattern.
+function PatternSample({ id }: { id: string }) {
+  switch (id) {
+    case "agent-workspace":
+      return (
+        <Inline gap={8} align="center" wrap={false}>
+          <AgentAvatar agent="Sol" label="" size={52} animated={false} />
+          <span className="pattern-handoff" />
+          <AgentAvatar agent="Kai" label="" size={52} animated={false} />
+        </Inline>
+      );
+    case "project-workspace":
+      return (
+        <Inline gap={12} align="center" wrap={false}>
+          <ProjectMark project="sourdough" label="" size={44} />
+          <Stack gap={4}>
+            <strong>Sourdough</strong>
+            <Inline gap={8} className="pattern-wide">
+              <span>Work</span>
+              <span>Sources</span>
+              <span>Instructions</span>
+            </Inline>
+          </Stack>
+        </Inline>
+      );
+    case "operations-library":
+      return (
+        <Stack gap={8}>
+          <Inline align="center" justify="between">
+            <strong>Workspace digest</strong>
+            <Text variant="meta" mono>
+              09:30
+            </Text>
+          </Inline>
+          <div className="pattern-week">
+            {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
+              <span key={day}>{day[0]}</span>
+            ))}
+          </div>
+        </Stack>
+      );
+    case "run-inspector":
+      return (
+        <Stack gap={8}>
+          <Inline align="center" gap={6}>
+            <Icon name="check-circle" /> Read instructions
+          </Inline>
+          <Inline align="center" gap={6}>
+            <Icon name="alert" /> <strong>Read notes</strong>
+          </Inline>
+        </Stack>
+      );
+    case "artifact-library":
+      return (
+        <div className="pattern-paper">
+          <Inline align="center" gap={6}>
+            <Icon name="file" /> <strong>Launch brief</strong>
+          </Inline>
+          <span className="pattern-text-lines" />
+          <Text variant="meta" mono>
+            PDF · 1.2 MB
+          </Text>
+        </div>
+      );
+    case "collection-browser":
+      return (
+        <Stack gap={6}>
+          <div className="pattern-sample-line">
+            <Icon name="search" /> Release
+          </div>
+          <Inline align="center" gap={6}>
+            <ProjectMark project="sourdough" label="" size={20} />
+            <strong>Release review</strong>
+          </Inline>
+        </Stack>
+      );
+    case "attention-inbox":
+      return (
+        <Stack gap={4}>
+          <Inline align="center" gap={6} wrap={false}>
+            <AgentAvatar agent="Kai" label="" size={24} animated={false} />
+            <strong>Release draft</strong>
+            <span className="pattern-wide">09:42</span>
+          </Inline>
+          <Inline align="center" gap={6} wrap={false}>
+            <AgentAvatar agent="Sol" label="" size={24} animated={false} />
+            Handoff to Sol
+          </Inline>
+        </Stack>
+      );
+    case "decision-review":
+      return (
+        <Stack gap={8} align="center">
+          <strong>Archive this review?</strong>
+          <Inline gap={8} align="center">
+            <span>Cancel</span>
+            <span className="pattern-decision">Archive</span>
+          </Inline>
+        </Stack>
+      );
+    case "work-direction":
+      return (
+        <Stack gap={6}>
+          <Inline align="center" gap={4}>
+            <Icon name="minus" /> <del>All readings</del>
+          </Inline>
+          <Inline align="center" gap={4}>
+            <Icon name="plus" /> <strong>Verified only</strong>
+          </Inline>
+        </Stack>
+      );
+    case "agent-profile":
+      return (
+        <Inline gap={8} align="center" wrap={false}>
+          <AgentAvatar agent="arch-sage" label="" size={56} animated={false} />
+          <Stack gap={4}>
+            <Inline align="center" gap={6}>
+              <strong>Kai</strong>
+              <Icon name="edit" size={14} />
+            </Inline>
+            <span className="pattern-wide">This agent</span>
+          </Stack>
+        </Inline>
+      );
+    case "project-settings":
+      return (
+        <Stack gap={6}>
+          <Switch label="Send a digest" defaultChecked />
+          <div className="pattern-sample-line">
+            <span>Weekly</span>
+            <Icon name="down" size={14} />
+          </div>
+        </Stack>
+      );
+    case "project-access":
+      return (
+        <Stack gap={4}>
+          <Inline align="center" gap={6}>
+            <Avatar label="Maya Chen" size={22} />
+            <strong>Maya</strong>
+            <span>Owner</span>
+          </Inline>
+          <Inline align="center" gap={6}>
+            <Avatar label="Jules Reed" size={22} />
+            <strong>Jules</strong>
+            <span>Can edit</span>
+          </Inline>
+        </Stack>
+      );
+    case "agent-sidebar":
+    case "project-sidebar": {
+      const people = id === "agent-sidebar";
+      return (
+        <div className="pattern-pane">
+          <Stack gap={4}>
+            <Inline gap={4} align="center">
+              {people ? (
+                <AgentAvatar agent="Kai" label="" size={22} animated={false} />
+              ) : (
+                <Icon name="down" />
+              )}
+              <strong>{people ? "Kai" : "Delivery"}</strong>
+            </Inline>
+            <Inline gap={4} align="center">
+              {people ? (
+                <AgentAvatar agent="Sol" label="" size={22} animated={false} />
+              ) : (
+                <Icon name="check" />
+              )}
+              {people ? "Sol" : "Reviews"}
+            </Inline>
+          </Stack>
+          <Stack gap={8} className="pattern-wide">
+            <strong>{people ? "Release brief" : "Review queue"}</strong>
+            <span className="pattern-text-lines" />
+          </Stack>
+        </div>
+      );
+    }
+    default:
+      return null;
+  }
+}
 
 export function PatternGallery() {
   return (
     <main className="guide-templates template-gallery">
-      <Stack gap={32}>
+      <Stack gap={24}>
         <PageHeader
           title="Patterns"
-          detail="Recommended component combinations for recurring OpenBoa product tasks."
+          detail="Open a pattern to try it with sample data and find the components it uses."
         />
         {recommendedGroups.map((group) => (
           <section
@@ -75,13 +254,10 @@ export function PatternGallery() {
             className="template-gallery-section"
             aria-labelledby={`patterns-${group.id}`}
           >
-            <Stack gap={6} className="template-gallery-heading">
-              <Inline justify="between" align="center" gap={12}>
-                <Heading level={2} id={`patterns-${group.id}`}>
-                  {group.title}
-                </Heading>
-                <Badge tone="neutral">{group.patterns.length} patterns</Badge>
-              </Inline>
+            <Stack gap={4}>
+              <Heading level={2} id={`patterns-${group.id}`}>
+                {group.title}
+              </Heading>
               <Text variant="help">{group.detail}</Text>
             </Stack>
             <div className="template-gallery-board">
@@ -92,45 +268,26 @@ export function PatternGallery() {
                   .split("-")
                   .map((word) => (word[0]?.toUpperCase() ?? "") + word.slice(1))
                   .join(" ");
-                const scopeLabel = fullWidthPatterns.has(id) ? "Workspace" : "Focused panel";
-                const visibleComponents = block.components.slice(0, 4);
-                const extraCount = block.components.length - visibleComponents.length;
                 return (
-                  <article key={id} className="guide-pattern-item" data-pattern={id}>
-                    <Card
-                      variant="raised"
-                      className="guide-pattern-card"
-                      title={title}
-                      description={block.description}
-                      headerAction={
-                        <Badge tone="neutral" variant="soft">
-                          {scopeLabel}
-                        </Badge>
-                      }
-                      action={
-                        <Inline
-                          justify="between"
-                          align="center"
-                          gap={8}
-                          className="guide-pattern-footer"
-                        >
-                          <Text variant="meta">{block.components.length} components</Text>
-                          <Link
-                            className="guide-pattern-trigger"
-                            href={`/patterns/${id}`}
-                            aria-label={`Open ${title}`}
-                          >
-                            Open preview
-                            <Icon name="next" />
-                          </Link>
-                        </Inline>
-                      }
+                  <article
+                    key={id}
+                    className="guide-pattern-item guide-pattern-card"
+                    data-pattern={id}
+                  >
+                    <div className="guide-pattern-preview" aria-hidden="true" inert>
+                      <PatternSample id={id} />
+                    </div>
+                    <Link
+                      className="guide-pattern-link"
+                      href={`/patterns/${id}`}
+                      aria-label={`Open ${title}`}
                     >
-                      <Text variant="meta" className="guide-pattern-summary">
-                        {visibleComponents.join(" · ")}
-                        {extraCount > 0 ? ` · +${extraCount}` : ""}
-                      </Text>
-                    </Card>
+                      <Inline align="center" justify="between" gap={4} wrap={false}>
+                        <Heading level={3}>{title}</Heading>
+                        <Icon name="arrow" />
+                      </Inline>
+                      <Text variant="help">{block.description}</Text>
+                    </Link>
                   </article>
                 );
               })}
@@ -149,7 +306,12 @@ export function PatternGallery() {
               {[
                 ...recipeFamilies.map((family) => ({ id: family.id, title: family.title })),
                 ...studies,
-                dashboard,
+                ...templateGroups.flatMap(({ label, items }) => {
+                  const first = items[0];
+                  return first
+                    ? [{ id: first.id, title: items.length === 1 ? first.title : label }]
+                    : [];
+                }),
               ].map((item) => (
                 <Link key={item.id} className="guide-chip-link" href={`/patterns/${item.id}`}>
                   {item.title}
@@ -210,6 +372,7 @@ export function TemplateFamily({
       <Stack gap={24}>
         <PageHeader
           title={family.title}
+          detail="Try this example with sample data."
           action={
             <Link className="guide-chip-link" href="/patterns">
               All patterns
@@ -231,11 +394,12 @@ export function TemplateFamily({
           className="template-stage template-recipe-preview"
           data-layout="centered"
           data-family={family.id}
-          key={`${recipe.id}:${reset}`}
         >
-          <Card title={recipe.title} description={recipe.detail}>
-            <Preview family={family.id} recipe={recipe} appearance={appearance} />
-          </Card>
+          <CausalShutter mode="dither" triggerKey={`${recipe.id}:${reset}`}>
+            <Card key={`${recipe.id}:${reset}`} title={recipe.title} description={recipe.detail}>
+              <Preview family={family.id} recipe={recipe} appearance={appearance} />
+            </Card>
+          </CausalShutter>
         </div>
         <Stack gap={8}>
           <Heading level={2}>Components used</Heading>

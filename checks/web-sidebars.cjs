@@ -71,7 +71,15 @@ const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/compon
     await root.getByRole("button", { name: "Run history", exact: true }).click();
     await root.getByRole("heading", { name: "Run history", exact: true }).waitFor();
     await root.getByRole("button", { name: "Add project view" }).click();
-    await root.getByText("New view opened in this preview.", { exact: true }).waitFor();
+    const view = root.getByRole("dialog", { name: "New project view" });
+    await view.getByRole("textbox", { name: "View name" }).fill("Evidence review");
+    await view.getByRole("radio", { name: "Sol" }).click();
+    await view.getByRole("button", { name: "Create view" }).click();
+    await root.getByRole("heading", { name: "Evidence review", exact: true }).waitFor();
+    await root.getByRole("button", { name: "Run history", exact: true }).click();
+    await root.getByRole("button", { name: "Evidence review", exact: true }).click();
+    await root.getByText("Check the research register", { exact: true }).waitFor();
+    assert.equal(await root.getByText("Revise the release brief", { exact: true }).count(), 0);
 
     await page.setViewportSize({ width: 390, height: 820 });
     await page.emulateMedia({ colorScheme: "dark" });
@@ -97,13 +105,31 @@ const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/compon
     await drawer.getByRole("button", { name: "Sol", exact: true }).click();
     assert.equal(await drawer.count(), 0);
     await root.getByRole("heading", { name: "Sol", exact: true }).waitFor();
+    await trigger.click();
+    await drawer.getByRole("button", { name: "New task" }).click();
+    const task = root.getByRole("dialog", { name: "New task for Sol" });
+    await task.getByRole("textbox", { name: "Task title" }).fill("Review the appendix");
+    await task.getByRole("textbox", { name: "Expected result" }).fill("List missing citations.");
+    await task.getByRole("button", { name: "Create task" }).click();
+    assert.equal(await drawer.count(), 0);
+    const openTask = root.getByRole("button", { name: "Open Review the appendix" });
+    await openTask.click();
+    const edit = root.getByRole("dialog", { name: "Edit task for Sol" });
+    await edit.getByRole("textbox", { name: "Expected result" }).fill("List unresolved sources.");
+    await edit.getByRole("button", { name: "Save changes" }).click();
+    await trigger.click();
+    await drawer.getByRole("button", { name: /^Kai\b/ }).click();
+    assert.equal(await openTask.count(), 0);
+    await trigger.click();
+    await drawer.getByRole("button", { name: "Sol", exact: true }).click();
+    await root.getByText("List unresolved sources.", { exact: true }).waitFor();
     assert.deepEqual(errors, []);
 
     await page.close();
     console.log(
       JSON.stringify({
-        desktop: ["rail", "active destination", "end edge", "search", "old props"],
-        narrow: ["modal focus", "Escape", "backdrop", "destination"],
+        desktop: ["rail", "active destination", "end edge", "search", "saved owner view"],
+        narrow: ["modal focus", "Escape", "backdrop", "destination", "scoped task edits"],
         pageErrors: errors,
       }),
     );

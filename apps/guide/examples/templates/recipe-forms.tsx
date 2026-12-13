@@ -9,19 +9,19 @@ const forms = {
     fields: ["Your feedback"],
     notes: "Your feedback",
     action: "Send feedback",
-    success: "Feedback received.",
+    success: "Feedback prepared.",
   },
   issue: {
     fields: ["Summary", "Steps to reproduce"],
     notes: "Steps to reproduce",
     choice: { label: "Severity", values: ["Minor", "Blocking"] },
     action: "Submit report",
-    success: "Problem report received.",
+    success: "Problem report prepared.",
   },
   shipping: {
     fields: ["Recipient", "Street address", "Postal code"],
     action: "Save address",
-    success: "Shipping address saved.",
+    success: "Address saved in this preview.",
   },
   invite: {
     fields: ["Work email"],
@@ -39,7 +39,7 @@ const forms = {
     fields: ["View name"],
     choice: { label: "Visibility", values: ["Private", "Workspace"] },
     action: "Create view",
-    success: "View created.",
+    success: "View created in this preview.",
   },
 } satisfies Record<
   string,
@@ -59,7 +59,6 @@ export function SampleForm({ id }: { id: keyof typeof forms }) {
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        event.currentTarget.reset();
         setSaved(true);
       }}
       onChange={() => setSaved(false)}
@@ -82,6 +81,7 @@ export function SampleForm({ id }: { id: keyof typeof forms }) {
             label={form.choice.label}
             options={options(...form.choice.values)}
             defaultValue={form.choice.values[0]}
+            onValueChange={() => setSaved(false)}
           />
         )}
         <Y.Inline>
@@ -94,9 +94,12 @@ export function SampleForm({ id }: { id: keyof typeof forms }) {
 }
 
 function TransferRecipe({ id }: { id: "payout" | "transfer" }) {
-  const [value, setValue] = useState(50);
+  const [value, setValue] = useState("50");
+  const [destination, setDestination] = useState("Operating account");
   const [saved, setSaved] = useState(false);
   const isPayout = id === "payout";
+  const amount = Number(value);
+  const valid = amount >= 5 && amount <= 1000 && amount % 5 === 0;
   return (
     <Y.Stack gap={16}>
       <Y.TextField
@@ -105,9 +108,10 @@ function TransferRecipe({ id }: { id: "payout" | "transfer" }) {
         min={5}
         max={1000}
         step={5}
-        value={String(value)}
+        value={value}
+        help="Enter $5 to $1,000 in steps of $5."
         onChange={(event) => {
-          setValue(Number(event.target.value) || 0);
+          setValue(event.target.value);
           setSaved(false);
         }}
       />
@@ -115,17 +119,22 @@ function TransferRecipe({ id }: { id: "payout" | "transfer" }) {
         <Y.Select
           label="Destination"
           options={options("Operating account", "Reserve account")}
-          defaultValue="Operating account"
-          onValueChange={() => setSaved(false)}
+          value={destination}
+          onValueChange={(next) => {
+            setDestination(next);
+            setSaved(false);
+          }}
         />
       )}
       <Y.Inline>
-        <Y.Button disabled={saved} onClick={() => setSaved(true)}>
+        <Y.Button disabled={!valid || saved} onClick={() => setSaved(true)}>
           {isPayout ? "Save threshold" : "Preview transfer"}
         </Y.Button>
         {saved && (
           <Y.Status tone="success">
-            {isPayout ? "Threshold saved." : "Transfer ready for review."}
+            {isPayout
+              ? `Preview threshold · ${amount}`
+              : `Transfer draft · ${amount} to ${destination}`}
           </Y.Status>
         )}
       </Y.Inline>
@@ -177,11 +186,11 @@ function AppointmentRecipe() {
       />
       <Y.Inline>
         <Y.Button disabled={!selected || saved} onClick={() => setSaved(true)}>
-          Book appointment
+          Preview appointment
         </Y.Button>
         {saved && (
           <Y.Status tone="success">
-            Reserved for {date} at {selected}.
+            Draft appointment · {date} at {selected}
           </Y.Status>
         )}
       </Y.Inline>
@@ -230,14 +239,10 @@ export function FormRecipe({ recipe }: { recipe: Recipe }) {
     case "upload-file":
       return (
         <Y.Stack gap={12}>
-          <Y.FileDrop
-            label="Choose a file"
-            onFiles={setFiles}
-            progress={files.length ? 1 : undefined}
-          />
+          <Y.FileDrop label="Choose a file" onFiles={setFiles} />
           {files.map((file) => (
             <Y.Text key={file.name} variant="help" role="status">
-              {file.name} ready
+              {file.name} · Selected locally
             </Y.Text>
           ))}
         </Y.Stack>

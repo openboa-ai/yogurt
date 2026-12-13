@@ -3,7 +3,7 @@
   "name": "command-bar",
   "type": "registry:ui",
   "title": "CommandBar",
-  "description": "Bottom-anchored non-overlapping monochrome executive command capsule with mode switching and shortcut trigger.",
+  "description": "Apply a named operation to the selected work.",
   "files": [
     {
       "path": "ui/command-bar.tsx",

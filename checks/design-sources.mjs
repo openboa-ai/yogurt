@@ -22,6 +22,17 @@ const kit = fileURLToPath(new URL("../", import.meta.url));
 const read = (path) => readFileSync(path, "utf8");
 const json = (path) => JSON.parse(read(join(kit, path)));
 
+test("the plugin recognizes the SDK and pattern format shipped together", () => {
+  const manifest = json("package.json");
+  const format = json("catalog/patterns.json").formatVersion;
+  const plugin = json("plugins/yogurt/compatibility.json");
+  assert.equal(plugin.sdk, manifest.name);
+  assert.ok(
+    plugin.catalogs[format]?.includes(manifest.version),
+    `Verify the packed SDK with the plugin before declaring support for ${manifest.version} and pattern format ${format}.`,
+  );
+});
+
 test("the selection index covers the component and block catalogs by entry ID", () => {
   const entries = [...json("catalog/components.json"), ...json("catalog/blocks.json")];
   const ids = new Set(entries.map(({ id }) => id));

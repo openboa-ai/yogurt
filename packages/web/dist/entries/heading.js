@@ -1,7 +1,7 @@
 "use client";
 import {
   Heading
-} from "../shared/chunk-BT72AIN7.js";
+} from "../shared/chunk-FVLOSTPX.js";
 export {
   Heading
 };

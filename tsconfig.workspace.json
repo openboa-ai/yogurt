@@ -44,6 +44,7 @@
     }
   },
   "include": [
+    "checks/fixtures/agent-mesh-types.tsx",
     "packages/recipes/**/*.ts",
     "packages/recipes/**/*.tsx",
     "apps/guide/**/*.ts",

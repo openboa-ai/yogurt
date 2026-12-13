@@ -1,65 +1,71 @@
 import * as Y from "@openboa/yogurt";
-import { useEffect, useRef, useState } from "react";
+import { type ReactElement, useEffect, useRef, useState } from "react";
 import { NavigationPreview } from "./navigation";
 import pairingPreview from "./pairing-preview.svg";
 import { SampleForm } from "./recipe-forms";
 import type { Recipe } from "./recipes";
 import { ComposeStudy, TypeStudy } from "./studies";
 
-const emptyStates: Record<string, [string, string, string]> = {
-  "no-members": [
-    "Your team is empty",
-    "Invite a teammate to share this workspace.",
-    "Invite a teammate",
-  ],
-  "no-bank": [
-    "No account connected",
-    "Connect an account to receive payments.",
-    "Connect an account",
-  ],
-  "no-release": [
-    "No releases yet",
-    "Start a draft for the first version in this catalog.",
-    "Start a release",
-  ],
-  "no-catalog": [
-    "Nothing saved",
-    "Browse the catalog and save a collection for later.",
-    "Browse collections",
-  ],
-  "not-found": [
-    "This page is unavailable",
-    "The page may have moved or the address may have changed.",
-    "Return to workspace",
-  ],
-};
-
-function EmptyStateRecipe({ id, empty }: { id: string; empty: readonly [string, string, string] }) {
-  const [active, setActive] = useState(false);
-  if (!active) {
-    return (
-      <Y.EmptyResult
-        title={empty[0]}
-        action={<Y.Button onClick={() => setActive(true)}>{empty[2]}</Y.Button>}
-      >
-        {empty[1]}
-      </Y.EmptyResult>
-    );
-  }
-  if (id === "no-members") return <SampleForm id="invite" />;
+function AccountChoice() {
+  const [account, setAccount] = useState("");
   return (
-    <Y.EmptyResult
-      title="Next step ready"
-      action={
-        <Y.Button emphasis="quiet" onClick={() => setActive(false)}>
-          Back
-        </Y.Button>
-      }
-    >
-      {empty[2]} in the sample workspace.
-    </Y.EmptyResult>
+    <Y.RadioGroup
+      label="Choose a receiving account"
+      options={[
+        { id: "operating", label: "Operating account" },
+        { id: "reserve", label: "Reserve account" },
+      ]}
+      value={account}
+      onValueChange={setAccount}
+      help="This preview uses sample accounts. It cannot connect to a bank."
+    />
   );
 }
+
+interface EmptyState {
+  readonly title: string;
+  readonly detail: string;
+  readonly action: string;
+  readonly next: ReactElement;
+}
+
+const emptyStates: Record<string, EmptyState> = {
+  "no-members": {
+    title: "Your team is empty",
+    detail: "Invite a teammate to share this workspace.",
+    action: "Invite a teammate",
+    next: <SampleForm id="invite" />,
+  },
+  "no-bank": {
+    title: "No account connected",
+    detail: "Connect an account to receive payments.",
+    action: "Connect an account",
+    next: <AccountChoice />,
+  },
+  "no-release": {
+    title: "No releases yet",
+    detail: "Start a draft for the first version in this catalog.",
+    action: "Start a release",
+    next: (
+      <Y.Stack gap={12}>
+        <Y.TextField label="Version" placeholder="1.0" />
+        <Y.Textarea label="Release notes" help="This draft stays in the preview." />
+      </Y.Stack>
+    ),
+  },
+  "no-catalog": {
+    title: "Nothing saved",
+    detail: "Browse the catalog and save a collection for later.",
+    action: "Browse collections",
+    next: (
+      <Y.Stack gap={12}>
+        <Y.Text>Choose collections to keep in this preview.</Y.Text>
+        <Y.Checkbox label="Field recordings" />
+        <Y.Checkbox label="Studio sessions" />
+      </Y.Stack>
+    ),
+  },
+};
 
 function NoticeStateRecipe({ id }: { id: "alert" | "milestone" }) {
   const [active, setActive] = useState(false);
@@ -100,14 +106,19 @@ function TimedStateRecipe({ mode }: { mode: "loading-card" | "syncing" }) {
   }
 
   if (mode === "syncing") {
-    const label = active ? "Syncing changes" : synced ? "Changes synced" : "Ready to sync";
-    const value = active ? undefined : synced ? 100 : 0;
     return (
       <Y.Stack gap={12}>
-        <Y.Progress label={label} value={value} />
+        {active || synced ? (
+          <Y.Progress
+            label={active ? "Syncing sample changes" : "Sample sync complete"}
+            value={active ? undefined : 100}
+          />
+        ) : (
+          <Y.Text variant="help">Ready to sync</Y.Text>
+        )}
         <Y.Inline>
           <Y.Button pending={active} onClick={run}>
-            Sync now
+            Preview sync
           </Y.Button>
         </Y.Inline>
       </Y.Stack>
@@ -126,7 +137,7 @@ function TimedStateRecipe({ mode }: { mode: "loading-card" | "syncing" }) {
       )}
       <Y.Inline>
         <Y.Button emphasis="soft" pending={active} onClick={run}>
-          Reload workspace
+          Preview reload
         </Y.Button>
       </Y.Inline>
     </Y.Stack>
@@ -140,18 +151,35 @@ export function StateRecipe({ recipe }: { recipe: Recipe }) {
   const [position, setPosition] = useState(45);
   const empty = emptyStates[id];
 
-  if (empty) return <EmptyStateRecipe id={id} empty={empty} />;
+  if (empty) {
+    return active ? (
+      empty.next
+    ) : (
+      <Y.EmptyResult
+        title={empty.title}
+        action={<Y.Button onClick={() => setActive(true)}>{empty.action}</Y.Button>}
+      >
+        {empty.detail}
+      </Y.EmptyResult>
+    );
+  }
 
   switch (id) {
+    case "not-found":
+      return (
+        <Y.EmptyResult
+          title="This page is unavailable"
+          action={<Y.Link href="/examples/sourdough">Return to workspace</Y.Link>}
+        >
+          The page may have moved or the address may have changed.
+        </Y.EmptyResult>
+      );
     case "workspace":
       return (
         <Y.Stack gap={12}>
-          <Y.Text>Studio workspace · 3 open reviews</Y.Text>
+          <Y.Text>Studio workspace</Y.Text>
           <Y.Inline>
-            <Y.Button disabled={active} onClick={() => setActive(true)}>
-              Open workspace
-            </Y.Button>
-            {active && <Y.Status tone="success">Workspace opened.</Y.Status>}
+            <Y.Link href="/examples/sourdough">Open workspace</Y.Link>
           </Y.Inline>
         </Y.Stack>
       );
@@ -162,16 +190,17 @@ export function StateRecipe({ recipe }: { recipe: Recipe }) {
             <Y.Button disabled={active} onClick={() => setOpen(true)}>
               Review activation
             </Y.Button>
-            {active && <Y.Status tone="success">Agent active.</Y.Status>}
+            {active && <Y.Status>Sample request recorded. Activation unconfirmed.</Y.Status>}
           </Y.Inline>
           <Y.ConfirmDialog
             decision={{
               id: "activate",
               revision: "1",
               title: "Activate review agent?",
-              consequence: "The sample agent will monitor the preview queue.",
+              consequence:
+                "The agent could read the preview queue. Publishing would still require your approval.",
               available: true,
-              confirmLabel: "Activate agent",
+              confirmLabel: "Request activation",
             }}
             open={open}
             onOpenChange={setOpen}
@@ -185,13 +214,15 @@ export function StateRecipe({ recipe }: { recipe: Recipe }) {
     case "loading":
       return (
         <Y.Stack gap={12}>
-          {active ? (
-            <Y.List label="Loaded records">
-              <Y.ListRow title="Release review" description="Updated today" />
-            </Y.List>
-          ) : (
-            <Y.Skeleton label="Loading records" lines={3} />
-          )}
+          <Y.CausalShutter mode="dither" triggerKey={Number(active)}>
+            {active ? (
+              <Y.List label="Loaded records">
+                <Y.ListRow title="Release review" description="Updated today" />
+              </Y.List>
+            ) : (
+              <Y.Skeleton label="Loading records" lines={3} />
+            )}
+          </Y.CausalShutter>
           <Y.Inline>
             <Y.Button emphasis="soft" onClick={() => setActive(!active)}>
               {active ? "Show loading state" : "Show records"}
@@ -220,7 +251,7 @@ export function StateRecipe({ recipe }: { recipe: Recipe }) {
         <Y.Stack gap={12}>
           <Y.Switch label="Unlock entry" checked={active} onCheckedChange={setActive} />
           <Y.Status tone={active ? "warning" : "success"}>
-            {active ? "Entry unlocked" : "Entry secured"}
+            {active ? "Preview unlocked" : "Preview secured"}
           </Y.Status>
         </Y.Stack>
       );

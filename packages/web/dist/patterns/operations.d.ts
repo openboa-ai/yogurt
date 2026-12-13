@@ -54,15 +54,24 @@ export interface WorkEventRecord {
     detail?: string;
     time?: string;
     dateTime?: string;
+    /** A trace reference for a log entry without a timestamp. */
+    reference?: string;
     state?: keyof typeof eventStates;
 }
-export declare function WorkEvent({ event, onOpen, inlineMeta, actions, hideStateBadge, }: {
+interface WorkEventProps {
     event: WorkEventRecord;
+    variant?: "log";
+    actor?: {
+        readonly name: string;
+        readonly avatar?: ReactNode;
+    };
     onOpen?: (id: string) => void;
     inlineMeta?: ReactNode;
     actions?: ReactNode;
     hideStateBadge?: boolean;
-}): import("react/jsx-runtime").JSX.Element;
+}
+/** Use log rows for attributed changes. Hosts supply identity, time and available actions. */
+export declare function WorkEvent(props: WorkEventProps): import("react/jsx-runtime").JSX.Element;
 declare const routineStates: {
     scheduled: {
         label: string;

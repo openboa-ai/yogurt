@@ -56,7 +56,7 @@ const patternControls = {
   "project-settings": ["switch", "Send a digest"],
   "collection-browser": ["searchbox", "Find a view"],
   "decision-review": ["button", "Archive review"],
-  "conversation-panel": ["textbox", "Message"],
+  "work-direction": ["textbox", "Inclusion rule"],
   "agent-workspace": ["region", "Agent workspace"],
   "project-workspace": ["region", "Project workspace"],
   "operations-library": ["searchbox", "Search operations"],
@@ -309,6 +309,7 @@ async function checkGuide(browser, width) {
       ["/docs/index.html", "/adoption", "Use yogurt in a project"],
       ["/examples/basic-controls/index.html", "/tokens#controls", "Tokens"],
       ["/templates", "/patterns", "Patterns"],
+      ["/patterns/conversation-panel", "/patterns/work-direction", "WorkDirection"],
       ["/components/project-settings", "/patterns/project-settings", "ProjectSettings"],
       ["/examples/signature/index.html", "/#wordmark-study", "Yogurt"],
     ]) {
@@ -355,6 +356,22 @@ async function checkGuide(browser, width) {
         await heading(block.name).waitFor();
         const [role, name] = patternControls[block.id];
         await preview.getByRole(role, { name, exact: true }).waitFor();
+        assert.equal(
+          await preview
+            .locator(".yg-composer, .yg-transcript, .yg-message, .yg-thread-row")
+            .count(),
+          0,
+          `${block.id} must open on the work`,
+        );
+        assert.equal(
+          await preview
+            .getByRole("button", {
+              name: /^(?:New (?:conversation|thread|chat)|Open .+ thread|Conversation)$/i,
+            })
+            .count(),
+          0,
+          `${block.id} must have no secondary chat action`,
+        );
         assert(
           await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
           block.id,

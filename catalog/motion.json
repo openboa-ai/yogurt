@@ -326,7 +326,7 @@
   },
   {
     "id": "agent-mesh",
-    "treatment": "Ignite incident filaments and connected peers smoothly on hover or selection while dimming unrelated agents without shifting layout.",
+    "treatment": "Keep each identity in place. In pulse, show directional Bayer movement on host-active connections. Hover and selection reveal related paths without starting a transfer. Preserve direction in text with reduced motion.",
     "role": "Composition"
   },
   {
@@ -447,7 +447,7 @@
   {
     "id": "execution-timeline",
     "role": "Outcome",
-    "treatment": "Append observed steps in order. Resolve newly disclosed descriptions while keeping output and errors readable. Hold HonestRealityTray still on stream loss."
+    "treatment": "Append observed steps in order. In compact WorkEvent rows, resolve changed titles optically. Keep live logs, selected text, time, author, output, errors and actions stable."
   },
   {
     "id": "provenance-badge",
@@ -485,18 +485,18 @@
     "role": "Composition"
   },
   {
-    "id": "conversation-panel",
-    "treatment": "Reuse composer, transcript and reading-anchor behavior so new output never pulls a reader away from older messages.",
+    "id": "work-direction",
+    "treatment": "Keep the active edit immediately readable. Hold the draft in place when an observation changes and resolve only the updated scope or receipt.",
     "role": "Composition"
   },
   {
     "id": "agent-workspace",
-    "treatment": "Use each active agent's current eye state and compose the workspace with the anchored inspector and its own thread context.",
+    "treatment": "Open on observed work. Keep attribution, reading position and drafts stable across new events. Reveal the selected agent’s work and evidence in place.",
     "role": "Composition"
   },
   {
     "id": "project-workspace",
-    "treatment": "Retain the chosen project, conversations and focus across navigation. Scope travel to the preview or navigation layer.",
+    "treatment": "Retain project, work, sources and drafts across navigation. Limit movement to the changed view.",
     "role": "Composition"
   },
   {
