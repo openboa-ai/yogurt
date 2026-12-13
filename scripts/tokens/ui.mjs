@@ -5,7 +5,7 @@ import { bayerThreshold } from "../../packages/web/src/foundation/bayer.ts";
 function edgeMask(axis, steps) {
   const across = axis !== "block";
   const wave = axis === "wave";
-  const lanes = wave ? 8 : 4;
+  const lanes = 4;
   const stop = axis === "inline" ? 16 : 0;
   const extent = steps + 2 * stop;
   const size = across ? `${extent} ${lanes}` : `${lanes} ${extent}`;
@@ -16,8 +16,8 @@ function edgeMask(axis, steps) {
     const fraction = (step + 0.5) / steps;
     const coverage = axis === "band" ? 1 - Math.abs(2 * fraction - 1) : 1 - fraction;
     for (let lane = 0; lane < lanes; lane++) {
-      // Let neighboring rows crest at slightly different columns on a fixed lattice.
-      const density = wave ? 0.5 + 0.32 * Math.cos(2 * Math.PI * fraction - 0.32 * lane) : coverage;
+      // Only the positive half-wave paints. Its opposite phase never doubles the ink.
+      const density = wave ? 0.4 * Math.cos(2 * Math.PI * fraction - 0.2 * lane) : coverage;
       if (bayerThreshold(lane, step) >= density) continue;
       const point = across ? `${step + stop} ${lane}` : `${lane} ${step}`;
       path += `M${point}h1v1h-1Z`;

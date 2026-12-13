@@ -129,7 +129,7 @@ body {
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
 }
-.specimen-loading { display: grid; }
+.specimen-loading { display: grid; inline-size: fit-content; max-inline-size: 100%; }
 .specimen-loading > * { grid-area: 1 / 1; align-self: center; }
 .specimen-loading[aria-busy="true"] .specimen-records { visibility: hidden; }
 

@@ -30,6 +30,35 @@ const fixtureBundle = buildSync({
   loader: { ".css": "empty", ".module.css": "empty" },
 }).outputFiles[0].text;
 
+async function checkSkeletonSpace(skeleton) {
+  const footprint = await skeleton.evaluate(async (line) => {
+    const first = getComputedStyle(line, "::before");
+    const second = getComputedStyle(line, "::after");
+    const image = new Image();
+    image.src = first.maskImage.slice(5, -2);
+    await image.decode();
+    const offset = parseFloat(second.maskPosition) - parseFloat(first.maskPosition);
+    const canvas = document.createElement("canvas");
+    canvas.width = 2 * offset;
+    canvas.height = line.clientHeight;
+    const ctx = canvas.getContext("2d");
+    // Paint a full repeat at half alpha so any shared pixels stand out.
+    ctx.globalAlpha = 0.5;
+    for (const x of [0, -offset, offset]) {
+      ctx.drawImage(image, x, parseFloat(first.top), canvas.width, parseFloat(first.height));
+    }
+    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const alpha = data.filter((_, index) => index % 4 === 3);
+    return {
+      sameMask: first.maskImage === second.maskImage,
+      overlap: alpha.some((value) => value > 128),
+      coverage: alpha.filter(Boolean).length / alpha.length,
+    };
+  });
+  assert(footprint.sameMask && !footprint.overlap);
+  assert(footprint.coverage > 0 && footprint.coverage <= 0.25);
+}
+
 async function checkDisclosureFrames(control, reduced) {
   const samples = await control.evaluate(async (root, reduce) => {
     const frame = () => new Promise(requestAnimationFrame);
@@ -337,6 +366,7 @@ async function checkDisclosureInk(control) {
         .locator('.specimen[data-component="skeleton"] .yg-skeleton span')
         .first();
       await skeleton.waitFor({ state: "visible" });
+      await checkSkeletonSpace(skeleton);
       const pulse = await skeleton.evaluate((line) => {
         const read = (part) => getComputedStyle(line, part);
         const animations = line.getAnimations({ subtree: true });

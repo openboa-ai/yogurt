@@ -1895,6 +1895,7 @@
   }
   .yg-skeleton {
     display: grid;
+    grid-template-columns: min(100%, 32ch);
     gap: var(--boa-space-8);
   }
   .yg-skeleton span {
@@ -1906,17 +1907,22 @@
   .yg-skeleton span:nth-child(3n+2) { width: 88%; }
   .yg-skeleton span:last-child { width: 64%; }
   @media (forced-colors: none) {
+    .yg-skeleton span { --yg-line-tile: calc(4 * var(--yg-cell-detail)); }
+    .yg-skeleton span:nth-child(3n+2) { --yg-line-offset: calc(-2 * var(--yg-line-tile)); }
+    .yg-skeleton span:nth-child(3n) { --yg-line-offset: var(--yg-line-tile); }
     .yg-skeleton span::before,
     .yg-skeleton span::after {
       content: "";
       position: absolute;
-      inset: 0;
+      inset: var(--yg-cell-detail) 0;
       background: var(--yg-text);
-      mask: var(--yg-bayer-line) 0 0 / auto calc(8 * var(--yg-cell-detail)) repeat;
-      opacity: .1;
+      mask: var(--yg-bayer-line) var(--yg-line-offset, 0px) 0 / auto var(--yg-line-tile) repeat-x;
+      opacity: .12;
     }
-    /* Offset the second half-cycle by eight whole Bayer tiles. */
-    .yg-skeleton span::after { mask-position: calc(32 * var(--yg-cell-detail)) 0; }
+    /* Half a wavelength keeps the two sets of cells disjoint. */
+    .yg-skeleton span::after {
+      mask-position: calc(var(--yg-line-offset, 0px) + 8 * var(--yg-line-tile)) 0;
+    }
     .yg-skeleton span:dir(rtl) { transform: scaleX(-1); }
   }
   @media (forced-colors: active) {

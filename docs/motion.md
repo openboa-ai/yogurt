@@ -49,7 +49,7 @@ Choose the smallest area whose meaning or paint changed. Keep the input response
 | A preview changes | Use a single Bayer pass for a replacement surface. Resolve changed titles and descriptions optically in a retained preview. | Streaming updates keep the existing surface and focus. |
 | A switch changes | A press extends the thumb slightly. On release, the Bayer edge and thumb follow the same curve in either direction. | The label and hit area stay fixed. The track settles to a uniform off or on fill. |
 | Work is pending | Open the optical point into `−`, `+` and `*` inside one cell. Use the same gesture for a busy field, an action, a running step and a streaming reply. | The label baseline and the reserved space. Stop the loop on pause, completion or failure. |
-| A placeholder is visible | Let Bayer density rise and fall in place. Offset adjacent lines slightly. Leave the gaps transparent, with no solid base, traveling highlight or glyphs. Hold the pattern still in reduced motion. Resolve the incoming text optically when it arrives. | Line lengths and gaps between lines. |
+| A placeholder is visible | Fit the placeholder to the expected text measure. Reserve the full line box and leave at least three quarters of it transparent. Let separate clusters of Bayer cells pulse in place, each cell belonging to just one phase. Offset adjacent lines slightly. Omit the solid base, traveling highlight and glyphs. Hold the pattern still in reduced motion. Resolve the incoming text optically when it arrives. | Line lengths and gaps between lines. |
 | Progress is known | Keep the ordered cells inside the trailing edge of the reported fill. For segmented progress, texture the current segment. | The native value, readable label, empty track and completed fill. |
 | Progress is unknown | Move a small Bayer band along the track. In reduced motion the band rests at the center. | The track bounds. Omit the percentage and native value. |
 | A day, toggle or action changes state | Pass a short band through the changing surface once. | Keep the text, surrounding gutter and keyboard target clear. Hover and idle states have no pass. |
@@ -91,7 +91,7 @@ Exercise the public control inside the target screen with the real input sequenc
 
 - Change a selection. Verify that the resulting text still resolves after the initiating input event. Keep the current accessible status separate from the moving ink.
 - Advance the caret through an OTP field. Check the active slot and the closing distance between slots during confirmation.
-- Watch a skeleton through a full cycle. Adjacent regions must gain and lose density while the cell grid and line bounds stay fixed. Check that the pattern stops when content replaces it.
+- Watch a skeleton through a full cycle. Adjacent regions must gain and lose density while the cell grid and line bounds stay fixed. Check the combined footprint of both phases across a full repeat. Check that the pattern stops when content replaces it.
 
 At normal speed, reverse the change before it finishes. The first frame after reversal should follow the visible position. Make another choice and check that the final indicator, content and accessible selection agree with the latest choice. A canceled press must produce no action. With reduced motion, remove travel and repetition while retaining immediate feedback, focus and the result.
 

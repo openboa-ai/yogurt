@@ -454,8 +454,8 @@
   }
 
   @keyframes yg-skeleton-breathe {
-    from { opacity: .02; }
-    to { opacity: .18; }
+    from { opacity: .04; }
+    to { opacity: .2; }
   }
   @keyframes yg-placeholder-pass {
     from { mask-position: calc(-16 * var(--yg-cell-control)) 0; }

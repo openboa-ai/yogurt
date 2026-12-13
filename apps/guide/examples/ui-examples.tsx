@@ -1000,18 +1000,20 @@ function ProgressExample() {
 function SkeletonExample({ variation }: { variation: boolean }) {
   const [show, setShow] = useState(false);
   const ready = useDeferredValue(show);
-  const lines = variation ? 3 : 2;
+  const visible = records
+    .slice(0, variation ? 3 : 2)
+    .sort((a, b) => b.title.length - a.title.length);
   return (
     <Y.Stack>
       <div className="specimen-loading" aria-busy={!ready}>
         <Y.CausalShutter className="specimen-records" triggerKey={Number(ready)}>
           <Y.Stack gap={2}>
-            {records.slice(0, lines).map((record) => (
+            {visible.map((record) => (
               <Y.Text key={record.id}>{record.title}</Y.Text>
             ))}
           </Y.Stack>
         </Y.CausalShutter>
-        {!ready && <Y.Skeleton lines={lines} />}
+        {!ready && <Y.Skeleton lines={visible.length} />}
       </div>
       <Y.Switch label="Show records" checked={show} onCheckedChange={setShow} />
     </Y.Stack>
