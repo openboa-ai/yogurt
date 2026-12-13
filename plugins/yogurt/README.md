@@ -27,6 +27,8 @@ For autonomous work, start with the installed `DESIGN.md` and `docs/workspace-pa
 
 Run the resolver with `--agent-guide` in place of `--lookup` to print the pinned instruction index. Add that section to the project's own `AGENTS.md` to make rules, patterns and common bindings available during ordinary UI work. Run it again after changing the SDK pin. The command prints the section for review and does not edit repository files.
 
+The instruction index includes autonomous work guidance when the installed catalog offers the `work-direction` block. It resolves component imports against the same project. Use the handoff procedure in `docs/using-yogurt.md` when present. With an earlier pin, follow the installed task map, check the public imports and test the existing host edits after upgrading. A version label alone cannot distinguish two SDK commits.
+
 ## Issue routing
 
 The product may set the `product` and `sdk` keys under `issueRouting` in `yogurt.config.json`. Each value is an `owner/repository` on GitHub.com. An unbound workflow provides a draft.

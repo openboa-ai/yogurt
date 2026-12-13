@@ -13,6 +13,8 @@ For autonomous work, read the installed `DESIGN.md` and `docs/workspace-patterns
 
 Place one attributed log across the full width under the work. Scale each avatar with available space and team size. Keep agent search on demand and omit a second roster. Add a network only if a relationship helps explain the work. Put direction on the affected object. Keep direct edits distinct from proposed changes and exclusions. Interrupt only for a decision the host says requires a person.
 
+Before recommending a layout, use the installed `docs/screen-composition.md` Studio screen review where present. Walk from the result to its dated evidence, change one value, then return through another person. Check the same hierarchy with one person and a large group. Keep the host’s nouns, permissions and facts. Studio sample roles, dates and counts belong only to the example.
+
 For changing content, follow the motion defaults in the installed `docs/motion.md` when available. Apply Optical to changed text, Bayer to changing fills and Geometry to layout. Preserve the organic avatar body as props change. Identify the anchor that must remain still.
 
 For reusable motion components, read the installed `catalog/motion-components.json` when present and resolve only relevant `motion-` IDs. Web availability does not imply Native support.

@@ -13,7 +13,11 @@ Start with what the person needs to do and identify the target from the consumer
 
 For autonomous work, follow the installed `DESIGN.md` and `docs/workspace-patterns.md` when available. Selecting an agent opens their work. Exclude chat routes, thread lists and composers from every pane, including secondary actions. Resolve `execution-timeline` for attributed `WorkEvent` rows and `agent-mesh` for relationships. Check the pin for the `log` and `pulse` variants. Bind stable identities and evidence. Pulse only observed transfers and keep unavailable activity explicitly unknown.
 
+Use the work overview example in the installed `docs/using-yogurt.md` when present. For older pins, resolve the same task against the installed catalog and report any missing capability. Bind the node to the current person's work and each event to its own observed revision. Preserve the selected record, draft, focus and return path through updates. Derive task status and active links from the same observations. Never infer completion from a timer.
+
 Use `yogurt list` to check for `work-direction` before installing that block. Bind the draft to the object and revision, reject stale saves and show host proposals and exclusions separately. Keep unrelated work available while one action needs a decision.
+
+Keep the transition owner mounted while replacing the work it presents. Key the transition to the visible revision. Give each incoming log entry a stable slot, preserve the original accessible text and leave the input hit area intact. Exercise the composed screen with a real selection change, including a return to the previous view.
 
 Apply the installed `docs/motion.md` defaults to the composed screen and any interactive preview. Use Optical for changed text, Bayer for changing fills and Geometry for layout. Keep input and accessible state current. Exercise the triggering event and inspect intermediate frames in the target renderer before reporting the transition as working.
 
