@@ -1062,8 +1062,12 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
                   onPinSource={(_p, _s, next) => setPinned(next)}
                 />
                 <ArtifactLibrary
-                  artifacts={[{ id: "a1", name: "Spec", kind: "page", detail: "Today", pinned,
-                    preview: <Text as="p">{pinned ? "Updated today" : "Updated"}</Text> }]}
+                  artifacts={[
+                    { id: "a1", name: "Spec", kind: "page", detail: "Today", pinned,
+                      preview: <Text as="p">{pinned ? "Updated today" : "Updated"}</Text> },
+                    { id: "a2", name: "Copy", kind: "page", detail: "Updated today" },
+                    { id: "a3", name: "Report", kind: "page", preview: <Button>Inspect report</Button> },
+                  ]}
                   selectedId={artId}
                   onOpen={setArtId}
                   onPinChange={(_id, next) => setPinned(next)}
@@ -1138,13 +1142,9 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
           .count(),
         1,
       );
-      await page.locator(".yg-artifact-library .yg-resource-row button[aria-pressed]").click();
-      assert.equal(
-        await page
-          .locator(".yg-artifact-library .yg-resource-row button[aria-pressed]")
-          .getAttribute("aria-pressed"),
-        "true",
-      );
+      const pinSpec = page.getByRole("button", { name: "Pin Spec", exact: true });
+      await pinSpec.click();
+      assert.equal(await pinSpec.getAttribute("aria-pressed"), "true");
 
       // Reduced motion 0s check on animated Phase 2 controls
       const rm = await page.evaluate(() => ({
@@ -1173,7 +1173,7 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
       const changes = await preview.evaluate(async (node) => {
         const pin = node
           .closest(".yg-artifact-library")
-          .querySelector(".yg-resource-row button[aria-pressed]");
+          .querySelector('button[aria-label="Pin Spec"]');
         const frames = [];
         for (let i = 0; i < 2; i++) {
           pin.click();
@@ -1189,6 +1189,27 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
         ["Updated", false],
         ["Updated today", false],
       ]);
+      // Equal fallback text stays still. A custom control must never become optical ink.
+      const openPreview = (name) =>
+        page
+          .getByRole("button", { name: `Open ${name}, Page`, exact: true })
+          .evaluate(async (button) => {
+            button.click();
+            await Promise.resolve();
+            const region = button
+              .closest(".yg-artifact-library")
+              .querySelector(".yg-artifact-preview");
+            return {
+              label: region.getAttribute("aria-label"),
+              sweeps: region.querySelectorAll(".yg-shutter-veil").length,
+            };
+          });
+      assert.deepEqual(await openPreview("Copy"), { label: "Copy preview", sweeps: 1 });
+      await preview.getByText("Updated today", { exact: true }).waitFor();
+      assert.deepEqual(await openPreview("Report"), { label: "Report preview", sweeps: 1 });
+      const inspect = preview.getByRole("button", { name: "Inspect report" });
+      assert(await inspect.evaluate((button) => !button.closest(".yg-causal-shutter")));
+      assert.deepEqual(await openPreview("Spec"), { label: "Spec preview", sweeps: 2 });
       assert.deepEqual(errors, [], `Console/page errors in extra coverage: ${errors.join("; ")}`);
       console.log("Phase 2+3 extra interactive & reduced-motion coverage verified.");
       await context.close();
