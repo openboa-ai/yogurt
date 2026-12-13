@@ -4,6 +4,7 @@ import { Button } from "../controls/actions.js";
 import { Badge } from "../controls/feedback.js";
 import { SegmentedControl } from "../controls/navigation.js";
 import { cx, Icon } from "../foundation/foundation.js";
+import { HonestRealityTray } from "./atelier-instruments.js";
 import { EmptyResult } from "./collections.js";
 
 export type DiffLineKind = "ctx" | "add" | "del" | "hunk";
@@ -22,6 +23,7 @@ export interface ParsedDiffFile {
   displayPath: string;
   status: "modified" | "added" | "deleted" | "renamed";
   binary?: boolean;
+  truncated?: boolean;
   added: number;
   removed: number;
   lines: ParsedDiffLine[];
@@ -65,6 +67,7 @@ function stripDiffPrefix(raw: string, prefix: "a/" | "b/"): string {
 interface DiffParseState {
   files: ParsedDiffFile[];
   current: ParsedDiffFile | null;
+  omittedFiles: number;
   sawGitHeader: boolean;
   sawPlusHeader: boolean;
   oldLine: number;
@@ -175,6 +178,7 @@ function startGitDiffHeader(state: DiffParseState, line: string) {
   state.newRemaining = 0;
   if (state.files.length >= MAX_DIFF_FILES) {
     state.current = null;
+    state.omittedFiles += 1;
     return;
   }
   const [oldPath, newPath] = parseGitDiffHeaderPaths(line);
@@ -237,6 +241,13 @@ function applyMinusFileHeader(state: DiffParseState, line: string) {
   const needsFreshFile =
     !state.current ||
     (!state.sawGitHeader && (state.sawPlusHeader || state.current.lines.length > 0));
+  if (needsFreshFile && state.files.length >= MAX_DIFF_FILES) {
+    state.current = null;
+    state.oldRemaining = 0;
+    state.newRemaining = 0;
+    state.omittedFiles += 1;
+    return;
+  }
   const target = needsFreshFile ? createFallbackDiffFile(state) : ensureDiffFile(state);
   if (!target) return;
   if (line.includes("/dev/null")) {
@@ -351,8 +362,14 @@ function processDiffLine(state: DiffParseState, line: string) {
   applyDiffBodyLine(state, line);
 }
 
-export function parseUnifiedDiff(diff: string): ParsedDiffFile[] {
-  if (!diff.trim()) return [];
+interface DetailedDiffParse {
+  readonly files: ParsedDiffFile[];
+  readonly omittedFiles: number;
+  readonly omittedLines: number;
+}
+
+function parseUnifiedDiffDetailed(diff: string): DetailedDiffParse {
+  if (!diff.trim()) return { files: [], omittedFiles: 0, omittedLines: 0 };
   const normalized = diff.replace(/\r\n/g, "\n");
   const rawLines = normalized.endsWith("\n")
     ? normalized.slice(0, -1).split("\n")
@@ -360,6 +377,7 @@ export function parseUnifiedDiff(diff: string): ParsedDiffFile[] {
   const state: DiffParseState = {
     files: [],
     current: null,
+    omittedFiles: 0,
     sawGitHeader: false,
     sawPlusHeader: false,
     oldLine: 0,
@@ -372,7 +390,15 @@ export function parseUnifiedDiff(diff: string): ParsedDiffFile[] {
     const line = rawLines[i];
     if (line !== undefined) processDiffLine(state, line);
   }
-  return state.files;
+  const omittedLines = Math.max(0, rawLines.length - MAX_DIFF_LINES);
+  if (omittedLines > 0 && state.current) {
+    state.current.truncated = true;
+  }
+  return { files: state.files, omittedFiles: state.omittedFiles, omittedLines };
+}
+
+export function parseUnifiedDiff(diff: string): ParsedDiffFile[] {
+  return parseUnifiedDiffDetailed(diff).files;
 }
 
 function highlightInlineChange(a: string, b: string) {
@@ -773,8 +799,19 @@ function DiffFileSection({
           <span className="yg-diff-file-path">{file.displayPath}</span>
         </button>
         <span className="yg-diff-stats">
-          {file.added > 0 && <span className="yg-diff-stat-add">+{file.added}</span>}
-          {file.removed > 0 && <span className="yg-diff-stat-del">−{file.removed}</span>}
+          {file.truncated && <Badge tone="warning">Partial</Badge>}
+          {file.added > 0 && (
+            <span className="yg-diff-stat-add">
+              +{file.added}
+              {file.truncated ? "+" : ""}
+            </span>
+          )}
+          {file.removed > 0 && (
+            <span className="yg-diff-stat-del">
+              −{file.removed}
+              {file.truncated ? "+" : ""}
+            </span>
+          )}
         </span>
       </header>
       {!isCollapsed && (
@@ -794,6 +831,27 @@ const DIFF_RISK_BADGE: Record<
   medium: { label: "Medium risk", tone: "warning" },
   high: { label: "High risk", tone: "danger" },
 };
+
+function formatDiffFileCount(count: number, omittedFiles: number, omittedLines: number): string {
+  if (omittedFiles > 0) return `${count}+ files (partial preview)`;
+  const unit = count === 1 ? "file" : "files";
+  return omittedLines > 0 ? `${count} ${unit} (partial preview)` : `${count} ${unit}`;
+}
+
+function formatDiffTruncationReason(omittedFiles: number, omittedLines: number): string {
+  const parts: string[] = [];
+  if (omittedFiles > 0) {
+    parts.push(
+      `showing first ${MAX_DIFF_FILES} files (${omittedFiles} ${omittedFiles === 1 ? "file" : "files"} omitted)`,
+    );
+  }
+  if (omittedLines > 0) {
+    parts.push(
+      `showing first ${MAX_DIFF_LINES.toLocaleString("en-US")} input lines (${omittedLines.toLocaleString("en-US")} omitted)`,
+    );
+  }
+  return `Partial preview: ${parts.join("; ")}. Inspect the full patch before committing.`;
+}
 
 export function DiffViewer({
   diff,
@@ -829,7 +887,9 @@ export function DiffViewer({
     onModeChange?.(next);
   };
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
-  const files = useMemo(() => parseUnifiedDiff(diff), [diff]);
+  const parsed = useMemo(() => parseUnifiedDiffDetailed(diff), [diff]);
+  const { files, omittedFiles, omittedLines } = parsed;
+  const truncated = omittedFiles > 0 || omittedLines > 0;
   const controls: DiffHunkControls = { hunkDecisions, onHunkDecision, onHunkComment };
 
   if (files.length === 0) {
@@ -837,12 +897,12 @@ export function DiffViewer({
   }
 
   return (
-    <div className={cx("yg-diff-viewer", className)}>
+    <div className={cx("yg-diff-viewer", className)} data-truncated={truncated || undefined}>
       {!hideToolbar && (
         <div className="yg-diff-toolbar">
           <div className="yg-diff-toolbar-meta">
             <span className="yg-meta">
-              {files.length} {files.length === 1 ? "file" : "files"}
+              {formatDiffFileCount(files.length, omittedFiles, omittedLines)}
             </span>
             {riskTier && (
               <Badge tone={DIFF_RISK_BADGE[riskTier].tone}>{DIFF_RISK_BADGE[riskTier].label}</Badge>
@@ -860,8 +920,8 @@ export function DiffViewer({
             size="compact"
             value={mode}
             onValueChange={(next) => {
-              const parsed = parseDiffMode(next);
-              if (parsed) setMode(parsed);
+              const parsedMode = parseDiffMode(next);
+              if (parsedMode) setMode(parsedMode);
             }}
             options={[
               { id: "unified", label: "Unified" },
@@ -869,6 +929,14 @@ export function DiffViewer({
             ]}
           />
         </div>
+      )}
+
+      {truncated && (
+        <HonestRealityTray
+          title="Diff truncated — partial preview"
+          reason={formatDiffTruncationReason(omittedFiles, omittedLines)}
+          tone="stale"
+        />
       )}
 
       {files.map((file) => (

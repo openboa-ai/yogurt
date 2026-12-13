@@ -1,5 +1,8 @@
 "use client";
 import {
+  HonestRealityTray
+} from "./chunk-FXKSP6GL.js";
+import {
   EmptyResult
 } from "./chunk-OXGGA32N.js";
 import {
@@ -141,6 +144,7 @@ function startGitDiffHeader(state, line) {
   state.newRemaining = 0;
   if (state.files.length >= MAX_DIFF_FILES) {
     state.current = null;
+    state.omittedFiles += 1;
     return;
   }
   const [oldPath, newPath] = parseGitDiffHeaderPaths(line);
@@ -198,6 +202,13 @@ function applyDiffMetadata(state, line) {
 }
 function applyMinusFileHeader(state, line) {
   const needsFreshFile = !state.current || !state.sawGitHeader && (state.sawPlusHeader || state.current.lines.length > 0);
+  if (needsFreshFile && state.files.length >= MAX_DIFF_FILES) {
+    state.current = null;
+    state.oldRemaining = 0;
+    state.newRemaining = 0;
+    state.omittedFiles += 1;
+    return;
+  }
   const target = needsFreshFile ? createFallbackDiffFile(state) : ensureDiffFile(state);
   if (!target) return;
   if (line.includes("/dev/null")) {
@@ -305,13 +316,14 @@ function processDiffLine(state, line) {
   if (!inHunk && (!line.trim() || state.current?.binary)) return;
   applyDiffBodyLine(state, line);
 }
-function parseUnifiedDiff(diff) {
-  if (!diff.trim()) return [];
+function parseUnifiedDiffDetailed(diff) {
+  if (!diff.trim()) return { files: [], omittedFiles: 0, omittedLines: 0 };
   const normalized = diff.replace(/\r\n/g, "\n");
   const rawLines = normalized.endsWith("\n") ? normalized.slice(0, -1).split("\n") : normalized.split("\n");
   const state = {
     files: [],
     current: null,
+    omittedFiles: 0,
     sawGitHeader: false,
     sawPlusHeader: false,
     oldLine: 0,
@@ -324,7 +336,14 @@ function parseUnifiedDiff(diff) {
     const line = rawLines[i];
     if (line !== void 0) processDiffLine(state, line);
   }
-  return state.files;
+  const omittedLines = Math.max(0, rawLines.length - MAX_DIFF_LINES);
+  if (omittedLines > 0 && state.current) {
+    state.current.truncated = true;
+  }
+  return { files: state.files, omittedFiles: state.omittedFiles, omittedLines };
+}
+function parseUnifiedDiff(diff) {
+  return parseUnifiedDiffDetailed(diff).files;
 }
 function highlightInlineChange(a, b) {
   let start = 0;
@@ -625,13 +644,16 @@ function DiffFileSection({
         }
       ),
       /* @__PURE__ */ jsxs("span", { className: "yg-diff-stats", children: [
+        file.truncated && /* @__PURE__ */ jsx(Badge, { tone: "warning", children: "Partial" }),
         file.added > 0 && /* @__PURE__ */ jsxs("span", { className: "yg-diff-stat-add", children: [
           "+",
-          file.added
+          file.added,
+          file.truncated ? "+" : ""
         ] }),
         file.removed > 0 && /* @__PURE__ */ jsxs("span", { className: "yg-diff-stat-del", children: [
           "\u2212",
-          file.removed
+          file.removed,
+          file.truncated ? "+" : ""
         ] })
       ] })
     ] }),
@@ -643,6 +665,25 @@ var DIFF_RISK_BADGE = {
   medium: { label: "Medium risk", tone: "warning" },
   high: { label: "High risk", tone: "danger" }
 };
+function formatDiffFileCount(count, omittedFiles, omittedLines) {
+  if (omittedFiles > 0) return `${count}+ files (partial preview)`;
+  const unit = count === 1 ? "file" : "files";
+  return omittedLines > 0 ? `${count} ${unit} (partial preview)` : `${count} ${unit}`;
+}
+function formatDiffTruncationReason(omittedFiles, omittedLines) {
+  const parts = [];
+  if (omittedFiles > 0) {
+    parts.push(
+      `showing first ${MAX_DIFF_FILES} files (${omittedFiles} ${omittedFiles === 1 ? "file" : "files"} omitted)`
+    );
+  }
+  if (omittedLines > 0) {
+    parts.push(
+      `showing first ${MAX_DIFF_LINES.toLocaleString("en-US")} input lines (${omittedLines.toLocaleString("en-US")} omitted)`
+    );
+  }
+  return `Partial preview: ${parts.join("; ")}. Inspect the full patch before committing.`;
+}
 function DiffViewer({
   diff,
   mode: controlledMode,
@@ -664,19 +705,17 @@ function DiffViewer({
     onModeChange?.(next);
   };
   const [collapsed, setCollapsed] = useState({});
-  const files = useMemo(() => parseUnifiedDiff(diff), [diff]);
+  const parsed = useMemo(() => parseUnifiedDiffDetailed(diff), [diff]);
+  const { files, omittedFiles, omittedLines } = parsed;
+  const truncated = omittedFiles > 0 || omittedLines > 0;
   const controls = { hunkDecisions, onHunkDecision, onHunkComment };
   if (files.length === 0) {
     return /* @__PURE__ */ jsx(EmptyResult, { empty: emptyTitle, description: "No file differences were found." });
   }
-  return /* @__PURE__ */ jsxs("div", { className: cx("yg-diff-viewer", className), children: [
+  return /* @__PURE__ */ jsxs("div", { className: cx("yg-diff-viewer", className), "data-truncated": truncated || void 0, children: [
     !hideToolbar && /* @__PURE__ */ jsxs("div", { className: "yg-diff-toolbar", children: [
       /* @__PURE__ */ jsxs("div", { className: "yg-diff-toolbar-meta", children: [
-        /* @__PURE__ */ jsxs("span", { className: "yg-meta", children: [
-          files.length,
-          " ",
-          files.length === 1 ? "file" : "files"
-        ] }),
+        /* @__PURE__ */ jsx("span", { className: "yg-meta", children: formatDiffFileCount(files.length, omittedFiles, omittedLines) }),
         riskTier && /* @__PURE__ */ jsx(Badge, { tone: DIFF_RISK_BADGE[riskTier].tone, children: DIFF_RISK_BADGE[riskTier].label }),
         provenance && /* @__PURE__ */ jsxs("span", { className: "yg-meta", children: [
           provenance.source,
@@ -691,8 +730,8 @@ function DiffViewer({
           size: "compact",
           value: mode,
           onValueChange: (next) => {
-            const parsed = parseDiffMode(next);
-            if (parsed) setMode(parsed);
+            const parsedMode = parseDiffMode(next);
+            if (parsedMode) setMode(parsedMode);
           },
           options: [
             { id: "unified", label: "Unified" },
@@ -701,6 +740,14 @@ function DiffViewer({
         }
       )
     ] }),
+    truncated && /* @__PURE__ */ jsx(
+      HonestRealityTray,
+      {
+        title: "Diff truncated \u2014 partial preview",
+        reason: formatDiffTruncationReason(omittedFiles, omittedLines),
+        tone: "stale"
+      }
+    ),
     files.map((file) => /* @__PURE__ */ jsx(
       DiffFileSection,
       {

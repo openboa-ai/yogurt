@@ -12,6 +12,7 @@ export interface ParsedDiffFile {
     displayPath: string;
     status: "modified" | "added" | "deleted" | "renamed";
     binary?: boolean;
+    truncated?: boolean;
     added: number;
     removed: number;
     lines: ParsedDiffLine[];

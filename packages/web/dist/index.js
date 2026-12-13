@@ -40,7 +40,7 @@ import {
 } from "./shared/chunk-Y4ADCNM6.js";
 import {
   ApprovalFolio
-} from "./shared/chunk-G6UY6AME.js";
+} from "./shared/chunk-ZLZXNSXX.js";
 import {
   ExecutionTimeline,
   ToolStep
@@ -63,7 +63,7 @@ import {
 import {
   DiffViewer,
   parseUnifiedDiff
-} from "./shared/chunk-52SVF7X5.js";
+} from "./shared/chunk-BVSWE3XF.js";
 import {
   MarkdownView,
   extractMarkdownToc
@@ -115,15 +115,15 @@ import {
 import {
   ConfirmDialog,
   Receipt
-} from "./shared/chunk-DXLNW6ST.js";
+} from "./shared/chunk-AYSNVMMB.js";
+import {
+  HoldButton
+} from "./shared/chunk-5M3NB4LH.js";
 import {
   FreeCultureTray,
   HonestRealityTray,
   QuantizedLedger
 } from "./shared/chunk-FXKSP6GL.js";
-import {
-  HoldButton
-} from "./shared/chunk-5M3NB4LH.js";
 import {
   Activity,
   AgentAvatar,

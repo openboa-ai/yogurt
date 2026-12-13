@@ -324,6 +324,10 @@ const css = inlineCss(join(process.cwd(), "design/styles/ui.css"));
                 />
               </section>
 
+              <section data-test="diff-truncated-viewer">
+                <DiffViewer diff={standalone252} />
+              </section>
+
               <section data-test="dialog-safe">
                 <button type="button" data-test="open-dlg" onClick={() => setDialogOpen(true)}>
                   Open dialog
@@ -395,6 +399,17 @@ const css = inlineCss(join(process.cwd(), "design/styles/ui.css"));
       },
       "Capping standalone unified diffs at 250 files must not corrupt file #250",
     );
+    const truncDiff = page.locator('[data-test="diff-truncated-viewer"]');
+    assert.equal(await truncDiff.locator(".yg-diff-viewer").getAttribute("data-truncated"), "true");
+    assert.match(
+      await truncDiff.locator(".yg-diff-toolbar-meta").textContent(),
+      /250\+ files \(partial preview\)/,
+    );
+    assert.match(
+      await truncDiff.locator(".yg-reality-tray").textContent(),
+      /Diff truncated — partial preview/,
+    );
+    assert.match(await truncDiff.locator(".yg-reality-tray").textContent(), /2 files omitted/);
 
     // 1. CalibratedVernier NaN value + step=0 safe fallback
     const vernier = page.locator('[data-test="vernier-nan"]');

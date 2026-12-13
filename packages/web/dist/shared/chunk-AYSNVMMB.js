@@ -1,10 +1,10 @@
 "use client";
 import {
-  HonestRealityTray
-} from "./chunk-FXKSP6GL.js";
-import {
   HoldButton
 } from "./chunk-5M3NB4LH.js";
+import {
+  HonestRealityTray
+} from "./chunk-FXKSP6GL.js";
 import {
   words
 } from "./chunk-5GJUJT3P.js";
