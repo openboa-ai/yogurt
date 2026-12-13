@@ -8,7 +8,7 @@ import {
 } from "./chunk-B2YHVBVQ.js";
 
 // packages/web/src/foundation/ink-arrival.tsx
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { jsx, jsxs } from "react/jsx-runtime";
 function intersectsViewport(content) {
   const bounds = content.getBoundingClientRect();
@@ -48,13 +48,18 @@ function watchInkActivity(content, stop) {
 }
 function InkArrival({
   active,
+  inline = false,
   expansionOnly = false,
   skipInitial = false,
   panelPaints,
   className,
   children
 }) {
+  const Tag = inline ? "span" : "div";
   const host = useRef(null);
+  const bindHost = useCallback((node) => {
+    host.current = node;
+  }, []);
   const veil = useRef(null);
   const [drawing, setDrawing] = useState(null);
   const initiallyVisible = useRef(skipInitial && active);
@@ -105,7 +110,7 @@ function InkArrival({
       cancel?.();
     };
   }, [active, drawing, expansionOnly]);
-  return /* @__PURE__ */ jsxs("div", { ref: host, className: cx("yg-causal-shutter-content", className), children: [
+  return /* @__PURE__ */ jsxs(Tag, { ref: bindHost, className: cx("yg-causal-shutter-content", className), children: [
     children,
     active && drawing && /* @__PURE__ */ jsx("canvas", { ref: veil, className: "yg-shutter-veil", inert: true })
   ] });

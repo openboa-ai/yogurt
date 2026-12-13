@@ -24,6 +24,13 @@
     max-inline-size: 100%;
   }
 
+  .yg-button-label[data-outcome][data-reserve]::after {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    content: attr(data-reserve);
+    padding-inline-start: calc(var(--yg-cell-optical) + var(--yg-cell-detail) + var(--yg-gap-tight));
+  }
+
   .yg-button-pending .yg-kinetic-glyph {
     color: inherit;
   }
@@ -124,6 +131,7 @@
   .yg-progress {
     position: relative;
     --yg-progress-cell: var(--yg-cell-detail);
+    --yg-progress-rest: color-mix(in srgb, var(--yg-inverse) 8%, transparent);
   }
 
   .yg-progress progress {
@@ -135,38 +143,31 @@
 
   .yg-progress > .yg-progress-track {
     display: block;
-    block-size: 5px;
+    block-size: calc(2 * var(--yg-progress-cell));
     overflow: hidden;
-    border-radius: var(--boa-radius-round);
-    background: light-dark(var(--yg-hover), var(--yg-border-chrome));
+    background: var(--yg-progress-rest);
   }
 
   .yg-progress > .yg-progress-segments {
     display: grid;
     grid-template-columns: repeat(var(--yg-progress-segments, 16), minmax(0, 1fr));
     gap: var(--yg-progress-cell);
-    block-size: 6px;
+    block-size: calc(3 * var(--yg-progress-cell));
   }
 
   .yg-progress-segment {
     display: block;
     block-size: 100%;
-    border-radius: var(--boa-radius-round);
-    background: light-dark(var(--yg-hover), var(--yg-border-chrome));
+    background: var(--yg-progress-rest);
   }
 
-  .yg-progress-segment[data-state="filled"] {
-    background: var(--yg-inverse);
-  }
-
-  .yg-progress-segment[data-state="active"] {
+  .yg-progress-segment:is([data-state="filled"], [data-state="active"]) {
     background: var(--yg-inverse);
   }
 
   .yg-progress-track > span {
     display: block;
     block-size: 100%;
-    border-radius: inherit;
     background: var(--yg-inverse);
     transform: scaleX(var(--yg-progress-completion, 0));
     transform-origin: left center;
@@ -200,12 +201,12 @@
   .yg-progress progress:not([value]) + .yg-progress-segments {
     transform: none;
     mask: var(--yg-bayer-band) center / auto calc(4 * var(--yg-progress-cell)) no-repeat;
-    animation: yg-progress-sweep calc(2 * var(--yg-busy)) var(--yg-settle) infinite alternate;
+    animation: yg-progress-sweep calc(2 * var(--yg-busy)) var(--yg-control-settle) infinite alternate;
   }
   /* Mask the actual segments so the moving band never paints their gaps.
      Keep a faint impression of the track beneath the band. */
   .yg-progress progress:not([value]) + .yg-progress-segments {
-    mask-image: var(--yg-bayer-band), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3Crect width='1' height='1' opacity='.12'/%3E%3C/svg%3E");
+    mask-image: var(--yg-bayer-band), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3Crect width='1' height='1' opacity='.08'/%3E%3C/svg%3E");
     mask-size: auto calc(4 * var(--yg-progress-cell)), 100% 100%;
   }
 
@@ -273,15 +274,28 @@
     .yg-progress progress[value] + .yg-progress-track {
       transition: mask-size var(--yg-motion-settle), mask-position var(--yg-motion-settle);
     }
-    .yg-progress-segment { transition: background-color var(--yg-motion-settle); }
+    .yg-progress-segment {
+      transition: background-color var(--yg-motion-settle), opacity var(--yg-motion-press);
+    }
     .yg-progress progress[value] + .yg-progress-track > span {
-      transition: transform var(--yg-motion-settle);
+      transition: transform var(--yg-motion-settle), opacity var(--yg-motion-press);
+    }
+    @starting-style {
+      .yg-progress progress[value] + .yg-progress-track > span,
+      .yg-progress progress[value] + .yg-progress-segments > .yg-progress-segment:not([data-state="empty"]) {
+        opacity: .4;
+      }
     }
     .yg-toast {
       animation: yg-toast-arrive var(--yg-change) var(--yg-arrive);
     }
+    /* Clear the old words before the incoming text occupies the same baseline. */
     .yg-button-content, .yg-button-pending {
-      transition: opacity var(--yg-change) var(--yg-settle), visibility var(--yg-change);
+      transition: opacity calc(var(--yg-change) / 2) var(--yg-settle);
+    }
+    .yg-button-label[data-outcome] .yg-button-pending,
+    .yg-button[aria-busy="true"] .yg-button-pending {
+      transition-delay: calc(var(--yg-change) / 2);
     }
     @starting-style {
       .yg-button[aria-busy="true"] .yg-button-pending { opacity: 0; }
@@ -302,13 +316,13 @@
       .yg-kg-arm-c { --yg-optical-angle: 120deg; }
     }
     @keyframes yg-optical-stem {
-      0%, 100% { transform: scaleX(.2); }
-      24%, 78% { transform: scaleX(1); }
+      0%, 4%, 96%, 100% { transform: scaleX(.2); }
+      16%, 84% { transform: scaleX(1); }
     }
     @keyframes yg-optical-open {
-      0%, 18%, 92%, 100% { transform: rotate(90deg) scaleX(0); }
-      35%, 76% { transform: rotate(90deg) scaleX(1); }
-      52%, 60% { transform: rotate(var(--yg-optical-angle, 60deg)); }
+      0%, 22%, 78%, 100% { transform: rotate(90deg) scaleX(0); }
+      32%, 38%, 62%, 68% { transform: rotate(90deg) scaleX(1); }
+      44%, 56% { transform: rotate(var(--yg-optical-angle, 60deg)) scaleX(1); }
     }
     .yg-result {
       animation: yg-result-arrive var(--yg-motion-layer) both;

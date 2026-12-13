@@ -440,6 +440,33 @@ async function checkDisclosureInk(control) {
       const bounds = await busy.boundingBox();
       await page.emulateMedia({ reducedMotion: "no-preference" });
       assert.deepEqual(await phases(), ["yg-optical-open", "yg-optical-open", "yg-optical-stem"]);
+      const strokes = await busy.evaluate((node) => {
+        const arms = [...node.querySelectorAll(".yg-kg-receipt-group line")];
+        return [0, 0.19, 0.35, 0.5, 1].map((fraction) => {
+          for (const animation of node.getAnimations({ subtree: true })) {
+            animation.pause();
+            animation.currentTime = animation.effect.getTiming().duration * fraction;
+          }
+          return arms.map((arm) => {
+            const { a, b } = new DOMMatrixReadOnly(getComputedStyle(arm).transform);
+            return [Math.round(a * 10) || 0, Math.round(b * 10) || 0];
+          });
+        });
+      });
+      const [point, minus, plus, star, loop] = strokes;
+      assert.deepEqual(loop, point);
+      assert(point[0][0] > 0 && point[0][0] < minus[0][0]);
+      assert.deepEqual(minus, [
+        [10, 0],
+        [0, 0],
+        [0, 0],
+      ]);
+      assert.deepEqual(plus, [
+        [10, 0],
+        [0, 10],
+        [0, 10],
+      ]);
+      assert(star[1][0] > 0 && star[2][0] < 0 && star[1][1] === star[2][1]);
       assert.deepEqual(await busy.boundingBox(), bounds);
       await page.emulateMedia({ reducedMotion: "reduce" });
       assert.deepEqual(await phases(), []);

@@ -189,6 +189,9 @@ export function Progress({
   const rounded = (units: number) =>
     current === limit ? units : Math.min(units - 1, Math.round((completion ?? 0) * units));
   const filled = rounded(count);
+  // An unknown band spans the track under a mask. Never tween from that
+  // full-width layer when the first measurement arrives.
+  const trackKey = completion === undefined ? "pending" : "measured";
 
   return (
     <label
@@ -211,6 +214,7 @@ export function Progress({
       />
       {presentation === "segmented" ? (
         <span
+          key={trackKey}
           className="yg-progress-segments"
           aria-hidden="true"
           style={cssVars({ "--yg-progress-segments": count })}
@@ -225,6 +229,7 @@ export function Progress({
         </span>
       ) : (
         <span
+          key={trackKey}
           className="yg-progress-track"
           aria-hidden="true"
           style={cssVars({ "--yg-progress-completion": completion })}

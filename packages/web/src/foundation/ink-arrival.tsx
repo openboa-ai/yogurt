@@ -1,5 +1,5 @@
 "use client";
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { prefersReducedMotion, runCanvasSweep, sampleSurfaces } from "./bayer-shutter.js";
 import { cx } from "./foundation.js";
 import { SWEEP_DURATION_MS } from "./motion-cells.js";
@@ -59,6 +59,7 @@ export type PanelPaints = Surfaces["paints"];
 /** Use the existing content box. The sweep never replaces or decodes its children. */
 export function InkArrival({
   active,
+  inline = false,
   expansionOnly = false,
   skipInitial = false,
   panelPaints,
@@ -66,13 +67,18 @@ export function InkArrival({
   children,
 }: {
   active: boolean;
+  inline?: boolean;
   expansionOnly?: boolean;
   skipInitial?: boolean;
   panelPaints?: { current: PanelPaints };
   className?: string;
   children: ReactNode;
 }) {
-  const host = useRef<HTMLDivElement>(null);
+  const Tag = inline ? "span" : "div";
+  const host = useRef<HTMLElement | null>(null);
+  const bindHost = useCallback((node: HTMLElement | null) => {
+    host.current = node;
+  }, []);
   const veil = useRef<HTMLCanvasElement>(null);
   const [drawing, setDrawing] = useState<Surfaces["changed"] | null>(null);
   const initiallyVisible = useRef(skipInitial && active);
@@ -138,9 +144,9 @@ export function InkArrival({
   }, [active, drawing, expansionOnly]);
 
   return (
-    <div ref={host} className={cx("yg-causal-shutter-content", className)}>
+    <Tag ref={bindHost} className={cx("yg-causal-shutter-content", className)}>
       {children}
       {active && drawing && <canvas ref={veil} className="yg-shutter-veil" inert />}
-    </div>
+    </Tag>
   );
 }

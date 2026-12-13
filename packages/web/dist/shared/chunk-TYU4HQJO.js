@@ -1,10 +1,10 @@
 "use client";
 import {
   DetailInk
-} from "./chunk-Z74NEBNO.js";
+} from "./chunk-TWL2H72D.js";
 import {
   KineticGlyph
-} from "./chunk-SH5BXIOQ.js";
+} from "./chunk-KBAKG6SA.js";
 import {
   Icon
 } from "./chunk-B2YHVBVQ.js";

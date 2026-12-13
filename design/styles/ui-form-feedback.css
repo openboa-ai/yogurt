@@ -31,6 +31,14 @@
   .yg-ghost-suffix { word-break: break-all; }
   .yg-ghost-input textarea { position: relative; }
   .yg-ghost-input:has(textarea[wrap="off"]) .yg-ghost-mirror { white-space: pre; }
+  /* A host tracking busy keeps the same line length as work starts and stops. */
+  .yg-input.yg-input-async { padding-inline-end: var(--yg-inset-roomy); }
+  .yg-input-async > .yg-ghost-mirror { inset-inline-end: var(--yg-inset-roomy); }
+  .yg-input-async > .yg-spinner {
+    position: absolute;
+    inset-inline-end: var(--yg-cell-detail);
+    pointer-events: none;
+  }
   @media (pointer: coarse) {
     .yg-ghost-mirror { font: var(--yg-font-touch); }
   }

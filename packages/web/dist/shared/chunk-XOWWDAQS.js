@@ -1,10 +1,10 @@
 "use client";
 import {
   IconButton
-} from "./chunk-PGXFRSCT.js";
+} from "./chunk-AZSG3U4T.js";
 import {
   InkArrival
-} from "./chunk-HYAC6AT3.js";
+} from "./chunk-XPFMZ6KM.js";
 import {
   Icon,
   cssVars,
@@ -143,6 +143,7 @@ function Progress({
   const count = Math.min(32, Math.max(4, Math.round(segments)));
   const rounded = (units) => current === limit ? units : Math.min(units - 1, Math.round((completion ?? 0) * units));
   const filled = rounded(count);
+  const trackKey = completion === void 0 ? "pending" : "measured";
   return /* @__PURE__ */ jsxs(
     "label",
     {
@@ -176,7 +177,8 @@ function Progress({
               },
               segKey
             ))
-          }
+          },
+          trackKey
         ) : /* @__PURE__ */ jsx(
           "span",
           {
@@ -184,7 +186,8 @@ function Progress({
             "aria-hidden": "true",
             style: cssVars({ "--yg-progress-completion": completion }),
             children: /* @__PURE__ */ jsx("span", {})
-          }
+          },
+          trackKey
         )
       ]
     }
