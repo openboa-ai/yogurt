@@ -4,26 +4,26 @@ import {
 } from "./chunk-TAYYIDOO.js";
 import {
   AgentAvatar
-} from "./chunk-NX4DYQIG.js";
+} from "./chunk-F4ZSOAFN.js";
 import {
   CausalShutter
-} from "./chunk-IH2CR4DZ.js";
+} from "./chunk-OTYHR5EF.js";
 import {
   Icon,
   SWEEP_DURATION_MS,
   bayerThreshold,
   cssVars,
   motionCell
-} from "./chunk-FVLOSTPX.js";
+} from "./chunk-JCDICPP3.js";
 
 // packages/web/src/patterns/agent-orchestration.tsx
 import { Button as SDKButton } from "@ui-sdk/react/button";
 import { Input as SDKInput } from "@ui-sdk/react/input";
 import { Toggle as SDKToggle } from "@ui-sdk/react/toggle";
-import { useEffect, useMemo, useRef as useRef2, useState as useState2 } from "react";
+import { useEffect, useMemo as useMemo2, useRef as useRef2, useState as useState2 } from "react";
 
 // packages/web/src/patterns/pulse-field.tsx
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { jsx, jsxs } from "react/jsx-runtime";
 function rowCounts(n, capacity, aspect) {
   const small = n <= 6;
@@ -49,18 +49,21 @@ function rowCounts(n, capacity, aspect) {
   });
 }
 function spacing(width, n, minimum) {
-  const scale = Math.sqrt(width / 560);
+  const safeWidth = Math.max(1, Number.isFinite(width) ? width : 320);
+  const safeMin = Math.max(1, Number.isFinite(minimum) ? minimum : 32);
+  const scale = Math.sqrt(safeWidth / 560);
   const small = n <= 6;
   const height = scale * (small ? 282 : 352);
-  const counts = rowCounts(n, Math.max(1, Math.floor(width / minimum)), height / width);
+  const counts = rowCounts(n, Math.max(1, Math.floor(safeWidth / safeMin)), height / safeWidth);
   const columns = counts.reduce((max, count) => Math.max(max, count), 1);
-  const pitch = width / columns;
+  const pitch = safeWidth / columns;
   const proposed = 148 * scale / Math.max(1, n) ** 0.31;
   const size = Math.floor(Math.min(pitch, Math.max(32, proposed)));
-  const target = Math.max(size, minimum);
+  const target = Math.max(size, safeMin);
   const label = small ? 20 : 0;
   const step = Math.max(target + label, height / Math.max(1, counts.length));
   return {
+    safeWidth,
     pitch,
     size,
     counts,
@@ -71,7 +74,11 @@ function spacing(width, n, minimum) {
   };
 }
 function field(width, ids, minimum) {
-  const { pitch, size, step, firstY, slackX, slackY, counts } = spacing(width, ids.length, minimum);
+  const { safeWidth, pitch, size, step, firstY, slackX, slackY, counts } = spacing(
+    width,
+    ids.length,
+    minimum
+  );
   const height = counts.length * step;
   const points = /* @__PURE__ */ new Map();
   const orbit = counts.length === 1 && ids.length > 1;
@@ -84,13 +91,13 @@ function field(width, ids, minimum) {
       const offset = Math.sin(index * 5.1) * slackX;
       const drift = (orbit ? rise[col] ?? 0 : Math.cos(index * 2.3)) * slackY;
       points.set(id, {
-        x: width / 2 + (col - (count - 1) / 2) * pitch + offset,
+        x: safeWidth / 2 + (col - (count - 1) / 2) * pitch + offset,
         y: firstY + row * step + drift,
         row
       });
     }
   }
-  return { points, width, height, size };
+  return { points, width: safeWidth, height, size };
 }
 function usePulseField(ids) {
   const ref = useRef(null);
@@ -99,21 +106,26 @@ function usePulseField(ids) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const query = matchMedia("(pointer: coarse)");
+    const query = typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia("(pointer: coarse)") : null;
     const measure = () => {
       if (el.clientWidth) setWidth(el.clientWidth);
-      setMinimum(query.matches ? 44 : 32);
+      setMinimum(query?.matches ? 44 : 32);
     };
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    query.addEventListener("change", measure);
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
+    observer?.observe(el);
+    query?.addEventListener("change", measure);
     measure();
     return () => {
-      observer.disconnect();
-      query.removeEventListener("change", measure);
+      observer?.disconnect();
+      query?.removeEventListener("change", measure);
     };
   }, []);
-  return { ref, ...field(width, ids, minimum) };
+  const idsKey = JSON.stringify(ids);
+  return useMemo(() => {
+    const parsed = JSON.parse(idsKey);
+    const stableIds = Array.isArray(parsed) ? parsed.filter((value) => typeof value === "string") : [];
+    return { ref, ...field(width, stableIds, minimum) };
+  }, [width, minimum, idsKey]);
 }
 function visibleArc(a, b, bend, layout) {
   const dx = b.x - a.x, dy = b.y - a.y;
@@ -149,6 +161,7 @@ function visibleArc(a, b, bend, layout) {
 function pathBetween(a, b, layout, lane) {
   const dx = b.x - a.x, dy = b.y - a.y;
   const length = Math.hypot(dx, dy);
+  if (!Number.isFinite(length) || length < 1) return { d: "", length: 0 };
   const nx = -dy / length, ny = dx / length;
   const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
   const candidates = [-0.65, 0.65, -1, 1, 0.3, -0.3, 1.35, -1.35, 1.8, -1.8, 2.2, -2.2];
@@ -191,8 +204,9 @@ function cutouts({ width, height, points, size }, edges) {
   return `M0 0H${width}V${height}H0Z${holes.join("")}`;
 }
 function pulseBands(length) {
-  const unit = Math.min(12, cell * 5.25 * 100 / length);
-  const width = Math.min(1, length / (cell * 15));
+  const safeLength = Math.max(1, Number.isFinite(length) ? length : 1);
+  const unit = Math.min(12, cell * 5.25 * 100 / safeLength);
+  const width = Math.min(1, safeLength / (cell * 15));
   return [
     { name: "echo", lag: 1.85, span: 0.5, width: 1.8, ink: 0.65 },
     { name: "tail", lag: 0.3, span: 2.2, width: 1.55, ink: 0.7 },
@@ -211,7 +225,21 @@ function PulseLinks({
   focusId
 }) {
   const id = useId();
-  const lanes = /* @__PURE__ */ new Map();
+  const clipPathD = useMemo(() => cutouts(layout, edges), [layout, edges]);
+  const routed = useMemo(() => {
+    const lanes = /* @__PURE__ */ new Map();
+    return edges.flatMap((edge) => {
+      const a = layout.points.get(edge.from), b = layout.points.get(edge.to);
+      if (!a || !b || a === b) return [];
+      const pair = JSON.stringify([edge.from, edge.to].toSorted());
+      const lane = lanes.get(pair) ?? 0;
+      lanes.set(pair, lane + 1);
+      const arc = pathBetween(a, b, layout, lane);
+      if (!arc.d || arc.length < 1) return [];
+      const phase = -((a.row * 7 + b.row * 3 + lane * 5 + Math.round(a.x / cell)) % 16) / 16;
+      return [{ edge, d: arc.d, phase, bands: edge.active ? pulseBands(arc.length) : [] }];
+    });
+  }, [layout, edges]);
   return /* @__PURE__ */ jsxs("svg", { "aria-hidden": "true", className: "yg-pulse-links", width: "100%", height: "100%", fill: "none", children: [
     /* @__PURE__ */ jsxs("defs", { children: [
       /* @__PURE__ */ jsx(
@@ -225,27 +253,19 @@ function PulseLinks({
           children: lattice
         }
       ),
-      /* @__PURE__ */ jsx("clipPath", { id: `${id}-clip`, children: /* @__PURE__ */ jsx("path", { d: cutouts(layout, edges), clipRule: "evenodd" }) })
+      /* @__PURE__ */ jsx("clipPath", { id: `${id}-clip`, children: /* @__PURE__ */ jsx("path", { d: clipPathD, clipRule: "evenodd" }) })
     ] }),
-    /* @__PURE__ */ jsx("g", { clipPath: `url(#${id}-clip)`, stroke: `url(#${id})`, children: edges.map((edge) => {
-      const a = layout.points.get(edge.from), b = layout.points.get(edge.to);
-      if (!a || !b || a === b) return null;
+    /* @__PURE__ */ jsx("g", { clipPath: `url(#${id}-clip)`, stroke: `url(#${id})`, children: routed.map(({ edge, d, phase, bands }) => {
       const near = focusId === edge.from || focusId === edge.to;
       if (!edge.active && !near) return null;
-      const pair = JSON.stringify([edge.from, edge.to].toSorted());
-      const lane = lanes.get(pair) ?? 0;
-      lanes.set(pair, lane + 1);
-      const { d, length } = pathBetween(a, b, layout, lane);
       return /* @__PURE__ */ jsxs(
         "g",
         {
           "data-muted": focusId !== null && !near,
-          style: cssVars({
-            "--yg-pulse-phase": `${-((a.row * 7 + b.row * 3 + lane * 5 + Math.round(a.x / cell)) % 16) / 16}`
-          }),
+          style: cssVars({ "--yg-pulse-phase": `${phase}` }),
           children: [
             /* @__PURE__ */ jsx("path", { d, strokeWidth: cell, opacity: edge.active ? 0.54 : 0.28 }),
-            edge.active && pulseBands(length).map(({ name, offset, dash, weight, ink }) => /* @__PURE__ */ jsx(
+            bands.map(({ name, offset, dash, weight, ink }) => /* @__PURE__ */ jsx(
               "path",
               {
                 className: `yg-pulse-${name}`,
@@ -826,7 +846,7 @@ function AgentMeshCanvas({
       canvas.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
-  const layout = useMemo(
+  const layout = useMemo2(
     () => computeMeshCanvasLayout(nodes, edges, isCompact),
     [edges, isCompact, nodes]
   );
@@ -1037,15 +1057,18 @@ function PulseMesh({
   connectedSet,
   onHover
 }) {
-  const layout = usePulseField(nodes.map((node) => node.id));
-  const byId = new Map(nodes.map((node) => [node.id, node]));
+  const layout = usePulseField(useMemo2(() => nodes.map((node) => node.id), [nodes]));
+  const byId = useMemo2(() => new Map(nodes.map((node) => [node.id, node])), [nodes]);
   const [cursor, setCursor] = useState2(null);
   const roving = nodes.length > 6;
   const tabId = cursor && byId.has(cursor) ? cursor : nodes[0]?.id;
   const shortcuts = roving ? "ArrowLeft ArrowRight ArrowUp ArrowDown Home End" : void 0;
   const selected = selectedId == null ? null : byId.get(selectedId);
   const visible = focusId && byId.get(focusId) || selected;
-  const { related, linksByNode, summary, flow } = pulseActivity(byId, edges);
+  const { related, linksByNode, summary, flow } = useMemo2(
+    () => pulseActivity(byId, edges),
+    [byId, edges]
+  );
   const caption = selected ? pulseSummary(selected) : summary(visible ?? void 0);
   const connections = selected ? related.filter((edge) => edge.from === selected.id || edge.to === selected.id) : [];
   return /* @__PURE__ */ jsxs2("section", { "aria-label": label, className: `yg-pulse-mesh ${className}`, children: [
@@ -1134,7 +1157,7 @@ function AgentMesh({
     if (controlledSelectedId === void 0) setInternalSelected(next);
     onSelectNode?.(next);
   };
-  const connectedSet = useMemo(() => {
+  const connectedSet = useMemo2(() => {
     const set = /* @__PURE__ */ new Set();
     if (!focusId) return set;
     set.add(focusId);
@@ -1405,11 +1428,11 @@ function TrajectoryGraph({
 }) {
   const [focusedId, setFocusedId] = useState2(selectedId ?? nodes[0]?.id ?? null);
   const nodeRefs = useRef2(/* @__PURE__ */ new Map());
-  const orderedNodes = useMemo(
+  const orderedNodes = useMemo2(
     () => [...nodes].sort((a, b) => a.col - b.col || a.row - b.row || a.id.localeCompare(b.id)),
     [nodes]
   );
-  const orderedIds = useMemo(() => orderedNodes.map((n) => n.id), [orderedNodes]);
+  const orderedIds = useMemo2(() => orderedNodes.map((n) => n.id), [orderedNodes]);
   const activeFocusId = (focusedId && orderedIds.includes(focusedId) ? focusedId : null) ?? (selectedId && orderedIds.includes(selectedId) ? selectedId : null) ?? orderedIds[0] ?? null;
   function registerRef(id, el) {
     if (el) nodeRefs.current.set(id, el);

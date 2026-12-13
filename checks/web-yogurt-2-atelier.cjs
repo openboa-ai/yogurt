@@ -235,6 +235,7 @@ const bundle = buildSync({
               <LivingCultureAvatar seed="standalone-1" state="blocked" size={48} animated={false} label="Blocked culture" />
               <LivingCultureAvatar seed="standalone-2" state="done" size={48} animated={false} label="Done culture" />
               <LivingCultureAvatar seed="standalone-3" state="ready" size={48} animated={false} label="Static ready culture" />
+              <LivingCultureAvatar seed="standalone-4" state="ready" size={48} animated label="Calm ready culture" />
 
               <QuantizedLedger
                 label="Run ledger"
@@ -755,8 +756,10 @@ async function checkMarkContinuity(browser) {
       );
       assert.equal(await root.locator('[aria-label="Blocked culture"] .yg-lc-props').count(), 1);
       assert.equal(
-        await root.locator('[aria-label="Static ready culture"] .yg-lc-prop[opacity="0"]').count(),
-        12,
+        await root
+          .locator('[aria-label="Static ready culture"] .yg-lc-prop:not([opacity="0"])')
+          .count(),
+        0,
         `${mode} Ready culture must render zero active optical peripheral props`,
       );
       // Verify static (animated=false) avatar incurs zero per-frame DOM mutations alongside animated siblings
@@ -795,6 +798,58 @@ async function checkMarkContinuity(browser) {
         animatedWorkingCssAnimations,
         0,
         `${mode} animated LivingCultureAvatar must not stack legacy CSS eye keyframes on top of soft-body engine`,
+      );
+      // Verify animated ready culture settles to GPU-composited calm breath with zero JS DOM mutations
+      const calmReady = root.locator('[aria-label="Calm ready culture"]');
+      await calmReady.scrollIntoViewIfNeeded();
+      await page.waitForFunction(
+        (selector) => {
+          const el = document.querySelector(selector);
+          return el?.getAttribute("data-idle-breath") === "calm";
+        },
+        `[data-atelier-root="${mode}"] [aria-label="Calm ready culture"]`,
+        { timeout: 2000 },
+      );
+      const calmBreathState = await calmReady.evaluate(
+        (svg) =>
+          new Promise((resolve) => {
+            const idleNode = svg.querySelector(".yg-lc-idle");
+            const animName = idleNode ? getComputedStyle(idleNode).animationName : "";
+            let mutations = 0;
+            const obs = new MutationObserver((records) => {
+              mutations += records.length;
+            });
+            obs.observe(svg, { attributes: true, subtree: true });
+            setTimeout(() => {
+              obs.disconnect();
+              resolve({ animName, mutations });
+            }, 320);
+          }),
+      );
+      assert.equal(
+        calmBreathState.animName,
+        "yg-lc-idle-breath",
+        `${mode} settled ready culture must breathe via GPU-composited CSS keyframes`,
+      );
+      assert.equal(
+        calmBreathState.mutations,
+        0,
+        `${mode} settled ready culture must incur zero JS DOM mutations while breathing`,
+      );
+      await calmReady.dispatchEvent("pointerdown");
+      const wokeOnPoke = await calmReady.evaluate((svg) => svg.getAttribute("data-idle-breath"));
+      assert.equal(
+        wokeOnPoke,
+        null,
+        `${mode} poking a calm culture must wake JS soft-body springs`,
+      );
+      await page.waitForFunction(
+        (selector) => {
+          const el = document.querySelector(selector);
+          return el?.getAttribute("data-idle-breath") === "calm";
+        },
+        `[data-atelier-root="${mode}"] [aria-label="Calm ready culture"]`,
+        { timeout: 3000 },
       );
 
       // 2. BinaryGate toggle + #E27D31 armed dot + keyboard focus-visible ring + opaque disabled gate

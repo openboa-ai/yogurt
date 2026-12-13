@@ -1,6 +1,6 @@
 "use client";
 import { useLayoutEffect, useMemo, useRef } from "react";
-import { cx } from "../foundation/foundation.js";
+import { cssVars, cx } from "../foundation/foundation.js";
 import { describeOpticalOperator, type OpticalOperatorSpec } from "../foundation/optical.js";
 import {
   bindLivingCulturePlayback,
@@ -193,6 +193,7 @@ export function LivingCultureAvatar({
   );
   const propsEnabled = showProps ?? size >= 32;
   const resolvedProp = propsEnabled ? resolveLivingCultureProp(state, prop) : null;
+  const initialPropSpecs = propsEnabled ? computeStaticPropSpecs(state, resolvedProp) : [];
   const svgRef = useRef<SVGSVGElement>(null);
   const controllerRef = useRef<LivingCultureController | undefined>(undefined);
   const latestRef = useRef({ state, prop: resolvedProp, animated, trackCursor, externalGaze });
@@ -202,13 +203,13 @@ export function LivingCultureAvatar({
     const svg = svgRef.current;
     if (!svg) return;
     if (!propsEnabled && svg.dataset.props !== "none") return;
-    const ctrl = bindLivingCulturePlayback(svg, culture, latestRef.current);
+    const ctrl = bindLivingCulturePlayback(svg, culture, { ...latestRef.current, animated });
     controllerRef.current = ctrl;
     return () => {
       ctrl?.dispose();
       controllerRef.current = undefined;
     };
-  }, [culture, propsEnabled]);
+  }, [culture, propsEnabled, animated]);
 
   useLayoutEffect(() => {
     controllerRef.current?.update({
@@ -225,7 +226,16 @@ export function LivingCultureAvatar({
   const decorative = label === "";
   const initialEyeMode = resolveStaticEyeMode(state, resolvedProp);
   const initialPath = livingCultureContourPath(culture.form, 0, 0, state === "blocked" ? 0.15 : 0);
-  const initialPropSpecs = propsEnabled ? computeStaticPropSpecs(state, resolvedProp) : [];
+  const breathDuration = 5.2 + (culture.phaseSeed % 1.6);
+  const breathDelay = -((culture.phaseSeed * 1.73) % breathDuration);
+  const blinkDuration = 6.4 + ((culture.phaseSeed * 2.1) % 3.2);
+  const blinkDelay = -((culture.phaseSeed * 3.1) % blinkDuration);
+  const idleVars = cssVars({
+    "--yg-lc-breath-duration": `${breathDuration.toFixed(2)}s`,
+    "--yg-lc-breath-delay": `${breathDelay.toFixed(2)}s`,
+    "--yg-lc-blink-duration": `${blinkDuration.toFixed(2)}s`,
+    "--yg-lc-blink-delay": `${blinkDelay.toFixed(2)}s`,
+  });
 
   return (
     <svg
@@ -234,6 +244,7 @@ export function LivingCultureAvatar({
       height={size}
       viewBox="0 0 100 100"
       className={cx("yg-living-culture yg-agent-avatar", className)}
+      style={idleVars}
       data-form={culture.form}
       data-pigment={culture.pigment}
       data-state={state}
@@ -259,67 +270,69 @@ export function LivingCultureAvatar({
           fillOpacity="0.095"
         />
       )}
-      <g className="yg-lc-body">
-        <path
-          className="yg-lc-contour"
-          d={initialPath}
-          fill={LIVING_CULTURE_PIGMENT_VARS[culture.pigment]}
-        />
-        <g
-          className="yg-lc-eyes yg-eyes"
-          data-gaze={state}
-          data-eye-mode={initialEyeMode}
-          data-static="true"
-          fill="var(--boa-color-neutral-850)"
-          stroke="var(--boa-color-neutral-850)"
-        >
-          <g className="yg-lc-eye-l" transform={`translate(${ex - halfSpacing} ${ey})`}>
-            <circle className="yg-lc-dot" r="3.55" stroke="none" />
-            <path
-              className="yg-lc-smile"
-              d="M -4.2 1.2 Q 0 -3.6 4.2 1.2"
-              fill="none"
-              strokeWidth="2.1"
-              strokeLinecap="round"
-            />
-            <path
-              className="yg-lc-sleep"
-              d="M -3.9 -0.6 Q 0 3.3 3.9 -0.6"
-              fill="none"
-              strokeWidth="2.0"
-              strokeLinecap="round"
-            />
-            <path
-              className="yg-lc-cross"
-              d="M -3.1 -3.1 L 3.1 3.1 M 3.1 -3.1 L -3.1 3.1"
-              fill="none"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-            />
-          </g>
-          <g className="yg-lc-eye-r" transform={`translate(${ex + halfSpacing} ${ey})`}>
-            <circle className="yg-lc-dot" r="3.55" stroke="none" />
-            <path
-              className="yg-lc-smile"
-              d="M -4.2 1.2 Q 0 -3.6 4.2 1.2"
-              fill="none"
-              strokeWidth="2.1"
-              strokeLinecap="round"
-            />
-            <path
-              className="yg-lc-sleep"
-              d="M -3.9 -0.6 Q 0 3.3 3.9 -0.6"
-              fill="none"
-              strokeWidth="2.0"
-              strokeLinecap="round"
-            />
-            <path
-              className="yg-lc-cross"
-              d="M -3.1 -3.1 L 3.1 3.1 M 3.1 -3.1 L -3.1 3.1"
-              fill="none"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-            />
+      <g className="yg-lc-idle">
+        <g className="yg-lc-body">
+          <path
+            className="yg-lc-contour"
+            d={initialPath}
+            fill={LIVING_CULTURE_PIGMENT_VARS[culture.pigment]}
+          />
+          <g
+            className="yg-lc-eyes yg-eyes"
+            data-gaze={state}
+            data-eye-mode={initialEyeMode}
+            data-static="true"
+            fill="var(--boa-color-neutral-850)"
+            stroke="var(--boa-color-neutral-850)"
+          >
+            <g className="yg-lc-eye-l" transform={`translate(${ex - halfSpacing} ${ey})`}>
+              <circle className="yg-lc-dot" r="3.55" stroke="none" />
+              <path
+                className="yg-lc-smile"
+                d="M -4.2 1.2 Q 0 -3.6 4.2 1.2"
+                fill="none"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+              />
+              <path
+                className="yg-lc-sleep"
+                d="M -3.9 -0.6 Q 0 3.3 3.9 -0.6"
+                fill="none"
+                strokeWidth="2.0"
+                strokeLinecap="round"
+              />
+              <path
+                className="yg-lc-cross"
+                d="M -3.1 -3.1 L 3.1 3.1 M 3.1 -3.1 L -3.1 3.1"
+                fill="none"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+              />
+            </g>
+            <g className="yg-lc-eye-r" transform={`translate(${ex + halfSpacing} ${ey})`}>
+              <circle className="yg-lc-dot" r="3.55" stroke="none" />
+              <path
+                className="yg-lc-smile"
+                d="M -4.2 1.2 Q 0 -3.6 4.2 1.2"
+                fill="none"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+              />
+              <path
+                className="yg-lc-sleep"
+                d="M -3.9 -0.6 Q 0 3.3 3.9 -0.6"
+                fill="none"
+                strokeWidth="2.0"
+                strokeLinecap="round"
+              />
+              <path
+                className="yg-lc-cross"
+                d="M -3.1 -3.1 L 3.1 3.1 M 3.1 -3.1 L -3.1 3.1"
+                fill="none"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+              />
+            </g>
           </g>
         </g>
       </g>
@@ -328,7 +341,7 @@ export function LivingCultureAvatar({
       )}
       {propsEnabled && (
         <g className="yg-lc-props">
-          {PROP_SLOT_INDICES.map((slotIdx) =>
+          {(animated ? PROP_SLOT_INDICES : initialPropSpecs.map((_, idx) => idx)).map((slotIdx) =>
             renderInitialPropSlot(slotIdx, initialPropSpecs[slotIdx]),
           )}
         </g>

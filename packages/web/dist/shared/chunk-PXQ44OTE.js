@@ -1,22 +1,22 @@
 "use client";
 import {
   DetailInk
-} from "./chunk-MI5DGDHL.js";
+} from "./chunk-OGHXKBS6.js";
 import {
   Badge
-} from "./chunk-VQ64IEE2.js";
+} from "./chunk-NTM2GTW2.js";
 import {
   CopyButton
-} from "./chunk-ZC624D3C.js";
+} from "./chunk-UNXMTVH5.js";
 import {
   KineticGlyph
-} from "./chunk-IH2CR4DZ.js";
+} from "./chunk-OTYHR5EF.js";
 import {
   Heading,
   Icon,
   cssVars,
   cx
-} from "./chunk-FVLOSTPX.js";
+} from "./chunk-JCDICPP3.js";
 
 // packages/web/src/patterns/editorial.tsx
 import { AvatarFallback, AvatarImage, Avatar as SDKAvatar } from "@ui-sdk/react/avatar";

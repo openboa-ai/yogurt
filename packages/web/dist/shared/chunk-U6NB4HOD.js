@@ -2,13 +2,13 @@
 import {
   Checkbox,
   SearchField
-} from "./chunk-VSERGWBX.js";
+} from "./chunk-2JALH42C.js";
 import {
   words
 } from "./chunk-5GJUJT3P.js";
 import {
   Button
-} from "./chunk-ZC624D3C.js";
+} from "./chunk-UNXMTVH5.js";
 import {
   Heading,
   Icon,
@@ -16,7 +16,7 @@ import {
   Text,
   cssVars,
   cx
-} from "./chunk-FVLOSTPX.js";
+} from "./chunk-JCDICPP3.js";
 
 // packages/web/src/patterns/project-workspace.tsx
 import { useId } from "react";

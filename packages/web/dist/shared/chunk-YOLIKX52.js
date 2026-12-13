@@ -5,7 +5,7 @@ import {
   prefersReducedMotion,
   runCanvasSweep,
   sampleSurfaces
-} from "./chunk-FVLOSTPX.js";
+} from "./chunk-JCDICPP3.js";
 
 // packages/web/src/foundation/ink-arrival.tsx
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
@@ -103,7 +103,7 @@ function InkArrival({
     let observer;
     let opening = !expansionOnly;
     const unsubscribe = watchInkActivity(content, finish);
-    const deadline = performance.now() + SWEEP_DURATION_MS / 2;
+    const deadline = (typeof performance !== "undefined" ? performance.now() : Date.now()) + SWEEP_DURATION_MS / 2;
     let frame = requestAnimationFrame(function ready(now) {
       if (now > deadline || prefersReducedMotion() || content.closest("[data-sweeping]"))
         return finish();

@@ -1,7 +1,7 @@
 "use client";
 import {
   InkArrival
-} from "./chunk-JQIFSRTY.js";
+} from "./chunk-YOLIKX52.js";
 
 // packages/web/src/patterns/detail-ink.tsx
 import { useRef, useState } from "react";

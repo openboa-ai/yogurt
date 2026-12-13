@@ -4,18 +4,18 @@ import {
 } from "./chunk-TAYYIDOO.js";
 import {
   AgentAvatar
-} from "./chunk-NX4DYQIG.js";
+} from "./chunk-F4ZSOAFN.js";
 import {
   Status
-} from "./chunk-VQ64IEE2.js";
+} from "./chunk-NTM2GTW2.js";
 import {
   Button
-} from "./chunk-ZC624D3C.js";
+} from "./chunk-UNXMTVH5.js";
 import {
   Heading,
   Stack,
   Text
-} from "./chunk-FVLOSTPX.js";
+} from "./chunk-JCDICPP3.js";
 
 // packages/web/src/patterns/agent-workspace.tsx
 import { useId } from "react";

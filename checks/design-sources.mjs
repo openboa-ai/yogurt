@@ -360,3 +360,23 @@ test("dead CSS guard rejects purged legacy selectors, keyframes, and custom prop
     );
   }
 });
+
+test("foundation.d.ts stays within the 4 KB agent declaration budget and springs reject invalid params", async () => {
+  const foundationDts = read(join(kit, "packages/web/dist/foundation/foundation.d.ts"));
+  assert.ok(
+    Buffer.byteLength(foundationDts, "utf8") <= 4096,
+    `foundation.d.ts (${Buffer.byteLength(foundationDts, "utf8")} bytes) must fit inside resolve-sdk 4096-byte budget`,
+  );
+  const { advanceSprings, spring } = await import(
+    "../packages/web/src/foundation/spring-motion.ts"
+  );
+  const bad = [
+    { ...spring(0, 0, 10), target: 10 },
+    { ...spring(0, 100, -5), target: 10 },
+    { ...spring(Number.NaN, 100, 10), target: 5 },
+  ];
+  assert.equal(advanceSprings(bad, 0.016), false);
+  assert.equal(bad[0].position, 10);
+  assert.equal(bad[1].position, 10);
+  assert.equal(bad[2].position, 5);
+});
