@@ -34,17 +34,25 @@ function buildSteps(runAll) {
       timeoutMs: 60_000,
     },
     {
+      name: "Dead code, exports & dependencies (knip)",
+      command: [NPM_CMD, "run", "check:dead"],
+      timeoutMs: 60_000,
+    },
+    {
       name: "Design sources contract",
       command: [process.execPath, "--test", "checks/design-sources.mjs"],
       timeoutMs: 60_000,
     },
     {
-      name: "CLI & plugin security boundaries",
+      name: "CLI, plugin & eval contract tests",
       command: [
         process.execPath,
         "--test",
         "checks/cli-install.test.mjs",
         "checks/plugin-feedback.test.mjs",
+        "checks/plugin-contract.test.mjs",
+        "checks/evals/grade.test.mjs",
+        "checks/evals/issue-fixture.test.mjs",
       ],
       timeoutMs: 60_000,
     },
@@ -56,11 +64,6 @@ function buildSteps(runAll) {
     {
       name: "Repository control tests (.github/scripts)",
       command: ["python3", "-I", ".github/scripts/run_required_tests.py", ".github/scripts"],
-      timeoutMs: 60_000,
-    },
-    {
-      name: "Starter tooling tests (tools)",
-      command: ["python3", "-I", ".github/scripts/run_required_tests.py", "tools"],
       timeoutMs: 60_000,
     },
   ];

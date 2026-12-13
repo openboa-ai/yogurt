@@ -701,7 +701,9 @@ async function exerciseShortWindow(browser, origin) {
   const hosted = process.env.YOGURT_GUIDE_URL
     ? { server: null, origin: process.env.YOGURT_GUIDE_URL }
     : await startSiteServer();
-  const browser = await chromium.launch({ channel: "chrome" });
+  const browser = await chromium.launch({
+    channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome",
+  });
   try {
     await Promise.all([
       exercise(browser, hosted.origin, 1440),

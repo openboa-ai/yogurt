@@ -1,0 +1,32 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "packages/web/src/entries/*.ts!",
+    "packages/recipes/*/web.tsx!",
+    "apps/guide/vite/main.tsx",
+    "apps/guide/tooling/export-design-handbook.mjs",
+    "apps/guide/ui-catalog-offline.tsx",
+    "apps/guide/motion-comparison.tsx",
+    "apps/guide/motion-patterns.tsx",
+    "apps/guide/motion-review.tsx",
+    "apps/guide/workflows.tsx",
+    "plugins/yogurt/bin/{report-issue,resolve-sdk}.mjs",
+    "plugins/yogurt/references/examples/*.tsx",
+    "scripts/describe-pattern.mjs",
+    "scripts/brand/*.{mjs,cjs}",
+    "checks/*.{mjs,cjs}",
+    "checks/evals/{run,replay-decision,issue-fixture,*.test}.mjs"
+  ],
+  "project": [
+    "packages/web/src/**/*.{ts,tsx}!",
+    "packages/recipes/**/*.{ts,tsx}!",
+    "apps/guide/**/*.{ts,tsx,mjs}",
+    "bin/**/*.mjs",
+    "plugins/**/*.{mjs,ts,tsx}",
+    "scripts/**/*.{mjs,cjs}",
+    "checks/**/*.{mjs,cjs}"
+  ],
+  "ignoreExportsUsedInFile": true,
+  "ignoreBinaries": ["codex"],
+  "ignoreDependencies": ["sharp"]
+}

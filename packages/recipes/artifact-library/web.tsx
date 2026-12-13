@@ -15,7 +15,7 @@ import {
   Stack,
   Text,
 } from "@openboa/yogurt";
-import { isValidElement, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { isValidElement, type ReactNode, useState } from "react";
 
 export interface LibraryArtifact {
   id: string;
@@ -50,15 +50,15 @@ function ArtifactPreview({ artifact }: { artifact: LibraryArtifact }) {
   const copy = typeof text === "string" || typeof text === "number" ? String(text) : null;
   // Streaming changes update the comparison, never the sweep trigger.
   const { id } = artifact;
-  const previous = useRef({ id, copy });
-  const [arrival, setArrival] = useState(0);
-  useLayoutEffect(() => {
-    const last = previous.current;
-    previous.current = { id, copy };
-    if (last.id !== id && copy !== null && last.copy !== copy) {
-      setArrival((key) => key + 1);
-    }
-  }, [id, copy]);
+  const [tracker, setTracker] = useState({ id, copy, arrival: 0 });
+  let arrival = tracker.arrival;
+  if (tracker.id !== id || tracker.copy !== copy) {
+    arrival =
+      tracker.id !== id && copy !== null && tracker.copy !== copy
+        ? tracker.arrival + 1
+        : tracker.arrival;
+    setTracker({ id, copy, arrival });
+  }
 
   return (
     <div>

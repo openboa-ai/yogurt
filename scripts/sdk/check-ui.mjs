@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { generateTokens } from "../tokens/generate.mjs";
 import { assertNoPurgedCss } from "./dead-css-guard.mjs";
@@ -726,6 +727,19 @@ for (const [file, css] of styleContents) {
     ),
     `design/styles/${file} must not use chromatic borders (0% colored borders)`,
   );
+  for (const banned of [
+    "yg-status-pulse",
+    "yg-task-ruler",
+    "yg-glyph-orbit-spin",
+    "yg-relay-travel",
+    "yg-mesh-photon-glide",
+    "yg-streaming-pulse",
+  ]) {
+    assert(
+      !css.includes(banned),
+      `design/styles/${file} must not retain infinite ambient animation ${banned}`,
+    );
+  }
   assert(
     !/(?:gray-green|--boa-field|--boa-ink|#f2f2ed|--radix-popper)/i.test(css),
     `design/styles/${file} contains removed legacy token`,
@@ -794,6 +808,35 @@ assert(
   !readFileSync("design/styles/ui-core.css", "utf8").includes('.yg-button[data-tone="accent"]'),
   "Button must not expose Terracotta accent filled tone",
 );
+const inlineStyleSheet = (file, seen = new Set()) => {
+  const normalized = path.posix.normalize(file);
+  assert(!seen.has(normalized), `Cyclic CSS @import detected at design/styles/${normalized}`);
+  const nextSeen = new Set(seen);
+  nextSeen.add(normalized);
+  const dir = path.posix.dirname(normalized);
+  return readFileSync(`design/styles/${normalized}`, "utf8").replace(
+    /^@import\s+"\.\/([^"]+)";$/gm,
+    (_, imported) =>
+      inlineStyleSheet(dir === "." ? imported : path.posix.join(dir, imported), nextSeen),
+  );
+};
+const coreBundleCss = inlineStyleSheet("core.css");
+assert(
+  coreBundleCss.includes(".yg-viewport-shutter"),
+  "Tier-2 core.css must include .yg-viewport-shutter for standalone runViewportShutter",
+);
+assert(
+  coreBundleCss.includes("html[data-yg-viewport-wipe]::view-transition-new(root)"),
+  "Tier-2 core.css must include viewport dot-wipe view-transition rules",
+);
+for (const entry of readdirSync("packages/web/src", { recursive: true, withFileTypes: true })) {
+  if (!entry.isFile() || (!entry.name.endsWith(".ts") && !entry.name.endsWith(".tsx"))) continue;
+  const rel = `${entry.parentPath}/${entry.name}`;
+  assert(
+    !readFileSync(rel, "utf8").includes("feGaussianBlur"),
+    `${rel} must not render forbidden SVG <feGaussianBlur>`,
+  );
+}
 
 // 8. 2-Tier Component Catalog, Agent-Kit Export & Registry Parity
 assert.equal(new Set(terms.map((t) => t.id)).size, terms.length);

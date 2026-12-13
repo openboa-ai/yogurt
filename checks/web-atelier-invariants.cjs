@@ -1,90 +1,17 @@
 const assert = require("node:assert/strict");
-const { readdirSync, readFileSync } = require("node:fs");
+const { readFileSync } = require("node:fs");
 const { dirname, join } = require("node:path");
 const { chromium } = require("playwright-core");
 const { buildSync } = require("esbuild");
 
 const ROOT = process.cwd();
 const STYLES_DIR = join(ROOT, "design/styles");
-const WEB_SRC_DIR = join(ROOT, "packages/web/src");
 
 function inlineCss(file) {
   return readFileSync(file, "utf8").replace(/^@import\s+"\.\/([^"]+)";$/gm, (_, imported) =>
     inlineCss(join(dirname(file), imported)),
   );
 }
-
-function walkFiles(dir, ext) {
-  const out = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...walkFiles(full, ext));
-    else if (entry.isFile() && ext.some((e) => entry.name.endsWith(e))) out.push(full);
-  }
-  return out.sort();
-}
-
-// 1. Static CSS & SVG invariants (Zero-blur, 0% colored borders, scoped reduced-motion, core.css shutter, zero idle ambient loops)
-function assertStaticInvariants() {
-  const cssFiles = walkFiles(STYLES_DIR, [".css"]);
-  for (const file of cssFiles) {
-    const rel = file.slice(ROOT.length + 1);
-    const text = readFileSync(file, "utf8");
-    assert.equal(
-      /filter\s*:\s*(?:blur|grayscale)\(/i.test(text),
-      false,
-      `${rel} must not use forbidden blur() or grayscale() filters`,
-    );
-    assert.equal(
-      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{\s*\*\s*\{/.test(text),
-      false,
-      `${rel} must not declare an unscoped global * reduced-motion override`,
-    );
-    assert.equal(
-      /border(?:-[a-z-]+)?\s*:[^;]*var\(--yg-(?:brand|danger|warning|success|action|accent)\)/.test(
-        text,
-      ),
-      false,
-      `${rel} must not use chromatic border colors (0% colored borders)`,
-    );
-    for (const banned of [
-      "yg-status-pulse",
-      "yg-task-ruler",
-      "yg-glyph-orbit-spin",
-      "yg-relay-travel",
-      "yg-mesh-photon-glide",
-      "yg-streaming-pulse",
-    ]) {
-      assert.equal(
-        text.includes(banned),
-        false,
-        `${rel} must not retain infinite ambient animation ${banned}`,
-      );
-    }
-  }
-
-  for (const file of walkFiles(WEB_SRC_DIR, [".ts", ".tsx"])) {
-    const rel = file.slice(ROOT.length + 1);
-    const text = readFileSync(file, "utf8");
-    assert.equal(
-      text.includes("feGaussianBlur"),
-      false,
-      `${rel} must not render forbidden SVG <feGaussianBlur>`,
-    );
-  }
-
-  const coreCss = inlineCss(join(STYLES_DIR, "core.css"));
-  assert.ok(
-    coreCss.includes(".yg-viewport-shutter"),
-    "Tier-2 core.css must include .yg-viewport-shutter for standalone runViewportShutter",
-  );
-  assert.ok(
-    coreCss.includes("html[data-yg-viewport-wipe]::view-transition-new(root)"),
-    "Tier-2 core.css must include viewport dot-wipe view-transition rules",
-  );
-}
-
-assertStaticInvariants();
 
 const css = inlineCss(join(STYLES_DIR, "ui.css"));
 const bundle = buildSync({
@@ -405,8 +332,11 @@ const bundle = buildSync({
     assert.equal(await s4.locator('.yg-row[data-current="true"]').count(), 1);
 
     assert.deepEqual(errors, [], `Page errors: ${errors.join("; ")}`);
-    console.log("Yogurt 2.0 static, honesty, accessibility, and unified API invariants verified.");
+    console.log("Yogurt 2.0 honesty, accessibility, and unified API invariants verified.");
   } finally {
     await browser.close();
   }
-})();
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

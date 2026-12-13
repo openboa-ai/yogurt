@@ -5,6 +5,7 @@
       "packages/web/src/**",
       "packages/recipes/**",
       "apps/guide/**",
+      "plugins/**",
       "scripts/**",
       "bin/**",
       "checks/**",
@@ -65,6 +66,10 @@
         "useExhaustiveDependencies": "error",
         "useHookAtTopLevel": "error",
         "useJsxKeyInIterable": "error"
+      },
+      "nursery": {
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error"
       },
       "security": {
         "noBlankTarget": "error",
@@ -134,7 +139,7 @@
       }
     },
     {
-      "includes": ["scripts/**", "bin/**", "apps/guide/tooling/**"],
+      "includes": ["scripts/**", "bin/**", "plugins/*/bin/**", "apps/guide/tooling/**"],
       "linter": {
         "rules": {
           "complexity": {

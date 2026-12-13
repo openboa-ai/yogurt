@@ -7,4 +7,3 @@ export const agentPresenceLabels = {
   "blocked": "Blocked",
   "done": "Finished"
 } as const;
-export const loopingGazes = ["ready","working"] as const;

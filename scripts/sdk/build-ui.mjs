@@ -199,7 +199,7 @@ for (const input of Object.keys(built.metafile.inputs)) {
 }
 notices.set("Task list", read("design/notices/task-list.txt"));
 const notice = [...notices]
-  .sort(([a], [b]) => a.localeCompare(b))
+  .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
   .map(([name, body]) => `${name}\n${body}`)
   .join("\n\n");
 writeFileSync("packages/web/dist/THIRD-PARTY-NOTICES.txt", `${notice.trimEnd()}\n`);

@@ -61,7 +61,7 @@ export const LIVING_CULTURE_PIGMENT_VARS: Record<LivingCulturePigment, string> =
   moss: "var(--boa-color-lime-300)",
 };
 
-export const LIVING_CULTURE_EYE_CENTERS: Record<LivingCultureForm, readonly [number, number]> = {
+const LIVING_CULTURE_EYE_CENTERS: Record<LivingCultureForm, readonly [number, number]> = {
   arch: [50, 49],
   pear: [49, 55],
   dome: [51, 52],
@@ -87,7 +87,7 @@ export interface FormPhysicsProfile {
   readonly shadowRx: number;
 }
 
-export const LIVING_CULTURE_PHYSICS: Record<LivingCultureForm, FormPhysicsProfile> = {
+const LIVING_CULTURE_PHYSICS: Record<LivingCultureForm, FormPhysicsProfile> = {
   arch: { agility: 1.0, buoyancy: 1.0, elasticity: 1.0, shadowRx: 24 },
   pear: { agility: 0.94, buoyancy: 0.85, elasticity: 1.08, shadowRx: 26 },
   dome: { agility: 0.92, buoyancy: 0.82, elasticity: 0.96, shadowRx: 27 },

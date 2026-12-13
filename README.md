@@ -1,10 +1,8 @@
 <img src="design/assets/projects/yogurt.svg" alt="Yogurt project mark" width="96">
 
-<!-- starter:project -->
 # yogurt
 
 ships with live cultures
-<!-- /starter:project -->
 
 Yogurt is OpenBoa’s AI-native UX/UI design system and UI runtime, with shared design tokens, artwork, product language, and React components for browsers and desktop WebViews.
 
@@ -78,4 +76,4 @@ Use the [verification guide](https://github.com/openboa-ai/yogurt/blob/main/chec
 
 ## Contributing
 
-Start with [TASTE.md](TASTE.md), [WHITEPAPER.md](WHITEPAPER.md), and [PRINCIPLES.md](PRINCIPLES.md) for OpenBoa's governing stack. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for the change and PR process, [AGENTS.md](AGENTS.md) for repository and TypeScript contract instructions, and [SECURITY.md](SECURITY.md) for security reporting. New repositories can use the [OpenBoa starter guide](docs/starter.md).
+Start with [TASTE.md](TASTE.md), [WHITEPAPER.md](WHITEPAPER.md), and [PRINCIPLES.md](PRINCIPLES.md) for OpenBoa's governing stack. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for the change and PR process, [AGENTS.md](AGENTS.md) for repository and TypeScript contract instructions, and [SECURITY.md](SECURITY.md) for security reporting.

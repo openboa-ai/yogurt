@@ -97,6 +97,7 @@
     "format": "biome format --write",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.workspace.json",
     "check:arch": "node --test checks/architecture.mjs",
+    "check:dead": "knip",
     "check:docs": "node --test checks/docs-hygiene.mjs",
     "verify": "node scripts/verify.mjs --fast",
     "verify:all": "node scripts/verify.mjs --all",
@@ -108,7 +109,8 @@
     "gallery:agents": "node apps/guide/tooling/build-ui-gallery.mjs --agents",
     "check:agents": "node checks/agent-family.mjs && node checks/web-agent-family.cjs",
     "check:ui": "node scripts/sdk/check-ui.mjs",
-    "check:web": "node scripts/run-web-checks.mjs"
+    "check:web": "node scripts/run-web-checks.mjs",
+    "check:web:ci": "node scripts/run-web-checks.mjs --ci"
   },
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.13",
@@ -123,6 +125,7 @@
     "@types/react": "19.2.10",
     "@types/react-dom": "19.2.2",
     "esbuild": "0.28.2",
+    "knip": "6.55.0",
     "playwright-core": "1.62.1",
     "react": "19.2.0",
     "react-dom": "19.2.0",
