@@ -112,10 +112,10 @@ Interactive and agent-kit components live in the unified `catalog/components.jso
 
 ### Show autonomous work
 
-Follow [Autonomous work](../DESIGN.md#autonomous-work) and choose a [workspace pattern](workspace-patterns.md). Keep agent selection tied to their work. Offer direct edits on the object and exclude chat screens and composers from all routes. For a live overview with actual transfers, mount this example inside `Yogurt` with the combined stylesheet. The host supplies the current nodes, active edges and attributed events. Open evidence by event ID.
+Follow [Autonomous work](../DESIGN.md#autonomous-work) and choose a [workspace pattern](workspace-patterns.md). Keep agent selection tied to their work. Offer direct edits on the object and exclude chat screens and composers from all routes. For a live overview with actual transfers, mount this example inside `Yogurt` with the combined stylesheet. The host supplies the current nodes, active edges and a newest-first list of immutable observations. Keep the newest slot mounted as the stream advances. Freeze the displayed snapshot while someone reads or focuses an event. Open evidence by event ID.
 
 ```tsx
-import type { ComponentProps } from "react";
+import { type ComponentProps, useRef, useState } from "react";
 import { AgentMesh, type AgentPulseProps, WorkEvent } from "@openboa/yogurt/agent-kit";
 
 type LogRow = Required<Pick<ComponentProps<typeof WorkEvent>, "event" | "actor">>;
@@ -127,14 +127,34 @@ export function WorkOverview({
   openAgentWork: (agentId: string) => void;
   openEvidence: (eventId: string) => void;
 }) {
+  const [reading, setReading] = useState<readonly LogRow[]>();
+  const hovering = useRef(false);
+  const hold = () => setReading(current => current ?? rows);
   return (
     <>
       <AgentMesh variant="pulse" nodes={nodes} edges={edges} onOpenNode={openAgentWork} />
-      <section aria-label="Recent work">
-        {rows.map(({ event, actor }) => (
-          <WorkEvent key={event.id} variant="log" event={event} actor={actor} onOpen={openEvidence} />
+      <div role="log" aria-label="Recent work" aria-live="off"
+        onPointerEnter={e => {
+          if (e.pointerType !== "mouse") return;
+          hovering.current = true;
+          hold();
+        }}
+        onPointerLeave={e => {
+          if (e.pointerType !== "mouse") return;
+          hovering.current = false;
+          if (!e.currentTarget.matches(":focus-within")) setReading(undefined);
+        }}
+        onFocus={hold}
+        onBlur={e => {
+          if (!e.currentTarget.contains(e.relatedTarget) && !hovering.current)
+            setReading(undefined);
+        }}
+      >
+        {(reading ?? rows).map(({ event, actor }, position) => (
+          <WorkEvent key={position === 0 ? "latest" : `event:${event.id}`}
+            variant="log" event={event} actor={actor} onOpen={openEvidence} />
         ))}
-      </section>
+      </div>
     </>
   );
 }
