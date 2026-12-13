@@ -103,7 +103,21 @@ export function Status({
       aria-label={dotOnly ? label : undefined}
     >
       <span aria-hidden="true" className="yg-status-dot" />
-      {!dotOnly && visibleLabel != null && <span className="yg-status-label">{visibleLabel}</span>}
+      {!dotOnly &&
+        visibleLabel != null &&
+        (typeof visibleLabel === "string" ? (
+          <InkArrival
+            inline
+            className="yg-status-label"
+            active
+            skipInitial
+            triggerKey={visibleLabel}
+          >
+            {visibleLabel}
+          </InkArrival>
+        ) : (
+          <span className="yg-status-label">{visibleLabel}</span>
+        ))}
     </span>
   );
 }

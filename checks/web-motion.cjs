@@ -113,27 +113,37 @@ const boundsMatch = (a, b) =>
     if (capture) await agent.screenshot({ path: join(capture, "motion-agent-finished.png") });
 
     const workspace = await open("agent-workspace");
-    const transcript = workspace.getByRole("region", { name: "Conversation with Kai" });
-    assert.equal(
-      await transcript
-        .locator(".yg-message .yg-agent-avatar")
-        .evaluate((group) => group.getAnimations({ subtree: true }).length),
-      0,
+    const records = workspace.getByRole("log", { name: "Recent work" });
+    assert.deepEqual(
+      await records
+        .locator(".yg-agent-avatar")
+        .evaluateAll((avatars) =>
+          avatars.map((group) => group.getAnimations({ subtree: true }).length),
+        ),
+      [0, 0],
     );
-    const draft = workspace.getByRole("textbox", { name: "Message Kai" });
-    await draft.fill("Review the notes");
-    await workspace.getByRole("button", { name: "Send", exact: true }).click();
-    await transcript.locator(".yg-conversation-presence [data-gaze=thinking]").waitFor();
-    await transcript.locator(".yg-conversation-presence [data-gaze=working]").waitFor();
-    assert.equal(await transcript.getByText("Review the notes", { exact: true }).count(), 1);
-    if (capture)
-      await workspace.screenshot({ path: join(capture, "motion-conversation-working.png") });
-    await workspace.getByRole("button", { name: "Stop", exact: true }).click();
-    assert.equal(await transcript.locator(".yg-conversation-presence").count(), 0);
-    assert.equal(
-      await workspace.locator(".yg-agent-detail-header .yg-eyes").getAttribute("data-gaze"),
-      "ready",
-    );
+    await workspace
+      .getByRole("button", { name: "Open Two release notes need your review." })
+      .click();
+    assert.equal(await workspace.locator(".yg-composer, .yg-transcript").count(), 0);
+    await workspace.getByRole("button", { name: "Edit release note", exact: true }).click();
+    const draft = workspace.getByRole("textbox", { name: "Release note" });
+    await draft.fill("Keep the draft on hold.");
+    const active = workspace.locator(".yg-agent-detail-header");
+    await active.locator("[data-gaze=waiting]").waitFor();
+    const savedNote = workspace
+      .locator('.yg-causal-shutter[data-mode="optical"]')
+      .filter({ hasText: "Keep the draft on hold." });
+    const sweep = savedNote.locator(".yg-shutter-veil").waitFor({ state: "attached" });
+    await Promise.all([
+      sweep,
+      workspace.getByRole("button", { name: "Save change", exact: true }).click(),
+    ]);
+    await savedNote.locator(".yg-shutter-veil").waitFor({ state: "detached" });
+    assert.equal(await active.locator("[data-gaze=waiting]").count(), 1);
+    assert.equal(await workspace.getByText("Keep the draft on hold.", { exact: true }).count(), 1);
+    await workspace.getByText("Draft saved in this preview.", { exact: true }).waitFor();
+    if (capture) await workspace.screenshot({ path: join(capture, "motion-draft-saved.png") });
 
     let nav = await open("segmented-control");
     let marker = nav.locator(".yg-selection-marker[data-ready]").first();
@@ -233,7 +243,7 @@ const boundsMatch = (a, b) =>
         blockedCrossEyes: true,
         doneSmileEyes: true,
         contourChanges,
-        conversation: ["acknowledge", "working", "cancel"],
+        draftSave: ["optical", "saved", "waiting"],
         navigation: ["keyboard", "retarget", "reduced"],
         pageErrors: errors,
       }),

@@ -1,7 +1,7 @@
 "use client";
 import {
   Inline
-} from "../shared/chunk-BT72AIN7.js";
+} from "../shared/chunk-FVLOSTPX.js";
 export {
   Inline
 };

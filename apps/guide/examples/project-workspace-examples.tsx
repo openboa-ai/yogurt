@@ -1,12 +1,13 @@
 import {
-  Composer,
+  AgentAvatar,
+  EmptyResult,
   List,
   ResourceRow,
   Stack,
   Status,
   ThreadRow,
+  WorkEvent,
   type WorkspaceResource,
-  type WorkspaceThread,
 } from "@openboa/yogurt";
 import { useRef, useState } from "react";
 import {
@@ -14,11 +15,13 @@ import {
   type WorkspaceProject,
 } from "../../../packages/recipes/project-workspace/web";
 
-const sampleThread: WorkspaceThread = {
+import { useWorkNotes } from "./agent-workspace-examples";
+
+const sampleThread = {
   id: "release-review",
   title: "Review the release brief",
-  preview: "Which changes need a second look?",
-  updatedAt: { dateTime: "2026-11-20T14:00:00+09:00", label: "Today" },
+  preview: "Two checklist entries are open.",
+  updatedAt: { dateTime: "2026-11-20T14:00:00+09:00", label: "Nov 20" },
   unread: true,
 };
 const sampleResource: WorkspaceResource = {
@@ -34,21 +37,6 @@ const initialProjects: WorkspaceProject[] = [
     mark: "sourdough",
     title: "Sourdough",
     description: "Product releases and the decisions behind them.",
-    threads: [
-      sampleThread,
-      {
-        id: "labelling",
-        title: "Test the label hierarchy",
-        preview: "Compare the review and ready states.",
-        updatedAt: { dateTime: "2026-11-19", label: "Nov 19" },
-      },
-      {
-        id: "summary-branch",
-        title: "Explore a shorter release note",
-        preview: "Branched from Review the release brief.",
-        updatedAt: { dateTime: "2026-11-18", label: "Nov 18" },
-      },
-    ],
     sources: [
       sampleResource,
       { id: "guide", title: "Review guidelines", kind: "page", pinned: true },
@@ -65,7 +53,6 @@ const initialProjects: WorkspaceProject[] = [
     mark: "meatball",
     title: "Meatball",
     description: "Plan handoffs and follow ongoing work.",
-    threads: [],
     sources: [{ id: "handoff", title: "Meatball onboarding", kind: "page" }],
   },
   {
@@ -73,12 +60,42 @@ const initialProjects: WorkspaceProject[] = [
     mark: "yogurt",
     title: "Yogurt",
     description: "Design decisions and component notes.",
-    threads: [],
     sources: [],
   },
 ];
 
-type Selection = { projectId: string; threadId?: string; sourceId?: string };
+type Selection = { projectId: string; sourceId: string };
+
+function ProjectWork({
+  project,
+  renderNote,
+}: {
+  project: WorkspaceProject;
+  renderNote: ReturnType<typeof useWorkNotes>["renderNote"];
+}) {
+  const source = project.sources.find((item) => item.id === "handoff");
+  if (!source) return <EmptyResult title="No work reported" />;
+  const review = project.id === "sourdough";
+  const owner = review ? "Kai" : "Sol";
+  return (
+    <Stack gap={12}>
+      <WorkEvent
+        variant="log"
+        actor={{
+          name: owner,
+          avatar: <AgentAvatar agent={owner} label="" size={20} animated={false} />,
+        }}
+        event={{
+          id: source.id,
+          kind: review ? "review" : "handoff",
+          title: review ? "Two release notes need review" : "Onboarding notes shared",
+          detail: `Source · ${source.title}`,
+        }}
+      />
+      {renderNote(review ? "release" : "onboarding")}
+    </Stack>
+  );
+}
 
 export function ProjectWorkspaceExample({ id }: { id: string }) {
   const [projects, setProjects] = useState(initialProjects);
@@ -86,7 +103,7 @@ export function ProjectWorkspaceExample({ id }: { id: string }) {
   const [selection, setSelection] = useState<Selection>();
   const [status, setStatus] = useState("");
   const [pinned, setPinned] = useState(false);
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const { renderNote } = useWorkNotes();
   const sequence = useRef(0);
   function updateProject(
     projectId: string,
@@ -95,17 +112,6 @@ export function ProjectWorkspaceExample({ id }: { id: string }) {
     setProjects((current) =>
       current.map((project) => (project.id === projectId ? change(project) : project)),
     );
-  }
-  function addThread(projectId: string, draft?: string) {
-    const threadId = `draft-${++sequence.current}`;
-    const title = (draft?.trim().split("\n")[0] ?? "").slice(0, 80) || "New project chat";
-    updateProject(projectId, (project) => ({
-      ...project,
-      threads: [{ id: threadId, title, preview: draft }, ...project.threads],
-    }));
-    setDrafts((current) => ({ ...current, [projectId]: "" }));
-    setSelection({ projectId, threadId });
-    setStatus("Project chat created");
   }
 
   if (id === "resource-row") {
@@ -129,7 +135,7 @@ export function ProjectWorkspaceExample({ id }: { id: string }) {
   if (id === "thread-row") {
     return (
       <Stack gap={12}>
-        <List label="Sample project chats">
+        <List label="Sample threads">
           <ThreadRow
             thread={sampleThread}
             selected={Boolean(status)}
@@ -146,13 +152,13 @@ export function ProjectWorkspaceExample({ id }: { id: string }) {
       <ProjectWorkspace
         projects={projects}
         projectId={projectId}
+        renderWork={(project) => <ProjectWork project={project} renderNote={renderNote} />}
         selection={selection}
         onProjectChange={(next) => {
           setProjectId(next);
           setSelection(undefined);
           setStatus("");
         }}
-        onNewChat={(projectId) => addThread(projectId)}
         onAddSource={(projectId) => {
           const sourceId = `source-${++sequence.current}`;
           updateProject(projectId, (project) => ({
@@ -163,10 +169,6 @@ export function ProjectWorkspaceExample({ id }: { id: string }) {
             ],
           }));
           setStatus("Project source added");
-        }}
-        onOpenThread={(projectId, threadId) => {
-          setSelection({ projectId, threadId });
-          setStatus("Project chat opened");
         }}
         onOpenSource={(projectId, sourceId) => {
           setSelection({ projectId, sourceId });
@@ -180,18 +182,6 @@ export function ProjectWorkspaceExample({ id }: { id: string }) {
           setStatus(pinned ? "Resource pinned" : "Resource unpinned");
         }}
         onShare={() => setStatus("Project sharing selected")}
-        composer={(id) => {
-          const draft = drafts[id] ?? "";
-          const title = projects.find((project) => project.id === id)?.title ?? "project";
-          return (
-            <Composer
-              label={`Message in ${title}`}
-              value={draft}
-              onValueChange={(value) => setDrafts((current) => ({ ...current, [id]: value }))}
-              onSend={({ text }) => addThread(id, text)}
-            />
-          );
-        }}
       />
       {status && <Status>{status}</Status>}
     </Stack>

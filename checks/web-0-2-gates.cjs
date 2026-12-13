@@ -57,9 +57,75 @@ function startSiteServer() {
 }
 
 function hasPlaywrightWebKit() {
+  if (fs.existsSync(webkit.executablePath())) return true;
   const cacheDir = path.join(os.homedir(), "Library/Caches/ms-playwright");
   if (!fs.existsSync(cacheDir)) return false;
   return fs.readdirSync(cacheDir).some((entry) => entry.startsWith("webkit-"));
+}
+
+// Sample the painted pulse on the public template. Endpoints a whole dash cycle
+// apart can look identical even when the browser reports a running animation.
+async function checkPulseTravel(browser, origin) {
+  const page = await browser.newPage({
+    viewport: { width: 1360, height: 950 },
+    colorScheme: "light",
+    reducedMotion: "no-preference",
+  });
+  try {
+    await page.goto(`${origin}/examples/sourdough`);
+    const field = page.getByRole("region", { name: "Research team" }).locator(".yg-pulse-field");
+    await field.locator(".yg-pulse-wave").waitFor({ state: "attached" });
+    await page.evaluate(() => document.fonts.ready);
+    const marks = [0.2, 0.5, 0.8];
+    const samples = [];
+    for (const phase of marks) {
+      const centers = await field.evaluate(
+        (element, { phase, marks }) => {
+          const wave = element.querySelector(".yg-pulse-wave");
+          for (const animation of wave.parentElement.getAnimations({ subtree: true })) {
+            const timing = animation.effect.getTiming();
+            animation.pause();
+            animation.currentTime = timing.delay + timing.duration * (1 + phase);
+          }
+          return marks.map((fraction) => {
+            const { x, y } = wave.getPointAtLength(wave.getTotalLength() * fraction);
+            return [x, y];
+          });
+        },
+        { phase, marks },
+      );
+      const png = (await field.screenshot()).toString("base64");
+      const counts = await page.evaluate(
+        async ({ png, centers }) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${png}`;
+          await image.decode();
+          const canvas = document.createElement("canvas");
+          canvas.width = image.width;
+          canvas.height = image.height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(image, 0, 0);
+          return centers.map(([x, y]) => {
+            const pixels = ctx.getImageData(x - 12, y - 12, 24, 24).data;
+            let ink = 0;
+            for (let i = 0; i < pixels.length; i += 4) if (pixels[i] < 135) ink++;
+            return ink;
+          });
+        },
+        { png, centers },
+      );
+      samples.push(counts);
+    }
+    for (const index of marks.keys()) {
+      const other = samples.filter((_, i) => i !== index).map((row) => row[index]);
+      assert(
+        samples[index][index] > Math.max(...other) + 24,
+        `Missing pulse at ${marks[index]}: ${JSON.stringify(samples)}`,
+      );
+    }
+  } finally {
+    await page.close();
+  }
 }
 
 async function checkFocusVisible(page) {
@@ -388,6 +454,19 @@ async function checkHostedGuide(browser, origin) {
             `${appearance} ${width}px ${route} horizontal overflow: ${overflow}px`,
           );
 
+          if (route === "/examples") {
+            await page.getByRole("button", { name: "View Kai’s work", exact: true }).click();
+            const detail = page.getByRole("region", { name: "Agent work", exact: true });
+            await detail.getByRole("heading", { name: "Morning brief", exact: true }).waitFor();
+            await detail.getByRole("radio", { name: "Trace", exact: true }).click();
+            await detail.getByText(/REG-04 has no verified collection timestamp/).waitFor();
+            await detail.getByRole("radio", { name: "Diff", exact: true }).click();
+            await detail.getByText("diff · Morning brief.md").waitFor();
+            await detail.getByRole("radio", { name: "Trace", exact: true }).click();
+            await detail.getByRole("region", { name: "Source checks" }).waitFor();
+            assert.equal(await detail.locator(".yg-composer, .yg-transcript").count(), 0);
+            assert(await detail.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+          }
           if (route === "/examples" && width === 1440 && appearance === "light") {
             const rootMetrics = await page.evaluate(() => ({
               htmlFontSize: parseFloat(getComputedStyle(document.documentElement).fontSize),
@@ -398,9 +477,10 @@ async function checkHostedGuide(browser, origin) {
                   ?.getBoundingClientRect().width || 0,
               ),
               nestedSidebars: document.querySelectorAll(".studio-demo .yg-sidebar-layout").length,
-              inspectorW: Math.round(
-                document.querySelector(".studio-inspector")?.getBoundingClientRect().width || 0,
-              ),
+              detailW: document.querySelector(".studio-work-detail").getBoundingClientRect().width,
+              evidenceW: document
+                .querySelector(".studio-work-detail .yg-execution-timeline")
+                .getBoundingClientRect().width,
             }));
             assert.equal(
               rootMetrics.htmlFontSize,
@@ -413,32 +493,39 @@ async function checkHostedGuide(browser, origin) {
               `Body font-size must resolve to 13px (${JSON.stringify(rootMetrics)})`,
             );
             assert(
-              rootMetrics.railW >= 260 && rootMetrics.railW <= 276,
-              `Bot roster sidebar width must stay ~268px (${JSON.stringify(rootMetrics)})`,
+              rootMetrics.railW >= 188 && rootMetrics.railW <= 196,
+              `Section navigation must stay at 12rem (${JSON.stringify(rootMetrics)})`,
             );
             assert.equal(
               rootMetrics.nestedSidebars,
               1,
-              `Studio must use a clean 3-pane single-sidebar layout (${JSON.stringify(rootMetrics)})`,
+              `Studio must use a single workspace sidebar (${JSON.stringify(rootMetrics)})`,
             );
             assert(
-              rootMetrics.inspectorW >= 302 && rootMetrics.inspectorW <= 318,
-              `Right computer drawer width must stay ~310px (${JSON.stringify(rootMetrics)})`,
+              rootMetrics.detailW > rootMetrics.railW &&
+                Math.abs(rootMetrics.detailW - rootMetrics.evidenceW) <= 1,
+              `The evidence must use the full work column (${JSON.stringify(rootMetrics)})`,
             );
 
-            // Exercise Studio interactive flows.
-            await page.getByRole("radio", { name: "Trace", exact: true }).click();
-            await page.getByText("Worked on Kai’s computer").first().waitFor();
-            await page.getByRole("radio", { name: "Diff", exact: true }).click();
-            await page.getByText("diff · Morning brief.md").waitFor();
-            await page.getByRole("radio", { name: "Stream", exact: true }).click();
-            await page.getByText("Source verification gate").waitFor();
+            await page.getByRole("heading", { name: "Source verification gate" }).waitFor();
             await page.getByRole("button", { name: "Hold REG-04", exact: true }).click();
-            await page.getByText("Held REG-04").waitFor();
+            await page
+              .getByText("REG-04 is on hold until the station confirms its timestamp.")
+              .waitFor();
             await page.getByRole("button", { name: "Approve brief", exact: true }).click();
-            await page.getByRole("button", { name: "Brief approved", exact: true }).waitFor();
-            await page.getByRole("button", { name: "Sol", exact: true }).click();
-            await page.getByText("RUN-408").waitFor();
+            await page.getByText("Approved for handoff without REG-04.", { exact: true }).waitFor();
+            assert.equal(
+              await page.getByRole("button", { name: "Approve brief", exact: true }).count(),
+              0,
+            );
+            await page.getByRole("button", { name: "Back to overview", exact: true }).click();
+            const team = page.getByRole("region", { name: "Company activity" });
+            await team.getByRole("button", { name: /^Sol,/ }).click();
+            await page.getByRole("button", { name: "View Sol’s work", exact: true }).click();
+            await page
+              .getByRole("region", { name: "Agent work", exact: true })
+              .getByText("RUN-408")
+              .waitFor();
             await page.locator(".studio-kbd-trigger").click();
             const searchDialog = page.getByRole("dialog", { name: "Search workspace" });
             await searchDialog.waitFor();
@@ -455,14 +542,6 @@ async function checkHostedGuide(browser, origin) {
             await page.getByRole("switch", { name: "Show agent steps" }).click();
             await page.getByRole("button", { name: "Save preferences", exact: true }).click();
             await page.getByText("Preferences saved.").waitFor();
-          }
-          if (route === "/examples" && width === 1150 && appearance === "light") {
-            await page.getByRole("radio", { name: "Trace", exact: true }).click();
-            await page.getByText("Worked on Kai’s computer").first().waitFor();
-            await page.getByRole("radio", { name: "Diff", exact: true }).click();
-            await page.getByText("diff · Morning brief.md").waitFor();
-            await page.getByRole("radio", { name: "Stream", exact: true }).click();
-            await page.getByText("Source verification gate").waitFor();
           }
           if (route === "/tokens") {
             const ramp = await page.evaluate(() => {
@@ -584,7 +663,7 @@ async function checkHostedGuide(browser, origin) {
   const browser = await chromium.launch({
     channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome",
   });
-  let webkitStatus = "skipped (webkit binary not installed in ~/Library/Caches/ms-playwright)";
+  let webkitStatus = "skipped (WebKit binary not installed)";
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await checkFocusVisible(page);
@@ -594,11 +673,13 @@ async function checkHostedGuide(browser, origin) {
 
     await checkSelectAndPopover(browser, "chromium");
     await checkHostedGuide(browser, origin);
+    await checkPulseTravel(browser, origin);
 
     if (hasPlaywrightWebKit()) {
       const wk = await webkit.launch();
       try {
         await checkSelectAndPopover(wk, "webkit");
+        await checkPulseTravel(wk, origin);
         webkitStatus = "passed";
       } finally {
         await wk.close();
@@ -615,6 +696,7 @@ async function checkHostedGuide(browser, origin) {
               "passed (centered stage, invite parity, owner badge, member alignment)",
             selectAndPopoverChromium: "passed",
             selectAndPopoverWebKit: webkitStatus,
+            pulseTravel: { chromium: "passed", webkit: webkitStatus },
             hostedGuideLightDark:
               "passed (Tokens, Components, Patterns, Studio at 1440px, 1150px, and 390px + interactive Light/Dark toggle)",
           },

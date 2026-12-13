@@ -1,24 +1,47 @@
 import {
+  AgentAvatar,
+  AgentMesh,
+  type AgentMeshEdge,
   type AgentSummary,
   Button,
   ButtonGroup,
-  Composer,
+  Card,
+  Dialog,
   Heading,
+  Icon,
   Inline,
-  Message,
   Notice,
+  Progress,
   ProjectMark,
   RecordFacts,
   RuntimePanel,
   Stack,
   Text,
-  Transcript,
+  WorkEvent,
 } from "@openboa/yogurt";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { AgentWorkspace } from "../../../../packages/recipes/agent-workspace/web";
 
-const agents: AgentSummary[] = [
+import {
+  type DirectionDraft,
+  WorkDirection,
+} from "../../../../packages/recipes/work-direction/web";
+
+const register = { source: "Research register", asOf: "2026-11-21T12:00:00Z" };
+const initialRevision = 4;
+const initialBrief = {
+  objectId: "research-brief",
+  revision: `2.${initialRevision}`,
+  value: "Which readings are missing a source?",
+} as const;
+interface Observation extends AgentSummary {
+  readonly eventId: string;
+  readonly brief?: Readonly<DirectionDraft>;
+}
+const observations: readonly Observation[] = [
   {
+    eventId: "brief-review-request",
+    brief: initialBrief,
     id: "kai",
     name: "Kai",
     art: "Kai",
@@ -29,6 +52,7 @@ const agents: AgentSummary[] = [
     preview: "Two observations need review.",
   },
   {
+    eventId: "register-import",
     id: "sol",
     name: "Sol",
     art: "Sol",
@@ -38,69 +62,65 @@ const agents: AgentSummary[] = [
     preview: "The latest import is ready.",
   },
   {
+    eventId: "source-comparison",
+    brief: initialBrief,
     id: "reconciliation",
     name: "Vale",
     art: "round-star-right",
     role: "Reconciliation",
     group: "Operations",
-    state: "ready",
-    preview: "Ready to compare source records.",
+    state: "working",
+    preview: "Comparing source records.",
   },
 ];
-const openingNotes: Record<string, string> = {
-  kai: "I compared the morning observations against the research register. Two readings still need review before the brief is ready to share.",
-  sol: "The latest sample import is reconciled. I’ve kept the source name and observation time with each value.",
-  reconciliation: "The reconciliation queue is clear. Send me a note to start a sample review.",
+// This sample transfer to Vale continues independently of the question's review.
+const sourceTransfer: AgentMeshEdge = {
+  id: "check",
+  from: "kai",
+  to: "reconciliation",
+  kind: "peer_review",
+  label: "Transferring records for source comparison",
+  active: true,
 };
-const facts = [
-  { id: "source", label: "Source", value: "Research register" },
-  { id: "revision", label: "Revision", value: "Research brief 2.4" },
-  { id: "coverage", label: "Coverage", value: "18 of 20 observations" },
-];
+const results: Record<string, string> = {
+  kai: "Two readings in the morning brief lack sources. The draft stays private during review.",
+  sol: "The import retains source names and observation times where available.",
+  reconciliation:
+    "Two missing sources are being checked against the original register. The brief stays private.",
+};
+function reviewsDraft(id: string) {
+  return id === "kai" || id === "reconciliation";
+}
 
 export function SourdoughPreview() {
-  const [current, setCurrent] = useState("kai");
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const [threads, setThreads] = useState<
-    Record<string, { id: string; speaker: string; body: string }[]>
-  >({});
-  const [pending, setPending] = useState<Record<string, boolean>>({});
-  const [reviewed, setReviewed] = useState(false);
-  const timers = useRef<Record<string, number>>({});
-  const nextMessageId = useRef(0);
-  useEffect(() => {
-    const active = timers.current;
-    return () => {
-      for (const timer of Object.values(active)) window.clearTimeout(timer);
-    };
-  }, []);
-
-  function append(id: string, speaker: string, body: string) {
-    const messageId = `msg-${++nextMessageId.current}`;
-    setThreads((previous) => ({
-      ...previous,
-      [id]: [...(previous[id] ?? []), { id: messageId, speaker, body }],
-    }));
-  }
-  function send(text: string) {
-    if (timers.current[current] !== undefined) return;
-    const id = current;
-    const agent = agents.find((item) => item.id === id);
-    if (!agent) return;
-    append(id, "You", text);
-    setDrafts((previous) => ({ ...previous, [id]: "" }));
-    setPending((previous) => ({ ...previous, [id]: true }));
-    timers.current[id] = window.setTimeout(() => {
-      append(
-        id,
-        agent.name,
-        "Sample response: I’ve added this to the review context. The original observations remain available in the inspector.",
-      );
-      delete timers.current[id];
-      setPending((previous) => ({ ...previous, [id]: false }));
-    }, 950);
-  }
-
+  const [current, setCurrent] = useState<string>();
+  const [question, setQuestion] = useState<string>(initialBrief.value);
+  const [draft, setDraft] = useState<DirectionDraft>();
+  const [revision, setRevision] = useState(initialRevision);
+  const [reviews, setReviews] = useState<readonly (DirectionDraft & typeof register)[]>([]);
+  const [inspected, setInspected] = useState<string>();
+  const receipt = reviews.find((review) => `review-${review.revision}` === inspected);
+  const observation = observations.find((event) => event.eventId === inspected);
+  const brief = `Research brief 2.${revision}`;
+  const observed = { objectId: initialBrief.objectId, revision: `2.${revision}`, value: question };
+  const reviewed = reviews.some((review) => review.revision === observed.revision);
+  const sentence = useRef<HTMLDivElement>(null);
+  const editing = draft !== undefined;
+  const previous = useRef(editing);
+  useLayoutEffect(() => {
+    if (previous.current === editing) return;
+    previous.current = editing;
+    sentence.current?.querySelector<HTMLElement>(editing ? "textarea" : "button")?.focus();
+  }, [editing]);
+  const team = observations.map((agent): AgentSummary => {
+    if (reviewed && agent.id === "kai")
+      return {
+        ...agent,
+        state: "done",
+        preview: "Review recorded. Two readings still lack sources.",
+      };
+    return agent;
+  });
   return (
     <Stack gap={16} className="template-sourdough">
       <Inline className="template-sourdough-title">
@@ -111,77 +131,187 @@ export function SourdoughPreview() {
         </Stack>
       </Inline>
       <AgentWorkspace
-        agents={agents.map((agent) => ({
-          ...agent,
-          state: pending[agent.id]
-            ? "working"
-            : reviewed && agent.id === "kai"
-              ? "done"
-              : agent.state,
-        }))}
+        agents={team}
         currentId={current}
         onSelectAgent={setCurrent}
-        renderConversation={(agent) => (
-          <Stack gap={16} key={agent.id}>
-            <Transcript
-              label={`${agent.name} conversation`}
-              revision={threads[agent.id]?.length ?? 0}
-            >
-              <Message speaker={agent.name} time="12:00">
-                <Stack gap={12}>
-                  <Text>{openingNotes[agent.id]}</Text>
-                  {agent.id === "kai" && (
-                    <Notice
-                      title={reviewed ? "Review recorded" : "Review needed"}
-                      tone={reviewed ? "success" : "warning"}
-                      action={
-                        !reviewed ? (
-                          <ButtonGroup label="Research review">
-                            <Button
-                              emphasis="soft"
-                              onClick={() =>
-                                append(agent.id, "You", "I’ll review the observations later.")
-                              }
-                            >
-                              Review later
-                            </Button>
-                            <Button onClick={() => setReviewed(true)}>Mark reviewed</Button>
-                          </ButtonGroup>
-                        ) : undefined
-                      }
-                    >
-                      18 of 20 readings are available for this draft.
-                    </Notice>
-                  )}
-                </Stack>
-              </Message>
-              {(threads[agent.id] ?? []).map((message) => (
-                <Message key={message.id} speaker={message.speaker}>
-                  {message.body}
-                </Message>
-              ))}
-              {pending[agent.id] && (
-                <Text variant="help" role="status">
-                  {agent.name} is preparing a reply.
-                </Text>
-              )}
-            </Transcript>
-            <Composer
-              label={`Message ${agent.name}`}
-              sendTone="neutral"
-              value={drafts[agent.id] ?? ""}
-              onValueChange={(value) =>
-                setDrafts((previous) => ({ ...previous, [agent.id]: value }))
-              }
-              pending={pending[agent.id]}
-              onSend={(message) => send(message.text)}
-              onStop={() => {
-                window.clearTimeout(timers.current[agent.id]);
-                delete timers.current[agent.id];
-                append(agent.id, agent.name, "Reply stopped.");
-                setPending((previous) => ({ ...previous, [agent.id]: false }));
-              }}
+        onShowOverview={() => setCurrent(undefined)}
+        overview={
+          <div className="yg-work-spread">
+            <Stack gap={24} className="yg-work-brief">
+              <Stack gap={8}>
+                <Heading level={2}>18 of 20 observations have a source</Heading>
+                <Progress
+                  label="Research register · 12:00"
+                  value={18}
+                  max={20}
+                  presentation="segmented"
+                  segments={20}
+                  valueLabel="2 missing"
+                />
+              </Stack>
+              <div ref={sentence}>
+                {draft === undefined ? (
+                  <Card className="yg-direction">
+                    <Stack gap={12}>
+                      <div className="yg-direction-heading">
+                        <Text variant="label">{brief} · Private</Text>
+                        <Text variant="meta">Review question</Text>
+                      </div>
+                      <Button
+                        aria-label={`Edit review question. ${question}`}
+                        className="yg-direction-read"
+                        emphasis="quiet"
+                        onClick={() => setDraft(observed)}
+                      >
+                        <span>{question}</span>
+                        <Icon name="edit" size={16} />
+                      </Button>
+                      <Text variant="help" role="status">
+                        {revision === initialRevision
+                          ? "Kai reviews the question. Vale checks sources."
+                          : "Saved for Kai and Vale. Sol’s import stays unchanged."}
+                      </Text>
+                    </Stack>
+                  </Card>
+                ) : (
+                  <WorkDirection
+                    title="Research brief"
+                    label="Review question"
+                    observed={observed}
+                    draft={draft}
+                    scope={
+                      <span>
+                        <strong>Kai and Vale</strong> will use this question in the private draft.
+                      </span>
+                    }
+                    unchanged={
+                      <span>
+                        <strong>Sol’s import</strong> and published reports stay unchanged.
+                      </span>
+                    }
+                    onChange={setDraft}
+                    onDiscard={() => setDraft(undefined)}
+                    onSave={(next) => {
+                      setQuestion(next.value);
+                      setRevision((value) => value + 1);
+                      setDraft(undefined);
+                    }}
+                  />
+                )}
+              </div>
+            </Stack>
+            <AgentMesh
+              label="Research team"
+              variant="pulse"
+              nodes={team.map((agent) => ({
+                id: agent.id,
+                name: agent.name,
+                agent: agent.art,
+                role: agent.role,
+                state: agent.state,
+                focusTitle: agent.preview,
+              }))}
+              edges={[
+                {
+                  id: "import",
+                  from: "sol",
+                  to: "kai",
+                  kind: "peer_review",
+                  label: "Imported observations",
+                },
+                sourceTransfer,
+              ]}
+              onOpenNode={setCurrent}
             />
+            <Stack gap={4} role="log" aria-label="Recent work">
+              <Heading level={4}>Research log</Heading>
+              {observations.map((agent) => (
+                <WorkEvent
+                  key={agent.eventId}
+                  variant="log"
+                  actor={{
+                    name: agent.name,
+                    avatar: (
+                      <AgentAvatar
+                        agent={agent.art}
+                        size={22}
+                        label=""
+                        state={agent.state}
+                        animated={false}
+                      />
+                    ),
+                  }}
+                  event={{
+                    id: agent.eventId,
+                    title: agent.preview ?? agent.name,
+                    kind: "task",
+                  }}
+                  actions={
+                    agent.brief ? (
+                      <Text mono variant="meta">
+                        v{agent.brief.revision}
+                      </Text>
+                    ) : (
+                      <Text variant="meta">Import</Text>
+                    )
+                  }
+                  onOpen={setInspected}
+                />
+              ))}
+              {reviews.map((review) => (
+                <WorkEvent
+                  key={review.revision}
+                  variant="log"
+                  actor={{ name: "You" }}
+                  event={{
+                    id: `review-${review.revision}`,
+                    title: `Reviewed research brief ${review.revision}.`,
+                    kind: "review",
+                    reference: review.source,
+                  }}
+                  onOpen={setInspected}
+                />
+              ))}
+            </Stack>
+          </div>
+        }
+        renderWork={(agent) => (
+          <Stack gap={16} key={agent.id}>
+            <Heading level={4}>{agent.role}</Heading>
+            <Text>
+              {reviewed && agent.id === "kai"
+                ? "Review recorded for the private draft. Two observations still have no source."
+                : results[agent.id]}
+            </Text>
+            {reviewsDraft(agent.id) && (
+              <Text variant="help">
+                Current · {brief} · Review question · {question}
+              </Text>
+            )}
+            {agent.id === "kai" && (
+              <Notice
+                title={reviewed ? "Review recorded" : "Review needed"}
+                tone="neutral"
+                action={
+                  !reviewed ? (
+                    <ButtonGroup label="Research review">
+                      <Button emphasis="soft" onClick={() => setCurrent(undefined)}>
+                        Review later
+                      </Button>
+                      <Button
+                        onClick={() =>
+                          setReviews((items) => [...items, { ...observed, ...register }])
+                        }
+                      >
+                        Mark reviewed
+                      </Button>
+                    </ButtonGroup>
+                  ) : undefined
+                }
+              >
+                The two missing sources stay flagged. Acknowledging this draft does not share it.
+              </Notice>
+            )}
           </Stack>
         )}
         renderRuntime={(agent) => (
@@ -191,15 +321,61 @@ export function SourdoughPreview() {
             detail={`Source context for ${agent.name}.`}
             preview={
               <RecordFacts
-                title="Research brief"
-                facts={facts}
-                source="Research register"
-                asOf="2026-11-21T12:00:00Z"
+                title={reviewsDraft(agent.id) ? brief : "Observation import"}
+                facts={[
+                  { id: "source", label: "Source", value: register.source },
+                  { id: "coverage", label: "Coverage", value: "18 of 20 observations" },
+                ]}
+                {...register}
               />
             }
           />
         )}
       />
+      {observation && (
+        <Dialog
+          open
+          title={`${observation.name} · ${observation.brief ? `Research brief ${observation.brief.revision}` : "Observation import"}`}
+          onOpenChange={(open) => {
+            if (!open) setInspected(undefined);
+          }}
+        >
+          <Stack gap={12}>
+            <Inline align="center">
+              <AgentAvatar
+                agent={observation.art}
+                size={28}
+                label=""
+                state={observation.state}
+                animated={false}
+              />
+              <Text variant="label">{observation.preview}</Text>
+            </Inline>
+            {observation.brief && <Text>{observation.brief.value}</Text>}
+            <Text variant="help">{results[observation.id]}</Text>
+            <Text variant="meta">
+              {register.source} · <time dateTime={register.asOf}>{register.asOf}</time>
+            </Text>
+          </Stack>
+        </Dialog>
+      )}
+      {receipt && (
+        <Dialog
+          open
+          title={`Review · Research brief ${receipt.revision}`}
+          onOpenChange={(open) => {
+            if (!open) setInspected(undefined);
+          }}
+        >
+          <Stack gap={12}>
+            <Text>{receipt.value}</Text>
+            <Text variant="help">Two sources were missing. The draft stayed private.</Text>
+            <Text variant="meta">
+              {receipt.source} · <time dateTime={receipt.asOf}>{receipt.asOf}</time>
+            </Text>
+          </Stack>
+        </Dialog>
+      )}
     </Stack>
   );
 }

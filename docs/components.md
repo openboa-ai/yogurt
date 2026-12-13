@@ -1,6 +1,6 @@
 # Component inventory
 
-[Browse 125 components](../apps/guide/generated/components.html) · [Install an individual entry](using-yogurt.md) · [Current renderer evidence](engineering/controls/component-library/verification.md)
+[Browse the component library](../apps/guide/generated/components.html) · [Install an individual entry](using-yogurt.md) · [Current renderer evidence](engineering/controls/component-library/verification.md)
 
 Choose the task pattern first, then the smallest control that carries the intended meaning. Each family below has an owning spec. Its exact implementation and per-target availability are tracked separately for the current kit. A platform may use a native presentation while preserving the same input, outcome and recovery.
 
@@ -15,11 +15,11 @@ Choose the task pattern first, then the smallest control that carries the intend
 | Feedback | Field error, status, inline notice, skeleton, progress, toast and full result | Choose persistence and announcement from the impact of the event. A blocked task needs a persistent recovery. | [Task feedback](engineering/controls/U10A-show-task-feedback/spec.md) |
 | Display and data | Record facts, source and as-of time, data table, chart, legend and text equivalent | Expose units, coverage and missing readings honestly across visual and accessible representations. | [Observed values](engineering/data-visualization/U07A-encode-observed-values/spec.md) · [Record](engineering/patterns/U12A-show-authorized-facts/spec.md) |
 | Decisions and receipts | Context, consequence, bounded choice, original receipt and recovery | A review may send an authorized action. Following the receipt reads the existing request. | [Decision](engineering/patterns/U13A-confirm-current-decision/spec.md) · [Receipt](engineering/patterns/U14A-reconcile-original-receipt/spec.md) |
-| Identity and conversation | Project mark, agent avatar, gaze, message, activity, reading anchor and transcript | Identify the speaker, preserve reading position and display only observed reply state. | [Agent](intents/artwork/I06-recognize-an-agent/spec.md) · [Reply](engineering/patterns/U20A-present-streamed-replies/spec.md) |
+| Identity and autonomous work | Project mark, agent avatar, network, work log and editable object | Preserve each actor’s identity, link changes to evidence and let people edit the affected object. | [Agent](intents/artwork/I06-recognize-an-agent/spec.md) · [Autonomous work](../DESIGN.md#autonomous-work) |
 
 ## Find a component
 
-Find an entry by its Yogurt name, ID or family. [Four editable blocks](using-yogurt.md#editable-blocks) build settings, collection, decision and conversation screens from those components.
+Find an entry by its Yogurt name, ID or family. [Editable blocks](using-yogurt.md#editable-blocks) compose those components into workspaces, records, settings and decisions.
 
 ## Accepted visual basis
 
@@ -40,7 +40,7 @@ Open [Four controls in one saved view](engineering/controls/first-four/README.md
 | `receipt` | Original request ID, authority to read it and its observed result | A lost acknowledgement stays uncertain. Looking it up creates zero new business requests. | [U14A](engineering/patterns/U14A-reconcile-original-receipt/spec.md) |
 | `action-menu` | Trigger, permitted item IDs and host focus destination | Selection returns one ID, dismissal emits zero and the layer releases focus. | [U09A](engineering/controls/U09A-operate-an-action-menu/spec.md) · [U16A native](engineering/renderers/U16A-map-native-controls/spec.md) |
 
-The [workspace patterns](workspace-patterns.md) compose the roster, project home, source library and operational views. [Components](../catalog/components.json) and [blocks](../catalog/blocks.json) record the complete SDK inventory. The [pattern catalog](../catalog/patterns.json) records support for the original static patterns.
+The [workspace patterns](workspace-patterns.md) connect individual work, shared outcomes, direct edits and decisions. [Components](../catalog/components.json) and [blocks](../catalog/blocks.json) record the complete SDK inventory. The [pattern catalog](../catalog/patterns.json) records support for the original static patterns.
 
 ## A publishable component entry
 

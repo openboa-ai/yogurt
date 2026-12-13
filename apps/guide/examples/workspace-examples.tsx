@@ -20,30 +20,56 @@ const sources: LibraryArtifact[] = [
     id: "summary",
     name: "November review",
     kind: "page",
-    detail: "Today",
+    detail: "6 decisions · 2 open checks",
+    source: "Review log",
+    asOf: "2026-11-20",
     pinned: true,
-    preview: <Text>Review the draft and send the open questions to the project owner.</Text>,
+    preview: (
+      <Text>
+        Kai removed the launch date from revision 7. Sol is checking the date and the support lead
+        before the team publishes the release note.
+      </Text>
+    ),
   },
   {
     id: "brief",
     name: "Launch brief.pdf",
     kind: "file",
     detail: "PDF · 1.2 MB",
-    preview: <Text>Executive summary and launch criteria for Q4 release sign-off.</Text>,
+    source: "Release folder",
+    asOf: "2026-11-19",
+    preview: (
+      <Text>
+        Executive summary · The team approved the copy and distribution list. Public release still
+        needs a confirmed launch date and a named support lead.
+      </Text>
+    ),
   },
   {
     id: "research",
     name: "Interview notes",
     kind: "link",
-    detail: "Yesterday",
-    preview: <Text>Synthesized operator feedback from five studio walkthrough sessions.</Text>,
+    detail: "5 interviews",
+    source: "Research notes",
+    asOf: "2026-11-18",
+    preview: (
+      <Text>
+        Three of five operators asked who handles launch-day issues. The other two already use the
+        support queue.
+      </Text>
+    ),
   },
   {
     id: "library",
     name: "Support workspace",
     kind: "app",
-    detail: "Synced",
-    preview: <Text>Connected support queue surfacing customer-reported issues.</Text>,
+    detail: "Last checked Nov 18",
+    preview: (
+      <Text>
+        The Nov 18 roster lists no launch-day lead. Check the latest schedule with the support team
+        before assigning coverage.
+      </Text>
+    ),
   },
 ];
 
@@ -140,10 +166,12 @@ export function WorkspaceExample({ id }: { id: string }) {
             ...all,
             {
               id: nextId,
-              name: "Release note draft",
+              name: `Release note draft ${artifacts.length - sources.length + 1}`,
               kind: "page",
-              detail: "Just now",
-              preview: <Text>Draft release summary added to the project library.</Text>,
+              detail: "Private draft · Just now",
+              preview: (
+                <Text>The team approved the copy. Launch timing is still under review.</Text>
+              ),
             },
           ]);
           setSelected(nextId);

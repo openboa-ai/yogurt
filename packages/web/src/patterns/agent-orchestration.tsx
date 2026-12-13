@@ -3,13 +3,17 @@ import { Button as SDKButton } from "@ui-sdk/react/button";
 import { Input as SDKInput } from "@ui-sdk/react/input";
 import { Toggle as SDKToggle } from "@ui-sdk/react/toggle";
 import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { CausalShutter } from "../controls/atelier.js";
 import { cssVars, Icon } from "../foundation/foundation.js";
+import { SWEEP_DURATION_MS } from "../foundation/motion-cells.js";
+import { agentPresenceLabels } from "../identity/agent-motion-data.js";
 import {
   AgentAvatar,
   type AgentColor,
   type AgentVariant,
   type GazeState,
 } from "../identity/identity.js";
+import { PulseLinks, usePulseField } from "./pulse-field.js";
 
 export type AgentSignalTone = "neutral" | "brand" | "success" | "warning" | "danger";
 
@@ -184,6 +188,8 @@ export type AgentMeshEdgeKind =
   | "escalation";
 
 export interface AgentMeshNode {
+  /** Noninteractive identity art, shared with the corresponding roster or log entry. */
+  avatar?: ReactNode;
   id: string;
   name: string;
   role?: string;
@@ -220,6 +226,16 @@ export interface AgentMeshProps {
   onOpenNode?: (nodeId: string) => void;
   renderPeek?: (node: AgentMeshNode) => ReactNode;
   className?: string;
+}
+
+/** Pulse placement follows identity and activity, without requiring a reporting hierarchy. */
+export interface AgentPulseNode extends Omit<AgentMeshNode, "tier"> {
+  tier?: AgentMeshNode["tier"];
+}
+export interface AgentPulseProps extends Omit<AgentMeshProps, "nodes" | "variant" | "renderPeek"> {
+  variant: "pulse";
+  nodes: readonly AgentPulseNode[];
+  renderPeek?: (node: AgentPulseNode) => ReactNode;
 }
 
 interface PositionedMeshNode {
@@ -869,10 +885,212 @@ function AgentMeshCanvas({
   );
 }
 
+function pulseActivity(byId: ReadonlyMap<string, AgentPulseNode>, edges: readonly AgentMeshEdge[]) {
+  const related = edges.filter(
+    (edge) => edge.from !== edge.to && byId.has(edge.from) && byId.has(edge.to),
+  );
+  const linksByNode = new Map<string, AgentMeshEdge[]>();
+  const activeLinks = related.filter((edge) => edge.active);
+  for (const edge of activeLinks) {
+    for (const id of [edge.from, edge.to]) {
+      const links = linksByNode.get(id) ?? [];
+      links.push(edge);
+      linksByNode.set(id, links);
+    }
+  }
+  const describe = (edge: AgentMeshEdge) =>
+    `${byId.get(edge.from)?.name} → ${byId.get(edge.to)?.name} · ${edge.label ?? edge.kind.replace("_", " ")}`;
+  const flow = (edge: AgentMeshEdge) =>
+    edge.active ? `${describe(edge)} (active)` : describe(edge);
+  const summary = (node?: AgentPulseNode) => {
+    const links = node ? linksByNode.get(node.id) : activeLinks;
+    if (links?.length === 1 && links[0]) return describe(links[0]);
+    return node ? pulseSummary(node) : "";
+  };
+  return { related, linksByNode, summary, flow };
+}
+
+// Rows have different lengths. Vertical navigation follows the closest column.
+function adjacentPulse(layout: ReturnType<typeof usePulseField>, index: number, direction: number) {
+  const points = Array.from(layout.points.values());
+  const from = points[index];
+  if (!from) return index;
+  let nearest = index;
+  let distance = Infinity;
+  for (const [i, point] of points.entries()) {
+    if (point.row !== from.row + direction) continue;
+    const delta = Math.abs(point.x - from.x);
+    if (delta < distance) {
+      nearest = i;
+      distance = delta;
+    }
+  }
+  return nearest;
+}
+
+function movePulseFocus(
+  event: React.KeyboardEvent<HTMLButtonElement>,
+  layout: ReturnType<typeof usePulseField>,
+  index: number,
+) {
+  const count = layout.points.size;
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const targets: Record<string, number> = {
+    ArrowLeft: index - 1,
+    ArrowRight: index + 1,
+    ArrowUp: adjacentPulse(layout, index, -1),
+    ArrowDown: adjacentPulse(layout, index, 1),
+    Home: 0,
+    End: count - 1,
+  };
+  const target = targets[event.key];
+  if (target === undefined) return;
+  event.preventDefault();
+  layout.ref.current
+    ?.querySelectorAll<HTMLButtonElement>(".yg-pulse-node")
+    [Math.max(0, Math.min(count - 1, target))]?.focus();
+}
+
+function pulseIdentity(node: AgentPulseNode, size: number, active: boolean) {
+  if (node.avatar != null) return node.avatar;
+  if (node.isBoard) return <AgentNodeMark isBoard size={size} />;
+  return (
+    <AgentAvatar
+      seed={node.agent ?? node.id}
+      agent={node.agent}
+      color={node.color}
+      state={node.state}
+      size={size}
+      label=""
+      animated={active}
+    />
+  );
+}
+
+function pulseSummary(node: AgentPulseNode) {
+  return [
+    node.name,
+    node.statusLabel ?? (node.state && agentPresenceLabels[node.state]),
+    node.focusTitle,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function PulseMesh({
+  nodes,
+  edges,
+  label,
+  selectedId,
+  onSelect,
+  onOpenNode,
+  renderPeek,
+  className,
+  focusId,
+  connectedSet,
+  onHover,
+}: AgentPulseProps & {
+  focusId: string | null;
+  connectedSet: Set<string>;
+  onSelect: (id: string | null) => void;
+  onHover: (id: string | null) => void;
+}) {
+  const layout = usePulseField(nodes.map((node) => node.id));
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  const [cursor, setCursor] = useState<string | null>(null);
+  const roving = nodes.length > 6;
+  const tabId = cursor && byId.has(cursor) ? cursor : nodes[0]?.id;
+  const shortcuts = roving ? "ArrowLeft ArrowRight ArrowUp ArrowDown Home End" : undefined;
+  const selected = selectedId == null ? null : byId.get(selectedId);
+  const visible = (focusId && byId.get(focusId)) || selected;
+  const { related, linksByNode, summary, flow } = pulseActivity(byId, edges);
+  const caption = selected ? pulseSummary(selected) : summary(visible ?? undefined);
+  const connections = selected
+    ? related.filter((edge) => edge.from === selected.id || edge.to === selected.id)
+    : [];
+  return (
+    <section aria-label={label} className={`yg-pulse-mesh ${className}`}>
+      <div
+        className="yg-pulse-field"
+        ref={layout.ref}
+        style={cssVars({
+          "--yg-pulse-time": `${SWEEP_DURATION_MS * 3}ms`,
+          "--yg-field-h": `${layout.height}px`,
+          "--yg-node-d": `${layout.size}px`,
+        })}
+      >
+        <PulseLinks layout={layout} edges={related} focusId={focusId} />
+        {nodes.map((node, index) => {
+          const point = layout.points.get(node.id);
+          if (!point) return null;
+          const state = node.state;
+          const status = node.statusLabel ?? (state && agentPresenceLabels[state]);
+          const active = state === "working" || state === "thinking";
+          const current = node.id === selectedId;
+          const links = linksByNode.get(node.id) ?? [];
+          return (
+            <SDKButton
+              key={node.id}
+              type="button"
+              className="yg-pulse-node"
+              tabIndex={!roving || tabId === node.id ? 0 : -1}
+              aria-keyshortcuts={shortcuts}
+              aria-label={[node.name, node.role, status, node.focusTitle]
+                .filter(Boolean)
+                .join(", ")}
+              aria-description={links.length ? links.map(flow).join(". ") : undefined}
+              aria-pressed={current}
+              data-muted={Boolean(visible) && !connectedSet.has(node.id)}
+              data-busy={active || links.length > 0}
+              style={cssVars({ "--yg-node-x": `${point.x}px`, "--yg-node-y": `${point.y}px` })}
+              onMouseEnter={() => onHover(node.id)}
+              onMouseLeave={() => onHover(null)}
+              onFocus={() => {
+                if (roving) setCursor(node.id);
+                onHover(node.id);
+              }}
+              onKeyDown={(event) => {
+                if (roving) movePulseFocus(event, layout, index);
+              }}
+              onBlur={() => onHover(null)}
+              onClick={() => {
+                onSelect(current ? null : node.id);
+                if (!current) onOpenNode?.(node.id);
+              }}
+            >
+              <span aria-hidden="true">{pulseIdentity(node, layout.size, active)}</span>
+              {!roving && (
+                <span aria-hidden="true" className="yg-pulse-name">
+                  {node.name}
+                </span>
+              )}
+            </SDKButton>
+          );
+        })}
+      </div>
+      <div className="yg-pulse-caption">
+        <CausalShutter triggerKey={caption}>{caption}</CausalShutter>
+      </div>
+      <div className="yg-pulse-context" hidden={!selected}>
+        <CausalShutter triggerKey={JSON.stringify(connections.map(flow))}>
+          {connections.map((edge) => (
+            <div key={edge.id}>{flow(edge)}</div>
+          ))}
+        </CausalShutter>
+        {selected && renderPeek?.(selected)}
+      </div>
+    </section>
+  );
+}
+
+// Keep the original signature last for consumers deriving their props with ComponentProps.
+export function AgentMesh(props: AgentMeshProps | AgentPulseProps): React.JSX.Element;
+export function AgentMesh(props: AgentPulseProps): React.JSX.Element;
+export function AgentMesh(props: AgentMeshProps): React.JSX.Element;
 export function AgentMesh({
   nodes,
   edges,
-  variant = "canvas",
+  variant,
   density = "spacious",
   label = "Agent collaboration network",
   selectedId: controlledSelectedId,
@@ -880,7 +1098,7 @@ export function AgentMesh({
   onOpenNode,
   renderPeek,
   className = "",
-}: AgentMeshProps) {
+}: AgentMeshProps | AgentPulseProps) {
   const [internalSelected, setInternalSelected] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const selectedId = controlledSelectedId !== undefined ? controlledSelectedId : internalSelected;
@@ -901,6 +1119,25 @@ export function AgentMesh({
     }
     return set;
   }, [edges, focusId]);
+
+  if (variant === "pulse") {
+    return (
+      <PulseMesh
+        variant="pulse"
+        nodes={nodes}
+        edges={edges}
+        label={label}
+        className={className}
+        selectedId={selectedId}
+        focusId={focusId}
+        connectedSet={connectedSet}
+        onSelect={setSelected}
+        onOpenNode={onOpenNode}
+        onHover={setHoveredId}
+        renderPeek={renderPeek}
+      />
+    );
+  }
 
   if (variant === "ensemble") {
     return (

@@ -3,6 +3,7 @@ import {
   Button,
   ButtonGroup,
   Card,
+  CausalShutter,
   Chart,
   CodeBlock,
   Heading,
@@ -15,6 +16,7 @@ import {
   Status,
   Switch,
   Text,
+  WorkEvent,
   Yogurt,
 } from "@openboa/yogurt";
 import { useState } from "react";
@@ -130,7 +132,7 @@ export function TypeStudy() {
       <Inline className="template-study-controls">
         <Select
           label="Content"
-          options={choices(["Documentation", "Record", "Conversation"])}
+          options={choices(["Documentation", "Record", "Work log"])}
           value={view}
           onValueChange={setView}
         />
@@ -147,30 +149,60 @@ export function TypeStudy() {
           onValueChange={setMeasure}
         />
       </Inline>
-      <div className="yg-post template-prose" data-measure={measure}>
-        <Stack gap={density === "compact" ? 8 : density === "spacious" ? 24 : 16}>
-          <Heading>
-            {view === "documentation"
-              ? "Prepare a release brief"
-              : view === "record"
-                ? "Workspace 2.4"
-                : "Review notes"}
-          </Heading>
-          <Text variant="meta">Updated November 21 · Studio</Text>
-          <Text>
-            {view === "conversation"
-              ? "I checked the release notes and found two decisions that need your input. The rest is ready for review."
-              : "Start with the outcome, then name the changes the reader needs to understand. Keep the owner and support information close to the work."}
-          </Text>
-          <Heading level={3}>{view === "record" ? "Release facts" : "Before you publish"}</Heading>
-          <ul>
-            <li>Check the latest revision.</li>
-            <li>Resolve the remaining owner question.</li>
-            <li>Share the brief with reviewers.</li>
-          </ul>
-          <Text variant="help">Keep the next step near the material it affects.</Text>
-        </Stack>
-      </div>
+      <CausalShutter triggerKey={view} mode="dither">
+        <div className="yg-post template-prose" data-measure={measure}>
+          <Stack gap={density === "compact" ? 8 : density === "spacious" ? 24 : 16}>
+            {view === "work-log" ? (
+              <>
+                <Heading>Release activity</Heading>
+                <Text variant="meta">November 21 · Workspace 2.4</Text>
+                <WorkEvent
+                  variant="log"
+                  actor={{ name: "Sol" }}
+                  event={{
+                    id: "evidence",
+                    kind: "review",
+                    time: "09:42",
+                    title: "Verified 18 of 20 observations",
+                    detail: "Two source links are missing from the register.",
+                  }}
+                />
+                <WorkEvent
+                  variant="log"
+                  actor={{ name: "Kai" }}
+                  event={{
+                    id: "brief",
+                    kind: "artifact",
+                    time: "09:44",
+                    title: "Updated the release brief",
+                    detail: "Only verified observations appear in the draft.",
+                  }}
+                />
+              </>
+            ) : (
+              <>
+                <Heading>
+                  {view === "documentation" ? "Prepare a release brief" : "Workspace 2.4"}
+                </Heading>
+                <Text variant="meta">Updated November 21 · Studio</Text>
+                <Text>
+                  Start with the outcome, then name the changes the reader needs to understand. Keep
+                  the owner and support information close to the work.
+                </Text>
+                <Heading level={3}>
+                  {view === "record" ? "Release facts" : "Before you publish"}
+                </Heading>
+                <ul>
+                  <li>Check the latest revision.</li>
+                  <li>Resolve the remaining owner question.</li>
+                  <li>Share the brief with reviewers.</li>
+                </ul>
+                <Text variant="help">Keep the next step near the material it affects.</Text>
+              </>
+            )}
+          </Stack>
+        </div>
+      </CausalShutter>
     </Stack>
   );
 }
@@ -183,51 +215,85 @@ export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "
   const [size, setSize] = useState<"compact" | "regular" | "touch">("regular");
   const [shape, setShape] = useState<"rounded" | "pill">("rounded");
   const [tone, setTone] = useState<"neutral" | "brand">("neutral");
-  const [enabled, setEnabled] = useState(true);
+  const [savedEnabled, setSavedEnabled] = useState(true);
+  const [enabled, setEnabled] = useState(savedEnabled);
   const [status, setStatus] = useState("Draft");
   const items = {
     review: {
       title: "Review the release",
       description: "Check the scope and handoff before sharing.",
       action: "Mark ready",
+      component: "ReviewCard",
+      imports: "",
+      props: ["  onCommit: () => void;"],
+      content: [],
+      commit: "props.onCommit",
     },
     settings: {
       title: "Review preferences",
-      description: "Choose how your team receives review reminders.",
+      description: "Choose whether your team receives review reminders.",
       action: "Save preferences",
+      component: "ReviewPreferences",
+      imports: "Switch, ",
+      props: [
+        "  enabled: boolean;",
+        "  onEnabledChange: (enabled: boolean) => void;",
+        "  onCommit: (enabled: boolean) => void;",
+      ],
+      content: [
+        '          <Switch label="Review reminders" checked={props.enabled}',
+        "            onCheckedChange={props.onEnabledChange} />",
+      ],
+      commit: "() => props.onCommit(props.enabled)",
     },
     register: {
       title: "Release register",
       description: "Keep the current version and owner easy to inspect.",
       action: "Pin release",
+      component: "ReleaseRegister",
+      imports: "type Observation, RecordFacts, ",
+      props: [
+        "  release: Observation & { version: string; owner: string };",
+        "  onCommit: (version: string) => void;",
+      ],
+      content: [
+        '          <RecordFacts title="Current release"',
+        "            source={props.release.source} asOf={props.release.asOf}",
+        "            facts={[",
+        '              { id: "version", label: "Version", value: props.release.version },',
+        '              { id: "owner", label: "Owner", value: props.release.owner },',
+        "            ]} />",
+      ],
+      commit: "() => props.onCommit(props.release.version)",
     },
   } as const;
   const current = items[task];
+  const buttonProps = `size="${size}" shape="${shape}"`;
   const code = [
     'import "@openboa/yogurt/styles.css";',
-    'import { Button, ButtonGroup, Card, Stack, Text, Yogurt } from "@openboa/yogurt";',
+    `import { Button, ButtonGroup, Card, CausalShutter, ${current.imports}Stack, Status, Yogurt } from "@openboa/yogurt";`,
     "",
-    "export function ReviewCard({ onCommit, onDismiss }: { onCommit: () => void; onDismiss: () => void }) {",
+    "interface Props {",
+    "  status: string;",
+    "  onDismiss: () => void;",
+    ...current.props,
+    "}",
+    "",
+    `export function ${current.component}(props: Props) {`,
     "  return (",
     `    <Yogurt appearance="${appearance}" material="${material}">`,
-    `      <Card title=${JSON.stringify(current.title)} density="${density}">`,
+    `      <Card title=${JSON.stringify(current.title)} density="${density}"`,
+    `        description=${JSON.stringify(current.description)}>`,
     "        <Stack gap={12}>",
-    `          <Text>${current.description}</Text>`,
+    ...current.content,
+    "          <CausalShutter triggerKey={props.status}>",
+    "            <Status>{props.status}</Status>",
+    "          </CausalShutter>",
     '          <ButtonGroup label="Actions">',
-    '            <Button emphasis="soft" size="' +
-      size +
-      '" shape="' +
-      shape +
-      '" onClick={onDismiss}>Dismiss</Button>',
-    '            <Button size="' +
-      size +
-      '" shape="' +
-      shape +
-      '" tone="' +
-      tone +
-      '" onClick={onCommit}>' +
-      current.action +
-      "</Button>",
+    `            <Button emphasis="soft" ${buttonProps} onClick={props.onDismiss}>Dismiss</Button>`,
+    `            <Button ${buttonProps} tone="${tone}" onClick={${current.commit}}>`,
+    `              ${current.action}`,
+    "            </Button>",
     "          </ButtonGroup>",
     "        </Stack>",
     "      </Card>",
@@ -246,6 +312,7 @@ export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "
             const matched = pickOptionId(composeTaskOptions, next);
             if (!matched) return;
             setTask(matched);
+            setEnabled(savedEnabled);
             setStatus("Draft");
           }}
         />
@@ -308,7 +375,14 @@ export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "
         <Card title={current.title} description={current.description} density={density}>
           <Stack gap={12}>
             {task === "settings" && (
-              <Switch label="Review reminders" checked={enabled} onCheckedChange={setEnabled} />
+              <Switch
+                label="Review reminders"
+                checked={enabled}
+                onCheckedChange={(next) => {
+                  setEnabled(next);
+                  setStatus("Draft");
+                }}
+              />
             )}
             {task === "register" && (
               <RecordFacts
@@ -320,13 +394,18 @@ export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "
                 {...source}
               />
             )}
-            <Status>{status}</Status>
+            <CausalShutter triggerKey={status}>
+              <Status>{status}</Status>
+            </CausalShutter>
             <ButtonGroup label="Actions">
               <Button
                 emphasis="soft"
                 size={size}
                 shape={shape}
-                onClick={() => setStatus("Dismissed")}
+                onClick={() => {
+                  setEnabled(savedEnabled);
+                  setStatus("Dismissed");
+                }}
               >
                 Dismiss
               </Button>
@@ -334,15 +413,18 @@ export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "
                 size={size}
                 shape={shape}
                 tone={tone}
-                onClick={() =>
-                  setStatus(
-                    task === "review"
-                      ? "Ready for review"
-                      : task === "settings"
-                        ? "Preferences saved"
-                        : "Release pinned",
-                  )
-                }
+                onClick={() => {
+                  if (task === "settings") {
+                    setSavedEnabled(enabled);
+                    setStatus("Preferences saved");
+                  } else {
+                    setStatus(
+                      task === "review"
+                        ? "Marked ready in this preview"
+                        : "Pin requested in this preview",
+                    );
+                  }
+                }}
               >
                 {current.action}
               </Button>
@@ -352,6 +434,10 @@ export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "
       </Yogurt>
       <Stack gap={8}>
         <Heading>Card and action group</Heading>
+        <Text variant="help">
+          Changes stay in this preview. In your app, supply the status from the host and update it
+          when the result is confirmed.
+        </Text>
         <CodeBlock language="tsx" code={code} />
       </Stack>
     </Stack>

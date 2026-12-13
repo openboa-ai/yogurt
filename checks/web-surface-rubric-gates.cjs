@@ -102,70 +102,77 @@ async function checkStudioRubric(browser, origin) {
     try {
       await page.goto(`${origin}/examples`);
       await page.locator(".studio-demo").waitFor();
+      const rail = page.locator(".studio-demo > .yg-sidebar-layout > .yg-sidebar-panel");
+      assert.equal(
+        await rail.getByRole("button", { name: /^(Kai|Sol|Noa)\b/ }).count(),
+        0,
+        "J-STU-04 the overview must not repeat agents in navigation",
+      );
+      const kai = page.locator(".studio-overview").getByRole("button", { name: /^Kai,/ });
+      const identity = (avatar) => [
+        avatar.dataset.form,
+        avatar.dataset.pigment,
+        avatar.dataset.state,
+      ];
+      const expected = await kai.locator(".yg-agent-avatar").evaluate(identity);
+      assert.deepEqual(expected, ["arch", "sage", "waiting"], "J-STU-04 Kai's brief is waiting");
+      await page.getByRole("button", { name: "View Kai’s work", exact: true }).click();
 
-      // J-STU-01: 3-Pane Calm Polarity (sidebar & computer drawer share --yg-surface; center canvas distinct)
+      // J-STU-01: recessed navigation, work canvas and raised evidence in both appearances.
+      const work = page.getByRole("region", { name: "Agent work", exact: true });
+      const trace = work.getByRole("region", { name: "Source checks", exact: true });
+      await trace.getByText(/REG-04 has no verified collection timestamp/).waitFor();
       const panes = await page.evaluate(() => {
-        const rail = document.querySelector(
-          ".studio-demo > .yg-sidebar-layout > .yg-sidebar-panel",
-        );
-        const canvas = document.querySelector(".studio-conversation");
-        const inspector = document.querySelector(".studio-inspector");
+        const fill = (selector) =>
+          getComputedStyle(document.querySelector(selector)).backgroundColor;
         return {
-          rail: getComputedStyle(rail).backgroundColor,
-          canvas: getComputedStyle(canvas).backgroundColor,
-          inspector: getComputedStyle(inspector).backgroundColor,
+          rail: fill(".studio-demo > .yg-sidebar-layout > .yg-sidebar-panel"),
+          canvas: fill(".studio-main"),
+          evidence: fill(".studio-work-detail .yg-execution-timeline"),
         };
       });
-      const lRail = relLuma(panes.rail);
-      const lCanvas = relLuma(panes.canvas);
-      assert.equal(
-        panes.rail,
-        panes.inspector,
-        `J-STU-01 (${appearance}) sidebar & computer drawer must match --yg-surface (${JSON.stringify(panes)})`,
-      );
-      if (appearance === "light") {
-        assert(
-          lRail < lCanvas,
-          `J-STU-01 Light polarity failed: ${JSON.stringify(panes)} -> [${lRail.toFixed(4)}, ${lCanvas.toFixed(4)}]`,
-        );
-      } else {
-        assert(
-          lRail !== lCanvas,
-          `J-STU-01 Dark polarity failed: ${JSON.stringify(panes)} -> [${lRail.toFixed(4)}, ${lCanvas.toFixed(4)}]`,
+      for (const [surface, role] of [
+        ["rail", "--yg-surface-inspector"],
+        ["canvas", "--yg-canvas"],
+        ["evidence", "--yg-z-raised"],
+      ]) {
+        assert.equal(
+          panes[surface],
+          await resolveVarRgb(page, ".studio-demo", role),
+          `J-STU-01 ${appearance} ${surface} must match ${role}`,
         );
       }
+      assert(
+        relLuma(panes.rail) < relLuma(panes.canvas) &&
+          relLuma(panes.canvas) < relLuma(panes.evidence),
+        `J-STU-01 ${appearance} must preserve surface depth: ${JSON.stringify(panes)}`,
+      );
 
-      // J-STU-02: Monochrome Send vs Ink Blue Approve brief
-      const inverseRgb = await resolveVarRgb(page, ".studio-demo", "--yg-inverse");
+      // J-STU-02: inspection stays neutral, commitment uses the brand fill.
+      const inkRgb = await resolveVarRgb(page, ".studio-demo", "--yg-text");
       const brandRgb = await resolveVarRgb(page, ".studio-demo", "--yg-brand");
-
-      await page.locator(".studio-thread .yg-composer textarea").fill("Verify source");
-      await page
-        .locator('.studio-thread .yg-composer button[type="submit"]')
-        .evaluate((el) => Promise.allSettled(el.getAnimations().map((a) => a.finished)));
-      const btnColors = await page.evaluate(() => {
-        const send = document.querySelector('.studio-thread .yg-composer button[type="submit"]');
-        const approve = [...document.querySelectorAll(".studio-gate-card button")].find((b) =>
-          b.textContent.includes("Approve brief"),
-        );
+      const inspect = work.getByRole("button", { name: "Inspect brief", exact: true });
+      const approve = work.getByRole("button", { name: "Approve brief", exact: true });
+      assert.equal(
+        await inspect.evaluate((el) => getComputedStyle(el).color),
+        inkRgb,
+        "J-STU-02 neutral inspection ink",
+      );
+      assert.equal(await inspect.getAttribute("data-tone"), "neutral");
+      assert.equal(await work.locator('.studio-gate-card button[data-tone="brand"]').count(), 1);
+      const btnColors = await approve.evaluate((el) => {
+        const style = getComputedStyle(el);
         return {
-          sendBg: getComputedStyle(send).backgroundColor,
-          sendRadius: getComputedStyle(send).borderRadius,
-          approveBg: getComputedStyle(approve).backgroundColor,
+          approveBg: style.backgroundColor,
           approveFace: {
-            radius: getComputedStyle(approve).borderRadius,
-            clip: getComputedStyle(approve).backgroundClip,
-            inline: getComputedStyle(approve).borderInlineStartWidth,
-            block: getComputedStyle(approve).borderBlockStartWidth,
-            height: approve.clientHeight,
+            radius: style.borderRadius,
+            clip: style.backgroundClip,
+            inline: style.borderInlineStartWidth,
+            block: style.borderBlockStartWidth,
+            height: el.clientHeight,
           },
         };
       });
-      assert.equal(
-        btnColors.sendBg,
-        inverseRgb,
-        `J-STU-02 (${appearance}) Send must equal --yg-inverse`,
-      );
       assert.equal(
         btnColors.approveBg,
         brandRgb,
@@ -173,8 +180,8 @@ async function checkStudioRubric(browser, origin) {
       );
       assert.notEqual(
         btnColors.approveBg,
-        inverseRgb,
-        `J-STU-02 (${appearance}) Approve brief must use unified brand blue, distinct from monochrome Send`,
+        inkRgb,
+        "J-STU-02 approval must stand apart from inspection",
       );
       // Subtract the hit inset on each axis to measure the 2px painted corner.
       assert.deepEqual(
@@ -183,23 +190,24 @@ async function checkStudioRubric(browser, origin) {
         `J-STU-02 (${appearance}) Approve brief compact button must use 2px flat-matte geometry`,
       );
 
-      // J-STU-04: Active Bot Roster item clean hairline & zero shadow
-      const activeBot = await page.evaluate(() => {
-        const row = document.querySelector('.studio-bot-list .yg-agent-row[aria-current="true"]');
-        const cs = getComputedStyle(row);
-        return {
-          bg: cs.backgroundColor,
-          bw: cs.borderTopWidth,
-          sh: cs.boxShadow,
-          avatars: document.querySelectorAll(".studio-bot-list .yg-agent-avatar").length,
-        };
-      });
-      assert.equal(activeBot.bw, "1px", "J-STU-04 active bot row 1px hairline border");
-      assert.equal(activeBot.sh, "none", "J-STU-04 active bot row shadowless");
-      assert(
-        activeBot.avatars >= 3,
-        `J-STU-04 bot roster must render 3 live AgentAvatars (got ${activeBot.avatars})`,
+      // J-STU-04: carry the same person from the network to their work and on-demand selector.
+      const toolbar = page.locator(".studio-toolbar");
+      const owner = toolbar.getByRole("heading", { name: "Kai", exact: true });
+      await owner.locator(".yg-agent-avatar").waitFor();
+      assert.deepEqual(await owner.locator(".yg-agent-avatar").evaluate(identity), expected);
+      assert.equal(await owner.evaluate((el) => getComputedStyle(el).boxShadow), "none");
+      await toolbar.getByRole("button", { name: /^Fleet:/ }).click();
+      const fleet = page.getByRole("dialog", { name: "Fleet: 1 waiting", exact: true });
+      await fleet.waitFor();
+      assert.equal(await fleet.getByRole("option").count(), 3, "J-STU-04 all brief contributors");
+      const current = fleet.getByRole("option", { selected: true });
+      assert.deepEqual(await current.locator(".yg-agent-avatar").evaluate(identity), expected);
+      assert.equal(
+        await fleet.locator('.yg-fleet-run-item[aria-current="true"] strong').innerText(),
+        "Kai",
       );
+      await page.keyboard.press("Escape");
+      await fleet.waitFor({ state: "hidden" });
 
       // J-TOK-08: Static cards/panels shadowless
       const shadowChecks = await page.evaluate(() => {
@@ -209,7 +217,7 @@ async function checkStudioRubric(browser, origin) {
           ".yg-receipt",
           ".yg-trace",
           ".studio-gate-card",
-          ".yg-composer",
+          ".yg-execution-timeline",
         ];
         const bad = [];
         for (const s of sels) {
@@ -230,54 +238,49 @@ async function checkStudioRubric(browser, origin) {
       // J-STU-05: Calm Held/Approved gate state transitions
       await page.getByRole("button", { name: "Hold REG-04", exact: true }).click();
       assert.equal(
-        await page.locator('.studio-gate-card[data-state="held"]').count(),
+        await work.locator('.studio-gate-card[data-state="held"]').count(),
         1,
         `J-STU-05 (${appearance}) held gate state`,
       );
       await page.getByRole("button", { name: "Approve brief", exact: true }).click();
       assert.equal(
-        await page.locator('.studio-gate-card[data-state="approved"]').count(),
+        await work.locator('.studio-gate-card[data-state="approved"]').count(),
         1,
         `J-STU-05 (${appearance}) approved gate state`,
       );
 
-      // J-STU-06: Sent bubble radius + Files inspector heading <= 14px
-      const sentStyle = await page.evaluate(() => {
-        const el = document.querySelector('.yg-message[data-variant="sent"] .yg-message-content');
-        const cs = getComputedStyle(el);
+      // J-STU-06: compact evidence, a readable source and return to the same action.
+      await work.getByText("3 / 4 verified", { exact: true }).waitFor();
+      await trace.getByText(/REG-04 has no verified collection timestamp/).waitFor();
+      const evidenceStyle = await trace.evaluate((node) => {
+        const cs = getComputedStyle(node);
+        const title = node.querySelector(".yg-execution-timeline-head .yg-heading");
         return {
-          corners: [
-            cs.borderTopLeftRadius,
-            cs.borderTopRightRadius,
-            cs.borderBottomRightRadius,
-            cs.borderBottomLeftRadius,
-          ],
-          bw: cs.borderTopWidth,
+          radius: cs.borderRadius,
+          border: cs.borderTopWidth,
+          title: parseFloat(getComputedStyle(title).fontSize),
         };
       });
-      assert.deepEqual(
-        sentStyle.corners,
-        ["6px", "6px", "2px", "6px"],
-        "J-STU-06 sent bubble radius",
-      );
-      assert.equal(sentStyle.bw, "1px", "J-STU-06 sent bubble border");
-      await page.getByRole("button", { name: "Open workspace files" }).click();
-      const fileHeadingSize = await page.evaluate(() => {
-        const h = document.querySelector(
-          ".studio-inspector .yg-heading:not(.studio-inspector-heading .yg-heading)",
-        );
-        return h ? parseFloat(getComputedStyle(h).fontSize) : 0;
-      });
+      assert.equal(evidenceStyle.radius, "4px", "J-STU-06 evidence card radius");
+      assert.equal(evidenceStyle.border, "0px", "J-STU-06 evidence card uses tonal separation");
       assert(
-        fileHeadingSize > 0 && fileHeadingSize <= 14,
-        `J-STU-06 Files inspector heading <= 14px (got ${fileHeadingSize})`,
+        evidenceStyle.title > 0 && evidenceStyle.title <= 14,
+        `J-STU-06 source checks heading <= 14px (got ${evidenceStyle.title})`,
       );
+      await inspect.press("Enter");
+      const brief = page.getByRole("dialog", { name: "Morning brief.md", exact: true });
+      await brief.getByText(/Three sources agree/).waitFor();
+      await page.keyboard.press("Escape");
+      await brief.waitFor({ state: "hidden" });
+      await inspect.and(page.locator(":focus")).waitFor();
 
       // J-STU-07: Sidebar search row compact height
       const searchRowH = await page.evaluate(
         () => document.querySelector(".studio-search-row").getBoundingClientRect().height,
       );
-      assert(searchRowH <= 36, `J-STU-07 search row <= 36px (got ${searchRowH})`);
+      assert(searchRowH > 0 && searchRowH <= 36, `J-STU-07 search row <= 36px (got ${searchRowH})`);
+      assert.equal(await rail.locator(".studio-search-row button").count(), 1);
+      assert.equal(await rail.getByRole("searchbox").count(), 0, "J-STU-07 no roster filter");
 
       // J-STU-10: Unified 52px toolbar height & zero overflow
       const toolbarH = await page.evaluate(
@@ -351,12 +354,13 @@ async function checkStudioRubric(browser, origin) {
     }
   }
 
-  // J-STU-03 & J-STU-10: 1150px & 390px Stream | Trace | Diff accessibility + zero overflow
+  // J-STU-03 & J-STU-10: 1150px & 390px Trace | Diff accessibility + zero overflow
   for (const width of [1150, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: "light" });
     try {
       await page.goto(`${origin}/examples`);
       await page.locator(".studio-demo").waitFor();
+      await page.getByRole("button", { name: "View Kai’s work", exact: true }).click();
       assert(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
         `J-STU-10 ${width}px overflow`,
@@ -374,9 +378,13 @@ async function checkStudioRubric(browser, origin) {
         `J-STU-03 Diff must be visible at ${width}px`,
       );
       await traceRadio.click();
-      await page.getByText("Worked on Kai’s computer").first().waitFor();
+      await page.getByText(/REG-04 has no verified collection timestamp/).waitFor();
       await diffRadio.click();
       await page.getByText("diff · Morning brief.md").waitFor();
+      assert(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+        `J-STU-10 ${width}px diff overflow`,
+      );
     } finally {
       await page.close();
     }
@@ -460,15 +468,32 @@ async function checkRecipesRubric(browser, origin) {
 
     // J-REC-04: agent-workspace
     await page.goto(`${origin}/patterns/agent-workspace`);
+    const work = page.locator(".template-stage .yg-agent-workspace");
+    await work.getByRole("button", { name: "Browse agents", exact: true }).click();
+    const picker = page.getByRole("dialog", { name: "Browse agents" });
+    const row = picker.locator(".yg-agent-row").first();
+    await row.waitFor();
+    const rowSize = await row.evaluate((el) => ({
+      height: el.getBoundingClientRect().height,
+      weight: parseFloat(getComputedStyle(el.querySelector(".yg-agent-row-name")).fontWeight),
+    }));
+    assert(
+      rowSize.height > 0 && rowSize.height <= 44.5 && rowSize.weight >= 530,
+      `J-REC-04 AgentRow <= 44px & weight >= 530 (${JSON.stringify(rowSize)})`,
+    );
+    await page.keyboard.press("Escape");
+    await picker.waitFor({ state: "hidden" });
+    await work.getByRole("button", { name: "Open Two release notes need your review." }).click();
+    await work.getByRole("button", { name: "Edit release note", exact: true }).click();
+    await work.getByRole("textbox", { name: "Release note" }).fill("Verify source");
     await page.locator(".template-stage .yg-agent-detail-header").waitFor();
     const invRgb = await resolveVarRgb(page, ".template-stage", "--yg-inverse");
     await page
       .locator(".template-stage .yg-agent-detail-header")
       .getByRole("button", { name: "Computer" })
       .click();
-    await page.locator(".template-stage .yg-composer textarea").fill("Verify source");
     await page
-      .locator('.template-stage .yg-composer button[type="submit"]')
+      .locator('.template-stage .yg-agent-work form button[type="submit"]')
       .evaluate((el) => Promise.allSettled(el.getAnimations().map((a) => a.finished)));
     const aw = await page.evaluate(() => {
       const headerH = document
@@ -482,16 +507,14 @@ async function checkRecipesRubric(browser, origin) {
           '.template-stage .yg-agent-inspector-head button[aria-label="Close computer"]',
         )
         .getBoundingClientRect();
-      const row = document.querySelector(".template-stage .yg-agent-row");
-      const rowName = document.querySelector(".template-stage .yg-agent-row-name");
-      const send = document.querySelector('.template-stage .yg-composer button[type="submit"]');
+      const send = document.querySelector(
+        '.template-stage .yg-agent-work form button[type="submit"]',
+      );
       return {
         headerH,
         inspTopDiff: Math.abs(
           (inspTitle.top + inspTitle.bottom) / 2 - (inspClose.top + inspClose.bottom) / 2,
         ),
-        rowH: row.getBoundingClientRect().height,
-        nameWeight: parseFloat(getComputedStyle(rowName).fontWeight),
         sendBg: send ? getComputedStyle(send).backgroundColor : null,
       };
     });
@@ -500,11 +523,7 @@ async function checkRecipesRubric(browser, origin) {
       aw.inspTopDiff <= 6,
       `J-REC-04 inspector title & close single row (${JSON.stringify(aw)})`,
     );
-    assert(
-      aw.rowH <= 44.5 && aw.nameWeight >= 530,
-      `J-REC-04 AgentRow <= 44px & weight >= 530 (${JSON.stringify(aw)})`,
-    );
-    if (aw.sendBg) assert.equal(aw.sendBg, invRgb, "J-REC-04 Send bg == --yg-inverse");
+    assert.equal(aw.sendBg, invRgb, "J-REC-04 Save bg == --yg-inverse");
 
     // J-REC-05: artifact-library
     await page.goto(`${origin}/patterns/artifact-library`);
@@ -594,39 +613,31 @@ async function checkRecipesRubric(browser, origin) {
       `J-REC-07 ListHeader > ListRow (${JSON.stringify(cb)})`,
     );
 
-    // J-REC-08: conversation-panel
-    await page.goto(`${origin}/patterns/conversation-panel`);
-    await page.locator(".template-stage .yg-conversation-panel").waitFor();
-    const cp = await page.evaluate(() => {
-      const root = getComputedStyle(
-        document.querySelector(".template-stage .yg-conversation-panel"),
-      );
-      const sent = getComputedStyle(
-        document.querySelector(
-          '.template-stage .yg-message[data-variant="sent"] .yg-message-content',
-        ),
-      );
-      const send = document.querySelector('.template-stage .yg-composer button[type="submit"]');
+    // J-REC-08: direct direction changes keep the shared matte surface and neutral action.
+    await page.goto(`${origin}/patterns/work-direction`);
+    const form = page.locator(".template-stage form");
+    await form
+      .getByRole("textbox", { name: "Inclusion rule" })
+      .fill("Include only verified readings.");
+    assert.equal(await form.locator(".yg-composer, .yg-transcript").count(), 0);
+    const cp = await form.evaluate((root) => {
+      const card = getComputedStyle(root.querySelector(".yg-card"));
       return {
-        bw: root.borderTopWidth,
-        sentCorners: [
-          sent.borderTopLeftRadius,
-          sent.borderTopRightRadius,
-          sent.borderBottomRightRadius,
-          sent.borderBottomLeftRadius,
+        bw: getComputedStyle(root).borderTopWidth,
+        corners: [
+          card.borderTopLeftRadius,
+          card.borderTopRightRadius,
+          card.borderBottomRightRadius,
+          card.borderBottomLeftRadius,
         ],
-        sentBw: sent.borderTopWidth,
-        sendTone: send.getAttribute("data-tone"),
+        cardBw: card.borderTopWidth,
+        tone: root.querySelector('button[type="submit"]').getAttribute("data-tone"),
       };
     });
     assert.equal(cp.bw, "0px", "J-REC-08 borderless root");
-    assert.deepEqual(
-      cp.sentCorners,
-      ["4px", "4px", "4px", "4px"],
-      "J-REC-08 uniform 2.0 card radius",
-    );
-    assert.equal(cp.sentBw, "0px", "J-REC-08 borderless tonal sent card");
-    assert.equal(cp.sendTone, "neutral", "J-REC-08 monochrome Send");
+    assert.deepEqual(cp.corners, ["4px", "4px", "4px", "4px"], "J-REC-08 uniform 2.0 card radius");
+    assert.equal(cp.cardBw, "0px", "J-REC-08 borderless matte card");
+    assert.equal(cp.tone, "neutral", "J-REC-08 monochrome Save");
 
     // J-REC-09: decision-review
     await page.goto(`${origin}/patterns/decision-review`);
@@ -775,18 +786,17 @@ async function checkRecipesRubric(browser, origin) {
     // J-REC-14: project-workspace & run-inspector
     await page.goto(`${origin}/patterns/project-workspace`);
     await page.locator(".template-stage .yg-project-main").waitFor();
-    const pw = await page.evaluate(() => {
-      const padL = parseFloat(
-        getComputedStyle(document.querySelector(".template-stage .yg-project-main")).paddingLeft,
-      );
-      const unreadBadges = [
-        ...document.querySelectorAll(".template-stage .yg-thread-row .yg-badge"),
-      ].filter((b) => b.textContent.trim() === "Unread").length;
-      return { padL, unreadBadges };
-    });
-    assert(pw.padL >= 12, `J-REC-14 project-workspace paddingLeft >= 12px (${JSON.stringify(pw)})`);
-    assert.equal(pw.unreadBadges, 0, "J-REC-14 ThreadRow zero Unread badge");
-
+    const projectMain = page.locator(".template-stage .yg-project-main");
+    await projectMain.getByRole("tab", { name: "Work", selected: true }).waitFor();
+    assert.equal(await projectMain.getByRole("tab", { name: "Chats" }).count(), 0);
+    assert.equal(
+      await projectMain.locator(".yg-thread-row, .yg-composer, .yg-transcript").count(),
+      0,
+    );
+    assert(
+      await projectMain.evaluate((el) => parseFloat(getComputedStyle(el).paddingLeft) >= 12),
+      "J-REC-14 project-workspace paddingLeft >= 12px",
+    );
     await page.goto(`${origin}/patterns/run-inspector`);
     await page.locator(".template-stage .yg-run-inspector-layout").waitFor();
     await page

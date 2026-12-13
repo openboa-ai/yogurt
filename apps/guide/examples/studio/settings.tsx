@@ -76,53 +76,28 @@ function extensionCreateLabel(providers: boolean, tab: string): string {
   return tab === "Agents" ? "Create agent" : "Create skill";
 }
 
-function extensionIconName(providers: boolean, tab: string): Y.IconName {
-  if (providers) return "sliders";
-  if (tab === "Agents") return "person";
-  if (tab === "Skills") return "check";
-  return "puzzle";
-}
-
 function extensionActionLabel(isEnabled: boolean, providers: boolean, tab: string): string {
   if (isEnabled) return "Manage";
   return tab === "Tools" || providers ? "Configure" : "Add";
 }
 
-function ExtensionCard({
-  item,
-  providers,
-  tab,
-  isEnabled,
-  onSelect,
-}: {
-  item: CatalogItem;
-  providers: boolean;
-  tab: string;
-  isEnabled: boolean;
-  onSelect: () => void;
-}) {
+function AccessSummary({ items }: { items: CatalogItem[] }) {
   return (
-    <Y.Surface className="studio-extension">
-      <Y.Stack gap={12}>
-        <Y.Inline gap={12}>
-          <span className="studio-extension-icon">
-            <Y.Icon name={extensionIconName(providers, tab)} />
-          </span>
-          <Y.Stack gap={2}>
-            <Y.Heading level={3}>{item.title}</Y.Heading>
-            <Y.Text variant="help">{item.detail}</Y.Text>
-          </Y.Stack>
-        </Y.Inline>
-        <Y.Inline className="studio-split">
-          <Y.Status tone={isEnabled ? "success" : "neutral"}>
-            {isEnabled ? "Enabled" : "Available"}
-          </Y.Status>
-          <Y.Button emphasis="soft" size="compact" onClick={onSelect}>
-            {extensionActionLabel(isEnabled, providers, tab)}
-          </Y.Button>
-        </Y.Inline>
-      </Y.Stack>
-    </Y.Surface>
+    <Y.Stack gap={12} className="studio-panel">
+      <Y.Heading level={4}>Workspace access</Y.Heading>
+      <Y.CausalShutter triggerKey={items.map((item) => item.id).join(" ")}>
+        <Y.Stack gap={8} aria-live="polite" aria-atomic="true">
+          {items.map((item) => (
+            <Y.Inline key={item.id} gap={6} align="center" wrap={false}>
+              <Y.KineticGlyph variant="plus" size={12} />
+              <Y.Text>{item.title}</Y.Text>
+            </Y.Inline>
+          ))}
+          {!items.length && <Y.Text>No connections enabled.</Y.Text>}
+        </Y.Stack>
+      </Y.CausalShutter>
+      <Y.Text variant="help">Sample session only. No services are contacted.</Y.Text>
+    </Y.Stack>
   );
 }
 
@@ -135,46 +110,86 @@ export function Connections({ providers = false }: { providers?: boolean }) {
   const [filter, setFilter] = useState("");
   const [selected, setSelected] = useState<CatalogItem | null>(null);
   const [adding, setAdding] = useState(false);
+  const [error, setError] = useState("");
   const isConnected = selected ? enabled.includes(selected.id) : false;
   const matching = items.filter(
-    (item) => item.category === tab && item.title.toLowerCase().includes(filter.toLowerCase()),
+    (item) =>
+      item.category === tab && item.title.toLowerCase().includes(filter.trim().toLowerCase()),
   );
+  const find = providers ? "Find a provider" : "Find extensions";
   return (
     <Y.Stack gap={16}>
-      {!providers && (
-        <Y.SegmentedControl
-          label="Catalog type"
-          options={options("Tools", "Agents", "Skills")}
-          value={tab}
-          onValueChange={(id) => {
-            setTab(id);
-            setFilter("");
+      <Y.Inline align="center" className="studio-split">
+        <Y.Heading className="studio-heading" level={3}>
+          {providers ? "Model access" : "Workspace extensions"}
+        </Y.Heading>
+        <Y.Button
+          size="compact"
+          emphasis="soft"
+          onClick={() => {
+            setError("");
+            setAdding(true);
           }}
-        />
-      )}
-      <Y.Inline className="studio-split">
-        <Y.SearchField
-          label={providers ? "Find a provider" : "Find extensions"}
-          value={filter}
-          onValueChange={setFilter}
-        />
-        <Y.Button emphasis="soft" onClick={() => setAdding(true)}>
+        >
+          <Y.KineticGlyph variant="plus" size={12} />
           {extensionCreateLabel(providers, tab)}
         </Y.Button>
       </Y.Inline>
-      <div className="studio-card-grid">
-        {matching.map((item) => (
-          <ExtensionCard
-            key={item.id}
-            item={item}
-            providers={providers}
-            tab={tab}
-            isEnabled={enabled.includes(item.id)}
-            onSelect={() => setSelected(item)}
-          />
-        ))}
+      <div className="studio-split-pane">
+        <Y.Stack gap={12}>
+          <Y.Inline align="center" className="studio-split">
+            {!providers && (
+              <Y.SegmentedControl
+                label="Catalog type"
+                size="compact"
+                options={options("Tools", "Agents", "Skills")}
+                value={tab}
+                onValueChange={(id) => {
+                  setTab(id);
+                  setFilter("");
+                }}
+              />
+            )}
+            <Y.SearchField
+              size="compact"
+              hiddenLabel
+              label={find}
+              placeholder={find}
+              value={filter}
+              onValueChange={setFilter}
+            />
+          </Y.Inline>
+          <Y.CausalShutter mode="dither" triggerKey={tab}>
+            {matching.length ? (
+              <Y.List label={tab} className="studio-connections">
+                {matching.map((item) => {
+                  const connected = enabled.includes(item.id);
+                  return (
+                    <Y.ListRow
+                      key={item.id}
+                      title={item.title}
+                      description={item.detail}
+                      inlineMeta={
+                        <Y.Status tone={connected ? "success" : "neutral"}>
+                          {connected ? "Enabled" : "Available"}
+                        </Y.Status>
+                      }
+                      actions={
+                        <Y.Button emphasis="soft" size="compact" onClick={() => setSelected(item)}>
+                          {extensionActionLabel(connected, providers, tab)}
+                        </Y.Button>
+                      }
+                    />
+                  );
+                })}
+              </Y.List>
+            ) : (
+              <Y.EmptyResult query={filter} onClear={() => setFilter("")} />
+            )}
+          </Y.CausalShutter>
+        </Y.Stack>
+        <AccessSummary items={items.filter((item) => enabled.includes(item.id))} />
       </div>
-      {!matching.length && <Y.EmptyResult query={filter} onClear={() => setFilter("")} />}
       <Y.Dialog
         title={selected?.title ?? "Configure"}
         open={!!selected}
@@ -185,12 +200,18 @@ export function Connections({ providers = false }: { providers?: boolean }) {
         {selected && (
           <Y.Stack gap={12}>
             <Y.Text>{selected.detail}</Y.Text>
-            <Y.Notice title="Sample connection">Changes apply to this example session.</Y.Notice>
+            <Y.Text variant="help">
+              {isConnected
+                ? "Disable access for this sample workspace?"
+                : "Enable access for this sample workspace?"}
+            </Y.Text>
             <Y.ButtonGroup label="Connection actions">
               <Y.Button emphasis="quiet" onClick={() => setSelected(null)}>
                 Cancel
               </Y.Button>
               <Y.Button
+                size="compact"
+                tone="neutral"
                 onClick={() => {
                   setEnabled((current) =>
                     isConnected
@@ -216,13 +237,24 @@ export function Connections({ providers = false }: { providers?: boolean }) {
             event.preventDefault();
             const data = new FormData(event.currentTarget);
             const title = String(data.get("name") ?? "").trim();
-            if (!title) return;
+            if (!title) {
+              setError("Enter a name.");
+              return;
+            }
+            if (
+              items.some(
+                (item) => item.category === tab && item.title.toLowerCase() === title.toLowerCase(),
+              )
+            ) {
+              setError("That name is already in this group.");
+              return;
+            }
             setItems((previous) => [
               ...previous,
               {
                 id: crypto.randomUUID(),
                 title,
-                detail: String(data.get("detail") ?? ""),
+                detail: String(data.get("detail") ?? "").trim(),
                 category: tab,
               },
             ]);
@@ -231,7 +263,13 @@ export function Connections({ providers = false }: { providers?: boolean }) {
           }}
         >
           <Y.Stack gap={12}>
-            <Y.TextField label="Name" name="name" required />
+            <Y.TextField
+              label="Name"
+              name="name"
+              required
+              error={error || undefined}
+              onChange={() => setError("")}
+            />
             <Y.Textarea label="Description" name="detail" />
             <Y.Button type="submit">Add to sample</Y.Button>
           </Y.Stack>
@@ -246,7 +284,7 @@ const settings = [
   { label: "Account", values: ["Profile", "Billing", "Invites", "Mobile connection"] },
   {
     label: "Device",
-    values: ["App behavior", "Live activity", "Agent dock", "Computer use", "Updates"],
+    values: ["App behavior", "Live activity", "Computer use", "Updates"],
   },
   { label: "Workspace", values: ["Workspace access"] },
 ];
@@ -256,16 +294,17 @@ const fields: Record<
   { choices?: Record<string, string[]>; toggles?: string[]; detail?: string }
 > = {
   General: {
+    detail: "Choose how to review work in this sample session.",
     choices: {
-      "Send shortcut": ["Enter", "Command + Enter"],
-      "Sort conversations": ["Recent activity", "Unread first", "Manual"],
+      "Sort work": ["Recent activity", "Needs review", "Manual"],
     },
-    toggles: ["Show agent steps", "Compact message actions"],
+    toggles: ["Show agent steps"],
   },
   Appearance: {
-    choices: { "Color scheme": ["System", "Light", "Dark"], Density: ["Comfortable", "Compact"] },
+    detail: "Preview the workspace. Discard restores the saved scheme.",
+    choices: { "Color scheme": ["System", "Light", "Dark"] },
   },
-  Notifications: { toggles: ["Task review requests", "Channel mentions", "Workflow completion"] },
+  Notifications: { toggles: ["Task review requests", "Source updates", "Workflow completion"] },
   Voice: {
     choices: { "Input mode": ["Push to talk", "Hands-free"], "Sample voice": ["Clear", "Warm"] },
     toggles: ["Voice feedback"],
@@ -285,10 +324,6 @@ const fields: Record<
   },
   "App behavior": { toggles: ["Restore the latest view", "Keep the workspace open"] },
   "Live activity": { toggles: ["Show active tasks", "Show approval requests"] },
-  "Agent dock": {
-    choices: { "Dock position": ["Leading", "Trailing"] },
-    toggles: ["Show pinned agents"],
-  },
   "Computer use": {
     toggles: ["Ask before opening a workspace tool", "Show an action history"],
     detail: "The studio uses a simulated inspector.",
@@ -303,6 +338,30 @@ const fields: Record<
   },
 };
 
+type Preferences = { values: Record<string, string>; toggles: Record<string, boolean> };
+const defaults: Preferences = { values: { "Display name": "Mina Park" }, toggles: {} };
+for (const section of Object.values(fields)) {
+  for (const [label, choices] of Object.entries(section.choices ?? {})) {
+    if (choices[0]) defaults.values[label] = choices[0];
+  }
+  for (const label of section.toggles ?? []) defaults.toggles[label] = false;
+}
+
+function differences(before: Preferences, after: Preferences) {
+  const changed = Object.entries(after.values)
+    .filter(([key, value]) => before.values[key] !== value)
+    .map(([key, value]) => ({ key, from: before.values[key], to: value || "Empty" }));
+  for (const [key, value] of Object.entries(after.toggles)) {
+    if (before.toggles[key] !== value)
+      changed.push({ key, from: value ? "Off" : "On", to: value ? "On" : "Off" });
+  }
+  return changed;
+}
+
+function scheme(value: string | undefined) {
+  return value === "Dark" ? "dark" : value === "Light" ? "light" : undefined;
+}
+
 export function Settings({
   onAppearance,
 }: {
@@ -310,187 +369,265 @@ export function Settings({
 }) {
   const [current, setCurrent] = useState("General");
   const [saved, setSaved] = useState(false);
-  const [dirty, setDirty] = useState(false);
-  const [values, setValues] = useState<Record<string, string>>({ "Display name": "Mina Park" });
-  const [savedValues, setSavedValues] = useState<Record<string, string>>({
-    "Display name": "Mina Park",
-  });
-  const [enabled, setEnabled] = useState<Record<string, boolean>>({});
-  const [savedEnabled, setSavedEnabled] = useState<Record<string, boolean>>({});
+  const [baseline, setBaseline] = useState(defaults);
+  const [draft, setDraft] = useState(defaults);
   const section = fields[current];
+  const changed = differences(baseline, draft);
+  const dirty = changed.length > 0;
+  const feedback = saved ? "Preferences saved." : dirty ? "Unsaved changes" : "Sample session";
+  const nameInvalid = !draft.values["Display name"]?.trim();
+
+  function selectSection(title: string) {
+    setCurrent(title);
+    setSaved(false);
+  }
+
+  function update(label: string, next: string | boolean) {
+    setSaved(false);
+    if (typeof next === "boolean") {
+      setDraft((previous) => ({ ...previous, toggles: { ...previous.toggles, [label]: next } }));
+    } else {
+      setDraft((previous) => ({ ...previous, values: { ...previous.values, [label]: next } }));
+      if (label === "Color scheme") onAppearance(scheme(next));
+    }
+  }
   return (
     <div className="studio-settings">
-      <Y.Surface className="studio-settings-nav">
-        <Y.Stack gap={12}>
-          {settings.map((group) => (
-            <Y.Stack key={group.label} gap={4}>
-              <Y.Text variant="meta" className="studio-settings-cap">
-                {group.label}
-              </Y.Text>
-              <Y.List label={group.label}>
-                {group.values.map((title) => (
-                  <Y.ListRow
-                    key={title}
-                    title={title}
-                    current={current === title}
-                    onActivate={() => {
-                      setCurrent(title);
-                      setSaved(false);
-                    }}
-                  />
-                ))}
-              </Y.List>
-            </Y.Stack>
-          ))}
-        </Y.Stack>
-      </Y.Surface>
-      <div className="studio-detail" key={current}>
+      <nav aria-label="Preference sections" className="studio-settings-nav">
+        {settings.map((group) => (
+          <Y.Stack key={group.label} gap={4}>
+            <Y.Text variant="meta" className="studio-settings-cap">
+              {group.label}
+            </Y.Text>
+            <Y.List label={group.label}>
+              {group.values.map((title) => (
+                <Y.ListRow
+                  key={title}
+                  title={title}
+                  current={current === title}
+                  onActivate={() => selectSection(title)}
+                />
+              ))}
+            </Y.List>
+          </Y.Stack>
+        ))}
+        <div className="studio-settings-more">
+          <Y.ActionMenu
+            label="Other preferences"
+            triggerText="More"
+            triggerEmphasis="quiet"
+            align="end"
+            items={settings
+              .flatMap((group) => group.values)
+              .slice(2)
+              .map((title) => ({ id: title, label: title, checked: title === current }))}
+            onSelect={selectSection}
+          />
+        </div>
+      </nav>
+      <Y.Stack gap={12} className="studio-settings-body">
+        <Y.CausalShutter triggerKey={current}>
+          <Y.Heading className="studio-heading" level={3}>
+            {current}
+          </Y.Heading>
+        </Y.CausalShutter>
         <Y.Card
-          title={current}
-          description={section?.detail}
-          headerAction={saved ? <Y.Status tone="success">Preferences saved.</Y.Status> : undefined}
           action={
-            <Y.ButtonGroup label="Preference actions" justify="end">
-              <Y.Button
-                emphasis="quiet"
-                disabled={!dirty}
-                onClick={() => {
-                  setValues(savedValues);
-                  setEnabled(savedEnabled);
-                  setDirty(false);
-                  setSaved(false);
-                }}
-              >
-                Discard
-              </Y.Button>
-              <Y.Button
-                emphasis="filled"
-                tone="brand"
-                disabled={!dirty}
-                onClick={() => {
-                  setSavedValues(values);
-                  setSavedEnabled(enabled);
-                  setDirty(false);
-                  setSaved(true);
-                }}
-              >
-                Save preferences
-              </Y.Button>
-            </Y.ButtonGroup>
+            <Y.Inline className="studio-split" align="center">
+              <Y.CausalShutter triggerKey={feedback}>
+                <Y.Text variant="help" aria-live="polite" aria-atomic="true">
+                  {feedback}
+                </Y.Text>
+              </Y.CausalShutter>
+              <Y.ButtonGroup label="Preference actions" justify="end">
+                <Y.Button
+                  size="compact"
+                  emphasis="quiet"
+                  disabled={!dirty}
+                  onClick={() => {
+                    setDraft(baseline);
+                    onAppearance(scheme(baseline.values["Color scheme"]));
+                    setSaved(false);
+                  }}
+                >
+                  Discard
+                </Y.Button>
+                <Y.Button
+                  size="compact"
+                  emphasis="filled"
+                  tone="neutral"
+                  disabled={!dirty || nameInvalid}
+                  onClick={() => {
+                    setBaseline(draft);
+                    setSaved(true);
+                  }}
+                >
+                  Save preferences
+                </Y.Button>
+              </Y.ButtonGroup>
+            </Y.Inline>
           }
         >
-          <Y.Stack gap={12}>
-            {current === "Profile" && (
-              <Y.TextField
-                label="Display name"
-                value={values["Display name"]}
-                onChange={(event) => {
-                  setValues((previous) => ({ ...previous, "Display name": event.target.value }));
-                  setDirty(true);
-                  setSaved(false);
-                }}
-              />
-            )}
-            {Object.entries(section?.choices ?? {}).map(([label, choices]) => (
-              <Y.Select
-                key={label}
-                label={label}
-                options={options(...choices)}
-                value={values[label] ?? choices[0]}
-                onValueChange={(next) => {
-                  setValues((previous) => ({ ...previous, [label]: next }));
-                  setDirty(true);
-                  setSaved(false);
-                  if (label === "Color scheme")
-                    onAppearance(next === "Dark" ? "dark" : next === "Light" ? "light" : undefined);
-                }}
-              />
+          <Y.CausalShutter mode="dither" triggerKey={current}>
+            <Y.Stack gap={12}>
+              {section?.detail && <Y.Text variant="help">{section.detail}</Y.Text>}
+              {current === "Profile" && (
+                <Y.TextField
+                  label="Display name"
+                  layout="responsive"
+                  value={draft.values["Display name"]}
+                  onChange={(event) => update("Display name", event.target.value)}
+                  error={nameInvalid ? "Enter a display name." : undefined}
+                />
+              )}
+              {Object.entries(section?.choices ?? {}).map(([label, choices]) => (
+                <Y.Select
+                  key={label}
+                  label={label}
+                  size="compact"
+                  layout="responsive"
+                  options={options(...choices)}
+                  value={draft.values[label]}
+                  onValueChange={(next) => update(label, next)}
+                />
+              ))}
+              {(section?.toggles ?? []).map((label) => (
+                <Y.Switch
+                  key={label}
+                  label={label}
+                  checked={!!draft.toggles[label]}
+                  onCheckedChange={(checked) => update(label, checked)}
+                />
+              ))}
+              {current === "Invites" && (
+                <Y.CodeBlock language="Sample invitation code" code="STUDIO-REVIEW" />
+              )}
+              {current === "Mobile connection" && draft.toggles["Allow sample pairing"] && (
+                <Y.CodeBlock language="Sample pairing code" code="452-801" />
+              )}
+            </Y.Stack>
+          </Y.CausalShutter>
+        </Y.Card>
+        {dirty && (
+          <Y.Stack gap={6} className="studio-detail">
+            <Y.Heading level={4}>Changes in this session</Y.Heading>
+            {changed.map((change) => (
+              <Y.Inline key={change.key} className="studio-split" align="center">
+                <Y.Text variant="help">{change.key}</Y.Text>
+                <Y.Text variant="help">
+                  {change.from} → {change.to}
+                </Y.Text>
+              </Y.Inline>
             ))}
-            {(section?.toggles ?? []).map((label) => (
-              <Y.Switch
-                key={label}
-                label={label}
-                checked={!!enabled[label]}
-                onCheckedChange={(checked) => {
-                  setEnabled((previous) => ({ ...previous, [label]: checked }));
-                  setDirty(true);
-                  setSaved(false);
-                }}
-              />
-            ))}
-            {current === "Invites" && (
-              <Y.CodeBlock language="Sample invitation code" code="STUDIO-REVIEW" />
-            )}
-            {current === "Mobile connection" && enabled["Allow sample pairing"] && (
-              <Y.CodeBlock language="Sample pairing code" code="452-801" />
+            {nameInvalid && current !== "Profile" && (
+              <Y.FieldError>Enter a display name in Profile to save.</Y.FieldError>
             )}
           </Y.Stack>
-        </Y.Card>
-      </div>
+        )}
+      </Y.Stack>
     </div>
   );
 }
 
 export function Help() {
   const [draft, setDraft] = useState("");
-  const [sent, setSent] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
   return (
-    <Y.Stack gap={16}>
-      <Y.Card title="Keyboard shortcuts" density="compact">
-        <Y.List label="Keyboard shortcuts" divided>
-          <Y.ListRow title="Search workspace" trailing={<span className="studio-kbd">⌘K</span>} />
-          <Y.ListRow title="Send message" trailing={<span className="studio-kbd">⌘↵</span>} />
-        </Y.List>
-      </Y.Card>
-      <Y.Card title="What’s new" density="compact">
+    <div className="studio-split-pane">
+      <Y.Stack gap={20}>
+        <Y.Heading level={3} className="studio-heading">
+          Working in Studio
+        </Y.Heading>
         <Y.Accordion
-          label="Recent updates"
+          label="Workspace guide"
           items={[
+            {
+              id: "evidence",
+              title: "Trace a result to its source",
+              content:
+                "In Overview, open a log entry to see the evidence it refers to. Inspect brief shows which readings Kai could verify.",
+            },
             {
               id: "review",
               title: "Review a workflow result",
               content:
-                "Open Workflows, choose Morning brief and run the sample to see its review decision.",
+                "Choose Morning brief in Workflows, then Run sample. Inspect the proposed action before approving it.",
             },
             {
               id: "files",
               title: "Find an observation file",
-              content: "Use the Files view and filter by owner or file type.",
+              content:
+                "Open Files and filter by owner or file type. Select a result to preview its contents.",
             },
             {
-              id: "thread",
-              title: "Keep a follow-up in its own thread",
-              content: "Open a conversation and use New thread.",
+              id: "appearance",
+              title: "Restore a color scheme",
+              content:
+                "In Settings, open Appearance to preview a color scheme. Discard restores the saved scheme and cancels other unsaved preferences.",
             },
           ]}
         />
-      </Y.Card>
-      <Y.Card title="Share feedback" density="compact">
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!draft.trim()) return;
-            setDraft("");
-            setSent(true);
-          }}
-        >
-          <Y.Stack gap={12}>
-            <Y.Textarea
-              label="Feedback"
-              value={draft}
-              onChange={(event) => {
-                setDraft(event.target.value);
-                setSent(false);
-              }}
-              required
+        <Y.Stack gap={6}>
+          <Y.Heading level={4}>Keyboard shortcuts</Y.Heading>
+          <Y.List label="Keyboard shortcuts">
+            <Y.ListRow
+              title="Search workspace"
+              trailing={<kbd className="studio-kbd">⌘ K / Ctrl K</kbd>}
             />
-            <Y.Inline>
-              <Y.Button type="submit">Save sample feedback</Y.Button>
-              {sent && <Y.Status tone="success">Feedback saved for this session.</Y.Status>}
-            </Y.Inline>
-          </Y.Stack>
-        </form>
-      </Y.Card>
-    </Y.Stack>
+            <Y.ListRow title="Close a dialog" trailing={<kbd className="studio-kbd">Esc</kbd>} />
+          </Y.List>
+        </Y.Stack>
+      </Y.Stack>
+      <form
+        className="studio-panel"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (draft.trim()) setPreviewing(true);
+        }}
+      >
+        <Y.Stack gap={12}>
+          <Y.Heading level={3}>Feedback preview</Y.Heading>
+          <Y.Text variant="help">Private to this sample session.</Y.Text>
+          <Y.CausalShutter mode="dither" triggerKey={Number(previewing)}>
+            {previewing ? (
+              <Y.Stack gap={12}>
+                <Y.Text className="studio-feedback-copy" as="p">
+                  {draft.trim()}
+                </Y.Text>
+                <Y.Text variant="help" role="status">
+                  Preview only. Nothing was sent.
+                </Y.Text>
+                <Y.Inline>
+                  <Y.Button
+                    type="button"
+                    size="compact"
+                    emphasis="soft"
+                    onClick={() => setPreviewing(false)}
+                  >
+                    Edit feedback
+                  </Y.Button>
+                </Y.Inline>
+              </Y.Stack>
+            ) : (
+              <Y.Stack gap={12}>
+                <Y.Textarea
+                  label="Feedback"
+                  hiddenLabel
+                  placeholder="What would you change?"
+                  value={draft}
+                  onChange={(event) => setDraft(event.target.value)}
+                  required
+                />
+                <Y.Inline>
+                  <Y.Button type="submit" size="compact" disabled={!draft.trim()}>
+                    Preview feedback
+                  </Y.Button>
+                </Y.Inline>
+              </Y.Stack>
+            )}
+          </Y.CausalShutter>
+        </Y.Stack>
+      </form>
+    </div>
   );
 }

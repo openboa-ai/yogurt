@@ -110,6 +110,60 @@ For shadcn CLI, supply the local file `registry/button.json` to `shadcn add` aft
 
 Interactive and agent-kit components live in the unified `catalog/components.json`. For example, install an import wrapper with `npx yogurt add task-list --target web`, or import directly from `@openboa/yogurt` / `@openboa/yogurt/agent-kit`. Their registry files are editable import wrappers; the implementation stays in the pinned package.
 
+### Show autonomous work
+
+Follow [Autonomous work](../DESIGN.md#autonomous-work) and choose a [workspace pattern](workspace-patterns.md). Keep agent selection tied to their work. Offer direct edits on the object and exclude chat screens and composers from all routes. For a live overview with actual transfers, mount this example inside `Yogurt` with the combined stylesheet. The host supplies the current nodes, active edges and a newest-first list of immutable observations. Keep the newest slot mounted as the stream advances. Freeze the displayed snapshot while someone reads or focuses an event. Open evidence by event ID.
+
+```tsx
+import { type ComponentProps, useRef, useState } from "react";
+import { AgentMesh, type AgentPulseProps, WorkEvent } from "@openboa/yogurt/agent-kit";
+
+type LogRow = Required<Pick<ComponentProps<typeof WorkEvent>, "event" | "actor">>;
+
+export function WorkOverview({
+  nodes, edges, rows, openAgentWork, openEvidence,
+}: Pick<AgentPulseProps, "nodes" | "edges"> & {
+  rows: readonly LogRow[];
+  openAgentWork: (agentId: string) => void;
+  openEvidence: (eventId: string) => void;
+}) {
+  const [reading, setReading] = useState<readonly LogRow[]>();
+  const hovering = useRef(false);
+  const hold = () => setReading(current => current ?? rows);
+  return (
+    <>
+      <AgentMesh variant="pulse" nodes={nodes} edges={edges} onOpenNode={openAgentWork} />
+      <div role="log" aria-label="Recent work" aria-live="off"
+        onPointerEnter={e => {
+          if (e.pointerType !== "mouse") return;
+          hovering.current = true;
+          hold();
+        }}
+        onPointerLeave={e => {
+          if (e.pointerType !== "mouse") return;
+          hovering.current = false;
+          if (!e.currentTarget.matches(":focus-within")) setReading(undefined);
+        }}
+        onFocus={hold}
+        onBlur={e => {
+          if (!e.currentTarget.contains(e.relatedTarget) && !hovering.current)
+            setReading(undefined);
+        }}
+      >
+        {(reading ?? rows).map(({ event, actor }, position) => (
+          <WorkEvent key={position === 0 ? "latest" : `event:${event.id}`}
+            variant="log" event={event} actor={actor} onOpen={openEvidence} />
+        ))}
+      </div>
+    </>
+  );
+}
+```
+
+Use the same name and avatar for a node and its event’s `actor`. Set `active` on each edge for the duration of its observed transfer. Keep a lone worker’s result readable without a network. If observations are unavailable, show the missing source and a recovery path in place of the live view.
+
+For individual imports, resolve `agent-mesh` and `execution-timeline` with the installed plugin. Check that your pin exposes the variants before using them. Displaying activity requires no agent bridge.
+
 ### Control sizes and action shapes
 
 Web `Button`, `TextField` and `SearchField` accept the same size names: `compact`, `regular`, `comfortable`, `spacious` and `touch`, corresponding to 24, 28, 32, 44 and 44 px on a fine pointer at default density. Use `controlSize` for the same visual choices on `Select`; its native `size` attribute retains its HTML meaning. Regular is the default. Align the control boxes and measure their visible faces separately. In standard contrast, the five button faces measure 20, 24, 28, 36 and 36 px on a fine pointer. Touch targets stay at least 44 px tall with 28, 32, 36, 36 and 36 px faces. A wrapped label can grow the button. Keep focus and hit testing on the entire box. Buttons support `shape="rounded"` and `shape="pill"`; filled, soft and quiet describe emphasis rather than size. The component guide demonstrates each option.
@@ -120,7 +174,7 @@ Use the [selection index](component-composition.md) for the installable ID. The 
 
 Card density controls the inset. Resolve the [card roles](design-system-rules.md#interface-geometry) in the active density and material. Keep the same card shape when its content becomes more compact.
 
-An `AgentAvatar` uses the host’s `ready`, `thinking`, `working`, `waiting`, `blocked` or `done` state. Pass the state to roster and conversation components through `AgentSummary`. Keep a readable status label next to active work, and use `animated={false}` for archived portraits outside the Message component. Message keeps its portraits still by default. AgentAvatar follows the system motion preference and uses a still version of the current expression when motion is reduced. [Motion and component behavior](motion.md)
+An `AgentAvatar` uses the host’s `ready`, `thinking`, `working`, `waiting`, `blocked` or `done` state. Pass the state to `AgentWorkspace` through `AgentSummary`. Keep a readable status label next to active work and use `animated={false}` for archived portraits. AgentAvatar follows the system motion preference and uses a still version of the current expression when motion is reduced. [Motion and component behavior](motion.md)
 
 ## Brand, words and tokens
 
@@ -164,16 +218,20 @@ A block is an optional preset for a recurring composition. Install or adapt one 
 
 | Block | Inputs and outcomes |
 | --- | --- |
+| [Agent workspace](../registry/agent-workspace.json) | Supply an overview and open a selected agent’s work with `renderWork`. Return by clearing the selected ID. |
+| [Project workspace](../registry/project-workspace.json) | Use `renderWork` for the project’s current work. Keep source selection and draft edits scoped to that project. |
 | [Project settings](../registry/project-settings.json) | Bind saved and draft preferences. Saving sends the edited value. Discard restores the saved value. Pending and error come from the project. |
 | [Collection browser](../registry/collection-browser.json) | Supply records with stable IDs. Search and include archived locally. Opening a result returns its original ID. |
 | [Decision review](../registry/decision-review.json) | Supply facts, source time, revision and availability. Cancellation has no effect. Confirmation returns the reviewed ID and revision. |
-| [Conversation panel](../registry/conversation-panel.json) | Bind messages, revision and a draft. Send emits text on explicit submission. A pending reply can expose a stop action. |
+| [Work direction](../registry/work-direction.json) | Bind the selected object, field, revision and draft. Show the host’s proposed scope and exclusions. Recheck the revision before saving. |
 
 ```sh
-npx yogurt add project-settings --target web
+npx yogurt add agent-workspace --target web
 ```
 
-Web writes the editable component under `src/components/blocks`. The matching shadcn registry item is `registry/project-settings.json`. The host binds persistence, filtering, permission checks, receipt lookup and sending as appropriate. Reinstalling the same entry preserves your edits.
+When migrating an older copy, replace `conversation-panel` with `work-direction`. Give each edit an object ID, a revision and a host save callback. Change `renderConversation` to `renderWork` in the agent workspace and remove chat props from the project workspace. Keep historical records in the host and link relevant evidence to the work. Existing copied files remain in the consuming project until its owner migrates them.
+
+Web writes the editable component under `src/components/blocks`. The matching shadcn registry item is `registry/agent-workspace.json`. The host binds persistence, filtering, permission checks, edits and receipt lookup. Reinstalling the same entry preserves your edits.
 
 See the [editable recipes](component-composition.md#editable-screen-recipes) for other tasks and [workspace patterns](workspace-patterns.md) for their host responsibilities. Install the Web entry for the current SDK. The consumer connects its authorized data, preview media and service actions.
 

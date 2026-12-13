@@ -60,6 +60,9 @@ function assertLink(doc, href) {
 for (const file of [
   "DESIGN.md",
   "docs/design-system-rules.md",
+  "docs/screen-composition.md",
+  "docs/workspace-patterns.md",
+  "docs/motion.md",
   "docs/using-yogurt.md",
   "docs/native-stack.md",
 ]) {

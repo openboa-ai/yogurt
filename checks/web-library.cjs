@@ -193,11 +193,15 @@ const catalog = [...require("../catalog/components.json"), ...require("../catalo
         await root.getByRole("button", { name: "Archive review" }).click();
         await page.getByRole("alertdialog").getByRole("button", { name: "Archive review" }).click();
         await root.getByText("Review archived", { exact: true }).waitFor();
-        root = await show("conversation-panel");
-        await root.getByRole("textbox", { name: "Message" }).fill("Ready to publish");
-        await root.getByRole("button", { name: "Send" }).click();
-        await root.getByText("Ready to publish", { exact: true }).waitFor();
-        assert.equal(await root.getByRole("textbox", { name: "Message" }).inputValue(), "");
+        root = await show("work-direction");
+        assert.equal(await root.locator(".yg-composer,.yg-transcript").count(), 0);
+        const rule = root.getByRole("textbox", { name: "Inclusion rule" });
+        await rule.fill("Use verified readings only.");
+        await root.getByRole("button", { name: "Save change" }).click();
+        await root.getByText("Saved revision 5 in this preview.", { exact: true }).waitFor();
+        assert.equal(await rule.inputValue(), "Use verified readings only.");
+        assert.equal(await root.getByRole("textbox", { name: "Message" }).count(), 0);
+        assert(await root.getByRole("button", { name: "Save change" }).isDisabled());
         root = await show("calendar");
         if (process.env.YOGURT_CAPTURE_DIR)
           await root.screenshot({

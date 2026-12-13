@@ -8,7 +8,7 @@ Use motion to make input, changes and current work legible. The [component motio
 | Direct manipulation | Keep the visible value coupled to the pointer or keyboard input. Apply settling after release. |
 | Choice and navigation | Change displayed content and accessible selection together. A rapid reversal follows the latest input. |
 | Layers | Reveal the surface at its anchor. Set focus when it opens and restore focus when it closes. |
-| Conversation | Preserve draft and scroll position. Use text to report the host's current state. |
+| Autonomous work | Apply Optical to changed log text. Pulse each link only during its observed transfer. Preserve the draft, caret and reading position as events arrive. |
 | Reduced motion | Keep meaning, focus and input feedback available with travel and repeated animation removed. |
 
 The catalog assigns each entry one primary motion role. Shared controls keep that behavior in composed screens. Foundations, reading text and figures with fixed meaning stay in place. Editing and selection keep the active value readable immediately, and a motion cue settles around it. Choose a host result before presenting success or failure. A directly manipulated item stays coupled to the drag until release, even when animated settling is reduced.
@@ -34,6 +34,14 @@ With `CausalShutter`, put only the content that changes inside the reveal. Key i
 Read shared timing roles from the [UI tokens](../design/tokens/ui.json). For a control with a dedicated transition, check its owning specification and the installed renderer. When the two differ, record the observed behavior with the revision under review.
 
 The web renderer uses a viewport wipe for appearance and material changes, an optical shutter for tabs and routes, and a silhouette-clipped sweep for dual-face marks. Check the combined result when more than one of these defaults applies.
+
+### Workspaces and activity
+
+Keep the shutter mounted across a change of view. Trigger it with the visible view or object identity. Preserve the draft, selection and scroll position of each retained panel. A hidden panel does no work. Only its incoming visible copy resolves on return.
+
+In a compact log, keep a stable slot for the latest event. Its updated title and attribution own the optical ranges. A surrounding route skips the log, and the underlying words stay accessible throughout. A change of selection gets a control-sized Bayer edge behind the incoming row. A replacement editor or preview gets one surface wipe. Keep focus and typing immediate.
+
+Inspect a frame during the change. Verify that ranges cover the new words and the canvas paints actual ink. Verify the intermediate Bayer edge inside the changed face, then check that both effects settle on interruption and disappear with reduced motion.
 
 ## Scope of a transition
 

@@ -1,6 +1,7 @@
 "use client";
 import { type ReactNode, useId } from "react";
-import { Button } from "../controls/actions.js";
+import { Button, IconButton } from "../controls/actions.js";
+import { CausalShutter } from "../controls/atelier.js";
 import { Badge } from "../controls/feedback.js";
 import { Icon, type IconName, Text, type Tone } from "../foundation/foundation.js";
 
@@ -28,48 +29,99 @@ export interface WorkEventRecord {
   detail?: string;
   time?: string;
   dateTime?: string;
+  /** A trace reference for a log entry without a timestamp. */
+  reference?: string;
   state?: keyof typeof eventStates;
 }
 
-export function WorkEvent({
-  event,
-  onOpen,
-  inlineMeta,
-  actions,
-  hideStateBadge = false,
-}: {
+interface WorkEventProps {
   event: WorkEventRecord;
+  variant?: "log";
+  actor?: { readonly name: string; readonly avatar?: ReactNode };
   onOpen?: (id: string) => void;
   inlineMeta?: ReactNode;
   actions?: ReactNode;
   hideStateBadge?: boolean;
-}) {
+}
+
+function WorkByline({ event, variant, actor }: WorkEventProps) {
+  const log = variant === "log";
+  const time = event.time && (
+    <time className="yg-meta" dateTime={event.dateTime}>
+      {event.time}
+    </time>
+  );
+  return (
+    <div className="yg-operations-line">
+      {log &&
+        (time ?? (event.reference && <span className="yg-work-reference">{event.reference}</span>))}
+      {actor && (
+        <span className="yg-work-actor">
+          {actor.avatar && <span inert>{actor.avatar}</span>}
+          {actor.name}
+        </span>
+      )}
+      <Text className={log && actor ? "yg-sr-only" : undefined} variant="meta">
+        {eventKinds[event.kind].label}
+      </Text>
+      {!log && time && (
+        <Text variant="meta" aria-hidden="true">
+          ·
+        </Text>
+      )}
+      {!log && time}
+    </div>
+  );
+}
+
+/** Use log rows for attributed changes. Hosts supply identity, time and available actions. */
+export function WorkEvent(props: WorkEventProps) {
+  const { event, variant, onOpen, inlineMeta, actions, hideStateBadge } = props;
   const titleId = useId();
-  const kind = eventKinds[event.kind];
   const state = !hideStateBadge && event.state ? eventStates[event.state] : undefined;
   const hasActions = Boolean(onOpen || actions);
+  const log = variant === "log";
+  const title = <strong id={titleId}>{event.title}</strong>;
+  const byline = <WorkByline {...props} />;
+  const badge = state && <Badge tone={state.tone}>{state.label}</Badge>;
   return (
-    <article className="yg-work-event" aria-labelledby={titleId} data-state={event.state}>
-      <span className="yg-work-event-icon">
-        <Icon name={kind.icon} />
-      </span>
+    <article
+      className="yg-work-event"
+      aria-labelledby={titleId}
+      data-state={event.state}
+      data-variant={variant}
+    >
+      {!log && (
+        <span className="yg-work-event-icon">
+          <Icon name={eventKinds[event.kind].icon} />
+        </span>
+      )}
       <div className="yg-work-event-content">
-        <div className="yg-operations-line">
-          <Text variant="meta">{kind.label}</Text>
-          {event.time && (
-            <>
-              <Text variant="meta" aria-hidden="true">
-                ·
-              </Text>
-              <time className="yg-meta" dateTime={event.dateTime}>
-                {event.time}
-              </time>
-            </>
-          )}
-        </div>
+        {log ? (
+          <CausalShutter
+            className="yg-log-ink"
+            triggerKey={JSON.stringify([event.time ?? event.reference, props.actor?.name])}
+          >
+            {byline}
+          </CausalShutter>
+        ) : (
+          byline
+        )}
         <div className="yg-operations-title-line">
-          <strong id={titleId}>{event.title}</strong>
-          {state && <Badge tone={state.tone}>{state.label}</Badge>}
+          {log ? (
+            <CausalShutter className="yg-log-ink" triggerKey={event.title}>
+              {title}
+            </CausalShutter>
+          ) : (
+            title
+          )}
+          {log && state ? (
+            <CausalShutter mode="dither" triggerKey={state.label}>
+              {badge}
+            </CausalShutter>
+          ) : (
+            badge
+          )}
           {inlineMeta}
         </div>
         {event.detail && <Text variant="help">{event.detail}</Text>}
@@ -77,7 +129,15 @@ export function WorkEvent({
       {hasActions && (
         <div className="yg-operations-actions">
           {actions}
-          {onOpen && (
+          {onOpen && log && (
+            <IconButton
+              icon="plus"
+              size="compact"
+              label={`Open ${event.title}`}
+              onClick={() => onOpen(event.id)}
+            />
+          )}
+          {onOpen && !log && (
             <Button
               emphasis="soft"
               size="compact"

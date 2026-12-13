@@ -102,11 +102,17 @@ export function clearCanvas(canvas: HTMLCanvasElement | null): void {
   if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
 }
 
-function isSkippableTextParent(parent: Element | null): boolean {
+function isSkippableTextParent(
+  parent: Element | null,
+  ownedRegion: Element | null = null,
+): boolean {
   if (!parent) return true;
   if (SKIP_DECODE_TAGS.has(parent.tagName)) return true;
   if (parent instanceof HTMLElement && parent.isContentEditable) return true;
-  return Boolean(parent.closest("input, textarea, select, code, pre, svg, [role=log]"));
+  return (
+    Boolean(parent.closest("input, textarea, select, code, pre, svg")) ||
+    parent.closest("[role=log], [role=status]") !== ownedRegion
+  );
 }
 
 function collectTextTargets(container: HTMLElement | null | undefined): DecodedTextEntry[] {
@@ -244,12 +250,17 @@ export function sampleSurfaces(host: HTMLElement, previous: ReadonlyMap<string, 
 const INCOMING_INK = "yg-incoming";
 let graphemes: Intl.Segmenter | undefined;
 
-function slotColor(node: Node, bounds: DOMRect, selection: Selection | null) {
+function slotColor(
+  node: Node,
+  bounds: DOMRect,
+  selection: Selection | null,
+  ownedRegion: Element | null,
+) {
   const parent = node.parentElement;
-  if (!parent || !node.nodeValue?.trim() || isSkippableTextParent(parent)) return;
+  if (!parent || !node.nodeValue?.trim() || isSkippableTextParent(parent, ownedRegion)) return;
   if (
     parent.closest(
-      '[hidden], [inert], [aria-hidden="true"], [role="status"], [role="alert"], .yg-sr-only, kbd, meter, progress',
+      '[hidden], [inert], [aria-hidden="true"], [role="alert"], .yg-sr-only, kbd, meter, progress',
     )
   )
     return;
@@ -270,13 +281,13 @@ function measureSlot(range: Range, bounds: DOMRect) {
   return { range, x, y, width: rect.width, height: rect.height };
 }
 
-function* visibleSlots(content: HTMLElement, bounds: DOMRect) {
+function* visibleSlots(content: HTMLElement, bounds: DOMRect, ownedRegion: Element | null) {
   graphemes ??= new Intl.Segmenter(undefined, { granularity: "grapheme" });
   const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
   const selection = document.getSelection();
   let budget = 320;
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    const color = slotColor(node, bounds, selection);
+    const color = slotColor(node, bounds, selection, ownedRegion);
     if (!color) continue;
     const text = node.nodeValue ?? "";
     for (const { index, segment } of graphemes.segment(text)) {
@@ -294,7 +305,14 @@ function* visibleSlots(content: HTMLElement, bounds: DOMRect) {
 function stageInk(content: HTMLElement, bounds: DOMRect, rtl: boolean) {
   if (typeof Highlight === "undefined" || !CSS.highlights || typeof Intl.Segmenter !== "function")
     return;
-  const slots = Array.from(visibleSlots(content, bounds));
+  // Only the component updating its own label can mask live text. Parent
+  // sweeps skip nested live regions. Never rewrite an announcement in the DOM.
+  const ownedRegion =
+    content.parentElement?.classList.contains("yg-log-ink") ||
+    content.classList.contains("yg-status-label")
+      ? content.closest("[role=log], [role=status]")
+      : null;
+  const slots = Array.from(visibleSlots(content, bounds, ownedRegion));
   if (!slots.length) return;
   const left = Math.min(...slots.map((s) => s.x));
   const span = Math.max(1, Math.max(...slots.map((s) => s.x)) - left);

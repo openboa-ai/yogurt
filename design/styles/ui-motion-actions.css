@@ -9,7 +9,8 @@
     /* Each rank has a different reach. Its origin advances by complete
        tiles, so the changing coverage never drags dots through the face. */
     :where(.yg-toggle, .yg-toggle-item, .yg-calendar-day, .yg-button[data-emphasis="filled"],
-        .yg-copy-button, .yg-nav-list a, .yg-sidebar-item, .yg-pagination-value,
+        .yg-copy-button, .yg-nav-list a, .yg-sidebar-item, .yg-row, .yg-fleet-run-item,
+        .yg-pagination-value,
         .yg-diff-file-toggle, .yg-streaming-reply[data-streaming],
         .yg-runtime-preview, .yg-artifact-preview,
         .yg-run-inspector-layout > .yg-card:nth-child(2):has(> .yg-card-header))::before,

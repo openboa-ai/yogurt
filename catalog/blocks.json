@@ -26,7 +26,7 @@
       "stack",
       "toggle"
     ],
-    "guidance": "Use this for a collection that can outgrow a short list. Keep search, filters and the result count together above the list so users can see what changed. Give a filtered empty result a way back to the full collection."
+    "guidance": "Keep the query and selection when opening an observation. Distinguish no matches from a missing source. Offer a route back to the same result."
   },
   {
     "id": "decision-review",
@@ -43,41 +43,45 @@
     "guidance": "Use this when an action depends on the state a person reviewed. Show the relevant facts beside the decision, then confirm the action against the reviewed revision and report its outcome in place."
   },
   {
-    "id": "conversation-panel",
-    "name": "ConversationPanel",
-    "description": "Read a thread and send a draft or stop an in-progress reply.",
+    "id": "work-direction",
+    "name": "WorkDirection",
+    "description": "Change one field on a draft and see which work it affects.",
     "components": [
-      "button",
-      "message",
-      "stack",
       "textarea",
-      "transcript",
-      "composer"
+      "causal-shutter",
+      "text",
+      "button",
+      "card",
+      "stack",
+      "field"
     ],
-    "guidance": "Use this for an ongoing thread. Place the composer after the transcript, preserve drafts across unrelated updates, and surface Stop beside the composer while a reply is in progress."
+    "guidance": "Bind the draft to its object and revision. Show what will change and what stays untouched. Preserve the edit if the source changes. The host checks the revision again before applying the edit and supplies the result."
   },
   {
     "id": "agent-workspace",
     "name": "AgentWorkspace",
-    "description": "Switch between agents without mixing their conversations, then open the computer inspector as needed.",
+    "description": "Inspect an agent’s work from the overview and open its evidence or computer when needed.",
     "components": [
       "agent-avatar",
       "agent-row",
       "button",
+      "causal-shutter",
       "empty-result",
       "heading",
+      "popover",
       "search-field",
       "runtime-panel",
       "stack"
     ],
-    "guidance": "Use this when people switch between multiple agents in one session. Keep the agent roster available as they work, scope the transcript and draft to the selected agent, and reveal the runtime inspector on demand."
+    "guidance": "Use overview for observed team work and renderWork for a selected agent. Return with onShowOverview. Pair AgentMesh with attributed WorkEvent rows when collaboration matters. Keep each draft with the object and revision it changes."
   },
   {
     "id": "project-workspace",
     "name": "ProjectWorkspace",
-    "description": "Open a project with its own conversations, sources and instructions.",
+    "description": "Open the current work, evidence and instructions for one project.",
     "components": [
       "button",
+      "causal-shutter",
       "empty-result",
       "list",
       "heading",
@@ -88,7 +92,7 @@
       "tabs",
       "sidebar-layout"
     ],
-    "guidance": "Use this when conversations, sources and instructions share a project boundary. Keep the project identity in view and use tabs for peer views so the user can change views without changing projects."
+    "guidance": "Supply renderWork for the first view. Keep sources, direction and unsaved edits in the selected project. Restore the active context when the person returns."
   },
   {
     "id": "operations-library",
@@ -105,7 +109,7 @@
       "tabs",
       "text"
     ],
-    "guidance": "Use this when people browse several types of reusable operations. Give each type a stable tab, put search inside that context, and open editing only after a routine has been selected."
+    "guidance": "Inspect a routine or connection without starting it. Keep its current run and observed result separate from configuration changes. Show only available controls."
   },
   {
     "id": "attention-inbox",
@@ -124,7 +128,7 @@
       "text",
       "execution-timeline"
     ],
-    "guidance": "Use this when people need to distinguish unread updates from work that needs a decision. Keep the unread filter over the list, confirm consequential actions and place their receipts beside the reviewed item."
+    "guidance": "Separate unread observations from decisions only this person can make. State the affected action, safe default and revision. Leave unrelated work running and show the matching receipt in place."
   },
   {
     "id": "artifact-library",
@@ -141,7 +145,7 @@
       "stack",
       "card"
     ],
-    "guidance": "Use this when people reopen outputs across sessions. Keep type and text filters together, reveal a selected artifact without losing the result list, and show the pinned state on the artifact itself."
+    "guidance": "Reopen outputs across sessions with their origin and revision. Keep the result list and filters while inspecting a draft, delivered result or unavailable preview."
   },
   {
     "id": "project-access",
@@ -163,7 +167,7 @@
       "badge",
       "action-menu"
     ],
-    "guidance": "Use this when a project has its own members and permissions. Keep invitations separate from editing existing roles and ask for confirmation when a change alters someone else’s access."
+    "guidance": "Show who gains which access, for how long and on which project. Separate invitation, role change and removal. Wait for a host receipt before changing the membership list."
   },
   {
     "id": "agent-profile",
@@ -182,7 +186,7 @@
       "card",
       "field"
     ],
-    "guidance": "Use this when identity and instructions are editable together. Place the live identity preview beside the identity fields and place scope and instructions in a separate group so users can review what each change affects."
+    "guidance": "Keep identity stable across states. Edit instructions on the agent they affect. Make the scope and any proposed changes to other work explicit before saving."
   },
   {
     "id": "run-inspector",
@@ -202,12 +206,12 @@
       "card",
       "badge"
     ],
-    "guidance": "Use this when people need to diagnose or act on one run. Show the current status and result before the trace, and group Retry or Cancel with the run they affect."
+    "guidance": "Open one run from its attributed event. Show the observed result, missing evidence and recovery before the trace. Offer Retry or Cancel only when the host can accept it."
   },
   {
     "id": "agent-sidebar",
     "name": "AgentSidebar",
-    "description": "Compose a searchable sidebar with agent identities and teams.",
+    "description": "Select an individual to inspect their work or prepare a task.",
     "components": [
       "agent-avatar",
       "badge",
@@ -219,7 +223,7 @@
       "sidebar-layout",
       "text"
     ],
-    "guidance": "Use this for switching among agents and teams within a workspace. Keep the search at the top, group agents by team and show the selected agent on the entire row."
+    "guidance": "Open the selected individual’s work with evidence and active responsibilities in scope. Preserve the current selection while filtering."
   },
   {
     "id": "project-sidebar",
@@ -236,6 +240,6 @@
       "sidebar-layout",
       "text"
     ],
-    "guidance": "Use this when views belong to distinct projects. Nest each view under its project, preserve the active view when a group opens, and keep workspace-wide actions outside the project groups."
+    "guidance": "Keep each destination and its exceptions under the owning project. Opening another group must preserve the active view and unsent edits."
   }
 ]

@@ -179,6 +179,65 @@
     background: transparent;
     padding: var(--yg-gap-inline) 0;
   }
+
+  .yg-work-actor {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--boa-space-4);
+    min-inline-size: 0;
+    font: var(--yg-font-compact);
+  }
+  .yg-work-actor > span,
+  .yg-work-actor > span > * {
+    flex: none;
+    display: block;
+    inline-size: var(--boa-space-20);
+    block-size: var(--boa-space-20);
+  }
+  .yg-work-event[data-variant="log"] {
+    container: work-event / inline-size;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--yg-gap-control);
+    padding: var(--boa-space-2) 0;
+    border: 0;
+    background: transparent;
+    min-block-size: var(--boa-control-compact);
+    overflow-wrap: break-word;
+  }
+  .yg-work-event[data-variant="log"] .yg-work-event-content {
+    align-items: center;
+    gap: var(--boa-space-2) var(--boa-space-8);
+    overflow-wrap: break-word;
+  }
+  .yg-work-event[data-variant="log"] .yg-operations-line > :is(time, .yg-work-reference) {
+    color: var(--yg-muted);
+    font: var(--yg-font-mono-xs);
+    min-inline-size: 8ch;
+  }
+  .yg-work-event[data-variant="log"] .yg-operations-title-line > .yg-causal-shutter strong {
+    font: var(--yg-font-mono-sm);
+    color: var(--yg-text);
+  }
+  @container work-event (width >= 23rem) {
+    .yg-work-event[data-variant="log"] .yg-work-event-content {
+      grid-template-columns: minmax(0, 5rem) minmax(0, 1fr);
+    }
+    .yg-work-event[data-variant="log"] .yg-work-event-content:has(time, .yg-work-reference) {
+      grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr);
+    }
+    .yg-work-event[data-variant="log"] .yg-work-event-content > [data-type="help"] {
+      grid-column: 2;
+    }
+  }
+  @container work-event (width >= 44rem) {
+    .yg-work-event[data-variant="log"] .yg-work-event-content:has(time, .yg-work-reference) {
+      grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+    }
+    .yg-work-event[data-variant="log"] .yg-operations-line > :is(time, .yg-work-reference) {
+      min-inline-size: 12ch;
+    }
+  }
   @media (pointer: coarse) {
     .yg-operations-library .yg-tabs [role="tab"] { min-block-size: var(--yg-size-touch); }
   }

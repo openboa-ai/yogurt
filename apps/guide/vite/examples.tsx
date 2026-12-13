@@ -38,7 +38,7 @@ export function Examples({
       <Stack gap={24}>
         <PageHeader
           title="Sourdough workspace"
-          detail="Work with the research team, review observations and check the source of an agent’s findings."
+          detail="Trace missing observations, edit the review question and inspect the source."
         />
         <div className="template-stage" data-layout="full">
           <SourdoughPreview />
@@ -50,8 +50,8 @@ export function Examples({
           <Link className="guide-chip-link" href="/patterns/agent-workspace">
             Inspect AgentWorkspace
           </Link>
-          <Link className="guide-chip-link" href="/components/composer">
-            Inspect Composer
+          <Link className="guide-chip-link" href="/components/agent-mesh">
+            Inspect AgentMesh
           </Link>
         </Inline>
       </Stack>

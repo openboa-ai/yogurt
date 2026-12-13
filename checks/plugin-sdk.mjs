@@ -135,7 +135,7 @@ try {
   const composition = readFileSync(join(observed.kit, "docs/screen-composition.md"), "utf8");
   assert.match(composition, /### Collections and detail/);
   assert.match(composition, /### Settings/);
-  assert.match(composition, /### Conversation and workspace/);
+  assert.match(composition, /### Autonomous workspace/);
   const find = result(web, "web", "--lookup", "pattern.find-records", "top", "list-row");
   assert.equal(find.status, 0, find.stderr);
   assert.match(find.stdout, /@openboa\/yogurt\/top/);

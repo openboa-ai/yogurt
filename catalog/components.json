@@ -1084,7 +1084,7 @@
     "exports": [
       "OpenBoaMark"
     ],
-    "family": "Identity & conversation",
+    "family": "Identity & activity",
     "module": "identity",
     "description": "Identify a project with its original artwork.",
     "guidance": {
@@ -1115,15 +1115,14 @@
       "LIVING_CULTURE_FORMS",
       "LIVING_CULTURE_PIGMENTS"
     ],
-    "family": "Identity & conversation",
+    "family": "Identity & activity",
     "module": "identity",
     "description": "Unnamed composable 12x8 organic living culture avatar with 120fps soft-body physics, permanent solid silhouette, and optical peripheral shutter props across six causal states.",
     "guidance": {
       "useWhen": "Represent an autonomous worker deterministically across 12 sculptural organic forms and 8 matte mineral pigments (96 identities) with live state choreography and optical peripheral cues.",
       "combineWith": [
         "free-culture-tray",
-        "agent-row",
-        "message"
+        "agent-row"
       ],
       "avoid": "Do not hardcode legacy character names into host UI or rely on animation alone to communicate state.",
       "verify": [
@@ -1142,11 +1141,11 @@
   {
     "id": "message",
     "name": "Message",
-    "family": "Identity & conversation",
+    "family": "Identity & activity",
     "module": "identity",
-    "description": "Keep an utterance and its speaker together.",
+    "description": "Compatibility primitive for existing integrations. Use work-direction for edits and execution-timeline for activity.",
     "guidance": {
-      "useWhen": "Keep a speaker, their content and optional time together.",
+      "useWhen": "Maintain an existing integration that uses this primitive. For new work surfaces, open the affected object and edit it in place.",
       "combineWith": [
         "transcript",
         "agent-avatar"
@@ -1166,11 +1165,11 @@
   {
     "id": "transcript",
     "name": "Transcript",
-    "family": "Identity & conversation",
+    "family": "Identity & activity",
     "module": "identity",
-    "description": "Read a thread while new replies arrive.",
+    "description": "Compatibility primitive for existing integrations. Use work-direction for edits and execution-timeline for activity.",
     "guidance": {
-      "useWhen": "Present a labeled thread that follows new replies until the reader scrolls away.",
+      "useWhen": "Maintain an existing integration that uses this primitive. For new work surfaces, open the affected object and edit it in place.",
       "combineWith": [
         "message"
       ],
@@ -1263,14 +1262,13 @@
   {
     "id": "avatar",
     "name": "Avatar",
-    "family": "Identity & conversation",
+    "family": "Identity & activity",
     "module": "editorial",
     "description": "Identify a person by portrait or initials.",
     "guidance": {
       "useWhen": "Identify a person with a portrait or initials fallback.",
       "combineWith": [
-        "list-row",
-        "message"
+        "list-row"
       ],
       "avoid": "Do not use a person avatar as an agent identity.",
       "verify": [
@@ -1287,13 +1285,12 @@
   {
     "id": "code-block",
     "name": "CodeBlock",
-    "family": "Identity & conversation",
+    "family": "Identity & activity",
     "module": "editorial",
     "description": "Read and copy a labeled code sample.",
     "guidance": {
       "useWhen": "Present a labeled code sample with a copy action.",
       "combineWith": [
-        "message",
         "button"
       ],
       "avoid": "Do not imply copying succeeded before it is confirmed.",
@@ -1530,9 +1527,9 @@
     "name": "Composer",
     "family": "Workspaces",
     "module": "composer",
-    "description": "Review draft sources and tools, send a message or stop a pending reply.",
+    "description": "Compatibility primitive for existing integrations. Use work-direction for edits and execution-timeline for activity.",
     "guidance": {
-      "useWhen": "Prepare a message with optional attachments and tools.",
+      "useWhen": "Maintain an existing integration that uses this primitive. For new work surfaces, open the affected object and edit it in place.",
       "combineWith": [
         "action-menu",
         "transcript"
@@ -1617,18 +1614,22 @@
     "name": "AgentMesh",
     "family": "Agent orchestration",
     "module": "agent-orchestration",
-    "description": "Spatial borderless constellation connecting live agents across authority, peer review, delegation, blocker, and escalation filaments.",
+    "description": "Follow individual agents and concurrent work across a network of observed relationships.",
     "guidance": {
-      "useWhen": "Visualize an autonomous organization as a living ensemble or full-bleed interactive collaboration canvas.",
+      "useWhen": "Use pulse for an activity overview, canvas for organizational structure or ensemble for a compact group. Pair with an attributed work log.",
       "combineWith": [
-        "trajectory-graph",
-        "command-bar"
+        "execution-timeline",
+        "agent-row",
+        "trajectory-graph"
       ],
-      "avoid": "Do not wrap agent nodes in bordered boxes; let hover and selection ignite active filaments while dimming unrelated nodes.",
+      "avoid": "Do not infer a transfer from presence or hover. Keep the same identity across views and offer evidence without relying on motion.",
       "verify": [
         "ensemble variant",
         "canvas variant",
-        "hover ignition"
+        "pulse with one and many agents",
+        "parallel active edges",
+        "keyboard selection",
+        "quiet and reduced motion"
       ]
     },
     "tier": "agent-kit",
@@ -1665,9 +1666,9 @@
     "name": "CommandBar",
     "family": "Agent orchestration",
     "module": "agent-orchestration",
-    "description": "Bottom-anchored non-overlapping monochrome executive command capsule with mode switching and shortcut trigger.",
+    "description": "Apply a named operation to the selected work.",
     "guidance": {
-      "useWhen": "Provide direct executive dispatch or initiative creation in a dedicated footer slot below a calm workspace.",
+      "useWhen": "Offer a named operation on the selected object with its scope and consequence visible.",
       "combineWith": [
         "dialog",
         "confirm-dialog"
@@ -1968,11 +1969,11 @@
   {
     "id": "streaming-reply",
     "name": "StreamingReply",
-    "family": "Identity & conversation",
+    "family": "Identity & activity",
     "module": "motion-conversation",
-    "description": "Incrementally arriving agent reply container with reduced-motion fallback.",
+    "description": "Compatibility primitive for existing integrations. Use work-direction for edits and execution-timeline for activity.",
     "guidance": {
-      "useWhen": "Present live token output while an agent response is actively streaming.",
+      "useWhen": "Maintain an existing integration that uses this primitive. For new work surfaces, open the affected object and edit it in place.",
       "combineWith": [
         "message"
       ],
@@ -2218,7 +2219,7 @@
     ],
     "description": "Inspect ordered tool calls, outputs, exit codes, artifacts, and stream disconnects honestly.",
     "guidance": {
-      "useWhen": "Present verifiable step-by-step agent execution with expandable stdout, stderr, and artifacts.",
+      "useWhen": "Show attributed changes with WorkEvent in the log variant. Open the observed steps, outputs, evidence and gaps of one run in ExecutionTimeline.",
       "combineWith": [
         "provenance-badge",
         "honest-reality-tray",
@@ -2228,7 +2229,9 @@
       "verify": [
         "step disclosure",
         "exit code failure",
-        "disconnected reality tray"
+        "disconnected reality tray",
+        "attributed log with missing time",
+        "no action without a host callback"
       ]
     },
     "tier": "agent-kit",
@@ -2268,9 +2271,9 @@
     "module": "agent-native",
     "description": "Show, inspect, and prune active files, branches, and memory scopes with token weights.",
     "guidance": {
-      "useWhen": "Let operators verify and trim exactly what context an agent can see before steering or sending.",
+      "useWhen": "Inspect and trim the source material in scope for the selected work.",
       "combineWith": [
-        "composer",
+        "execution-timeline",
         "budget-guardband"
       ],
       "avoid": "Do not hide stale or heavy context attachments from the operator.",

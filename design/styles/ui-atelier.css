@@ -91,6 +91,18 @@
   .yg-causal-shutter[data-mode="dither"][data-sweeping]:dir(rtl) > .yg-causal-shutter-content {
     clip-path: polygon(100% 0, calc(100% - var(--yg-edge-top)) 0, calc(100% - var(--yg-edge-bottom)) 100%, 100% 100%);
   }
+  /* Clipping cuts the hit area as well as the paint. A moving alpha mask
+     keeps newly revealed controls targetable all the way to the far edge.
+     The 12:88 slope follows the same front as the canvas. */
+  .yg-causal-shutter[data-mode="dither"][data-sweeping] > .yg-causal-shutter-content:has(:is(button, a, input, select, textarea, [tabindex], [contenteditable])) {
+    clip-path: none;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 264 1' preserveAspectRatio='none'%3E%3Cpath d='M0 0H176L164 1H0Z'/%3E%3C/svg%3E") calc(100% - var(--yg-edge-top) / 2) 0 / 300% 100% no-repeat;
+    &:dir(rtl) {
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 264 1' preserveAspectRatio='none'%3E%3Cpath d='M88 0H264V1H100Z'/%3E%3C/svg%3E");
+      mask-position: calc(var(--yg-edge-top) / 2) 0;
+    }
+    &:focus-within { mask: none; }
+  }
   .yg-shutter-veil,
   .yg-bayer-canvas {
     position: absolute;
