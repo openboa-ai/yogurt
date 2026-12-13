@@ -2,8 +2,8 @@
 import { AvatarFallback, AvatarImage, Avatar as SDKAvatar } from "@ui-sdk/react/avatar";
 import { type ReactNode, useId, useState } from "react";
 import { CopyButton } from "../controls/actions.js";
-import { KineticGlyph } from "../controls/atelier.js";
 import { Badge } from "../controls/feedback.js";
+import { KineticGlyph } from "../controls/kinetic-glyph.js";
 import { cssVars, cx, type Density, Heading, Icon, type Tone } from "../foundation/foundation.js";
 import { DetailInk } from "./detail-ink.js";
 
@@ -15,7 +15,7 @@ type NamedSection = Content & {
   action?: ReactNode;
 };
 
-function normalizeCardDensity(density?: Density): "compact" | "regular" | "spacious" {
+function cardDensityAttr(density?: Density): "compact" | "regular" | "spacious" {
   if (density === "compact") return "compact";
   if (density === "comfortable" || density === "spacious") return "spacious";
   return "regular";
@@ -41,7 +41,7 @@ export function Card({
   return (
     <section
       className={cx("yg-card", className)}
-      data-density={normalizeCardDensity(density)}
+      data-density={cardDensityAttr(density)}
       data-variant={variant}
       data-state={dataState}
     >

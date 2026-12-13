@@ -21,6 +21,10 @@ export interface ComposerContextChip {
     onRemove?: () => void;
     onInspect?: () => void;
 }
+/**
+ * Legacy prompt/chat composer kept for `@openboa/yogurt@2.0` compatibility.
+ * @deprecated Prefer task-scoped `WorkDirection`, `CommandBar`, and `ApprovalFolio` for agent steering.
+ */
 export declare function Composer({ value, onValueChange, onSend, attachments, onRemoveAttachment, onAddAttachment, tools, onTool, pending, onStop, runState, onSteer, onPause, onResume, onFork, onTakeover, label, placeholder, toolLabel, sendTone, error, companion, header, contextChips, shortcutHint, mentionPeople, }: {
     value: string;
     onValueChange: (value: string) => void;

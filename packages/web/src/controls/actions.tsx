@@ -20,7 +20,7 @@ import {
   Inline,
 } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
-import { KineticGlyph } from "./atelier.js";
+import { KineticGlyph } from "./kinetic-glyph.js";
 
 export type ButtonSize = ControlSize;
 export type ButtonStatus = "idle" | "pending" | "success" | "error";

@@ -1,1 +1,1 @@
-export { RadioGroup } from "../controls/forms.js";
+export { RadioGroup } from "../controls/choice-controls.js";

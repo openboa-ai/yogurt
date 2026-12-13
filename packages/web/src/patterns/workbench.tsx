@@ -4,8 +4,8 @@ import { Button } from "../controls/actions.js";
 import { Badge } from "../controls/feedback.js";
 import { SegmentedControl } from "../controls/navigation.js";
 import { cx, Icon } from "../foundation/foundation.js";
+import { HonestRealityTray } from "./atelier-instruments.js";
 import { EmptyResult } from "./collections.js";
-import { CodeBlock } from "./editorial.js";
 
 export type DiffLineKind = "ctx" | "add" | "del" | "hunk";
 
@@ -23,15 +23,36 @@ export interface ParsedDiffFile {
   displayPath: string;
   status: "modified" | "added" | "deleted" | "renamed";
   binary?: boolean;
+  truncated?: boolean;
   added: number;
   removed: number;
   lines: ParsedDiffLine[];
 }
 
+function unescapeGitQuoted(body: string): string {
+  let out = "";
+  for (let i = 0; i < body.length; i += 1) {
+    const ch = body[i];
+    if (ch === "\\" && i + 1 < body.length) {
+      const next = body[i + 1];
+      if (next === '"' || next === "\\") {
+        out += next;
+        i += 1;
+        continue;
+      }
+      out += `\\${next}`;
+      i += 1;
+      continue;
+    }
+    out += ch ?? "";
+  }
+  return out;
+}
+
 function unquoteGitPath(raw: string): string {
   const trimmed = raw.trim();
   if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) {
-    return trimmed.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+    return unescapeGitQuoted(trimmed.slice(1, -1));
   }
   return trimmed;
 }
@@ -46,6 +67,7 @@ function stripDiffPrefix(raw: string, prefix: "a/" | "b/"): string {
 interface DiffParseState {
   files: ParsedDiffFile[];
   current: ParsedDiffFile | null;
+  omittedFiles: number;
   sawGitHeader: boolean;
   sawPlusHeader: boolean;
   oldLine: number;
@@ -64,7 +86,13 @@ const IGNORED_DIFF_METADATA_PREFIXES = [
   "copy to ",
 ];
 
-function createFallbackDiffFile(state: DiffParseState): ParsedDiffFile {
+function createFallbackDiffFile(state: DiffParseState): ParsedDiffFile | null {
+  if (state.files.length >= MAX_DIFF_FILES) {
+    state.current = null;
+    state.oldRemaining = 0;
+    state.newRemaining = 0;
+    return null;
+  }
   const next: ParsedDiffFile = {
     id: `file-${state.files.length}`,
     oldPath: "diff",
@@ -82,17 +110,78 @@ function createFallbackDiffFile(state: DiffParseState): ParsedDiffFile {
   return next;
 }
 
-function ensureDiffFile(state: DiffParseState): ParsedDiffFile {
+function ensureDiffFile(state: DiffParseState): ParsedDiffFile | null {
   return state.current ?? createFallbackDiffFile(state);
+}
+
+const MAX_DIFF_LINES = 25_000;
+const MAX_DIFF_FILES = 250;
+
+function readGitHeaderToken(
+  text: string,
+  start: number,
+): { readonly value: string; readonly next: number } | null {
+  if (text[start] !== '"') return null;
+  let i = start + 1;
+  let rawBody = "";
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === "\\" && i + 1 < text.length) {
+      rawBody += `\\${text[i + 1] ?? ""}`;
+      i += 2;
+      continue;
+    }
+    if (ch === '"') return { value: unescapeGitQuoted(rawBody), next: i + 1 };
+    rawBody += ch ?? "";
+    i += 1;
+  }
+  return null;
+}
+
+function stripLeadingPrefix(path: string, prefix: "a/" | "b/"): string {
+  return path.startsWith(prefix) ? path.slice(2) : path;
+}
+
+function parseGitDiffHeaderPaths(line: string): readonly [string, string] {
+  const rest = line.slice("diff --git ".length).trim();
+  const firstQuoted = readGitHeaderToken(rest, 0);
+  if (firstQuoted) {
+    const tail = rest.slice(firstQuoted.next).trimStart();
+    const secondQuoted = readGitHeaderToken(tail, 0);
+    const rawNew = secondQuoted ? secondQuoted.value : tail;
+    return [stripLeadingPrefix(firstQuoted.value, "a/"), stripLeadingPrefix(rawNew, "b/")];
+  }
+  const quotedSecondIdx = rest.indexOf(' "b/');
+  if (quotedSecondIdx >= 0) {
+    const rawOld = rest.slice(0, quotedSecondIdx);
+    const secondQuoted = readGitHeaderToken(rest, quotedSecondIdx + 1);
+    const rawNew = secondQuoted ? secondQuoted.value : rest.slice(quotedSecondIdx + 1);
+    return [stripLeadingPrefix(rawOld, "a/"), stripLeadingPrefix(rawNew, "b/")];
+  }
+  // Unquoted paths with spaces: prefer symmetric `a/<p> b/<p>` match before fallback split.
+  if (rest.startsWith("a/")) {
+    const half = Math.floor((rest.length - 1) / 2);
+    if (rest.length % 2 === 1 && rest[half] === " " && rest.slice(half + 1, half + 3) === "b/") {
+      const left = rest.slice(2, half);
+      const right = rest.slice(half + 3);
+      if (left === right) return [left, right];
+    }
+  }
+  const plain = /^a\/(.+?) b\/(.+)$/.exec(rest);
+  const oldPath = unquoteGitPath(plain?.[1] ?? "unknown");
+  const newPath = unquoteGitPath(plain?.[2] ?? oldPath);
+  return [oldPath, newPath];
 }
 
 function startGitDiffHeader(state: DiffParseState, line: string) {
   state.oldRemaining = 0;
   state.newRemaining = 0;
-  const quoted = /^diff --git "a\/(.+?)" "b\/(.+)"$/.exec(line);
-  const plain = /^diff --git a\/(.+?) b\/(.+)$/.exec(line);
-  const oldPath = unquoteGitPath(quoted?.[1] ?? plain?.[1] ?? "unknown");
-  const newPath = unquoteGitPath(quoted?.[2] ?? plain?.[2] ?? oldPath);
+  if (state.files.length >= MAX_DIFF_FILES) {
+    state.current = null;
+    state.omittedFiles += 1;
+    return;
+  }
+  const [oldPath, newPath] = parseGitDiffHeaderPaths(line);
   state.current = {
     id: `file-${state.files.length}-${newPath}`,
     oldPath,
@@ -108,6 +197,28 @@ function startGitDiffHeader(state: DiffParseState, line: string) {
   state.files.push(state.current);
 }
 
+function applyRenameMetadata(state: DiffParseState, line: string): boolean {
+  if (line.startsWith("rename from ")) {
+    const target = ensureDiffFile(state);
+    if (target) {
+      target.oldPath = unquoteGitPath(line.slice("rename from ".length));
+      target.status = "renamed";
+    }
+    return true;
+  }
+  if (line.startsWith("rename to ")) {
+    const target = ensureDiffFile(state);
+    if (target) {
+      const dest = unquoteGitPath(line.slice("rename to ".length));
+      target.newPath = dest;
+      target.displayPath = dest;
+      target.status = "renamed";
+    }
+    return true;
+  }
+  return false;
+}
+
 function applyDiffMetadata(state: DiffParseState, line: string): boolean {
   if (line.startsWith("new file mode")) {
     if (state.current) state.current.status = "added";
@@ -117,22 +228,10 @@ function applyDiffMetadata(state: DiffParseState, line: string): boolean {
     if (state.current) state.current.status = "deleted";
     return true;
   }
-  if (line.startsWith("rename from ")) {
-    const target = ensureDiffFile(state);
-    target.oldPath = unquoteGitPath(line.slice("rename from ".length));
-    target.status = "renamed";
-    return true;
-  }
-  if (line.startsWith("rename to ")) {
-    const target = ensureDiffFile(state);
-    const dest = unquoteGitPath(line.slice("rename to ".length));
-    target.newPath = dest;
-    target.displayPath = dest;
-    target.status = "renamed";
-    return true;
-  }
+  if (applyRenameMetadata(state, line)) return true;
   if (line.startsWith("Binary files ") || line.startsWith("GIT binary patch")) {
-    ensureDiffFile(state).binary = true;
+    const target = ensureDiffFile(state);
+    if (target) target.binary = true;
     return true;
   }
   return IGNORED_DIFF_METADATA_PREFIXES.some((prefix) => line.startsWith(prefix));
@@ -142,7 +241,15 @@ function applyMinusFileHeader(state: DiffParseState, line: string) {
   const needsFreshFile =
     !state.current ||
     (!state.sawGitHeader && (state.sawPlusHeader || state.current.lines.length > 0));
+  if (needsFreshFile && state.files.length >= MAX_DIFF_FILES) {
+    state.current = null;
+    state.oldRemaining = 0;
+    state.newRemaining = 0;
+    state.omittedFiles += 1;
+    return;
+  }
   const target = needsFreshFile ? createFallbackDiffFile(state) : ensureDiffFile(state);
+  if (!target) return;
   if (line.includes("/dev/null")) {
     target.status = "added";
     return;
@@ -156,6 +263,7 @@ function applyMinusFileHeader(state: DiffParseState, line: string) {
 
 function applyPlusFileHeader(state: DiffParseState, line: string) {
   const target = ensureDiffFile(state);
+  if (!target) return;
   state.sawPlusHeader = true;
   if (line.includes("/dev/null")) {
     target.status = "deleted";
@@ -171,6 +279,7 @@ function applyPlusFileHeader(state: DiffParseState, line: string) {
 
 function applyHunkHeader(state: DiffParseState, line: string) {
   const target = ensureDiffFile(state);
+  if (!target) return;
   const hunkMatch = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$/.exec(line);
   if (hunkMatch) {
     state.oldLine = Number(hunkMatch[1]);
@@ -193,6 +302,7 @@ function stepNewCursor(state: DiffParseState) {
 
 function applyDiffBodyLine(state: DiffParseState, line: string) {
   const target = ensureDiffFile(state);
+  if (!target) return;
   if (line.startsWith("+")) {
     target.added += 1;
     target.lines.push({
@@ -252,8 +362,14 @@ function processDiffLine(state: DiffParseState, line: string) {
   applyDiffBodyLine(state, line);
 }
 
-export function parseUnifiedDiff(diff: string): ParsedDiffFile[] {
-  if (!diff.trim()) return [];
+interface DetailedDiffParse {
+  readonly files: ParsedDiffFile[];
+  readonly omittedFiles: number;
+  readonly omittedLines: number;
+}
+
+function parseUnifiedDiffDetailed(diff: string): DetailedDiffParse {
+  if (!diff.trim()) return { files: [], omittedFiles: 0, omittedLines: 0 };
   const normalized = diff.replace(/\r\n/g, "\n");
   const rawLines = normalized.endsWith("\n")
     ? normalized.slice(0, -1).split("\n")
@@ -261,6 +377,7 @@ export function parseUnifiedDiff(diff: string): ParsedDiffFile[] {
   const state: DiffParseState = {
     files: [],
     current: null,
+    omittedFiles: 0,
     sawGitHeader: false,
     sawPlusHeader: false,
     oldLine: 0,
@@ -268,8 +385,20 @@ export function parseUnifiedDiff(diff: string): ParsedDiffFile[] {
     oldRemaining: 0,
     newRemaining: 0,
   };
-  for (const line of rawLines) processDiffLine(state, line);
-  return state.files;
+  const limit = Math.min(rawLines.length, MAX_DIFF_LINES);
+  for (let i = 0; i < limit; i += 1) {
+    const line = rawLines[i];
+    if (line !== undefined) processDiffLine(state, line);
+  }
+  const omittedLines = Math.max(0, rawLines.length - MAX_DIFF_LINES);
+  if (omittedLines > 0 && state.current) {
+    state.current.truncated = true;
+  }
+  return { files: state.files, omittedFiles: state.omittedFiles, omittedLines };
+}
+
+export function parseUnifiedDiff(diff: string): ParsedDiffFile[] {
+  return parseUnifiedDiffDetailed(diff).files;
 }
 
 function highlightInlineChange(a: string, b: string) {
@@ -670,8 +799,19 @@ function DiffFileSection({
           <span className="yg-diff-file-path">{file.displayPath}</span>
         </button>
         <span className="yg-diff-stats">
-          {file.added > 0 && <span className="yg-diff-stat-add">+{file.added}</span>}
-          {file.removed > 0 && <span className="yg-diff-stat-del">−{file.removed}</span>}
+          {file.truncated && <Badge tone="warning">Partial</Badge>}
+          {file.added > 0 && (
+            <span className="yg-diff-stat-add">
+              +{file.added}
+              {file.truncated ? "+" : ""}
+            </span>
+          )}
+          {file.removed > 0 && (
+            <span className="yg-diff-stat-del">
+              −{file.removed}
+              {file.truncated ? "+" : ""}
+            </span>
+          )}
         </span>
       </header>
       {!isCollapsed && (
@@ -691,6 +831,27 @@ const DIFF_RISK_BADGE: Record<
   medium: { label: "Medium risk", tone: "warning" },
   high: { label: "High risk", tone: "danger" },
 };
+
+function formatDiffFileCount(count: number, omittedFiles: number, omittedLines: number): string {
+  if (omittedFiles > 0) return `${count}+ files (partial preview)`;
+  const unit = count === 1 ? "file" : "files";
+  return omittedLines > 0 ? `${count} ${unit} (partial preview)` : `${count} ${unit}`;
+}
+
+function formatDiffTruncationReason(omittedFiles: number, omittedLines: number): string {
+  const parts: string[] = [];
+  if (omittedFiles > 0) {
+    parts.push(
+      `showing first ${MAX_DIFF_FILES} files (${omittedFiles} ${omittedFiles === 1 ? "file" : "files"} omitted)`,
+    );
+  }
+  if (omittedLines > 0) {
+    parts.push(
+      `showing first ${MAX_DIFF_LINES.toLocaleString("en-US")} input lines (${omittedLines.toLocaleString("en-US")} omitted)`,
+    );
+  }
+  return `Partial preview: ${parts.join("; ")}. Inspect the full patch before committing.`;
+}
 
 export function DiffViewer({
   diff,
@@ -726,7 +887,9 @@ export function DiffViewer({
     onModeChange?.(next);
   };
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
-  const files = useMemo(() => parseUnifiedDiff(diff), [diff]);
+  const parsed = useMemo(() => parseUnifiedDiffDetailed(diff), [diff]);
+  const { files, omittedFiles, omittedLines } = parsed;
+  const truncated = omittedFiles > 0 || omittedLines > 0;
   const controls: DiffHunkControls = { hunkDecisions, onHunkDecision, onHunkComment };
 
   if (files.length === 0) {
@@ -734,12 +897,12 @@ export function DiffViewer({
   }
 
   return (
-    <div className={cx("yg-diff-viewer", className)}>
+    <div className={cx("yg-diff-viewer", className)} data-truncated={truncated || undefined}>
       {!hideToolbar && (
         <div className="yg-diff-toolbar">
           <div className="yg-diff-toolbar-meta">
             <span className="yg-meta">
-              {files.length} {files.length === 1 ? "file" : "files"}
+              {formatDiffFileCount(files.length, omittedFiles, omittedLines)}
             </span>
             {riskTier && (
               <Badge tone={DIFF_RISK_BADGE[riskTier].tone}>{DIFF_RISK_BADGE[riskTier].label}</Badge>
@@ -757,8 +920,8 @@ export function DiffViewer({
             size="compact"
             value={mode}
             onValueChange={(next) => {
-              const parsed = parseDiffMode(next);
-              if (parsed) setMode(parsed);
+              const parsedMode = parseDiffMode(next);
+              if (parsedMode) setMode(parsedMode);
             }}
             options={[
               { id: "unified", label: "Unified" },
@@ -766,6 +929,14 @@ export function DiffViewer({
             ]}
           />
         </div>
+      )}
+
+      {truncated && (
+        <HonestRealityTray
+          title="Diff truncated — partial preview"
+          reason={formatDiffTruncationReason(omittedFiles, omittedLines)}
+          tone="stale"
+        />
       )}
 
       {files.map((file) => (
@@ -778,466 +949,6 @@ export function DiffViewer({
           controls={controls}
         />
       ))}
-    </div>
-  );
-}
-
-type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
-
-export interface TocHeading {
-  id: string;
-  level: HeadingLevel;
-  text: string;
-}
-
-const HEADING_RE = /^(#{1,6})\s+(.+)$/;
-
-function toHeadingLevel(count: number): HeadingLevel {
-  if (count <= 1) return 1;
-  if (count === 2) return 2;
-  if (count === 3) return 3;
-  if (count === 4) return 4;
-  if (count === 5) return 5;
-  return 6;
-}
-
-function renderHeadingBlock(
-  level: HeadingLevel,
-  key: string,
-  id: string,
-  children: ReactNode,
-): ReactNode {
-  const props = { id, className: "yg-heading", "data-level": level };
-  switch (level) {
-    case 1:
-      return (
-        <h1 key={key} {...props}>
-          {children}
-        </h1>
-      );
-    case 2:
-      return (
-        <h2 key={key} {...props}>
-          {children}
-        </h2>
-      );
-    case 3:
-      return (
-        <h3 key={key} {...props}>
-          {children}
-        </h3>
-      );
-    case 4:
-      return (
-        <h4 key={key} {...props}>
-          {children}
-        </h4>
-      );
-    case 5:
-      return (
-        <h5 key={key} {...props}>
-          {children}
-        </h5>
-      );
-    case 6:
-      return (
-        <h6 key={key} {...props}>
-          {children}
-        </h6>
-      );
-  }
-}
-
-function slugifyHeading(text: string, idx: number): string {
-  const base = text
-    .toLowerCase()
-    .replace(/[`*_~]/g, "")
-    .replace(/[^\p{L}\p{N}\s-]/gu, "")
-    .trim()
-    .replace(/\s+/g, "-");
-  return base ? `${base}-${idx}` : `section-${idx}`;
-}
-
-export function extractMarkdownToc(content: string): TocHeading[] {
-  const headings: TocHeading[] = [];
-  const lines = content.replace(/\r\n/g, "\n").split("\n");
-  let inFence = false;
-  for (let i = 0; i < lines.length; i += 1) {
-    const trimmed = (lines[i] ?? "").trim();
-    if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) {
-      inFence = !inFence;
-      continue;
-    }
-    if (inFence) continue;
-    const match = HEADING_RE.exec(trimmed);
-    const hashes = match?.[1];
-    const rawHeading = match?.[2];
-    if (hashes && rawHeading) {
-      const level = toHeadingLevel(hashes.length);
-      const text = rawHeading.replace(/[`*_~]/g, "").trim();
-      headings.push({ id: slugifyHeading(rawHeading, i), level, text });
-    }
-  }
-  return headings;
-}
-
-function stripAsciiControlChars(raw: string): string {
-  let out = "";
-  for (let i = 0; i < raw.length; i += 1) {
-    const code = raw.charCodeAt(i);
-    if (code > 0x1f && code !== 0x7f) out += raw[i] ?? "";
-  }
-  return out;
-}
-
-function sanitizeMarkdownHref(raw: string): string | null {
-  // Strip ASCII control chars & surrounding whitespace before scheme checks
-  const cleaned = stripAsciiControlChars(raw).trim();
-  if (!cleaned) return null;
-  if (cleaned.startsWith("#")) return cleaned;
-  if (cleaned.startsWith("/") && !cleaned.startsWith("//")) return cleaned;
-  if (/^https?:\/\/\S+$/i.test(cleaned)) return cleaned;
-  if (/^mailto:[^\s@]+@[^\s@]+$/i.test(cleaned)) return cleaned;
-  return null;
-}
-
-function renderMarkdownLink(label: string, href: string, key: string, depth: number): ReactNode {
-  const safeHref = sanitizeMarkdownHref(href);
-  if (!safeHref) return label;
-  const isExternal = /^https?:\/\//i.test(safeHref);
-  return (
-    <a
-      key={key}
-      href={safeHref}
-      target={isExternal ? "_blank" : undefined}
-      rel={isExternal ? "noopener noreferrer" : undefined}
-      className="yg-link"
-    >
-      {renderInlineMarkdown(label, key, depth + 1)}
-    </a>
-  );
-}
-
-function renderInlineToken(
-  match: RegExpMatchArray,
-  keyPrefix: string,
-  idx: number,
-  depth: number,
-): ReactNode | null {
-  const token = match[0];
-  if (token.startsWith("**") && token.endsWith("**")) {
-    const key = `${keyPrefix}-b-${idx}`;
-    return <strong key={key}>{renderInlineMarkdown(token.slice(2, -2), key, depth + 1)}</strong>;
-  }
-  if (token.startsWith("~~") && token.endsWith("~~")) {
-    const key = `${keyPrefix}-d-${idx}`;
-    return <del key={key}>{renderInlineMarkdown(token.slice(2, -2), key, depth + 1)}</del>;
-  }
-  if (token.startsWith("*") && token.endsWith("*") && token.length > 2) {
-    const key = `${keyPrefix}-i-${idx}`;
-    return <em key={key}>{renderInlineMarkdown(token.slice(1, -1), key, depth + 1)}</em>;
-  }
-  if (token.startsWith("`") && token.endsWith("`")) {
-    return (
-      <code key={`${keyPrefix}-c-${idx}`} className="yg-md-inline-code">
-        {token.slice(1, -1)}
-      </code>
-    );
-  }
-  if (match[2] && match[3]) {
-    return renderMarkdownLink(match[2], match[3], `${keyPrefix}-a-${idx}`, depth);
-  }
-  return null;
-}
-
-function renderInlineMarkdown(line: string, keyPrefix: string, depth = 0): ReactNode[] {
-  if (depth > 4) return [line];
-  const nodes: ReactNode[] = [];
-  const regex = /(\*\*[^*]+\*\*|~~[^~]+~~|\*[^*\s][^*]*\*|`[^`]+`|\[([^\]]+)\]\(([^)\s]+)\))/g;
-  let lastIndex = 0;
-  let idx = 0;
-  for (const match of line.matchAll(regex)) {
-    const matchIndex = match.index ?? lastIndex;
-    if (matchIndex > lastIndex) nodes.push(line.slice(lastIndex, matchIndex));
-    const rendered = renderInlineToken(match, keyPrefix, idx, depth);
-    if (rendered !== null) nodes.push(rendered);
-    lastIndex = matchIndex + match[0].length;
-    idx += 1;
-  }
-  if (lastIndex < line.length) nodes.push(line.slice(lastIndex));
-  return nodes;
-}
-
-function splitTableRow(row: string): string[] {
-  return row
-    .trim()
-    .replace(/^\|/, "")
-    .replace(/\|$/, "")
-    .split("|")
-    .map((c) => c.trim());
-}
-
-function isTableDivider(line: string): boolean {
-  const trimmed = line.trim();
-  if (!trimmed.includes("|")) return false;
-  const cells = splitTableRow(trimmed);
-  return cells.length > 0 && cells.every((c) => /^:?-{3,}:?$/.test(c));
-}
-
-function isTableStart(lines: string[], idx: number): boolean {
-  const current = lines[idx];
-  const next = lines[idx + 1];
-  return Boolean(current?.trim().includes("|") && next !== undefined && isTableDivider(next));
-}
-
-function isMarkdownBlockStart(lines: string[], idx: number): boolean {
-  const raw = lines[idx];
-  if (raw === undefined) return true;
-  const trimmed = raw.trim();
-  if (!trimmed) return true;
-  if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) return true;
-  if (/^(?:---+|\*\*\*+|___+)$/.test(trimmed)) return true;
-  if (HEADING_RE.test(trimmed)) return true;
-  if (/^>(?:\s|$)/.test(trimmed)) return true;
-  if (/^[-*+]\s+/.test(trimmed)) return true;
-  if (/^\d+\.\s+/.test(trimmed)) return true;
-  return isTableStart(lines, idx);
-}
-
-interface ParsedMarkdownBlock {
-  block: ReactNode;
-  nextIndex: number;
-}
-
-function parseFencedCodeBlock(lines: string[], startIndex: number): ParsedMarkdownBlock {
-  const trimmed = (lines[startIndex] ?? "").trim();
-  const fence = trimmed.startsWith("~~~") ? "~~~" : "```";
-  const lang = trimmed.slice(3).trim() || "text";
-  const codeLines: string[] = [];
-  let i = startIndex + 1;
-  while (i < lines.length) {
-    const raw = lines[i];
-    if (raw === undefined || raw.trim().startsWith(fence)) break;
-    codeLines.push(raw);
-    i += 1;
-  }
-  if (i < lines.length) i += 1;
-  return {
-    block: <CodeBlock key={`code-${i}`} language={lang} code={codeLines.join("\n")} />,
-    nextIndex: i,
-  };
-}
-
-function parseTableBlock(lines: string[], startIndex: number): ParsedMarkdownBlock {
-  const rawHeaders = splitTableRow(lines[startIndex] ?? "");
-  let i = startIndex + 2;
-  const rawRows: string[][] = [];
-  while (i < lines.length) {
-    const raw = lines[i];
-    if (raw === undefined || !raw.trim().includes("|")) break;
-    rawRows.push(splitTableRow(raw));
-    i += 1;
-  }
-  const headers = rawHeaders.map((text, col) => ({ id: `th-${i}-${col}`, text }));
-  const rows = rawRows.map((cells, rowIdx) => ({
-    id: `tr-${i}-${rowIdx}`,
-    cells: headers.map((header, col) => ({
-      id: `td-${i}-${rowIdx}-${header.id}`,
-      text: cells[col] ?? "",
-    })),
-  }));
-  return {
-    block: (
-      <div key={`tbl-${i}`} className="yg-table-scroll">
-        <table className="yg-table">
-          <thead>
-            <tr>
-              {headers.map((header) => (
-                <th key={header.id} scope="col">
-                  {renderInlineMarkdown(header.text, header.id)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.id}>
-                {row.cells.map((cell) => (
-                  <td key={cell.id}>{renderInlineMarkdown(cell.text, cell.id)}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    ),
-    nextIndex: i,
-  };
-}
-
-function parseBlockquoteBlock(lines: string[], startIndex: number): ParsedMarkdownBlock {
-  const quoteLines: string[] = [];
-  let i = startIndex;
-  while (i < lines.length) {
-    const trimmed = lines[i]?.trim();
-    if (trimmed === undefined || !/^>(?:\s|$)/.test(trimmed)) break;
-    quoteLines.push(trimmed.replace(/^>\s?/, ""));
-    i += 1;
-  }
-  return {
-    block: (
-      <blockquote key={`q-${i}`} className="yg-md-quote">
-        {renderInlineMarkdown(quoteLines.filter(Boolean).join(" "), `q-${i}`)}
-      </blockquote>
-    ),
-    nextIndex: i,
-  };
-}
-
-function parseOrderedListBlock(lines: string[], startIndex: number): ParsedMarkdownBlock {
-  const items: Array<{ id: string; text: string }> = [];
-  let i = startIndex;
-  while (i < lines.length) {
-    const trimmed = lines[i]?.trim();
-    if (trimmed === undefined || !/^\d+\.\s+/.test(trimmed)) break;
-    items.push({ id: `oli-${startIndex}-${i}`, text: trimmed.replace(/^\d+\.\s+/, "") });
-    i += 1;
-  }
-  return {
-    block: (
-      <ol key={`ol-${i}`} className="yg-md-olist">
-        {items.map((item) => (
-          <li key={item.id}>{renderInlineMarkdown(item.text, item.id)}</li>
-        ))}
-      </ol>
-    ),
-    nextIndex: i,
-  };
-}
-
-function parseUnorderedListBlock(lines: string[], startIndex: number): ParsedMarkdownBlock {
-  const items: Array<{ id: string; checked: boolean | null; text: string }> = [];
-  let i = startIndex;
-  while (i < lines.length) {
-    const trimmed = lines[i]?.trim();
-    if (trimmed === undefined || !/^[-*+]\s+/.test(trimmed)) break;
-    const body = trimmed.replace(/^[-*+]\s+/, "");
-    const taskMatch = /^\[([ xX])\]\s+(.*)$/.exec(body);
-    const mark = taskMatch?.[1];
-    const taskText = taskMatch?.[2];
-    if (mark !== undefined && taskText !== undefined) {
-      items.push({
-        id: `li-${startIndex}-${i}`,
-        checked: mark.toLowerCase() === "x",
-        text: taskText,
-      });
-    } else {
-      items.push({ id: `li-${startIndex}-${i}`, checked: null, text: body });
-    }
-    i += 1;
-  }
-  return {
-    block: (
-      <ul key={`ul-${i}`} className="yg-md-list">
-        {items.map((item) => (
-          <li key={item.id} className={item.checked !== null ? "yg-md-task-item" : undefined}>
-            {item.checked !== null && (
-              <span
-                className="yg-md-checkbox"
-                data-checked={item.checked ? "true" : "false"}
-                aria-hidden="true"
-              >
-                {item.checked && <Icon name="check" size={14} />}
-              </span>
-            )}
-            <span>{renderInlineMarkdown(item.text, item.id)}</span>
-          </li>
-        ))}
-      </ul>
-    ),
-    nextIndex: i,
-  };
-}
-
-function parseParagraphBlock(lines: string[], startIndex: number): ParsedMarkdownBlock {
-  const paraLines: string[] = [];
-  let i = startIndex;
-  while (i < lines.length && !isMarkdownBlockStart(lines, i)) {
-    const raw = lines[i];
-    if (raw === undefined) break;
-    paraLines.push(raw.trim());
-    i += 1;
-  }
-  if (paraLines.length === 0) {
-    paraLines.push((lines[startIndex] ?? "").trim());
-    i = startIndex + 1;
-  }
-  return {
-    block: (
-      <p key={`p-${i}`} className="yg-md-para">
-        {renderInlineMarkdown(paraLines.join(" "), `p-${i}`)}
-      </p>
-    ),
-    nextIndex: i,
-  };
-}
-
-function parseNextMarkdownBlock(lines: string[], startIndex: number): ParsedMarkdownBlock {
-  const trimmed = (lines[startIndex] ?? "").trim();
-  if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) {
-    return parseFencedCodeBlock(lines, startIndex);
-  }
-  if (/^(?:---+|\*\*\*+|___+)$/.test(trimmed)) {
-    return {
-      block: <hr key={`hr-${startIndex}`} className="yg-divider" />,
-      nextIndex: startIndex + 1,
-    };
-  }
-  const headingMatch = HEADING_RE.exec(trimmed);
-  const hashes = headingMatch?.[1];
-  const headingText = headingMatch?.[2];
-  if (hashes && headingText) {
-    const level = toHeadingLevel(hashes.length);
-    const id = slugifyHeading(headingText, startIndex);
-    const inner = renderInlineMarkdown(headingText, `h-${startIndex}`);
-    return {
-      block: renderHeadingBlock(level, `h-${startIndex}`, id, inner),
-      nextIndex: startIndex + 1,
-    };
-  }
-  if (isTableStart(lines, startIndex)) return parseTableBlock(lines, startIndex);
-  if (/^>(?:\s|$)/.test(trimmed)) return parseBlockquoteBlock(lines, startIndex);
-  if (/^\d+\.\s+/.test(trimmed)) return parseOrderedListBlock(lines, startIndex);
-  if (/^[-*+]\s+/.test(trimmed)) return parseUnorderedListBlock(lines, startIndex);
-  return parseParagraphBlock(lines, startIndex);
-}
-
-export function MarkdownView({
-  content,
-  compact = false,
-  className,
-}: {
-  content: string;
-  compact?: boolean;
-  className?: string;
-}) {
-  const lines = content.replace(/\r\n/g, "\n").split("\n");
-  const blocks: ReactNode[] = [];
-  let i = 0;
-
-  while (i < lines.length) {
-    if (!(lines[i] ?? "").trim()) {
-      i += 1;
-      continue;
-    }
-    const parsed = parseNextMarkdownBlock(lines, i);
-    blocks.push(parsed.block);
-    i = parsed.nextIndex;
-  }
-
-  return (
-    <div className={cx("yg-markdown", className)} data-compact={compact ? "true" : undefined}>
-      {blocks}
     </div>
   );
 }

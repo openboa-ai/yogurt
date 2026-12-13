@@ -395,7 +395,7 @@
     "id": "select",
     "name": "Select",
     "family": "Forms",
-    "module": "forms",
+    "module": "choice-controls",
     "description": "Pick a value from a short list.",
     "guidance": {
       "useWhen": "Choose from a short stable set of options.",
@@ -418,7 +418,7 @@
     "id": "combobox",
     "name": "Combobox",
     "family": "Forms",
-    "module": "forms",
+    "module": "rich-inputs",
     "description": "Find one stable value in a longer list.",
     "guidance": {
       "useWhen": "Find and choose one item from a searchable set.",
@@ -441,7 +441,7 @@
     "id": "checkbox",
     "name": "Checkbox",
     "family": "Forms",
-    "module": "forms",
+    "module": "choice-controls",
     "description": "Choose an independent option.",
     "guidance": {
       "useWhen": "Select an independent option or membership in a set.",
@@ -462,7 +462,7 @@
     "id": "radio-group",
     "name": "RadioGroup",
     "family": "Forms",
-    "module": "forms",
+    "module": "choice-controls",
     "description": "Choose one of several alternatives.",
     "guidance": {
       "useWhen": "Choose one option from a small visible set.",
@@ -483,7 +483,7 @@
     "id": "switch",
     "name": "Switch",
     "family": "Forms",
-    "module": "forms",
+    "module": "choice-controls",
     "description": "Apply a setting immediately.",
     "guidance": {
       "useWhen": "Change a setting that takes effect immediately.",
@@ -1142,7 +1142,7 @@
     "id": "message",
     "name": "Message",
     "family": "Identity & activity",
-    "module": "identity",
+    "module": "legacy-chat",
     "description": "Compatibility primitive for existing integrations. Use work-direction for edits and execution-timeline for activity.",
     "guidance": {
       "useWhen": "Maintain an existing integration that uses this primitive. For new work surfaces, open the affected object and edit it in place.",
@@ -1166,7 +1166,7 @@
     "id": "transcript",
     "name": "Transcript",
     "family": "Identity & activity",
-    "module": "identity",
+    "module": "legacy-chat",
     "description": "Compatibility primitive for existing integrations. Use work-direction for edits and execution-timeline for activity.",
     "guidance": {
       "useWhen": "Maintain an existing integration that uses this primitive. For new work surfaces, open the affected object and edit it in place.",
@@ -1589,7 +1589,7 @@
     "id": "agent-relay",
     "name": "AgentRelay",
     "family": "Agent orchestration",
-    "module": "agent-orchestration",
+    "module": "agent-relay",
     "description": "Inline borderless daisy-chain handoff filaments linking collaborating agents and board sign-off.",
     "guidance": {
       "useWhen": "Show who handed work to whom and what stage awaits approval inside a briefing, decision folio, or work header.",
@@ -1613,7 +1613,7 @@
     "id": "agent-mesh",
     "name": "AgentMesh",
     "family": "Agent orchestration",
-    "module": "agent-orchestration",
+    "module": "agent-mesh",
     "description": "Follow individual agents and concurrent work across a network of observed relationships.",
     "guidance": {
       "useWhen": "Use pulse for an activity overview, canvas for organizational structure or ensemble for a compact group. Pair with an attributed work log.",
@@ -1713,7 +1713,7 @@
     "id": "file-drop",
     "name": "FileDrop",
     "family": "Forms",
-    "module": "forms",
+    "module": "rich-inputs",
     "description": "Accessible drag-and-drop or file picker intake zone for host-managed uploads.",
     "guidance": {
       "useWhen": "Accept files for a host-managed upload with clear drag and progress states.",
@@ -1738,7 +1738,7 @@
     "id": "token-input",
     "name": "TokenInput",
     "family": "Forms",
-    "module": "forms",
+    "module": "rich-inputs",
     "description": "Multi-value chip input built on @ui-sdk/react for tags, filters or recipients.",
     "guidance": {
       "useWhen": "Collect multiple discrete text tokens with keyboard add and backspace removal.",
@@ -1895,7 +1895,7 @@
       "extractMarkdownToc"
     ],
     "family": "Workspaces",
-    "module": "workbench",
+    "module": "markdown-view",
     "description": "Safe structured Markdown renderer with CJK keep-all typography and automatic heading TOC.",
     "guidance": {
       "useWhen": "Render agent briefs, run reports, specifications or company notes safely.",
@@ -2017,10 +2017,10 @@
     "id": "kinetic-glyph",
     "name": "KineticGlyph",
     "family": "Foundations",
-    "module": "atelier",
-    "description": "Vector 8-glyph causal instrument (. + − = × * 1 0) with deterministic state morphs.",
+    "module": "kinetic-glyph",
+    "description": "Vector 8-glyph causal instrument (. + \u2212 = \u00d7 * 1 0) with deterministic state morphs.",
     "guidance": {
-      "useWhen": "Signal expansion (+ to −), dismissal (+ to ×), receipt verification (* to =), or datum focus lock using one geometric vector glyph.",
+      "useWhen": "Signal expansion (+ to \u2212), dismissal (+ to \u00d7), receipt verification (* to =), or datum focus lock using one geometric vector glyph.",
       "combineWith": [
         "button",
         "quantized-ledger"
@@ -2041,7 +2041,7 @@
     "id": "causal-shutter",
     "name": "CausalShutter",
     "family": "Foundations",
-    "module": "atelier",
+    "module": "causal-shutter",
     "description": "Directional optical glyph shutter and 4x4 Matte Mandarin Bayer commitment sweep with zero idle motion.",
     "guidance": {
       "useWhen": "Mark a deliberate view polarity switch with a brief directional glyph shutter or track physical hold commitment with a 4x4 Bayer sweep.",
@@ -2092,7 +2092,7 @@
     "name": "GuardbandTray",
     "family": "Data",
     "module": "atelier",
-    "description": "Borderless 16-dot threshold gauge with Oxide Crimson × breach markers and honest headroom readout.",
+    "description": "Borderless 16-dot threshold gauge with Oxide Crimson \u00d7 breach markers and honest headroom readout.",
     "guidance": {
       "useWhen": "Compare an observed metric against an operational limit without colored alert borders.",
       "combineWith": [
@@ -2164,7 +2164,7 @@
     "name": "HonestRealityTray",
     "family": "Feedback",
     "module": "atelier-instruments",
-    "description": "Borderless 5x5 × unavailable or stale reality tray with elapsed age and immediate recovery action.",
+    "description": "Borderless 5x5 \u00d7 unavailable or stale reality tray with elapsed age and immediate recovery action.",
     "guidance": {
       "useWhen": "Communicate unavailable, stale, or breached telemetry honestly alongside elapsed time and a direct Retry action.",
       "combineWith": [
@@ -2211,7 +2211,7 @@
     "id": "execution-timeline",
     "name": "ExecutionTimeline",
     "family": "Workspaces",
-    "module": "agent-native",
+    "module": "execution-timeline",
     "exports": [
       "ToolStep",
       "Trace",
@@ -2317,7 +2317,7 @@
     "id": "approval-folio",
     "name": "ApprovalFolio",
     "family": "Decisions",
-    "module": "agent-native",
+    "module": "approval-folio",
     "description": "Review reversibility, risk tier, and blast radius, then commit with calibrated physical friction.",
     "guidance": {
       "useWhen": "Gate consequential or irreversible agent actions with revision-bound evidence and live receipts.",

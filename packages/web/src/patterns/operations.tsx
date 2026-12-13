@@ -1,7 +1,7 @@
 "use client";
 import { type ReactNode, useId } from "react";
 import { Button, IconButton } from "../controls/actions.js";
-import { CausalShutter } from "../controls/atelier.js";
+import { CausalShutter } from "../controls/causal-shutter.js";
 import { Badge } from "../controls/feedback.js";
 import { Icon, type IconName, Text, type Tone } from "../foundation/foundation.js";
 

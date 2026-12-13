@@ -18,8 +18,28 @@ import { type CoordinateOption, CoordinateRail, type CoordinateRailProps } from 
 
 export { type CoordinateOption, CoordinateRail, type CoordinateRailProps };
 
-import type { Choices } from "./forms.js";
+import type { Choices } from "./choice-controls.js";
 import { animateTabMarker } from "./tab-motion.js";
+
+function resolveSafeRel(target: string | undefined, rel: string | undefined): string | undefined {
+  if (target?.toLowerCase() !== "_blank") return rel;
+  const tokens: string[] = [];
+  const seen = new Set<string>();
+  for (const token of (rel ?? "").split(/\s+/).filter(Boolean)) {
+    const key = token.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      tokens.push(token);
+    }
+  }
+  for (const required of ["noopener", "noreferrer"]) {
+    if (!seen.has(required)) {
+      seen.add(required);
+      tokens.push(required);
+    }
+  }
+  return tokens.join(" ");
+}
 
 export function Link({
   emphasis,
@@ -27,6 +47,8 @@ export function Link({
   size = "regular",
   className,
   children,
+  rel,
+  target,
   ...props
 }: ComponentProps<"a"> & {
   href: string;
@@ -34,10 +56,13 @@ export function Link({
   tone?: ButtonProps["tone"];
   size?: ButtonProps["size"];
 }) {
+  const safeRel = resolveSafeRel(target, rel);
   if (emphasis) {
     return (
       <a
         {...props}
+        target={target}
+        rel={safeRel}
         className={cx("yg-button", "yg-action-link", className)}
         data-emphasis={emphasis}
         data-tone={tone}
@@ -48,7 +73,7 @@ export function Link({
     );
   }
   return (
-    <a {...props} className={cx("yg-link", className)}>
+    <a {...props} target={target} rel={safeRel} className={cx("yg-link", className)}>
       {children}
     </a>
   );

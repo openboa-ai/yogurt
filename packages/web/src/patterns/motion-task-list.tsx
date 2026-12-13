@@ -1,6 +1,6 @@
 "use client";
 
-import { KineticGlyph } from "../controls/atelier.js";
+import { KineticGlyph } from "../controls/kinetic-glyph.js";
 import { Icon } from "../foundation/foundation.js";
 import { DetailInk } from "./detail-ink.js";
 

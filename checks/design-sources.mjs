@@ -361,11 +361,22 @@ test("dead CSS guard rejects purged legacy selectors, keyframes, and custom prop
   }
 });
 
-test("foundation.d.ts stays within the 4 KB agent declaration budget and springs reject invalid params", async () => {
-  const foundationDts = read(join(kit, "packages/web/dist/foundation/foundation.d.ts"));
-  assert.ok(
-    Buffer.byteLength(foundationDts, "utf8") <= 4096,
-    `foundation.d.ts (${Buffer.byteLength(foundationDts, "utf8")} bytes) must fit inside resolve-sdk 4096-byte budget`,
+test("all generated SDK .d.ts files stay within the 4 KB agent declaration budget and springs reject invalid params", async () => {
+  const distDir = join(kit, "packages/web/dist");
+  const oversized = [];
+  let checked = 0;
+  for (const rel of readdirSync(distDir, { recursive: true })) {
+    const file = String(rel);
+    if (!file.endsWith(".d.ts")) continue;
+    checked += 1;
+    const size = Buffer.byteLength(read(join(distDir, file)), "utf8");
+    if (size > 4096) oversized.push(`${file} (${size} B)`);
+  }
+  assert.ok(checked > 0, "Expected generated .d.ts files under packages/web/dist");
+  assert.deepEqual(
+    oversized,
+    [],
+    `Generated declarations exceed resolve-sdk 4096-byte budget: ${oversized.join(", ")}`,
   );
   const { advanceSprings, spring } = await import(
     "../packages/web/src/foundation/spring-motion.ts"

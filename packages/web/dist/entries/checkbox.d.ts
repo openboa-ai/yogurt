@@ -1,1 +1,1 @@
-export { Checkbox } from "../controls/forms.js";
+export { Checkbox } from "../controls/choice-controls.js";

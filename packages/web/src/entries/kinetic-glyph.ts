@@ -1,1 +1,1 @@
-export { KineticGlyph } from "../controls/atelier.js";
+export { KineticGlyph } from "../controls/kinetic-glyph.js";

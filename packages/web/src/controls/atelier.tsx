@@ -6,316 +6,15 @@ import {
 import {
   type KeyboardEvent,
   type PointerEvent,
-  type ReactNode,
-  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
-import {
-  clearCanvas,
-  isNodeRtl,
-  paintBayerFill,
-  prefersReducedMotion,
-  runCanvasSweep,
-  sampleSurfaces,
-} from "../foundation/bayer-shutter.js";
+import { isNodeRtl } from "../foundation/bayer-shutter.js";
 import { cssVars, cx } from "../foundation/foundation.js";
-import { watchInkActivity } from "../foundation/ink-arrival.js";
 import { playSprings, type Spring, snap, springPreset } from "../foundation/spring-motion.js";
-
-/* ============================================================================
- * 1. KineticGlyph — Vector 8-Glyph Causal Instrument (. + − = × * 1 0)
- * ========================================================================== */
-
-export type KineticGlyphVariant =
-  | "plus"
-  | "minus"
-  | "cross"
-  | "asterisk"
-  | "equals"
-  | "dot"
-  | "one"
-  | "zero";
-
-export type KineticGlyphTone = "neutral" | "brand" | "success" | "warning" | "danger";
-
-export interface KineticGlyphProps {
-  variant: KineticGlyphVariant;
-  /** Optional 90deg datum lock or armed micro-pulse state. */
-  active?: boolean;
-  size?: number;
-  tone?: KineticGlyphTone;
-  /** Accessible label. Omit when decorative inside a labeled button or row. */
-  label?: string;
-  className?: string;
-}
-
-export function KineticGlyph({
-  variant,
-  active = false,
-  size = 14,
-  tone = "neutral",
-  label,
-  className,
-}: KineticGlyphProps) {
-  const decorative = !label;
-  return (
-    <svg
-      className={cx("yg-kinetic-glyph", className)}
-      viewBox="0 0 16 16"
-      width={size}
-      height={size}
-      fill="none"
-      data-variant={variant}
-      data-tone={tone}
-      data-active={active || undefined}
-      role={decorative ? undefined : "img"}
-      aria-hidden={decorative || undefined}
-      aria-label={label}
-    >
-      {(variant === "plus" || variant === "minus" || variant === "cross") && (
-        <g className="yg-kg-cross-group">
-          <line
-            className="yg-kg-bar-h"
-            x1="3"
-            y1="8"
-            x2="13"
-            y2="8"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="butt"
-          />
-          <line
-            className="yg-kg-bar-v"
-            x1="8"
-            y1="3"
-            x2="8"
-            y2="13"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="butt"
-          />
-        </g>
-      )}
-      {(variant === "asterisk" || variant === "equals") && (
-        <g className="yg-kg-receipt-group">
-          <line
-            className="yg-kg-arm-a"
-            x1="3"
-            y1="8"
-            x2="13"
-            y2="8"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="butt"
-          />
-          <line
-            className="yg-kg-arm-b"
-            x1="3"
-            y1="8"
-            x2="13"
-            y2="8"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="butt"
-          />
-          <line
-            className="yg-kg-arm-c"
-            x1="3"
-            y1="8"
-            x2="13"
-            y2="8"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="butt"
-          />
-        </g>
-      )}
-      {variant === "dot" && (
-        <circle className="yg-kg-dot" cx="8" cy="8" r="2.75" fill="currentColor" />
-      )}
-      {variant === "one" && (
-        <path
-          className="yg-kg-bit"
-          d="M6.2 4.6L8.4 3.2V12.8M5.8 12.8H11"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="butt"
-          strokeLinejoin="miter"
-        />
-      )}
-      {variant === "zero" && (
-        <rect
-          className="yg-kg-bit"
-          x="4.5"
-          y="3.4"
-          width="7"
-          height="9.2"
-          rx="2.6"
-          stroke="currentColor"
-          strokeWidth="1.6"
-        />
-      )}
-    </svg>
-  );
-}
-
-/* ============================================================================
- * 2. CausalShutter — 2D Canvas Optical 8-Glyph, 4x4 Bayer Wipe & Progressive Fill
- * ========================================================================== */
-
-export type CausalShutterMode = "optical" | "dither" | "bayer";
-
-export interface CausalShutterProps {
-  /** Optical and dither reveal content. Bayer fills reflect deliberate hold progress. */
-  mode?: CausalShutterMode;
-  /** Increment or change this key to fire a single bounded causal canvas sweep. */
-  triggerKey?: string | number;
-  /** Normalized progress (0..1) for mode="bayer". At 0 the canvas stays unmounted and quiet. */
-  progress?: number;
-  /** Opt in only for decorative lettering. Keep labels, values and instructions stable. */
-  decodeText?: boolean;
-  children?: ReactNode;
-  className?: string;
-}
-
-function CausalShutterSweepCanvas({
-  mode,
-  hostRef,
-  contentRef,
-  changedSurfaces,
-  decodeText,
-  onComplete,
-}: {
-  mode: "optical" | "dither";
-  hostRef: { current: HTMLDivElement | null };
-  contentRef: { current: HTMLDivElement | null };
-  changedSurfaces: ReturnType<typeof sampleSurfaces>["changed"];
-  decodeText: boolean;
-  onComplete: () => void;
-}) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const doneRef = useRef(onComplete);
-  doneRef.current = onComplete;
-
-  useLayoutEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    const contentEl = contentRef.current;
-    const done = () => doneRef.current();
-    const cancel = runCanvasSweep(canvas, mode, done, {
-      hostEl: hostRef.current,
-      contentEl,
-      changedSurfaces,
-      decodeText,
-    });
-    const unsubscribe =
-      contentEl && !decodeText
-        ? watchInkActivity(contentEl, () => {
-            cancel();
-            done();
-          })
-        : undefined;
-    return () => {
-      unsubscribe?.();
-      cancel();
-    };
-  }, [mode, hostRef, contentRef, changedSurfaces, decodeText]);
-
-  return <canvas ref={ref} className="yg-shutter-veil" />;
-}
-
-export function CausalShutter({
-  mode = "optical",
-  triggerKey = 0,
-  progress = 0,
-  decodeText = false,
-  children,
-  className,
-}: CausalShutterProps) {
-  const [sweepRun, setSweepRun] = useState({ id: 0, active: false });
-  const previousKey = useRef(triggerKey);
-  const hostRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const bayerCanvasRef = useRef<HTMLCanvasElement>(null);
-  const surfaces = useRef<ReturnType<typeof sampleSurfaces>>({ paints: new Map(), changed: [] });
-  const isSweepMode = mode === "optical" || mode === "dither";
-
-  useLayoutEffect(() => {
-    // Retained routes keep their state while hidden. Only the incoming route owns ink.
-    if (hostRef.current?.closest("[hidden]")) {
-      previousKey.current = triggerKey;
-      setSweepRun((prev) => (prev.active ? { id: prev.id, active: false } : prev));
-      return;
-    }
-    if (mode === "optical" && hostRef.current && !prefersReducedMotion()) {
-      surfaces.current = sampleSurfaces(hostRef.current, surfaces.current.paints);
-    }
-    if (!isSweepMode) {
-      previousKey.current = triggerKey;
-      setSweepRun((prev) => (prev.active ? { id: prev.id, active: false } : prev));
-      return;
-    }
-    if (previousKey.current === triggerKey) return;
-    previousKey.current = triggerKey;
-    if (prefersReducedMotion()) {
-      setSweepRun((prev) => (prev.active ? { id: prev.id, active: false } : prev));
-      return;
-    }
-    setSweepRun((prev) => ({ id: prev.id + 1, active: true }));
-  }, [isSweepMode, triggerKey, mode]);
-
-  const handleSweepComplete = useCallback(() => {
-    setSweepRun((prev) => (prev.active ? { id: prev.id, active: false } : prev));
-  }, []);
-
-  const clamped = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0));
-  const bayerActive = mode === "bayer" && clamped > 0;
-
-  useLayoutEffect(() => {
-    const canvas = bayerCanvasRef.current;
-    if (!bayerActive || !canvas) {
-      clearCanvas(canvas);
-      return;
-    }
-    paintBayerFill(canvas, clamped, "--yg-brand");
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => {
-      paintBayerFill(canvas, clamped, "--yg-brand");
-    });
-    observer.observe(canvas);
-    return () => observer.disconnect();
-  }, [bayerActive, clamped]);
-
-  return (
-    <div
-      ref={hostRef}
-      className={cx("yg-causal-shutter", className)}
-      data-mode={mode}
-      data-sweeping={sweepRun.active || undefined}
-      data-bayer-active={bayerActive || undefined}
-    >
-      <div ref={contentRef} className="yg-causal-shutter-content">
-        {children}
-      </div>
-      {isSweepMode && sweepRun.active && (
-        <CausalShutterSweepCanvas
-          key={sweepRun.id}
-          mode={mode}
-          hostRef={hostRef}
-          contentRef={contentRef}
-          changedSurfaces={surfaces.current.changed}
-          decodeText={decodeText}
-          onComplete={handleSweepComplete}
-        />
-      )}
-      {bayerActive && <canvas ref={bayerCanvasRef} className="yg-bayer-canvas" />}
-    </div>
-  );
-}
 
 function useSpringCssVar(
   nodeRef: { current: HTMLElement | null },
@@ -875,16 +574,23 @@ function VernierFigure({
 }
 
 function resolveVernierGeometry(value: number, min: number, max: number, step: number) {
+  const safeMin = Number.isFinite(min) ? min : 0;
+  const safeMax = Number.isFinite(max) && max >= safeMin ? max : safeMin;
   const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
-  const span = max > min ? max - min : 1;
-  const clamped = Math.max(min, Math.min(max, value));
-  const ratio = (clamped - min) / span;
+  const span = safeMax > safeMin ? safeMax - safeMin : 1;
+  const finiteValue = Number.isFinite(value) ? value : safeMin;
+  const clamped = Math.max(safeMin, Math.min(safeMax, finiteValue));
+  const ratio = safeMax > safeMin ? (clamped - safeMin) / span : 0;
   const pct = Number((ratio * 100).toFixed(3));
   const decimals = Math.min(
     15,
-    Math.max(countDecimalPlaces(safeStep), countDecimalPlaces(min), countDecimalPlaces(max)),
+    Math.max(
+      countDecimalPlaces(safeStep),
+      countDecimalPlaces(safeMin),
+      countDecimalPlaces(safeMax),
+    ),
   );
-  return { safeStep, span, clamped, ratio, pct, decimals };
+  return { safeMin, safeMax, safeStep, span, clamped, ratio, pct, decimals };
 }
 
 export function CalibratedVernier({
@@ -920,23 +626,20 @@ export function CalibratedVernier({
     editInputRef.current?.select();
   }, [disabled, editing]);
 
-  const { safeStep, span, clamped, ratio, pct, decimals } = resolveVernierGeometry(
-    value,
-    min,
-    max,
-    step,
-  );
+  const { safeMin, safeMax, safeStep, span, clamped, ratio, pct, decimals } =
+    resolveVernierGeometry(value, min, max, step);
   const numberDisplay = formatValue ? formatValue(clamped) : String(clamped);
   const formatted = formatValue ? numberDisplay : `${clamped}${unit ? ` ${unit}` : ""}`;
-  const limitInfo = resolveLimitInfo(limit, min, max, span);
+  const limitInfo = resolveLimitInfo(limit, safeMin, safeMax, span);
   const limitTickIndex = limitInfo.index;
   const hasLimit = limitTickIndex >= 0;
   const status = resolveVernierStatus(clamped, limit, unit, statusText);
 
   function quantize(raw: number): number {
-    const snapped = min + Math.round((raw - min) / safeStep) * safeStep;
+    if (!Number.isFinite(raw)) return clamped;
+    const snapped = safeMin + Math.round((raw - safeMin) / safeStep) * safeStep;
     const rounded = Number(snapped.toFixed(decimals));
-    return Math.max(min, Math.min(max, rounded));
+    return Math.max(safeMin, Math.min(safeMax, rounded));
   }
 
   function updateFromClientX(clientX: number) {
@@ -946,7 +649,7 @@ export function CalibratedVernier({
     if (rect.width <= 0) return;
     const screenNorm = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     const norm = isNodeRtl(track) ? 1 - screenNorm : screenNorm;
-    const next = quantize(min + norm * span);
+    const next = quantize(safeMin + norm * span);
     if (next !== clamped) onValueChange(next);
     onGazeChange?.(screenNorm * 2 - 1);
   }
@@ -975,13 +678,13 @@ export function CalibratedVernier({
 
   function handleSliderKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (disabled) return;
-    const largeStep = Math.max(step, quantize(min + span * 0.1) - min);
+    const largeStep = Math.max(safeStep, quantize(safeMin + span * 0.1) - safeMin);
     const raw = resolveVernierKeyValue(
       event.key,
       clamped,
-      min,
-      max,
-      step,
+      safeMin,
+      safeMax,
+      safeStep,
       largeStep,
       isNodeRtl(trackRef.current),
     );
@@ -1053,10 +756,10 @@ export function CalibratedVernier({
               <VernierSteppers
                 label={label}
                 disabled={disabled}
-                canDecrease={clamped > min}
-                canIncrease={clamped < max}
-                onDecrease={() => stepBy(-step)}
-                onIncrease={() => stepBy(step)}
+                canDecrease={clamped > safeMin}
+                canIncrease={clamped < safeMax}
+                onDecrease={() => stepBy(-safeStep)}
+                onIncrease={() => stepBy(safeStep)}
               />
             )}
           </div>
@@ -1068,8 +771,8 @@ export function CalibratedVernier({
         tabIndex={disabled ? -1 : 0}
         className="yg-vernier-track"
         aria-labelledby={labelId}
-        aria-valuemin={min}
-        aria-valuemax={max}
+        aria-valuemin={safeMin}
+        aria-valuemax={safeMax}
         aria-valuenow={clamped}
         aria-valuetext={formatted}
         aria-disabled={disabled || undefined}
@@ -1094,7 +797,7 @@ export function CalibratedVernier({
       </div>
       <div className="yg-vernier-bounds" aria-hidden="true">
         <span>
-          {min}
+          {safeMin}
           {unit}
         </span>
         {hasLimit && (
@@ -1104,7 +807,7 @@ export function CalibratedVernier({
           </span>
         )}
         <span>
-          {max}
+          {safeMax}
           {unit}
         </span>
       </div>
@@ -1232,9 +935,23 @@ export function GuardbandTray({
   onValueChange,
   className,
 }: GuardbandTrayProps) {
-  const safeSlots = Math.max(4, Math.min(32, Math.round(slots)));
+  const safeSlots = Number.isFinite(slots) ? Math.max(4, Math.min(32, Math.round(slots))) : 16;
+  const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
   const suffix = unit ? ` ${unit}` : "";
   const state = resolveGuardbandState(value, limit, max, safeSlots, suffix);
+  const stepDecimals = Math.min(
+    15,
+    Math.max(
+      countDecimalPlaces(value),
+      countDecimalPlaces(safeStep),
+      countDecimalPlaces(state.safeMax),
+    ),
+  );
+  const stepGuardband = (delta: number) => {
+    const bounded = delta < 0 ? Math.max(0, value + delta) : Math.min(state.safeMax, value + delta);
+    const next = Number(bounded.toFixed(stepDecimals));
+    if (next !== value) onValueChange?.(next);
+  };
   const activeSlots = GUARDBAND_SLOT_IDS.slice(0, safeSlots);
 
   return (
@@ -1277,16 +994,18 @@ export function GuardbandTray({
               <button
                 type="button"
                 className="yg-detent-btn"
+                disabled={value <= 0}
                 aria-label={`Decrease ${label}`}
-                onClick={() => onValueChange(Math.max(0, value - step))}
+                onClick={() => stepGuardband(-safeStep)}
               >
                 {"\u2212"}
               </button>
               <button
                 type="button"
                 className="yg-detent-btn"
+                disabled={value >= state.safeMax}
                 aria-label={`Increase ${label}`}
-                onClick={() => onValueChange(value + step)}
+                onClick={() => stepGuardband(safeStep)}
               >
                 +
               </button>

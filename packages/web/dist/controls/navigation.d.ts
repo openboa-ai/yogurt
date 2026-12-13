@@ -3,8 +3,8 @@ import { type IconName, type Option } from "../foundation/foundation.js";
 import { type ButtonProps } from "./actions.js";
 import { type CoordinateOption, CoordinateRail, type CoordinateRailProps } from "./atelier.js";
 export { type CoordinateOption, CoordinateRail, type CoordinateRailProps };
-import type { Choices } from "./forms.js";
-export declare function Link({ emphasis, tone, size, className, children, ...props }: ComponentProps<"a"> & {
+import type { Choices } from "./choice-controls.js";
+export declare function Link({ emphasis, tone, size, className, children, rel, target, ...props }: ComponentProps<"a"> & {
     href: string;
     emphasis?: ButtonProps["emphasis"];
     tone?: ButtonProps["tone"];

@@ -1,1 +1,1 @@
-export { AgentMesh } from "../patterns/agent-orchestration.js";
+export { AgentMesh } from "../patterns/agent-mesh.js";

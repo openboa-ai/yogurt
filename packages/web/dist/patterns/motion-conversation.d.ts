@@ -15,4 +15,8 @@ export interface StreamingReplyProps {
     onResume?: () => void;
     className?: string;
 }
+/**
+ * Legacy streaming reply block kept for `@openboa/yogurt@2.0` compatibility.
+ * @deprecated Prefer `ExecutionTimeline`, `MarkdownView`, and `Receipt` for observable agent output.
+ */
 export declare function StreamingReply({ value, active, format, fullWidth, steps, status, provenance, onResume, className, }: StreamingReplyProps): import("react/jsx-runtime").JSX.Element;

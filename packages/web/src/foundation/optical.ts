@@ -9,17 +9,18 @@ export const OPTICAL_SWEEP_GLYPHS = ["·", "+", "−", "=", "×", "*", "1", "0"]
 
 export type OpticalOperatorGlyph = (typeof OPTICAL_SWEEP_GLYPHS)[number];
 
-export interface OpticalOperatorSpec {
-  readonly kind: "dot" | "path" | "rect";
-  readonly d?: string;
-  readonly r?: number;
-  readonly strokeWidth?: number;
-  readonly rectX?: number;
-  readonly rectY?: number;
-  readonly rectW?: number;
-  readonly rectH?: number;
-  readonly rectRx?: number;
-}
+export type OpticalOperatorSpec =
+  | { readonly kind: "dot"; readonly r: number }
+  | { readonly kind: "path"; readonly d: string; readonly strokeWidth: number }
+  | {
+      readonly kind: "rect";
+      readonly rectX: number;
+      readonly rectY: number;
+      readonly rectW: number;
+      readonly rectH: number;
+      readonly rectRx: number;
+      readonly strokeWidth: number;
+    };
 
 function f(value: number): string {
   return value.toFixed(2);

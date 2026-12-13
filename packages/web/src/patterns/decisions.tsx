@@ -13,7 +13,7 @@ import {
   KineticGlyph,
   type KineticGlyphTone,
   type KineticGlyphVariant,
-} from "../controls/atelier.js";
+} from "../controls/kinetic-glyph.js";
 import { Heading, Stack } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
 import { words } from "../foundation/words.js";
