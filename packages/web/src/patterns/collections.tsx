@@ -1,7 +1,8 @@
 "use client";
 import type { ReactNode } from "react";
 import { Button } from "../controls/actions.js";
-import { Checkbox, SearchField } from "../controls/forms.js";
+import { Checkbox } from "../controls/choice-controls.js";
+import { SearchField } from "../controls/forms.js";
 import {
   type ControlSize,
   cssVars,

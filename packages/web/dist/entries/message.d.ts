@@ -1,1 +1,1 @@
-export { Message } from "../identity/identity.js";
+export { Message } from "../patterns/legacy-chat.js";

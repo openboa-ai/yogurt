@@ -1,1 +1,1 @@
-export { ExecutionTimeline, ToolStep, Trace, WorkEvent } from "../patterns/agent-native.js";
+export { ExecutionTimeline, ToolStep, Trace, WorkEvent } from "../patterns/execution-timeline.js";

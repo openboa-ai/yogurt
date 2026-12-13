@@ -1004,7 +1004,10 @@
     background-color: var(--yg-swatch-color);
     cursor: pointer;
   }
-  .yg-swatch-list[data-aligned] { gap: var(--boa-space-2); }
+  .yg-swatch-list[data-aligned] {
+    grid-template-columns: repeat(var(--yg-radio-columns, 1), minmax(0, 1fr));
+    gap: var(--boa-space-2);
+  }
   .yg-swatch-list[data-aligned] .yg-swatch-choice [role="radio"] { border-radius: var(--yg-radius-small); }
   .yg-swatch-choice [role="radio"]::after {
     content: "";

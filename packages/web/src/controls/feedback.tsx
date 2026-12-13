@@ -266,6 +266,34 @@ export interface MeterCategory {
   detail?: ReactNode;
 }
 
+function computeMeterBreakdown(
+  categories: readonly MeterCategory[],
+  known: boolean,
+  clamped: number,
+  capacity: number,
+) {
+  const breakdown = categories.filter((c) => Number.isFinite(c.amount) && c.amount > 0);
+  const total = breakdown.reduce((sum, item) => sum + item.amount, 0);
+  const finiteTotal = Number.isFinite(total);
+  const exceedsUsed = !finiteTotal || total > clamped;
+  const bars: { id?: string; fraction: number; tone?: number }[] = breakdown.map(
+    (category, index) => {
+      let fraction = 0;
+      if (known && clamped > 0) {
+        if (exceedsUsed) {
+          fraction = finiteTotal ? (category.amount / total) * (clamped / capacity) : 0;
+        } else {
+          fraction = category.amount / capacity;
+        }
+      }
+      return { id: category.id, fraction, tone: index % 4 };
+    },
+  );
+  const remaining = !known || !finiteTotal || total >= clamped ? 0 : clamped - total;
+  if (remaining > 0) bars.push({ fraction: remaining / capacity });
+  return { breakdown, bars };
+}
+
 export function Meter({
   label,
   used,
@@ -286,16 +314,7 @@ export function Meter({
   const known = Number.isFinite(used) && Number.isFinite(capacity) && capacity > 0 && used >= 0;
   const clamped = known ? Math.min(used, capacity) : 0;
   const ratio = known ? clamped / capacity : 0;
-  let remaining = clamped;
-  const breakdown = categories.filter((c) => Number.isFinite(c.amount) && c.amount > 0);
-  const bars = breakdown.map<{ id?: string; fraction: number; tone?: number }>(
-    (category, index) => {
-      const amount = Math.min(category.amount, remaining);
-      remaining -= amount;
-      return { id: category.id, fraction: known ? amount / capacity : 0, tone: index % 4 };
-    },
-  );
-  if (remaining > 0) bars.push({ fraction: remaining / capacity });
+  const { breakdown, bars } = computeMeterBreakdown(categories, known, clamped, capacity);
   const highlighted = bars.some((bar) => bar.id === expanded && bar.fraction > 0);
 
   return (
@@ -327,7 +346,7 @@ export function Meter({
               )}
             </MeterValue>
           </div>
-          {bars.length > 1 ? (
+          {breakdown.length > 0 ? (
             <MeterTrack className="yg-storage-bar" data-highlight={highlighted || undefined}>
               {bars.map(({ id: categoryId, fraction, tone }, idx) => (
                 <span

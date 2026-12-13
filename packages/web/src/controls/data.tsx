@@ -238,8 +238,9 @@ export function DataTable({
 }
 
 export function Legend({ label, seriesIndex = 1 }: { label: string; seriesIndex?: number }) {
+  const safeIndex = Number.isFinite(seriesIndex) ? Math.max(1, Math.trunc(seriesIndex)) : 1;
   return (
-    <span className="yg-legend" data-series={((seriesIndex - 1) % 8) + 1}>
+    <span className="yg-legend" data-series={((safeIndex - 1) % 8) + 1}>
       <i aria-hidden="true" />
       {label}
     </span>
@@ -268,7 +269,42 @@ function isFiniteReading(value: number | null): value is number {
   return value !== null && Number.isFinite(value);
 }
 
-function buildChartPlot(activeSeries: readonly ChartSeries[]) {
+function buildFirstSeenPointMap(points: readonly Reading[]): Map<string, Reading> {
+  const byId = new Map<string, Reading>();
+  for (const point of points) {
+    if (!byId.has(point.id)) byId.set(point.id, point);
+  }
+  return byId;
+}
+
+function buildCanonicalChartAxis(activeSeries: readonly ChartSeries[]): Reading[] {
+  if (activeSeries.length <= 1) return [...(activeSeries[0]?.points ?? [])];
+  const ordered: Reading[] = [];
+  const seen = new Set<string>();
+  const primary = activeSeries[0]?.points ?? [];
+  for (const point of primary) {
+    if (!seen.has(point.id)) {
+      seen.add(point.id);
+      ordered.push(point);
+    }
+  }
+  for (let i = 1; i < activeSeries.length; i += 1) {
+    const seriesPoints = activeSeries[i]?.points ?? [];
+    for (const point of seriesPoints) {
+      if (!seen.has(point.id)) {
+        seen.add(point.id);
+        ordered.push({ id: point.id, label: point.label, value: null });
+      }
+    }
+  }
+  return ordered;
+}
+
+function buildChartPlot(
+  activeSeries: readonly ChartSeries[],
+  axisPoints: readonly Reading[],
+  seriesMaps: readonly Map<string, Reading>[],
+) {
   const numeric = activeSeries.flatMap((s) =>
     s.points.flatMap((p) => (isFiniteReading(p.value) ? [p.value] : [])),
   );
@@ -282,16 +318,23 @@ function buildChartPlot(activeSeries: readonly ChartSeries[]) {
     67 - (60 * (v / magnitude - scaledLower)) / range,
   ];
 
+  const multi = activeSeries.length > 1;
   const builtSeries: BuiltChartSeries[] = activeSeries.map((s, seriesIdx) => {
     let path = "";
     let start = true;
     const dots: { id: string; x: number; y: number }[] = [];
-    s.points.forEach((p, i) => {
+    const byId = seriesMaps[seriesIdx];
+    const sourcePoints = multi
+      ? axisPoints.map(
+          (slot) => byId?.get(slot.id) ?? { id: slot.id, label: slot.label, value: null },
+        )
+      : s.points;
+    sourcePoints.forEach((p, i) => {
       if (!isFiniteReading(p.value)) {
         start = true;
         return;
       }
-      const [x, y] = xy(p.value, i, s.points.length);
+      const [x, y] = xy(p.value, i, sourcePoints.length);
       path += `${(start ? "M" : "L") + x} ${y} `;
       start = false;
       dots.push({ id: p.id, x, y });
@@ -303,8 +346,9 @@ function buildChartPlot(activeSeries: readonly ChartSeries[]) {
 }
 
 function buildChartTableData(
-  primaryPoints: readonly Reading[],
+  axisPoints: readonly Reading[],
   builtSeries: readonly BuiltChartSeries[],
+  seriesMaps: readonly Map<string, Reading>[],
   unit: string,
   locale: string | undefined,
   emptyLabel: string,
@@ -314,12 +358,14 @@ function buildChartTableData(
       ? formatNumber(point.value, { locale, maximumFractionDigits: 20 })
       : emptyLabel;
 
+  const seriesColumnId = (index: number, id: string) => `series-${index}-${id}`;
+
   const columns: DataColumn[] =
     builtSeries.length > 1
       ? [
           { id: "time", label: "Time" },
-          ...builtSeries.map((s) => ({
-            id: s.id,
+          ...builtSeries.map((s, index) => ({
+            id: seriesColumnId(index, s.id),
             label: `${s.label} (${unit})`,
             numeric: true,
           })),
@@ -329,18 +375,28 @@ function buildChartTableData(
           { id: "value", label: unit, numeric: true },
         ];
 
-  const rows: DataRow[] = primaryPoints.map((p, idx) => ({
+  if (builtSeries.length > 1) {
+    const rows: DataRow[] = axisPoints.map((entry) => ({
+      id: entry.id,
+      cells: {
+        time: entry.label,
+        ...Object.fromEntries(
+          builtSeries.map((s, index) => [
+            seriesColumnId(index, s.id),
+            formatPoint(seriesMaps[index]?.get(entry.id)),
+          ]),
+        ),
+      },
+    }));
+    return { columns, rows };
+  }
+
+  const rows: DataRow[] = axisPoints.map((p) => ({
     id: p.id,
-    cells:
-      builtSeries.length > 1
-        ? {
-            time: p.label,
-            ...Object.fromEntries(builtSeries.map((s) => [s.id, formatPoint(s.points[idx])])),
-          }
-        : {
-            time: p.label,
-            value: formatPoint(p),
-          },
+    cells: {
+      time: p.label,
+      value: formatPoint(p),
+    },
   }));
 
   return { columns, rows };
@@ -432,8 +488,13 @@ export function Chart({
   const id = useId();
   const activeSeries: readonly ChartSeries[] =
     seriesList && seriesList.length > 0 ? seriesList : [{ id: "primary", label: series, points }];
-  const primaryPoints = activeSeries[0]?.points ?? points;
-  const { numeric, lower, upper, xy, builtSeries } = buildChartPlot(activeSeries);
+  const axisPoints = buildCanonicalChartAxis(activeSeries);
+  const seriesMaps = activeSeries.map((s) => buildFirstSeenPointMap(s.points));
+  const { numeric, lower, upper, xy, builtSeries } = buildChartPlot(
+    activeSeries,
+    axisPoints,
+    seriesMaps,
+  );
 
   if (presentation === "sparkline") {
     return (
@@ -460,11 +521,18 @@ export function Chart({
     );
   }
 
-  const interior = primaryPoints.slice(1, -1);
+  const interior = axisPoints.slice(1, -1);
   const missingIndex = interior.findIndex((point) => !isFiniteReading(point.value));
   const tickIndex = (missingIndex < 0 ? Math.floor(interior.length / 2) : missingIndex) + 1;
-  const tick = primaryPoints.length > 2 ? primaryPoints[tickIndex] : undefined;
-  const tableData = buildChartTableData(primaryPoints, builtSeries, unit, locale, emptyLabel);
+  const tick = axisPoints.length > 2 ? axisPoints[tickIndex] : undefined;
+  const tableData = buildChartTableData(
+    axisPoints,
+    builtSeries,
+    seriesMaps,
+    unit,
+    locale,
+    emptyLabel,
+  );
 
   return (
     <figure className={cx("yg-chart", className)} aria-labelledby={id}>
@@ -517,7 +585,7 @@ export function Chart({
         </svg>
         {numeric.length === 0 && <span className="yg-chart-empty">No readings</span>}
         <ChartRangeAxis
-          primaryPoints={primaryPoints}
+          primaryPoints={axisPoints}
           hasNumeric={numeric.length > 0}
           tick={tick}
           tickIndex={tickIndex}

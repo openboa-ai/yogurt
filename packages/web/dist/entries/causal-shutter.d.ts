@@ -1,1 +1,1 @@
-export { CausalShutter } from "../controls/atelier.js";
+export { CausalShutter } from "../controls/causal-shutter.js";

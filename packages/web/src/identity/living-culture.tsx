@@ -57,16 +57,16 @@ function PropDotNode({
   spec?: OpticalPropSlotSpec;
   geo: OpticalOperatorSpec | null;
 }) {
-  const active = Boolean(spec && geo?.kind === "dot");
+  const dot = spec && geo?.kind === "dot" ? geo : null;
   return (
     <circle
       className="yg-lc-prop-dot"
-      cx={active && spec ? spec.cx : 0}
-      cy={active && spec ? spec.cy : 0}
-      r={active && geo?.r ? geo.r : 1.8}
-      fill={active && spec ? spec.color : "none"}
+      cx={dot && spec ? spec.cx : 0}
+      cy={dot && spec ? spec.cy : 0}
+      r={dot ? dot.r : 1.8}
+      fill={dot && spec ? spec.color : "none"}
       stroke="none"
-      opacity={active ? "1" : "0"}
+      opacity={dot ? "1" : "0"}
     />
   );
 }
@@ -78,16 +78,16 @@ function PropPathNode({
   spec?: OpticalPropSlotSpec;
   geo: OpticalOperatorSpec | null;
 }) {
-  const active = Boolean(spec && geo?.kind === "path");
+  const strokePath = spec && geo?.kind === "path" ? geo : null;
   return (
     <path
       className="yg-lc-prop-path"
-      d={active && geo?.d ? geo.d : ""}
+      d={strokePath ? strokePath.d : ""}
       fill="none"
-      stroke={active && spec ? spec.color : "none"}
-      strokeWidth={active && geo?.strokeWidth ? geo.strokeWidth : 1.8}
+      stroke={strokePath && spec ? spec.color : "none"}
+      strokeWidth={strokePath ? strokePath.strokeWidth : 1.8}
       strokeLinecap="butt"
-      opacity={active ? "1" : "0"}
+      opacity={strokePath ? "1" : "0"}
     />
   );
 }

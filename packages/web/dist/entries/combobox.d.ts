@@ -1,1 +1,1 @@
-export { Combobox } from "../controls/forms.js";
+export { Combobox } from "../controls/rich-inputs.js";

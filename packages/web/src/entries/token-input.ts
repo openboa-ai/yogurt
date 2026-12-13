@@ -1,1 +1,1 @@
-export { TokenInput } from "../controls/forms.js";
+export { TokenInput } from "../controls/rich-inputs.js";

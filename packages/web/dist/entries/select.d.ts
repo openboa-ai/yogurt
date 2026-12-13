@@ -1,1 +1,1 @@
-export { Select } from "../controls/forms.js";
+export { Select } from "../controls/choice-controls.js";

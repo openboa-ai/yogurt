@@ -391,17 +391,17 @@ function sweepCenter(progress: number) {
 function compileOperators() {
   return OPTICAL_SWEEP_GLYPHS.map((glyph) => {
     const spec = describeOpticalOperator(glyph, 0, 0, 2.3);
-    const path = new Path2D(spec.d ?? "");
-    if (spec.kind === "dot") path.arc(0, 0, spec.r ?? 0, 0, Math.PI * 2);
-    if (spec.kind === "rect")
-      path.roundRect(
-        spec.rectX ?? 0,
-        spec.rectY ?? 0,
-        spec.rectW ?? 0,
-        spec.rectH ?? 0,
-        spec.rectRx,
-      );
-    return { path, stroke: spec.strokeWidth };
+    if (spec.kind === "dot") {
+      const path = new Path2D();
+      path.arc(0, 0, spec.r, 0, Math.PI * 2);
+      return { path, stroke: undefined };
+    }
+    if (spec.kind === "rect") {
+      const path = new Path2D();
+      path.roundRect(spec.rectX, spec.rectY, spec.rectW, spec.rectH, spec.rectRx);
+      return { path, stroke: spec.strokeWidth };
+    }
+    return { path: new Path2D(spec.d), stroke: spec.strokeWidth };
   });
 }
 

@@ -98,7 +98,7 @@ export function SidebarLayout({
   useLayoutEffect(() => {
     const layer = dialog.current;
     if (!layer || !showOverlay) return;
-    layer.showModal();
+    if (!layer.open) layer.showModal();
     return () => {
       if (layer.open) layer.close();
       const target = focusReturn.current;

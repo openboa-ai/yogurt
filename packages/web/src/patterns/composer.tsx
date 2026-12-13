@@ -2,7 +2,7 @@
 
 import { type ReactNode, useId, useRef, useState } from "react";
 import { Button, IconButton } from "../controls/actions.js";
-import { KineticGlyph } from "../controls/atelier.js";
+import { KineticGlyph } from "../controls/kinetic-glyph.js";
 import { ActionMenu } from "../controls/layers.js";
 import { Icon } from "../foundation/foundation.js";
 import { MentionOptions, useMention } from "./mention-controller.js";
@@ -136,6 +136,18 @@ function ComposerRunControlBar({
   );
 }
 
+function formatContextTokens(tokens: number): string {
+  if (!Number.isFinite(tokens) || tokens < 0) return "0";
+  const rounded = Math.round(tokens);
+  if (rounded < 1000) return String(rounded);
+  const scaled = Math.round(rounded / 100) / 10;
+  return `${scaled}k`;
+}
+
+/**
+ * Legacy prompt/chat composer kept for `@openboa/yogurt@2.0` compatibility.
+ * @deprecated Prefer task-scoped `WorkDirection`, `CommandBar`, and `ApprovalFolio` for agent steering.
+ */
 export function Composer({
   value,
   onValueChange,
@@ -246,7 +258,6 @@ export function Composer({
         </ul>
       )}
       <PromptEditor
-        presentation="composer"
         id={id}
         aria-label={label}
         aria-describedby={error ? `${id}-error` : undefined}
@@ -321,14 +332,14 @@ export function Composer({
                 <button type="button" className="yg-composer-chip-trigger" onClick={chip.onInspect}>
                   <span>{chip.label}</span>
                   {chip.tokens !== undefined && (
-                    <span className="yg-meta">{`${Math.round(chip.tokens / 100) / 10}k`}</span>
+                    <span className="yg-meta">{formatContextTokens(chip.tokens)}</span>
                   )}
                 </button>
               ) : (
                 <>
                   <span>{chip.label}</span>
                   {chip.tokens !== undefined && (
-                    <span className="yg-meta">{`${Math.round(chip.tokens / 100) / 10}k`}</span>
+                    <span className="yg-meta">{formatContextTokens(chip.tokens)}</span>
                   )}
                 </>
               )}
@@ -353,9 +364,7 @@ export function Composer({
             </span>
           )}
           <PromptAction
-            presentation="composer"
             busy={pending}
-            ready={ready}
             onStop={onStop}
             renderComposer={(button, stopping) =>
               stopping ? (

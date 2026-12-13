@@ -1,1 +1,1 @@
-export { ApprovalFolio } from "../patterns/agent-native.js";
+export { ApprovalFolio } from "../patterns/approval-folio.js";

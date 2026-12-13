@@ -6,8 +6,6 @@ export {
   type AgentVariant,
   type GazeState,
   getAgentFamily,
-  Message,
-  Transcript,
 } from "./identity/identity.js";
 export {
   LIVING_CULTURE_FORMS,
@@ -25,28 +23,6 @@ export {
   resolveLivingCulture,
 } from "./identity/living-culture.js";
 export {
-  ApprovalFolio,
-  type ApprovalFolioProps,
-  BudgetGuardband,
-  type BudgetGuardbandProps,
-  ContextScopeBar,
-  type ContextScopeBarProps,
-  type ContextScopeItem,
-  ExecutionTimeline,
-  type ExecutionTimelineProps,
-  type FleetRunSummary,
-  FleetStrip,
-  type FleetStripProps,
-  ProvenanceBadge,
-  type ProvenanceBadgeProps,
-  type ProvenanceStatus,
-  type RiskTier,
-  type ToolArtifactRef,
-  ToolStep,
-  type ToolStepRecord,
-  type ToolStepState,
-} from "./patterns/agent-native.js";
-export {
   AgentMesh,
   type AgentMeshEdge,
   type AgentMeshEdgeKind,
@@ -54,10 +30,21 @@ export {
   type AgentMeshProps,
   type AgentPulseNode,
   type AgentPulseProps,
-  AgentRelay,
-  type AgentRelayProps,
-  type AgentRelayStep,
-  type AgentSignalTone,
+} from "./patterns/agent-mesh.js";
+export {
+  BudgetGuardband,
+  type BudgetGuardbandProps,
+  ContextScopeBar,
+  type ContextScopeBarProps,
+  type ContextScopeItem,
+  type FleetRunSummary,
+  FleetStrip,
+  type FleetStripProps,
+  ProvenanceBadge,
+  type ProvenanceBadgeProps,
+  type ProvenanceStatus,
+} from "./patterns/agent-native.js";
+export {
   CommandBar,
   type CommandBarMode,
   type CommandBarProps,
@@ -68,12 +55,23 @@ export {
   type TrajectoryNode,
 } from "./patterns/agent-orchestration.js";
 export {
+  AgentRelay,
+  type AgentRelayProps,
+  type AgentRelayStep,
+  type AgentSignalTone,
+} from "./patterns/agent-relay.js";
+export {
   type AgentPresence,
   AgentRow,
   type AgentSummary,
   RuntimePanel,
   type RuntimeState,
 } from "./patterns/agent-workspace.js";
+export {
+  ApprovalFolio,
+  type ApprovalFolioProps,
+  type RiskTier,
+} from "./patterns/approval-folio.js";
 export {
   type FreeCultureItem,
   FreeCultureTray,
@@ -95,6 +93,20 @@ export {
 } from "./patterns/composer.js";
 export { Receipt, type ReceiptFact, type ReceiptRecord } from "./patterns/decisions.js";
 export { Trace, type TraceEvent } from "./patterns/editorial.js";
+export {
+  ExecutionTimeline,
+  type ExecutionTimelineProps,
+  type ToolArtifactRef,
+  ToolStep,
+  type ToolStepRecord,
+  type ToolStepState,
+} from "./patterns/execution-timeline.js";
+export { Message, Transcript } from "./patterns/legacy-chat.js";
+export {
+  extractMarkdownToc,
+  MarkdownView,
+  type TocHeading,
+} from "./patterns/markdown-view.js";
 export { HoldButton, type HoldButtonProps } from "./patterns/motion-confirm.js";
 export {
   StreamingReply,
@@ -111,10 +123,7 @@ export {
   type DiffLineKind,
   type DiffRiskTier,
   DiffViewer,
-  extractMarkdownToc,
-  MarkdownView,
   type ParsedDiffFile,
   type ParsedDiffLine,
   parseUnifiedDiff,
-  type TocHeading,
 } from "./patterns/workbench.js";

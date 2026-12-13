@@ -1,7 +1,8 @@
 "use client";
 import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
 import { Button } from "../controls/actions.js";
-import { CausalShutter, KineticGlyph, type KineticGlyphVariant } from "../controls/atelier.js";
+import { CausalShutter } from "../controls/causal-shutter.js";
+import { KineticGlyph, type KineticGlyphVariant } from "../controls/kinetic-glyph.js";
 import { isNodeRtl } from "../foundation/bayer-shutter.js";
 import { cx } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";

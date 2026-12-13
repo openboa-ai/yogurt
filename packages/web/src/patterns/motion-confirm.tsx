@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { KineticGlyph } from "../controls/atelier.js";
+import { KineticGlyph } from "../controls/kinetic-glyph.js";
 import { clearCanvas, paintBayerFill, prefersReducedMotion } from "../foundation/bayer-shutter.js";
 import { cssVars, cx, Icon } from "../foundation/foundation.js";
 

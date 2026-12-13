@@ -414,66 +414,13 @@
     scrollbar-width: thin;
   }
   .yg-prompt-editor textarea:focus-visible { outline: none; box-shadow: none; }
-  .yg-prompt-action {
-    position: relative;
-    display: grid;
-    place-items: center;
-    inline-size: var(--boa-control-icon);
-    block-size: var(--boa-control-icon);
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: var(--yg-inverse);
-    color: var(--yg-on-inverse);
-    cursor: pointer;
-  }
-  .yg-prompt-action:disabled {
-    background: var(--yg-state-disabled-bg);
-    color: var(--yg-state-disabled-fg);
-    cursor: not-allowed;
-  }
-  @media (hover: hover) {
-    .yg-prompt-action:enabled:hover { background: var(--yg-inverse-hover); }
-  }
-  .yg-prompt-action:enabled:active { background: var(--yg-inverse-press); }
-  .yg-prompt-action:focus-visible {
-    outline: none;
-    box-shadow: var(--yg-keyboard-focus);
-  }
-  .yg-prompt-arrow,
-  .yg-prompt-stop { grid-area: 1 / 1; }
-  .yg-prompt-arrow svg { display: block; inline-size: var(--yg-glyph); block-size: var(--yg-glyph); }
-  .yg-prompt-stop {
-    inline-size: var(--boa-space-10);
-    block-size: var(--boa-space-10);
-    border-radius: var(--yg-radius-inset);
-    background: currentColor;
-    scale: 0;
-  }
-  .yg-prompt-action[data-busy] .yg-prompt-arrow { rotate: 90deg; scale: 0; }
-  .yg-prompt-action[data-busy] .yg-prompt-stop { scale: 1; }
-  @media (pointer: coarse) {
-    .yg-prompt-action::before {
-      content: "";
-      position: absolute;
-      inset: calc((var(--boa-control-icon) - var(--yg-size-touch)) / 2);
-      border-radius: 50%;
-    }
-  }
   @media (prefers-reduced-motion: no-preference) {
     .yg-prompt-editor { transition: block-size var(--yg-motion-expand); }
-    .yg-prompt-action { transition: background-color var(--yg-motion-press), color var(--yg-motion-press); }
-    .yg-prompt-arrow,
-    .yg-prompt-stop { transition: scale var(--yg-motion-press), rotate var(--yg-motion-press); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .yg-prompt-editor,
-    .yg-prompt-action,
-    .yg-prompt-arrow,
-    .yg-prompt-stop { transition: none; }
+    .yg-prompt-editor { transition: none; }
   }
   @media (forced-colors: active) {
-    .yg-agent-row:focus-visible,
-    .yg-prompt-action:focus-visible { outline: var(--boa-stroke-focus) solid Highlight; outline-offset: 3px; box-shadow: none; }
+    .yg-agent-row:focus-visible { outline: var(--boa-stroke-focus) solid Highlight; outline-offset: 3px; box-shadow: none; }
   }
 }

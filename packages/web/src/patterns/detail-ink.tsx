@@ -9,6 +9,8 @@ export function DetailInk({
   children,
   bodyClassName = "",
   reveal = true,
+  onToggle,
+  onFocusCapture,
   ...details
 }: ComponentPropsWithoutRef<"details"> & {
   summary: ReactNode;
@@ -22,12 +24,16 @@ export function DetailInk({
     <details
       {...details}
       onToggle={(event) => {
+        onToggle?.(event);
         if (event.target !== event.currentTarget) return;
         const open = event.currentTarget.open;
         if (!open) closed.current = true;
         setActive(open && closed.current && reveal);
       }}
-      onFocusCapture={() => setActive(false)}
+      onFocusCapture={(event) => {
+        onFocusCapture?.(event);
+        setActive(false);
+      }}
     >
       {summary}
       <InkArrival active={active} className={bodyClassName}>

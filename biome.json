@@ -96,7 +96,7 @@
     {
       "includes": [
         "packages/web/src/controls/data.tsx",
-        "packages/web/src/identity/identity.tsx",
+        "packages/web/src/patterns/legacy-chat.tsx",
         "packages/web/src/patterns/editorial.tsx"
       ],
       "linter": {

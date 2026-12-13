@@ -37,7 +37,7 @@ import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } f
 import { cssVars, cx, Icon, type IconName, type Option } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
 import { Button, IconButton } from "./actions.js";
-import { KineticGlyph } from "./atelier.js";
+import { KineticGlyph } from "./kinetic-glyph.js";
 import { Dialog, Disclosure, DisclosureRow } from "./layers.js";
 
 export { Disclosure, DisclosureRow };
@@ -569,9 +569,22 @@ export interface TreeNode {
   children?: readonly TreeNode[];
 }
 
-function renderTreeNodes(nodes: readonly TreeNode[]): ReactNode {
+const MAX_TREE_DEPTH = 32;
+
+function renderTreeNodes(
+  nodes: readonly TreeNode[],
+  depth = 0,
+  ancestors: ReadonlySet<string> = new Set(),
+): ReactNode {
+  if (depth >= MAX_TREE_DEPTH) return null;
   return nodes.map((node) => {
-    const hasChildren = Boolean(node.children && node.children.length > 0);
+    if (ancestors.has(node.id)) return null;
+    const childNodes =
+      depth + 1 < MAX_TREE_DEPTH && node.children && node.children.length > 0
+        ? node.children.filter((child) => child.id !== node.id && !ancestors.has(child.id))
+        : [];
+    const hasChildren = childNodes.length > 0;
+    const nextAncestors = hasChildren ? new Set([...ancestors, node.id]) : ancestors;
     return (
       <TreeItem key={node.id} value={node.id} disabled={node.disabled} className="yg-tree-item">
         <TreeItemLabel className="yg-tree-row">
@@ -590,8 +603,10 @@ function renderTreeNodes(nodes: readonly TreeNode[]): ReactNode {
           <span className="yg-tree-label">{node.label}</span>
           {node.badge && <span className="yg-tree-badge">{node.badge}</span>}
         </TreeItemLabel>
-        {hasChildren && node.children && (
-          <TreeGroup className="yg-tree-group">{renderTreeNodes(node.children)}</TreeGroup>
+        {hasChildren && (
+          <TreeGroup className="yg-tree-group">
+            {renderTreeNodes(childNodes, depth + 1, nextAncestors)}
+          </TreeGroup>
         )}
       </TreeItem>
     );

@@ -11,7 +11,7 @@ const bundle = buildSync({
     contents: `
     import React from 'react';
     import { createRoot } from 'react-dom/client';
-    import { Message, Transcript } from './packages/web/src/identity/identity.tsx';
+    import { Message, Transcript } from './packages/web/src/patterns/legacy-chat.tsx';
     const image = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500"><rect width="1000" height="500" fill="#777"/></svg>');
     createRoot(document.getElementById('conversation-media-fixture'), { identifierPrefix: 'cml-' }).render(
       <Transcript label="Conversation" revision={1}>

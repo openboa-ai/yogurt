@@ -14,7 +14,7 @@ const refBundle = buildSync({
     contents: `
       import React, { useEffect, useRef } from "react";
       import { createRoot } from "react-dom/client";
-      import { Select } from "./packages/web/src/controls/forms.tsx";
+      import { Select } from "./packages/web/src/controls/choice-controls.tsx";
       const opts = [{ id: "a", label: "Alpha" }, { id: "b", label: "Beta" }];
       function RefProbe() {
         const objRef = useRef(null);

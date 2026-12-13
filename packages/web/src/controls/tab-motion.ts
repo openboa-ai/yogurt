@@ -134,7 +134,7 @@ export function animateTabMarker(
   const size = new ResizeObserver(refresh);
   size.observe(group);
   media.addEventListener("change", refresh);
-  group.ownerDocument.fonts?.ready.then(refresh);
+  void group.ownerDocument.fonts?.ready.then(refresh, () => undefined);
   refresh();
   return () => {
     disposed = true;

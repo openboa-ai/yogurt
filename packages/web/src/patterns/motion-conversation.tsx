@@ -1,9 +1,9 @@
 "use client";
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { Button } from "../controls/actions.js";
-import { KineticGlyph } from "../controls/atelier.js";
+import { KineticGlyph } from "../controls/kinetic-glyph.js";
 import { cx } from "../foundation/foundation.js";
-import { MarkdownView } from "./workbench.js";
+import { MarkdownView } from "./markdown-view.js";
 
 interface StreamToken {
   key: string;
@@ -118,6 +118,10 @@ function StructuredStreamingReply({
   );
 }
 
+/**
+ * Legacy streaming reply block kept for `@openboa/yogurt@2.0` compatibility.
+ * @deprecated Prefer `ExecutionTimeline`, `MarkdownView`, and `Receipt` for observable agent output.
+ */
 export function StreamingReply({
   value,
   active = false,

@@ -45,7 +45,7 @@ import { InkArrival } from "../foundation/ink-arrival.js";
 import { words } from "../foundation/words.js";
 import { Button, type ButtonProps, type ButtonSize, IconButton } from "./actions.js";
 
-import { KineticGlyph } from "./atelier.js";
+import { KineticGlyph } from "./kinetic-glyph.js";
 
 export function Disclosure({
   label,
@@ -87,14 +87,16 @@ export function Disclosure({
 export { Disclosure as DisclosureRow };
 
 function useOutside(ref: React.RefObject<HTMLDivElement | null>, close: () => void, open: boolean) {
+  const closeRef = useRef(close);
+  closeRef.current = close;
   useEffect(() => {
     if (!open) return;
     const outside = (e: PointerEvent) => {
-      if (e.target instanceof Node && !ref.current?.contains(e.target)) close();
+      if (e.target instanceof Node && !ref.current?.contains(e.target)) closeRef.current();
     };
     document.addEventListener("pointerdown", outside, true);
     return () => document.removeEventListener("pointerdown", outside, true);
-  }, [ref, close, open]);
+  }, [ref, open]);
 }
 
 export interface ActionMenuItem extends Option {
@@ -467,7 +469,7 @@ function Modal({
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog || !open) return;
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
     return () => {
       drag.current = null;
       dialog.removeAttribute("data-dragging");
@@ -520,9 +522,11 @@ function Modal({
               if (start?.id !== event.pointerId) return;
               const drawer = ref.current;
               if (!drawer) return;
-              const threshold = parseFloat(
+              const rawThreshold = Number.parseFloat(
                 getComputedStyle(drawer).getPropertyValue("--yg-drawer-dismiss-distance"),
               );
+              const threshold =
+                Number.isFinite(rawThreshold) && rawThreshold > 0 ? rawThreshold : 64;
               if (event.clientY - start.origin >= threshold) onOpenChange(false);
               event.currentTarget.releasePointerCapture(event.pointerId);
             }}
