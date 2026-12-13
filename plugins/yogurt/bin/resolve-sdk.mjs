@@ -4,13 +4,19 @@ import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const catalogPath = "catalog/patterns.json";
-const files = ["DESIGN.md", "docs/using-yogurt.md", "bin/yogurt.mjs", "scripts/describe-pattern.mjs", catalogPath];
+const files = [
+  "DESIGN.md",
+  "docs/using-yogurt.md",
+  "bin/yogurt.mjs",
+  "scripts/describe-pattern.mjs",
+  catalogPath,
+];
 const compatibility = JSON.parse(readFileSync(new URL("../compatibility.json", import.meta.url)));
-const json = file => JSON.parse(readFileSync(file, "utf8"));
+const json = (file) => JSON.parse(readFileSync(file, "utf8"));
 
 function within(root, path) {
   const name = relative(root, path);
-  return name !== ".." && !name.startsWith(".." + sep) && !isAbsolute(name);
+  return name !== ".." && !name.startsWith(`..${sep}`) && !isAbsolute(name);
 }
 
 function inside(root, path) {
@@ -31,11 +37,15 @@ function optionalFile(root, path) {
 }
 
 function webInstallation(root) {
-  const key = "node_modules/" + compatibility.sdk;
+  const key = `node_modules/${compatibility.sdk}`;
   const declared = json(inside(root, "package-lock.json")).packages?.[key];
   const installed = json(inside(root, "node_modules/.package-lock.json")).packages?.[key];
-  if (!declared?.resolved || declared.resolved !== installed?.resolved ||
-      declared.version !== installed.version || declared.integrity !== installed.integrity) {
+  if (
+    !declared?.resolved ||
+    declared.resolved !== installed?.resolved ||
+    declared.version !== installed.version ||
+    declared.integrity !== installed.integrity
+  ) {
     throw Error("The installed npm lock does not match the project's declared Yogurt pin.");
   }
   const gitRevision = declared.resolved.match(/#([0-9a-f]{40})$/)?.[1];
@@ -43,8 +53,16 @@ function webInstallation(root) {
   if (!revision) throw Error("Pin the SDK to an immutable Git commit or a locked archive.");
 
   const kit = inside(root, key);
-  const entry = execFileSync(process.execPath, ["--input-type=module", "-e",
-    "console.log(import.meta.resolve(process.argv[1]))", compatibility.sdk], { cwd: root, encoding: "utf8", timeout: 10000 }).trim();
+  const entry = execFileSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      "console.log(import.meta.resolve(process.argv[1]))",
+      compatibility.sdk,
+    ],
+    { cwd: root, encoding: "utf8", timeout: 10000 },
+  ).trim();
   if (!within(kit, realpathSync(fileURLToPath(entry)))) {
     throw Error("Node resolves Yogurt outside the locked project dependency.");
   }
@@ -57,23 +75,32 @@ function pinnedSdk(project, target) {
   const config = json(inside(root, "yogurt.config.json"));
   const install = webInstallation(root);
   const observed = json(inside(install.kit, "package.json"));
-  if (observed.name !== compatibility.sdk || install.version !== observed.version ||
-      (config.version && config.version !== observed.version)) {
-    throw Error(`Expected ${compatibility.sdk}@${config.version ?? install.version}; found ${observed.name}@${observed.version}.`);
+  if (
+    observed.name !== compatibility.sdk ||
+    install.version !== observed.version ||
+    (config.version && config.version !== observed.version)
+  ) {
+    throw Error(
+      `Expected ${compatibility.sdk}@${config.version ?? install.version}; found ${observed.name}@${observed.version}.`,
+    );
   }
   return { project: root, ...install, target };
 }
 
 export function inspectSdk(project, target) {
   const install = pinnedSdk(project, target);
-  const resources = Object.fromEntries(files.map(name => [name, optionalFile(install.kit, name)]));
-  const missing = files.filter(name => !resources[name]);
+  const resources = Object.fromEntries(
+    files.map((name) => [name, optionalFile(install.kit, name)]),
+  );
+  const missing = files.filter((name) => !resources[name]);
   let formatVersion = null;
   let status = "missing-resources";
   if (missing.length === 0) {
     try {
       formatVersion = json(resources[catalogPath])?.formatVersion ?? null;
-      status = compatibility.catalogs[String(formatVersion)]?.includes(install.version) ? "compatible" : "incompatible";
+      status = compatibility.catalogs[String(formatVersion)]?.includes(install.version)
+        ? "compatible"
+        : "incompatible";
     } catch (error) {
       if (!(error instanceof SyntaxError)) throw error;
       status = "invalid-catalog";
@@ -88,10 +115,15 @@ export function resolveSdk(project, target) {
   try {
     ({ formatVersion } = json(inside(install.kit, catalogPath)));
   } catch (error) {
-    throw Error(`SDK ${install.version} has no readable installed ${catalogPath}. Supported pairs: ${JSON.stringify(compatibility.catalogs)}.`, { cause: error });
+    throw Error(
+      `SDK ${install.version} has no readable installed ${catalogPath}. Supported pairs: ${JSON.stringify(compatibility.catalogs)}.`,
+      { cause: error },
+    );
   }
   if (!compatibility.catalogs[String(formatVersion)]?.includes(install.version)) {
-    throw Error(`Incompatible Yogurt pair: installed SDK ${install.version}, catalog format ${formatVersion}, supported ${JSON.stringify(compatibility.catalogs)}.`);
+    throw Error(
+      `Incompatible Yogurt pair: installed SDK ${install.version}, catalog format ${formatVersion}, supported ${JSON.stringify(compatibility.catalogs)}.`,
+    );
   }
   return {
     ...install,
@@ -106,7 +138,7 @@ export function resolveSdk(project, target) {
 function webComponent(binding, manifest, id) {
   const entry = `${manifest.name}/${id}`;
   const exports = manifest.exports?.[`./${id}`] ?? manifest.exports?.["./*"];
-  const file = kind => {
+  const file = (kind) => {
     const path = exports?.[kind]?.replace("*", id);
     const installed = path && optionalFile(binding.kit, path);
     if (!installed) throw Error(`The installed SDK is missing the ${kind} entry for ${entry}.`);
@@ -115,12 +147,21 @@ function webComponent(binding, manifest, id) {
   file("import");
   const stub = file("types");
   // The SDK build emits one named re-export per public component entry.
-  const reexport = /^export \{ ([\w$, ]+) \} from "(\.\.\/(?:[\w-]+\/)*[\w-]+)\.js";$/.exec(readFileSync(stub, "utf8").trim());
-  if (!reexport) throw Error(`The installed declaration for ${entry} has an unsupported format at ${stub}.`);
-  const types = optionalFile(binding.kit, resolve(dirname(stub), reexport[2] + ".d.ts"));
+  const reexport = /^export \{ ([\w$, ]+) \} from "(\.\.\/(?:[\w-]+\/)*[\w-]+)\.js";$/.exec(
+    readFileSync(stub, "utf8").trim(),
+  );
+  if (!reexport)
+    throw Error(`The installed declaration for ${entry} has an unsupported format at ${stub}.`);
+  const types = optionalFile(binding.kit, resolve(dirname(stub), `${reexport[2]}.d.ts`));
   if (!types) throw Error(`The installed declaration for ${entry} refers to a missing module.`);
   const names = reexport[1].split(", ");
-  return { id, entry, names, types, importStatement: `import { ${names.join(", ")} } from ${JSON.stringify(entry)};` };
+  return {
+    id,
+    entry,
+    names,
+    types,
+    importStatement: `import { ${names.join(", ")} } from ${JSON.stringify(entry)};`,
+  };
 }
 
 function lookupSdk(binding, ids, includeDeclarations = true) {
@@ -128,21 +169,34 @@ function lookupSdk(binding, ids, includeDeclarations = true) {
   const catalog = json(inside(binding.kit, catalogPath));
   const manifest = json(inside(binding.kit, "package.json"));
   const inventory = json(inside(binding.kit, "catalog/components.json"));
-  const knownComponents = new Set(inventory.map(item => item.id));
+  const knownComponents = new Set(inventory.map((item) => item.id));
   const motionFile = optionalFile(binding.kit, "catalog/motion-components.json");
-  const motionCatalog = motionFile ? json(motionFile) : {formatVersion: 1, components: []};
-  if (motionCatalog.formatVersion !== 1 || !Array.isArray(motionCatalog.components)) throw Error("Invalid installed motion component catalog.");
-  const reserved = new Set([...knownComponents, ...catalog.patterns.map(item => item.id),
-    ...json(inside(binding.kit, "catalog/blocks.json")).map(item => item.id)]);
+  const motionCatalog = motionFile ? json(motionFile) : { formatVersion: 1, components: [] };
+  if (motionCatalog.formatVersion !== 1 || !Array.isArray(motionCatalog.components))
+    throw Error("Invalid installed motion component catalog.");
+  const reserved = new Set([
+    ...knownComponents,
+    ...catalog.patterns.map((item) => item.id),
+    ...json(inside(binding.kit, "catalog/blocks.json")).map((item) => item.id),
+  ]);
   const motionIds = new Set();
   for (const item of motionCatalog.components) {
-    if (!/^motion-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.id) || reserved.has(item.id) || motionIds.has(item.id) ||
-        !/^[A-Z][A-Za-z0-9]*$/.test(item.name) || item.entry !== `${manifest.name}/motion-patterns` ||
-        item.web !== "available" || !item.guidance ||
-        typeof item.guidance.useWhen !== "string" || !item.guidance.useWhen.trim() ||
-        typeof item.guidance.avoid !== "string" || !item.guidance.avoid.trim() ||
-        !Array.isArray(item.guidance.verify) || !item.guidance.verify.length ||
-        !item.guidance.verify.every(value => typeof value === "string" && value.trim())) {
+    if (
+      !/^motion-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.id) ||
+      reserved.has(item.id) ||
+      motionIds.has(item.id) ||
+      !/^[A-Z][A-Za-z0-9]*$/.test(item.name) ||
+      item.entry !== `${manifest.name}/motion-patterns` ||
+      item.web !== "available" ||
+      !item.guidance ||
+      typeof item.guidance.useWhen !== "string" ||
+      !item.guidance.useWhen.trim() ||
+      typeof item.guidance.avoid !== "string" ||
+      !item.guidance.avoid.trim() ||
+      !Array.isArray(item.guidance.verify) ||
+      !item.guidance.verify.length ||
+      !item.guidance.verify.every((value) => typeof value === "string" && value.trim())
+    ) {
       throw Error("Invalid or duplicate installed motion component metadata.");
     }
     motionIds.add(item.id);
@@ -155,23 +209,33 @@ function lookupSdk(binding, ids, includeDeclarations = true) {
       components.add(id);
       continue;
     }
-    const motion = motionCatalog.components.find(item => item.id === id);
+    const motion = motionCatalog.components.find((item) => item.id === id);
     if (motion) {
       motionEntries.push(motion);
       continue;
     }
-    const pattern = catalog.patterns.find(item => item.id === id);
-    if (!pattern) throw Error(`Unknown installed pattern or component: ${id}. Review ${binding.design} for the task map, run node "${binding.patterns}" --list for pattern IDs, or use yogurt list for component and block IDs.`);
+    const pattern = catalog.patterns.find((item) => item.id === id);
+    if (!pattern)
+      throw Error(
+        `Unknown installed pattern or component: ${id}. Review ${binding.design} for the task map, run node "${binding.patterns}" --list for pattern IDs, or use yogurt list for component and block IDs.`,
+      );
     for (const key of pattern.components) {
-      if (!knownComponents.has(key)) throw Error(`Pattern ${id} references unlisted component ${key}.`);
+      if (!knownComponents.has(key))
+        throw Error(`Pattern ${id} references unlisted component ${key}.`);
       components.add(key);
     }
     const { productInputs, states, copy, keyboard } = pattern;
-    patterns.push({ id, productInputs, states: states.map(({ id, acceptance }) => ({ id, acceptance })), copy, keyboard });
+    patterns.push({
+      id,
+      productInputs,
+      states: states.map(({ id, acceptance }) => ({ id, acceptance })),
+      copy,
+      keyboard,
+    });
   }
 
-  const entries = [...components].map(id => {
-    const component = inventory.find(item => item.id === id);
+  const entries = [...components].map((id) => {
+    const component = inventory.find((item) => item.id === id);
     const guidance = component.guidance ?? null;
     return { ...webComponent(binding, manifest, id), guidance };
   });
@@ -180,18 +244,36 @@ function lookupSdk(binding, ids, includeDeclarations = true) {
     const js = exported?.import && optionalFile(binding.kit, exported.import);
     const stub = exported?.types && optionalFile(binding.kit, exported.types);
     if (!js || !stub) throw Error(`The installed SDK is missing the entry for ${item.id}.`);
-    const line = [...readFileSync(stub, "utf8").matchAll(/^export \{ ([\w$, ]+) \} from "(\.\.?\/(?:[\w-]+\/)*[\w-]+)\.js";$/gm)]
-      .find(match => match[1].split(", ").some(name => name.trim().split(/\s+as\s+/).at(-1) === item.name));
-    const types = line && optionalFile(binding.kit, resolve(dirname(stub), line[2] + ".d.ts"));
-    if (!types) throw Error(`The installed declaration for ${item.id} does not expose ${item.name}.`);
-    entries.push({ id: item.id, entry: item.entry, names: [item.name], types, guidance: item.guidance,
-      importStatement: `import { ${item.name} } from ${JSON.stringify(item.entry)};` });
+    const line = [
+      ...readFileSync(stub, "utf8").matchAll(
+        /^export \{ ([\w$, ]+) \} from "(\.\.?\/(?:[\w-]+\/)*[\w-]+)\.js";$/gm,
+      ),
+    ].find((match) =>
+      match[1].split(", ").some(
+        (name) =>
+          name
+            .trim()
+            .split(/\s+as\s+/)
+            .at(-1) === item.name,
+      ),
+    );
+    const types = line && optionalFile(binding.kit, resolve(dirname(stub), `${line[2]}.d.ts`));
+    if (!types)
+      throw Error(`The installed declaration for ${item.id} does not expose ${item.name}.`);
+    entries.push({
+      id: item.id,
+      entry: item.entry,
+      names: [item.name],
+      types,
+      guidance: item.guidance,
+      importStatement: `import { ${item.name} } from ${JSON.stringify(item.entry)};`,
+    });
   }
 
   const declarations = Object.create(null);
   if (includeDeclarations) {
-    const files = [...new Set(entries.map(item => item.types))]
-      .map(path => ({ path, bytes: statSync(path).size }))
+    const files = [...new Set(entries.map((item) => item.types))]
+      .map((path) => ({ path, bytes: statSync(path).size }))
       .sort((a, b) => a.bytes - b.bytes);
     let remaining = 4096;
     for (const { path, bytes } of files) {
@@ -205,12 +287,12 @@ function lookupSdk(binding, ids, includeDeclarations = true) {
 
 function agentGuide(binding) {
   const { project, kit, target, version } = binding;
-  const local = path => relative(project, path);
-  const path = name => local(inside(kit, name));
+  const local = (path) => relative(project, path);
+  const path = (name) => local(inside(kit, name));
   const catalog = json(inside(kit, catalogPath));
   const blocks = json(inside(kit, "catalog/blocks.json"));
-  const work = blocks.some(block => block.id === "work-direction");
-  const ids = catalog.patterns.map(pattern => pattern.id);
+  const work = blocks.some((block) => block.id === "work-direction");
+  const ids = catalog.patterns.map((pattern) => pattern.id);
   if (work) ids.push("agent-mesh", "execution-timeline");
   const index = lookupSdk(binding, ids, false);
   const renderer = "React";
@@ -223,24 +305,26 @@ function agentGuide(binding) {
     "The host owns data, permissions and effects. Check the normal and recovery paths in the target renderer.",
     "Use `yogurt-ui` to choose a pattern, `yogurt-build` to implement it, `yogurt-review` to verify the result, and `yogurt-feedback` to route a reproduced problem.",
     "",
-    ...(work ? [
-      "### Autonomous work",
-      "",
-      `Use \`${path("docs/workspace-patterns.md")}\`. Start with the result, owner and outstanding evidence. Edit the object in place. Keep chat, composers and duplicate rosters out of the workspace.`,
-      "Use `AgentMesh` with `variant=\"pulse\"` only for observed transfers. Scale individual avatars to fit. Open the original evidence from each `WorkEvent` in one attributed log below the work.",
-      `Check \`${path("catalog/blocks.json")}\` for editable blocks. Use \`work-direction\` to preserve draft identity and revision. Keep proposed scope and exclusions separate. Only the dependent action waits for a decision.`,
-      `Review against \`${path("docs/screen-composition.md")}\` and \`${path("docs/motion.md")}\`. Inspect a middle frame for Optical on changed words and Bayer within changed fills. Check the first input during a wipe and stable focus with reduced motion. Test an older event and a stale draft in the target renderer.`,
-      "",
-      "### Task patterns",
-      "",
-    ] : []),
+    ...(work
+      ? [
+          "### Autonomous work",
+          "",
+          `Use \`${path("docs/workspace-patterns.md")}\`. Start with the result, owner and outstanding evidence. Edit the object in place. Keep chat, composers and duplicate rosters out of the workspace.`,
+          'Use `AgentMesh` with `variant="pulse"` only for observed transfers. Scale individual avatars to fit. Open the original evidence from each `WorkEvent` in one attributed log below the work.',
+          `Check \`${path("catalog/blocks.json")}\` for editable blocks. Use \`work-direction\` to preserve draft identity and revision. Keep proposed scope and exclusions separate. Only the dependent action waits for a decision.`,
+          `Review against \`${path("docs/screen-composition.md")}\` and \`${path("docs/motion.md")}\`. Inspect a middle frame for Optical on changed words and Bayer within changed fills. Check the first input during a wipe and stable focus with reduced motion. Test an older event and a stale draft in the target renderer.`,
+          "",
+          "### Task patterns",
+          "",
+        ]
+      : []),
     "| User task | Pattern ID |",
     "| --- | --- |",
     ...catalog.patterns.map(({ name, id }) => `| ${name} | \`${id}\` |`),
     "",
     "| Exported names | Installed import |",
     "| --- | --- |",
-    ...index.components.map(item => `| \`${item.names.join(", ")}\` | \`${item.entry}\` |`),
+    ...index.components.map((item) => `| \`${item.names.join(", ")}\` | \`${item.entry}\` |`),
     "",
     `Look up other controls in \`${path("catalog/components.json")}\`. Run \`node "${local(binding.check)}" check\` from this project before review.`,
   ].join("\n");
@@ -249,15 +333,25 @@ function agentGuide(binding) {
 if (process.argv[1] && pathToFileURL(realpathSync(process.argv[1])).href === import.meta.url) {
   try {
     const [root, target, option, ...extra] = process.argv.slice(2);
-    if (!root || !target || (option === "--lookup" ? !extra.length :
-      (option && !["--inspect", "--agent-guide"].includes(option)) || extra.length)) {
-      throw Error("Usage: node resolve-sdk.mjs <project-root> <web> [--inspect | --agent-guide | --lookup <id> [<id> ...]]");
+    if (
+      !root ||
+      !target ||
+      (option === "--lookup"
+        ? !extra.length
+        : (option && !["--inspect", "--agent-guide"].includes(option)) || extra.length)
+    ) {
+      throw Error(
+        "Usage: node resolve-sdk.mjs <project-root> <web> [--inspect | --agent-guide | --lookup <id> [<id> ...]]",
+      );
     }
     let binding;
     try {
       binding = option === "--inspect" ? inspectSdk(root, target) : resolveSdk(root, target);
     } catch (error) {
-      throw Error(`${error.message} Check the consumer’s compatible SDK and plugin pins. Use --inspect to diagnose a declared installation.`, { cause: error });
+      throw Error(
+        `${error.message} Check the consumer’s compatible SDK and plugin pins. Use --inspect to diagnose a declared installation.`,
+        { cause: error },
+      );
     }
     if (option === "--agent-guide") console.log(agentGuide(binding));
     else console.log(JSON.stringify(option === "--lookup" ? lookupSdk(binding, extra) : binding));

@@ -1,8 +1,6 @@
-<!-- starter:project -->
 # yogurt
 
 ships with live cultures
-<!-- /starter:project -->
 
 > **AI-Native UX/UI** — OpenBoa's executable taste, interaction canon, and living UI runtime.
 

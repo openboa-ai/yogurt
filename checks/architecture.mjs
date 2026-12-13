@@ -30,7 +30,12 @@ const GLOBAL_HOST_IDENTIFIERS = new Set(["window", "globalThis", "self"]);
 const AD_HOC_HISTORY_METHODS = new Set(["pushState", "replaceState"]);
 const AD_HOC_ROUTING_EVENTS = new Set(["popstate", "hashchange"]);
 const AD_HOC_ROUTING_HANDLERS = new Set(["onpopstate", "onhashchange"]);
-const ESCAPE_COMMENT_RE = /@ts-(?:ignore|expect-error|nocheck)\b/;
+const DOM_SYNC_LAYOUT_EFFECT_ALLOWLIST = new Set([
+  "packages/web/src/foundation/ink-arrival.tsx",
+  "packages/recipes/agent-workspace/web.tsx",
+]);
+const ESCAPE_COMMENT_RE =
+  /@ts-(?:ignore|expect-error|nocheck)\b|\b(?:biome-ignore|eslint-disable(?:-next-line|-line)?)\b/;
 const PRIVATE_SDK_IMPORT_RE =
   /(?:^|\/)packages\/web\/(?:src\/(?:foundation|controls|identity|patterns)\/|dist\/)/;
 
@@ -183,7 +188,8 @@ function unwrapStyleExpression(expr) {
     ts.isParenthesizedExpression(current) ||
     ts.isAsExpression(current) ||
     ts.isSatisfiesExpression(current) ||
-    ts.isTypeAssertionExpression(current)
+    ts.isTypeAssertionExpression(current) ||
+    ts.isNonNullExpression(current)
   ) {
     current = current.expression;
   }
@@ -197,15 +203,30 @@ function isCustomCssPropertyName(name) {
   );
 }
 
-function findDisallowedInlineStyleProps(node) {
-  if (!ts.isIdentifier(node.name) || node.name.text !== "style") return null;
-  if (!node.initializer || !ts.isJsxExpression(node.initializer) || !node.initializer.expression) {
-    return null;
+function collectDisallowedStyleProps(expr, disallowed) {
+  const unwrapped = unwrapStyleExpression(expr);
+  if (ts.isConditionalExpression(unwrapped)) {
+    collectDisallowedStyleProps(unwrapped.whenTrue, disallowed);
+    collectDisallowedStyleProps(unwrapped.whenFalse, disallowed);
+    return;
   }
-  const unwrapped = unwrapStyleExpression(node.initializer.expression);
-  if (!ts.isObjectLiteralExpression(unwrapped)) return null;
-  if (unwrapped.properties.length === 0) return ["{}"];
-  const disallowed = [];
+  if (ts.isBinaryExpression(unwrapped)) {
+    const op = unwrapped.operatorToken.kind;
+    if (op === ts.SyntaxKind.AmpersandAmpersandToken) {
+      collectDisallowedStyleProps(unwrapped.right, disallowed);
+      return;
+    }
+    if (op === ts.SyntaxKind.BarBarToken || op === ts.SyntaxKind.QuestionQuestionToken) {
+      collectDisallowedStyleProps(unwrapped.left, disallowed);
+      collectDisallowedStyleProps(unwrapped.right, disallowed);
+      return;
+    }
+  }
+  if (!ts.isObjectLiteralExpression(unwrapped)) return;
+  if (unwrapped.properties.length === 0) {
+    disallowed.add("{}");
+    return;
+  }
   for (const prop of unwrapped.properties) {
     if (!ts.isPropertyAssignment(prop) || !isCustomCssPropertyName(prop.name)) {
       const label =
@@ -213,10 +234,19 @@ function findDisallowedInlineStyleProps(node) {
         (ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name))
           ? prop.name.text
           : "spread/computed";
-      disallowed.push(label);
+      disallowed.add(label);
     }
   }
-  return disallowed.length > 0 ? disallowed : null;
+}
+
+function findDisallowedInlineStyleProps(node) {
+  if (!ts.isIdentifier(node.name) || node.name.text !== "style") return null;
+  if (!node.initializer || !ts.isJsxExpression(node.initializer) || !node.initializer.expression) {
+    return null;
+  }
+  const disallowed = new Set();
+  collectDisallowedStyleProps(node.initializer.expression, disallowed);
+  return disallowed.size > 0 ? [...disallowed] : null;
 }
 
 function isConstTypeNode(typeNode) {
@@ -298,13 +328,27 @@ function getAdHocRoutingDetail(node) {
   return null;
 }
 
-function isUseEffectCall(node) {
-  if (ts.isIdentifier(node.expression) && node.expression.text === "useEffect") {
-    return true;
+function getForbiddenEffectName(name, allowLayoutEffect) {
+  if (name === "useEffect") return "useEffect";
+  if (name === "useLayoutEffect" && !allowLayoutEffect) return "useLayoutEffect";
+  return null;
+}
+
+function getForbiddenEffectCall(node, allowLayoutEffect) {
+  let name = null;
+  if (ts.isIdentifier(node.expression)) {
+    name = node.expression.text;
+  } else if (ts.isPropertyAccessExpression(node.expression)) {
+    name = node.expression.name.text;
+  } else if (
+    ts.isElementAccessExpression(node.expression) &&
+    node.expression.argumentExpression &&
+    (ts.isStringLiteral(node.expression.argumentExpression) ||
+      ts.isNoSubstitutionTemplateLiteral(node.expression.argumentExpression))
+  ) {
+    name = node.expression.argumentExpression.text;
   }
-  return (
-    ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === "useEffect"
-  );
+  return getForbiddenEffectName(name, allowLayoutEffect);
 }
 
 export function auditSourceText(relFile, content, options = {}) {
@@ -317,6 +361,7 @@ export function auditSourceText(relFile, content, options = {}) {
     checkDirectFetch = true,
     checkAdHocRouting = true,
     forbidUseEffect = false,
+    allowLayoutEffect = false,
   } = options;
   const problems = [];
   const sf = parseTsSource(relFile, content);
@@ -328,8 +373,8 @@ export function auditSourceText(relFile, content, options = {}) {
         formatDiag(
           `${relFile}:${i + 1}`,
           2,
-          "TypeScript suppression directive (@ts-ignore/@ts-expect-error/@ts-nocheck) is forbidden.",
-          "Fix the underlying type contract instead of suppressing compiler checks.",
+          "Suppression directive (@ts-ignore/@ts-expect-error/@ts-nocheck/biome-ignore/eslint-disable) is forbidden.",
+          "Fix the underlying type or lint contract instead of suppressing automated checks.",
         ),
       );
     }
@@ -355,64 +400,17 @@ export function auditSourceText(relFile, content, options = {}) {
   }
 
   const visit = (node, insideFunction) => {
-    if (ts.isEnumDeclaration(node)) {
-      problems.push(
-        formatDiag(
-          `${relFile}:${lineOfNode(sf, node)}`,
-          2,
-          `TypeScript enum "${node.name.text}" is forbidden.`,
-          "Replace enum with a string literal union or an `as const` lookup object.",
-        ),
-      );
-    }
-
-    if (ts.isExportAssignment(node)) {
-      problems.push(
-        formatDiag(
-          `${relFile}:${lineOfNode(sf, node)}`,
-          6,
-          "Default export is forbidden in authored TS/TSX modules.",
-          "Use named exports consistently across SDK, recipe, and guide modules.",
-        ),
-      );
-    } else if (
-      (ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node)) &&
-      node.modifiers?.some((mod) => mod.kind === ts.SyntaxKind.DefaultKeyword)
-    ) {
-      problems.push(
-        formatDiag(
-          `${relFile}:${lineOfNode(sf, node)}`,
-          6,
-          "Default export declaration is forbidden in authored TS/TSX modules.",
-          "Export the symbol by name and wrap lazy route loaders if needed.",
-        ),
-      );
-    }
-
-    if (ts.isJsxAttribute(node) && ts.isIdentifier(node.name)) {
-      if (node.name.text === "dangerouslySetInnerHTML") {
+    if (checkInlineStyles && ts.isJsxAttribute(node) && ts.isIdentifier(node.name)) {
+      const disallowedProps = findDisallowedInlineStyleProps(node);
+      if (disallowedProps) {
         problems.push(
           formatDiag(
             `${relFile}:${lineOfNode(sf, node)}`,
-            4,
-            "dangerouslySetInnerHTML is forbidden.",
-            "Render structured React elements instead of injecting raw HTML.",
+            1,
+            `Disallowed JSX inline style properties (${disallowedProps.join(", ")}) bypass layered CSS.`,
+            "Move visual and layout properties into layered stylesheets and pass dynamic values strictly as `--*` CSS custom properties via cssVars().",
           ),
         );
-      }
-
-      if (checkInlineStyles) {
-        const disallowedProps = findDisallowedInlineStyleProps(node);
-        if (disallowedProps) {
-          problems.push(
-            formatDiag(
-              `${relFile}:${lineOfNode(sf, node)}`,
-              1,
-              `Disallowed JSX inline style properties (${disallowedProps.join(", ")}) bypass layered CSS.`,
-              "Move visual and layout properties into layered stylesheets and pass dynamic values strictly as `--*` CSS custom properties via cssVars().",
-            ),
-          );
-        }
       }
     }
 
@@ -474,15 +472,42 @@ export function auditSourceText(relFile, content, options = {}) {
       }
     }
 
-    if (forbidUseEffect && ts.isCallExpression(node) && isUseEffectCall(node)) {
-      problems.push(
-        formatDiag(
-          `${relFile}:${lineOfNode(sf, node)}`,
-          3,
-          "useEffect() is forbidden in pure foundation, recipe, and presentation guide modules.",
-          "Derive state during render or delegate DOM/browser synchronization to dedicated SDK primitives or router hooks.",
-        ),
-      );
+    if (
+      forbidUseEffect &&
+      ts.isImportDeclaration(node) &&
+      ts.isStringLiteral(node.moduleSpecifier) &&
+      node.moduleSpecifier.text === "react" &&
+      node.importClause?.namedBindings &&
+      ts.isNamedImports(node.importClause.namedBindings)
+    ) {
+      for (const spec of node.importClause.namedBindings.elements) {
+        const importedName = (spec.propertyName ?? spec.name).text;
+        const effectName = getForbiddenEffectName(importedName, allowLayoutEffect);
+        if (effectName) {
+          problems.push(
+            formatDiag(
+              `${relFile}:${lineOfNode(sf, spec)}`,
+              3,
+              `Importing ${effectName}() is forbidden in pure foundation, recipe, and presentation guide modules.`,
+              "Derive state during render or delegate DOM/browser synchronization to dedicated SDK primitives or router hooks.",
+            ),
+          );
+        }
+      }
+    }
+
+    if (forbidUseEffect && ts.isCallExpression(node)) {
+      const effectName = getForbiddenEffectCall(node, allowLayoutEffect);
+      if (effectName) {
+        problems.push(
+          formatDiag(
+            `${relFile}:${lineOfNode(sf, node)}`,
+            3,
+            `${effectName}() is forbidden in pure foundation, recipe, and presentation guide modules.`,
+            "Derive state during render or delegate DOM/browser synchronization to dedicated SDK primitives or router hooks.",
+          ),
+        );
+      }
     }
 
     if (
@@ -545,6 +570,7 @@ test("SDK and recipes enforce zero escape hatches, pure imports, cast/Record hyg
         checkDirectFetch: true,
         checkAdHocRouting: true,
         forbidUseEffect: rel.startsWith("packages/web/src/foundation/"),
+        allowLayoutEffect: DOM_SYNC_LAYOUT_EFFECT_ALLOWLIST.has(rel),
       }),
     );
   }
@@ -559,6 +585,7 @@ test("SDK and recipes enforce zero escape hatches, pure imports, cast/Record hyg
         checkDirectFetch: true,
         checkAdHocRouting: true,
         forbidUseEffect: true,
+        allowLayoutEffect: DOM_SYNC_LAYOUT_EFFECT_ALLOWLIST.has(rel),
       }),
     );
   }
@@ -592,14 +619,22 @@ test("Guide TS/TSX enforces public entries, zero casts, zero Record<string, unkn
 test("architecture guard fails closed with HOW TO FIX diagnostics on synthetic violations and accepts valid CSS custom properties", () => {
   const badSource = [
     "// @ts-ignore",
+    "// biome-ignore lint/security/noDangerouslySetInnerHtml: bypass",
+    'import { useEffect as runEffect, useLayoutEffect as runLayout } from "react";',
     'import { Button } from "../../../packages/web/src/controls/actions.js";',
-    "enum BadMode { A = 'a' }",
     "document.querySelector('body');",
-    "export default function Bad(x: unknown, bag: Record<string, unknown>) {",
+    "export function Bad(x: unknown, bag: Record<string, unknown>, cond: boolean) {",
     "  const el = x as HTMLElement;",
-    "  useEffect(() => { history.pushState(null, '', '/x'); void fetch('/api'); }, []);",
+    "  runEffect(() => { history.pushState(null, '', '/x'); void fetch('/api'); }, []);",
+    "  runLayout(() => { void el.id; }, []);",
+    "  React['useEffect'](() => {}, []);",
+    "  useLayoutEffect(() => {}, []);",
     "  const h = location.hash;",
-    "  return <div style={{ inlineSize: h }} dangerouslySetInnerHTML={{ __html: el.id + String(bag) }} />;",
+    "  return (",
+    "    <div style={cond ? { inlineSize: h } : ({ padding: 4 })!}>",
+    "      <span style={cond && { gridTemplateColumns: '1fr' }}>{String(bag)}</span>",
+    "    </div>",
+    "  );",
     "}",
   ].join("\n");
 
@@ -614,17 +649,48 @@ test("architecture guard fails closed with HOW TO FIX diagnostics on synthetic v
     forbidUseEffect: true,
   });
 
-  assert.ok(findings.length >= 11, `expected >= 11 synthetic findings, got ${findings.length}`);
+  assert.equal(
+    findings.length,
+    15,
+    `expected 15 synthetic findings, got ${findings.length}:\n${findings.join("\n")}`,
+  );
+  assert.ok(
+    findings.some((diag) => diag.includes("inlineSize") && diag.includes("padding")),
+    "conditional and non-null-asserted inline styles must both be flagged",
+  );
+  assert.ok(
+    findings.some((diag) => diag.includes("Importing useEffect()")),
+    "aliased useEffect import must be flagged",
+  );
+  assert.ok(
+    findings.some((diag) => diag.includes("Importing useLayoutEffect()")),
+    "aliased useLayoutEffect import must be flagged",
+  );
+  assert.ok(
+    findings.some((diag) => diag.includes("biome-ignore")),
+    "biome-ignore suppression must be flagged",
+  );
   for (const diag of findings) {
     assert.match(diag, /\[Principle #[1-8]\]/);
     assert.match(diag, /-> HOW TO FIX:/);
     assert.match(diag, /docs\/engineering\/standards\.md/);
   }
 
+  const layoutOnlyFindings = auditSourceText(
+    "packages/web/src/foundation/ink-arrival.tsx",
+    [
+      'import { useEffect as runEffect, useLayoutEffect as runLayout } from "react";',
+      "export function Sync() { runLayout(() => {}, []); runEffect(() => {}, []); return null; }",
+    ].join("\n"),
+    { forbidUseEffect: true, allowLayoutEffect: true },
+  );
+  assert.equal(layoutOnlyFindings.length, 1);
+  assert.match(layoutOnlyFindings[0], /Importing useEffect\(\) is forbidden/);
+
   const goodSource = [
     'import { cssVars } from "@openboa/yogurt";',
-    "export function Good({ width }: { width: number }) {",
-    '  return <div style={cssVars({ "--yg-width": String(width) })} />;',
+    "export function Good({ width, active }: { width: number; active: boolean }) {",
+    '  return <div style={active ? cssVars({ "--yg-width": String(width) }) : undefined} />;',
     "}",
   ].join("\n");
   assert.deepEqual(

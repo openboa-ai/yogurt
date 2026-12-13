@@ -7,10 +7,7 @@ import {
   queryPropSlots,
 } from "./living-culture-props.js";
 import {
-  type FormPhysicsProfile,
-  LIVING_CULTURE_EYE_CENTERS,
   LIVING_CULTURE_FORMS,
-  LIVING_CULTURE_PHYSICS,
   LIVING_CULTURE_PIGMENT_VARS,
   LIVING_CULTURE_PIGMENTS,
   LIVING_CULTURE_STATE_LABELS,
@@ -23,10 +20,7 @@ import {
 } from "./living-culture-shapes.js";
 
 export {
-  type FormPhysicsProfile,
-  LIVING_CULTURE_EYE_CENTERS,
   LIVING_CULTURE_FORMS,
-  LIVING_CULTURE_PHYSICS,
   LIVING_CULTURE_PIGMENT_VARS,
   LIVING_CULTURE_PIGMENTS,
   LIVING_CULTURE_STATE_LABELS,

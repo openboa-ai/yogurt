@@ -69,10 +69,22 @@ const checks = [
   "checks/web-sdk-p2-invariants.cjs",
 ];
 
-const filters = process.argv.slice(2);
+const ciChecks = [
+  "checks/web-yogurt-2-atelier.cjs",
+  "checks/web-atelier-invariants.cjs",
+  "checks/web-agent-native.cjs",
+  "checks/web-honesty-fencing.cjs",
+  "checks/web-sdk-p2-invariants.cjs",
+  "checks/web-studio-workspace.cjs",
+];
+
+const rawArgs = process.argv.slice(2);
+const ciOnly = rawArgs.includes("--ci");
+const filters = rawArgs.filter((arg) => arg !== "--ci");
+const pool = ciOnly ? ciChecks : checks;
 const selected = filters.length
-  ? checks.filter((file) => filters.some((f) => file.includes(f)))
-  : checks;
+  ? pool.filter((file) => filters.some((f) => file.includes(f)))
+  : pool;
 
 if (selected.length === 0) {
   console.error(`No web checks matched filters: ${filters.join(", ")}`);

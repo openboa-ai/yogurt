@@ -6,4 +6,3 @@ export declare const agentPresenceLabels: {
     readonly blocked: "Blocked";
     readonly done: "Finished";
 };
-export declare const loopingGazes: readonly ["ready", "working"];

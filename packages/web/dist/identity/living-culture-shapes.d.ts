@@ -4,7 +4,6 @@ export type LivingCultureState = "ready" | "thinking" | "working" | "waiting" | 
 export declare const LIVING_CULTURE_FORMS: readonly LivingCultureForm[];
 export declare const LIVING_CULTURE_PIGMENTS: readonly LivingCulturePigment[];
 export declare const LIVING_CULTURE_PIGMENT_VARS: Record<LivingCulturePigment, string>;
-export declare const LIVING_CULTURE_EYE_CENTERS: Record<LivingCultureForm, readonly [number, number]>;
 export interface FormPhysicsProfile {
     /** Spring stiffness multiplier (higher = snappier/lighter; lower = heavier/plush). */
     readonly agility: number;
@@ -15,7 +14,6 @@ export interface FormPhysicsProfile {
     /** Ground contact shadow base horizontal radius in viewBox units. */
     readonly shadowRx: number;
 }
-export declare const LIVING_CULTURE_PHYSICS: Record<LivingCultureForm, FormPhysicsProfile>;
 export declare const LIVING_CULTURE_STATE_LABELS: Record<LivingCultureState, string>;
 export interface ResolvedLivingCulture {
     readonly form: LivingCultureForm;

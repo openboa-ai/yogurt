@@ -552,4 +552,7 @@ const css = inlineCss(join(process.cwd(), "design/styles/ui.css"));
   } finally {
     await browser.close();
   }
-})();
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

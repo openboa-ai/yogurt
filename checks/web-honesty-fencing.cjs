@@ -504,4 +504,7 @@ const bundle = buildSync({
   } finally {
     await browser.close();
   }
-})();
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

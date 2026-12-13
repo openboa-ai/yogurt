@@ -2,10 +2,10 @@ name: Repository checks
 
 on:
   pull_request:
-    branches: ["main"]  # starter-default-branch
+    branches: ["main"]
     types: [opened, reopened, synchronize, edited, ready_for_review, labeled, unlabeled]
   push:
-    branches: ["main"]  # starter-default-branch
+    branches: ["main"]
 
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
   quality:
     name: Code quality and architecture
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -27,26 +27,48 @@ jobs:
         run: npm ci
       - name: Run fast pre-flight quality and architecture checks
         run: npm run verify
+      - name: Verify generated SDK dist and registry are fresh
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run build
+          git diff --exit-code -- \
+            packages/web/dist \
+            packages/web/src/index.ts \
+            packages/web/src/entries \
+            packages/web/src/foundation/words.ts \
+            packages/web/src/identity/art-data.ts \
+            packages/web/src/identity/agent-motion-data.ts \
+            registry
+          untracked=$(git ls-files --others --exclude-standard -- \
+            packages/web/dist \
+            packages/web/src/index.ts \
+            packages/web/src/entries \
+            packages/web/src/foundation/words.ts \
+            packages/web/src/identity/art-data.ts \
+            packages/web/src/identity/agent-motion-data.ts \
+            registry)
+          if [[ -n "$untracked" ]]; then
+            printf 'Untracked generated SDK artifacts detected:\n%s\n' "$untracked" >&2
+            exit 1
+          fi
 
   design-sources:
     name: Shared UI sources
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - name: Verify tokens and React guide composition
         run: node --test checks/design-sources.mjs
-      - name: Exercise the built Vite guide in Chrome
+      - name: Build guide and run core Chromium verification matrix
         run: |
           npm ci
           npm run guide:build
-          npm run guide:preview -- --host 127.0.0.1 --strictPort &
-          preview=$!
-          trap 'kill "$preview" 2>/dev/null || true' EXIT
-          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:5273/ > /dev/null
           node checks/web-guide-shell.cjs
+          npm run check:web:ci
 
   webkit:
     name: WebKit interactions
@@ -73,8 +95,6 @@ jobs:
           persist-credentials: false
       - name: Run required repository tests
         run: python3 -I .github/scripts/run_required_tests.py .github/scripts
-      - name: Test repository initialization and settings
-        run: python3 -I .github/scripts/run_required_tests.py tools
       - name: Check branch and PR title or final commit subject
         run: python3 -I .github/scripts/check_conventions.py
 
@@ -178,7 +198,6 @@ jobs:
 
   osv-scan:
     name: OSV vulnerability scan
-    if: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -210,4 +229,4 @@ jobs:
         shell: bash
         run: |
           printf 'Contribution names=%s, Repository hygiene=%s, Code quality and architecture=%s, Shared UI sources=%s, WebKit interactions=%s, OSV vulnerability scan=%s\n' "$NAMING" "$HYGIENE" "$QUALITY" "$DESIGN_SOURCES" "$WEBKIT" "$OSV_SCAN"
-          [[ "$NAMING" == success && "$HYGIENE" == success && "$QUALITY" == success && "$DESIGN_SOURCES" == success && "$WEBKIT" == success && ( "$OSV_SCAN" == success || "$OSV_SCAN" == skipped ) ]]
+          [[ "$NAMING" == success && "$HYGIENE" == success && "$QUALITY" == success && "$DESIGN_SOURCES" == success && "$WEBKIT" == success && "$OSV_SCAN" == success ]]
