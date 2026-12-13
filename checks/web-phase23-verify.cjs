@@ -1062,7 +1062,8 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
                   onPinSource={(_p, _s, next) => setPinned(next)}
                 />
                 <ArtifactLibrary
-                  artifacts={[{ id: "a1", name: "Spec", kind: "page", detail: "Today", pinned }]}
+                  artifacts={[{ id: "a1", name: "Spec", kind: "page", detail: "Today", pinned,
+                    preview: <Text as="p">{pinned ? "Updated today" : "Updated"}</Text> }]}
                   selectedId={artId}
                   onOpen={setArtId}
                   onPinChange={(_id, next) => setPinned(next)}
@@ -1165,6 +1166,29 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
         "0s",
         `Disclosure icon transition not reduced: ${JSON.stringify(rm)}`,
       );
+      // A live update to the same record must not restart optical replacement.
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      const preview = page.locator(".yg-artifact-preview");
+      await preview.scrollIntoViewIfNeeded();
+      const changes = await preview.evaluate(async (node) => {
+        const pin = node
+          .closest(".yg-artifact-library")
+          .querySelector(".yg-resource-row button[aria-pressed]");
+        const frames = [];
+        for (let i = 0; i < 2; i++) {
+          pin.click();
+          await Promise.resolve();
+          frames.push([
+            node.querySelector("p").textContent,
+            !!node.querySelector(".yg-shutter-veil"),
+          ]);
+        }
+        return frames;
+      });
+      assert.deepEqual(changes, [
+        ["Updated", false],
+        ["Updated today", false],
+      ]);
       assert.deepEqual(errors, [], `Console/page errors in extra coverage: ${errors.join("; ")}`);
       console.log("Phase 2+3 extra interactive & reduced-motion coverage verified.");
       await context.close();

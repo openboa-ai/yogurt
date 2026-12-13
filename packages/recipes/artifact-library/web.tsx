@@ -15,7 +15,7 @@ import {
   Stack,
   Text,
 } from "@openboa/yogurt";
-import { isValidElement, type ReactNode, useState } from "react";
+import { isValidElement, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 
 export interface LibraryArtifact {
   id: string;
@@ -47,11 +47,22 @@ function ArtifactPreview({ artifact }: { artifact: LibraryArtifact }) {
     isValidElement<{ children?: ReactNode }>(preview) && preview.type === Text
       ? preview.props.children
       : preview;
-  // Keep the previous text key across custom previews without measuring their controls.
   const copy = typeof text === "string" || typeof text === "number" ? String(text) : null;
+  // Streaming changes update the comparison, never the sweep trigger.
+  const { id } = artifact;
+  const previous = useRef({ id, copy });
+  const [arrival, setArrival] = useState(0);
+  useLayoutEffect(() => {
+    const last = previous.current;
+    previous.current = { id, copy };
+    if (last.id !== id && copy !== null && last.copy !== copy) {
+      setArrival((key) => key + 1);
+    }
+  }, [id, copy]);
+
   return (
     <div>
-      <CausalShutter triggerKey={copy ?? 0}>{copy === null ? null : preview}</CausalShutter>
+      <CausalShutter triggerKey={arrival}>{copy === null ? null : preview}</CausalShutter>
       {copy === null && preview}
     </div>
   );
