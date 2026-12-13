@@ -3,28 +3,28 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Design handbook · yogurt</title>
-<link rel="icon" href="../assets/logo/upright-9.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/logo/openboa-mark-organic.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../styles/components.css">
 <style>
-:root{background:var(--boa-color-gray-green-50);color:var(--boa-color-gray-green-950)}
+:root{background:var(--boa-color-neutral-50);color:var(--boa-color-neutral-950)}
 body{margin:0;font-family:var(--boa-font-family)}
 main{max-width:1120px;margin:auto;padding:0 clamp(16px,5vw,64px) 64px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:64px;border-bottom:1px solid var(--boa-rule)}
 .top img{width:110px;height:auto;display:block}
-a{color:var(--boa-color-slate-750);text-underline-offset:.18em}
+a{color:var(--boa-color-orange-700);text-underline-offset:.18em}
 .top a:last-child,.return{font-size:var(--boa-size-ui);font-weight:var(--boa-role-weight-ui)}
 .intro{padding:clamp(32px,6vw,72px) 0 24px;max-width:720px}
 h1,h2,h3,p{margin:0}
 h1{font-size:clamp(38px,6vw,68px);font-weight:var(--boa-role-weight-heading);line-height:1.04;letter-spacing:-.045em}
 .intro p{font-size:clamp(16px,2vw,20px);margin-top:16px;line-height:1.44;max-width:55ch}
 .proofs{display:grid;grid-template-columns:1fr 1fr;gap:1px;border-radius:var(--boa-radius-panel);overflow:hidden;border:1px solid var(--boa-rule);background:var(--boa-rule);margin:4px 0 32px}
-.proof{background:var(--boa-paper);color:var(--boa-ink);padding:clamp(16px,3vw,32px);min-width:0}
+.proof{background:var(--yg-surface,var(--boa-color-neutral-50));color:var(--yg-text,var(--boa-color-neutral-950));padding:clamp(16px,3vw,32px);min-width:0}
 .proof .org{display:flex;gap:8px;align-items:center;font-size:var(--boa-size-ui);font-weight:var(--boa-role-weight-ui);margin:0 0 20px}
 .org img{width:28px;height:28px;object-fit:contain}
 .proof h2{font-size:clamp(20px,2.6vw,32px);line-height:1.12;letter-spacing:-.03em;font-weight:var(--boa-role-weight-heading)}
 .proof p{color:var(--boa-muted);margin:6px 0 16px;line-height:1.5}
-.proof a{font-weight:var(--boa-role-weight-ui);font-size:var(--boa-size-ui);color:var(--boa-ink)}
-.proof[data-appearance=dark]{color:var(--boa-ink);background:var(--boa-paper)}
+.proof a{font-weight:var(--boa-role-weight-ui);font-size:var(--boa-size-ui);color:var(--yg-text,var(--boa-color-neutral-950))}
+.proof[data-appearance=dark]{color:var(--yg-text,var(--boa-color-neutral-50));background:var(--yg-surface,var(--boa-color-neutral-950))}
 .foundations,.records{display:grid;grid-template-columns:minmax(140px,.8fr) minmax(0,2fr);column-gap:32px;border-top:1px solid var(--boa-rule);padding:24px 0}
 .foundations h2,.records h2{font-weight:var(--boa-role-weight-heading);font-size:var(--boa-size-subheading);letter-spacing:-.025em}
 .entries{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;align-content:start}
@@ -94,46 +94,177 @@ th{font-weight:var(--boa-role-weight-ui)}td p{margin:0}
 <a href="#J5">J5 · Follow an agent across a roster and a reply</a></div></section>
 </section>
 <article class="read" tabindex="-1" id="using-yogurt"><a class="return" href="#overview">All design records</a><h1>Use Yogurt in a product</h1>
-<p>Find the control by what the person wants to do. Its stable catalog ID identifies the supported public entry for the project&#39;s SDK pin and target. The Native installer selects the typed view when the catalog specifies one. Follow the entry it prints. The product supplies data, navigation and effects. <a href="../DESIGN.md">Design a screen</a> · <a href="../catalog/components.json">Component catalog</a> · <a href="../components.html">Component gallery</a></p>
+<p>Find the control by what the person wants to do. Its stable catalog ID identifies the supported public entry for the project&#39;s SDK pin and target. The product supplies data, navigation and effects. <a href="../DESIGN.md">Design a screen</a> · <a href="../catalog/components.json">Component catalog</a> · <a href="../components.html">Component gallery</a></p>
+<h2>First screen</h2>
+<ol>
+<li>Obtain the <a href="#install-the-local-sdk">reviewed SDK archive</a> and follow the setup for <a href="#web">Vite or Next.js</a>. Commit the project configuration and the dependency lock.</li>
+<li>If an agent will build the screen, <a href="#set-up-an-agent">set up the Yogurt plugin</a> in the consuming project.</li>
+<li>Give the agent a task, target and intended result. For example, “Build a desktop screen to find records by name or ID, open a detail, and return with the same search and selection. Make an unmatched search recoverable.”</li>
+<li>Choose a <a href="../DESIGN.md#find-the-task">task pattern</a> and a <a href="screen-composition.md#worked-compositions">worked composition</a>. Resolve the public SDK entries for the pinned target and connect the app’s actual data and actions.</li>
+<li>Run the <a href="#check-a-consuming-project">consumer checks</a>. Open the app, complete the task, exercise its recovery case and check where focus returns.</li>
+</ol>
+<h2>Document Yogurt in your project README</h2>
+<p>Every app that adopts Yogurt must have a <code>UI development with Yogurt</code> section in its root <code>README.md</code>. Include the supported targets, the exact SDK and plugin pins, where the SDK comes from, and the commands a teammate runs from a fresh checkout. Link to the app&#39;s <code>yogurt.config.json</code> and include the command for checking its installed SDK. Update the README with changes to either pin or the installation path.</p>
+<p>Copy the example below and replace the placeholders with the app&#39;s actual pins and paths. Adapt the SDK commands to the app&#39;s package manager and keep the steps for each supported target.</p>
+<pre><code class="language-markdown">## UI development with Yogurt
+
+This app uses Yogurt&#39;s shared components, tokens and composition rules. Its [Yogurt configuration][config] declares the UI surfaces.
+
+[config]: ./yogurt.config.json
+
+### Install the UI SDK
+
+For Web, the dependency lock pins `@openboa/yogurt` to `&lt;reviewed-sdk-commit-or-archive&gt;`.
+
+```sh
+npm ci
+npx --no-install yogurt check
+```
+
+### Install the Codex skills
+
+```sh
+codex plugin marketplace add openboa-ai/yogurt --ref &quot;&lt;reviewed-plugin-commit&gt;&quot;
+codex plugin add yogurt@openboa-yogurt
+```
+
+Ask `yogurt-build` to implement a screen by stating what someone needs to do and which app surface it belongs to.
+</code></pre>
+<p>For a Web SDK backed by a local archive, include how to obtain that exact archive before running the app&#39;s dependency install.</p>
 <h2>Install the local SDK</h2>
-<p>Run <code>npm ci &amp;&amp; npm run build &amp;&amp; npm pack</code> at the Yogurt root to produce the archive for the version in <code>package.json</code>. Install that file in a consuming project using its relative path. The package has React and React DOM 19.2 and the pinned UI SDK core and React adapter as web peers. A Zig-only project can extract the tarball and invoke its Node CLI during setup. Its app binary has no JavaScript dependency.</p>
-<pre><code class="language-sh">npm install ./vendor/openboa-yogurt-0.2.0-local.1.tgz
+<p>Run <code>npm ci &amp;&amp; npm run build &amp;&amp; npm pack</code> at the Yogurt root to produce the archive for the version in <code>package.json</code>. In the consuming project, set <code>YOGURT_ARCHIVE</code> to that exact file&#39;s relative path. In text-only repositories, add <code>vendor/*.tgz</code> to <code>.gitignore</code> instead of committing the binary archive and document the exact <code>npm pack</code> step in the project&#39;s <code>README.md</code>. The package has React and React DOM 19.2 peers and includes the pinned UI SDK core and React adapter.</p>
+<pre><code class="language-sh">npm install &quot;${YOGURT_ARCHIVE:?Set the path to the reviewed Yogurt archive}&quot;
 npx yogurt list
 npx yogurt add button --target web
 </code></pre>
-<p>Read <code>node_modules/@openboa/yogurt/DESIGN.md</code> and run <code>node node_modules/@openboa/yogurt/scripts/describe-pattern.mjs --list</code> to discover stable pattern IDs in a Node consumer. A Native-only consumer uses the same paths relative to its selected SDK directory.</p>
+<p>For a Web app with its presentation in <code>src</code>, add this to <code>yogurt.config.json</code>.</p>
+<pre><code class="language-json">{&quot;surfaces&quot;:{&quot;app&quot;:{&quot;target&quot;:&quot;web&quot;,&quot;root&quot;:&quot;src&quot;}}}
+</code></pre>
+<p>Read <code>node_modules/@openboa/yogurt/DESIGN.md</code> and run <code>node node_modules/@openboa/yogurt/scripts/describe-pattern.mjs --list</code> to discover stable pattern IDs in a Node consumer.</p>
+<h2>Set up an agent</h2>
+<p>Use the marketplace revision that was reviewed with the project’s SDK pin. From the consumer root, install the plugin in Codex.</p>
+<pre><code class="language-sh">codex plugin marketplace add openboa-ai/yogurt --ref &quot;&lt;reviewed-plugin-commit&gt;&quot;
+codex plugin add yogurt@openboa-yogurt
+</code></pre>
+<p>Use a commit that contains the marketplace and plugin. For an unreleased local candidate, use the candidate checkout path in place of the repository name and omit <code>--ref</code>. Run the installed plugin’s <code>bin/resolve-sdk.mjs</code> from the consumer root, passing <code>.</code> and <code>web</code>. Its <code>--inspect</code> option validates the declared SDK pin and reports missing files. Use the path of the plugin Codex installed, which is separate from the SDK package.</p>
+<p>On a compatible install, <code>--agent-guide</code> prints a short section you can add to the consumer’s <code>AGENTS.md</code>. Regenerate it when the pin changes. A screen request can start directly with <code>yogurt-build</code>. Ask for <code>yogurt-ui</code> to make a design decision, <code>yogurt-review</code> to verify an existing screen, or <code>yogurt-feedback</code> to route a reproduced issue.</p>
+<h3>Verify the handoff to another project</h3>
+<p>From an npm project with a locked install, set <code>YOGURT_PLUGIN</code> to the installed plugin directory. Verify the pair before copying any project instructions.</p>
+<pre><code class="language-sh">node &quot;$YOGURT_PLUGIN/bin/resolve-sdk.mjs&quot; . web --inspect
+node &quot;$YOGURT_PLUGIN/bin/resolve-sdk.mjs&quot; . web --agent-guide
+node node_modules/@openboa/yogurt/bin/yogurt.mjs list
+</code></pre>
+<p>Record the resolved revision with the plugin pin. Two installations can share a package version and expose different blocks. Check the installed list for <code>work-direction</code>. When present, resolve <code>agent-mesh</code> and <code>execution-timeline</code> with <code>--lookup</code> and follow <a href="#show-autonomous-work">Show autonomous work</a>. Editable blocks are copied with <code>yogurt add</code>. Preserve local changes when migrating a copy.</p>
+<p>Review the printed instructions before adding them to the consuming project&#39;s guidance. The resolver checks the project&#39;s npm lock and the installed npm lock. For a different package manager verify the resolved package and declarations using that manager and record that the npm resolver has not verified the installation.</p>
+<p>Use <a href="screen-composition.md#studio-screen-review">Studio screen review</a> with the product&#39;s own data. Open an old observation after editing the current object. Check the original evidence, return to the right draft, then exercise a stale save. Record a new log entry and a selection change at normal speed. Check that <a href="motion.md#workspaces-and-activity">the incoming words and changed surfaces</a> actually move, the first tap lands during the transition and reduced motion preserves the outcome. Verify the result in the target renderer and record the revision and unresolved states.</p>
 <h2>Web</h2>
-<p>Load the stylesheet once at the app entry and scope the UI with <code>Yogurt</code>. Use individual entry points or the locally installed wrapper under <code>src/components/ui</code>. Fonts travel with the package. The host chooses an appearance or follows the OS with <code>auto</code>.</p>
-<pre><code class="language-tsx">import &quot;@openboa/yogurt/styles.css&quot;;
+<p>Load the stylesheet once at the app entry and scope the UI with <code>Yogurt</code>. For Vite import it in <code>src/main.tsx</code>. For the Next.js App Router import it in <code>app/layout.tsx</code> and put providers and interactive views behind a client boundary. In the Pages Router import it in <code>pages/_app.tsx</code>. Use individual entry points or the locally installed wrapper under <code>src/components/ui</code>. Fonts travel with the package. The host chooses an appearance or follows the OS with <code>auto</code>.</p>
+<pre><code class="language-tsx">import &quot;@openboa/yogurt/styles.css&quot;; // or split &quot;@openboa/yogurt/core.css&quot; + &quot;@openboa/yogurt/agent-kit.css&quot;
 import { Yogurt } from &quot;@openboa/yogurt/yogurt&quot;;
 import { Button } from &quot;@openboa/yogurt/button&quot;;
+import { ActivityIsland, DiffViewer } from &quot;@openboa/yogurt/agent-kit&quot;;
 
 export function SaveView({ onSave }: { onSave: () =&gt; void }) {
   return (
-    &lt;Yogurt appearance=&quot;auto&quot; material=&quot;neutral&quot;&gt;
+    &lt;Yogurt appearance=&quot;auto&quot; material=&quot;neutral&quot; density=&quot;default&quot; contrast=&quot;standard&quot; marketConvention=&quot;western&quot;&gt;
       &lt;Button onClick={onSave}&gt;Save view&lt;/Button&gt;
     &lt;/Yogurt&gt;
   );
 }
 </code></pre>
+<h3>Multi-target exports</h3>
+<div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@openboa/yogurt</code> / <code>@openboa/yogurt/core.css</code></td>
+<td>Core components and their stylesheet</td>
+</tr>
+<tr>
+<td><code>@openboa/yogurt/agent-kit</code> / <code>@openboa/yogurt/agent-kit.css</code></td>
+<td>Agent and workbench components and their stylesheet</td>
+</tr>
+<tr>
+<td><code>@openboa/yogurt/styles.css</code></td>
+<td>Combined Core + Agent-Kit stylesheet</td>
+</tr>
+<tr>
+<td><code>@openboa/yogurt/tokens.css</code></td>
+<td>Semantic UI CSS custom properties only</td>
+</tr>
+<tr>
+<td><code>@openboa/yogurt/tailwind.css</code></td>
+<td>Tailwind CSS v4 <code>@theme inline</code> bridge</td>
+</tr>
+<tr>
+<td><code>@openboa/yogurt/tokens.dtcg.json</code></td>
+<td>W3C Design Tokens Community Group JSON export</td>
+</tr>
+<tr>
+<td><code>@openboa/yogurt/native/macos-surfaces.json</code> / <code>YogurtSurfaceTokens.h</code></td>
+<td>macOS WebView chrome-sync surface RGB table &amp; C/ObjC header</td>
+</tr>
+</tbody></table></div>
 <p>For shadcn CLI, supply the local file <code>registry/button.json</code> to <code>shadcn add</code> after installing the pinned package. The resulting editable entry imports the same library component. <code>npx yogurt add</code> is the dependency-light alternative and refuses to replace edited files. Install and pin a new version through the consuming project’s own review.</p>
-<p>Reusable Web motion components are listed in the installed <code>catalog/motion-components.json</code> and demonstrated in the motion guide. For example, resolve <code>motion-task-list</code> or install its import wrapper with <code>npx yogurt add motion-task-list --target web</code>, then import <code>TaskList</code> from <code>@openboa/yogurt/motion-patterns</code>. These entries currently have no Native implementation. Their registry files are editable import wrappers; the implementation stays in the pinned package.</p>
+<p>Interactive and agent-kit components live in the unified <code>catalog/components.json</code>. For example, install an import wrapper with <code>npx yogurt add task-list --target web</code>, or import directly from <code>@openboa/yogurt</code> / <code>@openboa/yogurt/agent-kit</code>. Their registry files are editable import wrappers; the implementation stays in the pinned package.</p>
+<h3>Show autonomous work</h3>
+<p>Follow <a href="../DESIGN.md#autonomous-work">Autonomous work</a> and choose a <a href="#workspace-patterns">workspace pattern</a>. Keep agent selection tied to their work. Offer direct edits on the object and exclude chat screens and composers from all routes. For a live overview with actual transfers, mount this example inside <code>Yogurt</code> with the combined stylesheet. The host supplies the current nodes, active edges and a newest-first list of immutable observations. Keep the newest slot mounted as the stream advances. Freeze the displayed snapshot while someone reads or focuses an event. Open evidence by event ID.</p>
+<pre><code class="language-tsx">import { type ComponentProps, useRef, useState } from &quot;react&quot;;
+import { AgentMesh, type AgentPulseProps, WorkEvent } from &quot;@openboa/yogurt/agent-kit&quot;;
+
+type LogRow = Required&lt;Pick&lt;ComponentProps&lt;typeof WorkEvent&gt;, &quot;event&quot; | &quot;actor&quot;&gt;&gt;;
+
+export function WorkOverview({
+  nodes, edges, rows, openAgentWork, openEvidence,
+}: Pick&lt;AgentPulseProps, &quot;nodes&quot; | &quot;edges&quot;&gt; &amp; {
+  rows: readonly LogRow[];
+  openAgentWork: (agentId: string) =&gt; void;
+  openEvidence: (eventId: string) =&gt; void;
+}) {
+  const [reading, setReading] = useState&lt;readonly LogRow[]&gt;();
+  const hovering = useRef(false);
+  const hold = () =&gt; setReading(current =&gt; current ?? rows);
+  return (
+    &lt;&gt;
+      &lt;AgentMesh variant=&quot;pulse&quot; nodes={nodes} edges={edges} onOpenNode={openAgentWork} /&gt;
+      &lt;div role=&quot;log&quot; aria-label=&quot;Recent work&quot; aria-live=&quot;off&quot;
+        onPointerEnter={e =&gt; {
+          if (e.pointerType !== &quot;mouse&quot;) return;
+          hovering.current = true;
+          hold();
+        }}
+        onPointerLeave={e =&gt; {
+          if (e.pointerType !== &quot;mouse&quot;) return;
+          hovering.current = false;
+          if (!e.currentTarget.matches(&quot;:focus-within&quot;)) setReading(undefined);
+        }}
+        onFocus={hold}
+        onBlur={e =&gt; {
+          if (!e.currentTarget.contains(e.relatedTarget) &amp;&amp; !hovering.current)
+            setReading(undefined);
+        }}
+      &gt;
+        {(reading ?? rows).map(({ event, actor }, position) =&gt; (
+          &lt;WorkEvent key={position === 0 ? &quot;latest&quot; : `event:${event.id}`}
+            variant=&quot;log&quot; event={event} actor={actor} onOpen={openEvidence} /&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/&gt;
+  );
+}
+</code></pre>
+<p>Use the same name and avatar for a node and its event’s <code>actor</code>. Set <code>active</code> on each edge for the duration of its observed transfer. Keep a lone worker’s result readable without a network. If observations are unavailable, show the missing source and a recovery path in place of the live view.</p>
+<p>For individual imports, resolve <code>agent-mesh</code> and <code>execution-timeline</code> with the installed plugin. Check that your pin exposes the variants before using them. Displaying activity requires no agent bridge.</p>
 <h3>Control sizes and action shapes</h3>
-<p>Web <code>Button</code>, <code>TextField</code> and <code>SearchField</code> accept the same size names: <code>compact</code>, <code>regular</code>, <code>comfortable</code>, <code>touch</code> and <code>spacious</code>, corresponding to 32, 36, 40, 44 and 48 px with 9 px control corners. Use <code>size</code> or <code>controlSize</code> for the same visual choices on <code>Select</code>. Regular is the default. Choose the size for the context and provide at least a 44 px target for touch. Buttons support <code>shape=&quot;rounded&quot;</code> and <code>shape=&quot;pill&quot;</code>; filled, soft and quiet describe emphasis rather than size. The component guide demonstrates each option.</p>
-<p><code>CopyButton</code> is exported from the package root; specialized motion demos remain under <code>@openboa/yogurt/motion-patterns</code>.</p>
-<p>Web cards accept <code>density=&quot;compact&quot;</code>, <code>&quot;regular&quot;</code> or <code>&quot;spacious&quot;</code>. The insets are 14, 18 and 24 px, with a shared 16 px panel corner. Choose the inset for the content and surrounding space; a density does not change the card&#39;s purpose or action.</p>
-<p>An <code>AgentAvatar</code> uses the host’s <code>ready</code>, <code>thinking</code>, <code>working</code>, <code>waiting</code>, <code>blocked</code> or <code>done</code> state. Pass the state to roster and conversation components through <code>AgentSummary</code>. Keep a readable status label next to active work, and use <code>animated={false}</code> for archived portraits outside the Message component. Message keeps its portraits still by default. AgentAvatar follows the system motion preference and uses a still version of the current expression when motion is reduced. <a href="#motion">Motion and component behavior</a></p>
-<h2>Zig and Vercel Native SDK</h2>
-<p>The same ID installs an editable markup template, a Zig source entry, the shared theme, English words and Rethink Sans. The installer writes under <code>src/yogurt</code>. Use the installed template from your Native view.</p>
-<pre><code class="language-sh">npx yogurt add button --target native
-npx yogurt add switch --target native
-</code></pre>
-<pre><code class="language-xml">&lt;import src=&quot;yogurt/items/button.native&quot;/&gt;
-&lt;column gap=&quot;8&quot;&gt;
-  &lt;use template=&quot;yg-button&quot; label=&quot;Save view&quot;/&gt;
-&lt;/column&gt;
-</code></pre>
-<p>Include <code>@import(&quot;yogurt/button.zig&quot;).file</code> in <code>UiApp.Options.markup.sources</code>. The template emits <code>activate</code>. The host&#39;s typed <code>Msg</code> and <code>update</code> own the result. The <a href="../examples/native-ui/README.md">runnable native example</a> registers the font, installs the theme and shows the complete initialization. Collections, receipt IDs and chart observations come from the host. ProjectMark, AgentAvatar and Gaze install the original artwork. Call <code>art.register(fx, id, .kai_ready)</code> for a static pose. <a href="../packages/native/README.md#agent-presence">Drive the same six presence states in Zig</a>. The chart template accepts a contiguous series. For missing observations, supply separate contiguous runs and the accessible reading table. <a href="#sdk-evidence">Per-target evidence</a></p>
+<p>Web <code>Button</code>, <code>TextField</code> and <code>SearchField</code> accept the same size names: <code>compact</code>, <code>regular</code>, <code>comfortable</code>, <code>spacious</code> and <code>touch</code>, corresponding to 24, 28, 32, 44 and 44 px on a fine pointer at default density. Use <code>controlSize</code> for the same visual choices on <code>Select</code>; its native <code>size</code> attribute retains its HTML meaning. Regular is the default. Align the control boxes and measure their visible faces separately. In standard contrast, the five button faces measure 20, 24, 28, 36 and 36 px on a fine pointer. Touch targets stay at least 44 px tall with 28, 32, 36, 36 and 36 px faces. A wrapped label can grow the button. Keep focus and hit testing on the entire box. Buttons support <code>shape=&quot;rounded&quot;</code> and <code>shape=&quot;pill&quot;</code>; filled, soft and quiet describe emphasis rather than size. The component guide demonstrates each option.</p>
+<p>The default <code>Tabs</code> presentation uses a solid rectangular selection with a 2 px corner on a 4 px rail. The existing <code>presentation=&quot;pill&quot;</code> value selects this same treatment. The underline and dock presentations keep their own navigation behavior.</p>
+<p>Use the <a href="component-composition.md">selection index</a> for the installable ID. The public entry may include several exports. For example, install <code>accordion</code> for either Accordion or DisclosureRow. The <a href="../catalog/motion.json">motion catalog</a> describes behavior under the same ID.</p>
+<p>Card density controls the inset. Resolve the <a href="design-system-rules.md#interface-geometry">card roles</a> in the active density and material. Keep the same card shape when its content becomes more compact.</p>
+<p>An <code>AgentAvatar</code> uses the host’s <code>ready</code>, <code>thinking</code>, <code>working</code>, <code>waiting</code>, <code>blocked</code> or <code>done</code> state. Pass the state to <code>AgentWorkspace</code> through <code>AgentSummary</code>. Keep a readable status label next to active work and use <code>animated={false}</code> for archived portraits. AgentAvatar follows the system motion preference and uses a still version of the current expression when motion is reduced. <a href="#motion">Motion and component behavior</a></p>
 <h2>Brand, words and tokens</h2>
 <div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
 <thead>
@@ -151,7 +282,7 @@ npx yogurt add switch --target native
 <tr>
 <td>Approved product language and repository descriptions</td>
 <td><a href="../content/terms.json">Terms</a></td>
-<td><code>@openboa/yogurt/terms</code>, React <code>words</code>, Zig <code>words.zig</code></td>
+<td><code>@openboa/yogurt/terms</code>, React <code>words</code></td>
 </tr>
 <tr>
 <td>Numbered colors, one type family, size and spacing primitives</td>
@@ -161,7 +292,7 @@ npx yogurt add switch --target native
 <tr>
 <td>Paired light/dark surface and action roles, dimensions and motion</td>
 <td><a href="../tokens/ui.json">UI bindings</a></td>
-<td><code>@openboa/yogurt/tokens</code>, generated CSS and Zig</td>
+<td><code>@openboa/yogurt/tokens</code>, generated CSS</td>
 </tr>
 <tr>
 <td>Names, purpose and recipes</td>
@@ -170,8 +301,8 @@ npx yogurt add switch --target native
 </tr>
 </tbody></table></div>
 <p>Keep all colors on the same numbered palette. Neutral is the approved default. Paper shifts the surroundings warmer and Mist cooler. All three preserve the primary action role and brand master. Shared dimensions are generated from the UI bindings; use the component&#39;s documented roles rather than local copies of measurements. A new role needs a real use and a legible light/dark pair. Add it here and regenerate both targets. <a href="design-system-rules.md#one-source-for-ui">Shared token rules</a></p>
-<p>The web Button, Checkbox, RadioGroup, Switch, TextField, SearchField, Textarea, SegmentedControl, Tabs, Toggle, ToggleGroup, Dialog, Sheet, Drawer, Popover, Accordion, Progress, SplitTextField and Rating use the UI SDK behavior runtime with Yogurt&#39;s own presentation. An application that explicitly connects an agent must resolve its bridge and these controls to the same installed UI SDK core. Yogurt does not start a bridge or grant actions by rendering a component. The host owns access and effects. Other entries continue to use their existing behavior implementations while replacement is in progress. The built package retains third-party notices.</p>
-<p>Web ActionMenu uses shared inline popup and button behaviors with a Yogurt keyboard adapter. Web Tooltip uses shared inline popup state with a Yogurt activation adapter. Web InputOTP uses shared input behavior with an explicit secret mark and retains the Yogurt numeric and cursor adapter. NumericSpinner uses shared buttons with the existing Yogurt quantity adapter. InputGroup uses shared input behavior for text-like fields and retains a native adapter for specialized input types. Complete shared menu, tooltip, one-time-code and numeric behaviors and specialized input integration remain in progress.</p>
+<p>Web controls share the <code>@ui-sdk/react</code> behavior runtime and Yogurt presentation. Use <a href="../catalog/components.json">catalog entries</a> to resolve their public imports. An application that explicitly connects an agent must resolve its bridge and these controls to the same installed UI SDK core. Yogurt does not start a bridge or grant actions by rendering a component. The host owns access and effects. The built package retains third-party notices.</p>
+<p>Web ActionMenu uses shared inline popup and button behaviors with a Yogurt keyboard adapter. Web Tooltip uses shared inline popup state with a Yogurt activation adapter. InputOTP uses the SDK’s OTP input with a secret mark and Yogurt’s slot appearance.</p>
 <h3>Connect an agent to web controls</h3>
 <p>Create a bridge only in the browser, when the host has decided who can receive its results. The action policy is required. This example refuses every action until the host supplies its own policy.</p>
 <pre><code class="language-tsx">import { createYogurtAgent } from &quot;@openboa/yogurt/agent&quot;;
@@ -179,10 +310,10 @@ npx yogurt add switch --target native
 const agent = createYogurtAgent({ allow: () =&gt; false });
 const controls = agent.snapshot();
 </code></pre>
-<p>The action policy controls requested changes; it does not filter snapshots or queries. The host must choose what information is exposed and handle any confirmation marks. An action&#39;s result does not authorize or confirm a product operation. A successful request (<code>ok: true</code>) can contain a refused step (<code>result: false</code>); inspect each returned step and the observed host state, including partial results, before reporting an outcome. Importing the entry does not create a bridge or register browser tools. Native agent integration is not supplied by this Web entry.</p>
+<p>The action policy controls requested changes; it does not filter snapshots or queries. The host must choose what information is exposed and handle any confirmation marks. An action&#39;s result does not authorize or confirm a product operation. A successful request (<code>ok: true</code>) can contain a refused step (<code>result: false</code>); inspect each returned step and the observed host state, including partial results, before reporting an outcome. Importing the entry does not create a bridge or register browser tools.</p>
 <h2>Check a consuming project</h2>
 <p>Follow the <a href="#design-system-rules">design system rules</a> for mandatory reuse, project composition and promotion of shared patterns.</p>
-<p>Commit a <code>yogurt.config.json</code> in the project and run <code>yogurt check</code> in its CI. A mixed host can declare <code>{&quot;surfaces&quot;:{&quot;site&quot;:{&quot;target&quot;:&quot;web&quot;,&quot;root&quot;:&quot;apps/site/src&quot;},&quot;app&quot;:{&quot;target&quot;:&quot;native&quot;,&quot;root&quot;:&quot;apps/app/src&quot;}},&quot;version&quot;:&quot;0.1.0-local.16&quot;}</code>. The command reads only declared presentation directories, checks for the corresponding adapter, known imports and numbered colors, and reports direct vendor imports, literal color declarations and other typefaces with a source location. It leaves the source untouched. Review copy meaning, interaction and product-specific outcomes in the host fixture.</p>
+<p>Commit a <code>yogurt.config.json</code> in the project and run <code>yogurt check</code> in its CI. A mixed host can declare <code>{&quot;surfaces&quot;:{&quot;site&quot;:{&quot;target&quot;:&quot;web&quot;,&quot;root&quot;:&quot;apps/site/src&quot;},&quot;app&quot;:{&quot;target&quot;:&quot;web&quot;,&quot;root&quot;:&quot;apps/app/src&quot;}}}</code>. To check an exact release, set the optional <code>version</code> field to the reviewed SDK version in the project lockfile. The command reads only declared presentation directories, checks for the corresponding adapter, known imports and numbered colors, and reports direct vendor imports, literal color declarations and other typefaces with a source location. It leaves the source untouched. Open the actual target to review copy, hierarchy and density at normal and narrow sizes. Operate the primary action and one recovery path by keyboard and pointer where supported. Record the observed result, including focus return and motion that affects the task.</p>
 <h2>Editable blocks</h2>
 <p>A block is an optional preset for a recurring composition. Install or adapt one when it fits, or assemble a project view from the same tokens and components. The resulting source lives in the consuming project. Its types and component imports come from the installed Yogurt pin.</p>
 <div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
@@ -193,6 +324,14 @@ const controls = agent.snapshot();
 </tr>
 </thead>
 <tbody><tr>
+<td><a href="../registry/agent-workspace.json">Agent workspace</a></td>
+<td>Supply an overview and open a selected agent’s work with <code>renderWork</code>. Return by clearing the selected ID.</td>
+</tr>
+<tr>
+<td><a href="../registry/project-workspace.json">Project workspace</a></td>
+<td>Use <code>renderWork</code> for the project’s current work. Keep source selection and draft edits scoped to that project.</td>
+</tr>
+<tr>
 <td><a href="../registry/project-settings.json">Project settings</a></td>
 <td>Bind saved and draft preferences. Saving sends the edited value. Discard restores the saved value. Pending and error come from the project.</td>
 </tr>
@@ -206,27 +345,27 @@ const controls = agent.snapshot();
 </tr>
 <tr>
 <td><a href="../registry/work-direction.json">Work direction</a></td>
-<td>Bind the object, observed revision and draft. Keep inferred scope and exclusions separate. Preserve edits when the revision changes.</td>
+<td>Bind the selected object, field, revision and draft. Show the host’s proposed scope and exclusions. Recheck the revision before saving.</td>
 </tr>
 </tbody></table></div>
-<pre><code class="language-sh">npx yogurt add project-settings --target web
-npx yogurt add project-settings --target native
+<pre><code class="language-sh">npx yogurt add agent-workspace --target web
 </code></pre>
-<p>Web writes the editable component under <code>src/components/blocks</code>. The matching shadcn registry item is <code>registry/project-settings.json</code>. Native installs the composition and its shared markup under <code>src/yogurt/items</code>. Register <code>@import(&quot;yogurt/project-settings.zig&quot;).sources</code> and use <code>&lt;use template=&quot;yg-project-settings&quot;/&gt;</code>. The installed markup names each host field and typed message. The host binds persistence, filtering, permission checks, receipt lookup and sending as appropriate. Reinstalling the same entry preserves your edits.</p>
-<p><a href="#workspace-patterns">Workspace patterns</a> adds eight blocks for the agent profile and roster, project home and access, artifact library, attention inbox, operations and run history. Install any of their IDs on either target. The consumer connects its own authorized models, preview media and service actions.</p>
+<p>When migrating an older copy, replace <code>conversation-panel</code> with <code>work-direction</code>. Give each edit an object ID, a revision and a host save callback. Change <code>renderConversation</code> to <code>renderWork</code> in the agent workspace and remove chat props from the project workspace. Keep historical records in the host and link relevant evidence to the work. Existing copied files remain in the consuming project until its owner migrates them.</p>
+<p>Web writes the editable component under <code>src/components/blocks</code>. The matching shadcn registry item is <code>registry/agent-workspace.json</code>. The host binds persistence, filtering, permission checks, edits and receipt lookup. Reinstalling the same entry preserves your edits.</p>
+<p>See the <a href="component-composition.md#editable-screen-recipes">editable recipes</a> for other tasks and <a href="#workspace-patterns">workspace patterns</a> for their host responsibilities. Install the Web entry for the current SDK. The consumer connects its authorized data, preview media and service actions.</p>
 <p><a href="#sidebar">Compose a project sidebar</a> from shared navigation parts.</p>
-<h2>Controls with unified cross-engine presentation</h2>
-<p>Web <code>Select</code> and <code>Popover</code> use unified <code>@ui-sdk/react</code> primitives across Chromium and WebKit with Yogurt&#39;s Warm Neutral surfaces, 12 px menu corners, tokenized borders and full keyboard and pointer parity. Native hosts can use <code>yg-select-picker</code> with an expanded flag, selected menu items and an explicit dismiss handler.</p>
-<p>Web <code>Calendar</code> accepts local <code>YYYY-MM-DD</code> values, including optional minimum and maximum. Native installs <code>models/calendar.zig</code> alongside it. Use <code>Month.init(year, month)</code>, <code>offset(delta)</code> and <code>days(selected, earliest, latest)</code> to populate the view. Numeric keys use <code>YYYYMMDD</code>. Empty cells have distinct disabled IDs.</p>
+<h2>Controls with platform-specific presentation</h2>
+<p>Select uses a real form field. Chrome 157 and macOS WKWebView 27 render its anchored option list with Yogurt’s colors, type and dimensions. Engines without customizable select support use their system picker. Multiple and list-style selects keep platform listbox semantics.</p>
+<p>Web Calendar accepts local <code>YYYY-MM-DD</code> values, including optional minimum and maximum.</p>
+<p>Use <a href="component-composition.md#input-and-settings">InputOTP</a> for one short verification code. The host owns verification and recovery.</p>
 <p><a href="#sdk-evidence">Verification</a></p>
-<h2>Agent variants</h2>
-<p>Choose a stable variant ID and an optional shared color token. The default fill comes from the original silhouette. Use the app&#39;s agent name as the accessible label when available. The behavior works through the same avatar component as Kai and Sol. Use <code>getAgentFamily()</code> from the same entry point to list registered variants and color tokens.</p>
+<h2>Living culture avatars</h2>
+<p>Pass a deterministic host seed (or explicit <code>form</code> and <code>pigment</code>) to <code>AgentAvatar</code> (<code>LivingCultureAvatar</code>). Every worker resolves cleanly onto the unnamed 12×8 matrix (12 sculptural organic forms × 8 matte mineral pigments = 96 identities) with 120fps soft-body physics, permanent solid silhouettes, and optical peripheral props across six causal states. Use <code>getAgentFamily()</code> from the same entry point to inspect all 96 combinations.</p>
 <pre><code class="language-tsx">import { AgentAvatar } from &quot;@openboa/yogurt/agent-avatar&quot;;
 
-&lt;AgentAvatar agent=&quot;round-star-right&quot; state=&quot;thinking&quot; size={24} color=&quot;blue.300&quot; /&gt;
+&lt;AgentAvatar agent=&quot;pear-ochre&quot; state=&quot;thinking&quot; size={48} trackCursor /&gt;
 </code></pre>
-<p>For the Native canvas, after installing <code>agent-avatar</code>, use <code>Playback.initVariant(.round_star_right, 24, .thinking, now_ms)</code>. Set <code>playback.color = .blue_300</code> to use the same token. Keep the <code>Playback</code> instance per avatar, and pass the current host state and reduced-motion preference to its drawing call.</p>
-<p><a href="../agents.html">Agent family gallery</a> · <a href="motion.md#agent-family">Motion</a></p>
+<p><a href="../agents.html">Living culture gallery</a> · <a href="motion.md#living-culture-soft-body-physics--optical-peripheral-props-128-matrix">Motion</a></p>
 <footer><a href="using-yogurt.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="component-library"><a class="return" href="#overview">All design records</a><h1>Component library · local implementation, revision 1</h1>
 <p>The owner selected the first-four proportions and asked to carry the design through the entire <a href="#families">component inventory</a>, with OpenBoa&#39;s color and geometry tokens. This accepts the visual basis and authorizes a local SDK and gallery. New variants are locally implemented design choices available for inspection. Publication and adoption belong to the owner and consuming products.</p>
@@ -254,7 +393,7 @@ npx yogurt add project-settings --target native
 <td>0fa8591537c90fa1f0f3c2b1a3694111219f2a73425efee005b9d716229abffa</td>
 </tr>
 </tbody></table></div>
-<p>The <code>0.2.0</code> foundation rebuild standardizes web interactive controls on <code>@ui-sdk/react</code> headless primitives and five CSS <code>@layer</code> buckets (<code>yg.tokens</code>, <code>yg.base</code>, <code>yg.components</code>, <code>yg.patterns</code>, <code>yg.utilities</code>), bound to Warm Neutral surfaces (<code>#FAF9F7</code>/<code>#F3F2EF</code>/<code>#FCFBFA</code> light, <code>#161513</code>/<code>#1D1C19</code>/<code>#24221F</code> dark), Warm Ink monochrome controls, Ink Blue brand/focus accents, Soft-Precision geometry (<code>9px</code>/<code>12px</code>/<code>16px</code>/<code>999px</code>; <code>32px</code>/<code>36px</code>/<code>40px</code>/<code>44px</code>), five motion roles (<code>press</code>, <code>indicator</code>, <code>layer</code>, <code>expand</code>, <code>settle</code>), unified <code>Select</code> and <code>Popover</code>, and the curated 87-component catalog.</p>
+<p>The <code>0.2.0</code> foundation rebuild standardizes web interactive controls on <code>@ui-sdk/react</code> headless primitives and pure Yogurt CSS inside five <code>@layer</code> buckets (<code>yg.tokens</code>, <code>yg.base</code>, <code>yg.components</code>, <code>yg.patterns</code>, <code>yg.utilities</code>), bound to Warm Neutral surfaces, Warm Ink monochrome controls, Ink Blue brand/focus accents, and Soft-Precision geometry (<code>9px</code>/<code>12px</code>/<code>16px</code>/<code>999px</code>; <code>32px</code>/<code>36px</code>/<code>40px</code>/<code>44px</code>).</p>
 <h2>Scope and evidence</h2>
 <div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
 <thead>
@@ -289,6 +428,12 @@ npx yogurt add project-settings --target native
 </tr>
 </tbody></table></div>
 <p>Data comes from the consumer. Display and dismissal generate no external effects. An explicit command invokes only the supplied callback. A composition retains the host&#39;s original ID, current revision and response generation. Keep the saved-view study, stable catalog IDs and prior standalone kit working. Verification belongs in <a href="#sdk-evidence">the local evidence record</a>.</p>
+<h3>Native code field focus and shared source checks</h3>
+<p>Keep the six-cell Native code field borderless on pointer and keyboard focus, with only the first cell filled while the field is empty and focused, restoring its resting fill on blur. Keep its public entry, accessible label and digit editing contract. Verify click, Tab and typing in the running guide using the installed control. The Required CI aggregate must fail when Shared UI sources fails, is skipped or is cancelled.</p>
+<p>Yogurt supplies the typed OTP, tokens and installer. The consumer owns the Native SDK pin, Zig build graph and release workflow. The OTP requires an SDK with the empty focus cell paint capability and reports the missing capability at compile time.</p>
+<p>The macOS OTP consumer declares the exact Native CLI version and source patch in its own package manager lock. The package manager materializes that SDK during dependency installation. The app&#39;s Zig dependency points to the installed framework. The same SDK is used for standard Native development, build and packaging commands. None of those commands uses Yogurt to replace the SDK dependency or alter the app&#39;s manifest.</p>
+<p>Required CI exercises a fresh package install, the typed OTP in a running development app, and a packaged app built with the app-owned Zig dependency. Focus verification compares the resting, click, Tab and blur captures. Verify that the app&#39;s declared SDK dependency and its source files stay unchanged during the build, and that the Yogurt archive contains the component and its tokens.</p>
+<p>The packaged Native guide links to an immutable revision of the app-owned OTP SDK setup and gives a runnable first-install example. The consumer check executes that setup from the packed guide in a fresh directory, then verifies the standard Native development and release paths. The application owns the downloaded pin and the resulting SDK.</p>
 <h3>Select when open</h3>
 <p>The owner reported that the opened Select looks out of place. Apply requirements 1–3 and 6 to the option list in the web SDK, component gallery and brand guide. Align option text to the field value, match the field width, and leave a 4 px gap. Use an opaque material surface, a quiet active row and a trailing ink-blue check for the current value. Keep the field and rows at least 44 px tall on touch screens. The list can open above a field near the bottom of a viewport and scroll through longer choices.</p>
 <p>Keep the existing select element and its form contract. Opening, navigating and canceling preserve the committed value. Choosing an enabled option updates the consumer. Exercise pointer, keyboard, disabled options, form reset, light and dark materials, and mobile width in the built distribution.</p>
@@ -468,6 +613,41 @@ npx yogurt add project-settings --target native
 <p>The Native HoverCard keeps its trigger reachable when expanded. Anchor the content below the trigger and route outside dismissal through the existing toggle message. Verify that the trigger can open and close the card.</p>
 <footer><a href="engineering/controls/component-library/spec.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="sdk-evidence"><a class="return" href="#overview">All design records</a><h1>Local SDK verification</h1>
+<h2>Web 2.0 control and motion review</h2>
+<p>The package built from <code>d9b34699</code> was installed offline and exercised through the public React exports and stylesheet. The following observations cover the <a href="#motion">web motion rules</a> on that revision.</p>
+<div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Target</th>
+<th>Interaction and observation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Chrome gallery</td>
+<td>Rendered 94 components and 14 editable blocks at 820 px in both appearances, 320 px in light and 390 px in dark. The two narrow runs used touch and reduced motion. None of the 432 renders overflowed the page horizontally.</td>
+</tr>
+<tr>
+<td>Tabs and menus</td>
+<td>Reversed the selected tab, opened both action menu presentations and selected a different option. The marker followed the last input. Incoming letters resolved in place, with a stable check mark and trigger. A second panel with the same background left the gap between lines clear.</td>
+</tr>
+<tr>
+<td>Interrupted motion</td>
+<td>Navigating while a disclosure was opening released the temporary glyph ranges. The fallback viewport wipe committed overlapping requests in order and removed the last canvas, including when the motion preference changed.</td>
+</tr>
+<tr>
+<td>WebKit</td>
+<td>Exercised direct OTP input, focus, confirmation and reversal. Selecting or dismissing a dropdown returned focus. Both checks also covered reduced motion.</td>
+</tr>
+<tr>
+<td>macOS WKWebView fixture</td>
+<td>Entered an OTP digit, toggled a switch and checkbox, changed a radio selection and reversed the toggles in both appearances. The OTP retained focus and the switch mask returned to its initial position.</td>
+</tr>
+</tbody></table></div>
+<p>Run <code>npm run verify:all</code> for the repository suite. For the WebKit checks, run <code>node checks/web-otp-motion.cjs webkit</code> and <code>node checks/web-spring-dropdown-motion.cjs webkit</code> after building the galleries. Consumer adoption and native controls require their own observations.</p>
+<h2>Native code field focus and shared source checks</h2>
+<p>In the running macOS guide, clicking the installed code field and returning to it with Shift+Tab reproduced the SDK focus ring around all six cells. The public typed renderer now makes that ring transparent for the OTP alone. A fresh guide build accepted pointer focus and keyboard traversal, and typing a digit after returning to the field advanced the active cell without drawing an outer box. With the patched SDK, an empty field uses the pressed-surface fill on the first cell when focused. The other five cells use their resting fill.</p>
+<p>The existing shared source suite passed locally. The Required CI shell step accepted a successful Shared UI sources result and rejected failure, cancellation and skip. This check covers the aggregate logic locally. Native focus was exercised separately in the running app.</p>
+<p>The consumer check installs its locked Native SDK before starting the standard Native toolchain. It exercises the same OTP interaction in development and in the macOS package, compares the declared Zig manifest before and after each build, and checks that the installed SDK sources stay byte-identical. The packaged Yogurt archive supplies the OTP view and tokens.</p>
 <h2>Shared UI sources</h2>
 <p>In an isolated checkout fixture, changing <code>card-inset-regular</code> from 18 to 21 changed the rendered SDK Card&#39;s computed padding from 18 px to 21 px in a browser fixture using the guide&#39;s Vite configuration and changed the generated Native card&#39;s default padding to 21. The design source in the working checkout retains 18.</p>
 <p>With the original values, all 125 control templates and 14 recipe templates generated byte-for-byte identical public markup. The Native guide prepared its 139 specimens from those installed files. Its build and 14 Native tests passed. The packed SDK installer and the agent lookup agreed on all nine default typed Native views, including <code>codeView</code> for OTP and <code>ratingView</code> for rating. This check covers component ownership and installation. Native visual focus behavior needs a separate interaction observation.</p>
@@ -627,7 +807,7 @@ npx yogurt add project-settings --target native
 </tbody></table></div>
 <p><a href="engineering/controls/component-library/evidence/avatar-turn-left.png">Working left turn</a> · <a href="engineering/controls/component-library/evidence/avatar-turn-right.png">Working right turn</a> · <a href="engineering/controls/component-library/evidence/avatar-attentive-eyes.png">Waiting</a> · <a href="engineering/controls/component-library/evidence/avatar-completion-nod.png">Finished nod</a></p>
 <h2>0.1.0-local.9 · distinct and longer state gestures</h2>
-<p><a href="engineering/controls/component-library/spec.md#revision-6-follow-up--longer-state-performances">Performance specification</a> · <a href="motion.md#eye-and-body-motion">Timings and gestures</a></p>
+<p><a href="engineering/controls/component-library/spec.md#revision-6-follow-up--longer-state-performances">Performance specification</a> · <a href="motion.md#living-culture-soft-body-physics--optical-peripheral-props-128-matrix">Timings and gestures</a></p>
 <div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
 <thead>
 <tr>
@@ -650,7 +830,7 @@ npx yogurt add project-settings --target native
 </tbody></table></div>
 <p><a href="engineering/controls/component-library/evidence/avatar-state-thinking.png">Thinking</a> · <a href="engineering/controls/component-library/evidence/avatar-state-waiting.png">Waiting</a> · <a href="engineering/controls/component-library/evidence/avatar-state-blocked.png">Blocked on narrow dark</a> · <a href="engineering/controls/component-library/evidence/avatar-state-finished.png">Finished</a></p>
 <h2>0.1.0-local.8 · eye and body motion</h2>
-<p><a href="engineering/controls/component-library/spec.md#eye-and-body-acting--local-follow-up-revision-6">Specification revision 6</a> · <a href="../assets/agents/avatar-motion.json">Authored avatar clips</a></p>
+<p><a href="engineering/controls/component-library/spec.md#eye-and-body-acting--local-follow-up-revision-6">Specification revision 6</a> · <a href="../assets/agents/presence-motion.json">Causal presence vocabulary</a></p>
 <div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
 <thead>
 <tr>
@@ -804,7 +984,7 @@ npx yogurt add project-settings --target native
 </tr>
 </tbody></table></div>
 <p><a href="engineering/controls/component-library/evidence/select-light.png">Select in light</a> · <a href="engineering/controls/component-library/evidence/select-dark.png">Select in dark</a> · <a href="engineering/controls/component-library/evidence/select-touch.png">Touch-sized Select</a> · <a href="engineering/controls/component-library/evidence/calendar.png">Calendar</a></p>
-<p>From the kit root, run <code>npm ci</code>, <code>npm run build</code>, <code>npm run gallery</code>, <code>npm run check:ui</code> and <code>npm run check:web</code>. The browser checks use installed Chrome by default. The <a href="#using-yogurt">installation guide</a> documents the public entry points and the <a href="../examples/native-ui/README.md">Zig example</a> describes the native test host.</p>
+<p>From the kit root, run <code>npm ci</code>, <code>npm run build</code>, <code>npm run gallery</code>, <code>npm run check:ui</code> and <code>npm run check:web</code>. The browser checks use installed Chrome by default. The <a href="#using-yogurt">installation guide</a> documents the public entry points and the retired Zig example (<code>examples/native-ui/README.md</code>) previously described the native test host.</p>
 <h2>0.1.0-local.1 · initial SDK</h2>
 <p>Candidate <code>@openboa/yogurt@0.1.0-local.1</code>, 20 November 2026. The <a href="#component-library">implementation spec</a> records the owner-approved starting point. This record describes local consumption and the named runtimes.</p>
 <div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
@@ -842,7 +1022,7 @@ npx yogurt add project-settings --target native
 <h3>Initial SDK captures</h3>
 <p><a href="engineering/controls/component-library/evidence/web-light.png">Browser gallery</a> · <a href="engineering/controls/component-library/evidence/web-mobile.png">Narrow gallery</a> · <a href="engineering/controls/component-library/evidence/native-light.png">Zig saved view on light</a> · <a href="engineering/controls/component-library/evidence/native-dark.png">Zig saved view on dark</a></p>
 <p>The native PNGs use the SDK’s reference rendering of the running Metal window’s canvas. The named widget actions and values came from the running app. A typed construction check covers the rest of the Native catalog. Device accessibility, full interaction parity for individual complex controls, iOS, Android, Windows, Linux and comparative performance require their own target observations. A product owns live receipts, permissions, image registration and business effects. The receipts and records in the gallery are local examples.</p>
-<p>Run <code>npm ci &amp;&amp; npm run build &amp;&amp; npm run check:ui &amp;&amp; npm run gallery</code>. The <a href="../examples/native-ui/README.md">Zig example</a> includes the native host and the command for the full template check. The <a href="#using-yogurt">installation guide</a> describes the local tarball, registry and project CI check.</p>
+<p>Run <code>npm ci &amp;&amp; npm run build &amp;&amp; npm run check:ui &amp;&amp; npm run gallery</code>. The retired Zig example (<code>examples/native-ui/README.md</code>) previously included the native host and the command for the full template check. The <a href="#using-yogurt">installation guide</a> describes the local tarball, registry and project CI check.</p>
 <footer><a href="engineering/controls/component-library/verification.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="first-four"><a class="return" href="#overview">All design records</a><h1>Four controls in one saved view</h1>
 <p>The owner selected the 8 px shape and approved extending this review. The <a href="#component-library">component library record</a> pins the four reviewed source digests. The comparison below preserves the original trial.</p>
@@ -957,8 +1137,8 @@ npx yogurt add project-settings --target native
 <p>The first visual decision remains the button corner. Consumer installation and Vercel Native SDK qualification follow acceptance of the relevant spec.</p>
 <footer><a href="engineering/controls/first-four/README.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="direction"><a class="return" href="#overview">All design records</a><h1>OpenBoa product art direction</h1>
-<p>The <a href="engineering/quality/motion-foundation-replacement/spec.md">component foundation replacement</a> and <a href="../components.html">live library</a> apply this direction to product work. Web and native availability are qualified separately while the replacement is in progress.</p>
-<p>Design revision 2. The system should feel clear enough to use at once and human enough to remember. Someone reviewing a decision should see what is at stake before they notice the styling. The character can have the opposite role in an agent roster, where recognizing an individual is the job. <a href="../index.html">Company guide</a> · <a href="#U21A">Surface composition spec</a></p>
+<p>The <a href="engineering/quality/motion-foundation-replacement/spec.md">component foundation replacement</a> and <a href="../components.html">live library</a> apply this direction to product work. The guide uses the same React components that run in browsers and desktop WebViews.</p>
+<p>Use the <a href="design-system-rules.md#from-philosophy-to-ui-details">design hierarchy</a> to connect the <a href="engineering/foundations/yogurt-2-0-atelier/spec.md">Yogurt 2.0 specification</a> to a real screen. The system should feel clear enough to use at once and human enough to remember. Someone reviewing a decision should see what is at stake before they notice the styling. The character can have the opposite role in an agent roster, where recognizing an individual is the job. <a href="../index.html">Company guide</a> · <a href="#U21A">Surface composition spec</a></p>
 <h2>What carries the identity</h2>
 <div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
 <thead>
@@ -974,14 +1154,14 @@ npx yogurt add project-settings --target native
 <td>Hide the logo. The person should still find the object, its condition and the next step in reading order.</td>
 </tr>
 <tr>
-<td>Rounded geometry with a deliberate cut</td>
-<td>Keep the Upright 9 dimples for the company and a single fitted cut in the contour of a project or agent mark. Use the control&#39;s shared size and shape roles. Keep a 44 px minimum target for touch. The switch keeps a capsule track to convey thumb travel.</td>
-<td>The mark reads as a silhouette on either surface. An ordinary button should read immediately as a button.</td>
+<td>Shape follows use</td>
+<td>Keep the company and project silhouettes recognizable across their solid and geometric faces. Use the control&#39;s shared size and shape roles. Keep touch targets at least 44 px across. A switch has a round track to show where the thumb travels.</td>
+<td>Check both faces at working size. An ordinary button and the switch beside it should suggest different actions.</td>
 </tr>
 <tr>
 <td>One family, distinct voices at size</td>
-<td>Use Rethink Sans throughout. Action and row labels use 560, headings use 620, and supporting text uses 450. The outlined B2 company nameplate uses 760. Reading text is 16/24, interface body is 14/20, and action labels are 14/20. Editors use 15/22, compact actions use 13/18, and key metrics use 34/40 at weight 650. Use tabular figures where people compare values.</td>
-<td>Read an actual action label and its consequence together. The label is clear, the paragraph has breathing room, and numbers stay aligned while a result changes.</td>
+<td>Use the <a href="design-system-rules.md#typography">shared type roles</a> for headings, labels, body text and values. Use tabular figures where people compare values.</td>
+<td>Read an action and its consequence together. The label is clear, the paragraph has breathing room, and numbers stay aligned when the value changes.</td>
 </tr>
 <tr>
 <td>Color in small, intentional areas</td>
@@ -990,7 +1170,7 @@ npx yogurt add project-settings --target native
 </tr>
 <tr>
 <td>Space as grouping</td>
-<td>Use 4–6 px within a label group, 8–10 px between related controls, and 24 px between sections. Use a 16 px minimum inset in compact cards, 18 px in regular cards and 6 px inside anchored menus. Common action, field and choice rows align at 36 px. Grouped cards and composers use a 16 px corner, while menus use 12 px and large overlay surfaces use 20 px. Grouped card titles use 16/22, with a 4 px gap before their descriptions.</td>
+<td>Keep related labels, values and help close. Leave more room between tasks. Follow <a href="screen-composition.md#type-density-and-surfaces">spacing and control roles</a> and <a href="design-system-rules.md#interface-geometry">interface geometry</a> for the chosen density.</td>
 <td>A person can tell which help, error or action belongs to which item at 320 px and at increased text size.</td>
 </tr>
 <tr>
@@ -999,7 +1179,7 @@ npx yogurt add project-settings --target native
 <td>Watch the first frame, interrupt the movement and read the final state. With reduced motion, the same control and outcome remain apparent.</td>
 </tr>
 </tbody></table></div>
-<p>OpenBoa’s primary color is the Upright 9 symbol’s Ink blue, <code>slate.750</code> (#175174). Use neutral fills and ink for surfaces, routine hover, and selection containers. Use palette signals for data categories, measurable thresholds, and confirmed changes. When a major action needs brand emphasis, use Ink blue on paper and the contrast-tested lighter Slate role on ink. <a href="../tokens/brand.json">Token source</a> · <a href="../examples/signature/index.html">Signature study</a></p>
+<p>Follow the <a href="../catalog/brand.json">brand contract</a> for marks, color and voice. In 2.0, routine controls and focus rings stay neutral. Reserve the strongest action color for a commitment. Use the <a href="../tokens/ui.json">UI roles</a> for surfaces, states and data. The <a href="engineering/foundations/yogurt-1-0-architecture/spec.md">1.0 specification</a> records the earlier blue palette.</p>
 <h2>Three surfaces, three first reads</h2>
 <div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
 <thead>
@@ -1013,7 +1193,7 @@ npx yogurt add project-settings --target native
 <tbody><tr>
 <td>Company introduction</td>
 <td>“Every limit has a shelf life.”</td>
-<td>Place the B2 signature and give the headline a generous reading measure. Follow with the short About explanation.</td>
+<td>Place the B2 signature and give the headline a generous reading measure. Follow with the short Vision statement. Keep <strong>OpenBoa</strong> (<strong>Boa</strong> = <em>Business of Agents</em>) as the bridge from permanent purpose to current practice in approach and brand-origin copy.</td>
 <td>The wordplay and distinctive mark carry the character. <a href="../index.html#identity">Company copy</a></td>
 </tr>
 <tr>
@@ -1031,7 +1211,7 @@ npx yogurt add project-settings --target native
 </tbody></table></div>
 <p>A named agent can own the first reading position in a roster or transcript. Give it the established fitted silhouette, eyes and name, on a transparent surround. The contour and its cut stay visible at row size. The state text stays beside it. The rest of that screen follows the same type and spacing as a decision or record. <a href="#I06-design">Agent identity</a> · <a href="#I20-design">Agent response</a></p>
 <h2>How to review a new composition</h2>
-<p>Open the normal state, one difficult state and one narrow layout. Read them without the masthead, then without hue. Name the person’s task, the most important object or fact and the next available action. Restore the artwork and check that it identifies the right entity. Operate the control at normal speed before discussing its resting appearance. A visually plausible page can still present the wrong project, hide a consequence or celebrate an unknown result. <a href="#craft">Interaction quality</a> · <a href="#portfolio">Design records</a></p>
+<p>Apply the <a href="design-system-rules.md#ui-quality-criteria">UI quality criteria</a> to the normal state, one difficult state and one narrow layout. Read them without the masthead, then without hue. Name the person’s task, the most important object or fact and the next available action. Restore the artwork and check that it identifies the right entity. Operate the control at normal speed before discussing its resting appearance. A visually plausible page can still present the wrong project, hide a consequence or celebrate an unknown result. <a href="#craft">Interaction quality</a> · <a href="#portfolio">Design records</a></p>
 <footer><a href="design-direction.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="foundation"><a class="return" href="#overview">All design records</a><h1>The component foundation</h1>
 <p>Yogurt owns the public component names, behavior, token roles and guide examples. Web and <a href="#native-stack">Native</a> use separate renderers under the same component contract. Check <a href="#sdk-evidence">renderer evidence</a> for tested hosts and versions.</p>
@@ -1068,52 +1248,13 @@ npx yogurt add project-settings --target native
 </tbody></table></div>
 <p>Exercise the same labels, sizes, options and behaviors in each renderer. Check selection, alternate dismissal paths, focus return, event count, rapid reversal, reduced motion and clean unmount. <a href="#menu">Existing web specimen</a> · <a href="#craft">Component craft</a></p>
 <footer><a href="component-foundation.md">Canonical Markdown</a></footer></article>
-<article class="read" tabindex="-1" id="native-stack"><a class="return" href="#overview">All design records</a><h1>Default application stack</h1>
-<p>The <a href="../examples/native-ui/README.md">Zig example</a> consumes the installed button and switch, and registers Rethink Sans. <a href="#sdk-evidence">Current evidence</a></p>
-<p><strong>Platform decision.</strong> OpenBoa app clients use Vercel Native SDK (<code>vercel-labs/native</code>) as their default stack. Start the first app component in the native adapter. The website and browser documents use the web adapter in Next.js or Vite. An embedded WebView is a deliberately declared web surface inside a native app. <a href="https://github.com/vercel-labs/native">Upstream repository</a></p>
-<p>Native SDK compiles application logic and views into a native executable. Its model supports typed messages, state updates and effects. The SDK is experimental and its platform matrix describes different levels of support. The upstream release inspected for this design was v0.11.1. Record the exact supported release again when qualifying the first build. <a href="https://github.com/vercel-labs/native/releases/tag/v0.11.1">Versioned release</a> · <a href="https://native-sdk.dev/docs/app-model">App model</a> · <a href="https://native-sdk.dev/docs/platform-support">Platform support</a></p>
-<h2>How a project uses it</h2>
-<div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
-<thead>
-<tr>
-<th>Boundary</th>
-<th>In the first decision or record screen</th>
-<th>Owner</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Shared input</td>
-<td>A stable pattern ID fixes the required labels, state, typed values and recovery cases. The same token revision supplies palette, font files and dimensions.</td>
-<td>Yogurt catalog and foundations</td>
-</tr>
-<tr>
-<td>Native presentation</td>
-<td>The adapter exposes a Native markup composition or supported SDK view for its documented parts. It translates a selection into a stable action ID and gives the operating system appropriate accessibility information.</td>
-<td>Yogurt native adapter</td>
-</tr>
-<tr>
-<td>Product model</td>
-<td>The host provides the actual record, allowed choices, revision and receipt. Its typed update handles a message and its effect boundary determines whether anything is sent. Opening, navigating or canceling a choice only changes presentation.</td>
-<td>Consuming client</td>
-</tr>
-<tr>
-<td>Web presentation</td>
-<td>The site&#39;s Next.js or Vite app renders the same task through the web adapter. A separately declared web view records its host navigation and return-to-native behavior.</td>
-<td>Yogurt web adapter and embedding host</td>
-</tr>
-</tbody></table></div>
-<p>Choose Native markup and SDK controls appropriate to the pinned version. Keep React DOM dependencies, Tailwind and registry installers out of the native artifact. Bundle the needed Rethink Sans resources and selected assets. Resolve the primitive palette once at build time for the target; a button should not import the emoji collection. <a href="https://native-sdk.dev/docs/building-components">Component authoring</a> · <a href="https://native-sdk.dev/docs/components">Component catalog</a></p>
-<h2>First control on a native target</h2>
-<p>Take a button, icon button, text field or switch after its design revision is accepted. Start with the named action to measure its resting size, single activation, focus, pending state and retry against an SDK-native baseline. A product’s typed handler supplies the result. The native choice and test cases are written into that component’s implementation plan. <a href="../catalog/components.json">Component library</a></p>
-<h2>Later overlay fixture</h2>
-<p>Use a secondary-action menu on a revisioned item. The input contains a stable action key, label, availability and destination for focus after dismissal. Open it, choose once, dismiss without choosing, repeat quickly and unmount while open. Check that the selection reaches the host once and dismissal never emits an action. Run it with a keyboard, pointer, reduced motion and the OS accessibility inspector.</p>
-<p>The SDK’s versioned menu example documents a specific Tab sequence. The first Tab can dismiss to the trigger and the next advances through ordinary controls. The existing Yogurt DOM specimen continues through document order on dismissal. Each target should make leaving predictable and keep a hidden menu out of the focus path. Record the actual sequence on the installed target. <a href="https://github.com/vercel-labs/native/tree/v0.11.1/examples/menu-policy">Native menu example at v0.11.1</a></p>
-<h2>What earns platform support</h2>
-<p>Start with a named desktop OS and device. Compare a small SDK-native baseline and the Yogurt fixture with identical content, build mode, window, display refresh rate and input sequence. Record cold start to usable UI, peak resident memory, input to first visible response, frame times and dropped frames under repeated interaction. Include trial counts and distributions. Agree tolerances against that named baseline before evaluating the candidate. Pair the trace with an actual screen recording, accessible state, focus sequence and callback count. Qualify another OS or mobile surface on its own supported host configuration. <a href="https://native-sdk.dev/docs/testing">Native testing</a></p>
-<p>The native package, qualified OS targets and measured performance each need their own delivery record. The current kit includes source assets, tokens and an offline web example. <a href="#sdk-evidence">Renderer evidence</a></p>
+<article class="read" tabindex="-1" id="native-stack"><a class="return" href="#overview">All design records</a><h1>Browser and desktop presentation</h1>
+<p>Yogurt provides React components, shared tokens and artwork. Vite and Next.js render these components in the browser. Desktop apps load their React UI in a WebView through the app&#39;s shell.</p>
+<p>The shell owns window creation, operating-system capabilities, frontend asset packaging and the origins permitted to use its bridge. The product owns data and action callbacks. Shared UI lives in the React package and is verified by interacting with its public components. Check bundled assets, keyboard focus and representative overlay transitions in the packaged app before claiming support for that host.</p>
+<p><a href="../packages/web/README.md">React package</a> · <a href="engineering/renderers/react-ui/spec.md">Component reform</a></p>
 <footer><a href="native-stack.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="families"><a class="return" href="#overview">All design records</a><h1>Component inventory</h1>
-<p><a href="../components.html">Browse 125 components</a> · <a href="#using-yogurt">Install an individual entry</a> · <a href="#sdk-evidence">Current renderer evidence</a></p>
+<p><a href="../components.html">Browse the component library</a> · <a href="#using-yogurt">Install an individual entry</a> · <a href="#sdk-evidence">Current renderer evidence</a></p>
 <p>Choose the task pattern first, then the smallest control that carries the intended meaning. Each family below has an owning spec. Its exact implementation and per-target availability are tracked separately for the current kit. A platform may use a native presentation while preserving the same input, outcome and recovery.</p>
 <div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
 <thead>
@@ -1179,14 +1320,14 @@ npx yogurt add project-settings --target native
 <td><a href="#U13A">Decision</a> · <a href="#U14A">Receipt</a></td>
 </tr>
 <tr>
-<td>Identity and conversation</td>
-<td>Project mark, agent avatar, gaze, message, activity, reading anchor and transcript</td>
-<td>Identify the speaker, preserve reading position and display only observed reply state.</td>
-<td><a href="#I06-design">Agent</a> · <a href="#U20A">Reply</a></td>
+<td>Identity and autonomous work</td>
+<td>Project mark, agent avatar, network, work log and editable object</td>
+<td>Preserve each actor’s identity, link changes to evidence and let people edit the affected object.</td>
+<td><a href="#I06-design">Agent</a> · <a href="../DESIGN.md#autonomous-work">Autonomous work</a></td>
 </tr>
 </tbody></table></div>
 <h2>Find a component</h2>
-<p>Find an entry by its Yogurt name, ID or family. <a href="using-yogurt.md#editable-blocks">Four editable blocks</a> build settings, collection, decision and conversation screens from those components.</p>
+<p>Find an entry by its Yogurt name, ID or family. <a href="using-yogurt.md#editable-blocks">Editable blocks</a> compose those components into workspaces, records, settings and decisions.</p>
 <h2>Accepted visual basis</h2>
 <p>Open <a href="#first-four">Four controls in one saved view</a> for the Button, Icon button, Text field and Switch intent/spec pairs. Operate them together in the <a href="../examples/basic-controls/index.html">working study</a>. The table below describes the earlier kit’s implementation inventory.</p>
 <h2>The original ten static patterns</h2>
@@ -1260,71 +1401,80 @@ npx yogurt add project-settings --target native
 <td><a href="#U09A">U09A</a> · <a href="#U16A">U16A native</a></td>
 </tr>
 </tbody></table></div>
-<p>The <a href="#workspace-patterns">workspace patterns</a> compose the roster, project home, source library and operational views. <a href="../catalog/components.json">Components</a> and <a href="../catalog/blocks.json">blocks</a> record the complete SDK inventory. The <a href="../catalog/patterns.json">pattern catalog</a> records support for the original static patterns.</p>
+<p>The <a href="#workspace-patterns">workspace patterns</a> connect individual work, shared outcomes, direct edits and decisions. <a href="../catalog/components.json">Components</a> and <a href="../catalog/blocks.json">blocks</a> record the complete SDK inventory. The <a href="../catalog/patterns.json">pattern catalog</a> records support for the original static patterns.</p>
 <h2>A publishable component entry</h2>
 <p>Describe its purpose and when to choose a neighboring control, the named anatomy and stable values, controlled/uncontrolled behavior where supported, keyboard and touch behavior, active/disabled/pending and interrupted states where meaningful, and how focus or source state recovers. Include English labels, light/dark token references, accessible output, a working example and evidence for each target claimed. Calendar uses local civil dates and named bounds. Command searches enabled actions by stable ID. Both have keyboard examples in the gallery.</p>
 <p><a href="#status">Current component support</a> · <a href="../catalog/patterns.json">Machine-readable task catalog</a> · <a href="#foundation">Choosing the component foundation</a></p>
 <footer><a href="components.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="workspace-patterns"><a class="return" href="#overview">All design records</a><h1>Workspace patterns</h1>
-<p>Agent workspaces keep the current teammate, conversation and computer state in view. Project workspaces keep a project&#39;s chats, sources and decisions together. Both use the same controls, with the original OpenBoa silhouette for agents and the product&#39;s own mark for projects.</p>
-<p><a href="#sidebar">Sidebar compositions</a> supply shared panel behavior with editable agent and project examples.</p>
-<h2>Browse the patterns</h2>
+<p>Open <a href="../DESIGN.md#autonomous-work">autonomous work</a> on the outcome or the object being changed. A returning person should see what changed, who did it and what remains uncertain. Selecting an agent opens their work. Selecting an event opens its evidence without losing the reader’s place. Exclude chat screens, thread navigation and message inputs from all panes.</p>
+<h2>Compose the work surface</h2>
+<div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Start with</th>
+<th>Check in the product</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Understand one agent’s work</td>
+<td>Show their name, stable avatar and latest result. Use <a href="../registry/agent-workspace.json">AgentWorkspace</a> when switching between agents matters.</td>
+<td>Switch away and return. Selection, evidence and unsaved edits belong to the same agent and object.</td>
+</tr>
+<tr>
+<td>Follow work in parallel</td>
+<td>Use <a href="../registry/agent-mesh.json">AgentMesh</a> with <code>variant=&quot;pulse&quot;</code> when relationships explain the work. Give each participant a stable ID. Set <code>active</code> only on edges reporting an actual transfer.</td>
+<td>Inspect one, three and a hundred participants at the same width. Larger teams use smaller artwork with distinct hit targets. Check that the visible pulse travels from sender to receiver through the middle of the link. With reduced motion, read direction and state without movement. Show two simultaneous transfers, then end one. Keep both identities legible and the other transfer intact. Independent activity needs no edge.</td>
+</tr>
+<tr>
+<td>Inspect a change</td>
+<td>Put <a href="../registry/execution-timeline.json">WorkEvent</a> rows in one full-width log below the work and its evidence. Use <code>variant=&quot;log&quot;</code> with the actor, observed time and change. Use a trace <code>reference</code> if a timestamp is unavailable. Open the corresponding source or result by event ID.</td>
+<td>Read the same account with motion reduced. If data becomes stale, disclose its age and recovery path. Never infer inactivity from a missing update.</td>
+</tr>
+<tr>
+<td>Change direction</td>
+<td>Use <a href="../registry/work-direction.json">WorkDirection</a> to edit the artifact in place. Show the user&#39;s edit separately from inferred changes and explain which items stayed unchanged.</td>
+<td>Keep an exception to one proposed change through the next edit. Show a draft until the host confirms the revision.</td>
+</tr>
+<tr>
+<td>Intervene once</td>
+<td>Use <a href="../registry/decision-review.json">DecisionReview</a> for a specific action requiring human judgment. Show scope, consequence and the reviewed revision.</td>
+<td>Leave without confirming. Only the dependent action should wait. On return, match the <a href="../registry/receipt.json">receipt</a> to the record and revision before showing success.</td>
+</tr>
+</tbody></table></div>
+<h2>Choose an editable block</h2>
 <div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
 <thead>
 <tr>
 <th>Task</th>
-<th>Yogurt entries</th>
-<th>Behavior to try</th>
+<th>Block and host responsibilities</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Find a teammate</td>
-<td><a href="../components.html#agent-workspace">AgentWorkspace</a>, <a href="../components.html#agent-row">AgentRow</a>, <a href="../components.html#agent-avatar">AgentAvatar</a></td>
-<td>Search the roster, recover from no matches, change agents and return to the original draft. The silhouette has a transparent surround.</td>
+<td>Open the work before choosing an agent</td>
+<td>Pass <code>overview</code> to <code>AgentWorkspace</code> with no <code>currentId</code>. Use <code>onSelectAgent</code> to select an ID, <code>renderWork(agent)</code> for detail and <code>onShowOverview</code> to clear the selection. Keep the agent picker on demand while work is visible. Add <code>renderRuntime</code> only for available inspection or control.</td>
 </tr>
 <tr>
-<td>Set an agent&#39;s role and scope</td>
-<td><a href="../components.html#agent-profile">AgentProfile</a>, <a href="../components.html#project-settings">ProjectSettings</a></td>
-<td>Compare the two original silhouettes, edit the working instructions or memory scope, then save or discard the same agent&#39;s draft.</td>
+<td>Keep work in project scope</td>
+<td>Pass <code>renderWork(project)</code> to <a href="../registry/project-workspace.json">ProjectWorkspace</a>. Keep selected sources and instructions with their project.</td>
 </tr>
 <tr>
-<td>Check an agent&#39;s work</td>
-<td><a href="../components.html#runtime-panel">RuntimePanel</a>, <a href="../components.html#agent-workspace">AgentWorkspace</a></td>
-<td>Inspect availability, watch, request control, return it or recover from a lost connection through host-provided actions.</td>
+<td>Edit one object</td>
+<td>Give <code>WorkDirection</code> an <code>observed</code> value and a <code>draft</code>, each with <code>objectId</code>, <code>revision</code> and <code>value</code>. Explain the impact through <code>scope</code> and <code>unchanged</code>. A stale draft blocks submission. Recheck the object and revision in <code>onSave</code> before committing.</td>
 </tr>
 <tr>
-<td>Work in a project</td>
-<td><a href="../components.html#project-workspace">ProjectWorkspace</a>, <a href="../components.html#thread-row">ThreadRow</a></td>
-<td>Switch projects and browse each project&#39;s chats, sources and instructions. A draft and the context of selected sources follow their owning project.</td>
+<td>Navigate or configure</td>
+<td>Choose a <a href="#sidebar">sidebar</a> by what the user switches between. Keep identity in <a href="../registry/agent-profile.json">AgentProfile</a>, preferences in <a href="../registry/project-settings.json">ProjectSettings</a> and membership in <a href="../registry/project-access.json">ProjectAccess</a>.</td>
 </tr>
 <tr>
-<td>Start or continue a conversation</td>
-<td><a href="../components.html#composer">Composer</a>, <a href="../components.html#voice-control">VoiceControl</a>, <a href="../components.html#message">Message</a>, <a href="../components.html#work-event">WorkEvent</a>, <a href="../components.html#transcript">Transcript</a></td>
-<td>Add or remove a source, choose an available tool, send or stop. The thread can carry artifacts, activity, handoffs and local review controls.</td>
-</tr>
-<tr>
-<td>Find a source or delivered result</td>
-<td><a href="../components.html#artifact-library">ArtifactLibrary</a>, <a href="../components.html#resource-row">ResourceRow</a>, <a href="../components.html#attachment">Attachment</a></td>
-<td>Search typed entries, filter, pin, open a preview and clear the filter. Unavailable preview contents are described in words.</td>
-</tr>
-<tr>
-<td>Review work that needs a person</td>
-<td><a href="../components.html#attention-inbox">AttentionInbox</a>, <a href="../components.html#decision-review">DecisionReview</a>, <a href="../components.html#receipt">Receipt</a></td>
-<td>Filter unread and attention items. Read the reviewed revision, cancel or explicitly approve, then find the matching receipt.</td>
-</tr>
-<tr>
-<td>Manage routines and connected capabilities</td>
-<td><a href="../components.html#operations-library">OperationsLibrary</a>, <a href="../components.html#routine-row">RoutineRow</a>, <a href="../components.html#run-inspector">RunInspector</a></td>
-<td>Inspect a skill, connection or schedule. Open a run&#39;s steps and result. Retry or cancel when enabled by the host.</td>
-</tr>
-<tr>
-<td>Share a project</td>
-<td><a href="../components.html#project-access">ProjectAccess</a>, <a href="../components.html#confirm-dialog">ConfirmDialog</a></td>
-<td>Inspect roles, request an invite and confirm a member removal against the current revision.</td>
+<td>Find evidence or handle an exception</td>
+<td>Open <a href="../registry/artifact-library.json">ArtifactLibrary</a> for outputs. Link <a href="../registry/operations-library.json">OperationsLibrary</a> to <a href="../registry/run-inspector.json">RunInspector</a> for one execution. Reserve <a href="../registry/attention-inbox.json">AttentionInbox</a> for items requiring attention.</td>
 </tr>
 </tbody></table></div>
 <h2>Host responsibilities</h2>
-<p>The patterns use the shared Yogurt tokens. The gallery exercises local drafts and typed sample states. Full template marketplaces, organization charts, publishing, account enrollment, connector credential screens, live calls and computer streaming depend on product-specific service contracts. The consumer supplies the state, authorization and result behind each available action. A hosted product may show additional signed-in screens and entitlements. <a href="using-yogurt.md#editable-blocks">Install the patterns</a> · <a href="#sdk-evidence">Target evidence</a></p>
+<p>The host supplies observed state, identity, ordering, access, effect callbacks and receipts. Reuse the same IDs across the overview, log and detail. The host decides what an edit implies and what it can change. Keep company and project marks distinct from an individual&#39;s portrait. Use <a href="../registry/honest-reality-tray.json">HonestRealityTray</a> when lost observations prevent inspection. Label simulated work in examples and keep it out of production data.</p>
+<p><a href="using-yogurt.md#editable-blocks">Install the patterns</a> · <a href="#sdk-evidence">Target evidence</a></p>
 <footer><a href="workspace-patterns.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="sidebar"><a class="return" href="#overview">All design records</a><h1>Compose a project sidebar</h1>
 <p>Use <a href="../components.html#sidebar-layout">SidebarLayout</a> for the shared shell and choose what goes inside it. A team can use the same shell for agent navigation, project views or a right-side inspector.</p>
@@ -1386,18 +1536,167 @@ npx yogurt add project-settings --target native
 <p><a href="../components.html#agent-sidebar">AgentSidebar</a> supplies a searchable roster with identities and unread labels. <a href="../components.html#project-sidebar">ProjectSidebar</a> supplies nested views, a search field and optional actions. The <a href="../components.html#project-workspace">ProjectWorkspace</a> uses the same layout with its own project picker.</p>
 <pre><code class="language-sh">npx yogurt add sidebar-layout --target web
 npx yogurt add agent-sidebar --target web
-npx yogurt add project-sidebar --target native
+npx yogurt add project-sidebar --target web
 </code></pre>
-<p>For Zig and Vercel Native, <code>sidebar-layout.native</code> exports a row shell and separate panel, drawer, group, list and destination templates. Each accepts markup children at its slot. Arrange the panel before or after the main view in a row, or put the same navigation in the drawer template when the host opens an overlay. The host owns resize and visibility decisions, authorized destinations, and the typed <code>select_sidebar_item: u32</code> and <code>close_sidebar</code> messages. The two recipes provide typed search and add actions.</p>
+<p>In React web and WebView hosts, <code>SidebarLayout</code> composes a row shell and separate header, content, group, item, footer and drawer regions. Each accepts React children in its slot. Arrange the sidebar before or after the main view in a row, or open it as a drawer at narrow widths. The host owns resize and visibility decisions, authorized destinations, and item selection handlers. The agent and project recipes provide search and add actions.</p>
 <p>The agent and project compositions are optional editable presets. A project can choose other parts, place them in any of the same slots, and keep its own navigation model. Promote a composition when independent projects show the same behavior and recovery needs. <a href="../DESIGN.md#compose-screens">Compose screens</a></p>
 <p>The original <code>Sidebar({ label, links, current })</code> remains available for a simple collapsible list. <a href="#using-yogurt">Installation</a></p>
 <footer><a href="sidebar.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="design-system-rules"><a class="return" href="#overview">All design records</a><h1>Design system rules</h1>
 <h2>Why Yogurt exists</h2>
 <p>A person who learns to choose an option, dismiss a menu or recover from an error in one OpenBoa product should be able to use that knowledge in the next. A product team should be able to offer that experience by choosing a supported control. The team can then spend its design time on what people came to do.</p>
-<p>Yogurt owns decisions that should change together. A shared decision has one editable source and a public way to use it. Web and Native can draw a control with different APIs. They share its purpose, design roles and promises about what a person can see and do. Products keep their own information, permissions, commands and release schedules. A correction reaches each product when it adopts the corrected SDK revision.</p>
+<p>Yogurt owns decisions that should change together. A shared decision has one editable source and a public way to use it. The browser and desktop WebView use the same React control and state contract. Products keep their own information, permissions, commands and release schedules. A correction reaches each product when it adopts the corrected SDK revision.</p>
 <p>Use a change to test this boundary. If the inset for regular cards changes, changing its role once should reach both targets. If a six-cell code field gains focus, the field owns the visible cue and keyboard behavior wherever it appears. If one product changes where to send a completed code, only that product should change. Two properties that happen to measure the same today can have different owners.</p>
 <p>Check the system from a team&#39;s first use. Can someone find the control by its purpose, use its default in a real composition and receive a fix by updating one dependency? A copied focus handler, a guide-only style override or a repeated question about the same state gives the maintainer a specific place to investigate. It may expose a hard-to-find entry, a missing option or a defect in the implementation.</p>
+<h2>From philosophy to UI details</h2>
+<p>Yogurt follows the order in <code>AGENTS.md</code>. Each level answers a narrower question. A lower level can specify how to meet a commitment above it. It cannot override that commitment.</p>
+<div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Question it answers</th>
+<th>Where the decision lives</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. Philosophy</td>
+<td>How do we decide what deserves to exist?</td>
+<td>The shared <code>TASTE.md</code> governs how we question a premise and judge a tradeoff.</td>
+</tr>
+<tr>
+<td>2. Product purpose and principles</td>
+<td>What must every generation of Yogurt preserve?</td>
+<td><code>WHITEPAPER.md</code> defines the product, six core principles, explicit refusals and the boundary between lasting commitments and changing visual treatments.</td>
+</tr>
+<tr>
+<td>3. System and software principles</td>
+<td>How do we make those commitments dependable across products?</td>
+<td><code>PRINCIPLES.md</code> sets eight engineering principles, including a single owner for each fact, explicit boundaries and independent verification.</td>
+</tr>
+<tr>
+<td>4. Design and implementation</td>
+<td>What does this version require of a particular surface or control?</td>
+<td>The versioned design specification, scoped engineering contracts, shared rules, tokens, components and checks give those commitments concrete form.</td>
+</tr>
+</tbody></table></div>
+<h3>How a design principle becomes a rule</h3>
+<p>Within level 4, the seven governing principles of <em>Flat Matte Atelier</em> define Yogurt 2.0. The four design pillars on the guide home introduce selected features of that language. The specification in the source checkout is <code>docs/engineering/foundations/yogurt-2-0-atelier/spec.md</code>.</p>
+<ul>
+<li><strong>Principles</strong> describe what must hold across designs, including those we have yet to draw.</li>
+<li><strong>Rules</strong> name the condition and the relationship to preserve. The <a href="../catalog/brand.json">brand rules</a>, <a href="screen-composition.md">screen composition</a> and <a href="#motion">motion guide</a> cover different decisions.</li>
+<li><strong>Specifications and implementation</strong> give the rule a precise behavior or measure. Resolve it through <a href="../tokens/ui.json">shared roles</a> and <a href="../catalog/components.json">public components</a>. Keep each decision at its <a href="#one-source-for-ui">editable source</a>.</li>
+</ul>
+<p><strong>Review tests the whole chain.</strong> The <a href="#ui-quality-criteria">UI quality criteria</a> help a reviewer trace a result back to the rule and its purpose. Evidence shows what happened under the conditions observed.</p>
+<p>A person scanning a list needs to spot missing work. The whitepaper&#39;s signal discipline protects that attention. The host supplies the state. Yogurt determines how to display it. <a href="screen-composition.md#spatial-placement-grammar-and-visual-critique">Place persistent labels</a> beside the name. If every entry says “Ready”, try removing that label. Where comparison depends on it, use a neutral <a href="component-composition.md#feedback-and-data">Badge</a>. Reserve Status for a meaningful change. Can someone find the missing item without color? Does refreshing an unchanged list stay quiet?</p>
+<p>If sources disagree, check the governing level, version and scope. Keep studies and unaccepted proposals in their original context. When a renderer differs from its specification, report the discrepancy against the tested revision. A discrepancy alone gives no reason to adopt a second rule.</p>
+<h3>Work that continues without input</h3>
+<p>Use the <a href="../DESIGN.md#autonomous-work">autonomous work composition</a>. A person can inspect a result or change the object directly. Selecting an agent reveals their contribution. Never turn an agent into a message recipient or add a chat screen, thread or composer, even as a secondary action.</p>
+<p>Test with no human input first. A reader can identify an individual, follow concurrent work and distinguish observed facts from proposals. Request a decision only when an action requires human judgment. Show the consequence on that object and let other work proceed.</p>
+<p>Make the organic identity stable and the geometric signal causal. The same person retains the same silhouette, name and pigment across roster, event, work and decision. A link pulses only during an observed transfer. A stopped stream must leave its last observation and uncertainty readable. With motion off, the same relationships, direction and evidence remain available.</p>
+<h3>When is a separate rule necessary?</h3>
+<p><strong>What would fail if we kept one decision?</strong> Apply this question to a proposed rule, variant, token, component or new document.</p>
+<ol>
+<li>Identify the person, the task and the existing commitment at stake. Remove the proposed distinction and try the simplest shared treatment in both contexts.</li>
+<li>If both tasks still work, keep one decision and remove the duplicate. If a task suffers, name the exact loss. Try resolving it with the existing rule, different content or a different arrangement.</li>
+<li>Separate only what must vary. Show the concrete conflict, such as a misleading action, lost access or a change that belongs to a different owner. Keep the common behavior in one place. Record the reason and scope next to the decision. Revisit the split when the reason disappears.</li>
+</ol>
+<p>For instance, two products with different labels can share a menu. Choosing a setting must preserve a selected value, while running a command must report an effect. Treating them as one interaction would make a command look like a persistent choice. The controls can still share their visual roles and dismissal behavior.</p>
+<p>Use the same test on this guide. A page, skill or example that needs an existing decision should point to its owner. Keep only the application specific to that reader. Automate a check once the simpler design holds in use and its failure can be reproduced.</p>
+<h2>UI quality criteria</h2>
+<p><strong>What changed, and what should stay easy to follow?</strong> Name the task, the first thing to notice and the next action. For a new control, say what someone would lose if it were gone. Apply the same test to each divider, label, surface and movement. Keep the smallest combination that preserves meaning, recognition and control.</p>
+<h3>Five review questions</h3>
+<ol>
+<li><strong>Does the interface tell the truth before and after an action?</strong> Distinguish a measured zero from missing or stale evidence. Check the object and consequence before confirmation, then distinguish the request from the verified result.</li>
+<li><strong>Can the person continue where they left off?</strong> Follow the reading position, intended target and unfinished work. When the task changes, check the new context and the way back.</li>
+<li><strong>Does the shape predict the interaction?</strong> Compare familiar controls at their working size. Check optical balance between neighbors and recognition across the solid and geometric faces.</li>
+<li><strong>Does the most important thing read first?</strong> Check the order established by type, grouping and matte surfaces. Remove color, then restore it and see where attention goes.</li>
+<li><strong>Can the person follow what changed?</strong> Reverse direction while dragging a value. The value should follow the input throughout. Check the surroundings for competing movement and verify that motion comes to rest.</li>
+</ol>
+<h3>Detail at working size</h3>
+<p>Establish the reading order with alignment, spacing and differences in matte tone. Use a solid fill for the action that carries the task. Keep a fine seam only where adjacent items become hard to track without it. A small <code>+</code> can register the intersection of two edges on a drawing. A plus on a control implies an action, so keep decorative registration marks out of the tab order and away from hit targets. Keyboard focus, invalid states and high contrast must remain easy to identify.</p>
+<p>Give every visible state change a traceable beginning and end. Apply the <a href="motion.md#motion-defaults">motion defaults</a> to each changing part, including screens composed by an agent and interactive previews. Keep an anchor while the meaningful part changes. A disclosure retains its horizontal stroke, a slider retains its track and a mark retains its silhouette. Use <a href="motion.md#scope-of-a-transition">transition scope</a> to check what should stay still.</p>
+<h3>Twelve review cases</h3>
+<p>Try the cases that exercise the task. Vary size, language and input method. Carry the relationship into a new composition and verify the result on the installed version.</p>
+<div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>What to keep</th>
+<th>How to spot a failure or justify a difference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Comparing rows</td>
+<td>Align the trailing edges of comparable values. Reserve space for a selection mark.</td>
+<td>Select a row, change 9 to 10 and extend its name. The value column and next target should stay put. Opening detail can change the layout.</td>
+</tr>
+<tr>
+<td>Using controls together</td>
+<td>Align fields, selects, buttons and icon buttons in one task row at the same baseline and height. Match usable targets for the input method.</td>
+<td>Check the visible surfaces and hit areas separately with pointer and touch. Wrap in task order before shrinking a target.</td>
+</tr>
+<tr>
+<td>Changing a mark</td>
+<td>Preserve the solid colors and geometric silhouette. Sweep only the changing shape. Keep the name and description immediately readable, even when they change.</td>
+<td>Reverse halfway and continue from the visible boundary. Reject a jump, an extra orange flash or overlapping panel and mark sweeps. Keep orange that belongs to the mark or a real signal. A group can move when the group itself changes.</td>
+</tr>
+<tr>
+<td>Saving</td>
+<td>Respond to the press immediately. Claim success only for the confirmed operation, record and revision.</td>
+<td>Delay, reject and reorder replies. Local draft confirmation covers only that draft. Preserve edits on failure. If the result is unknown, give a way to check before retrying.</td>
+</tr>
+<tr>
+<td>Continuing an edit</td>
+<td>Keep the record, draft, caret or selection, focus and reading position together.</td>
+<td>Narrow a panel into a sheet and widen it again. Resume typing in the same place. On dismissal return focus to the opener or a logical successor. Respect an explicit discard or record change.</td>
+</tr>
+<tr>
+<td>Shaping a control</td>
+<td>Give a command short corners and a switch a rounded path for its thumb.</td>
+<td>Put the two side by side. The outlines should help predict the gesture. A familiar round play control can carry its own meaning.</td>
+</tr>
+<tr>
+<td>Showing a selection</td>
+<td>Use the shared <a href="motion.md#motion-cell-spacing">cell spacing</a> on the changing fill. Keep the value and selection mark readable throughout.</td>
+<td>Inspect middle frames at actual size. Look for cells visible beside the moving thumb and a clean, uniform track at both ends.</td>
+</tr>
+<tr>
+<td>Balancing marks</td>
+<td>Keep masters, aspect ratios, colors and target boxes intact. Adjust inner size and optical center only as needed.</td>
+<td>Compare neighbors at small and regular sizes on both surfaces, in both faces. A correction for one heavy silhouette can unbalance another.</td>
+</tr>
+<tr>
+<td>Reading quantities</td>
+<td>Give comparable digits tabular width and visual priority. Keep each unit close on the same baseline.</td>
+<td>Read long translated labels and larger text. For 950 ms and 1.2 s, use a common unit or make the difference unmistakable before reducing unit emphasis.</td>
+</tr>
+<tr>
+<td>Grouping content</td>
+<td>Put supporting copy closer to its title than to the next item.</td>
+<td>Wrap a description to two lines and remove the divider. Restore a rule where tracking a row across many columns depends on it.</td>
+</tr>
+<tr>
+<td>Showing depth</td>
+<td>Keep editable wells and tracks darker than the ground, with the active thumb above them in both Day and Night.</td>
+<td>Check the thumb, selection and keyboard focus together. Keep read-only content flat where a recess would suggest editing.</td>
+</tr>
+<tr>
+<td>Directing attention</td>
+<td>Keep repeated routine status neutral. Use words or shape as well as color for an exception. Give at most one commitment per decision the strongest action treatment.</td>
+<td>Insert a missing item among ready ones. Check that it remains identifiable in grayscale. Success can take precedence when its arrival is the news.</td>
+</tr>
+</tbody></table></div>
+<h3>Review outcomes</h3>
+<p>Inspect the part alone, next to its peers and in a real task. Remove one cue at a time and compare with the same data. Start at actual size and normal speed. Then inspect the press, the middle of the transition, a reversal, cancellation, failure and the settled result. Repeat with keyboard, zoom, long labels and reduced motion. Check focus, accessible name and state, which record changed and how many times the action ran. Use the <a href="screen-composition.md#visual-critique-checks">screen checks</a> and <a href="motion.md#reviewing-a-composed-transition">transition review</a> for the relevant surfaces and interactions.</p>
+<p>Resolve conflicts in order. Protect truth, access and control first. Preserve continuity and recognition next. Choose the visual treatment among candidates that satisfy both.</p>
+<ul>
+<li><strong>Block</strong> if someone could act on a false result, affect the wrong record, trigger a duplicate action, lose work, lose keyboard focus or lose access to the task. For instance, a repeated press after deleting a row must never silently delete the next record.</li>
+<li><strong>Revise</strong> when a repeatable shift, misleading emphasis, surface collision, flash or discontinuity makes the person reorient. A clean final frame cannot clear a broken transition.</li>
+<li><strong>Keep or vary</strong> when the task and relationships hold. Document the specific benefit, tradeoff and scope of any departure. Test it on a second composition before generalizing. A departure from a requirement follows the <a href="#scoped-exceptions">scoped exception process</a>.</li>
+<li><strong>Unverified</strong> applies to every state or environment still unseen. Separate prototype observations, browser results, installed WebView behavior and device checks.</li>
+</ul>
+<p>For example, compare two time limits as 950 ms and 1,200 ms. Edit the second value, submit it, switch to a narrow sheet and edit again before the save completes. The earlier result may confirm the submitted revision. The current draft must still show its new value, editing position and unsaved state. This one sequence tests the number column, the layout change and the truth of the feedback together.</p>
+<p>Record the task, what must stay stable, the smallest reproduction, observed result, environment, decision and any untested conditions. Route a recurring defect to its <a href="#one-source-for-ui">shared owner</a>.</p>
 <h2>One source for UI</h2>
 <p>This rule starts inside Yogurt. The guide, Studio, templates and examples are consumers of the same public components that products and agents install.</p>
 <div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
@@ -1409,11 +1708,11 @@ npx yogurt add project-sidebar --target native
 </thead>
 <tbody><tr>
 <td>A shared color, type, spacing, shape or motion value</td>
-<td>Edit the palette and primitives in <code>design/tokens/brand.json</code> or the component roles in <code>design/tokens/ui.json</code>. Run <code>npm run tokens</code> to generate the CSS and Zig outputs together.</td>
+<td>Edit the palette and primitives in <code>design/tokens/brand.json</code> or the component roles in <code>design/tokens/ui.json</code>. Run <code>npm run tokens</code> to generate the CSS outputs.</td>
 </tr>
 <tr>
 <td>How a control looks, responds or moves in any state</td>
-<td>Edit React in <code>packages/web/src</code> and its shared stylesheet in <code>design/styles</code>. For Native, edit markup in <code>packages/native/src/templates</code> or the catalog&#39;s typed Zig renderer in <code>packages/native/controls</code>. Vite and Next.js use the same web export. The component ID, guidance and default typed Native entry live in <code>catalog/components.json</code>.</td>
+<td>Edit React in <code>packages/web/src</code> and its shared stylesheet in <code>design/styles</code>. Vite, Next.js and the desktop WebView use the same React export. The component ID and guidance live in <code>catalog/components.json</code>.</td>
 </tr>
 <tr>
 <td>Which words or marks carry a shared meaning</td>
@@ -1424,10 +1723,10 @@ npx yogurt add project-sidebar --target native
 <td>Edit the reusable composition in <code>packages/recipes</code> when it is shared. A screen supplies its own content, layout, state and callbacks.</td>
 </tr>
 </tbody></table></div>
-<p>Native controls and blocks use <code>@{role}</code> references for layout spacing in their authoring templates. Generation resolves these to SDK markup. Edit each block in <code>packages/recipes/&lt;id&gt;/view.native.in</code>. The corresponding <code>view.native</code> and <code>controls/items</code> files are distribution outputs.</p>
 <p>A component preview imports the public entry for its target. Render focused, open, selected, disabled and loading states through that entry&#39;s inputs and events. When the preview needs a missing state or motion, add it to the shared component first. A compatibility entry keeps its existing API. The installer, guide and agent instructions identify the same default for new consumers.</p>
+<p>When two controls accept the same input and return the same result, give the interaction one owner under <code>packages/web/src/controls</code>. Keep SDK parts and their keyboard, focus and value contracts together. Apply styles to documented part and state attributes, pass changing measurements as CSS custom properties, and keep reusable geometry in the token source. A compatibility export calls the owner. A composition in <code>packages/web/src/patterns</code> passes labels and domain data to that owner. The guide uses <code>apps/guide/component-previews.ts</code> for variant navigation and derives its compatibility redirects from the same entries.</p>
 <p>Verify a shared fix at its public entry in a consumer and exercise the same interaction in the affected example. Record which renderer and state were exercised. A guide-only check covers that guide.</p>
-<p>The Vite development guide watches the token sources. The Native guide launcher regenerates the platform outputs before choosing a cached build. <code>npm run check:tokens</code> compares both targets with the source without writing files. <code>node --test checks/design-sources.mjs</code> changes a token in a disposable copy and checks the guide&#39;s component imports. When an integration exposes a defect, keep the regression check with the lowest layer that owns the decision.</p>
+<p>The Vite development guide watches the token sources. <code>npm run check:tokens</code> compares the generated styles with the source without writing files. <code>node --test checks/design-sources.mjs</code> changes a token in a disposable copy and checks the guide’s component imports. Keep a regression check with the layer that owns the decision.</p>
 <h2>Required reuse</h2>
 <div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
 <thead>
@@ -1453,30 +1752,109 @@ npx yogurt add project-sidebar --target native
 <td>Own the screen&#39;s layout, content hierarchy, navigation groups and available actions. Combine the shared parts to express the task. An editable preset is a starting point when a known composition fits. Its project-specific details stay in the product.</td>
 </tr>
 </tbody></table></div>
-<p>Choose the simplest public API that expresses the task. For example, an action menu offers commands such as Rename or Archive. A select remembers the chosen setting. Both may open a list, but a person expects different results after making a choice. Use the appropriate control and let the host perform the command or save the setting.</p>
+<p>Choose the simplest public API that expresses the task. <a href="#when-is-a-separate-rule-necessary">Test whether a separate rule is necessary</a> before introducing another variant.</p>
 <p>When a role or state is missing, identify the input and expected result on the project&#39;s SDK pin. Extend the existing part if the missing behavior belongs to its contract. Use its slots or compose controls when only the arrangement changes. A new public ID earns its place when it serves a distinct interaction. Keep a product-specific composition local until another real use shares its behavior.</p>
-<p>Use a component typography role for copy, fields, labels, actions and values. Web and Native share Rethink Sans, role sizes, natural tracking and line heights. Apply the action face to action labels and the body face to other text. Use the metadata role for compact context and the badge role for single-line indicators. Keep brand and wordmark typography separate from interface roles.</p>
+<p>Use the <a href="#typography">type roles</a> for copy, fields, labels, actions and values. Keep brand and wordmark typography separate from interface roles.</p>
 <h2>Choosing and combining controls</h2>
-<p>The installed component catalog stores each reviewed control&#39;s <code>guidance</code> with its stable ID. It identifies an appropriate use, companion controls, an unsuitable use and states to check. The component guide presents the same guidance. Resolve the relevant IDs through the Yogurt skill&#39;s installed SDK lookup to retrieve the guidance alongside public imports or Native templates. The task pattern catalog describes complete workflows and their host-owned inputs.</p>
-<p>Guidance is being added as components are reviewed. An entry without it is a documented coverage gap. Inspect the current component contract and target support before composing with it. An entry&#39;s guidance does not by itself qualify its renderer or grant an agent access to product data.</p>
+<p>The installed component catalog stores each reviewed control&#39;s <code>guidance</code> with its stable ID. It identifies an appropriate use, companion controls, an unsuitable use and states to check. The component guide presents the same guidance. Check IDs and public React imports against the project&#39;s pinned SDK. A <a href="using-yogurt.md#set-up-an-agent">compatible Yogurt plugin</a> can look up both the guidance and the imports. The task pattern catalog describes complete workflows and their host-owned inputs.</p>
+<p>Check the <a href="component-composition.md">selection index</a> for choices that look alike. A missing entry or incomplete guidance is a gap to investigate. Verify renderer support on the actual target. The host decides what information and actions are available.</p>
 <p>For a new or revised control, document the choices in the order someone makes them. Give the task and public entry first, then a working default, the useful parts or variants, and the input or event the host supplies. Show the states that change a decision, including relevant keyboard, accessibility and motion behavior. A simple control can do this in one example. Keep role values in the token source and support claims in the target record so a guide cannot silently acquire its own specification.</p>
 <h2>When a composition becomes shared</h2>
 <p>Review real examples from the projects that use the same function. Compare inputs, normal use, narrow layouts, keyboard operation and failure recovery. Extract the common input and behavior and keep project context in slots and callbacks. Supply an editable preset when the whole combination recurs. Test the shared result with its actual consuming examples and record which renderers support it.</p>
 <p>Design review checks the reuse decision and the screen. Run <code>yogurt check</code> against the project&#39;s declared presentation paths. That command checks detectable source conventions such as the SDK pin, adapter, literal colors, palette references, typography and known component imports. Review identifies duplicated behavior and inaccessible combinations that require inspection of the screen and its implementation. <a href="using-yogurt.md#check-a-consuming-project">Consumer check</a></p>
 <h2>Lessons applied in Yogurt</h2>
 <ul>
-<li><strong>A working gallery showed the wrong path to adopters.</strong> Native had a six-cell OTP view, while installation and agent guidance directed new consumers to a single-field compatibility entry. The catalog now names the default typed view. For an entry change, compare what the installer, agent and gallery resolve on the same pin. For a focus complaint, focus the installed field and inspect its appearance and keyboard cue. Finding six cells answers a different question. <a href="engineering/controls/component-library/verification.md#shared-ui-sources">Shared UI source verification</a></li>
-<li><strong>A copied number hid a broken connection.</strong> Native templates could look correct with the current spacing while a later role edit reached only some consumers. Templates now bind layout spacing to named roles. Exercise a role change in a disposable copy and inspect the web output and compiled Native markup. For a source-only migration, compare the distributed markup before and after with the original values. <a href="engineering/controls/component-library/verification.md#shared-ui-sources">Shared UI source verification</a></li>
+<li><strong>Keep the default entry aligned across gallery, installer and agent guidance.</strong> When a control&#39;s canonical implementation changes (such as a multi-cell OTP input or a custom cross-engine Select), the catalog, installer and guide must point to that same public entry. Verify focus cues and keyboard behavior through the installed public control rather than a standalone demo. <a href="engineering/controls/component-library/verification.md#shared-ui-sources">Shared UI source verification</a></li>
+<li><strong>Never copy literal token numbers or write hex/rgb fallbacks into templates or per-screen styles.</strong> Inspect <code>design/styles/ui-tokens.css</code> and bind bare semantic roles (<code>var(--yg-...)</code> without hardcoded color fallbacks) so Light/Dark and <code>paper</code>/<code>mist</code> material updates propagate consistently across every browser and desktop WebView surface. In text-only consuming repositories, gitignore local <code>vendor/*.tgz</code> SDK archives and document <code>npm pack</code> instead of committing binary tarballs. <a href="engineering/controls/component-library/verification.md#shared-ui-sources">Shared UI source verification</a></li>
 <li>The sidebar examples share collapse, modal dismissal and focus behavior. The project chooses a directory, agent roster or another composition using the same shell. A fixed sidebar would require each app to work around its fields and menu structure. <a href="#sidebar">Sidebar composition</a></li>
 <li>A profile avatar and an agent silhouette convey different identities. The generic avatar&#39;s background covered the space around the agent&#39;s silhouette when they used the same style. Shared reuse must carry the same meaning as well as comparable geometry. <a href="#workspace-patterns">Workspace patterns</a></li>
 <li>Two projects can have a source with the same local ID. The common project view preserves project scope and leaves authorization and selection with the host. <a href="#sdk-evidence">Workspace verification</a></li>
 </ul>
 <h2>Interface geometry</h2>
-<p>Use the spacing and corner scales in <code>design/tokens/brand.json</code> and give their applications named roles in <code>design/tokens/ui.json</code>. Use the generated CSS or Zig roles in the renderer. Match elevation to the UI layer. Use the low shadow for a raised control, the floating shadow for a picker and the panel shadow for a modal.</p>
-<p>Stack independent rows with the stack gap and group neighboring controls with the inline gap. Use the tight gap for a label and its supporting content. Apply the layer inset to anchored menus, the panel inset to cards and the sheet inset to modal content. Use the inner radius for controls within another control, the control radius for fields and buttons, and the panel or sheet radius for the corresponding surface. Place icons and labels on a common centerline. Keep a control&#39;s hit area and the space it reserves stable while its state changes.</p>
+<p>Apply <em>Flat Matte Atelier</em> through the <a href="../catalog/brand.json">brand contract</a>. The <a href="../tokens/brand.json">palette and dimensions</a> define the available values. The <a href="../tokens/ui.json">UI bindings</a> assign them to roles, including density and appearance overrides. Use those roles directly. Keep the <a href="using-yogurt.md#multi-target-exports">package and stylesheet choices</a> separate from visual decisions.</p>
+<div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Rule</th>
+<th>Inspect in context</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Depth</td>
+<td>Across neutral, paper and mist, recessed controls read darker than the ground. Raised controls read lighter. Use groove, recessed, ground, raised, thumb and overlay roles for their intended planes.</td>
+<td>A thumb should remain distinct from its track in both appearances. Reserve shadows for floating layers. Keep static surfaces flat, without gradients, backdrop blur, pure white or pure black.</td>
+</tr>
+<tr>
+<td>Shape and density</td>
+<td>Use the shared radius for the part. Reserve a fully rounded track for travel or a recognized pill role. Choose the control size for the task and input method independently of surrounding density.</td>
+<td>Compare adjacent controls while a label changes. Check the usable area as well as the visible outline. <a href="using-yogurt.md#control-sizes-and-action-shapes">Control sizes</a></td>
+</tr>
+<tr>
+<td>Attention</td>
+<td>Follow the brand&#39;s 97/3 balance. Use neutral routine controls, focus rings and borders. Reserve Matte Orange for the brand or at most one focal commitment in a decision.</td>
+<td>Keep semantic fills stable across Day and Night. Use the adaptive ink roles for text. Check the meaning of a signal with hue removed.</td>
+</tr>
+<tr>
+<td>Edges</td>
+<td>Show state through a change of fill or a local mark. Keep a resting row, its last item and a selected card free of decorative rules.</td>
+<td>Inspect borders, outlines and shadows at rest, on hover, after a pointer click and on keyboard focus. A focus indicator must remain visible in forced colors.</td>
+</tr>
+<tr>
+<td>State</td>
+<td>Distinguish hover, press, selection, focus and disabled states. Use each control&#39;s disabled treatment. Avoid fading the entire control with an opacity override.</td>
+<td>Check focus on top of selection and when contrast increases. A disabled item must remain legible without looking available.</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>Use chart roles for series and the host&#39;s market convention for signed changes. Preserve units, direction and observation time.</td>
+<td>A missing observation must be distinguishable from zero. Check comparisons using words, signs or shape as well as hue.</td>
+</tr>
+<tr>
+<td>Identity</td>
+<td>Keep the solid and geometric faces of a mark recognizable within the same silhouette. Keep a Living Culture body solid while its peripheral cues change.</td>
+<td>Check both faces at actual size. Verify a change of state with <a href="motion.md#reviewing-a-composed-transition">reduced motion</a> and with the artwork hidden.</td>
+</tr>
+</tbody></table></div>
+<p>Measure WCAG AA contrast against the actual adjacent surface in each state, including intermediate frames. Check ordinary text at 4.5:1 or higher, qualifying large text at 3:1 or higher and required non-text boundaries and state cues at 3:1 or higher.</p>
 <h3>Typography</h3>
-<p>Use Rethink Sans for interface text. Apply display and heading roles to titles, the action role to control labels and the body role to reading text. Use help and metadata roles for supporting information. Use the assigned tracking and line height to preserve hierarchy and readability in dense controls.</p>
-<p>Use the <a href="screen-composition.md">desktop composition draft</a> for shell, layout and action defaults, and the <a href="component-composition.md">component selection index</a> to choose parts and editable recipes by purpose.</p>
+<p>Set Latin interface text in Rethink Sans and Korean text in the metric-matched Yogurt CJK face. Keep Korean words together and allow long strings to wrap. Use JetBrains Mono for code, indices, identifiers and telemetry. Choose display and heading roles for titles, action for control labels, body for reading and help or metadata for supporting text. Use the assigned tracking and line heights and respect the 11 px type floor.</p>
+<p>Use <code>formatNumber</code>, <code>formatCurrencyParts</code> and <code>formatDelta</code> for numeric metrics. Use tabular figures and a typographic minus (<code>U+2212</code>). Keep values and units together at the <a href="screen-composition.md#type-density-and-surfaces">spacing and density</a> the task requires.</p>
+<h2>Engineering boundaries, proportionality, and exceptions</h2>
+<p>The table summarizes the boundaries for a shared UI library. The source checkout contains the full checks for Biome, TypeScript, architecture, documentation and <code>npm run verify</code> in <code>docs/engineering/standards.md</code>.</p>
+<div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Boundary</th>
+<th>Normative Rule in Yogurt</th>
+<th>Verification / Enforcement</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Single authoritative source</strong></td>
+<td>Colors, typography, geometry, and motion roles originate strictly in <code>design/tokens/{brand,ui}.json</code> and shared controls in <code>packages/web/src</code>. Generated CSS, guide pages, and previews are derived artifacts, never independent sources of truth.</td>
+<td><code>npm run check:tokens</code> · <code>node --test checks/design-sources.mjs</code></td>
+</tr>
+<tr>
+<td><strong>Public contract stability vs. local deletability</strong></td>
+<td>Stable component IDs, public package exports, CSS token names, and catalog schemas are durable consumer contracts requiring compatibility entries on change. One-off guide demos, prototypes, and product-local compositions remain local and freely deletable until shared reuse is proven.</td>
+<td><code>npm run check:ui</code> · <code>checks/web-*.cjs</code></td>
+</tr>
+<tr>
+<td><strong>Pure imports &amp; host authority separation</strong></td>
+<td>JS/TS library modules MUST remain free of import-time side effects (<code>package.json</code> <code>sideEffects</code> permits CSS and guide assets only). Controls present state and invoke host callbacks; authorization, data ownership, and side-effect commitment stay strictly with the consuming product host.</td>
+<td>Package build + consumer boundary checks</td>
+</tr>
+<tr>
+<td><strong>Boundary-first UI verification</strong></td>
+<td>Verify controls at their public React/CSS entry in real browsers and WebViews—covering keyboard navigation, focus management, WCAG contrast, accessibility trees, interruption reversals, and reduced motion—rather than brittle unit mocks of internal DOM structure.</td>
+<td><code>npm run check:ui</code> · <code>npm run check:web</code> · <code>npm run check:agents</code></td>
+</tr>
+</tbody></table></div>
+<h3>Deliberately omitted ceremony</h3>
+<p>Because Yogurt is a stateless presentation, token, and interaction SDK without backend storage or concurrent worker leases, it deliberately omits distributed fencing tokens, outbox reconciliation, crash-only process supervision, and multi-cell partitioning. Those mechanisms enter scope only if a future package owns persistent networked state.</p>
+<h3>Scoped exceptions</h3>
+<p>Any temporary deviation from a token, contrast, side-effect, or API-compatibility rule (such as a staged deprecation bridge) MUST be recorded alongside the owning spec or check with: (1) exact bounded file/export scope, (2) technical rationale, (3) compensating compatibility or accessibility verification, and (4) a concrete removal trigger or target release. Undocumented bypasses are prohibited.</p>
 <footer><a href="design-system-rules.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="craft"><a class="return" href="#overview">All design records</a><h1>Component craft and motion</h1>
 <p>A person should be able to see what their input did, where the interface moved and when it is ready for the next action.</p>
@@ -1500,6 +1878,7 @@ npx yogurt add project-sidebar --target native
 <td>Preserve the label footprint and reflect the result the host actually reports.</td>
 </tr>
 </tbody></table></div>
+<p>Use the <a href="design-system-rules.md#ui-quality-criteria">UI quality criteria</a> to judge the whole task. Use these checks to isolate the frame or event that breaks it.</p>
 <h2>Review the frames a person actually sees</h2>
 <div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
 <thead>
@@ -1518,6 +1897,11 @@ npx yogurt add project-sidebar --target native
 <td>Press and release</td>
 <td>Feedback begins at the control under input. The label stays readable. A canceled press has a distinct outcome.</td>
 <td>Text loses contrast, size jumps or an action fires before cancellation is known.</td>
+</tr>
+<tr>
+<td>Composed transitions</td>
+<td>Replay the <a href="motion.md#reviewing-a-composed-transition">motion defaults</a> through the actual input. Check the changed ink, fill and geometry independently.</td>
+<td>The trigger cancels the reveal, a moving overlay covers static content, or the object jumps directly between endpoints under ordinary motion.</td>
 </tr>
 <tr>
 <td>First and middle frames</td>
@@ -1576,63 +1960,207 @@ npx yogurt add project-sidebar --target native
 <td>Reveal the surface at its anchor. Set focus when it opens and restore focus when it closes.</td>
 </tr>
 <tr>
-<td>Conversation</td>
-<td>Preserve draft and scroll position. Use text to report the host&#39;s current state.</td>
+<td>Autonomous work</td>
+<td>Apply Optical to changed log text. Pulse each link only during its observed transfer. Preserve the draft, caret and reading position as events arrive.</td>
 </tr>
 <tr>
 <td>Reduced motion</td>
 <td>Keep meaning, focus and input feedback available with travel and repeated animation removed.</td>
 </tr>
 </tbody></table></div>
-<p>The catalog assigns each of the 139 entries one primary motion role. Shared controls keep that behavior in composed screens. Foundations, reading text and figures with fixed meaning stay in place. Editing and selection keep the active value readable immediately, and a motion cue settles around it. Choose a host result before presenting success or failure. A directly manipulated item stays coupled to the drag until release, even when animated settling is reduced.</p>
-<p>Web controls reuse the motion roles in <code>design/tokens/ui.json</code>. Ordinary feedback uses 110 ms for a press or short exit, 160 ms for anchored reveals, 220 ms for travel and 260 ms for a large layer entering. Switch travel uses the 180 ms standard curve, and the loading placeholder sweeps from full to half opacity over 1,000 ms in each direction. Interaction state updates immediately while the visual change catches up. During a drag, the pointer drives the motion and settling resumes after release. Closing layers restore focus and become inert as their exit plays. The Native host maps its available widget timing slots and uses the shared avatar poses.</p>
-<h2>Eye and body motion</h2>
-<p>The current avatar uses <a href="../assets/agents/avatar-motion.json">six authored clips</a> for its body and two eyes. Direction, posture and rhythm distinguish the states.</p>
+<p>The catalog assigns each entry one primary motion role. Shared controls keep that behavior in composed screens. Foundations, reading text and figures with fixed meaning stay in place. Editing and selection keep the active value readable immediately, and a motion cue settles around it. Choose a host result before presenting success or failure. A directly manipulated item stays coupled to the drag until release, even when animated settling is reduced.</p>
+<h2>Motion defaults</h2>
+<p>Apply the same rules to shared components, composed screens, generated interfaces and previews. Decide what changed before choosing a transition. Each changing part gets one treatment.</p>
 <div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
 <thead>
 <tr>
-<th>State</th>
-<th>Timing and gesture</th>
+<th>What changed</th>
+<th>Default</th>
+<th>Boundary</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Ready</td>
-<td>An 11.16-second loop holds its stance, gives a soft double blink, then checks one side and later the other.</td>
+<td>Words or displayed information</td>
+<td><strong>Optical</strong> resolves incoming titles, labels, descriptions and discrete readouts in their own character positions.</td>
+<td>Keep unchanged copy and empty space still. Keep editing, typing, selection, live announcements and continuous updates immediately readable.</td>
 </tr>
 <tr>
-<td>Thinking</td>
-<td>Over 5.64 seconds the eyes pause overhead, travel to the right edge, disappear during a centered turn, and return from the left. A brief squint leads into a slightly asymmetric upward look.</td>
+<td>A surface or control state</td>
+<td><strong>Bayer</strong> changes the coverage of a fill on the shared cell grid. A whole surface wipe can cross the empty area of that surface.</td>
+<td>Keep the pattern inside the affected face. Preserve the mark, focus cue and neighboring controls.</td>
 </tr>
 <tr>
-<td>Working</td>
-<td>In a 6.16-second loop the round eyes read in quick passes with short resets to the start of each line. The body stays low and close to level as it follows the eyes across.</td>
-</tr>
-<tr>
-<td>Waiting</td>
-<td>In a 6.42-second loop the wide-open eyes lead the body as it slides and leans to the left and then to the right. Each side holds for just over a second before the character blinks and looks ahead.</td>
-</tr>
-<tr>
-<td>Blocked</td>
-<td>Over 4.32 seconds a short flinch gives way to a droop, followed by a slower second sink and a long hold. The two X eyes appear during the first drop and stay low.</td>
-</tr>
-<tr>
-<td>Finished</td>
-<td>Over 4.27 seconds a taller spring and a smaller rebound share a distinct landing between them. A closed-eye frame leads into two rounded arches with the stroke weight of the Blocked eyes. The arches rise at both peaks and move with the sway at the same weight.</td>
+<td>Shape or layout</td>
+<td><strong>Geometry</strong> carries a boundary, joint or indicator from its visible position to its new position.</td>
+<td>Keep a stable anchor. Preserve the input target and reading order through interruption and reversal.</td>
 </tr>
 </tbody></table></div>
-<p>Waiting uses the widest roll and Thinking holds the highest gaze. Blocked settles low, and Finished compresses at the launch and landing of each jump. Kai moves slightly more than Sol. Both have a restrained scale at 32 points and below. A state change blends for 112 ms from the pose already displayed. Reduced motion holds a representative body and face pose and preserves the state label. The original open pair is used for archived portraits.</p>
-<p>The web implementation interpolates the shared poses. The Zig renderer samples the same authored poses and reuses stable path data.</p>
-<h2>Agent family</h2>
-<p><a href="../agents.html">Open the family gallery</a> to play the same six performances across fifteen silhouettes and forty-five fitted notches. Select a silhouette to see all of its notch placements at 96 px. The roster renders every placement at 24 px. The shared palette provides 26 fill options with at least 4.5:1 eye contrast.</p>
-<p>The <a href="../assets/agents/silhouettes.json">SVG inventory</a> defines each outline and its eye center. <a href="../assets/agents/animation-fits.json">Animation fits</a> set travel, tilt and gaze ranges for each silhouette. The fit reuses the same durations, motion curves, eye outlines and phase boundaries across notch positions and colors. Kai and Sol keep their existing authored profiles.</p>
-<p>Use a registered shape-and-notch ID such as <code>round-star-right</code>. The 1,170 geometry and color combinations are renderable candidates. An identity counts toward assignment only after the palette review confirms it is distinguishable at roster size.</p>
+<p>Geometry describes the movement of the object. Optical and Bayer describe how its ink and surfaces change. For example, an expanding disclosure changes height around its trigger, reveals new copy optically and leaves its unchanged background alone. When the background itself changes with an optical reveal, include only the changed paint. Never apply a second reveal to the same pixels.</p>
+<p>Use the <a href="#motion-cell-spacing">existing timing and spacing roles</a>. A different default needs a <a href="design-system-rules.md#when-is-a-separate-rule-necessary">specific interaction that fails</a> under the shared rule. Preserve immediate feedback and accessible meaning in every case.</p>
+<h2>Web renderer defaults</h2>
+<p>With <code>CausalShutter</code>, put only the content that changes inside the reveal. Key it to the displayed revision and keep the wrapper mounted. Leave persistent labels and live status outside. When a controlled switch also emits a form input event, update selection immediately and use <code>useDeferredValue</code> for the derived presentation if that event would cancel its own reveal. Subsequent user input must still interrupt the sweep.</p>
+<p>Read shared timing roles from the <a href="../tokens/ui.json">UI tokens</a>. For a control with a dedicated transition, check its owning specification and the installed renderer. When the two differ, record the observed behavior with the revision under review.</p>
+<p>The web renderer uses a viewport wipe for appearance and material changes, an optical shutter for tabs and routes, and a silhouette-clipped sweep for dual-face marks. Check the combined result when more than one of these defaults applies.</p>
+<h3>Workspaces and activity</h3>
+<p>Keep the shutter mounted across a change of view. Trigger it with the visible view or object identity. Preserve the draft, selection and scroll position of each retained panel. A hidden panel does no work. Only its incoming visible copy resolves on return.</p>
+<p>In a compact log, keep a stable slot for the latest event. Its updated title and attribution own the optical ranges. A surrounding route skips the log, and the underlying words stay accessible throughout. A change of selection gets a control-sized Bayer edge behind the incoming row. A replacement editor or preview gets one surface wipe. Keep focus and typing immediate.</p>
+<p>Inspect a frame during the change. Verify that ranges cover the new words and the canvas paints actual ink. Verify the intermediate Bayer edge inside the changed face, then check that both effects settle on interruption and disappear with reduced motion.</p>
+<h2>Scope of a transition</h2>
+<p>Choose the smallest area whose meaning or paint changed. Keep the input response immediate, let the change travel from its cause and leave the settled state still. Keep values, labels, focus and accessible state current throughout. Use the shared press, indicator, expansion and settling roles for small changes. Reserve the stepped front for reveals.</p>
+<div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>What moves</th>
+<th>What stays still</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>An OTP slot gains focus</td>
+<td>The optical <code>+</code> contracts to a point. Bayer cells sweep only the active slot&#39;s face.</td>
+<td>Show real digits immediately. Leave unrelated slots still. After the host confirms, close the gaps continuously and settle into one confirmation.</td>
+</tr>
+<tr>
+<td>A checkbox or radio changes</td>
+<td>Sweep the fill inside the changing face. Draw the check, mixed line or radio dot independently.</td>
+<td>The mark stays legible above the fill. The label and focus ring stay in place.</td>
+</tr>
+<tr>
+<td>A solid tab changes</td>
+<td>A rectangular face travels between labels. A Bayer edge follows each side’s velocity and disappears at rest. Carry the ink contrast across the face. Reveal only the incoming panel, including a return to the first tab. Keep the initial render still.</td>
+<td>Use the same 2 px corners while moving and at rest. Leave the 4 px rail and all labels in place.</td>
+</tr>
+<tr>
+<td>A disclosure opens</td>
+<td>The vertical stroke of <code>+</code> shrinks into <code>−</code>. Reveal incoming words in place as the panel opens. Replace each incoming character in its own space until it resolves. Use the Bayer edge for rows of actions, tasks and data.</td>
+<td>The horizontal stroke, the trigger baseline and the revealed body at rest.</td>
+</tr>
+<tr>
+<td>An anchored layer opens</td>
+<td>The surface arrives from its anchor with a short Bayer edge. Start hidden before motion begins. Resolve incoming menu labels together in their own character slots.</td>
+<td>Keep the focus outline, shadow and text outside the surface mask. Preserve selection marks, shortcuts and the trigger.</td>
+</tr>
+<tr>
+<td>A preview changes</td>
+<td>Use a single Bayer pass for a replacement surface. Resolve changed titles and descriptions optically in a retained preview.</td>
+<td>Streaming updates keep the existing surface and focus.</td>
+</tr>
+<tr>
+<td>A switch changes</td>
+<td>A press extends the thumb slightly. On release, the Bayer edge and thumb follow the same curve in either direction.</td>
+<td>The label and hit area stay fixed. The track settles to a uniform off or on fill.</td>
+</tr>
+<tr>
+<td>Work is pending</td>
+<td>Open the optical point into <code>−</code>, <code>+</code> and <code>*</code> inside one cell. Hold each shape briefly before reversing. For fields, pass a boolean <code>busy</code> throughout the request cycle so the editor keeps its width. Reuse the search icon slot and keep Clear available.</td>
+<td>The label baseline and the reserved space. Stop the loop on pause, completion or failure.</td>
+</tr>
+<tr>
+<td>A placeholder is visible</td>
+<td>Fit the placeholder to the expected text measure. Reserve the full line box and leave at least three quarters of it transparent. Let separate clusters of Bayer cells pulse in place, each cell belonging to just one phase. Offset adjacent lines slightly. Omit the solid base, traveling highlight and glyphs. Hold the pattern still in reduced motion. Resolve the incoming text optically when it arrives.</td>
+<td>Line lengths and gaps between lines.</td>
+</tr>
+<tr>
+<td>Progress is known</td>
+<td>Show the first measurement at its reported width. Keep the native progress element mounted and discard the moving band before revealing the measured fill. Advance both bar and segmented fills in short steps from the displayed boundary. Switch whole Bayer cells on in rank order and off in reverse order. Confine the pattern to the moving edge, at most sixteen detail cells wide. Settle to solid ink, including at partial values.</td>
+<td>The native value, readable label, empty track and completed fill.</td>
+</tr>
+<tr>
+<td>Progress is unknown</td>
+<td>Pass a short Bayer wave in reading order. Build the leading edge quickly and release the trail one cell at a time. Keep the grid fixed as the wave crosses the ends. In reduced motion the band rests at the center.</td>
+<td>The track bounds. Omit the percentage and native value.</td>
+</tr>
+<tr>
+<td>A day, toggle or action changes state</td>
+<td>Pass a short band through the changing surface once.</td>
+<td>Keep the text, surrounding gutter and keyboard target clear. Hover and idle states have no pass.</td>
+</tr>
+<tr>
+<td>A labeled action resolves</td>
+<td>The pending <code>*</code> becomes <code>=</code> on confirmation. Failure gets its own label and <code>×</code>. Clear the previous words before revealing incoming status text optically.</td>
+<td>The target and the space reserved for the pending label.</td>
+</tr>
+<tr>
+<td>A value crosses a threshold</td>
+<td>The needle or filled cells follow the input. <code>1</code> and <code>0</code> can identify real binary states.</td>
+<td>The track and the meaning of missing data.</td>
+</tr>
+<tr>
+<td>Optical sweep</td>
+<td>Each visible character cycles through a short, independently shuffled sequence of operators. Settle in reading order with slight variation between neighbors. A mark keeps its silhouette. Include the painted area of a background that changes.</td>
+<td>Unchanged backgrounds, gutters, gaps between words and empty rows.</td>
+</tr>
+<tr>
+<td>Bayer wipe</td>
+<td>The ordered pattern carries a whole surface across the boundary, including its negative space.</td>
+<td>Neighboring surfaces outside the owner.</td>
+</tr>
+</tbody></table></div>
+<p>Draw the same vector operators on marks and content. The switch thumb communicates direction. Keep lettering off the track.</p>
+<p>Use the existing control timing for local changes. The edge travels with the part that moves and settles with it. Check both directions, including reversal and right-to-left layouts. Skip the patterned edge in forced colors and reduced motion.</p>
+<p>Release temporary glyphs on the first navigation, selection, edit or dismissal. Filtering a list must never replay its entrance. Keep form values, code and logs readable. A disclosure that loads open can reveal its text on reopen.</p>
+<p>Use the same cadence and reading direction for both panel reveals. Test a short label on a wide surface, then change the surface itself. Sample the middle frames in both cases. Optical ink may enter the empty part only in the second run. Bayer dots should reach it in either run. In a third run, change the motion preference during playback and check the final state.</p>
+<p>The <code>CausalShutter</code> modes <code>optical</code> and <code>dither</code> select these reveals. Keep working text intact for selection, links and assistive technology. Hide only the original ink in the exact positions occupied by temporary glyphs. Release each range as its final character returns. Skip replacement when precise segmentation or masking is unavailable. Use <code>decodeText</code> only for decorative lettering. The <code>bayer</code> mode is a separate hold gesture whose fill follows actual progress. Never use elapsed animation time as proof of success.</p>
+<h2>Motion cell spacing</h2>
+<p>Use <code>motionCell</code> in the <a href="../tokens/ui.json">UI tokens</a> for the distance between cell centers in CSS pixels. The Bayer matrix stays 4×4 at every spacing.</p>
+<div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Spacing</th>
+<th>Where it applies</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--yg-cell-detail</code></td>
+<td>2 px</td>
+<td>Checkbox and radio faces, action and day transitions, progress, placeholder lines and expanding panel edges</td>
+</tr>
+<tr>
+<td><code>--yg-cell-control</code></td>
+<td>4 px</td>
+<td>Switch track, active OTP slot, hold fill and theme wipe</td>
+</tr>
+<tr>
+<td><code>--yg-cell-surface</code></td>
+<td>8 px</td>
+<td>Canvas Bayer dither</td>
+</tr>
+<tr>
+<td><code>--yg-cell-optical</code></td>
+<td>12 px</td>
+<td>Optical operators on changing surfaces. Text uses measured character positions.</td>
+</tr>
+</tbody></table></div>
+<p>Canvas renderers treat the spacing as a minimum. They can increase it to stay within the grid limit. Each dual-face mark keeps its native 11×11 grid as the artwork scales.</p>
+<p>Anchor the Bayer grid to the track or face. Move the coverage boundary in whole cells. A cell that has settled behind a moving edge must stay settled until the direction reverses. Clip corners once, after combining the ranks. A passing accent must leave both endpoints clean. Direct manipulation follows the pointer without delay.</p>
+<p>Settle optical text immediately on selection, scrolling within its content or a viewport resize. Scrolling an unrelated region leaves it alone.</p>
+<p>Inspect several middle frames at actual size. Look for distinct cells beside the moving thumb, a clear selection mark and readable digits. Check both ends for stray cells or gaps.</p>
+<h2>Reviewing a composed transition</h2>
+<p>Use the <a href="design-system-rules.md#ui-quality-criteria">UI quality criteria</a> when defaults meet. Identify the smallest object that explains the change. A new face on a mark can carry its own optical sweep while its label stays readable. A change of material can involve the whole surface. Watch for two reveals competing for the same input.</p>
+<p>Exercise the public control inside the target screen with the real input sequence. Inspect the first change, distinct intermediate frames and the settled result at working size in both appearances. A correct end state or a running animation alone cannot establish that the transition worked. Record the trigger, observed frames, renderer and revision. Reject a missing midpoint, a duplicate reveal or motion outside the changed area.</p>
+<ul>
+<li>Change a selection. Verify that the resulting text still resolves after the initiating input event. Keep the current accessible status separate from the moving ink.</li>
+<li>Advance the caret through an OTP field. Check the active slot and the closing distance between slots during confirmation.</li>
+<li>Switch from unknown progress to a small measurement. Check the first frame in both directions. An unmasked full track must never flash. Then advance, reverse mid-step and reset. Check that segments change in reading order, that the same cells clear in reverse and that the settled fill has no holes. Include a full zero-to-complete update.</li>
+<li>Keep a populated search focused while work begins. Check the caret and Clear action. Watch a labeled button move through pending, success and retry. Check the accessible label immediately and the settled width after each change.</li>
+<li>Watch a skeleton through a full cycle. Adjacent regions must gain and lose density while the cell grid and line bounds stay fixed. Check the combined footprint of both phases across a full repeat. Check that the pattern stops when content replaces it.</li>
+</ul>
+<p>At normal speed, reverse the change before it finishes. The first frame after reversal should follow the visible position. Make another choice and check that the final indicator, content and accessible selection agree with the latest choice. A canceled press must produce no action. With reduced motion, remove travel and repetition while retaining immediate feedback, focus and the result.</p>
+<h2>Dual-face marks</h2>
+<p>The solid artwork keeps its own pigments. The moving glyphs use the same ink as the geometric face, clipped to the silhouette. Leave the adjacent name and description readable. A panel revealing a mark owns that entrance. An explicit change of face still animates inside the panel.</p>
+<p>Reverse the mark in mid-sweep. The same tiles should retrace their path from the visible boundary, taking only the time needed to return. During an entry delay, selecting the face already on screen cancels the pending reveal. Turning on reduced motion while waiting or moving settles immediately on the requested face. Turning it off leaves the mark at rest.</p>
+<h2>Living Culture Soft-Body Physics &amp; Optical Peripheral Props (12×8 Matrix)</h2>
+<p>The unified <code>AgentAvatar</code> (<code>LivingCultureAvatar</code>) composes twelve distinct sculptural organic forms (<code>arch</code>, <code>pear</code>, <code>dome</code>, <code>drop</code>, <code>mound</code>, <code>puff</code>, <code>cloud</code>, <code>sprout</code>, <code>pebble</code>, <code>clover</code>, <code>ghost</code>, <code>star</code>) paired with eight calibrated matte mineral pigments (<code>sage</code>, <code>ochre</code>, <code>coral</code>, <code>teal</code>, <code>violet</code>, <code>rose</code>, <code>sky</code>, <code>moss</code>) for 96 deterministic unnamed cultures driven by 120fps volume-preserving soft-body physics, form-specific buoyancy/agility, spring-lagged secondary contour follow-through, asymmetric eye acting, tactile click pokes, and a dynamic ground contact shadow across six causal states (<code>ready</code>, <code>thinking</code>, <code>working</code>, <code>waiting</code>, <code>blocked</code>, <code>done</code>).</p>
+<p>Every avatar body remains permanently organic solid—never dot-matrixed or fragmented—while twelve pure-2D flat-matte situational and emotional mini-objects (<code>laptop</code>, <code>magnifier</code>, <code>wrench</code>, <code>document</code>, <code>bulb</code>, <code>card</code>, <code>coffee</code>, <code>shield</code>, <code>medal</code>, <code>heart</code>, <code>bolt</code>, <code>zzz</code>) and 10-ray <code>done</code> firework bursts materialize and vanish around the silhouette periphery via quantized <code>· + − = × * 1 0</code> optical shutter curtains (<code>ready</code> stays completely quiet).</p>
+<p><a href="../agents.html">Open the living culture gallery</a> to inspect all 96 combinations at 24 px and 96 px across all six states. Matte Charcoal (<code>#1A1A18</code>) eyes guarantee ≥ 4.5:1 WCAG AA contrast on every pigment. Offscreen cultures suspend playback via <code>IntersectionObserver</code>, and <code>prefers-reduced-motion: reduce</code> holds clean representative stills while preserving state labels.</p>
 <footer><a href="motion.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="purpose"><a class="return" href="#overview">All design records</a><h1>Yogurt product intent</h1>
 <p>An OpenBoa product team should be able to start with what a person came to do and build a recognizable, usable screen. Designers, engineers and agents need one source for how OpenBoa looks, speaks and behaves, from a company signature to a receipt after a lost connection. An independent product should be able to pin and use that source on its own.</p>
 <p>A person who already uses one OpenBoa product should recognize how to act in another. A team adopting a Yogurt correction should receive it through the public component it already uses. Yogurt&#39;s own guide and Studio are the first places we expect that promise to hold. <a href="#design-system-rules">Design system rules</a></p>
 <p><strong>Recognizable success.</strong> A new team can use Yogurt to design a revisioned decision or a partially observed record. From the same Yogurt revision, independent projects find the appropriate patterns, English language and supported components or identify a gap on their target. A reader can tell who is speaking, what is known and which action is available. Each project keeps its own facts, commands and release dates.</p>
 <p><strong>Convincing failure.</strong> Two screens share a font and rounded corners, yet both celebrate an unconfirmed result, hide the source of their data, or use an agent mark as the company logo. A gallery of screenshots alone cannot carry the system into a working client.</p>
-<p><strong>Retained decisions.</strong> OpenBoa owns the identity, shared conventions and component support claims. Each product owns its authority, data model, user tasks and production adoption. App clients use Vercel Native SDK as their default stack. The main brand color is the original symbol’s Ink blue, slate.750 (#175174). Web controls are moving to the shared UI SDK behavior runtime; components not yet migrated retain their existing behavior. Native support is implemented and verified separately.</p>
+<p><strong>Retained decisions.</strong> OpenBoa owns the identity, shared conventions and component support claims. Each product owns its authority, data model, user tasks and production adoption. The <a href="../catalog/brand.json">brand contract</a> and <a href="engineering/foundations/yogurt-2-0-atelier/spec.md">versioned design specification</a> define how this identity appears in Yogurt 2.0. Web controls run on the shared <code>@ui-sdk/react</code> behavior runtime with Yogurt&#39;s own presentation and Top Layer stacking. Desktop clients render the same React UI in a WebView synchronized with Yogurt&#39;s generated native surface tokens.</p>
 <p><a href="#product">Product specification</a> · <a href="#direction">Visual direction</a> · <a href="../playbook.html">Working product examples</a></p>
 <footer><a href="intent.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="product"><a class="return" href="#overview">All design records</a><h1>Yogurt product specification</h1>
@@ -1662,8 +2190,8 @@ npx yogurt add project-sidebar --target native
 <td>Product fixture, visible state, accessible output and command ledger agree.</td>
 </tr>
 <tr>
-<td>Reuse the system in a named web or native host.</td>
-<td><a href="#I15-design">Web</a>, <a href="#I16-design">native</a></td>
+<td>Reuse the same React UI in a browser or desktop WebView.</td>
+<td><a href="engineering/renderers/react-ui/spec.md">React presentation</a></td>
 <td>An independent observer operates the declared host and records the actual renderer and version.</td>
 </tr>
 <tr>
@@ -1673,15 +2201,15 @@ npx yogurt add project-sidebar --target native
 </tr>
 </tbody></table></div>
 <h2>Default app stack</h2>
-<p>OpenBoa app clients use <a href="#native-stack">Vercel Native SDK</a> as their default. The first app surface uses Native markup and a typed host message. Next.js and Vite consume the web adapter for the website and deliberate WebViews. The common catalog and token source sit above both adapters.</p>
+<p>Vite and Next.js use the shared React components. A desktop shell loads the same UI in its WebView. Each host supplies its own data and effects. <a href="#native-stack">Presentation stack</a></p>
 <h2>First reviewable slice</h2>
-<p>The owner selected the 8 px corners in the <a href="#first-four">first-four study</a> and authorized extending its type, spacing and interaction to the full inventory. The <a href="#component-library">component library specification</a> records the sources and the two renderer boundaries. Use the <a href="../components.html">SDK gallery</a> to inspect the implementation. The original Upright 9 ink blue, slate.750, anchors both targets.</p>
+<p>The owner selected the 8 px corners in the <a href="#first-four">first-four study</a> and authorized extending its type, spacing and interaction to the full inventory. The <a href="#component-library">component library specification</a> records the original component contracts. Use the <a href="../components.html">SDK gallery</a> to inspect the implementation. The corner study and original ink blue describe that first slice. For current geometry and signal colors, use the <a href="engineering/foundations/yogurt-2-0-atelier/spec.md">Yogurt 2.0 specification</a>.</p>
 <h2>Ownership, failures and delivery</h2>
-<p>Yogurt supplies visual roles, words, interaction contracts, renderers and examples. Products decide permission, truth, scope, command execution and their own release. A missing adapter remains visible in tooling. An interrupted consumer upgrade keeps the prior selection. A stale record or unknown command outcome follows its owning task contract. Web and native evidence must name the actual target.</p>
+<p>Yogurt supplies visual roles, words, interaction contracts, React components and examples. Products decide permission, truth, scope, command execution and their own release. An interrupted consumer upgrade keeps the prior selection. A stale record or unknown command outcome follows its owning task contract. Evidence names the browser or app shell that ran the UI.</p>
 <p>The complete scope and acceptance witnesses are indexed in the <a href="#portfolio">design portfolio</a>. <a href="#status">Current evidence</a> identifies the previous working material and decisions still requiring a finished implementation and independent result.</p>
 <footer><a href="spec.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="status"><a class="return" href="#overview">All design records</a><h1>Design and delivery status</h1>
-<p>The <a href="../components.html">SDK gallery</a>, <a href="#using-yogurt">installation guide</a> and <a href="#sdk-evidence">target evidence</a> describe the current local implementation. The earlier pilot rows below retain their original scope.</p>
+<p>The <a href="../components.html">SDK gallery</a>, <a href="#using-yogurt">installation guide</a> and <a href="#sdk-evidence">target evidence</a> describe the current local implementation. The earlier pilot rows below retain their original scope. For current brand and component choices, follow the <a href="design-system-rules.md#from-philosophy-to-ui-details">design hierarchy</a>.</p>
 <p>The portfolio contains draft designs with individual revision numbers. The source includes earlier brand work, editable assets and a web pilot. The engineering records describe intended future evidence. A table entry, catalog ID, prerequisite or draft design is insufficient for changing a consumer or making a runtime support claim.</p>
 <div class="wrap" role="region" aria-label="Design specification table" tabindex="0"><table>
 <thead>
@@ -1693,8 +2221,8 @@ npx yogurt add project-sidebar --target native
 </thead>
 <tbody><tr>
 <td>Company and voice</td>
-<td>Upright 9, B2 master and outlined 760 wordmark, Rethink Sans, approved English company and repository wording.</td>
-<td>Review an actual consumer surface at its shipping size. The owner selected the original symbol’s Ink blue, slate.750 (#175174), as OpenBoa’s primary color. <a href="../index.html">Brand guide</a></td>
+<td>The pilot used Upright 9, the B2 master, the outlined 760 wordmark and Rethink Sans. The owner selected ink blue for that pilot.</td>
+<td>Review the approved English wording and <a href="../catalog/brand.json">2.0 identity and color rules</a> on a consumer surface at shipping size. <a href="../index.html">Brand guide</a></td>
 </tr>
 <tr>
 <td>Assets</td>
@@ -1703,12 +2231,12 @@ npx yogurt add project-sidebar --target native
 </tr>
 <tr>
 <td>Foundations</td>
-<td>One numbered palette, Rethink Sans, three neutral materials and light/dark role bindings generate CSS and Zig.</td>
-<td>Observe additional targets and real consuming products. <a href="../catalog/brand.json">Brand contract</a></td>
+<td>One numbered palette, Rethink Sans, three neutral materials and light/dark role bindings generate the CSS used by React.</td>
+<td>Observe additional browser engines and consuming apps. <a href="../catalog/brand.json">Brand contract</a></td>
 </tr>
 <tr>
 <td>Patterns and component entries</td>
-<td>125 SDK components and 14 editable blocks. Workspace patterns cover the agent, project, conversation, results and operation surfaces.</td>
+<td>94 React component entries and 14 editable blocks. Workspace patterns cover individual contributions, parallel work, direct edits, evidence and decisions.</td>
 <td>Test product-specific effects, authorization and receipts at adoption. <a href="../components.html">Gallery</a> · <a href="#workspace-patterns">Workspace patterns</a></td>
 </tr>
 <tr>
@@ -1718,8 +2246,8 @@ npx yogurt add project-sidebar --target native
 </tr>
 <tr>
 <td>Renderer and distribution</td>
-<td>Individually importable web entries and editable Vercel Native templates from one local package.</td>
-<td>Qualify each additional OS, physical mobile input and production consumer. <a href="#sdk-evidence">Verification</a></td>
+<td>Individually importable React entries from one package. Browser and desktop WebView consumers use these entries.</td>
+<td>Verify the packaged desktop shell, physical mobile input and each production consumer. <a href="#sdk-evidence">Verification</a></td>
 </tr>
 </tbody></table></div>
 <h2>First-four design record</h2>
@@ -1730,7 +2258,7 @@ npx yogurt add project-sidebar --target native
 <li>Review the exact design content and record the decision and digest. Scope the implementation plan to the actual base, writer, target and failure/recovery case before editing runtime code.</li>
 <li>Verify on the stated target, record the candidate and independent observation, and update support only for the cases that passed. A consumer upgrade has its own pin, fixture and recipient result.</li>
 </ol>
-<p>The owner selected the 8 px control on November 20. The local SDK implements that basis. Product installation and publication are separate decisions. The first slice is described in the <a href="#product">product specification</a>. A later Meatball project descriptor is an independent adoption decision.</p>
+<p>The owner selected the 8 px control on November 20. That selection records the original study. Resolve the current control radius from the <a href="../tokens/brand.json">shared shape roles</a>. Product installation and publication are separate decisions. The first slice is described in the <a href="#product">product specification</a>. A later Meatball project descriptor is an independent adoption decision.</p>
 <footer><a href="status.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="architecture"><a class="return" href="#overview">All design records</a><h1>How projects use yogurt</h1>
 <p>A team can ask “How does someone review this decision?” and find a screen pattern, its building blocks, English wording, failure behavior and a way to check the result. A project can use the same material whether its implementer is a designer, an engineer or an agent. <a href="../playbook.html">Open the working playbook</a></p>
@@ -1764,12 +2292,12 @@ npx yogurt add project-sidebar --target native
 </tr>
 <tr>
 <td>Public rendering</td>
-<td><a href="../packages/README.md">Web and Native adapters</a>, <a href="../blocks/README.md">composition recipes</a> and <a href="../styles">styles</a></td>
+<td><a href="../packages/README.md">React components</a>, <a href="../blocks/README.md">composition recipes</a> and <a href="../styles">styles</a></td>
 <td>Product apps, the guide and examples</td>
 </tr>
 <tr>
 <td>Guide presentation</td>
-<td><a href="../apps/guide/README.md">Guide sources</a>, its browser runtime and the design records</td>
+<td><a href="../apps/guide/README.md">Guide sources</a> and the design records</td>
 <td>Hosted and offline guide, including the generated handbook</td>
 </tr>
 <tr>
@@ -1793,8 +2321,8 @@ npx yogurt add project-sidebar --target native
 <td>Maintainers and pinned SDK consumers</td>
 </tr>
 </tbody></table></div>
-<p>The SDK build writes <code>packages/web/dist/</code> and <code>registry/</code> from the renderer sources and component catalog. Update the source and regenerate the output together. The guide owns its HTML sources in <code>apps/guide/pages/</code> and its browser scripts in <code>apps/guide/runtime/</code>. The site build keeps the existing routes. The guide generator writes standalone galleries to <code>apps/guide/generated/</code>, and the SDK includes them for offline use. The SDK <a href="#using-yogurt">install guide</a> and <a href="../plugins/yogurt/README.md">plugin instructions</a> describe the pins each product selects.</p>
-<p>The <a href="../packages/web/README.md#source-layout">Web source layout</a> separates foundations, controls, compositions and identity. Catalog IDs resolve to the implementation during the build. The <a href="../scripts/README.md">maintainer tools</a> divide generation by output owner. The <a href="../apps/guide/README.md#hosting">hosted guide build</a> stages the same site for hosted and offline use from the authored pages, generated pages and shared assets.</p>
+<p>The SDK build writes <code>packages/web/dist/</code> and <code>registry/</code> from the renderer sources and component catalog. Update the source and regenerate the output together. The hosted guide builds from the Vite React sources in <code>apps/guide/vite/</code> and keeps the existing routes. The guide generator writes standalone galleries to <code>apps/guide/generated/</code>, and the SDK includes them for offline use. The SDK <a href="#using-yogurt">install guide</a> and <a href="../plugins/yogurt/README.md">plugin instructions</a> describe the pins each product selects.</p>
+<p>The <a href="../packages/web/README.md#source-layout">Web source layout</a> separates foundations, controls, compositions and identity. Catalog IDs resolve to the implementation during the build. The <a href="../scripts/README.md">maintainer tools</a> divide generation by output owner. The <a href="../apps/guide/README.md#hosting">hosted guide build</a> stages the site from the Vite React app, generated pages and shared assets.</p>
 <p>Use <a href="../AGENTS.md">AGENTS.md</a> when working on Yogurt itself. An adopting project can generate a short instruction index from its own binding. <a href="engineering/adoption/U19D-guide-and-evaluate-skills/source-boundaries/spec.md">Scope and verification for the guide move</a></p>
 <p>The original brand assets and copy have one editable owner. Each role color refers back to the common palette. A public token format or native theme can be generated from that source. The Design Tokens Community Group documents typed values and references for exchanging tokens across tools. <a href="https://www.designtokens.org/tr/2025.10/format/">Format specification</a></p>
 <h2>Design the library from complete tasks</h2>
@@ -1826,13 +2354,13 @@ npx yogurt add project-sidebar --target native
 <td>Preserve the meaning, copy and recovery across targets. Let focus, menu presentation, back navigation and touch behavior follow the platform.</td>
 </tr>
 </tbody></table></div>
-<p>Build forms and fields, navigation and overlays, collections and detail views, feedback, data visualization and agent conversations in the order working screens need them. A component entry should show when to choose it, its public inputs, real variants and interaction on each supported target. A pattern entry supplies hierarchy and the order in which people encounter those components.</p>
+<p>Build forms and fields, navigation and overlays, collections and detail views, feedback, data visualization and <a href="#workspace-patterns">autonomous workspaces</a> in the order working screens need them. A component entry should show when to choose it, its public inputs, real variants and interaction on each supported target. A pattern entry supplies hierarchy and the order in which people encounter those components.</p>
 <h2>Give each design tool a job</h2>
 <p>Keep reference boards, generated alternatives and Stitch or Figma prototypes in exploration until an owner chooses a direction. Translate the chosen direction into tokens, named states and a working example. Where a Figma library is useful, publish matching variables and component variants together with their yogurt IDs. An agent can then resolve a frame or component name against the same version an engineer builds. Store the state fixtures beside each working adapter and render them in the guide. A motion rehearsal exercises that actual control. <a href="https://help.figma.com/hc/en-us/articles/360025508373-Publish-a-library">Figma library publishing</a> · <a href="https://storybook.js.org/docs/writing-stories">Storybook component stories</a></p>
 <h2>Bind once per project</h2>
 <p>The proposed release manifest identifies a compatible version of the rules, tokens, adapter artifacts and notices, with immutable digests and per-target support. Record the accepted release once per consumer. A web-only project may derive that binding from its package lock if the guide, skill and checks can resolve the same manifest. A mixed-target project can declare surface paths in <code>yogurt.config.json</code> and generate a shared <code>yogurt.lock</code> for its builds and agent tools. Never maintain two independent version selections.</p>
 <p>An intent refers to one or more pattern IDs. It keeps the project-owned state mapping, permission source, effect, and test case. The optional agent skill reads the installed version. A developer can use the same catalog and check without installing a plugin.</p>
-<p>Build app clients on Vercel Native SDK by default. The <a href="#native-stack">native stack decision</a> describes the markup, typed host messages and first native fixture. Build web clients on the same React DOM/CSS adapter for Next.js and Vite. Support a deliberate WebView as a web surface and test its return to the native host. For native-rendered views, map the common contract to the Native SDK and its supported native-rendered controls. Check keyboard and accessibility on that renderer. One adopting team can upgrade independently of the others. Rehearse the changed screens before switching its pin and retain the preceding working release. <a href="https://github.com/vercel-labs/native">Native SDK</a> · <a href="../adoption.html#releases">Adoption and rollback</a></p>
+<p>Build on the same React package in Next.js and Vite. Desktop app shells load the React assets in their WebView. Each product controls its dependency pin and release timeline. Rehearse the changed screen before switching the pin, and retain the preceding working version. <a href="#native-stack">Presentation stack</a></p>
 <h2>Decide what can be enforced</h2>
 <ul>
 <li><strong>When authoring</strong>, read the selected pattern and the project’s available adapter. Use its implementation and terms. Report a gap where the implementation is missing. Visual judgment remains reviewable.</li>
@@ -1871,39 +2399,28 @@ npx yogurt add project-sidebar --target native
 <p><a href="#portfolio">Portfolio</a> · <a href="portfolio.json">Machine-readable areas and changes</a></p>
 <footer><a href="categories.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="menu"><a class="return" href="#overview">All design records</a><h1>Action menu</h1>
-<p>Use a menu for related secondary commands on the current item. A select fits a persistent choice such as a filter. Give a primary or consequential action its own visible entry. The playbook uses a menu to navigate to the selected pattern’s component choices and review checks. <a href="../playbook.html#usage">Try the menu</a></p>
-<h2>Use the plain web control</h2>
-<p>Load the existing components stylesheet and the menu stylesheet, followed by the classic script. Mount the menu after its markup exists. Keep trigger and list in the same root and give every list a unique ID. The menu dispatches a <code>yogurt-menu-select</code> event with the selected item’s <code>data-value</code>. The caller owns any resulting action. The returned function removes listeners when a host unmounts the component.</p>
-<pre><code class="language-html">&lt;link rel=&quot;stylesheet&quot; href=&quot;styles/components.css&quot;&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;styles/action-menu.css&quot;&gt;
-&lt;div class=&quot;boa-surface&quot;&gt;
-  &lt;div class=&quot;yg-menu&quot; id=&quot;record-actions&quot;&gt;
-    &lt;button class=&quot;boa-button&quot; type=&quot;button&quot; data-kind=&quot;secondary&quot;
-      data-menu-trigger aria-haspopup=&quot;menu&quot;
-      aria-controls=&quot;record-options&quot; aria-expanded=&quot;false&quot;&gt;Record options&lt;/button&gt;
-    &lt;div id=&quot;record-options&quot; role=&quot;menu&quot; aria-label=&quot;Record options&quot; hidden&gt;
-      &lt;button type=&quot;button&quot; role=&quot;menuitem&quot; tabindex=&quot;-1&quot; data-value=&quot;details&quot;&gt;Show details&lt;/button&gt;
-    &lt;/div&gt;
-  &lt;/div&gt;
-&lt;/div&gt;
-&lt;script src=&quot;apps/guide/runtime/action-menu.js&quot;&gt;&lt;/script&gt;
-&lt;script&gt;
-  const menu = document.getElementById(&quot;record-actions&quot;);
-  const unmount = window.yogurtActionMenu.mount(menu);
-  menu.addEventListener(&quot;yogurt-menu-select&quot;, event =&gt; {
-    if (event.detail === &quot;details&quot;) document.getElementById(&quot;detail&quot;).open = true;
-  });
-&lt;/script&gt;
-&lt;details id=&quot;detail&quot;&gt;&lt;summary&gt;Record details&lt;/summary&gt;Revision 42&lt;/details&gt;
+<p>Use a menu for related secondary commands on the current item. A select fits a persistent choice such as a filter. Give a primary or consequential action its own visible entry. The playbook uses a menu to navigate to the selected pattern’s component choices and review checks. <a href="../playbook#usage">Try the menu</a></p>
+<h2>Use the React control</h2>
+<p>Import <code>ActionMenu</code> from <code>@openboa/yogurt/action-menu</code> (or <code>@openboa/yogurt</code>) with <code>@openboa/yogurt/styles.css</code>. Provide a named trigger and declarative <code>items</code>; the caller owns any resulting action.</p>
+<pre><code class="language-tsx">import { ActionMenu } from &quot;@openboa/yogurt/action-menu&quot;;
+
+&lt;ActionMenu
+  label=&quot;Record options&quot;
+  items={[{ id: &quot;details&quot;, label: &quot;Show details&quot; }]}
+  onSelect={(id) =&gt; {
+    if (id === &quot;details&quot;) openDetails();
+  }}
+/&gt;;
 </code></pre>
 <h2>States, keys and evidence</h2>
 <p>The pressed trigger changes contrast. Opening focuses the first enabled item, or the last when opened with Arrow Up. Up, Down, Home and End move focus. Typing a prefix finds an item. Escape returns focus to the trigger. Tab exits the menu in document order. An outside click dismisses it. Choosing an item restores trigger focus before dispatch so the caller can direct focus to a new destination.</p>
-<p>The local example uses a 140 ms entrance with a four-pixel travel. With reduced motion it opens immediately. Dismissal is immediate in both modes. The menu has a visible focus indicator and supports a 44 px item on coarse pointers. Native behavior and timing need a native implementation and a separate platform check. <a href="../apps/guide/runtime/action-menu.js">Web behavior</a> · <a href="../styles/action-menu.css">Styles</a> · <a href="https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/">WAI-ARIA menu button pattern</a></p>
+<p>The menu uses a 140 ms entrance with a four-pixel travel and immediate dismissal. With reduced motion it opens immediately. The menu has a visible focus indicator and supports a 44 px item on coarse pointers. <a href="../packages/web/src/controls/layers.tsx">React implementation</a> · <a href="../styles/ui-core.css">Core styles</a> · <a href="https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/">WAI-ARIA menu button pattern</a></p>
 <p><a href="../examples/project-use/menu-rehearsal.webm">Watch the recorded web interaction</a> · <a href="../examples/project-use/menu-frames.png">Compare the motion frames</a></p>
 <footer><a href="action-menu.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="portfolio"><a class="return" href="#overview">All design records</a><h1>Yogurt design records</h1>
-<p><a href="#using-yogurt">Use Yogurt on web and Zig</a> · <a href="../components.html">Live components and brand tokens</a></p>
-<p>Start with the visual direction when composing a screen. Start with a task intent when changing the shared system. Each promise has a paired design and one or more reviewable engineering changes. Product teams can use the current guide while proposed changes move through review.</p>
+<p><a href="#using-yogurt">Use Yogurt in React web and WebView apps</a> · <a href="../components.html">Live components and brand tokens</a></p>
+<p>Use the <a href="design-system-rules.md#from-philosophy-to-ui-details">design hierarchy</a> to trace a detail to its purpose and <a href="design-system-rules.md#when-is-a-separate-rule-necessary">test whether a separate rule is necessary</a> before adding one. See the <a href="../AGENTS.md#governing-hierarchy--strict-precedence-order">repository order</a>, <a href="../TASTE.md">shared philosophy</a>, <a href="../WHITEPAPER.md#5-six-core-principles">product principles</a> and <a href="../PRINCIPLES.md#eight-universal-design-principles">system principles</a> for the governing texts.</p>
+<p>For Yogurt 2.0, follow the <a href="engineering/foundations/yogurt-2-0-atelier/spec.md">Flat Matte Atelier specification</a>, use the <a href="#direction">art direction</a> to compose a screen and apply the <a href="design-system-rules.md#ui-quality-criteria">UI quality criteria</a> to review it. When changing the shared system, find the task intent and paired design below. Check the <a href="#status">decision and evidence status</a> before treating a proposal as a requirement.</p>
 <p>The <a href="engineering/adoption/U19D-guide-and-evaluate-skills/spec.md">Yogurt skills proposal</a> covers product decisions, implementation, review, GitHub feedback and evaluating skill quality and model cost.</p>
 <p><a href="index.html">Read the design handbook in a browser</a> · <a href="#direction">Art direction</a> · <a href="#foundation">Component foundation</a> · <a href="#native-stack">Default native stack</a> · <a href="#families">Component inventory</a> · <a href="#craft">Motion and craft</a></p>
 <p><a href="#purpose">Product intent</a> · <a href="#product">Product specification</a> · <a href="#areas">Area owners</a> · <a href="portfolio.json">Machine-readable portfolio</a> · <a href="#status">Existing evidence and open decisions</a> · <a href="#architecture">Repository and distribution</a></p>
@@ -2367,7 +2884,7 @@ npx yogurt add project-sidebar --target native
 <p><strong>Convincing failure.</strong> A mathematical combination is counted though its notch clips an eye or disappears at roster size. Random placement makes a returning agent look new. Idle animation suggests work has started.</p>
 <h2>Limits</h2>
 <p>Fifteen rounded silhouettes form the current set. Three or four sides are a design vocabulary, with only the fitted subset allowed on each silhouette. The art owner approves distinguishable fills and the product owns assignment and activity.</p>
-<p><a href="../assets/agents/silhouettes.json">silhouettes.json</a> · <a href="../assets/agents/kai.svg">kai.svg</a> · <a href="../assets/agents/sol.svg">sol.svg</a> · <a href="../assets/agents/eye-motion.json">eye-motion.json</a> · <a href="../library.html#motion">Agent motion</a></p>
+<p><a href="../assets/agents/presence-motion.json">presence-motion.json</a> · <a href="../packages/web/src/identity/living-culture-engine.ts">living-culture-engine.ts</a> · <a href="../library.html#motion">Agent motion</a></p>
 <footer><a href="intents/artwork/I06-recognize-an-agent/intent.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="I06-design"><a class="return" href="#overview">All design records</a><h1>I06 design · Recognize an agent before it moves</h1>
 <p>Parent: <a href="#I06">originating intent, revision 1</a>. Review: NOT ACCEPTED. Design revision 1. <a href="#J1">Recognize the same company across surfaces</a>.</p>
@@ -2405,7 +2922,7 @@ npx yogurt add project-sidebar --target native
 <h2>Integrated acceptance</h2>
 <p>Compare the current 45 fitted pairs at actual roster size. The illustrative 45 × 23 yields 1,035 candidates. Count a candidate as usable only after it passes the visual and identity checks.</p>
 <p><strong>End scene.</strong> The same assigned identity retains its outline, fitted notch, fill and name across renders. Kai and Sol retain their original gestures. A working state remains legible with motion reduced.</p>
-<p><strong>Current sources and open decisions.</strong> <a href="../assets/agents/silhouettes.json">silhouettes.json</a> · <a href="../assets/agents/kai.svg">kai.svg</a> · <a href="../assets/agents/sol.svg">sol.svg</a> · <a href="../assets/agents/eye-motion.json">eye-motion.json</a> · <a href="../library.html#motion">Agent motion</a> · <a href="#status">Delivery status and owner decisions</a></p>
+<p><strong>Current sources and open decisions.</strong> <a href="../assets/agents/presence-motion.json">presence-motion.json</a> · <a href="../packages/web/src/identity/living-culture-engine.ts">living-culture-engine.ts</a> · <a href="../library.html#motion">Agent motion</a> · <a href="#status">Delivery status and owner decisions</a></p>
 <footer><a href="intents/artwork/I06-recognize-an-agent/spec.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="I07"><a class="return" href="#overview">All design records</a><h1>I07 · Read a value and understand its coverage</h1>
 <p>Status: DRAFT, revision 1. Decision owner: OpenBoa design-system owner with the data visualization maintainer. Source: <a href="#purpose">product intent, revision 1</a>. <a href="#I07-design">Paired specification</a> · <a href="#J3">Read a partial Sourdough record</a>.</p>
@@ -3020,7 +3537,7 @@ npx yogurt add project-sidebar --target native
 <p><strong>Convincing failure.</strong> An eye movement implies the task succeeded. A stale chunk appears under another agent, or a screen reader announces the entire growing paragraph on every token.</p>
 <h2>Limits</h2>
 <p>The host owns agent and message identity, order, capability, retention and effects of stop or retry. The pattern owns transcript layout, status, reading order and user-controlled following.</p>
-<p><a href="../assets/agents/eye-motion.json">eye-motion.json</a> · <a href="../content/terms.json">terms.json</a> · <a href="../library.html#motion">Agent motion</a> · <a href="#architecture">Repository blueprint</a></p>
+<p><a href="../assets/agents/presence-motion.json">presence-motion.json</a> · <a href="../content/terms.json">terms.json</a> · <a href="../library.html#motion">Agent motion</a> · <a href="#architecture">Repository blueprint</a></p>
 <footer><a href="intents/patterns/I20-follow-an-agent-response/intent.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="I20-design"><a class="return" href="#overview">All design records</a><h1>I20 design · Follow an agent response as it arrives</h1>
 <p>Parent: <a href="#I20">originating intent, revision 1</a>. Review: NOT ACCEPTED. Design revision 1. <a href="#J5">Follow an agent across a roster and a reply</a>.</p>
@@ -3051,7 +3568,7 @@ npx yogurt add project-sidebar --target native
 <h2>Integrated acceptance</h2>
 <p>While reading an older turn, receive a new chunk. Keep the reading position, offer a return to the latest update and prevent a late chunk or decorative avatar from changing the reported outcome.</p>
 <p><strong>End scene.</strong> Stream two parts for one reply, stop at an authorized boundary and reopen it. The visible transcript preserves exactly the confirmed text and names the state of the remaining reply.</p>
-<p><strong>Current sources and open decisions.</strong> <a href="../assets/agents/eye-motion.json">eye-motion.json</a> · <a href="../content/terms.json">terms.json</a> · <a href="../library.html#motion">Agent motion</a> · <a href="#architecture">Repository blueprint</a> · <a href="#status">Delivery status and owner decisions</a></p>
+<p><strong>Current sources and open decisions.</strong> <a href="../assets/agents/presence-motion.json">presence-motion.json</a> · <a href="../content/terms.json">terms.json</a> · <a href="../library.html#motion">Agent motion</a> · <a href="#architecture">Repository blueprint</a> · <a href="#status">Delivery status and owner decisions</a></p>
 <footer><a href="intents/patterns/I20-follow-an-agent-response/spec.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="I21"><a class="return" href="#overview">All design records</a><h1>I21 · Recognize an OpenBoa screen in everyday use</h1>
 <p>Status: DRAFT, revision 2. Decision owner: OpenBoa design-system owner with the company identity maintainer. Source: <a href="#purpose">product intent, revision 1</a>. <a href="#I21-design">Paired specification</a> · <a href="#J1">Recognize the same company across surfaces</a>.</p>
@@ -3136,7 +3653,7 @@ npx yogurt add project-sidebar --target native
 <p>Design: DRAFT, revision 1. Implementation: NOT ADMITTED. Evidence for this change: NOT_RUN.</p>
 <p>Parent: <a href="#I02-design">I02 design r1</a> · criterion <code>I02-U02A</code>. Parent specification SHA-256 <code>02311e93b202e14e71ed124bb42cfac567067d15aa7495f84423aca46e685194</code>.</p>
 <h2>Decision and ownership</h2>
-<p>Keep the company line “Every limit has a shelf life.” and the three maintained repository descriptions in their intended contexts. UI copy names the object, condition and supported next action.</p>
+<p>Keep the company line “Every limit has a shelf life.”, the <strong>OpenBoa</strong> (<strong>Boa</strong> = <em>Business of Agents</em>) name origin in brand and approach contexts, and the three maintained repository descriptions in their intended contexts. UI copy names the object, condition and supported next action.</p>
 <p><strong>Proposed writer.</strong> Language and naming maintainer, <code>design/content/terms.json</code>. <strong>Consumer.</strong> Brand writers and any client presenting an action or result. <strong>Independent verifier.</strong> A product editor given the state fixture and the final screen, without the proposed wording. The OpenBoa design-system owner decides acceptance of this change. Product-owned facts and effects stay with the source named in the intent.</p>
 <h2>Contract</h2>
 <p>Accept a context, actor-facing object, host observation and available recovery. Choose the term or phrase for that context. A send acknowledgement may justify “Request sent”; completion needs a verified result.</p>
@@ -3244,10 +3761,10 @@ npx yogurt add project-sidebar --target native
 <p>Collect the observations above against the exact candidate and target. Record the reviewer, revision and outstanding results in a review or verification record when they exist. <a href="#status">Current evidence and open decisions</a> · <a href="#I04">Originating need</a></p>
 <footer><a href="engineering/foundations/U04A-compose-responsive-type/spec.md">Canonical Markdown</a></footer></article>
 <article class="read" tabindex="-1" id="U05A"><a class="return" href="#overview">All design records</a><h1>U05A · Preserve each food mark at small sizes</h1>
-<p>Design: DRAFT, revision 1. Implementation: NOT ADMITTED. Evidence for this change: NOT_RUN.</p>
+<p>Design: ACCEPTED, revision 2 (add <code>coffee</code> project mark for Coffee Chat). Implementation: COMPLETE. Evidence for this change: 128×128 transparent PNG &amp; SVG exported from <code>emoji.json</code> tokens, verified at 16/24/32/96 px on Paper &amp; Ink, plus <code>check:tokens</code>, <code>check:ui</code>, <code>design-sources.mjs</code>, and Guide <code>/library#emoji</code> checks passed.</p>
 <p>Parent: <a href="#I05-design">I05 design r1</a> · criterion <code>I05-U05A</code>. Parent specification SHA-256 <code>df5c94ee0746fab7b492a9b30aff5ca5b410af59aa0b954f4dc1cebb2d8af0c0</code>.</p>
 <h2>Decision and ownership</h2>
-<p>Use the current yogurt cup, scored sourdough and freestanding peppered meatball. Each has one fitted, transparent cut into its exterior contour. Token names in the editable source are authoritative.</p>
+<p>Use the current yogurt cup, scored sourdough, freestanding peppered meatball and alabaster porcelain coffee cup and saucer (<code>coffee</code>, with dark roast coffee, golden crema, rising steam and lower-right saucer cut). Each has one fitted, transparent cut into its exterior contour. Token names in the editable source are authoritative.</p>
 <p><strong>Proposed writer.</strong> Artwork and agents maintainer, <code>design/assets/projects</code>. <strong>Consumer.</strong> Project headers, chat messages and release notes. <strong>Independent verifier.</strong> An illustrator checking exported marks at 16, 24 and 32 px on both system surfaces. The OpenBoa design-system owner decides acceptance of this change. Product-owned facts and effects stay with the source named in the intent.</p>
 <h2>Contract</h2>
 <p>Resolve the chosen project ID against its master, map each named primitive from the selected token revision and export SVG or transparent PNG for the target. Compare at native display size.</p>

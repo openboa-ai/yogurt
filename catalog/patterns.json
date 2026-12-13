@@ -163,8 +163,8 @@
       ],
       "keyboard": "Enter, Space or Arrow Down opens on the first item. Arrow Up can open on the last. Home, End and arrow keys move between items. Escape returns to the trigger. Tab continues in document order.",
       "sources": {
-        "behavior": "scripts/action-menu.js",
-        "style": "styles/action-menu.css",
+        "behavior": "packages/web/src/controls/layers.tsx",
+        "style": "design/styles/ui-core.css",
         "example": "playbook.html#usage"
       },
       "webBinding": {

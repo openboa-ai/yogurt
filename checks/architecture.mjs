@@ -569,7 +569,7 @@ test("Guide TS/TSX enforces public entries, zero casts, zero Record<string, unkn
   const guideFiles = walkCodeFiles(
     path.join(ROOT, "apps", "guide"),
     new Set([".ts", ".tsx"]),
-    new Set(["generated", "runtime", "tooling", "node_modules"]),
+    new Set(["generated", "tooling", "node_modules"]),
   );
   const problems = [];
   for (const full of guideFiles) {

@@ -73,7 +73,7 @@ Establish the reading order with alignment, spacing and differences in matte ton
 
 Give every visible state change a traceable beginning and end. Apply the [motion defaults](motion.md#motion-defaults) to each changing part, including screens composed by an agent and interactive previews. Keep an anchor while the meaningful part changes. A disclosure retains its horizontal stroke, a slider retains its track and a mark retains its silhouette. Use [transition scope](motion.md#scope-of-a-transition) to check what should stay still.
 
-### Eleven review cases
+### Twelve review cases
 
 Try the cases that exercise the task. Vary size, language and input method. Carry the relationship into a new composition and verify the result on the installed version.
 

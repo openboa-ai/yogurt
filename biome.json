@@ -15,8 +15,6 @@
       "!packages/web/src/identity/art-data.ts",
       "!packages/web/src/identity/agent-motion-data.ts",
       "!apps/guide/generated",
-      "!apps/guide/pages",
-      "!apps/guide/runtime",
       "!apps/guide/tooling/package-lock.json",
       "!checks/fixtures",
       "!**/*.css",

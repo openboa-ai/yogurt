@@ -1,6 +1,6 @@
 # OpenBoa emoji
 
-The collection contains 3,831 OpenBoa drawings across eight non-food groups. Each entry has an editable SVG and a transparent 128 × 128 PNG. The three food-project identities have their own masters. [Browse the collection](https://yogurt-theta.vercel.app/emoji.html) · [Machine-readable catalog](catalog.json) · [Project emoji](../projects/emoji.json)
+The collection contains 3,831 OpenBoa drawings across eight non-food groups. Each entry has an editable SVG and a transparent 128 × 128 PNG. The three food-project identities have their own masters. [Browse the collection](https://yogurt.openboa.ai/emoji) · [Machine-readable catalog](catalog.json) · [Project emoji](../projects/emoji.json)
 
 ## Choose a file
 
@@ -10,7 +10,7 @@ Use SVG for scalable interfaces and PNG for messaging or other image-only client
 
 ## Face finishes
 
-The 104 expressions with a face-color control have two finishes. Bright yellow uses `yellow.250` (#FFDC63). Soft peach uses `orange.200` (#FFD0AB). Both versions share the same contour, eyes and mouth. The catalog lists `peach` in the entry’s `variants` array. A Unicode skin modifier describes the person or gesture and is encoded separately in its sequence ID. [Bright yellow](svg/1f60a.svg) · [Soft peach SVG](variants/peach/svg/1f60a.svg) · [Soft peach PNG](variants/peach/png/1f60a.png)
+The 104 expressions with a face-color control have two finishes: bright yellow (`#FFDC63`) and soft peach (`orange.200`). Both versions share the same contour, eyes and mouth. The catalog lists `peach` in the entry’s `variants` array. A Unicode skin modifier describes the person or gesture and is encoded separately in its sequence ID. [Bright yellow](svg/1f60a.svg) · [Soft peach SVG](variants/peach/svg/1f60a.svg) · [Soft peach PNG](variants/peach/png/1f60a.png)
 
 ## Draw at the size people use
 
@@ -29,8 +29,8 @@ OpenBoa drew the artwork. The names, groups and sequence data come from Unicode,
 Edit the symbol in the source sheet. Its `data-fill` and `data-stroke` attributes refer to the shared palette. From the yogurt root run the commands below to export the SVGs, both catalog indexes and all transparent PNGs. The vector exporter uses the Python standard library. The rasterizer uses Node.js with Sharp installed.
 
 ```sh
-python3 scripts/build-general-emoji.py
-node scripts/rasterize-emoji.cjs
+python3 scripts/brand/build-general-emoji.py
+node scripts/brand/rasterize-emoji.cjs
 ```
 
-Open `emoji.html` directly from disk to review the result.
+Run `npm run guide:dev` and open `/emoji` (or visit `https://yogurt.openboa.ai/emoji`) to review the result.

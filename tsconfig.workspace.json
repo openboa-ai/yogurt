@@ -32,9 +32,6 @@
       "@openboa/yogurt/agent-kit": [
         "./packages/web/src/agent-kit.ts"
       ],
-      "@openboa/yogurt/motion-patterns": [
-        "./packages/web/src/patterns/motion-patterns.ts"
-      ],
       "@openboa/yogurt/agent": [
         "./packages/web/src/agent.ts"
       ],
@@ -52,7 +49,6 @@
   ],
   "exclude": [
     "apps/guide/generated/**",
-    "apps/guide/runtime/**",
     "apps/guide/tooling/**"
   ]
 }

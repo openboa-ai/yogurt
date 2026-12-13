@@ -10,4 +10,4 @@ A person who already uses one OpenBoa product should recognize how to act in ano
 
 **Retained decisions.** OpenBoa owns the identity, shared conventions and component support claims. Each product owns its authority, data model, user tasks and production adoption. The [brand contract](../catalog/brand.json) and [versioned design specification](engineering/foundations/yogurt-2-0-atelier/spec.md) define how this identity appears in Yogurt 2.0. Web controls run on the shared `@ui-sdk/react` behavior runtime with Yogurt's own presentation and Top Layer stacking. Desktop clients render the same React UI in a WebView synchronized with Yogurt's generated native surface tokens.
 
-[Product specification](spec.md) · [Visual direction](design-direction.md) · [Working product examples](https://yogurt-theta.vercel.app/playbook.html)
+[Product specification](spec.md) · [Visual direction](design-direction.md) · [Working product examples](https://yogurt.openboa.ai/playbook.html)

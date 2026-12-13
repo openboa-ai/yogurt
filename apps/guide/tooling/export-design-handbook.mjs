@@ -9,7 +9,7 @@ const portfolio = JSON.parse(read("docs/portfolio.json"));
 const renderer = process.argv[2] ? pathToFileURL(resolve(process.argv[2])).href : "marked";
 const { marked } = await import(renderer);
 const documents = new Map();
-const liveGuide = "https://yogurt-theta.vercel.app/";
+const liveGuide = "https://yogurt.openboa.ai/";
 const escapeHtml = (value) =>
   value
     .replaceAll("&", "&amp;")

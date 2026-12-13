@@ -45,10 +45,10 @@ On a narrow layout, the trigger opens a modal drawer. Escape, the backdrop and t
 ```sh
 npx yogurt add sidebar-layout --target web
 npx yogurt add agent-sidebar --target web
-npx yogurt add project-sidebar --target native
+npx yogurt add project-sidebar --target web
 ```
 
-For Zig and Vercel Native, `sidebar-layout.native` exports a row shell and separate panel, drawer, group, list and destination templates. Each accepts markup children at its slot. Arrange the panel before or after the main view in a row, or put the same navigation in the drawer template when the host opens an overlay. The host owns resize and visibility decisions, authorized destinations, and the typed `select_sidebar_item: u32` and `close_sidebar` messages. The two recipes provide typed search and add actions.
+In React web and WebView hosts, `SidebarLayout` composes a row shell and separate header, content, group, item, footer and drawer regions. Each accepts React children in its slot. Arrange the sidebar before or after the main view in a row, or open it as a drawer at narrow widths. The host owns resize and visibility decisions, authorized destinations, and item selection handlers. The agent and project recipes provide search and add actions.
 
 The agent and project compositions are optional editable presets. A project can choose other parts, place them in any of the same slots, and keep its own navigation model. Promote a composition when independent projects show the same behavior and recovery needs. [Compose screens](../DESIGN.md#compose-screens)
 
