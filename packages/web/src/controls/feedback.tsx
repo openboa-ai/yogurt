@@ -217,12 +217,16 @@ export function Progress({
           key={trackKey}
           className="yg-progress-segments"
           aria-hidden="true"
-          style={cssVars({ "--yg-progress-segments": count })}
+          style={cssVars({
+            "--yg-progress-segments": count,
+            "--yg-progress-completion": filled / count,
+          })}
         >
           {PROGRESS_SEGMENT_KEYS.slice(0, count).map((segKey, index) => (
             <span
               key={segKey}
               className="yg-progress-segment"
+              style={cssVars({ "--yg-progress-index": index })}
               data-state={progressSegmentState(index, filled, count)}
             />
           ))}

@@ -168,11 +168,15 @@ function Progress({
           {
             className: "yg-progress-segments",
             "aria-hidden": "true",
-            style: cssVars({ "--yg-progress-segments": count }),
+            style: cssVars({
+              "--yg-progress-segments": count,
+              "--yg-progress-completion": filled / count
+            }),
             children: PROGRESS_SEGMENT_KEYS.slice(0, count).map((segKey, index) => /* @__PURE__ */ jsx(
               "span",
               {
                 className: "yg-progress-segment",
+                style: cssVars({ "--yg-progress-index": index }),
                 "data-state": progressSegmentState(index, filled, count)
               },
               segKey

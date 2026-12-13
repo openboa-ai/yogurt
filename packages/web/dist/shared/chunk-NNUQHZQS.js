@@ -4,7 +4,7 @@ import {
 } from "./chunk-TWL2H72D.js";
 import {
   Badge
-} from "./chunk-XOWWDAQS.js";
+} from "./chunk-GVZTOKFB.js";
 import {
   CopyButton
 } from "./chunk-AZSG3U4T.js";

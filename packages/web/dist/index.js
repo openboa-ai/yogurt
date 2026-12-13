@@ -41,13 +41,13 @@ import {
   FleetStrip,
   ProvenanceBadge,
   ToolStep
-} from "./shared/chunk-ZENSPSO4.js";
+} from "./shared/chunk-7IBLL5DS.js";
 import {
   ActivityIsland
 } from "./shared/chunk-KJ6PQCHQ.js";
 import {
   StreamingReply
-} from "./shared/chunk-QUFZNFWW.js";
+} from "./shared/chunk-AGXQMSVG.js";
 import {
   TaskList
 } from "./shared/chunk-TYU4HQJO.js";
@@ -56,7 +56,7 @@ import {
   MarkdownView,
   extractMarkdownToc,
   parseUnifiedDiff
-} from "./shared/chunk-QUKGGYTC.js";
+} from "./shared/chunk-M45TYYQH.js";
 import {
   Composer,
   MentionPicker,
@@ -72,7 +72,7 @@ import {
   AgentRow,
   RuntimePanel,
   agentPresenceLabels
-} from "./shared/chunk-6FLNAKPT.js";
+} from "./shared/chunk-PL3ACBEP.js";
 import {
   Avatar,
   Card,
@@ -80,7 +80,7 @@ import {
   PageHeader,
   Spinner,
   Trace
-} from "./shared/chunk-PAZ4YYOX.js";
+} from "./shared/chunk-NNUQHZQS.js";
 import "./shared/chunk-TWL2H72D.js";
 import {
   MINUS_SIGN,
@@ -137,7 +137,7 @@ import {
 import {
   RoutineRow,
   WorkEvent
-} from "./shared/chunk-RWODYWWZ.js";
+} from "./shared/chunk-6VAW5XMV.js";
 import {
   Badge,
   Meter,
@@ -149,7 +149,7 @@ import {
   ToastViewport,
   createToaster,
   toast
-} from "./shared/chunk-XOWWDAQS.js";
+} from "./shared/chunk-GVZTOKFB.js";
 import {
   Breadcrumb,
   Link,

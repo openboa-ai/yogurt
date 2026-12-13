@@ -24,7 +24,7 @@ const bundle = buildSync({
       return <>
         <Progress label="Upload" value={value} />
         <Progress label="Checks" value={value} presentation="segmented" segments={8} />
-        <button type="button" onClick={() => flushSync(() => setValue(value ? 50 : 25))}>Advance</button>
+        <button type="button" onClick={event => flushSync(() => setValue(Number(event.currentTarget.value)))}>Update</button>
       </>;
     }
     createRoot(document.getElementById('navigation-feedback-fixture'), { identifierPrefix: 'nfl-' }).render(<>
@@ -59,52 +59,180 @@ async function checkProgressHandoff(page, direction, reduced) {
       const native = [...root.querySelectorAll("progress")];
       const values = () => native.map((node) => node.isConnected && node.getAttribute("value"));
       const animations = () => root.getAnimations({ subtree: true });
-      const advance = () => root.querySelector("button").click();
+      const update = (value) => {
+        const button = root.querySelector("button");
+        button.value = String(value);
+        button.click();
+      };
       const pending = values();
       const sweeping = animations().length;
       // Read the first committed frame before a stale full-width fill could shrink away.
-      advance();
+      update(25);
       const track = root.querySelector(".yg-progress-track");
       const fill = () => track.firstElementChild.getBoundingClientRect();
       const bounds = track.getBoundingClientRect();
-      const fraction = () => fill().width / bounds.width;
       const cells = [...root.querySelectorAll(".yg-progress-segment")];
-      const colors = cells.map((cell) => getComputedStyle(cell).backgroundColor);
+      // Each character represents one cell in reading order. Only its foreground counts.
+      const paint = () => ({
+        fraction:
+          Number(getComputedStyle(track.firstElementChild).opacity) > 0
+            ? fill().width / bounds.width
+            : 0,
+        cells: cells
+          .map((cell) => {
+            const ink = getComputedStyle(cell, "::before");
+            const width = Number.parseFloat(ink.width);
+            if (Number(getComputedStyle(cell).opacity) * Number(ink.opacity) === 0 || !width)
+              return ".";
+            return width < cell.getBoundingClientRect().width - 0.1 ? "+" : "#";
+          })
+          .join(""),
+      });
       const entry = {
         values: values(),
-        fraction: fraction(),
-        visible: [track.firstElementChild, cells[0]].every(
-          (el) => Number(getComputedStyle(el).opacity) > 0,
-        ),
+        ...paint(),
         aligned: [fill(), cells[0].getBoundingClientRect()].every(
           (rect) => Math.abs(rect[edge] - bounds[edge]) < 1,
         ),
-        filled: colors.filter((color) => color !== colors.at(-1)).length,
       };
       for (const animation of animations()) animation.finish();
-      advance();
-      const updates = animations();
-      for (const animation of updates)
-        animation.currentTime = animation.effect.getTiming().duration / 4;
-      const middle = fraction();
-      for (const animation of updates) animation.finish();
-      return { pending, sweeping, entry, values: values(), middle, end: fraction() };
+      const seek = (progress) => {
+        const active = animations();
+        const end = Math.max(0, ...active.map((a) => a.effect.getComputedTiming().endTime));
+        for (const a of active) a.currentTime = end * progress;
+        return paint();
+      };
+      const move = (value) => {
+        update(value);
+        const start = paint();
+        const first = seek(0.05);
+        const early = seek(0.25);
+        const late = seek(0.75);
+        const last = seek(0.99);
+        for (const a of animations()) a.finish();
+        return { value, values: values(), start, first, early, late, last, end: paint() };
+      };
+      const moves = [50, 25, 0, 100, 0].map(move);
+      update(100);
+      const interrupted = seek(0.5);
+      moves.push(move(0));
+      return { pending, sweeping, entry, moves, interrupted };
     }, direction);
   assert.deepEqual(result.pending, [null, null]);
   assert.equal(result.sweeping, reduced ? 0 : 2);
   assert.deepEqual(result.entry, {
     values: ["25", "25"],
     fraction: 0.25,
-    visible: true,
     aligned: true,
-    filled: 2,
+    cells: "##......",
   });
-  assert.deepEqual(result.values, ["50", "50"]);
-  assert(
-    reduced ? result.middle === 0.5 : result.middle > 0.25 && result.middle < 0.5,
-    JSON.stringify(result),
-  );
-  assert.equal(result.end, 0.5);
+  const { moves, interrupted } = result;
+  for (const { value, values, start, early, late, end } of moves) {
+    assert.deepEqual(values, [String(value), String(value)]);
+    const count = (value / 100) * 8;
+    assert.deepEqual(end, {
+      fraction: value / 100,
+      cells: "#".repeat(count) + ".".repeat(8 - count),
+    });
+    if (reduced) {
+      assert.deepEqual(start, end);
+    } else {
+      const travel = end.fraction - start.fraction;
+      const first = (early.fraction - start.fraction) / travel;
+      const second = (late.fraction - start.fraction) / travel;
+      assert(
+        0 < first && first < second && second < 1,
+        JSON.stringify({ start, early, late, end }),
+      );
+    }
+  }
+  const [forward, backward, , full, , reversal] = moves;
+  if (reduced) {
+    assert.deepEqual(interrupted, full.end);
+    return;
+  }
+  assert.deepEqual(forward.start, backward.end);
+  assert.equal(forward.early.cells, "##+.....");
+  assert.equal(forward.late.cells, "###+....");
+  // An incoming measurement can replace this one before the first full beat.
+  assert(forward.first.fraction > forward.start.fraction);
+  assert(backward.first.fraction < backward.start.fraction);
+  assert(forward.last.fraction > forward.late.fraction);
+  assert(forward.last.fraction <= forward.end.fraction);
+  assert(forward.end.fraction - forward.last.fraction < 0.01);
+  assert.equal(backward.early.cells, "###+....");
+  assert.equal(backward.late.cells, "##+.....");
+  assert(interrupted.fraction > 0.25 && interrupted.fraction < 0.75);
+  assert.deepEqual(reversal.start, interrupted);
+  await checkProgressPixels(page.locator('#navigation-feedback-fixture [data-layout="handoff"]'));
+}
+
+async function checkProgressPixels(root) {
+  const sample = async (value, progress) => {
+    await root.evaluate(
+      (node, [target, time]) => {
+        const animations = () => node.getAnimations({ subtree: true });
+        for (const a of animations()) a.finish();
+        const button = node.querySelector("button");
+        button.value = String(target);
+        button.click();
+        for (const a of animations()) {
+          a.pause();
+          a.currentTime = a.effect.getComputedTiming().endTime * time;
+        }
+      },
+      [value, progress],
+    );
+    const png = await root.screenshot();
+    return root.evaluate(async (node, base64) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${base64}`;
+      await image.decode();
+      const ctx = new OffscreenCanvas(image.width, image.height).getContext("2d");
+      ctx.drawImage(image, 0, 0);
+      const top = Math.floor(node.getBoundingClientRect().top);
+      return [...node.querySelectorAll(".yg-progress-track, .yg-progress-segments")].map(
+        (track) => {
+          const { y, width, height } = track.getBoundingClientRect();
+          const { data } = ctx.getImageData(0, Math.round(y) - top, width, height);
+          const light = Array.from(
+            { length: width * height },
+            (_, i) => data[4 * i] + data[4 * i + 1] + data[4 * i + 2],
+          );
+          // Classify antialiased edges relative to the two ends of the same track.
+          return light.map((p) => p > (light[0] + light[width - 1]) / 2);
+        },
+      );
+    }, png.toString("base64"));
+  };
+  // The handoff sequence ends at zero. Both directions must light the same cells halfway.
+  const forward = await sample(100, 0.5);
+  const reverse = await sample(0, 0.5);
+  const rest = await sample(50, 1);
+  const width = await root.evaluate((node) => node.clientWidth);
+  assert.equal(forward.length, 2);
+  for (const [index, pixels] of forward.entries()) {
+    assert.deepEqual(pixels, reverse[index], "Reversing must retrace the same Bayer cells");
+    const solid = rest[index];
+    assert.notEqual(solid[0], solid[width - 1]);
+    assert(
+      solid.every((p, i) => p === solid[i % width]),
+      "Settled ink must be solid",
+    );
+    assert(
+      pixels.every((p, i) => p === solid[i] || Math.abs((i % width) / width - 0.5) < 0.1),
+      "Only the moving edge may differ from the settled fill",
+    );
+    // Alternating diagonals distinguish a dithered edge from a solid step or segment gaps.
+    const checkers = pixels.filter(
+      (a, i) =>
+        i % width !== width - 1 &&
+        a === pixels[i + width + 1] &&
+        a !== pixels[i + 1] &&
+        pixels[i + 1] === pixels[i + width],
+    ).length;
+    assert(checkers > 1, "The moving edge must contain a checker pattern");
+  }
 }
 
 (async () => {
@@ -127,6 +255,7 @@ async function checkProgressHandoff(page, direction, reduced) {
             top: "0",
             left: "0",
             width: "min(260px, calc(100vw - 40px))",
+            background: "var(--yg-surface)",
             zIndex: "9999",
           });
           document.body.append(host);

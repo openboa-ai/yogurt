@@ -1147,8 +1147,7 @@ createRoot(document.getElementById("root")).render(<StudioAuditApp />);
 
       // Reduced motion 0s check on animated Phase 2 controls
       const rm = await page.evaluate(() => ({
-        progBar: getComputedStyle(document.querySelector(".yg-progress-track > span"))
-          .transitionDuration,
+        progBar: getComputedStyle(document.querySelector(".yg-progress-track")).transitionDuration,
         progSweep: getComputedStyle(
           document.querySelector(".yg-progress progress:not([value]) + .yg-progress-track > span"),
         ).animationName,

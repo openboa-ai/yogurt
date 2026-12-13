@@ -179,10 +179,10 @@ const boundsMatch = (a, b) =>
     await progress.getByRole("button", { name: "Review next record" }).click();
     assert.equal(Number(await value.getAttribute("value")), initial + 1);
     const maximum = Number(await value.getAttribute("max"));
-    const track = progress.locator(".yg-progress-track > span").first();
+    const track = progress.locator(".yg-progress-track").first();
     await track.evaluate(promiseToSettle);
     const fill = await track.evaluate(
-      (el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).a,
+      (el) => el.firstElementChild.getBoundingClientRect().width / el.getBoundingClientRect().width,
     );
     assert(Math.abs(fill - (initial + 1) / maximum) < 0.001);
 

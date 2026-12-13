@@ -27,6 +27,27 @@ function edgeMask(axis, steps) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
+// Uneven cuts preserve the full 4×4 order on a two-cell-high bar. Equal
+// quarters collapse to a repeating 2×2 checker. The last layer is solid.
+function progressMasks(cell) {
+  const size = 4 * cell;
+  const cuts = [2, 5, 8, 11, 14];
+  const paths = cuts.map(() => "");
+  for (let y = 0; y < 4; y++) {
+    for (let x = 0; x < 4; x++) {
+      const rank = cuts.findIndex((cut) => bayerThreshold(y, x) < cut / 16);
+      if (rank < 0) continue;
+      paths[rank] += `M${x * cell} ${y * cell}h${cell}v${cell}h-${cell}Z`;
+    }
+  }
+  return paths
+    .map((path) => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg"><pattern id="p" width="${size}" height="${size}" patternUnits="userSpaceOnUse"><path d="${path}" shape-rendering="crispEdges"/></pattern><rect width="100%" height="100%" fill="url(#p)"/></svg>`;
+      return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    })
+    .join(", ");
+}
+
 function webTokens(ui, types, palette, brand) {
   const { lineHeightScale, tracking } = ui.typeMetrics;
   const variable = (p) => `var(--boa-color-${p.replace(".", "-")})`;
@@ -78,6 +99,7 @@ function webTokens(ui, types, palette, brand) {
     `    --yg-panel-edge: ${edgeMask("block", 6)};`,
     `    --yg-bayer-band: ${edgeMask("band", 16)};`,
     `    --yg-bayer-line: ${edgeMask("wave", 64)};`,
+    `    --yg-progress-ranks: ${progressMasks(ui.motionCell.detail)};`,
   ];
 
   for (const k of Object.keys(brand.layer ?? {})) {
@@ -160,6 +182,18 @@ function webTokens(ui, types, palette, brand) {
     css.push(
       `      --yg-motion-${role}: ${profile.duration}ms linear(${profile.samples.join(", ")});`,
     );
+  }
+  // Mirror the holds around each tenth of the travel. Both curves move
+  // immediately so frequent measurements cannot restart a stationary step.
+  for (const [name, offset] of [
+    ["lead", -7],
+    ["follow", 2],
+  ]) {
+    const stops = Array.from({ length: 9 }, (_, i) => {
+      const start = (i + 1) * 10 + offset;
+      return `${(i + 1) / 10} ${start}% ${start + 5}%`;
+    });
+    css.push(`      --yg-progress-${name}: linear(0, ${stops.join(", ")}, 1);`);
   }
   css.push("    }", "  }");
 

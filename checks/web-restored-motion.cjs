@@ -236,7 +236,7 @@ async function checkSwitchRest(toggle, reduced) {
 
       root = await openSpecimen(page, "progress");
       await root.getByRole("button", { name: "Review next record" }).click();
-      await verifyTween(root, ".yg-progress-track > span", "transform", reduced, "progress");
+      await verifyTween(root, ".yg-progress-track", "--yg-progress-front", reduced, "progress");
 
       for (const id of ["dialog"]) {
         root = await openSpecimen(page, id);
