@@ -171,12 +171,11 @@ function CausalShutterExample() {
           doneLabel="Committed 4.4%"
           onConfirm={() => {
             setCommits((prev) => prev + 1);
-            setDitherKey((prev) => prev + 1);
           }}
         />
         <Y.Inline justify="between" align="center" gap={8}>
           <Y.Text variant="meta">causal 4×4 bayer fill on press · * folds to = on receipt</Y.Text>
-          <Y.CausalShutter mode="dither" triggerKey={commits}>
+          <Y.CausalShutter mode="optical" triggerKey={commits}>
             <Y.Text variant="meta">REV #{48 + commits}</Y.Text>
           </Y.CausalShutter>
         </Y.Inline>

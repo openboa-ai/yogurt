@@ -337,23 +337,63 @@ async function checkDisclosureInk(control) {
         .locator('.specimen[data-component="skeleton"] .yg-skeleton span')
         .first();
       await skeleton.waitFor({ state: "visible" });
-      assert.equal(
-        await skeleton.evaluate((node) => getComputedStyle(node).animationName),
-        "yg-skeleton-breathe",
-      );
-      const band = () =>
-        skeleton.evaluate((node) => {
-          const pass = getComputedStyle(node, "::after");
-          return [pass.animationName, pass.maskImage !== "none", getComputedStyle(node).overflow];
+      const pulse = await skeleton.evaluate((line) => {
+        const read = (part) => getComputedStyle(line, part);
+        const animations = line.getAnimations({ subtree: true });
+        const frames = [0, 0.5, 1, 2].map((phase) => {
+          for (const animation of animations) {
+            animation.pause();
+            animation.currentTime = phase * animation.effect.getTiming().duration;
+          }
+          const { x, y, width, height } = line.getBoundingClientRect();
+          const faces = ["::before", "::after"].map(read);
+          return {
+            layout: [x, y, width, height],
+            grid: faces.map((face) => [face.maskPosition, face.maskSize]),
+            density: faces.map((face) => Number(face.opacity)),
+          };
         });
-      assert.deepEqual(await band(), ["yg-line-pass", true, "hidden"]);
+        return {
+          frames,
+          masked: ["::before", "::after"].every((part) => read(part).maskImage !== "none"),
+          base: getComputedStyle(line).backgroundColor,
+          stagger: getComputedStyle(line.nextElementSibling, "::before").animationDelay,
+        };
+      });
+      assert.equal(pulse.base, "rgba(0, 0, 0, 0)");
+      assert(pulse.masked);
+      assert.notEqual(pulse.stagger, "0s");
+      const [start, middle, crest, end] = pulse.frames;
+      for (const frame of pulse.frames) {
+        assert.deepEqual(frame.layout, start.layout);
+        assert.deepEqual(frame.grid, start.grid);
+      }
+      assert.notDeepEqual(start.grid[0], start.grid[1]);
+      assert(start.density[0] < middle.density[0] && middle.density[0] < crest.density[0]);
+      assert(start.density[1] > middle.density[1] && middle.density[1] > crest.density[1]);
+      assert.deepEqual(start, end);
       assert.equal(await skeleton.locator("svg").count(), 0);
+      const demo = page.locator('.specimen[data-component="skeleton"]').first();
+      const show = demo.getByRole("switch", { name: "Show records" }).first();
+      const top = () => show.evaluate((button) => button.getBoundingClientRect().top);
+      await show.scrollIntoViewIfNeeded();
+      const loadingTop = await top();
+      await show.click();
+      await demo.getByText("Field notes", { exact: true }).first().waitFor();
+      assert.equal(await top(), loadingTop);
+      await show.click();
+      await skeleton.waitFor({ state: "visible" });
+      const patterns = () =>
+        skeleton.evaluate((node) => {
+          const masked = ["::before", "::after"].filter(
+            (part) => getComputedStyle(node, part).maskImage !== "none",
+          );
+          return [node.getAnimations({ subtree: true }).length, masked.length];
+        });
       await page.emulateMedia({ reducedMotion: "reduce" });
-      assert.equal(await skeleton.evaluate((node) => getComputedStyle(node).animationName), "none");
-      assert.deepEqual((await band()).slice(0, 2), ["none", false]);
-      assert.notEqual(await skeleton.evaluate((node) => getComputedStyle(node).maskImage), "none");
+      assert.deepEqual(await patterns(), [0, 2]);
       await page.emulateMedia({ forcedColors: "active" });
-      assert.equal(await skeleton.evaluate((node) => getComputedStyle(node).maskImage), "none");
+      assert.deepEqual(await patterns(), [0, 0]);
       await page.emulateMedia({ forcedColors: "none" });
       await page.goto(`${gallery}#spinner`);
       const busy = page.locator('.specimen .yg-loading[role="status"]').first();

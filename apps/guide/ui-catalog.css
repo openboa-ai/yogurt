@@ -129,6 +129,10 @@ body {
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
 }
+.specimen-loading { display: grid; }
+.specimen-loading > * { grid-area: 1 / 1; align-self: center; }
+.specimen-loading[aria-busy="true"] .specimen-records { visibility: hidden; }
+
 .specimen-inner {
   min-width: 0;
   inline-size: min(100%, var(--yg-specimen-content-width));

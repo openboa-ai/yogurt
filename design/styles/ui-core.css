@@ -1901,19 +1901,22 @@
     position: relative;
     overflow: hidden;
     height: var(--boa-space-12);
-    background: light-dark(var(--yg-hover), var(--yg-border-chrome));
     border-radius: var(--yg-radius-small);
   }
   .yg-skeleton span:nth-child(3n+2) { width: 88%; }
   .yg-skeleton span:last-child { width: 64%; }
   @media (forced-colors: none) {
-    .yg-skeleton span {
-      --yg-tail: min(50%, calc(8 * var(--yg-cell-detail)));
-      mask-image: var(--yg-solid-mask), var(--yg-inline-edge);
-      mask-size: calc(100% - var(--yg-tail)) 100%, auto calc(4 * var(--yg-cell-detail));
-      mask-position: left, calc(100% + 16 * var(--yg-cell-detail)) top;
-      mask-repeat: no-repeat, repeat-y;
+    .yg-skeleton span::before,
+    .yg-skeleton span::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--yg-text);
+      mask: var(--yg-bayer-line) 0 0 / auto calc(8 * var(--yg-cell-detail)) repeat;
+      opacity: .1;
     }
+    /* Offset the second half-cycle by eight whole Bayer tiles. */
+    .yg-skeleton span::after { mask-position: calc(32 * var(--yg-cell-detail)) 0; }
     .yg-skeleton span:dir(rtl) { transform: scaleX(-1); }
   }
   @media (forced-colors: active) {

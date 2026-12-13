@@ -24,6 +24,7 @@ const bundle = buildSync({
         Yogurt,
         Stack,
         Button,
+        Switch,
         OpenBoaMark,
         ProjectMark,
         Tabs,
@@ -318,19 +319,25 @@ const bundle = buildSync({
       }
 
       function InkProbe() {
+        const [morning, setMorning] = useState(false);
         const [revision, setRevision] = useState(0);
+        const edition = React.useDeferredValue(morning) ? "Morning" : "Evening";
+        const heading = edition + " brief " + revision;
+        const updated = (edition === "Morning" ? "09" : "18") + ":0" + revision;
         const raised = revision >= 2 && revision !== 4;
         return (
           <div data-ink-probe>
+            <Switch label="Morning edition" checked={morning} onCheckedChange={setMorning} />
+            <span role="status" className="yg-sr-only">{morning ? "Morning" : "Evening"} selected</span>
             <Button onClick={() => setRevision(n => n + 1)}>Update labels</Button>
             {["optical", "dither"].map(mode => (
-              <CausalShutter key={mode} mode={mode} triggerKey={revision}>
+              <CausalShutter key={mode} mode={mode} triggerKey={heading}>
                 <div data-ink-lines tabIndex={mode === "optical" && revision >= 4 ? 0 : undefined}
                   style={{backgroundColor: raised ? "var(--yg-surface)" : "var(--yg-canvas)"}}>
-                  <span>Morning brief {revision}</span>
-                  {revision < 4 ? <span>Reviewed</span> : (
+                  <h2 style={{font:"inherit", margin:0}}><span>{heading}</span></h2>
+                  {revision < 4 ? <span>Reviewed {updated}</span> : (
                     <div style={{display:"flex", gap:12}}>
-                      <span>Reviewed</span>
+                      <span>Reviewed {updated}</span>
                       <span role="log">Last update</span>
                       <span contentEditable="plaintext-only" suppressContentEditableWarning>Draft</span>
                     </div>
@@ -426,6 +433,27 @@ async function checkShutterInk(page) {
     scope.getByRole("button", { name: "Update labels" }).evaluate((el) => el.click());
   const frames = { optical: [], dither: [] };
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  const optical = scope.locator('[data-mode="optical"]');
+  const surface = optical.locator("[data-ink-lines]");
+  const pending = (target = surface) =>
+    target.evaluate((el) =>
+      [...(CSS.highlights.get("yg-incoming") ?? [])].some((r) => el.contains(r.startContainer)),
+    );
+  const morning = scope.getByRole("switch", { name: "Morning edition" });
+  const heading = optical.getByRole("heading", { name: "Morning brief 0" });
+  await morning.evaluate((el) => el.click());
+  await heading.waitFor({ timeout: 1500 });
+  assert.equal(await morning.isChecked(), true);
+  assert.equal(await scope.getByRole("status").textContent(), "Morning selected");
+  await page.clock.runFor(128);
+  assert(await pending(heading), "The originating switch input must not cancel the heading reveal");
+  const sample = await optical
+    .locator("canvas")
+    .evaluate(sampleShutterInk, undefined, { timeout: 1500 });
+  assert(sample.first > 0 && sample.outside === 0, "Optical ink must stay in the character slots");
+  await page.clock.runFor(352);
+  assert.equal(await pending(), false, "Settling must release the heading ink");
+  assert.equal(await optical.locator("canvas").count(), 0);
   await trigger();
   for (let frame = 0; frame < 12; frame++) {
     await page.clock.runFor(32);
@@ -480,7 +508,6 @@ async function checkShutterInk(page) {
   assert.equal(await scope.getByText("Morning brief 3", { exact: true }).count(), 2);
 
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  const surface = scope.locator('[data-mode="optical"] [data-ink-lines]');
   const paint = () => surface.evaluate((el) => getComputedStyle(el).backgroundColor);
   const original = await paint();
   await scope.getByRole("button", { name: "Update labels" }).focus();
@@ -506,10 +533,6 @@ async function checkShutterInk(page) {
     }),
   );
   assert.deepEqual(reverse, [[midway.visible, original]], "Reverse from visible paint to target");
-  const pending = () =>
-    surface.evaluate((el) =>
-      [...(CSS.highlights.get("yg-incoming") ?? [])].some((r) => el.contains(r.startContainer)),
-    );
   assert(await pending(), "The returning words must have an active optical reveal");
   const protectedInk = await surface.evaluate((el) => {
     const ranges = [...(CSS.highlights.get("yg-incoming") ?? [])];

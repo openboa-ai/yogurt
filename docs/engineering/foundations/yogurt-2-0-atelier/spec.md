@@ -67,6 +67,8 @@ At default density, align the regular button, text field and select at 28 px wit
 
 The mark, optical sweep and Bayer wipe share a 440 ms reveal. Sample the mark and canvas on 20 elapsed-time steps. A slower display may skip a step without extending the sequence. The Yogurt cup keeps its sage and teal pigments. Its geometric face and moving operators use neutral ink, including inside a colored link. Check the [scope of a transition](../../../motion.md#scope-of-a-transition) in both directions.
 
+Apply the [motion defaults](../../../motion.md#motion-defaults) in the consuming screen. A loading skeleton reserves the final geometry. Vary the density of fixed Bayer cells over the host surface. Check a full cycle, a static reduced-motion frame and the transition to real content.
+
 Use the [motion cell spacing](../../../motion.md#motion-cell-spacing) from `motionCell` for control masks and canvas rendering. Keep the 4×4 Bayer order independent of spacing and preserve the native 11×11 mark grid. At actual size, verify that the moving edge leaves the thumb, selection mark and typed digits legible in intermediate frames.
 
 ---

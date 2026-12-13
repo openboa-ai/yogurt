@@ -85,11 +85,38 @@ const { chromium, webkit } = require("playwright-core");
         assert.equal(handoff.size, "auto 16px");
         assert.equal(new Set(handoff.positions).size, 3);
       }
+      // Sample at the verification commit so a slow round trip cannot miss the join.
+      const gaps = await otp.evaluateHandle((node) => {
+        const [first, second] = node.querySelectorAll("[data-slot=otp-input-slot]");
+        const gap = () => {
+          const pitch = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+          return Math.max(0, pitch - Number.parseFloat(getComputedStyle(first, "::before").width));
+        };
+        const sample = { start: gap(), middle: null };
+        const observer = new MutationObserver(() => {
+          observer.disconnect();
+          const transition = node
+            .getAnimations()
+            .find((animation) => animation.transitionProperty === "--yg-otp-confirm");
+          // The faces meet before the layout finishes closing the track gap.
+          if (transition) transition.currentTime = transition.effect.getTiming().duration * 0.2;
+          sample.middle = gap();
+        });
+        observer.observe(node, { attributeFilter: ["data-verified"] });
+        return sample;
+      });
       await input.fill("12a345678");
       assert.equal(await input.inputValue(), "123456");
       await otp.getByRole("status").getByText("Verified").waitFor();
       assert.equal(await otp.getAttribute("data-verified"), "true");
       assert.equal(await otp.getAttribute("data-complete"), "");
+      const { start, middle } = await gaps.jsonValue();
+      await gaps.dispose();
+      if (reducedMotion === "reduce") {
+        assert.equal(middle, 0);
+      } else {
+        assert(middle > 0 && middle < start, `Expected an intermediate OTP gap, got ${middle}`);
+      }
       await input.press("Backspace");
       await otp.getByRole("status").waitFor({ state: "detached" });
       assert.equal(await input.inputValue(), "12345");

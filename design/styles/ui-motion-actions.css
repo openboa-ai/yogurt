@@ -1,9 +1,3 @@
-@property --yg-line-front {
-  syntax: "<length-percentage>";
-  inherits: false;
-  initial-value: 0px;
-}
-
 @property --yg-otp-confirm {
   syntax: "<number>";
   inherits: true;
@@ -321,26 +315,15 @@
     }
 
     @media (forced-colors: none) {
-      .yg-skeleton span {
-        animation: yg-skeleton-breathe calc(2 * var(--yg-placeholder-sweep)) linear infinite;
-      }
-      /* Shift by whole Bayer tiles. The density changes but the pixels keep
-         their row and column even on lines with fractional container widths. */
+      /* Only density changes. Both patterns stay locked to the same grid. */
+      .yg-skeleton span::before,
       .yg-skeleton span::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        --yg-tile: calc(4 * var(--yg-cell-detail));
-        background: currentColor;
-        opacity: .16;
-        mask: var(--yg-bayer-line) var(--yg-line-front) 0 / auto var(--yg-tile) repeat-y;
-        mask-position: round(nearest, var(--yg-line-front), var(--yg-tile)) 0;
-        animation: inherit;
-        animation-name: yg-line-pass;
-        animation-fill-mode: backwards;
+        animation: yg-skeleton-breathe var(--yg-placeholder-sweep) ease-in-out infinite alternate both;
+        animation-delay: var(--yg-line-delay, 0ms);
       }
-      .yg-skeleton span:nth-child(3n+2) { animation-delay: var(--yg-fast); }
-      .yg-skeleton span:nth-child(3n) { animation-delay: var(--yg-travel); }
+      .yg-skeleton span::after { animation-direction: alternate-reverse; }
+      .yg-skeleton span:nth-child(3n+2) { --yg-line-delay: var(--yg-fast); }
+      .yg-skeleton span:nth-child(3n) { --yg-line-delay: var(--yg-travel); }
     }
 
     :is(.yg-status, .yg-badge)[data-tone] {
@@ -471,12 +454,8 @@
   }
 
   @keyframes yg-skeleton-breathe {
-    0%, 72%, 100% { opacity: .84; }
-    36% { opacity: 1; }
-  }
-  @keyframes yg-line-pass {
-    from { --yg-line-front: calc(-8 * var(--yg-tile)); }
-    72%, to { --yg-line-front: calc(100% + 9 * var(--yg-tile)); }
+    from { opacity: .02; }
+    to { opacity: .18; }
   }
   @keyframes yg-placeholder-pass {
     from { mask-position: calc(-16 * var(--yg-cell-control)) 0; }

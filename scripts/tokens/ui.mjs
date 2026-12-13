@@ -4,18 +4,21 @@ import { bayerThreshold } from "../../packages/web/src/foundation/bayer.ts";
 // control width, so an OTP slot and a switch keep the same square lattice.
 function edgeMask(axis, steps) {
   const across = axis !== "block";
-  const band = axis === "band";
+  const wave = axis === "wave";
+  const lanes = wave ? 8 : 4;
   const stop = axis === "inline" ? 16 : 0;
   const extent = steps + 2 * stop;
-  const size = across ? `${extent} 4` : `4 ${extent}`;
+  const size = across ? `${extent} ${lanes}` : `${lanes} ${extent}`;
   let path = stop ? `M0 0h${stop}v4H0Z` : "";
   for (let step = 0; step < steps; step++) {
     // Sample the original rank on both sides of a band. Mirroring the path
     // would change the Bayer phase as the center passed a stationary cell.
     const fraction = (step + 0.5) / steps;
-    const coverage = band ? 1 - Math.abs(2 * fraction - 1) : 1 - fraction;
-    for (let lane = 0; lane < 4; lane++) {
-      if (bayerThreshold(lane, step) >= coverage) continue;
+    const coverage = axis === "band" ? 1 - Math.abs(2 * fraction - 1) : 1 - fraction;
+    for (let lane = 0; lane < lanes; lane++) {
+      // Let neighboring rows crest at slightly different columns on a fixed lattice.
+      const density = wave ? 0.5 + 0.32 * Math.cos(2 * Math.PI * fraction - 0.32 * lane) : coverage;
+      if (bayerThreshold(lane, step) >= density) continue;
       const point = across ? `${step + stop} ${lane}` : `${lane} ${step}`;
       path += `M${point}h1v1h-1Z`;
     }
@@ -74,7 +77,7 @@ function webTokens(ui, types, palette, brand) {
     `    --yg-inline-edge: ${edgeMask("inline", 8)};`,
     `    --yg-panel-edge: ${edgeMask("block", 6)};`,
     `    --yg-bayer-band: ${edgeMask("band", 16)};`,
-    `    --yg-bayer-line: ${edgeMask("band", 32)};`,
+    `    --yg-bayer-line: ${edgeMask("wave", 64)};`,
   ];
 
   for (const k of Object.keys(brand.layer ?? {})) {

@@ -7,6 +7,8 @@ Locate this SKILL.md. Resolve paths from its directory. Run `node ../../bin/reso
 
 For each candidate component, use the installed lookup's `guidance` when present to choose its use, companions and verification states. Look up a task pattern for the complete composition. Treat missing guidance as an open gap and check the installed component contract.
 
+For changing content, follow the motion defaults in the installed `docs/motion.md` when available. Map new text to Optical, changing fills to Bayer and changes in shape or layout to Geometry. Identify the anchor that must remain still.
+
 For reusable motion components, read the installed `catalog/motion-components.json` when present and resolve only relevant `motion-` IDs. Web availability does not imply Native support.
 
 For an installation question or a failed resolution, add `--inspect`. Inspect an npm install with `web` even when checking whether its files could inform a Native design. Use `native` for a declared Native SDK pin. Report the installed version, available design entry, missing resources and the exact check to repeat. Treat installed files as file evidence and reserve interaction claims for a runtime observation.
