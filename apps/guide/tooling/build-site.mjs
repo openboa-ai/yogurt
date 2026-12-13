@@ -1,5 +1,5 @@
-import { cp, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { guideAliases, guidePages } from "../guide-routes.mjs";
 import { siteLayout, sitePath } from "./site-layout.mjs";
@@ -22,7 +22,9 @@ try {
     const built = join(root, ".vite-guide");
     await cp(join(built, "assets"), join(stage, "assets"), { recursive: true });
     for (const file of guideFiles) {
-      await cp(join(built, "index.html"), join(stage, file));
+      const target = join(stage, file);
+      await mkdir(dirname(target), { recursive: true });
+      await cp(join(built, "index.html"), target);
     }
     const notices = [
       "packages/web/dist/THIRD-PARTY-NOTICES.txt",

@@ -8,7 +8,7 @@ This document binds Yogurt's concrete repository boundaries, executable gates, s
 
 ### 1.1 Single Authoritative Source vs. Derived Outputs *(Principles 1, 2)*
 1. **Token & Catalog Sources of Truth:** `design/tokens/brand.json` (primitives), `design/tokens/ui.json` (semantic roles, materials, densities, contrast overrides, motion, typography, elevation), `catalog/*.json`, and `design/content/*.json` are the sole editable sources of truth.
-2. **Generated Artifacts (Never Hand-Edited):** `design/styles/tokens.css`, `design/styles/ui-tokens.css`, `design/styles/tailwind-theme.css`, `design/tokens/tokens.dtcg.json`, `design/tokens/native/*`, `packages/web/src/index.ts`, `packages/web/src/entries/*.ts`, `packages/web/src/foundation/words.ts`, `packages/web/src/identity/{art-data,agent-family-data,agent-motion-data,avatar-pose-data}.ts`, `registry/*.json`, and `apps/guide/generated/*` MUST be regenerated exclusively by repository scripts (`npm run tokens`, `npm run build`, `npm run gallery`) and verified fresh via `npm run check:tokens`.
+2. **Generated Artifacts (Never Hand-Edited):** `design/styles/tokens.css`, `design/styles/ui-tokens.css`, `design/styles/tailwind-theme.css`, `design/tokens/tokens.dtcg.json`, `design/tokens/native/*`, `packages/web/src/index.ts`, `packages/web/src/entries/*.ts`, `packages/web/src/foundation/words.ts`, `packages/web/src/foundation/motion-cells.ts`, `packages/web/src/identity/{art-data,agent-motion-data}.ts`, `registry/*.json`, and `apps/guide/generated/*` MUST be regenerated exclusively by repository scripts (`npm run tokens`, `npm run build`, `npm run gallery`) and verified fresh via `npm run check:tokens`.
 3. **One Owner per Interaction:** Shared React controls live in `packages/web/src`. Reusable compositions live in `packages/recipes`. The guide (`apps/guide`), templates, and examples are consumers of the public SDK entries and MUST NOT duplicate control styling, focus management, or internal private imports.
 
 ### 1.2 Strict Acyclic 4-Layer SDK Topology *(Principles 1, 3)*
@@ -73,7 +73,8 @@ npm run verify:all
 | Job | Command / Gate | Enforced Scope |
 |---|---|---|
 | **Contribution names** | `run_required_tests.py` + `check_conventions.py` | Branch/PR Conventional Commits + starter/CI Python tests |
-| **Repository hygiene** | `git diff --check` + `actionlint` + `gitleaks` | Whitespace hygiene, workflow syntax, secret scanning |
+| **Repository hygiene** | `check_pr_budget.py` + `git diff --check` + `actionlint` + `zizmor` + `gitleaks` | Small-batch PR budget, whitespace hygiene, workflow syntax & security, secret scanning |
+| **OSV vulnerability scan** | `osv-scanner` (`pull_request`) | Lockfile vulnerability scanning across workspace manifests |
 | **Code quality and architecture** | `npm run verify` (`node scripts/verify.mjs --fast`) | Docs/governance hygiene, token parity, Biome v2, hardened `tsc` (SDK + recipes + guide), AST architecture guard, `design-sources.mjs`, `check:ui` (612 contrast + CSS layer + dead CSS + catalog) |
 | **Shared UI sources** | `checks/design-sources.mjs` + `guide:build` + `web-guide-shell.cjs` | End-to-end Vite guide build and live Chromium shell verification |
 | **WebKit interactions** | `web-otp-motion.cjs` + `web-spring-dropdown-motion.cjs` | Real macOS WebKit interaction & motion verification |

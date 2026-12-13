@@ -23,10 +23,10 @@ The [plugin and feedback implementation design](plugin-and-feedback.md) specifie
 
 | Candidate entry | User asks for | Result |
 | --- | --- | --- |
-| [yogurt-ui](candidates/yogurt-ui/SKILL.md) | Design a flow or decide which rule applies | Pattern, actual states, ownership, reuse decision and acceptance example. Keeps the established entry name. |
-| [yogurt-build](candidates/yogurt-build/SKILL.md) | Build or change a screen | Scoped product change using the selected SDK, with normal and recovery evidence. |
-| [yogurt-review](candidates/yogurt-review/SKILL.md) | Test or critique an existing interaction | Reproduced findings tied to the affected state, rule, target and evidence. |
-| [yogurt-feedback](candidates/yogurt-feedback/SKILL.md) | Suggest an addition, resolve ownership or report a defect | Local decision, actionable draft, existing issue or one confirmed new issue. |
+| [yogurt-ui](../../../../plugins/yogurt/skills/yogurt-ui/SKILL.md) | Design a flow or decide which rule applies | Pattern, actual states, ownership, reuse decision and acceptance example. Keeps the established entry name. |
+| [yogurt-build](../../../../plugins/yogurt/skills/yogurt-build/SKILL.md) | Build or change a screen | Scoped product change using the selected SDK, with normal and recovery evidence. |
+| [yogurt-review](../../../../plugins/yogurt/skills/yogurt-review/SKILL.md) | Test or critique an existing interaction | Reproduced findings tied to the affected state, rule, target and evidence. |
+| [yogurt-feedback](../../../../plugins/yogurt/skills/yogurt-feedback/SKILL.md) | Suggest an addition, resolve ownership or report a defect | Local decision, actionable draft, existing issue or one confirmed new issue. |
 | [yogurt-evaluate](../../../../.agents/skills/yogurt-evaluate/SKILL.md) | Compare skill versions or model policies in the Yogurt checkout | Paired outcomes, failures and resource measurements with a retain, revise or inconclusive decision. |
 
 Most requests take one path. An implementation can use its existing test commands directly. A review can return an issue-ready finding directly. Invoke another skill only when the requested outcome needs that work. Load the task-specific rule or component entry on demand.

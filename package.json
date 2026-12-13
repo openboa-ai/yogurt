@@ -100,14 +100,14 @@
     "check:docs": "node --test checks/docs-hygiene.mjs",
     "verify": "node scripts/verify.mjs --fast",
     "verify:all": "node scripts/verify.mjs --all",
-    "build": "node scripts/build-ui.mjs",
+    "build": "node scripts/sdk/build-ui.mjs",
     "guide:dev": "npm run build && node apps/guide/tooling/build-site.mjs --static-only && vite --config apps/guide/vite.config.mjs",
     "guide:build": "npm run build && vite build --config apps/guide/vite.config.mjs && node apps/guide/tooling/build-site.mjs",
     "guide:preview": "vite preview --config apps/guide/vite.config.mjs --outDir ../../../site",
-    "gallery": "node scripts/build-ui-gallery.mjs",
-    "gallery:agents": "node scripts/build-ui-gallery.mjs --agents",
+    "gallery": "node apps/guide/tooling/build-ui-gallery.mjs",
+    "gallery:agents": "node apps/guide/tooling/build-ui-gallery.mjs --agents",
     "check:agents": "node checks/agent-family.mjs && node checks/web-agent-family.cjs",
-    "check:ui": "node scripts/check-ui.mjs",
+    "check:ui": "node scripts/sdk/check-ui.mjs",
     "check:web": "node scripts/run-web-checks.mjs"
   },
   "dependencies": {

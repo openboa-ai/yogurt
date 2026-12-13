@@ -7,15 +7,6 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const STANDARDS_DOC = "docs/engineering/standards.md";
 
-const ROOT_DOCS = [
-  "TASTE.md",
-  "WHITEPAPER.md",
-  "PRINCIPLES.md",
-  "README.md",
-  "AGENTS.md",
-  "DESIGN.md",
-  "CONTRIBUTING.md",
-];
 const REQUIRED_CANONICAL_DOCS = [
   "TASTE.md",
   "WHITEPAPER.md",
@@ -29,11 +20,20 @@ const FENCE_RE = /```[\s\S]*?```/g;
 const HEADING_RE = /^#{1,6}\s+(.+?)\s*$/gm;
 const LINK_RE = /(?<!!)\[[^\]]+\]\(([^)]+)\)/g;
 
+const EXCLUDED_DOC_DIRS = new Set([
+  ".git",
+  "node_modules",
+  "dist",
+  "generated",
+  "site",
+  ".vite-guide",
+  "fixtures",
+]);
 const BANNED_DOC_PATTERNS = [
   {
-    name: "private-vault-path",
-    regex: /openboa-knowledge\/|\.workspace\/OPENBOA-CONTEXT\.md/,
-    fix: "Remove private local workspace or vault paths from product repository docs.",
+    name: "host-local-path",
+    regex: /file:\/\/\/|\/Users\/[A-Za-z0-9._-]+\/|\/home\/[A-Za-z0-9._-]+\//,
+    fix: "Replace machine-local filesystem paths with repository-relative links.",
   },
 ];
 
@@ -71,13 +71,9 @@ export function extractAnchors(markdown) {
 
 function collectMarkdownFiles(repoRoot) {
   const files = [];
-  for (const rel of ROOT_DOCS) {
-    const candidate = path.join(repoRoot, rel);
-    if (existsSync(candidate)) files.push(candidate);
-  }
-  const docsDir = path.join(repoRoot, "docs");
   const visit = (dir) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (EXCLUDED_DOC_DIRS.has(entry.name)) continue;
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) {
         visit(full);
@@ -86,7 +82,7 @@ function collectMarkdownFiles(repoRoot) {
       }
     }
   };
-  if (existsSync(docsDir)) visit(docsDir);
+  visit(repoRoot);
   return files.sort();
 }
 

@@ -1,6 +1,6 @@
 # How projects use yogurt
 
-A team can ask “How does someone review this decision?” and find a screen pattern, its building blocks, English wording, failure behavior and a way to check the result. A project can use the same material whether its implementer is a designer, an engineer or an agent. [Open the working playbook](https://yogurt-theta.vercel.app/playbook.html)
+A team can ask “How does someone review this decision?” and find a screen pattern, its building blocks, English wording, failure behavior and a way to check the result. A project can use the same material whether its implementer is a designer, an engineer or an agent. [Open the working playbook](https://yogurt.openboa.ai/playbook.html)
 
 ## A product brief goes in. A screen can be built from the answer.
 
@@ -20,15 +20,15 @@ The [design handbook](index.html) and [canonical portfolio](README.md) connect t
 | Brand and language | [Design sources](../design/README.md), [approved terms](../design/content/terms.json), [numbered palette](../design/tokens/brand.json) and [UI roles](../design/tokens/ui.json) | The guide, SDK, brand CSS and Native theme |
 | Design contracts | [Catalog](../catalog/README.md) and the [paired design records](README.md) | The SDK, pattern lookup, guide and plugin |
 | Public rendering | [React components](../packages/README.md), [composition recipes](../packages/recipes/README.md) and [styles](../design/styles/) | Product apps, the guide and examples |
-| Guide presentation | [Guide sources](../apps/guide/README.md), its browser runtime and the design records | Hosted and offline guide, including the generated handbook |
+| Guide presentation | [Guide sources](../apps/guide/README.md) and the design records | Hosted and offline guide, including the generated handbook |
 | Product examples | [Examples](../examples/README.md) | The playbook, developers and design review |
 | Installation and agent workflows | [Consumer CLI](../bin/yogurt.mjs), [agent plugin](../plugins/README.md), [installed design entry](../DESIGN.md) | Products and their agents |
 | Verification | [Checks](../checks/README.md), [evals](../checks/evals/README.md) and the maintainers’ [evaluation skill](../.agents/skills/yogurt-evaluate/SKILL.md) | CI and Yogurt maintainers |
 | Build and release | [Maintainer entry points](../scripts/README.md) and [release records](releases/README.md) | Maintainers and pinned SDK consumers |
 
-The SDK build writes `packages/web/dist/` and `registry/` from the renderer sources and component catalog. Update the source and regenerate the output together. The guide owns its HTML sources in `apps/guide/pages/` and its browser scripts in `apps/guide/runtime/`. The site build keeps the existing routes. The guide generator writes standalone galleries to `apps/guide/generated/`, and the SDK includes them for offline use. The SDK [install guide](using-yogurt.md) and [plugin instructions](../plugins/yogurt/README.md) describe the pins each product selects.
+The SDK build writes `packages/web/dist/` and `registry/` from the renderer sources and component catalog. Update the source and regenerate the output together. The hosted guide builds from the Vite React sources in `apps/guide/vite/` and keeps the existing routes. The guide generator writes standalone galleries to `apps/guide/generated/`, and the SDK includes them for offline use. The SDK [install guide](using-yogurt.md) and [plugin instructions](../plugins/yogurt/README.md) describe the pins each product selects.
 
-The [Web source layout](../packages/web/README.md#source-layout) separates foundations, controls, compositions and identity. Catalog IDs resolve to the implementation during the build. The [maintainer tools](../scripts/README.md) divide generation by output owner. The [hosted guide build](../apps/guide/README.md#hosting) stages the same site for hosted and offline use from the authored pages, generated pages and shared assets.
+The [Web source layout](../packages/web/README.md#source-layout) separates foundations, controls, compositions and identity. Catalog IDs resolve to the implementation during the build. The [maintainer tools](../scripts/README.md) divide generation by output owner. The [hosted guide build](../apps/guide/README.md#hosting) stages the site from the Vite React app, generated pages and shared assets.
 
 Use [AGENTS.md](../AGENTS.md) when working on Yogurt itself. An adopting project can generate a short instruction index from its own binding. [Scope and verification for the guide move](engineering/adoption/U19D-guide-and-evaluate-skills/source-boundaries/spec.md)
 

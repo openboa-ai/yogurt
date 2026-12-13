@@ -24,4 +24,4 @@ Switch surface and narrow the viewport. Compare each plotted observation with th
 
 **End scene.** Given one zero, one missing interval and a stamped observation, the chart and its accessible table agree on the value, unit, gap and observation time.
 
-**Current sources and open decisions.** [notch-positions.csv](../../../../design/assets/charts/notch-positions.csv) · [notch-positions.svg](../../../../design/assets/charts/notch-positions.svg) · [Source library](https://yogurt-theta.vercel.app/library.html) · [brand.json](../../../../design/tokens/brand.json) · [Delivery status and owner decisions](../../../status.md)
+**Current sources and open decisions.** [notch-positions.csv](../../../../design/assets/charts/notch-positions.csv) · [notch-positions.svg](../../../../design/assets/charts/notch-positions.svg) · [Source library](https://yogurt.openboa.ai/library.html) · [brand.json](../../../../design/tokens/brand.json) · [Delivery status and owner decisions](../../../status.md)

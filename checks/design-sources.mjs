@@ -53,13 +53,39 @@ test("the selection index covers the component and block catalogs by entry ID", 
   );
 });
 
-test("the offline playbook and task patterns use the current component entries", () => {
-  execFileSync(process.execPath, [join(kit, "scripts/export-playbook.mjs"), "--check"]);
-  const ids = new Set(json("catalog/components.json").map(({ id }) => id));
-  for (const { id, sdk } of json("catalog/patterns.json").components) {
-    assert.ok(ids.has(id), `Unknown component in catalog/patterns.json: ${id}`);
+test("the task patterns use the current component entries and match example scenarios", () => {
+  const componentIds = new Set(json("catalog/components.json").map(({ id }) => id));
+  const patternCatalog = json("catalog/patterns.json");
+  const examples = json("examples/project-use/scenarios.json");
+  const byId = (rows, label) => {
+    const map = new Map(rows.map((row) => [row.id, row]));
+    assert.equal(map.size, rows.length, `Duplicate ${label} ID`);
+    return map;
+  };
+  const components = byId(patternCatalog.components, "pattern component");
+  const patterns = byId(patternCatalog.patterns, "pattern");
+  byId(examples, "scenario");
+  for (const { id, sdk } of patternCatalog.components) {
+    assert.ok(componentIds.has(id), `Unknown component in catalog/patterns.json: ${id}`);
     assert.equal(sdk.web.entry, `@openboa/yogurt/${id}`);
     assert.equal(sdk.web.registry, `registry/${id}.json`);
+  }
+  for (const pattern of patternCatalog.patterns) {
+    byId(pattern.states, `state in ${pattern.id}`);
+    for (const id of pattern.components) {
+      assert.ok(components.has(id), `Unknown component ${id} referenced by ${pattern.id}`);
+    }
+    for (const id of pattern.related) {
+      assert.ok(patterns.has(id), `Unknown related pattern ${id} referenced by ${pattern.id}`);
+    }
+  }
+  for (const example of examples) {
+    for (const scene of example.scenes) {
+      assert.ok(
+        patterns.get(scene.pattern)?.states.some((state) => state.id === scene.state),
+        `Unknown example state ${scene.pattern}/${scene.state} in ${example.id}`,
+      );
+    }
   }
 });
 
