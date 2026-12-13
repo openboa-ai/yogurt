@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, realpathSync, statSync } from "node:fs";
-import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const catalogPath = "catalog/patterns.json";
@@ -32,8 +32,8 @@ function optionalFile(root, path) {
 
 function webInstallation(root) {
   const key = "node_modules/" + compatibility.sdk;
-  const declared = json(join(root, "package-lock.json")).packages?.[key];
-  const installed = json(join(root, "node_modules", ".package-lock.json")).packages?.[key];
+  const declared = json(inside(root, "package-lock.json")).packages?.[key];
+  const installed = json(inside(root, "node_modules/.package-lock.json")).packages?.[key];
   if (!declared?.resolved || declared.resolved !== installed?.resolved ||
       declared.version !== installed.version || declared.integrity !== installed.integrity) {
     throw Error("The installed npm lock does not match the project's declared Yogurt pin.");
@@ -44,7 +44,7 @@ function webInstallation(root) {
 
   const kit = inside(root, key);
   const entry = execFileSync(process.execPath, ["--input-type=module", "-e",
-    "console.log(import.meta.resolve(process.argv[1]))", compatibility.sdk], { cwd: root, encoding: "utf8" }).trim();
+    "console.log(import.meta.resolve(process.argv[1]))", compatibility.sdk], { cwd: root, encoding: "utf8", timeout: 10000 }).trim();
   if (!within(kit, realpathSync(fileURLToPath(entry)))) {
     throw Error("Node resolves Yogurt outside the locked project dependency.");
   }
@@ -54,7 +54,7 @@ function webInstallation(root) {
 function pinnedSdk(project, target) {
   if (target !== "web") throw Error("Select web for the React SDK.");
   const root = realpathSync(project);
-  const config = json(join(root, "yogurt.config.json"));
+  const config = json(inside(root, "yogurt.config.json"));
   const install = webInstallation(root);
   const observed = json(inside(install.kit, "package.json"));
   if (observed.name !== compatibility.sdk || install.version !== observed.version ||

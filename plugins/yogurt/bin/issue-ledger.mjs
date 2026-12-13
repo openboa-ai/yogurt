@@ -2,9 +2,18 @@ import { randomUUID } from "node:crypto";
 import { closeSync, fsyncSync, linkSync, lstatSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+const MAX_LEDGER_ATTEMPTS = 1000;
+
 export function requirePrivatePath(path, directory) {
+  if (typeof process.getuid !== "function") {
+    throw Error("The reporting host requires POSIX account ownership checks.");
+  }
   const stat = lstatSync(path);
-  if (!(directory ? stat.isDirectory() : stat.isFile()) || stat.uid !== process.getuid() || (stat.mode & 0o077)) {
+  if (
+    !(directory ? stat.isDirectory() : stat.isFile()) ||
+    stat.uid !== process.getuid() ||
+    (stat.mode & 0o077)
+  ) {
     throw Error("The reporting host must keep its policy and ledger private to its OS account.");
   }
 }
@@ -44,7 +53,7 @@ export function issueLedger(root) {
 
   return {
     inspect(identity) {
-      for (let attempt = 1; ; attempt++) {
+      for (let attempt = 1; attempt <= MAX_LEDGER_ATTEMPTS; attempt++) {
         const path = pathFor(identity, attempt);
         try {
           requirePrivatePath(path, false);
@@ -56,6 +65,7 @@ export function issueLedger(root) {
           return { status: "available", attempt };
         }
       }
+      throw Error("Issue ledger attempt limit exceeded.");
     },
     claim(identity, attempt) {
       try {

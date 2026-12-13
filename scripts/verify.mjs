@@ -39,6 +39,16 @@ function buildSteps(runAll) {
       timeoutMs: 60_000,
     },
     {
+      name: "CLI & plugin security boundaries",
+      command: [
+        process.execPath,
+        "--test",
+        "checks/cli-install.test.mjs",
+        "checks/plugin-feedback.test.mjs",
+      ],
+      timeoutMs: 60_000,
+    },
+    {
       name: "UI tokens, contrast & layer guard",
       command: [NPM_CMD, "run", "check:ui"],
       timeoutMs: 120_000,

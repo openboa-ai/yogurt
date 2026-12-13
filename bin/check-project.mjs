@@ -1,11 +1,143 @@
-import { readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
-import { extname, relative, resolve, sep } from "node:path";
+import { lstatSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { extname, isAbsolute, relative, resolve, sep } from "node:path";
+
+function assertWithinRoot(root, candidate, message) {
+  const rel = relative(root, candidate);
+  if (rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel)) {
+    throw Error(message);
+  }
+}
+
+function scanCommentEnd(source, start, line, addComment) {
+  if (source[start + 1] === "/") {
+    const end = source.indexOf("\n", start + 2);
+    const sliceEnd = end < 0 ? source.length : end;
+    addComment(line, source.slice(start + 2, sliceEnd));
+    return { index: sliceEnd - 1, line };
+  }
+  const end = source.indexOf("*/", start + 2);
+  const sliceEnd = end < 0 ? source.length : end;
+  const parts = source.slice(start + 2, sliceEnd).split("\n");
+  for (let offset = 0; offset < parts.length; offset++) {
+    addComment(line + offset, parts[offset]);
+  }
+  return { index: end < 0 ? source.length : end + 1, line: line + parts.length - 1 };
+}
+
+function scanRegexEnd(source, start) {
+  let inClass = false;
+  for (let i = start + 1; i < source.length; i++) {
+    const ch = source[i];
+    if (ch === "\n" || ch === "\r") return -1;
+    if (ch === "\\") {
+      i++;
+      continue;
+    }
+    if (ch === "[") inClass = true;
+    else if (ch === "]") inClass = false;
+    else if (ch === "/" && !inClass) return i;
+  }
+  return -1;
+}
+
+const REGEX_PREV_KEYWORDS = new Set([
+  "return",
+  "case",
+  "throw",
+  "typeof",
+  "void",
+  "delete",
+  "in",
+  "of",
+  "new",
+  "else",
+  "yield",
+  "await",
+]);
+
+function canPrecedeRegex(source, slashIndex) {
+  let j = slashIndex - 1;
+  while (j >= 0 && /\s/.test(source[j])) j--;
+  if (j < 0) return true;
+  const ch = source[j];
+  if ("(=,[{:;!?&|^~+-*%".includes(ch)) return true;
+  if (/[A-Za-z0-9_$]/.test(ch)) {
+    let start = j;
+    while (start > 0 && /[A-Za-z0-9_$]/.test(source[start - 1])) start--;
+    return REGEX_PREV_KEYWORDS.has(source.slice(start, j + 1));
+  }
+  return false;
+}
+
+function scanJsComments(source) {
+  const commentsByLine = new Map();
+  const addComment = (line, text) => {
+    const list = commentsByLine.get(line) ?? [];
+    list.push(text);
+    commentsByLine.set(line, list);
+  };
+  let line = 0;
+  let state = "code";
+  const templateDepths = [];
+  let braceDepth = 0;
+  for (let i = 0; i < source.length; i++) {
+    const ch = source[i];
+    const next = source[i + 1];
+    if (ch === "\n") {
+      if (state === "single" || state === "double") state = "code";
+      line++;
+      continue;
+    }
+    if (state !== "code") {
+      if (ch === "\\") {
+        if (next === "\n") line++;
+        i++;
+      } else if (
+        (state === "single" && ch === "'") ||
+        (state === "double" && ch === '"') ||
+        (state === "template" && ch === "`")
+      ) {
+        state = "code";
+      } else if (state === "template" && ch === "$" && next === "{") {
+        templateDepths.push(braceDepth++);
+        state = "code";
+        i++;
+      }
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === "`") {
+      state = ch === "'" ? "single" : ch === '"' ? "double" : "template";
+    } else if (ch === "{") {
+      braceDepth++;
+    } else if (ch === "}") {
+      if (templateDepths.length > 0 && braceDepth - 1 === templateDepths.at(-1)) {
+        templateDepths.pop();
+        braceDepth--;
+        state = "template";
+      } else if (braceDepth > 0) {
+        braceDepth--;
+      }
+    } else if (ch === "/" && (next === "/" || next === "*")) {
+      const moved = scanCommentEnd(source, i, line, addComment);
+      i = moved.index;
+      line = moved.line;
+    } else if (ch === "/" && canPrecedeRegex(source, i)) {
+      const regexEnd = scanRegexEnd(source, i);
+      if (regexEnd > i) i = regexEnd;
+    }
+  }
+  return commentsByLine;
+}
 
 // A consumer opts in by declaring its presentation roots. Its data, images,
 // server code and build output are outside the design-source check.
 export function checkProject(directory, kit) {
-  const root = realpathSync(directory),
-    config = JSON.parse(readFileSync(resolve(root, "yogurt.config.json"), "utf8"));
+  const root = realpathSync(directory);
+  const configFile = resolve(root, "yogurt.config.json");
+  lstatSync(configFile);
+  const configReal = realpathSync(configFile);
+  assertWithinRoot(root, configReal, "yogurt.config.json escapes the project root.");
+  const config = JSON.parse(readFileSync(configReal, "utf8"));
   const { version, exports: packageExports } = JSON.parse(
     readFileSync(resolve(kit, "package.json")),
   );
@@ -48,7 +180,12 @@ export function checkProject(directory, kit) {
       throw Error(`Invalid surface ${name}`);
     const start = realpathSync(resolve(root, surface.root));
     const local = relative(root, start);
-    if (local === ".." || local.startsWith(`..${sep}`) || !statSync(start).isDirectory())
+    if (
+      local === ".." ||
+      local.startsWith(`..${sep}`) ||
+      isAbsolute(local) ||
+      !statSync(start).isDirectory()
+    )
       throw Error(`Invalid surface root ${name}`);
     let seen = false;
     function visit(dir) {
@@ -64,8 +201,15 @@ export function checkProject(directory, kit) {
         const source = readFileSync(path, "utf8");
         files++;
         if (/["']@openboa\/yogurt(?:\/[^"']*)?["']/.test(source)) seen = true;
+        const commentsByLine = ext === ".tsx" || ext === ".jsx" ? scanJsComments(source) : null;
+        const hasCommentMatch = (lineIndex, pattern) =>
+          (commentsByLine?.get(lineIndex) ?? []).some((text) => pattern.test(text));
         const allowRawInFile =
-          surface.allowRawHtml === true || source.includes("yogurt-allow-raw-file");
+          surface.allowRawHtml === true ||
+          (commentsByLine !== null &&
+            Array.from(commentsByLine.values()).some((list) =>
+              list.some((text) => /^\s*yogurt-allow-raw-file\b/.test(text)),
+            ));
         const lines = source.split(/\r?\n/);
         lines.forEach((line, i) => {
           const report = (rule, detail) => problems.push(`${rel}:${i + 1} · ${rule} · ${detail}`);
@@ -136,10 +280,11 @@ export function checkProject(directory, kit) {
                   `Sub-11px or fractional inline fontSize (${m[0]}) violates Yogurt typography grid.`,
                 );
             }
+            const allowRawDirective = /^\s*yogurt-allow-raw(?::|\s|$)/;
             const allowRawOnLine =
               allowRawInFile ||
-              line.includes("yogurt-allow-raw") ||
-              (i > 0 && lines[i - 1].includes("yogurt-allow-raw"));
+              hasCommentMatch(i, allowRawDirective) ||
+              (i > 0 && hasCommentMatch(i - 1, allowRawDirective));
             if (!allowRawOnLine && !/^\s*\*/.test(strippedLine)) {
               const rawMatch = strippedLine.match(
                 /(?<!\/)<(button|input|select|textarea)(?=[\s>]|$)/,
@@ -149,7 +294,8 @@ export function checkProject(directory, kit) {
             }
           }
           for (const m of line.matchAll(/--boa-color-([a-z-]+)-(\d+)\b/g))
-            if (!palette[m[1]]?.[m[2]]) report("palette-reference", m[0]);
+            if (!Object.hasOwn(palette, m[1]) || !Object.hasOwn(palette[m[1]], m[2]))
+              report("palette-reference", m[0]);
           for (const m of line.matchAll(
             /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?|\brequire\s*\(\s*)["']@openboa\/yogurt\/([\w./-]+)["']/g,
           ))
