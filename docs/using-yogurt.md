@@ -75,6 +75,22 @@ Use a commit that contains the marketplace and plugin. For an unreleased local c
 
 On a compatible install, `--agent-guide` prints a short section you can add to the consumer’s `AGENTS.md`. Regenerate it when the pin changes. A screen request can start directly with `yogurt-build`. Ask for `yogurt-ui` to make a design decision, `yogurt-review` to verify an existing screen, or `yogurt-feedback` to route a reproduced issue.
 
+### Verify the handoff to another project
+
+From an npm project with a locked install, set `YOGURT_PLUGIN` to the installed plugin directory. Verify the pair before copying any project instructions.
+
+```sh
+node "$YOGURT_PLUGIN/bin/resolve-sdk.mjs" . web --inspect
+node "$YOGURT_PLUGIN/bin/resolve-sdk.mjs" . web --agent-guide
+node node_modules/@openboa/yogurt/bin/yogurt.mjs list
+```
+
+Record the resolved revision with the plugin pin. Two installations can share a package version and expose different blocks. Check the installed list for `work-direction`. When present, resolve `agent-mesh` and `execution-timeline` with `--lookup` and follow [Show autonomous work](#show-autonomous-work). Editable blocks are copied with `yogurt add`. Preserve local changes when migrating a copy.
+
+Review the printed instructions before adding them to the consuming project's guidance. The resolver checks the project's npm lock and the installed npm lock. For a different package manager verify the resolved package and declarations using that manager and record that the npm resolver has not verified the installation.
+
+Use [Studio screen review](screen-composition.md#studio-screen-review) with the product's own data. Open an old observation after editing the current object. Check the original evidence, return to the right draft, then exercise a stale save. Record a new log entry and a selection change at normal speed. Check that [the incoming words and changed surfaces](motion.md#workspaces-and-activity) actually move, the first tap lands during the transition and reduced motion preserves the outcome. Verify the result in the target renderer and record the revision and unresolved states.
+
 ## Web
 
 Load the stylesheet once at the app entry and scope the UI with `Yogurt`. For Vite import it in `src/main.tsx`. For the Next.js App Router import it in `app/layout.tsx` and put providers and interactive views behind a client boundary. In the Pages Router import it in `pages/_app.tsx`. Use individual entry points or the locally installed wrapper under `src/components/ui`. Fonts travel with the package. The host chooses an appearance or follows the OS with `auto`.

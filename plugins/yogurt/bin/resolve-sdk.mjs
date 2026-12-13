@@ -208,7 +208,11 @@ function agentGuide(binding) {
   const local = path => relative(project, path);
   const path = name => local(inside(kit, name));
   const catalog = json(inside(kit, catalogPath));
-  const index = lookupSdk(binding, catalog.patterns.map(pattern => pattern.id), false);
+  const blocks = json(inside(kit, "catalog/blocks.json"));
+  const work = blocks.some(block => block.id === "work-direction");
+  const ids = catalog.patterns.map(pattern => pattern.id);
+  if (work) ids.push("agent-mesh", "execution-timeline");
+  const index = lookupSdk(binding, ids, false);
   const renderer = "React";
   return [
     `## Yogurt ${renderer} UI`,
@@ -219,6 +223,17 @@ function agentGuide(binding) {
     "The host owns data, permissions and effects. Check the normal and recovery paths in the target renderer.",
     "Use `yogurt-ui` to choose a pattern, `yogurt-build` to implement it, `yogurt-review` to verify the result, and `yogurt-feedback` to route a reproduced problem.",
     "",
+    ...(work ? [
+      "### Autonomous work",
+      "",
+      `Use \`${path("docs/workspace-patterns.md")}\`. Start with the result, owner and outstanding evidence. Edit the object in place. Keep chat, composers and duplicate rosters out of the workspace.`,
+      "Use `AgentMesh` with `variant=\"pulse\"` only for observed transfers. Scale individual avatars to fit. Open the original evidence from each `WorkEvent` in one attributed log below the work.",
+      `Check \`${path("catalog/blocks.json")}\` for editable blocks. Use \`work-direction\` to preserve draft identity and revision. Keep proposed scope and exclusions separate. Only the dependent action waits for a decision.`,
+      `Review against \`${path("docs/screen-composition.md")}\` and \`${path("docs/motion.md")}\`. Inspect a middle frame for Optical on changed words and Bayer within changed fills. Check the first input during a wipe and stable focus with reduced motion. Test an older event and a stale draft in the target renderer.`,
+      "",
+      "### Task patterns",
+      "",
+    ] : []),
     "| User task | Pattern ID |",
     "| --- | --- |",
     ...catalog.patterns.map(({ name, id }) => `| ${name} | \`${id}\` |`),

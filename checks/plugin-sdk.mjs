@@ -74,9 +74,27 @@ try {
   assert.match(webGuide.stdout, /\bStatus\x60 \| \x60@openboa\/yogurt\/status\x60/);
   assert.match(webGuide.stdout, /yogurt-ui.*yogurt-build.*yogurt-review.*yogurt-feedback/);
   assert.doesNotMatch(webGuide.stdout, /@openboa\/yogurt\/feedback/);
+  for (const file of ["workspace-patterns", "screen-composition", "motion"]) {
+    assert(webGuide.stdout.includes(`node_modules/@openboa/yogurt/docs/${file}.md`));
+  }
+  assert.match(webGuide.stdout, /work-direction/);
+  assert.match(webGuide.stdout, /AgentMesh.*@openboa\/yogurt\/agent-mesh/);
+  assert.match(webGuide.stdout, /WorkEvent.*@openboa\/yogurt\/execution-timeline/);
+  assert(!webGuide.stdout.includes("@openboa/yogurt/work-direction"));
   assert(!webGuide.stdout.includes(web));
   assert(!existsSync(join(web, "AGENTS.md")));
   console.log(`Pinned Web instruction index is ${Buffer.byteLength(webGuide.stdout)} bytes.`);
+  // Older pins can carry the same version number without the work-direction block.
+  const blocks = join(observed.kit, "catalog/blocks.json");
+  const catalogText = readFileSync(blocks, "utf8");
+  writeFileSync(
+    blocks,
+    JSON.stringify(JSON.parse(catalogText).filter((block) => block.id !== "work-direction")),
+  );
+  const legacyGuide = result(web, "web", "--agent-guide");
+  assert.equal(legacyGuide.status, 0, legacyGuide.stderr);
+  assert.doesNotMatch(legacyGuide.stdout, /work-direction|variant="pulse"/);
+  writeFileSync(blocks, catalogText);
   const focused = result(
     web,
     "web",
@@ -127,6 +145,19 @@ try {
   console.log(
     `Combined decision and receipt lookup emits ${Buffer.byteLength(focused.stdout)} bytes.`,
   );
+  const activity = result(web, "web", "--lookup", "agent-mesh", "execution-timeline");
+  assert.equal(activity.status, 0, activity.stderr);
+  const runtime = spawnSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      verifyImports,
+      JSON.stringify(JSON.parse(activity.stdout).components),
+    ],
+    { cwd: web, encoding: "utf8" },
+  );
+  assert.equal(runtime.status, 0, runtime.stderr);
   const unknown = result(web, "web", "--lookup", "not-an-installed-component");
   assert.equal(unknown.status, 1);
   assert.match(unknown.stderr, /Unknown installed pattern or component/);
