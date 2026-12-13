@@ -19,6 +19,7 @@ import {
   type IconName,
   Inline,
 } from "../foundation/foundation.js";
+import { InkArrival } from "../foundation/ink-arrival.js";
 import { KineticGlyph } from "./atelier.js";
 
 export type ButtonSize = ControlSize;
@@ -95,7 +96,11 @@ function ButtonLabel({
   const glyph = labeledOutcome ? outcomeGlyph : "asterisk";
   const label = labeledOutcome ? statusLabel : resolvedPendingLabel;
   return (
-    <span className="yg-button-label" data-outcome={labeledOutcome || undefined}>
+    <span
+      className="yg-button-label"
+      data-outcome={labeledOutcome || undefined}
+      data-reserve={resolvedPendingLabel}
+    >
       <span className="yg-button-content" aria-hidden={showLabel || undefined}>
         {isOutcome && !labeledOutcome && (
           <Icon name={effectiveStatus === "success" ? "check" : "close"} size={14} />
@@ -109,7 +114,11 @@ function ButtonLabel({
           aria-hidden={!showLabel || undefined}
         >
           <KineticGlyph variant={glyph} />
-          {label}
+          {label && (
+            <InkArrival inline active={showLabel} key={label}>
+              {label}
+            </InkArrival>
+          )}
         </span>
       )}
     </span>

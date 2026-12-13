@@ -112,6 +112,18 @@ async function checkWorkspaces(browser, width, theme) {
     root = await show("artifact-library");
     await button(root, "Open November review, Page");
     await root.getByRole("region", { name: "November review preview" }).waitFor();
+    const preview = root.locator(".yg-artifact-preview");
+    await preview.scrollIntoViewIfNeeded();
+    const arrivals = await root
+      .getByRole("button", { name: /^Open Launch brief/ })
+      .evaluate(async (node) => {
+        node.click();
+        await Promise.resolve();
+        return document.querySelectorAll(".yg-artifact-preview .yg-shutter-veil").length;
+      });
+    assert.equal(arrivals, 2, "Both title and preview text resolve on replacement");
+    await preview.getByText(/Executive summary/).waitFor();
+    await button(root, "Open November review, Page");
     await root.getByRole("combobox", { name: "Type" }).click();
     await page.getByRole("option", { name: "Files", exact: true }).click();
     assert.equal(await root.getByRole("region", { name: "November review preview" }).count(), 0);

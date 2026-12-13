@@ -1,5 +1,5 @@
 import * as Y from "@openboa/yogurt";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useDeferredValue, useEffect, useRef, useState } from "react";
 import samples from "../../../catalog/specimens/components.json";
 import { sectionHref } from "../routing";
 import { AgentMotionExample } from "./agent-motion-example";
@@ -997,6 +997,29 @@ function ProgressExample() {
   );
 }
 
+function SkeletonExample({ variation }: { variation: boolean }) {
+  const [show, setShow] = useState(false);
+  const ready = useDeferredValue(show);
+  const visible = records
+    .slice(0, variation ? 3 : 2)
+    .sort((a, b) => b.title.length - a.title.length);
+  return (
+    <Y.Stack>
+      <div className="specimen-loading" aria-busy={!ready}>
+        <Y.CausalShutter className="specimen-records" triggerKey={Number(ready)}>
+          <Y.Stack gap={2}>
+            {visible.map((record) => (
+              <Y.Text key={record.id}>{record.title}</Y.Text>
+            ))}
+          </Y.Stack>
+        </Y.CausalShutter>
+        {!ready && <Y.Skeleton lines={visible.length} />}
+      </div>
+      <Y.Switch label="Show records" checked={show} onCheckedChange={setShow} />
+    </Y.Stack>
+  );
+}
+
 function ListExample({ id, variation }: { id: string; variation: boolean }) {
   const [selected, setSelected] = useState<string[]>(["sourdough"]);
   const [confirmed, setConfirmed] = useState(false);
@@ -1030,16 +1053,7 @@ function ListExample({ id, variation }: { id: string; variation: boolean }) {
       <Y.EmptyResult query={variation ? "Winter" : undefined} onClear={() => setConfirmed(true)} />
     );
   }
-  if (id === "skeleton") {
-    return (
-      <Y.Stack>
-        {confirmed ? list : <Y.Skeleton lines={variation ? 3 : 2} />}
-        <Y.Button emphasis="quiet" onClick={() => setConfirmed(!confirmed)}>
-          {confirmed ? "Show loading state" : "Show records"}
-        </Y.Button>
-      </Y.Stack>
-    );
-  }
+  if (id === "skeleton") return <SkeletonExample variation={variation} />;
   return (
     <Y.Stack>
       {list}

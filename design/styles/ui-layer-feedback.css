@@ -1,14 +1,35 @@
+@property --yg-layer-depth {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 @layer components.yg {
-  /* Only the incoming edge carries ink. Keep the mask off the surface,
-     its shadow and the focused control inside it. */
+  @media (prefers-reduced-motion: no-preference) {
+    /* A side placement travels away from its anchor on the same axis as its edge. */
+    :is(.yg-popup-menu, .yg-popover, .yg-tip):is([data-starting-style], [data-ending-style]) {
+      &[data-side="left"] { translate: var(--yg-layer-shift) 0; }
+      &[data-side="right"] { translate: calc(-1 * var(--yg-layer-shift)) 0; }
+    }
+    .yg-tip[data-starting-style] { transition: none; }
+  }
+
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    @supports (mask-position: 0 0) {
-      :is(.yg-dialog[open], .yg-alert-dialog[data-open], .yg-popup-menu[data-open],
-          .yg-popover[data-open], .yg-tip[data-open]):not([data-ending-style]) {
+    @supports (mask-size: round(up, 1px, 1px)) {
+      /* Hold each rank in place. As the surface settles, withdraw whole
+         cells from its leading edge without masking text, focus or shadow. */
+      .yg-toast:not(.yg-sdk-toast) { position: relative; isolation: isolate; }
+      :is(.yg-dialog, .yg-alert-dialog, .yg-popup-menu, .yg-popover, .yg-tip, .yg-toast) {
         &::before {
           --yg-edge-entry: var(--yg-motion-layer);
-          --yg-edge-depth: calc(6 * var(--yg-cell-detail));
-          --yg-edge-start: 0 0;
+          --yg-layer-depth: 0px;
+          --yg-depth: round(up, var(--yg-layer-depth), var(--yg-cell-detail));
+          --yg-near: max(0px, var(--yg-depth) - var(--yg-cell-detail));
+          --yg-mid: max(0px, var(--yg-depth) - 2 * var(--yg-cell-detail));
+          --yg-far: max(0px, var(--yg-depth) - 3 * var(--yg-cell-detail));
+          --yg-last: max(0px, var(--yg-depth) - 4 * var(--yg-cell-detail));
+          --yg-side-sizes: var(--yg-depth) 100%, var(--yg-near) 100%,
+            var(--yg-mid) 100%, var(--yg-far) 100%, var(--yg-last) 100%;
           content: "";
           position: absolute;
           inset: 0;
@@ -17,35 +38,56 @@
           border-radius: inherit;
           background: currentColor;
           opacity: .14;
-          mask: var(--yg-panel-edge) 0 calc(-1 * var(--yg-edge-depth)) / auto var(--yg-edge-depth) repeat-x;
-          transition: mask-position var(--yg-edge-entry);
+          mask-image: var(--yg-detail-ranks);
+          mask-repeat: no-repeat;
+          mask-size: 100% var(--yg-depth), 100% var(--yg-near),
+            100% var(--yg-mid), 100% var(--yg-far), 100% var(--yg-last);
+          transition: --yg-layer-depth var(--yg-edge-entry);
         }
-        &.yg-dialog::before {
-          --yg-edge-entry: var(--yg-panel) var(--yg-settle);
-        }
-        &:not(.yg-dialog)[data-side="bottom"]::before { scale: 1 -1; }
-
-        /* Side popovers and wide sheets enter along the inline axis. */
-        &:where(:not(.yg-dialog):is([data-side="left"], [data-side="right"]))::before {
-          --yg-edge-start: calc(-8 * var(--yg-cell-detail)) 0;
-          mask: var(--yg-bayer-band) calc(-16 * var(--yg-cell-detail)) 0 / auto calc(4 * var(--yg-cell-detail)) repeat-y;
-        }
-        &:not(.yg-dialog)[data-side="right"]::before { scale: -1 1; }
+        &.yg-dialog::before { --yg-edge-entry: var(--yg-panel) var(--yg-settle); }
+        &.yg-toast::before { --yg-edge-entry: var(--yg-change) var(--yg-arrive); }
+        &[data-side="bottom"]::before { scale: 1 -1; }
+        &:is([data-side="left"], [data-side="right"])::before { mask-size: var(--yg-side-sizes); }
+        &[data-side="right"]::before { scale: -1 1; }
         @media (width > 38rem) {
-          &:where(.yg-sheet)::before {
-            --yg-edge-start: calc(-8 * var(--yg-cell-detail)) 0;
-            mask: var(--yg-bayer-band) calc(-16 * var(--yg-cell-detail)) 0 / auto calc(4 * var(--yg-cell-detail)) repeat-y;
-          }
+          &.yg-sheet::before { mask-size: var(--yg-side-sizes); }
           &.yg-sheet:dir(rtl)::before { scale: -1 1; }
         }
-
         &[data-starting-style]::before {
           transition: none;
-          mask-position: var(--yg-edge-start);
+          --yg-layer-depth: calc(6 * var(--yg-cell-detail));
         }
         @starting-style {
-          &::before { mask-position: var(--yg-edge-start); }
+          &::before { --yg-layer-depth: calc(6 * var(--yg-cell-detail)); }
         }
+        &:not(.yg-toast)[data-ending-style]::before {
+          --yg-layer-depth: calc(6 * var(--yg-cell-detail));
+          transition-duration: var(--yg-layer-exit);
+        }
+      }
+    }
+
+    @supports (mask-size: 100% 100%) {
+      /* Clip successive masks from the same top origin, never slide a
+         texture with the growing rows. The solid base closes every gap. */
+      .yg-root {
+        --yg-fold-sizes: 100% 100%,
+          100% max(0px, 100% - var(--yg-cell-detail)),
+          100% max(0px, 100% - 2 * var(--yg-cell-detail)),
+          100% max(0px, 100% - 3 * var(--yg-cell-detail)),
+          100% max(0px, 100% - 4 * var(--yg-cell-detail)),
+          100% max(0px, 100% - 5 * var(--yg-cell-detail));
+      }
+      :is(.yg-action-menu-options, .yg-storage-reveal) {
+        mask-image: var(--yg-detail-ranks), var(--yg-solid-mask);
+        mask-size: 100% 100%;
+        mask-repeat: no-repeat;
+      }
+      .yg-storage-reveal { transition-property: grid-template-rows, mask-size; }
+      .yg-action-menu-options { transition: mask-size var(--yg-motion-expand); }
+      .yg-storage-reveal[inert],
+      .yg-action-menu-expanding:not([data-open="true"]) .yg-action-menu-options {
+        mask-size: var(--yg-fold-sizes);
       }
     }
   }
@@ -85,7 +127,8 @@
           pointer-events: none;
           background: currentColor;
           opacity: .09;
-          mask: var(--yg-bayer-band) calc(-16 * var(--yg-cell-control)) 0 / auto calc(4 * var(--yg-cell-control)) repeat-y;
+          --yg-pitch: var(--yg-cell-control);
+          --yg-pass-ranks: var(--yg-control-ranks);
           animation: yg-placeholder-pass var(--yg-motion-expand);
         }
         &:dir(rtl)::before { transform: scaleX(-1); }

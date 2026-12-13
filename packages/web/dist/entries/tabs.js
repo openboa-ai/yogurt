@@ -1,11 +1,11 @@
 "use client";
 import {
   Tabs
-} from "../shared/chunk-J2ZZ4Z5L.js";
-import "../shared/chunk-PGXFRSCT.js";
-import "../shared/chunk-SH5BXIOQ.js";
-import "../shared/chunk-HYAC6AT3.js";
-import "../shared/chunk-B2YHVBVQ.js";
+} from "../shared/chunk-7ZE6F2DP.js";
+import "../shared/chunk-SSYNHYAK.js";
+import "../shared/chunk-LAKTQNVT.js";
+import "../shared/chunk-6RUWQXAJ.js";
+import "../shared/chunk-BT72AIN7.js";
 export {
   Tabs
 };

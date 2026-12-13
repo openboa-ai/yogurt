@@ -30,6 +30,111 @@ const fixtureBundle = buildSync({
   loader: { ".css": "empty", ".module.css": "empty" },
 }).outputFiles[0].text;
 
+async function checkSkeletonSpace(skeleton) {
+  const footprint = await skeleton.evaluate(async (line) => {
+    const first = getComputedStyle(line, "::before");
+    const second = getComputedStyle(line, "::after");
+    const image = new Image();
+    image.src = first.maskImage.slice(5, -2);
+    await image.decode();
+    const offset = parseFloat(second.maskPosition) - parseFloat(first.maskPosition);
+    const height = parseFloat(first.height);
+    const sheet = parseFloat(first.maskSize.split(" ").at(-1));
+    if (!(height > 0 && Number.isInteger(sheet / height))) {
+      throw new Error("Skeleton mask must contain whole rows");
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = 2 * offset;
+    canvas.height = line.clientHeight;
+    const ctx = canvas.getContext("2d");
+    // A quieter step may release ink, but never shift it into a neighboring cell.
+    const rows = [];
+    for (let y = 0; y < sheet; y += height) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, -y, canvas.width, sheet);
+      const { data } = ctx.getImageData(0, 0, canvas.width, height);
+      rows.push(data.filter((_, index) => index % 4 === 3));
+    }
+    // Paint both densest rows at half alpha so any shared pixels stand out.
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.beginPath();
+    ctx.rect(0, parseFloat(first.top), canvas.width, height);
+    ctx.clip();
+    ctx.globalAlpha = 0.5;
+    for (const x of [0, -offset, offset]) {
+      ctx.drawImage(image, x, parseFloat(first.top), canvas.width, sheet);
+    }
+    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const alpha = data.filter((_, index) => index % 4 === 3);
+    return {
+      sameMask: first.maskImage === second.maskImage,
+      overlap: alpha.some((value) => value > 128),
+      coverage: alpha.filter(Boolean).length / alpha.length,
+      nested: rows.every((row, i) => !i || row.every((ink, x) => ink <= rows[i - 1][x])),
+      counts: rows.map((row) => row.filter(Boolean).length),
+    };
+  });
+  assert(footprint.sameMask && !footprint.overlap);
+  assert(footprint.coverage > 0 && footprint.coverage <= 0.25);
+  assert(footprint.nested && footprint.counts.length > 2);
+  assert(footprint.counts.every((count, i, rows) => count > 0 && (!i || count < rows[i - 1])));
+  return footprint.counts;
+}
+
+async function checkLayerEdges(fixture, reduced) {
+  // Force each placement independently of viewport collision handling.
+  const readings = await fixture.evaluate((root) =>
+    ["left", "right", "top", "bottom"].map((side) => {
+      const layer = document.createElement("div");
+      layer.className = "yg-popover";
+      layer.dataset.side = side;
+      layer.dataset.open = "";
+      layer.dataset.startingStyle = "";
+      root.append(layer);
+      const read = () => {
+        const style = getComputedStyle(layer);
+        const edge = getComputedStyle(layer, "::before");
+        return {
+          shift: style.translate,
+          masked: style.maskImage !== "none",
+          edge: edge.maskImage !== "none",
+          origin: edge.maskPosition,
+          size: edge.maskSize.split(",")[0],
+        };
+      };
+      const start = read();
+      delete layer.dataset.startingStyle;
+      const animations = () => layer.getAnimations({ subtree: true });
+      for (const a of animations()) {
+        a.pause();
+        a.currentTime = a.effect.getComputedTiming().endTime / 4;
+      }
+      const entry = read();
+      delete layer.dataset.open;
+      layer.dataset.endingStyle = "";
+      const interrupted = read();
+      for (const a of animations()) a.finish();
+      const end = read();
+      layer.remove();
+      return { side, start, entry, interrupted, end };
+    }),
+  );
+  for (const { side, start, entry, interrupted, end } of readings) {
+    assert.equal(entry.masked, false);
+    assert.equal(entry.edge, !reduced);
+    if (reduced) continue;
+    const inline = side === "left" || side === "right";
+    const [x, y = 0] = entry.shift.split(" ").map(parseFloat);
+    assert.equal(inline ? y : x, 0);
+    assert.equal(Math.sign(inline ? x : y), side === "left" || side === "top" ? 1 : -1);
+    const depth = (s) => parseFloat(s.size.split(" ")[inline ? 0 : 1]);
+    assert(depth(entry) > 0 && depth(entry) < depth(start));
+    assert.equal(entry.origin, start.origin);
+    assert.equal(interrupted.size, entry.size);
+    assert.equal(end.size, start.size);
+  }
+}
+
 async function checkDisclosureFrames(control, reduced) {
   const samples = await control.evaluate(async (root, reduce) => {
     const frame = () => new Promise(requestAnimationFrame);
@@ -290,6 +395,7 @@ async function checkDisclosureInk(control) {
       await fixtureButton.waitFor();
       for (const reduced of [false, true]) {
         await page.emulateMedia({ reducedMotion: reduced ? "reduce" : "no-preference" });
+        await checkLayerEdges(fixture, reduced);
         await checkDisclosureFrames(fixture.locator(".yg-accordion"), reduced);
         await checkDisclosureFrames(fixture.locator(".yg-disclosure"), reduced);
       }
@@ -337,23 +443,68 @@ async function checkDisclosureInk(control) {
         .locator('.specimen[data-component="skeleton"] .yg-skeleton span')
         .first();
       await skeleton.waitFor({ state: "visible" });
-      assert.equal(
-        await skeleton.evaluate((node) => getComputedStyle(node).animationName),
-        "yg-skeleton-breathe",
-      );
-      const band = () =>
-        skeleton.evaluate((node) => {
-          const pass = getComputedStyle(node, "::after");
-          return [pass.animationName, pass.maskImage !== "none", getComputedStyle(node).overflow];
+      const counts = await checkSkeletonSpace(skeleton);
+      const pulse = await skeleton.evaluate((line, levels) => {
+        const read = (part) => getComputedStyle(line, part);
+        const animations = line.getAnimations({ subtree: true });
+        const frames = [0, 0.05, 0.46, 1, 2].map((phase) => {
+          for (const animation of animations) {
+            animation.pause();
+            animation.currentTime = phase * animation.effect.getTiming().duration;
+          }
+          const { x, y, width, height } = line.getBoundingClientRect();
+          const faces = ["::before", "::after"].map(read);
+          return {
+            layout: [x, y, width, height],
+            grid: faces.map((face) => [parseFloat(face.maskPosition), face.maskSize, face.opacity]),
+            density: faces.map((face) => {
+              const position = parseFloat(face.maskPosition.split(" ").at(-1)) / 100;
+              return levels[Math.round(position * (levels.length - 1))];
+            }),
+          };
         });
-      assert.deepEqual(await band(), ["yg-line-pass", true, "hidden"]);
+        return {
+          frames,
+          masked: ["::before", "::after"].every((part) => read(part).maskImage !== "none"),
+          base: getComputedStyle(line).backgroundColor,
+          stagger: getComputedStyle(line.nextElementSibling, "::before").animationDelay,
+        };
+      }, counts);
+      assert.equal(pulse.base, "rgba(0, 0, 0, 0)");
+      assert(pulse.masked);
+      assert.notEqual(pulse.stagger, "0s");
+      const [start, hold, middle, crest, end] = pulse.frames;
+      for (const frame of pulse.frames) {
+        assert.deepEqual(frame.layout, start.layout);
+        assert.deepEqual(frame.grid, start.grid);
+      }
+      assert.notDeepEqual(start.grid[0], start.grid[1]);
+      assert.deepEqual(start, hold);
+      assert(start.density[0] < middle.density[0] && middle.density[0] < crest.density[0]);
+      assert(start.density[1] > middle.density[1] && middle.density[1] > crest.density[1]);
+      assert.deepEqual(start, end);
       assert.equal(await skeleton.locator("svg").count(), 0);
+      const demo = page.locator('.specimen[data-component="skeleton"]').first();
+      const show = demo.getByRole("switch", { name: "Show records" }).first();
+      const top = () => show.evaluate((button) => button.getBoundingClientRect().top);
+      await show.scrollIntoViewIfNeeded();
+      const loadingTop = await top();
+      await show.click();
+      await demo.getByText("Field notes", { exact: true }).first().waitFor();
+      assert.equal(await top(), loadingTop);
+      await show.click();
+      await skeleton.waitFor({ state: "visible" });
+      const patterns = () =>
+        skeleton.evaluate((node) => {
+          const masked = ["::before", "::after"].filter(
+            (part) => getComputedStyle(node, part).maskImage !== "none",
+          );
+          return [node.getAnimations({ subtree: true }).length, masked.length];
+        });
       await page.emulateMedia({ reducedMotion: "reduce" });
-      assert.equal(await skeleton.evaluate((node) => getComputedStyle(node).animationName), "none");
-      assert.deepEqual((await band()).slice(0, 2), ["none", false]);
-      assert.notEqual(await skeleton.evaluate((node) => getComputedStyle(node).maskImage), "none");
+      assert.deepEqual(await patterns(), [0, 2]);
       await page.emulateMedia({ forcedColors: "active" });
-      assert.equal(await skeleton.evaluate((node) => getComputedStyle(node).maskImage), "none");
+      assert.deepEqual(await patterns(), [0, 0]);
       await page.emulateMedia({ forcedColors: "none" });
       await page.goto(`${gallery}#spinner`);
       const busy = page.locator('.specimen .yg-loading[role="status"]').first();
@@ -370,6 +521,33 @@ async function checkDisclosureInk(control) {
       const bounds = await busy.boundingBox();
       await page.emulateMedia({ reducedMotion: "no-preference" });
       assert.deepEqual(await phases(), ["yg-optical-open", "yg-optical-open", "yg-optical-stem"]);
+      const strokes = await busy.evaluate((node) => {
+        const arms = [...node.querySelectorAll(".yg-kg-receipt-group line")];
+        return [0, 0.19, 0.35, 0.5, 1].map((fraction) => {
+          for (const animation of node.getAnimations({ subtree: true })) {
+            animation.pause();
+            animation.currentTime = animation.effect.getTiming().duration * fraction;
+          }
+          return arms.map((arm) => {
+            const { a, b } = new DOMMatrixReadOnly(getComputedStyle(arm).transform);
+            return [Math.round(a * 10) || 0, Math.round(b * 10) || 0];
+          });
+        });
+      });
+      const [point, minus, plus, star, loop] = strokes;
+      assert.deepEqual(loop, point);
+      assert(point[0][0] > 0 && point[0][0] < minus[0][0]);
+      assert.deepEqual(minus, [
+        [10, 0],
+        [0, 0],
+        [0, 0],
+      ]);
+      assert.deepEqual(plus, [
+        [10, 0],
+        [0, 10],
+        [0, 10],
+      ]);
+      assert(star[1][0] > 0 && star[2][0] < 0 && star[1][1] === star[2][1]);
       assert.deepEqual(await busy.boundingBox(), bounds);
       await page.emulateMedia({ reducedMotion: "reduce" });
       assert.deepEqual(await phases(), []);

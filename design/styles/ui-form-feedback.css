@@ -31,6 +31,14 @@
   .yg-ghost-suffix { word-break: break-all; }
   .yg-ghost-input textarea { position: relative; }
   .yg-ghost-input:has(textarea[wrap="off"]) .yg-ghost-mirror { white-space: pre; }
+  /* A host tracking busy keeps the same line length as work starts and stops. */
+  .yg-input.yg-input-async { padding-inline-end: var(--yg-inset-roomy); }
+  .yg-input-async > .yg-ghost-mirror { inset-inline-end: var(--yg-inset-roomy); }
+  .yg-input-async > .yg-spinner {
+    position: absolute;
+    inset-inline-end: var(--yg-cell-detail);
+    pointer-events: none;
+  }
   @media (pointer: coarse) {
     .yg-ghost-mirror { font: var(--yg-font-touch); }
   }
@@ -59,7 +67,6 @@
         isolation: isolate;
       }
       :is(.yg-select-option, .yg-tree-row, .yg-token-chip)::after {
-        --yg-pass-width: calc(16 * var(--yg-cell-detail));
         content: "";
         position: absolute;
         inset: 0;
@@ -68,7 +75,6 @@
         border-radius: inherit;
         background: currentColor;
         opacity: .1;
-        mask: var(--yg-bayer-band) calc(-1 * var(--yg-pass-width)) 0 / auto calc(4 * var(--yg-cell-detail)) repeat-y;
       }
       :is(.yg-select-option, .yg-tree-row, .yg-token-chip):dir(rtl)::after {
         transform: scaleX(-1);
@@ -76,21 +82,16 @@
       /* Leaving a row resets its band immediately, even during fast key repeat. */
       .yg-select-option[data-highlighted]:not([data-disabled], [aria-disabled="true"])::after,
       .yg-tree-item[data-selected]:not([data-disabled]) > .yg-tree-row::after {
-        mask-position: calc(100% + var(--yg-pass-width)) 0;
-        transition: mask-position var(--yg-motion-press);
+        --yg-pass: 1;
+        transition: --yg-pass var(--yg-motion-press);
       }
 
-      .yg-token-chip::after {
-        mask-image: var(--yg-inline-edge);
-        mask-position: calc(100% + 40 * var(--yg-cell-detail)) 0;
-      }
+      .yg-token-chip::after { --yg-pass: 1; }
       .yg-token-editor:focus .yg-token-chip::after {
-        transition: mask-position var(--yg-motion-settle);
+        transition: --yg-pass var(--yg-motion-settle);
       }
       @starting-style {
-        .yg-token-editor:focus .yg-token-chip::after {
-          mask-position: calc(-24 * var(--yg-cell-detail)) 0;
-        }
+        .yg-token-editor:focus .yg-token-chip::after { --yg-pass: 0; }
       }
     }
   }

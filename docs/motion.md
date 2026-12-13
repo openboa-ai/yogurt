@@ -13,7 +13,23 @@ Use motion to make input, changes and current work legible. The [component motio
 
 The catalog assigns each entry one primary motion role. Shared controls keep that behavior in composed screens. Foundations, reading text and figures with fixed meaning stay in place. Editing and selection keep the active value readable immediately, and a motion cue settles around it. Choose a host result before presenting success or failure. A directly manipulated item stays coupled to the drag until release, even when animated settling is reduced.
 
+## Motion defaults
+
+Apply the same rules to shared components, composed screens, generated interfaces and previews. Decide what changed before choosing a transition. Each changing part gets one treatment.
+
+| What changed | Default | Boundary |
+| --- | --- | --- |
+| Words or displayed information | **Optical** resolves incoming titles, labels, descriptions and discrete readouts in their own character positions. | Keep unchanged copy and empty space still. Keep editing, typing, selection, live announcements and continuous updates immediately readable. |
+| A surface or control state | **Bayer** changes the coverage of a fill on the shared cell grid. A whole surface wipe can cross the empty area of that surface. | Keep the pattern inside the affected face. Preserve the mark, focus cue and neighboring controls. |
+| Shape or layout | **Geometry** carries a boundary, joint or indicator from its visible position to its new position. | Keep a stable anchor. Preserve the input target and reading order through interruption and reversal. |
+
+Geometry describes the movement of the object. Optical and Bayer describe how its ink and surfaces change. For example, an expanding disclosure changes height around its trigger, reveals new copy optically and leaves its unchanged background alone. When the background itself changes with an optical reveal, include only the changed paint. Never apply a second reveal to the same pixels.
+
+Use the [existing timing and spacing roles](#motion-cell-spacing). A different default needs a [specific interaction that fails](design-system-rules.md#when-is-a-separate-rule-necessary) under the shared rule. Preserve immediate feedback and accessible meaning in every case.
+
 ## Web renderer defaults
+
+With `CausalShutter`, put only the content that changes inside the reveal. Key it to the displayed revision and keep the wrapper mounted. Leave persistent labels and live status outside. When a controlled switch also emits a form input event, update selection immediately and use `useDeferredValue` for the derived presentation if that event would cancel its own reveal. Subsequent user input must still interrupt the sweep.
 
 Read shared timing roles from the [UI tokens](../design/tokens/ui.json). For a control with a dedicated transition, check its owning specification and the installed renderer. When the two differ, record the observed behavior with the revision under review.
 
@@ -25,19 +41,19 @@ Choose the smallest area whose meaning or paint changed. Keep the input response
 
 | Change | What moves | What stays still |
 | --- | --- | --- |
-| An OTP slot gains focus | The optical `+` contracts to a point. Bayer cells sweep only the active slot's face. | The input shows the actual digits immediately. Its other slots stay still. |
+| An OTP slot gains focus | The optical `+` contracts to a point. Bayer cells sweep only the active slot's face. | Show real digits immediately. Leave unrelated slots still. After the host confirms, close the gaps continuously and settle into one confirmation. |
 | A checkbox or radio changes | Sweep the fill inside the changing face. Draw the check, mixed line or radio dot independently. | The mark stays legible above the fill. The label and focus ring stay in place. |
 | A solid tab changes | A rectangular face travels between labels. A Bayer edge follows each side’s velocity and disappears at rest. Carry the ink contrast across the face. Reveal only the incoming panel, including a return to the first tab. Keep the initial render still. | Use the same 2 px corners while moving and at rest. Leave the 4 px rail and all labels in place. |
 | A disclosure opens | The vertical stroke of `+` shrinks into `−`. Reveal incoming words in place as the panel opens. Replace each incoming character in its own space until it resolves. Use the Bayer edge for rows of actions, tasks and data. | The horizontal stroke, the trigger baseline and the revealed body at rest. |
 | An anchored layer opens | The surface arrives from its anchor with a short Bayer edge. Start hidden before motion begins. Resolve incoming menu labels together in their own character slots. | Keep the focus outline, shadow and text outside the surface mask. Preserve selection marks, shortcuts and the trigger. |
-| A preview changes | A new preview gets a single Bayer pass. Updating the selected item in an existing preview can reveal its new title optically. | Streaming updates keep the existing surface and focus. |
+| A preview changes | Use a single Bayer pass for a replacement surface. Resolve changed titles and descriptions optically in a retained preview. | Streaming updates keep the existing surface and focus. |
 | A switch changes | A press extends the thumb slightly. On release, the Bayer edge and thumb follow the same curve in either direction. | The label and hit area stay fixed. The track settles to a uniform off or on fill. |
-| Work is pending | Open the optical point into `−`, `+` and `*` inside one cell. Use the same gesture for a busy field, an action, a running step and a streaming reply. | The label baseline and the reserved space. Stop the loop on pause, completion or failure. |
-| A placeholder is visible | A Bayer band advances in whole tiles with a slight delay between lines. Keep cells aligned to the line, with a fixed ordered edge in reduced motion. Leave glyphs out of placeholder lines. | Line lengths and gaps between lines. |
-| Progress is known | Keep the ordered cells inside the trailing edge of the reported fill. For segmented progress, texture the current segment. | The native value, readable label, empty track and completed fill. |
-| Progress is unknown | Move a small Bayer band along the track. In reduced motion the band rests at the center. | The track bounds. Omit the percentage and native value. |
+| Work is pending | Open the optical point into `−`, `+` and `*` inside one cell. Hold each shape briefly before reversing. For fields, pass a boolean `busy` throughout the request cycle so the editor keeps its width. Reuse the search icon slot and keep Clear available. | The label baseline and the reserved space. Stop the loop on pause, completion or failure. |
+| A placeholder is visible | Fit the placeholder to the expected text measure. Reserve the full line box and leave at least three quarters of it transparent. Let separate clusters of Bayer cells pulse in place, each cell belonging to just one phase. Offset adjacent lines slightly. Omit the solid base, traveling highlight and glyphs. Hold the pattern still in reduced motion. Resolve the incoming text optically when it arrives. | Line lengths and gaps between lines. |
+| Progress is known | Show the first measurement at its reported width. Keep the native progress element mounted and discard the moving band before revealing the measured fill. Advance both bar and segmented fills in short steps from the displayed boundary. Switch whole Bayer cells on in rank order and off in reverse order. Confine the pattern to the moving edge, at most sixteen detail cells wide. Settle to solid ink, including at partial values. | The native value, readable label, empty track and completed fill. |
+| Progress is unknown | Pass a short Bayer wave in reading order. Build the leading edge quickly and release the trail one cell at a time. Keep the grid fixed as the wave crosses the ends. In reduced motion the band rests at the center. | The track bounds. Omit the percentage and native value. |
 | A day, toggle or action changes state | Pass a short band through the changing surface once. | Keep the text, surrounding gutter and keyboard target clear. Hover and idle states have no pass. |
-| A labeled action resolves | The pending `*` becomes `=` on confirmation. Failure gets its own label and `×`. | The target and the space reserved for the pending label. |
+| A labeled action resolves | The pending `*` becomes `=` on confirmation. Failure gets its own label and `×`. Clear the previous words before revealing incoming status text optically. | The target and the space reserved for the pending label. |
 | A value crosses a threshold | The needle or filled cells follow the input. `1` and `0` can identify real binary states. | The track and the meaning of missing data. |
 | Optical sweep | Each visible character cycles through a short, independently shuffled sequence of operators. Settle in reading order with slight variation between neighbors. A mark keeps its silhouette. Include the painted area of a background that changes. | Unchanged backgrounds, gutters, gaps between words and empty rows. |
 | Bayer wipe | The ordered pattern carries a whole surface across the boundary, including its negative space. | Neighboring surfaces outside the owner. |
@@ -65,11 +81,23 @@ Use `motionCell` in the [UI tokens](../design/tokens/ui.json) for the distance b
 
 Canvas renderers treat the spacing as a minimum. They can increase it to stay within the grid limit. Each dual-face mark keeps its native 11×11 grid as the artwork scales.
 
+Anchor the Bayer grid to the track or face. Move the coverage boundary in whole cells. A cell that has settled behind a moving edge must stay settled until the direction reverses. Clip corners once, after combining the ranks. A passing accent must leave both endpoints clean. Direct manipulation follows the pointer without delay.
+
+Settle optical text immediately on selection, scrolling within its content or a viewport resize. Scrolling an unrelated region leaves it alone.
+
 Inspect several middle frames at actual size. Look for distinct cells beside the moving thumb, a clear selection mark and readable digits. Check both ends for stray cells or gaps.
 
 ## Reviewing a composed transition
 
 Use the [UI quality criteria](design-system-rules.md#ui-quality-criteria) when defaults meet. Identify the smallest object that explains the change. A new face on a mark can carry its own optical sweep while its label stays readable. A change of material can involve the whole surface. Watch for two reveals competing for the same input.
+
+Exercise the public control inside the target screen with the real input sequence. Inspect the first change, distinct intermediate frames and the settled result at working size in both appearances. A correct end state or a running animation alone cannot establish that the transition worked. Record the trigger, observed frames, renderer and revision. Reject a missing midpoint, a duplicate reveal or motion outside the changed area.
+
+- Change a selection. Verify that the resulting text still resolves after the initiating input event. Keep the current accessible status separate from the moving ink.
+- Advance the caret through an OTP field. Check the active slot and the closing distance between slots during confirmation.
+- Switch from unknown progress to a small measurement. Check the first frame in both directions. An unmasked full track must never flash. Then advance, reverse mid-step and reset. Check that segments change in reading order, that the same cells clear in reverse and that the settled fill has no holes. Include a full zero-to-complete update.
+- Keep a populated search focused while work begins. Check the caret and Clear action. Watch a labeled button move through pending, success and retry. Check the accessible label immediately and the settled width after each change.
+- Watch a skeleton through a full cycle. Adjacent regions must gain and lose density while the cell grid and line bounds stay fixed. Check the combined footprint of both phases across a full repeat. Check that the pattern stops when content replaces it.
 
 At normal speed, reverse the change before it finishes. The first frame after reversal should follow the visible position. Make another choice and check that the final indicator, content and accessible selection agree with the latest choice. A canceled press must produce no action. With reduced motion, remove travel and repetition while retaining immediate feedback, focus and the result.
 

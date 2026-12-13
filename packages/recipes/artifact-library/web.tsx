@@ -15,7 +15,7 @@ import {
   Stack,
   Text,
 } from "@openboa/yogurt";
-import { type ReactNode, useState } from "react";
+import { isValidElement, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 
 export interface LibraryArtifact {
   id: string;
@@ -38,6 +38,35 @@ const categories = [
   { id: "app", label: "Apps" },
   { id: "pinned", label: "Pinned" },
 ];
+
+function ArtifactPreview({ artifact }: { artifact: LibraryArtifact }) {
+  const preview = artifact.preview ?? (
+    <Text variant="help">{artifact.detail ?? "Preview unavailable."}</Text>
+  );
+  const text =
+    isValidElement<{ children?: ReactNode }>(preview) && preview.type === Text
+      ? preview.props.children
+      : preview;
+  const copy = typeof text === "string" || typeof text === "number" ? String(text) : null;
+  // Streaming changes update the comparison, never the sweep trigger.
+  const { id } = artifact;
+  const previous = useRef({ id, copy });
+  const [arrival, setArrival] = useState(0);
+  useLayoutEffect(() => {
+    const last = previous.current;
+    previous.current = { id, copy };
+    if (last.id !== id && copy !== null && last.copy !== copy) {
+      setArrival((key) => key + 1);
+    }
+  }, [id, copy]);
+
+  return (
+    <div>
+      <CausalShutter triggerKey={arrival}>{copy === null ? null : preview}</CausalShutter>
+      {copy === null && preview}
+    </div>
+  );
+}
 
 export function ArtifactLibrary({
   artifacts,
@@ -143,11 +172,7 @@ export function ArtifactLibrary({
                       )}
                     </header>
                   </CausalShutter>
-                  <div>
-                    {selected.preview ?? (
-                      <Text variant="help">{selected.detail ?? "Preview unavailable."}</Text>
-                    )}
-                  </div>
+                  <ArtifactPreview artifact={selected} />
                 </Stack>
               </section>
             )}

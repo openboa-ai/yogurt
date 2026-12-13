@@ -181,7 +181,7 @@
   },
   {
     "id": "skeleton",
-    "treatment": "Reserve the final content footprint. Pass a restrained Bayer pattern through the placeholder lines and keep their geometry fixed.",
+    "treatment": "Reserve the content footprint. Vary Bayer density in place across fixed cells, with a slight offset between lines. Keep gaps transparent and hold the pattern still in reduced motion.",
     "role": "Outcome"
   },
   {
@@ -266,7 +266,7 @@
   },
   {
     "id": "input-otp",
-    "treatment": "Track one input's caret and show edits immediately. Only the active slot gets a Bayer fill as the plus sign contracts to a focus point.",
+    "treatment": "Track one input's caret and show edits immediately. Only the active slot gets a Bayer fill as the plus sign contracts to a focus point. Join the slots smoothly on confirmation.",
     "role": "Field"
   },
   {

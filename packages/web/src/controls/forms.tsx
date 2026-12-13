@@ -275,7 +275,12 @@ export function TextField({
         const ariaInvalid = binding["aria-invalid"] ?? props["aria-invalid"];
         return (
           <SDKInputGroup
-            className={cx("yg-input", `yg-input-size-${size}`, className)}
+            className={cx(
+              "yg-input",
+              `yg-input-size-${size}`,
+              busy !== undefined && "yg-input-async",
+              className,
+            )}
             data-busy={busy || undefined}
           >
             <SDKInput
@@ -332,7 +337,11 @@ export function SearchField({
           className={cx("yg-input", `yg-input-size-${size}`)}
           data-busy={busy || undefined}
         >
-          <Icon name="search" size={size === "compact" ? 14 : 16} />
+          {busy ? (
+            <KineticGlyph variant="asterisk" className="yg-icon yg-spinner" />
+          ) : (
+            <Icon name="search" size={size === "compact" ? 14 : 16} />
+          )}
           <SDKInput
             {...binding}
             name={name}
@@ -345,9 +354,7 @@ export function SearchField({
             onChange={(e) => onValueChange(e.target.value)}
             onKeyDown={onKeyDown}
           />
-          {busy ? (
-            <KineticGlyph variant="asterisk" className="yg-spinner" />
-          ) : value && !disabled ? (
+          {value && !disabled ? (
             <IconButton
               label={`Clear ${label.toLowerCase()}`}
               icon="close"
@@ -560,7 +567,7 @@ export function Textarea({
   onSelect,
   suggestion,
   showCount = false,
-  busy = false,
+  busy,
   rows = 3,
   ...props
 }: FieldInfo &
@@ -648,7 +655,12 @@ export function Textarea({
       }
     : onSelect;
 
-  const groupClassName = cx("yg-input yg-textarea", hasSuggestion && "yg-ghost-input", className);
+  const groupClassName = cx(
+    "yg-input yg-textarea",
+    hasSuggestion && "yg-ghost-input",
+    busy !== undefined && "yg-input-async",
+    className,
+  );
   const ariaBusy = busy || props["aria-busy"];
   const textareaValue = value == null ? undefined : String(value);
   const textareaDefaultValue = defaultValue == null ? undefined : String(defaultValue);
@@ -685,6 +697,7 @@ export function Textarea({
               }
               render={<textarea ref={textarea} onSubmit={onSubmit} onSelect={handleSelect} />}
             />
+            {busy && <KineticGlyph variant="asterisk" className="yg-spinner" />}
           </SDKInputGroup>
           {hasSuggestion && (
             <span

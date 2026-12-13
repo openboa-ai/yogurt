@@ -1,27 +1,75 @@
 import { bayerThreshold } from "../../packages/web/src/foundation/bayer.ts";
 
-// Size the mask in cells. Solid and empty lengths are independent of the
-// control width, so an OTP slot and a switch keep the same square lattice.
-function edgeMask(axis, steps) {
-  const across = axis !== "block";
-  const band = axis === "band";
-  const stop = axis === "inline" ? 16 : 0;
-  const extent = steps + 2 * stop;
-  const size = across ? `${extent} 4` : `4 ${extent}`;
-  let path = stop ? `M0 0h${stop}v4H0Z` : "";
-  for (let step = 0; step < steps; step++) {
-    // Sample the original rank on both sides of a band. Mirroring the path
-    // would change the Bayer phase as the center passed a stationary cell.
-    const fraction = (step + 0.5) / steps;
-    const coverage = band ? 1 - Math.abs(2 * fraction - 1) : 1 - fraction;
-    for (let lane = 0; lane < 4; lane++) {
-      if (bayerThreshold(lane, step) >= coverage) continue;
-      const point = across ? `${step + stop} ${lane}` : `${lane} ${step}`;
-      path += `M${point}h1v1h-1Z`;
+// A compact stationary band remains for reduced motion and older mask engines.
+function bayerBand() {
+  let path = "";
+  for (let x = 0; x < 16; x++) {
+    const coverage = 1 - Math.abs((x + 0.5) / 8 - 1);
+    for (let y = 0; y < 4; y++) {
+      if (bayerThreshold(y, x) < coverage) path += `M${x} ${y}h1v1h-1Z`;
     }
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size}" preserveAspectRatio="xMinYMin meet"><path d="${path}" shape-rendering="crispEdges"/></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 4" preserveAspectRatio="xMinYMin meet"><path d="${path}" shape-rendering="crispEdges"/></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+// Stack nested subsets of the same cells. Each half-wave owns its dots
+// exclusively, so adjacent clusters exchange ink without sliding or flashing.
+const lineLevels = 8;
+function skeletonLine() {
+  let path = "";
+  for (let level = 0; level < lineLevels; level++) {
+    const peak = 0.4 - (0.32 * level) / (lineLevels - 1);
+    for (let x = 0; x < 64; x++) {
+      for (let y = 0; y < 4; y++) {
+        const density = peak * Math.cos((2 * Math.PI * (x + 0.5)) / 64 - 0.2 * y);
+        if (bayerThreshold(y, x) < density) {
+          path += `M${x} ${4 * level + y}h1v1h-1Z`;
+        }
+      }
+    }
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 ${4 * lineLevels}" preserveAspectRatio="xMinYMin meet"><path d="${path}" shape-rendering="crispEdges"/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+// Four phases share a fixed screen-space lattice. A passing crest adds
+// cells quickly and releases them over a longer trail in reading order.
+function pendingWave() {
+  let path = "";
+  for (let phase = 0; phase < 4; phase++) {
+    for (let x = 0; x < 32; x++) {
+      const coverage = Math.min(((x + 0.5) / 24) ** 2, (31.5 - x) / 8);
+      for (let row = 0; row < 4; row++) {
+        if (bayerThreshold(row, x + phase) < coverage) {
+          path += `M${x} ${4 * phase + row}h1v1h-1Z`;
+        }
+      }
+    }
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 16" preserveAspectRatio="xMinYMin meet"><path d="${path}" shape-rendering="crispEdges"/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+// Uneven cuts preserve the full 4×4 order on a two-cell-high bar. Equal
+// quarters collapse to a repeating 2×2 checker. The last layer is solid.
+function bayerMasks(role, cell) {
+  const size = 4 * cell;
+  const cuts = [2, 5, 8, 11, 14];
+  const paths = cuts.map(() => "");
+  for (let y = 0; y < 4; y++) {
+    for (let x = 0; x < 4; x++) {
+      const rank = cuts.findIndex((cut) => bayerThreshold(y, x) < cut / 16);
+      if (rank < 0) continue;
+      paths[rank] += `M${x * cell} ${y * cell}h${cell}v${cell}h-${cell}Z`;
+    }
+  }
+  const layers = paths.map((path, index) => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg"><pattern id="p" width="${size}" height="${size}" patternUnits="userSpaceOnUse"><path d="${path}" shape-rendering="crispEdges"/></pattern><rect width="100%" height="100%" fill="url(#p)"/></svg>`;
+    return `    --yg-${role}-rank-${index}: url("data:image/svg+xml,${encodeURIComponent(svg)}");`;
+  });
+  const list = paths.map((_, i) => `var(--yg-${role}-rank-${i})`).join(", ");
+  return [...layers, `    --yg-${role}-ranks: ${list};`];
 }
 
 function webTokens(ui, types, palette, brand) {
@@ -71,10 +119,12 @@ function webTokens(ui, types, palette, brand) {
     "  :root, .yg-root {",
     ...roleRules(ui.roles),
     ...geometryRules(ui.geometry),
-    `    --yg-inline-edge: ${edgeMask("inline", 8)};`,
-    `    --yg-panel-edge: ${edgeMask("block", 6)};`,
-    `    --yg-bayer-band: ${edgeMask("band", 16)};`,
-    `    --yg-bayer-line: ${edgeMask("band", 32)};`,
+    `    --yg-bayer-band: ${bayerBand()};`,
+    `    --yg-line-levels: ${lineLevels};`,
+    `    --yg-bayer-line: ${skeletonLine()};`,
+    `    --yg-pending-wave: ${pendingWave()};`,
+    ...bayerMasks("detail", ui.motionCell.detail),
+    ...bayerMasks("control", ui.motionCell.control),
   ];
 
   for (const k of Object.keys(brand.layer ?? {})) {
@@ -157,6 +207,18 @@ function webTokens(ui, types, palette, brand) {
     css.push(
       `      --yg-motion-${role}: ${profile.duration}ms linear(${profile.samples.join(", ")});`,
     );
+  }
+  // Mirror the holds around each tenth of the travel. Both curves move
+  // immediately so frequent measurements cannot restart a stationary step.
+  for (const [name, offset] of [
+    ["lead", -7],
+    ["follow", 2],
+  ]) {
+    const stops = Array.from({ length: 9 }, (_, i) => {
+      const start = (i + 1) * 10 + offset;
+      return `${(i + 1) / 10} ${start}% ${start + 5}%`;
+    });
+    css.push(`      --yg-progress-${name}: linear(0, ${stops.join(", ")}, 1);`);
   }
   css.push("    }", "  }");
 

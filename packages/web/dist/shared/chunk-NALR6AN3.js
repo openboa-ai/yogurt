@@ -1,11 +1,11 @@
 "use client";
 import {
   AgentAvatar
-} from "./chunk-2GCQCNQV.js";
+} from "./chunk-DVK2PQYZ.js";
 import {
   Icon,
   cssVars
-} from "./chunk-B2YHVBVQ.js";
+} from "./chunk-BT72AIN7.js";
 
 // packages/web/src/patterns/agent-orchestration.tsx
 import { Button as SDKButton } from "@ui-sdk/react/button";

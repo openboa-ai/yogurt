@@ -104,23 +104,42 @@
     transition: none;
   }
 
-  /* Subtract just the two moving fronts. The center stays solid and the
-     labels are siblings of the masked face, so their ink never breaks up. */
+  /* Counter the face's travel so Bayer cells stay fixed on the rail. Each
+     narrower window admits the next rank. The last window is solid. */
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    @supports (mask-composite: exclude) {
+    @supports (mask-composite: intersect) {
       .yg-tabs[data-presentation="pill"] .yg-selection-marker[data-moving],
       .yg-segment > .yg-selection-marker,
       .yg-coordinate-rail-carriage {
-        --yg-edge-band: calc(16 * var(--yg-cell-detail));
-        /* Keep a low-contrast version of the grain behind the letter strokes. */
+        --yg-tile: calc(4 * var(--yg-cell-detail));
+        --yg-rank-size: var(--yg-tile) var(--yg-tile);
+        --yg-origin: calc(-1 * var(--yg-marker-x, var(--yg-selection-x)));
+        --yg-left: calc(var(--yg-edge-left, 0px) / 8);
+        --yg-right: calc(var(--yg-edge-right, 0px) / 8);
+        /* Protect the letter strokes between the two textured edges. */
         --yg-ink-band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3Crect width='1' height='1' opacity='.78'/%3E%3C/svg%3E");
-        mask-image: var(--yg-ink-band), var(--yg-solid-mask), var(--yg-bayer-band), var(--yg-bayer-band);
-        mask-size: 100% var(--boa-space-12), 100% 100%, auto calc(4 * var(--yg-cell-detail)), auto calc(4 * var(--yg-cell-detail));
-        mask-repeat: no-repeat, no-repeat, repeat-y, repeat-y;
-        mask-position: center, center,
-          calc(var(--yg-edge-left, 0px) - var(--yg-edge-band)) top,
-          calc(100% + var(--yg-edge-band) - var(--yg-edge-right, 0px)) top;
-        mask-composite: add, exclude, add;
+        --yg-window: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25'/%3E%3C/svg%3E");
+        --yg-inset: calc(var(--yg-left) + var(--yg-right));
+        mask-image: var(--yg-ink-band),
+          var(--yg-detail-rank-0), var(--yg-window),
+          var(--yg-detail-rank-1), var(--yg-window),
+          var(--yg-detail-rank-2), var(--yg-window),
+          var(--yg-detail-rank-3), var(--yg-window),
+          var(--yg-detail-rank-4), var(--yg-window);
+        mask-size: 100% var(--boa-space-12),
+          var(--yg-rank-size), calc(100% - var(--yg-inset)) 100%,
+          var(--yg-rank-size), calc(100% - 3 * var(--yg-inset)) 100%,
+          var(--yg-rank-size), calc(100% - 4 * var(--yg-inset)) 100%,
+          var(--yg-rank-size), calc(100% - 6 * var(--yg-inset)) 100%,
+          var(--yg-rank-size), calc(100% - 8 * var(--yg-inset)) 100%;
+        mask-repeat: no-repeat, repeat;
+        mask-position: center,
+          var(--yg-origin) top, var(--yg-left) top,
+          var(--yg-origin) top, calc(3 * var(--yg-left)) top,
+          var(--yg-origin) top, calc(4 * var(--yg-left)) top,
+          var(--yg-origin) top, calc(6 * var(--yg-left)) top,
+          var(--yg-origin) top, calc(8 * var(--yg-left)) top;
+        mask-composite: add, add, intersect, add, intersect, add, intersect, add, intersect, add, add;
       }
     }
   }
@@ -237,10 +256,17 @@
         pointer-events: none;
       }
       .yg-tabs[data-presentation="pill"] [role="tablist"] > :is([role="tab"], .yg-selection-marker) {
+        --yg-tab-inset: var(--yg-button-touch-face-inset);
         border-block: var(--yg-button-touch-face-inset) solid transparent;
         border-radius: var(--yg-radius-small) / calc(var(--yg-radius-small) + var(--yg-button-touch-face-inset));
         background-clip: padding-box;
       }
+    }
+    /* Clip the corners once. Applying the radius to each composited mask
+       in WebKit can switch isolated cells back on after an edge passes. */
+    .yg-tabs[data-presentation="pill"] .yg-selection-marker[data-moving] {
+      border-radius: 0;
+      clip-path: inset(var(--yg-tab-inset, 0px) 0 round var(--yg-radius-small));
     }
     /* One moving fill. Keep every letter readable as it passes. */
     .yg-tabs[data-presentation="pill"] [role="tablist"] > .yg-selection-marker[data-ready] ~ [role="tab"] {

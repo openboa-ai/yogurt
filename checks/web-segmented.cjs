@@ -3,6 +3,50 @@ const { pathToFileURL } = require("node:url");
 const { join } = require("node:path");
 const assert = require("node:assert/strict");
 
+// Compare two measured positions on one rail without depending on frame timing.
+async function checkTabCells(page, rail) {
+  await rail.evaluate((node) => {
+    const sample = document.createElement("div");
+    sample.id = "tab-cells";
+    sample.className = "yg-root yg-tabs";
+    sample.dataset.presentation = "pill";
+    sample.style.cssText =
+      "position:fixed;inset:0 auto auto 0;z-index:9999;isolation:isolate;width:128px;height:64px;background:var(--yg-canvas)";
+    for (const offset of [0, 2]) {
+      const marker = node.querySelector(".yg-selection-marker").cloneNode();
+      marker.setAttribute("data-moving", "");
+      marker.style.cssText = `--yg-selection-x:${8 + offset}px;--yg-selection-y:${offset * 16}px;
+        --yg-selection-width:96px;--yg-selection-height:28px;--yg-edge-left:16px;--yg-edge-right:16px;
+        background:var(--yg-inverse);border:0;transition:none`;
+      sample.append(marker);
+    }
+    document.body.append(sample);
+  });
+  const fixture = page.locator("#tab-cells");
+  const image = await fixture.screenshot();
+  const [before, after] = await fixture.evaluate(async (node, data) => {
+    node.remove();
+    const img = new Image();
+    img.src = `data:image/png;base64,${data}`;
+    await img.decode();
+    const ctx = new OffscreenCanvas(img.width, img.height).getContext("2d");
+    ctx.drawImage(img, 0, 0);
+    return [2, 34].map((y) => {
+      const row = ctx.getImageData(0, y, img.width, 6).data;
+      const midpoint = (row[0] + row[64 * 4]) / 2;
+      return Array.from({ length: row.length / 4 }, (_, i) => row[4 * i] < midpoint);
+    });
+  }, image.toString("base64"));
+  assert(
+    before.some((p, i) => p !== before[i % 128]),
+    "The moving edge must carry Bayer cells",
+  );
+  assert(
+    before.every((p, i) => (i % 128 < 64 ? p || !after[i] : !p || after[i])),
+    "A moving selection must release cells behind and acquire cells ahead",
+  );
+}
+
 async function checkTabReversal(page) {
   const tabs = page.locator('.specimen[data-component="tabs"] .yg-tabs[data-presentation="pill"]');
   await tabs.locator(".yg-selection-marker[data-ready]").waitFor();
@@ -102,6 +146,18 @@ async function checkTabReversal(page) {
     await tabs.locator(".yg-selection-marker").evaluate((el) => getComputedStyle(el).maskImage),
     "none",
   );
+  const offset = await tabs.evaluate(async (node) => {
+    const host = node.parentElement;
+    const original = host.getAttribute("dir");
+    host.dir = "rtl";
+    await Promise.resolve();
+    const marker = node.querySelector(".yg-selection-marker").getBoundingClientRect();
+    const tab = node.querySelector('[aria-selected="true"]').getBoundingClientRect();
+    if (original === null) host.removeAttribute("dir");
+    else host.dir = original;
+    return Math.abs(marker.x - tab.x);
+  });
+  assert(offset < 1, "The marker must follow inherited direction changes");
 }
 
 (async () => {
@@ -177,6 +233,7 @@ async function checkTabReversal(page) {
       );
       assert.deepEqual(corners, ["4px", "2px", "2px"]);
       if (width === 1440) {
+        await checkTabCells(page, rail);
         await checkTabReversal(page);
         const list = page.getByRole("tablist", { name: "Project details" });
         const tab = list.getByRole("tab", { selected: true });

@@ -180,7 +180,11 @@
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     summary.yg-task-line { transition: background-color var(--yg-motion-press); }
     summary.yg-task-line::after { transition: transform var(--yg-motion-expand); }
-    .yg-task-marker { transition: background-color var(--yg-motion-press); }
+    .yg-task-marker {
+      transition: background-color var(--yg-motion-press), color var(--yg-motion-press),
+        box-shadow var(--yg-motion-press);
+    }
+    .yg-task-copy, .yg-task-state { transition: color var(--yg-motion-press); }
     .yg-task-marker path[pathLength] {
       stroke-dasharray: 1;
       animation: yg-task-check var(--yg-motion-settle) both;
@@ -194,16 +198,14 @@
         transition: block-size var(--yg-motion-expand),
           mask-size var(--yg-motion-expand),
           content-visibility var(--yg-motion-expand) allow-discrete;
-        --yg-edge-depth: calc(6 * var(--yg-cell-detail));
-        mask-image: var(--yg-solid-mask), var(--yg-panel-edge);
-        mask-position: top, bottom;
-        mask-size: 100% max(0px, calc(100% - var(--yg-edge-depth))), auto var(--yg-edge-depth);
-        mask-repeat: no-repeat, repeat-x;
+        mask-image: var(--yg-detail-ranks), var(--yg-solid-mask);
+        mask-size: var(--yg-fold-sizes);
+        mask-repeat: no-repeat;
         pointer-events: none;
       }
       :is(.yg-task-list li > details, details.yg-tool-step, .yg-chart > details)[open]::details-content {
         block-size: auto;
-        mask-size: 100% 100%, auto var(--yg-edge-depth);
+        mask-size: 100% 100%;
         pointer-events: auto;
       }
       details.yg-tool-step[open]:has(> .yg-tool-step-body:focus-within)::details-content {

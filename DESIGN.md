@@ -38,7 +38,7 @@ Use the [brand contract](catalog/brand.json) to recognize the same family across
 | What belongs together? | Group with spacing and type before adding a surface or a divider. Preserve the reading edge as labels wrap. | [Geometry and type](docs/design-system-rules.md#interface-geometry) |
 | Who or what is acting? | Keep company, project, person and agent identities distinct. Use the original marks and keep names legible through a change of face. | [Identity choices](docs/component-composition.md#identity-conversation-and-workspaces) · [Company signature](design/assets/logo/openboa-lockup.svg) |
 | What has actually happened? | Name the object and the available action. Distinguish a sent request from a verified effect. Offer recovery where the problem occurred. | [Product language](design/content/terms.json) · [Feedback and data](docs/component-composition.md#feedback-and-data) |
-| What should move? | Keep feedback local to the change. Preserve focus and the person's ability to interrupt or continue. | [Motion roles](catalog/motion.json) · [Transition review](docs/motion.md#reviewing-a-composed-transition) |
+| What should move? | Apply the [motion defaults](docs/motion.md#motion-defaults) to changed text, surfaces and geometry. Preserve focus and the ability to interrupt. | [Motion roles](catalog/motion.json) · [Transition review](docs/motion.md#reviewing-a-composed-transition) |
 
 Before adding a variant, [test whether it needs a separate rule](docs/design-system-rules.md#when-is-a-separate-rule-necessary). Apply a shared correction at the [source of the decision](docs/design-system-rules.md#one-source-for-ui).
 

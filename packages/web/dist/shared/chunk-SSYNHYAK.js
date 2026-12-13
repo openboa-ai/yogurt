@@ -1,13 +1,16 @@
 "use client";
 import {
   KineticGlyph
-} from "./chunk-SH5BXIOQ.js";
+} from "./chunk-LAKTQNVT.js";
+import {
+  InkArrival
+} from "./chunk-6RUWQXAJ.js";
 import {
   Icon,
   Inline,
   cssVars,
   cx
-} from "./chunk-B2YHVBVQ.js";
+} from "./chunk-BT72AIN7.js";
 
 // packages/web/src/controls/actions.tsx
 import { Button as SDKButton } from "@ui-sdk/react/button";
@@ -57,24 +60,32 @@ function ButtonLabel({
   const outcomeGlyph = effectiveStatus === "success" ? "equals" : "cross";
   const glyph = labeledOutcome ? outcomeGlyph : "asterisk";
   const label = labeledOutcome ? statusLabel : resolvedPendingLabel;
-  return /* @__PURE__ */ jsxs("span", { className: "yg-button-label", "data-outcome": labeledOutcome || void 0, children: [
-    /* @__PURE__ */ jsxs("span", { className: "yg-button-content", "aria-hidden": showLabel || void 0, children: [
-      isOutcome && !labeledOutcome && /* @__PURE__ */ jsx(Icon, { name: effectiveStatus === "success" ? "check" : "close", size: 14 }),
-      children
-    ] }),
-    (hasPendingLabel || isPending || labeledOutcome) && /* @__PURE__ */ jsxs(
-      "span",
-      {
-        className: "yg-button-pending",
-        "data-has-label": hasPendingLabel || labeledOutcome || void 0,
-        "aria-hidden": !showLabel || void 0,
-        children: [
-          /* @__PURE__ */ jsx(KineticGlyph, { variant: glyph }),
-          label
-        ]
-      }
-    )
-  ] });
+  return /* @__PURE__ */ jsxs(
+    "span",
+    {
+      className: "yg-button-label",
+      "data-outcome": labeledOutcome || void 0,
+      "data-reserve": resolvedPendingLabel,
+      children: [
+        /* @__PURE__ */ jsxs("span", { className: "yg-button-content", "aria-hidden": showLabel || void 0, children: [
+          isOutcome && !labeledOutcome && /* @__PURE__ */ jsx(Icon, { name: effectiveStatus === "success" ? "check" : "close", size: 14 }),
+          children
+        ] }),
+        (hasPendingLabel || isPending || labeledOutcome) && /* @__PURE__ */ jsxs(
+          "span",
+          {
+            className: "yg-button-pending",
+            "data-has-label": hasPendingLabel || labeledOutcome || void 0,
+            "aria-hidden": !showLabel || void 0,
+            children: [
+              /* @__PURE__ */ jsx(KineticGlyph, { variant: glyph }),
+              label && /* @__PURE__ */ jsx(InkArrival, { inline: true, active: showLabel, children: label }, label)
+            ]
+          }
+        )
+      ]
+    }
+  );
 }
 function Button({
   emphasis = "filled",

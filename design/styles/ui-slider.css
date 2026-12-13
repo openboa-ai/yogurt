@@ -1,3 +1,9 @@
+@property --yg-slider-echo {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
 @layer components.yg {
   .yg-value-slider {
     display: grid;
@@ -55,7 +61,7 @@
     background: var(--yg-inverse);
   }
   .yg-value-slider-thumb {
-    z-index: 1;
+    z-index: 2;
     inline-size: var(--yg-slider-thumb-size);
     block-size: var(--yg-slider-thumb-size);
     inset-block-start: 50%;
@@ -67,7 +73,7 @@
     cursor: grab;
   }
   .yg-value-slider-thumb:dir(rtl) { translate: 50% -50%; }
-  .yg-value-slider-thumb[data-dragging] { cursor: grabbing; z-index: 2; }
+  .yg-value-slider-thumb[data-dragging] { cursor: grabbing; z-index: 3; }
   .yg-value-slider-thumb:has(:focus-visible),
   .yg-value-slider-thumb:focus-visible {
     outline: none;
@@ -172,22 +178,31 @@
     .yg-value-slider-tip::before { transition: scale var(--yg-motion-layer); }
   }
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    @supports (mask-position: 0 0) {
-      /* Only the band trails a keyboard step. Both ends rest beneath their thumbs. */
-      .yg-value-slider:has(:focus-visible):not([data-dragging], [data-disabled]) .yg-value-slider-track::after {
-        content: "";
-        position: absolute;
-        pointer-events: none;
-        inset-block: 0;
-        inset-inline: calc(var(--yg-slider-thumb-size) / -2);
-        background: color-mix(in srgb, var(--yg-inverse) 45%, var(--yg-field));
-        mask-image: var(--yg-bayer-band), var(--yg-bayer-band);
-        mask-size: var(--yg-slider-thumb-size) 100%;
-        mask-repeat: no-repeat;
-        mask-position: var(--yg-slider-start) center, var(--yg-slider-end) center;
-        transition: mask-position var(--yg-motion-press);
+    @supports (clip-path: inset(0 round(nearest, 50%, 2px))) {
+      /* Clip a fixed grid to the last thumb step. Equal stops paint nothing. */
+      .yg-value-slider:has(:focus-visible):not([data-dragging], [data-disabled]) {
+        .yg-value-slider-track::before { --yg-stop: var(--yg-slider-start); }
+        &[data-interval] .yg-value-slider-track::after { --yg-stop: var(--yg-slider-end); }
+        .yg-value-slider-track::before,
+        &[data-interval] .yg-value-slider-track::after {
+          content: "";
+          position: absolute;
+          pointer-events: none;
+          z-index: 1;
+          inset: 0;
+          --yg-slider-echo: var(--yg-stop);
+          --yg-limit: var(--yg-slider-thumb-size);
+          --yg-edge: clamp(var(--yg-slider-echo) - var(--yg-limit), var(--yg-stop), var(--yg-slider-echo) + var(--yg-limit));
+          --yg-low: round(nearest, min(var(--yg-edge), var(--yg-slider-echo)), var(--yg-cell-detail));
+          --yg-high: round(nearest, max(var(--yg-edge), var(--yg-slider-echo)), var(--yg-cell-detail));
+          clip-path: inset(0 calc(100% - var(--yg-high)) 0 var(--yg-low));
+          background: color-mix(in srgb, var(--yg-inverse) 45%, var(--yg-field));
+          mask-image: var(--yg-detail-rank-0), var(--yg-detail-rank-1), var(--yg-detail-rank-2);
+          transition: --yg-slider-echo var(--yg-motion-press);
+        }
+        .yg-value-slider-track:dir(rtl)::before,
+        .yg-value-slider-track:dir(rtl)::after { transform: scaleX(-1); }
       }
-      .yg-value-slider-track:dir(rtl)::after { transform: scaleX(-1); }
     }
   }
   @media (forced-colors: active) {

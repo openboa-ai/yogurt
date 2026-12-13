@@ -200,8 +200,15 @@
     .yg-hold-confirm .yg-confirm-fill {
       transition: opacity var(--yg-motion-settle);
     }
-    .yg-hold-confirm:not([data-variant="bayer"]):is([data-holding], [data-done]) .yg-confirm-label {
-      animation: yg-hold-label var(--yg-motion-settle) both;
+    /* Pointer contact starts the fill. Only a newly mounted label settles,
+       so the original words stay still before the hold prompt appears. */
+    .yg-hold-confirm:not([data-variant="bayer"]):is([data-holding], [data-pending]) .yg-confirm-label {
+      transition: translate var(--yg-motion-settle);
+      @starting-style { translate: 0 var(--yg-cell-detail); }
+    }
+    .yg-hold-check path {
+      stroke-dasharray: 100%;
+      animation: yg-hold-check var(--yg-motion-settle) both;
     }
   }
 
@@ -210,15 +217,11 @@
     .yg-hold-confirm .yg-confirm-fill {
       transition: none;
     }
-    .yg-hold-confirm .yg-confirm-label {
-      animation: none;
-    }
   }
 
-  @keyframes yg-hold-label {
-    from {
-      translate: 0 var(--yg-cell-detail);
-    }
+  @keyframes yg-hold-check {
+    from { stroke-dashoffset: 100%; }
+    to { stroke-dashoffset: 0; }
   }
 
   @media (forced-colors: active) {

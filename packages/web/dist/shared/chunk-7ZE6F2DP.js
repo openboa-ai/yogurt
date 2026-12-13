@@ -1,13 +1,13 @@
 "use client";
 import {
   Button
-} from "./chunk-PGXFRSCT.js";
+} from "./chunk-SSYNHYAK.js";
 import {
   CoordinateRail
-} from "./chunk-SH5BXIOQ.js";
+} from "./chunk-LAKTQNVT.js";
 import {
   InkArrival
-} from "./chunk-HYAC6AT3.js";
+} from "./chunk-6RUWQXAJ.js";
 import {
   Icon,
   SPRING_PRESETS,
@@ -17,7 +17,7 @@ import {
   motionCell,
   snap,
   springPreset
-} from "./chunk-B2YHVBVQ.js";
+} from "./chunk-BT72AIN7.js";
 
 // packages/web/src/controls/navigation.tsx
 import {
@@ -143,6 +143,9 @@ function animateTabMarker(marker, group, profile) {
     attributes: true,
     attributeFilter: ["aria-selected", "dir"]
   });
+  for (let parent = group.parentElement; parent; parent = parent.parentElement) {
+    mutations.observe(parent, { attributeFilter: ["dir"] });
+  }
   const size = new ResizeObserver(refresh);
   size.observe(group);
   media.addEventListener("change", refresh);

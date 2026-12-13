@@ -74,20 +74,11 @@ async function verifyTween(root, selector, property, reduced, id) {
   }
 }
 
-function switchProgress(position) {
-  // The 40-column mask moves from -24 cells to 100% + 24 cells.
-  const x = position.replace(/\s+0(?:px|%)?$/, "").replaceAll(" ", "");
-  const progress = Number.parseFloat(x.match(/[\d.]+%/)?.[0] ?? "0") / 100;
-  const shift = Number.parseFloat(x.match(/[+-]?[\d.]+px/)?.[0] ?? "0");
-  assert(Math.abs(shift - (2 * progress - 1) * 96) < 0.01, position);
-  return progress;
-}
-
 async function checkSwitchSweep(toggle, reduced) {
   const probe = await toggle.evaluate((el) => {
     const animations = el.getAnimations({ subtree: true });
     const thumb = animations.find((a) => a.transitionProperty === "transform");
-    const fill = animations.find((a) => a.transitionProperty?.includes("mask-position"));
+    const fill = animations.find((a) => a.transitionProperty === "--yg-choice-fill");
     const mask = () => getComputedStyle(el, "::after");
     const duration = fill?.effect.getTiming().duration;
     const samples = [];
@@ -103,7 +94,12 @@ async function checkSwitchSweep(toggle, reduced) {
           Number.parseFloat(style.width) -
           2 * Number.parseFloat(style.insetInlineStart);
         const offset = Math.abs(new DOMMatrixReadOnly(style.transform).m41);
-        samples.push({ position: mask().maskPosition, thumb: offset / travel });
+        samples.push({
+          fill: Number(mask().getPropertyValue("--yg-choice-fill")),
+          position: mask().maskPosition,
+          size: mask().maskSize,
+          thumb: offset / travel,
+        });
       }
       fill.currentTime = duration / 4;
       thumb.currentTime = duration / 4;
@@ -112,7 +108,6 @@ async function checkSwitchSweep(toggle, reduced) {
       duration,
       thumb: thumb?.effect.getTiming().duration,
       image: mask().maskImage,
-      size: mask().maskSize,
       samples,
     };
   });
@@ -121,12 +116,20 @@ async function checkSwitchSweep(toggle, reduced) {
     assert.equal(probe.duration, undefined);
     assert.equal(probe.thumb, undefined);
   } else {
-    assert.match(decodeURIComponent(probe.image), /viewBox=['"]0 0 40 4['"]/);
-    assert.equal(probe.size, "auto 16px");
+    assert.match(decodeURIComponent(probe.image), /pattern id=['"]p['"] width=['"]16['"]/);
     assert(probe.duration > 0 && probe.duration === probe.thumb, "Fill must travel with the thumb");
-    const progress = probe.samples.map(({ position, thumb }) => {
-      const fill = switchProgress(position);
-      assert(Math.abs(fill - thumb) < 0.01, JSON.stringify({ position, thumb }));
+    assert.equal(
+      new Set(probe.samples.map((s) => s.position)).size,
+      1,
+      "The lattice must stay put",
+    );
+    assert.equal(
+      new Set(probe.samples.map((s) => s.size)).size,
+      4,
+      "The moving edge must change coverage",
+    );
+    const progress = probe.samples.map(({ fill, thumb }) => {
+      assert(Math.abs(fill - thumb) < 0.01, JSON.stringify({ fill, thumb }));
       return fill;
     });
     const on = (await toggle.getAttribute("aria-checked")) === "true";
@@ -151,7 +154,7 @@ async function checkSwitchRest(toggle, reduced) {
     await Promise.allSettled(el.getAnimations({ subtree: true }).map((a) => a.finished));
     return {
       on: el.getAttribute("aria-checked") === "true",
-      fill: getComputedStyle(el, "::after").maskPosition,
+      fill: Number(getComputedStyle(el, "::after").getPropertyValue("--yg-choice-fill")),
       symbols: el.querySelectorAll(".yg-kinetic-glyph").length,
       offset: Math.abs(
         new DOMMatrixReadOnly(getComputedStyle(el.querySelector("span")).transform).m41,
@@ -162,7 +165,7 @@ async function checkSwitchRest(toggle, reduced) {
         2 * Number.parseFloat(getComputedStyle(el.querySelector("span")).insetInlineStart),
     };
   });
-  if (!reduced) assert.equal(switchProgress(state.fill), state.on ? 1 : 0);
+  if (!reduced) assert.equal(state.fill, state.on ? 1 : 0);
   assert.equal(state.symbols, 0);
   assert.equal(state.offset, state.on ? state.travel : 0);
 }
@@ -236,7 +239,7 @@ async function checkSwitchRest(toggle, reduced) {
 
       root = await openSpecimen(page, "progress");
       await root.getByRole("button", { name: "Review next record" }).click();
-      await verifyTween(root, ".yg-progress-track > span", "transform", reduced, "progress");
+      await verifyTween(root, ".yg-progress-track", "--yg-progress-front", reduced, "progress");
 
       for (const id of ["dialog"]) {
         root = await openSpecimen(page, id);
@@ -299,6 +302,18 @@ async function checkSwitchRest(toggle, reduced) {
       root = await openMotionSpecimen(page, "meter", "meter");
       await root.getByRole("button", { name: "Add files" }).click();
       await verifyTween(root, ".yg-storage-bar > span", "inline-size", reduced, "storage-fill");
+      const exportsButton = root.getByRole("button", { name: /Exports/ });
+      await exportsButton.scrollIntoViewIfNeeded();
+      const arrival = await exportsButton.evaluate(async (button) => {
+        button.click();
+        await Promise.resolve();
+        const detail = button.closest("li").querySelector(".yg-storage-category-detail");
+        return { text: detail.textContent, sweeping: !!detail.querySelector(".yg-shutter-veil") };
+      });
+      assert.equal(arrival.text, "Saved review exports");
+      assert.equal(arrival.sweeping, !reduced);
+      await exportsButton.click();
+      assert.equal(await root.locator(".yg-storage-category-detail .yg-shutter-veil").count(), 0);
 
       await page.close();
     }

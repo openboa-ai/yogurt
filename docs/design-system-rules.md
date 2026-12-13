@@ -63,7 +63,7 @@ Use the same test on this guide. A page, skill or example that needs an existing
 
 Establish the reading order with alignment, spacing and differences in matte tone. Use a solid fill for the action that carries the task. Keep a fine seam only where adjacent items become hard to track without it. A small `+` can register the intersection of two edges on a drawing. A plus on a control implies an action, so keep decorative registration marks out of the tab order and away from hit targets. Keyboard focus, invalid states and high contrast must remain easy to identify.
 
-Give every visible state change a traceable beginning and end. Keep an anchor while the meaningful part changes. A disclosure retains its horizontal stroke, a slider retains its track and a mark retains its silhouette. Use [transition scope](motion.md#scope-of-a-transition) to check what should stay still.
+Give every visible state change a traceable beginning and end. Apply the [motion defaults](motion.md#motion-defaults) to each changing part, including screens composed by an agent and interactive previews. Keep an anchor while the meaningful part changes. A disclosure retains its horizontal stroke, a slider retains its track and a mark retains its silhouette. Use [transition scope](motion.md#scope-of-a-transition) to check what should stay still.
 
 ### Eleven review cases
 

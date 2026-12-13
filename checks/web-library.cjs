@@ -143,7 +143,24 @@ const catalog = [...require("../catalog/components.json"), ...require("../catalo
           });
         const [rest, masked] = await pass();
         assert(masked);
-        await toggle.click();
+        const midpoint = await toggle.evaluate(async (node) => {
+          node.click();
+          await Promise.resolve();
+          const mask = getComputedStyle(node, "::before");
+          const ranks = mask.maskSize.split(",").length;
+          const sweep = node
+            .getAnimations({ subtree: true })
+            .find((a) => a.transitionProperty === "--yg-pass");
+          sweep.currentTime = sweep.effect.getTiming().duration / 2;
+          return {
+            ranks,
+            coverage: Number(mask.getPropertyValue("--yg-pass")),
+            position: mask.maskPosition,
+          };
+        });
+        assert.equal(midpoint.ranks, 5);
+        assert(midpoint.coverage > 0 && midpoint.coverage < 1);
+        assert.notEqual(midpoint.position, rest);
         assert.equal(await toggle.getAttribute("aria-pressed"), "true");
         await toggle.evaluate((node) =>
           Promise.allSettled(node.getAnimations({ subtree: true }).map((a) => a.finished)),

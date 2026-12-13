@@ -4,8 +4,9 @@ export declare function watchInkActivity(content: HTMLElement, stop: () => void)
 type Surfaces = ReturnType<typeof sampleSurfaces>;
 export type PanelPaints = Surfaces["paints"];
 /** Use the existing content box. The sweep never replaces or decodes its children. */
-export declare function InkArrival({ active, expansionOnly, skipInitial, panelPaints, className, children, }: {
+export declare function InkArrival({ active, inline, expansionOnly, skipInitial, panelPaints, className, children, }: {
     active: boolean;
+    inline?: boolean;
     expansionOnly?: boolean;
     skipInitial?: boolean;
     panelPaints?: {

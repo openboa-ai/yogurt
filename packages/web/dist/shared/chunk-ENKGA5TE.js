@@ -1,15 +1,15 @@
 "use client";
 import {
   IconButton
-} from "./chunk-PGXFRSCT.js";
+} from "./chunk-SSYNHYAK.js";
 import {
   InkArrival
-} from "./chunk-HYAC6AT3.js";
+} from "./chunk-6RUWQXAJ.js";
 import {
   Icon,
   cssVars,
   cx
-} from "./chunk-B2YHVBVQ.js";
+} from "./chunk-BT72AIN7.js";
 
 // packages/web/src/controls/feedback.tsx
 import {
@@ -143,6 +143,7 @@ function Progress({
   const count = Math.min(32, Math.max(4, Math.round(segments)));
   const rounded = (units) => current === limit ? units : Math.min(units - 1, Math.round((completion ?? 0) * units));
   const filled = rounded(count);
+  const trackKey = completion === void 0 ? "pending" : "measured";
   return /* @__PURE__ */ jsxs(
     "label",
     {
@@ -167,16 +168,21 @@ function Progress({
           {
             className: "yg-progress-segments",
             "aria-hidden": "true",
-            style: cssVars({ "--yg-progress-segments": count }),
+            style: cssVars({
+              "--yg-progress-segments": count,
+              "--yg-progress-completion": filled / count
+            }),
             children: PROGRESS_SEGMENT_KEYS.slice(0, count).map((segKey, index) => /* @__PURE__ */ jsx(
               "span",
               {
                 className: "yg-progress-segment",
+                style: cssVars({ "--yg-progress-index": index }),
                 "data-state": progressSegmentState(index, filled, count)
               },
               segKey
             ))
-          }
+          },
+          trackKey
         ) : /* @__PURE__ */ jsx(
           "span",
           {
@@ -184,7 +190,8 @@ function Progress({
             "aria-hidden": "true",
             style: cssVars({ "--yg-progress-completion": completion }),
             children: /* @__PURE__ */ jsx("span", {})
-          }
+          },
+          trackKey
         )
       ]
     }
@@ -273,7 +280,7 @@ function Meter({
                     ]
                   }
                 ),
-                category.detail && /* @__PURE__ */ jsx("div", { className: "yg-storage-reveal", id: detailId, inert: !opened, children: /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx("div", { className: "yg-storage-category-detail", children: category.detail }) }) })
+                category.detail && /* @__PURE__ */ jsx("div", { className: "yg-storage-reveal", id: detailId, inert: !opened, children: /* @__PURE__ */ jsx("div", { children: /* @__PURE__ */ jsx(InkArrival, { active: opened, className: "yg-storage-category-detail", children: category.detail }) }) })
               ] }, category.id);
             }) })
           ]

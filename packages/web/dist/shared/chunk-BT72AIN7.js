@@ -135,7 +135,7 @@ function prepareCanvas(canvas, rect = canvas.getBoundingClientRect()) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return { ctx, width: rect.width, height: rect.height };
+  return { ctx, width: rect.width, height: rect.height, dpr };
 }
 function boundedCellSize(width, height, minCell) {
   const maxSpan = Math.max(width, height);
@@ -421,15 +421,13 @@ function paintSweep({ ctx, width, height }, kind, progress, color, rtl) {
   }
   ctx.globalAlpha = 1;
 }
-function paintBayerRow(ctx, row, cols, cell, front, rtl) {
+function paintBayerRow(ctx, row, cell, front, radius) {
   const y = row * cell;
-  for (let c = 0; c < cols; c += 1) {
-    const nx = rtl ? 1 - c / cols : c / cols;
-    if (nx > front) continue;
-    const edge = Math.min(1, (front - nx) / 0.22);
-    if (edge >= bayerThreshold(row, c)) {
-      ctx.fillRect(c * cell, y, cell, cell);
-    }
+  for (let c = 0; c * cell < front + radius; c += 1) {
+    const x = c * cell;
+    const center = x + Math.min(cell, ctx.canvas.width - x) / 2;
+    const threshold = center + radius * (2 * bayerThreshold(row, c) - 1);
+    if (threshold <= front) ctx.fillRect(x, y, cell, cell);
   }
 }
 function paintBayerFill(canvas, progress, colorToken = "--yg-brand") {
@@ -441,16 +439,17 @@ function paintBayerFill(canvas, progress, colorToken = "--yg-brand") {
   }
   const surface = prepareCanvas(canvas);
   if (!surface) return;
-  const { ctx, width, height } = surface;
-  ctx.clearRect(0, 0, width, height);
-  const cell = boundedCellSize(width, height, motionCell.control);
-  const cols = Math.ceil(width / cell);
-  const rows = Math.ceil(height / cell);
+  const { ctx, width, height, dpr } = surface;
   const rtl = isNodeRtl(canvas);
-  const front = clamped * 1.18;
+  ctx.setTransform(rtl ? -1 : 1, 0, 0, 1, rtl ? canvas.width : 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const cell = Math.max(1, Math.round(boundedCellSize(width, height, motionCell.control) * dpr));
+  const rows = Math.ceil(canvas.height / cell);
+  const front = clamped * canvas.width;
+  const radius = Math.min(4 * cell, front, canvas.width - front);
   ctx.fillStyle = resolveCanvasTokenColor(canvas, colorToken);
   for (let r = 0; r < rows; r += 1) {
-    paintBayerRow(ctx, r, cols, cell, front, rtl);
+    paintBayerRow(ctx, r, cell, front, radius);
   }
 }
 function prepareSweep(canvas, options, kind) {

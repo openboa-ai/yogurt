@@ -17,6 +17,7 @@
 @layer components.yg-base {
   .yg-root {
     --yg-surface-edge: var(--yg-border-subtle);
+    --yg-optical-square: polygon(0 0,100% 0,100% 0,100% 0,100% 100%,100% 100%,100% 100%,0 100%,0 100%,0 100%,0 0,0 0);
     --yg-optical-cross: polygon(37.5% 0,62.5% 0,62.5% 37.5%,100% 37.5%,100% 62.5%,62.5% 62.5%,62.5% 100%,37.5% 100%,37.5% 62.5%,0 62.5%,0 37.5%,37.5% 37.5%);
     --yg-active-edge: var(--yg-border-strong);
     --yg-keyboard-focus: 0 0 0 1px var(--yg-z-ground), 0 0 0 2px var(--yg-border-strong);
@@ -1895,24 +1896,34 @@
   }
   .yg-skeleton {
     display: grid;
+    grid-template-columns: min(100%, 32ch);
     gap: var(--boa-space-8);
   }
   .yg-skeleton span {
     position: relative;
     overflow: hidden;
     height: var(--boa-space-12);
-    background: light-dark(var(--yg-hover), var(--yg-border-chrome));
     border-radius: var(--yg-radius-small);
   }
   .yg-skeleton span:nth-child(3n+2) { width: 88%; }
   .yg-skeleton span:last-child { width: 64%; }
   @media (forced-colors: none) {
-    .yg-skeleton span {
-      --yg-tail: min(50%, calc(8 * var(--yg-cell-detail)));
-      mask-image: var(--yg-solid-mask), var(--yg-inline-edge);
-      mask-size: calc(100% - var(--yg-tail)) 100%, auto calc(4 * var(--yg-cell-detail));
-      mask-position: left, calc(100% + 16 * var(--yg-cell-detail)) top;
-      mask-repeat: no-repeat, repeat-y;
+    .yg-skeleton span { --yg-line-tile: calc(4 * var(--yg-cell-detail)); }
+    .yg-skeleton span:nth-child(3n+2) { --yg-line-offset: calc(-2 * var(--yg-line-tile)); }
+    .yg-skeleton span:nth-child(3n) { --yg-line-offset: var(--yg-line-tile); }
+    .yg-skeleton span::before,
+    .yg-skeleton span::after {
+      content: "";
+      position: absolute;
+      inset: var(--yg-cell-detail) 0;
+      background: var(--yg-text);
+      --yg-line-x: var(--yg-line-offset, 0px);
+      mask: var(--yg-bayer-line) var(--yg-line-x) 0 / auto calc(var(--yg-line-levels) * var(--yg-line-tile)) repeat-x;
+      opacity: .12;
+    }
+    /* Half a wavelength keeps the two sets of cells disjoint. */
+    .yg-skeleton span::after {
+      --yg-line-x: calc(var(--yg-line-offset, 0px) + 8 * var(--yg-line-tile));
     }
     .yg-skeleton span:dir(rtl) { transform: scaleX(-1); }
   }
@@ -2567,14 +2578,24 @@
     opacity: 0.84;
   }
 
-  /* A static optical cross distinguishes emphasis without an idle loop. */
+  /* The point and cross share a slot so emphasis never moves the label. */
   .yg-status[data-dot-only="true"] {
     gap: 0;
   }
-  .yg-status[data-pulse="true"] .yg-status-dot {
+  .yg-status .yg-status-dot {
     inline-size: calc(4 * var(--yg-cell-detail));
     block-size: calc(4 * var(--yg-cell-detail));
+    clip-path: var(--yg-optical-square);
+    scale: .75;
+  }
+  .yg-status[data-pulse="true"] .yg-status-dot {
     clip-path: var(--yg-optical-cross);
+    scale: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .yg-status .yg-status-dot {
+      transition: scale var(--yg-motion-press), clip-path var(--yg-motion-press);
+    }
   }
 
   /* Progress comparison bar */

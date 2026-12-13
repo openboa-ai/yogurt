@@ -2,7 +2,7 @@
 import {
   cx,
   describeOpticalOperator
-} from "./chunk-B2YHVBVQ.js";
+} from "./chunk-BT72AIN7.js";
 
 // packages/web/src/identity/living-culture-objects.tsx
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";

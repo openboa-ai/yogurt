@@ -127,6 +127,10 @@ export function animateTabMarker(
     attributes: true,
     attributeFilter: ["aria-selected", "dir"],
   });
+  // An inherited direction change can mirror positions without resizing the rail.
+  for (let parent = group.parentElement; parent; parent = parent.parentElement) {
+    mutations.observe(parent, { attributeFilter: ["dir"] });
+  }
   const size = new ResizeObserver(refresh);
   size.observe(group);
   media.addEventListener("change", refresh);

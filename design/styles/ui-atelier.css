@@ -103,8 +103,11 @@
     z-index: 3;
   }
   .yg-bayer-canvas {
-    z-index: 2;
+    z-index: 0;
   }
+  /* Preserve the original foreground in both appearances. The dedicated
+     hold button owns its own full-strength fill and paired label inks. */
+  .yg-causal-shutter-content:not(:empty) + .yg-bayer-canvas { opacity: .32; }
 
   /* Shared recessed tactile detent stepper pair (− / +) */
   .yg-detent-pair {

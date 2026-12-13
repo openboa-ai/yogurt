@@ -4,19 +4,19 @@ import {
 } from "./chunk-5GJUJT3P.js";
 import {
   IconButton
-} from "./chunk-PGXFRSCT.js";
+} from "./chunk-SSYNHYAK.js";
 import {
   BinaryGate,
   KineticGlyph
-} from "./chunk-SH5BXIOQ.js";
+} from "./chunk-LAKTQNVT.js";
 import {
   InkArrival
-} from "./chunk-HYAC6AT3.js";
+} from "./chunk-6RUWQXAJ.js";
 import {
   Icon,
   cssVars,
   cx
-} from "./chunk-B2YHVBVQ.js";
+} from "./chunk-BT72AIN7.js";
 
 // packages/web/src/controls/forms.tsx
 import { CheckboxIndicator, Checkbox as SDKCheckbox } from "@ui-sdk/react/checkbox";
@@ -197,7 +197,12 @@ function TextField({
     return /* @__PURE__ */ jsxs(
       SDKInputGroup,
       {
-        className: cx("yg-input", `yg-input-size-${size}`, className),
+        className: cx(
+          "yg-input",
+          `yg-input-size-${size}`,
+          busy !== void 0 && "yg-input-async",
+          className
+        ),
         "data-busy": busy || void 0,
         children: [
           /* @__PURE__ */ jsx(
@@ -243,7 +248,7 @@ function SearchField({
       className: cx("yg-input", `yg-input-size-${size}`),
       "data-busy": busy || void 0,
       children: [
-        /* @__PURE__ */ jsx(Icon, { name: "search", size: size === "compact" ? 14 : 16 }),
+        busy ? /* @__PURE__ */ jsx(KineticGlyph, { variant: "asterisk", className: "yg-icon yg-spinner" }) : /* @__PURE__ */ jsx(Icon, { name: "search", size: size === "compact" ? 14 : 16 }),
         /* @__PURE__ */ jsx(
           SDKInput,
           {
@@ -259,7 +264,7 @@ function SearchField({
             onKeyDown
           }
         ),
-        busy ? /* @__PURE__ */ jsx(KineticGlyph, { variant: "asterisk", className: "yg-spinner" }) : value && !disabled ? /* @__PURE__ */ jsx(
+        value && !disabled ? /* @__PURE__ */ jsx(
           IconButton,
           {
             label: `Clear ${label.toLowerCase()}`,
@@ -401,7 +406,7 @@ function Textarea({
   onSelect,
   suggestion,
   showCount = false,
-  busy = false,
+  busy,
   rows = 3,
   ...props
 }) {
@@ -465,7 +470,12 @@ function Textarea({
     setAtEnd(canShowGhost(event.currentTarget));
     onSelect?.(event);
   } : onSelect;
-  const groupClassName = cx("yg-input yg-textarea", hasSuggestion && "yg-ghost-input", className);
+  const groupClassName = cx(
+    "yg-input yg-textarea",
+    hasSuggestion && "yg-ghost-input",
+    busy !== void 0 && "yg-input-async",
+    className
+  );
   const ariaBusy = busy || props["aria-busy"];
   const textareaValue = value == null ? void 0 : String(value);
   const textareaDefaultValue = defaultValue == null ? void 0 : String(defaultValue);
@@ -496,7 +506,8 @@ function Textarea({
           onValueChange: (next, details) => cancelImperativeOverflow(next, details, props.maxLength),
           render: /* @__PURE__ */ jsx("textarea", { ref: textarea, onSubmit, onSelect: handleSelect })
         }
-      )
+      ),
+      busy && /* @__PURE__ */ jsx(KineticGlyph, { variant: "asterisk", className: "yg-spinner" })
     ] }),
     hasSuggestion && /* @__PURE__ */ jsx(
       "span",

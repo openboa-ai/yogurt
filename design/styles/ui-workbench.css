@@ -256,7 +256,6 @@
     @supports (mask-position: 0 0) {
       .yg-diff-file-toggle { position: relative; isolation: isolate; }
       .yg-diff-file-toggle::before {
-        --yg-pass-width: calc(16 * var(--yg-cell-detail));
         content: "";
         position: absolute;
         inset: 0;
@@ -265,11 +264,10 @@
         pointer-events: none;
         background: currentColor;
         opacity: .12;
-        mask: var(--yg-bayer-band) calc(-1 * var(--yg-pass-width)) 0 / auto calc(4 * var(--yg-cell-detail)) repeat-y;
-        transition: mask-position var(--yg-motion-expand);
+        transition: --yg-pass var(--yg-motion-expand);
       }
       .yg-diff-file-toggle[aria-expanded="true"]::before {
-        mask-position: calc(100% + var(--yg-pass-width)) 0;
+        --yg-pass: 1;
       }
       .yg-diff-file-toggle:dir(rtl)::before { transform: scaleX(-1); }
     }
