@@ -24,6 +24,51 @@ function scanCommentEnd(source, start, line, addComment) {
   return { index: end < 0 ? source.length : end + 1, line: line + parts.length - 1 };
 }
 
+function scanRegexEnd(source, start) {
+  let inClass = false;
+  for (let i = start + 1; i < source.length; i++) {
+    const ch = source[i];
+    if (ch === "\n" || ch === "\r") return -1;
+    if (ch === "\\") {
+      i++;
+      continue;
+    }
+    if (ch === "[") inClass = true;
+    else if (ch === "]") inClass = false;
+    else if (ch === "/" && !inClass) return i;
+  }
+  return -1;
+}
+
+const REGEX_PREV_KEYWORDS = new Set([
+  "return",
+  "case",
+  "throw",
+  "typeof",
+  "void",
+  "delete",
+  "in",
+  "of",
+  "new",
+  "else",
+  "yield",
+  "await",
+]);
+
+function canPrecedeRegex(source, slashIndex) {
+  let j = slashIndex - 1;
+  while (j >= 0 && /\s/.test(source[j])) j--;
+  if (j < 0) return true;
+  const ch = source[j];
+  if ("(=,[{:;!?&|^~+-*%".includes(ch)) return true;
+  if (/[A-Za-z0-9_$]/.test(ch)) {
+    let start = j;
+    while (start > 0 && /[A-Za-z0-9_$]/.test(source[start - 1])) start--;
+    return REGEX_PREV_KEYWORDS.has(source.slice(start, j + 1));
+  }
+  return false;
+}
+
 function scanJsComments(source) {
   const commentsByLine = new Map();
   const addComment = (line, text) => {
@@ -76,6 +121,9 @@ function scanJsComments(source) {
       const moved = scanCommentEnd(source, i, line, addComment);
       i = moved.index;
       line = moved.line;
+    } else if (ch === "/" && canPrecedeRegex(source, i)) {
+      const regexEnd = scanRegexEnd(source, i);
+      if (regexEnd > i) i = regexEnd;
     }
   }
   return commentsByLine;

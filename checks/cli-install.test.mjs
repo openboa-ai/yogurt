@@ -147,9 +147,10 @@ test("checkProject rejects string/template-literal raw bypasses, escaping config
     join(srcDir, "App.tsx"),
     [
       'import { Button } from "@openboa/yogurt/button";',
+      "const backtickRe = /`/g;",
       "const msg = <Button>Don't break comments</Button>;",
       "/* yogurt-allow-raw: intentional HUD control */",
-      "export const App = () => <button>{msg}</button>;",
+      "export const App = () => <button data-re={String(backtickRe)}>{msg}</button>;",
     ].join("\n"),
   );
   assert.match(checkProject(consumer, kit), /1 declared surfaces/);
