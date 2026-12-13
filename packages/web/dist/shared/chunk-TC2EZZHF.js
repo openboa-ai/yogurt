@@ -1,13 +1,13 @@
 "use client";
 import {
   DetailInk
-} from "./chunk-TWL2H72D.js";
+} from "./chunk-ZA7D3BLY.js";
 import {
   KineticGlyph
-} from "./chunk-KBAKG6SA.js";
+} from "./chunk-LAKTQNVT.js";
 import {
   Icon
-} from "./chunk-B2YHVBVQ.js";
+} from "./chunk-BT72AIN7.js";
 
 // packages/web/src/patterns/motion-task-list.tsx
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";

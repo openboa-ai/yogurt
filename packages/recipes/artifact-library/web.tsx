@@ -15,7 +15,7 @@ import {
   Stack,
   Text,
 } from "@openboa/yogurt";
-import { type ReactNode, useState } from "react";
+import { isValidElement, type ReactNode, useState } from "react";
 
 export interface LibraryArtifact {
   id: string;
@@ -38,6 +38,24 @@ const categories = [
   { id: "app", label: "Apps" },
   { id: "pinned", label: "Pinned" },
 ];
+
+function ArtifactPreview({ artifact }: { artifact: LibraryArtifact }) {
+  const preview = artifact.preview ?? (
+    <Text variant="help">{artifact.detail ?? "Preview unavailable."}</Text>
+  );
+  const text =
+    isValidElement<{ children?: ReactNode }>(preview) && preview.type === Text
+      ? preview.props.children
+      : preview;
+  // Keep the previous text key across custom previews without measuring their controls.
+  const copy = typeof text === "string" || typeof text === "number" ? String(text) : null;
+  return (
+    <div>
+      <CausalShutter triggerKey={copy ?? 0}>{copy === null ? null : preview}</CausalShutter>
+      {copy === null && preview}
+    </div>
+  );
+}
 
 export function ArtifactLibrary({
   artifacts,
@@ -143,11 +161,7 @@ export function ArtifactLibrary({
                       )}
                     </header>
                   </CausalShutter>
-                  <div>
-                    {selected.preview ?? (
-                      <Text variant="help">{selected.detail ?? "Preview unavailable."}</Text>
-                    )}
-                  </div>
+                  <ArtifactPreview artifact={selected} />
                 </Stack>
               </section>
             )}

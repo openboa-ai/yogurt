@@ -3,21 +3,32 @@
   inherits: false;
   initial-value: 0px;
 }
+@property --yg-segment-tail {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
 
 @layer components.yg {
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    @supports (mask-composite: exclude) {
-      /* Mirror the indicator's translate curve. The rail already exposes its
-         spring position. At rest both distances are zero, including on mount. */
+    @supports (mask-composite: intersect) {
+      /* Start both curves at the visible selection. Their separation opens
+         the edge during travel and closes it before the marker settles. */
       .yg-segment > .yg-selection-marker {
         --yg-segment-x: var(--yg-selection-x);
-        --yg-nav-distance: calc(var(--yg-selection-x) - var(--yg-segment-x));
+        --yg-segment-tail: var(--yg-selection-x);
+        --yg-marker-x: var(--yg-segment-x);
+        --yg-nav-distance: calc(var(--yg-segment-x) - var(--yg-segment-tail));
       }
       .yg-segment > .yg-selection-marker:not([data-activation-direction="none"]) {
-        transition-property: translate, width, height, --yg-segment-x;
+        transition: translate var(--yg-motion-indicator), width var(--yg-motion-indicator),
+          height var(--yg-motion-indicator), --yg-segment-x var(--yg-motion-indicator),
+          --yg-segment-tail var(--yg-travel) var(--yg-control-settle);
       }
       .yg-coordinate-rail-carriage {
         --yg-rail-direction: 1;
+        /* A mask percentage uses the free space after its tile is removed. */
+        --yg-marker-x: calc(var(--yg-rail-x, var(--yg-rail-index)) * var(--yg-rail-direction) * (100% + var(--yg-tile)));
         --yg-rail-remaining: calc(var(--yg-rail-index) - var(--yg-rail-x, var(--yg-rail-index)));
         --yg-nav-distance: calc(var(--yg-rail-remaining) * var(--yg-rail-direction) * 16 * var(--yg-cell-detail));
       }
@@ -40,7 +51,6 @@
       .yg-nav-list a, .yg-pagination-value { position: relative; }
       :is(.yg-nav-list a, .yg-sidebar-item, .yg-pagination-value) { isolation: isolate; }
       :is(.yg-nav-list a, .yg-sidebar-item, .yg-pagination-value)::before {
-        --yg-pass-width: calc(16 * var(--yg-cell-detail));
         content: "";
         position: absolute;
         inset: 0;
@@ -49,16 +59,15 @@
         pointer-events: none;
         background: var(--yg-text);
         opacity: .1;
-        mask: var(--yg-bayer-band) calc(-1 * var(--yg-pass-width)) 0 / auto calc(4 * var(--yg-cell-detail)) repeat-y;
       }
       :is(.yg-nav-list a, .yg-sidebar-item)[aria-current]:not([aria-current="false"], :disabled)::before,
       .yg-pagination-value[data-direction]::before {
-        mask-position: calc(100% + var(--yg-pass-width)) 0;
-        transition: mask-position var(--yg-motion-settle);
+        --yg-pass: 1;
+        transition: --yg-pass var(--yg-motion-settle);
       }
       @starting-style {
         .yg-pagination-value[data-direction]::before {
-          mask-position: calc(-1 * var(--yg-pass-width)) 0;
+          --yg-pass: 0;
         }
       }
       :is(.yg-nav-list a, .yg-sidebar-item):dir(rtl)::before,

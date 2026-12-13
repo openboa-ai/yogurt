@@ -1,3 +1,41 @@
+@property --yg-pass {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@layer components.yg {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    /* Each rank has a different reach. Its origin advances by complete
+       tiles, so the changing coverage never drags dots through the face. */
+    :where(.yg-toggle, .yg-toggle-item, .yg-calendar-day, .yg-button[data-emphasis="filled"],
+        .yg-copy-button, .yg-nav-list a, .yg-sidebar-item, .yg-pagination-value,
+        .yg-diff-file-toggle, .yg-streaming-reply[data-streaming],
+        .yg-runtime-preview, .yg-artifact-preview,
+        .yg-run-inspector-layout > .yg-card:nth-child(2):has(> .yg-card-header))::before,
+    :where(.yg-select-option, .yg-tree-row, .yg-token-chip)::after {
+      --yg-pitch: var(--yg-cell-detail);
+      --yg-tile: calc(4 * var(--yg-pitch));
+      --yg-trail: calc(12 * var(--yg-pitch));
+      --yg-travel-x: calc((100% + 2 * var(--yg-trail)) * var(--yg-pass) - var(--yg-trail));
+      mask: var(--yg-bayer-band) calc(var(--yg-travel-x) + (var(--yg-pass) - .5) * 16 * var(--yg-pitch)) 0 / auto var(--yg-tile) repeat-y;
+      @supports (mask-position: round(nearest, 50%, 1px) 0) {
+        --yg-step-x: calc((var(--yg-pass) - .5) * var(--yg-pitch));
+        mask-image: var(--yg-pass-ranks, var(--yg-detail-ranks));
+        mask-repeat: no-repeat;
+        mask-size: calc(20 * var(--yg-pitch)) 100%, calc(15 * var(--yg-pitch)) 100%,
+          calc(11 * var(--yg-pitch)) 100%, calc(7 * var(--yg-pitch)) 100%, calc(3 * var(--yg-pitch)) 100%;
+        mask-position:
+          round(nearest, var(--yg-travel-x) + 20 * var(--yg-step-x), var(--yg-tile)) 0,
+          round(nearest, var(--yg-travel-x) + 15 * var(--yg-step-x), var(--yg-tile)) 0,
+          round(nearest, var(--yg-travel-x) + 11 * var(--yg-step-x), var(--yg-tile)) 0,
+          round(nearest, var(--yg-travel-x) + 7 * var(--yg-step-x), var(--yg-tile)) 0,
+          round(nearest, var(--yg-travel-x) + 3 * var(--yg-step-x), var(--yg-tile)) 0;
+      }
+    }
+  }
+}
+
 @property --yg-progress-front {
   syntax: "<number>";
   inherits: true;
@@ -6,6 +44,12 @@
 @property --yg-progress-back {
   syntax: "<number>";
   inherits: true;
+  initial-value: 0;
+}
+
+@property --yg-choice-fill {
+  syntax: "<number>";
+  inherits: false;
   initial-value: 0;
 }
 
@@ -212,7 +256,7 @@
          reference for all ranks. Round ink up to complete cells inside the
          exact fill so even a fractional final measurement has no holes. */
       --yg-unit: calc(100cqi + var(--yg-progress-gap, 0px));
-      mask-image: var(--yg-progress-ranks), var(--yg-solid-mask);
+      mask-image: var(--yg-detail-ranks), var(--yg-solid-mask);
       mask-repeat: no-repeat;
       mask-size: 100% 100%,
         clamp(0px, round(up, var(--yg-mid) + .6 * var(--yg-extent), var(--yg-progress-cell)), 100cqi) 100%,
@@ -397,10 +441,11 @@
     }
 
     @media (forced-colors: none) {
-      /* Only density changes. Both patterns stay locked to the same grid. */
+      /* Both clusters exchange whole cells at the same instant. */
       .yg-skeleton span::before,
       .yg-skeleton span::after {
-        animation: yg-skeleton-breathe var(--yg-placeholder-sweep) ease-in-out infinite alternate both;
+        opacity: .18;
+        animation: yg-skeleton-density var(--yg-placeholder-sweep) steps(var(--yg-line-levels), jump-none) infinite alternate both;
         animation-delay: var(--yg-line-delay, 0ms);
       }
       .yg-skeleton span::after { animation-direction: alternate-reverse; }
@@ -432,33 +477,19 @@
 
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     @supports (mask-position: 0 0) {
-      /* Anchor the ordered cells to the moving edge. At rest the solid layer
-         covers the entire panel, including the last line and focus ring. */
-      :is(.yg-action-menu-options, .yg-storage-reveal) {
-        mask-image: var(--yg-solid-mask), var(--yg-panel-edge);
-        mask-position: top, bottom;
-        --yg-edge-depth: calc(6 * var(--yg-cell-detail));
-        mask-size: 100% 100%, auto var(--yg-edge-depth);
-        mask-repeat: no-repeat, repeat-x;
-      }
-      .yg-storage-reveal { transition-property: grid-template-rows, mask-size; }
-      .yg-action-menu-options { transition: mask-size var(--yg-motion-expand); }
-      .yg-storage-reveal[inert],
-      .yg-action-menu-expanding:not([data-open="true"]) .yg-action-menu-options {
-        mask-size: 100% max(0px, calc(100% - var(--yg-edge-depth))), auto var(--yg-edge-depth);
-      }
-
-      /* Move the eight-column front from just outside one end to the
-         other. Keep the 16-cell solid stop independent of the ink width. */
+      /* Keep each cell at its final position. Changing the widths of the
+         rank masks lets the same cells clear in reverse on interruption. */
       .yg-switch:not([data-disabled], [data-invalid]) [role="switch"] {
         --yg-choice-rest: var(--yg-switch-off, var(--yg-off));
         --yg-choice-selected: var(--yg-switch-on, var(--yg-inverse));
         --yg-edge-cell: var(--yg-cell-control);
+        --yg-choice-ranks: var(--yg-control-ranks);
         background: var(--yg-choice-rest);
       }
       .yg-checkbox:not([data-disabled], [data-invalid]) [role="checkbox"],
       .yg-radio:not([aria-invalid="true"]) label:not([data-disabled]) [role="radio"] {
         --yg-edge-cell: var(--yg-cell-detail);
+        --yg-choice-ranks: var(--yg-detail-ranks);
         background: var(--yg-choice-rest);
         isolation: isolate;
       }
@@ -474,20 +505,38 @@
       }
       .yg-otp:not([data-verified], [data-disabled]) .yg-otp-slots > span {
         --yg-edge-cell: var(--yg-cell-control);
+        --yg-choice-ranks: var(--yg-control-ranks);
         background: var(--yg-otp-rest);
+      }
+      .yg-otp:not([data-verified], [data-disabled]) .yg-otp-slots > span::before {
+        background: var(--yg-z-thumb);
       }
       .yg-otp:not([data-verified], [data-disabled]) .yg-otp-slots > span::before,
       :is(.yg-switch, .yg-checkbox, .yg-radio) [aria-checked]::after {
-        --yg-edge-stop: calc(24 * var(--yg-edge-cell));
-        mask-image: var(--yg-inline-edge);
-        mask-size: auto calc(4 * var(--yg-edge-cell));
-        mask-repeat: repeat-y;
-        mask-position: calc(-1 * var(--yg-edge-stop)) 0;
-        transition: mask-position var(--yg-motion-settle), background-color var(--yg-motion-settle);
+        --yg-choice-fill: 0;
+        mask-image: var(--yg-solid-mask);
+        mask-size: calc(100% * var(--yg-choice-fill)) 100%;
+        mask-repeat: no-repeat;
+        transition: --yg-choice-fill var(--yg-motion-settle), background-color var(--yg-motion-settle);
+        @supports (width: round(nearest, 50%, 1px)) {
+          /* Count the last partial cell once, then clip it to the face.
+             Narrow the band at each end so neither stop leaves stray ink. */
+          --yg-face: round(up, 100%, var(--yg-edge-cell));
+          --yg-center: calc(var(--yg-face) * clamp(0, var(--yg-choice-fill), 1));
+          --yg-spread: min(4 * var(--yg-edge-cell), var(--yg-center), var(--yg-face) - var(--yg-center));
+          mask-image: var(--yg-choice-ranks), var(--yg-solid-mask);
+          mask-size:
+            round(nearest, var(--yg-center) + var(--yg-spread), var(--yg-edge-cell)) 100%,
+            round(nearest, var(--yg-center) + .6 * var(--yg-spread), var(--yg-edge-cell)) 100%,
+            round(nearest, var(--yg-center) + .2 * var(--yg-spread), var(--yg-edge-cell)) 100%,
+            round(nearest, var(--yg-center) - .2 * var(--yg-spread), var(--yg-edge-cell)) 100%,
+            round(nearest, var(--yg-center) - .6 * var(--yg-spread), var(--yg-edge-cell)) 100%,
+            round(nearest, var(--yg-center) - var(--yg-spread), var(--yg-edge-cell)) 100%;
+        }
       }
       .yg-otp:not([data-verified], [data-disabled]) .yg-otp-slots > span[data-active]::before,
       :is(.yg-switch, .yg-checkbox, .yg-radio) :is([aria-checked="true"], [aria-checked="mixed"])::after {
-        mask-position: calc(100% + var(--yg-edge-stop)) 0;
+        --yg-choice-fill: 1;
       }
       :is(.yg-switch, .yg-checkbox, .yg-radio) [aria-checked]:dir(rtl)::after,
       .yg-otp:not([data-verified]) .yg-otp-slots > span:dir(rtl)::before { transform: scaleX(-1); }
@@ -499,7 +548,6 @@
         isolation: isolate;
       }
       :is(.yg-toggle, .yg-toggle-item, .yg-calendar-day, .yg-button[data-emphasis="filled"], .yg-copy-button)::before {
-        --yg-pass-width: calc(16 * var(--yg-cell-detail));
         content: "";
         position: absolute;
         pointer-events: none;
@@ -508,11 +556,10 @@
         border-radius: inherit;
         background: currentColor;
         opacity: .15;
-        mask: var(--yg-bayer-band) calc(-1 * var(--yg-pass-width)) 0 / auto calc(4 * var(--yg-cell-detail)) repeat-y;
-        transition: mask-position var(--yg-motion-expand);
+        transition: --yg-pass var(--yg-motion-expand);
       }
       :is(.yg-toggle[aria-pressed="true"], .yg-toggle-item[data-state="on"], .yg-calendar-day[aria-selected="true"], .yg-calendar-day[data-selected], .yg-button[aria-busy="true"], .yg-copy-button[data-outcome="success"])::before {
-        mask-position: calc(100% + var(--yg-pass-width)) 0;
+        --yg-pass: 1;
       }
       :is(.yg-toggle, .yg-toggle-item, .yg-calendar-day, .yg-button[data-emphasis="filled"], .yg-copy-button):dir(rtl)::before {
         transform: scaleX(-1);
@@ -529,19 +576,19 @@
         }
         to {
           scale: 1;
-          clip-path: polygon(0 0,100% 0,100% 0,100% 0,100% 100%,100% 100%,100% 100%,0 100%,0 100%,0 100%,0 0,0 0);
+          clip-path: var(--yg-optical-square);
         }
       }
     }
   }
 
-  @keyframes yg-skeleton-breathe {
-    from { opacity: .04; }
-    to { opacity: .2; }
+  @keyframes yg-skeleton-density {
+    from { mask-position: var(--yg-line-x) 100%; }
+    to { mask-position: var(--yg-line-x) 0%; }
   }
   @keyframes yg-placeholder-pass {
-    from { mask-position: calc(-16 * var(--yg-cell-control)) 0; }
-    72%, to { mask-position: calc(100% + 16 * var(--yg-cell-control)) 0; }
+    from { --yg-pass: 0; }
+    to { --yg-pass: 1; }
   }
 
   @keyframes yg-result-arrive {
@@ -573,6 +620,7 @@
     --yg-otp-size: var(--yg-otp-slot-width);
     --yg-otp-gap: var(--yg-otp-slot-gap);
     --yg-otp-confirm: 0;
+    --yg-otp-joined: clamp(0, var(--yg-otp-confirm), 1);
     inline-size: clamp(0px, calc(var(--yg-digits) * var(--yg-otp-size) + (var(--yg-digits) - 1) * var(--yg-otp-gap)), var(--yg-otp-control-max-width));
     max-inline-size: 100%;
     position: relative;
@@ -581,16 +629,16 @@
   .yg-otp-slots {
     grid-template-columns: repeat(var(--yg-digits), minmax(0, min(var(--yg-otp-size),
       calc((100% - (var(--yg-digits) - 1) * var(--yg-otp-gap)) / var(--yg-digits)))));
-    gap: calc(var(--yg-otp-gap) * (1 - var(--yg-otp-confirm)));
+    gap: calc(var(--yg-otp-gap) * (1 - var(--yg-otp-joined)));
     justify-content: center;
   }
   .yg-otp-slots > span {
     position: relative;
     min-inline-size: 0;
-    --yg-otp-join: calc((1px + var(--yg-otp-gap)) * var(--yg-otp-confirm));
+    --yg-otp-join: calc((1px + var(--yg-otp-gap)) * var(--yg-otp-joined));
     min-block-size: var(--yg-otp-slot-height);
     border: 0;
-    border-radius: calc(var(--yg-otp-slot-radius) * (1 - var(--yg-otp-confirm)));
+    border-radius: calc(var(--yg-otp-slot-radius) * (1 - var(--yg-otp-joined)));
     background: transparent;
     font: var(--yg-font-heading);
     font-variant-numeric: tabular-nums;
@@ -603,14 +651,14 @@
     inset-inline-start: 0;
     inline-size: calc(100% + var(--yg-otp-join));
     border-radius: inherit;
-    background: color-mix(in srgb, var(--yg-signal-positive-soft) calc(var(--yg-otp-confirm) * 100%), var(--yg-otp-rest));
+    background: color-mix(in srgb, var(--yg-signal-positive-soft) calc(var(--yg-otp-joined) * 100%), var(--yg-otp-rest));
   }
   .yg-otp-slots > span:first-child { border-start-start-radius: var(--yg-otp-slot-radius); border-end-start-radius: var(--yg-otp-slot-radius); }
   .yg-otp-slots > span:last-child { --yg-otp-join: 0px; border-start-end-radius: var(--yg-otp-slot-radius); border-end-end-radius: var(--yg-otp-slot-radius); }
   .yg-otp[data-verified] { --yg-otp-confirm: 1; }
   .yg-otp input:focus-visible { outline: none; box-shadow: none; }
   .yg-otp:not([data-verified]) [data-active]::before { background: var(--yg-z-thumb); }
-  .yg-otp-ink { position: relative; inset-inline-start: calc(var(--yg-otp-join) / 2); opacity: calc(1 - var(--yg-otp-confirm)); }
+  .yg-otp-ink { position: relative; inset-inline-start: calc(var(--yg-otp-join) / 2); opacity: calc(1 - var(--yg-otp-joined)); }
   .yg-otp-digit { display: block; }
   .yg-otp-confirmation {
     position: absolute;
@@ -621,9 +669,9 @@
     gap: 6px;
     color: var(--yg-signal-positive);
     font: var(--yg-font-action);
-    opacity: clamp(0, calc(var(--yg-otp-confirm) * 1.6 - .5), 1);
+    opacity: clamp(0, calc(var(--yg-otp-joined) * 1.6 - .5), 1);
     white-space: nowrap;
-    translate: 0 calc((1 - var(--yg-otp-confirm)) * 8px);
+    translate: 0 calc((1 - var(--yg-otp-joined)) * 8px);
     pointer-events: none;
   }
   .yg-otp[data-disabled] .yg-otp-slots > span::before { background: var(--yg-state-disabled-bg); }

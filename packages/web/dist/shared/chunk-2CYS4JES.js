@@ -1,18 +1,18 @@
 "use client";
 import {
   AgentAvatar
-} from "./chunk-2GCQCNQV.js";
+} from "./chunk-DVK2PQYZ.js";
 import {
   Status
-} from "./chunk-GVZTOKFB.js";
+} from "./chunk-ENKGA5TE.js";
 import {
   Button
-} from "./chunk-AZSG3U4T.js";
+} from "./chunk-SSYNHYAK.js";
 import {
   Heading,
   Stack,
   Text
-} from "./chunk-B2YHVBVQ.js";
+} from "./chunk-BT72AIN7.js";
 
 // packages/web/src/identity/agent-motion-data.ts
 var agentPresenceLabels = {

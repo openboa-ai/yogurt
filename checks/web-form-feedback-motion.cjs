@@ -79,20 +79,23 @@ async function checkChoiceSweep(control, state, reducedMotion) {
     const mask = () => getComputedStyle(el, "::after");
     const fill = el
       .getAnimations({ subtree: true })
-      .find((a) => a.transitionProperty?.includes("mask-position"));
+      .find((a) => a.transitionProperty === "--yg-choice-fill");
     const samples = [];
     if (fill) {
       fill.pause();
       for (const fraction of [0, 0.25, 1]) {
         fill.currentTime = fill.effect.getTiming().duration * fraction;
-        samples.push(mask().maskPosition.replace(/\s+0(?:px|%)?$/, ""));
+        samples.push({
+          coverage: Number(mask().getPropertyValue("--yg-choice-fill")),
+          position: mask().maskPosition,
+          size: mask().maskSize,
+        });
       }
       fill.finish();
     }
     return {
       state: el.getAttribute("aria-checked"),
       image: mask().maskImage,
-      size: mask().maskSize,
       samples,
     };
   });
@@ -102,14 +105,14 @@ async function checkChoiceSweep(control, state, reducedMotion) {
     assert.deepEqual(probe.samples, []);
     return;
   }
-  assert.match(decodeURIComponent(probe.image), /viewBox=['"]0 0 40 4['"]/);
-  assert.equal(probe.size, "auto 8px");
+  assert.match(decodeURIComponent(probe.image), /pattern id=['"]p['"] width=['"]8['"]/);
+  assert.equal(new Set(probe.samples.map((s) => s.position)).size, 1);
+  assert.equal(new Set(probe.samples.map((s) => s.size)).size, 3);
   if (state === "false") probe.samples.reverse();
-  const [off, moving, on] = probe.samples;
-  assert.match(off, /^(?:-48px|calc\(0% - 48px\))$/);
-  assert.match(on, /^calc\(100% \+ 48px\)$/);
-  const progress = Number.parseFloat(moving.match(/[\d.]+%/)?.[0]);
-  assert(progress > 0 && progress < 100, moving);
+  const [off, moving, on] = probe.samples.map((s) => s.coverage);
+  assert.equal(off, 0);
+  assert.equal(on, 1);
+  assert(moving > off && moving < on);
 }
 
 (async () => {

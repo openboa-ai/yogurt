@@ -352,7 +352,9 @@ export function Meter({
                     {category.detail && (
                       <div className="yg-storage-reveal" id={detailId} inert={!opened}>
                         <div>
-                          <div className="yg-storage-category-detail">{category.detail}</div>
+                          <InkArrival active={opened} className="yg-storage-category-detail">
+                            {category.detail}
+                          </InkArrival>
                         </div>
                       </div>
                     )}

@@ -42,6 +42,26 @@ const assert = require("node:assert/strict");
         (node) => Number(getComputedStyle(node).opacity) === 1,
         await tip.elementHandle(),
       );
+      for (const key of ["End", "Home"]) {
+        await slider.press(key);
+        const echo = await surface.locator("[data-slot=slider-track]").evaluate((track) => {
+          const transition = track
+            .getAnimations({ subtree: true })
+            .find((a) => a.transitionProperty === "--yg-slider-echo");
+          if (!transition) return null;
+          const paint = getComputedStyle(track, "::before");
+          transition.pause();
+          transition.currentTime = transition.effect.getTiming().duration / 4;
+          const clip = paint.clipPath;
+          const position = paint.maskPosition;
+          transition.finish();
+          return {
+            visible: Number(paint.zIndex) > 0 && clip !== paint.clipPath,
+            fixed: position === paint.maskPosition,
+          };
+        });
+        assert.deepEqual(echo, width === 320 ? null : { visible: true, fixed: true }, key);
+      }
       await slider.blur();
       await page.waitForFunction(
         (node) => Number(getComputedStyle(node).opacity) === 0,

@@ -23,9 +23,16 @@ const { chromium, webkit } = require("playwright-core");
       const cells = otp.locator("[data-slot=otp-input-slot]");
       assert.equal(await cells.count(), 6);
       const backgrounds = () =>
-        cells.evaluateAll((nodes) =>
-          nodes.map((node) => getComputedStyle(node, "::before").backgroundColor),
-        );
+        cells.evaluateAll(async (nodes) => {
+          const motions = nodes.flatMap((node) => node.getAnimations({ subtree: true }));
+          await Promise.allSettled(motions.map((motion) => motion.finished));
+          return nodes.map((node) => {
+            const face = getComputedStyle(node, "::before");
+            const empty =
+              face.maskImage !== "none" && Number(face.getPropertyValue("--yg-choice-fill")) === 0;
+            return empty ? getComputedStyle(node).backgroundColor : face.backgroundColor;
+          });
+        });
       const resting = await backgrounds();
       const checkFirstSlot = async () => {
         assert.equal(await cells.first().getAttribute("data-active"), "");
@@ -38,13 +45,6 @@ const { chromium, webkit } = require("playwright-core");
       await checkFirstSlot();
       await input.press("Shift+Tab");
       assert.equal(await otp.locator("[data-active]").count(), 0);
-      await page.waitForFunction(
-        (expected) =>
-          [...document.querySelectorAll(".yg-otp [data-slot=otp-input-slot]")].every(
-            (node, index) => getComputedStyle(node, "::before").backgroundColor === expected[index],
-          ),
-        resting,
-      );
       assert.deepEqual(await backgrounds(), resting);
       await page.keyboard.press("Tab");
       await checkFirstSlot();
@@ -53,14 +53,16 @@ const { chromium, webkit } = require("playwright-core");
       const handoff = await cells.nth(1).evaluate((slot) => {
         const mask = () => getComputedStyle(slot, "::before");
         const animations = slot.getAnimations({ subtree: true });
-        const edge = animations.find((a) => a.transitionProperty?.includes("mask-position"));
+        const edge = animations.find((a) => a.transitionProperty === "--yg-choice-fill");
         const point = animations.find((a) => a.animationName === "yg-optical-point");
         const positions = [];
+        const sizes = [];
         if (edge) {
           edge.pause();
           for (const time of [0, 0.25, 1]) {
             edge.currentTime = time * edge.effect.getTiming().duration;
             positions.push(mask().maskPosition);
+            sizes.push(mask().maskSize);
           }
           edge.finish();
         }
@@ -68,7 +70,7 @@ const { chromium, webkit } = require("playwright-core");
           active: slot.hasAttribute("data-active"),
           optical: Boolean(point),
           positions,
-          size: mask().maskSize,
+          sizes,
           image: mask().maskImage,
           digit: slot.previousElementSibling.textContent,
           other: slot.nextElementSibling.getAnimations({ subtree: true }).length,
@@ -82,8 +84,9 @@ const { chromium, webkit } = require("playwright-core");
         assert.equal(handoff.image, "none");
         assert.equal(handoff.positions.length, 0);
       } else {
-        assert.equal(handoff.size, "auto 16px");
-        assert.equal(new Set(handoff.positions).size, 3);
+        assert.match(decodeURIComponent(handoff.image), /pattern id=['"]p['"] width=['"]16['"]/);
+        assert.equal(new Set(handoff.positions).size, 1);
+        assert.equal(new Set(handoff.sizes).size, 3);
       }
       // Sample at the verification commit so a slow round trip cannot miss the join.
       const gaps = await otp.evaluateHandle((node) => {

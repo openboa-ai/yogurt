@@ -38,9 +38,22 @@ function watchExit(content: HTMLElement, stop: () => void) {
 export function watchInkActivity(content: HTMLElement, stop: () => void) {
   const controller = new AbortController();
   const options = { capture: true, signal: controller.signal };
-  for (const event of ["keydown", "pointerdown", "input", "wheel"]) {
-    content.ownerDocument.addEventListener(event, stop, options);
+  const doc = content.ownerDocument;
+  for (const event of ["keydown", "pointerdown", "input"]) {
+    doc.addEventListener(event, stop, options);
   }
+  // Only scrolling inside the measured content can move a line separately
+  // from its canvas. An opening panel may itself move with its anchor.
+  content.addEventListener("scroll", stop, options);
+  doc.defaultView?.addEventListener("resize", stop, options);
+  doc.addEventListener(
+    "selectionchange",
+    () => {
+      const selection = doc.getSelection();
+      if (selection && !selection.isCollapsed && selection.containsNode(content, true)) stop();
+    },
+    options,
+  );
   content.addEventListener("pointermove", stop, options);
   const original = content.textContent;
   const changes = new MutationObserver(() => {

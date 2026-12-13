@@ -17,9 +17,9 @@
   .yg-notice-action { align-self: center; max-inline-size: 100%; }
 
   .yg-storage-meter {
-    --yg-storage-key: var(--boa-space-10);
+    --yg-storage-key: var(--boa-space-8);
     inline-size: 100%;
-    padding: var(--boa-space-16) var(--boa-space-8) var(--boa-space-8);
+    padding: var(--yg-inset-row) var(--yg-gap-inline) var(--yg-gap-inline);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-panel);
     background: var(--yg-z-raised);
@@ -55,9 +55,9 @@
     display: flex;
     align-items: center;
     margin: var(--yg-gap-panel) var(--yg-inset-regular);
-    block-size: 12px;
+    block-size: var(--yg-storage-key);
     overflow: clip;
-    border-radius: var(--boa-radius-round);
+    border-radius: var(--yg-radius-small);
     background: var(--yg-z-groove);
     box-shadow: var(--yg-optical-recess);
   }
@@ -74,7 +74,7 @@
     flex: none;
     block-size: 100%;
   }
-  .yg-storage-bar > span:last-child { border-start-end-radius: var(--yg-radius-pill); border-end-end-radius: var(--yg-radius-pill); }
+  .yg-storage-bar > span:last-child { border-start-end-radius: inherit; border-end-end-radius: inherit; }
   .yg-storage-bar[data-highlight] > span:not([data-selected]) { opacity: .35; scale: 1 .72; }
   .yg-storage-meter [data-tone="0"] { --yg-storage-tone: var(--yg-chart-1); }
   .yg-storage-meter [data-tone="1"] { --yg-storage-tone: var(--yg-chart-2); }
@@ -105,14 +105,14 @@
     box-shadow: var(--yg-keyboard-focus);
   }
   .yg-storage-category-amount { font-variant-numeric: tabular-nums; }
-  .yg-storage-dot { inline-size: var(--yg-storage-key); block-size: var(--yg-storage-key); border-radius: 50%; }
+  .yg-storage-dot { inline-size: var(--yg-storage-key); block-size: var(--yg-storage-key); border-radius: var(--yg-radius-small); }
   .yg-storage-reveal { display: grid; grid-template-rows: 0fr; }
   .yg-storage-reveal > div { min-block-size: 0; overflow: clip; }
   .yg-storage-categories [data-open] .yg-storage-reveal { grid-template-rows: 1fr; }
   .yg-storage-category-detail {
     display: flex;
     flex-wrap: wrap;
-    min-block-size: 48px;
+    min-block-size: var(--yg-size-row);
     align-items: center;
     justify-content: space-between;
     gap: var(--yg-gap-inline);
@@ -234,7 +234,8 @@
   .yg-file-drop-status:empty { display: none; }
 
   @media (pointer: coarse) {
-    .yg-copy-button { min-block-size: var(--yg-size-touch); }
+    .yg-copy-button,
+    .yg-storage-categories li > button { min-block-size: var(--yg-size-touch); }
   }
   @media (forced-colors: active) {
     .yg-storage-categories li > button:focus-visible,

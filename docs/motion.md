@@ -81,6 +81,10 @@ Use `motionCell` in the [UI tokens](../design/tokens/ui.json) for the distance b
 
 Canvas renderers treat the spacing as a minimum. They can increase it to stay within the grid limit. Each dual-face mark keeps its native 11×11 grid as the artwork scales.
 
+Anchor the Bayer grid to the track or face. Move the coverage boundary in whole cells. A cell that has settled behind a moving edge must stay settled until the direction reverses. Clip corners once, after combining the ranks. A passing accent must leave both endpoints clean. Direct manipulation follows the pointer without delay.
+
+Settle optical text immediately on selection, scrolling within its content or a viewport resize. Scrolling an unrelated region leaves it alone.
+
 Inspect several middle frames at actual size. Look for distinct cells beside the moving thumb, a clear selection mark and readable digits. Check both ends for stray cells or gaps.
 
 ## Reviewing a composed transition

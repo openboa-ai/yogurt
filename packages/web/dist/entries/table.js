@@ -2,9 +2,9 @@
 import {
   DataTable,
   Table
-} from "../shared/chunk-6IL3KWKG.js";
+} from "../shared/chunk-XXVKQH4D.js";
 import "../shared/chunk-ZPAPWPNG.js";
-import "../shared/chunk-B2YHVBVQ.js";
+import "../shared/chunk-BT72AIN7.js";
 export {
   DataTable,
   Table

@@ -366,6 +366,13 @@ const bundle = buildSync({
               ]}
             />
             <InkProbe />
+            <div data-fill-grid style={{width:139}}>
+              {[0.5, 1].map(amount => ["ltr", "rtl"].map(dir => (
+                <div key={dir + amount} dir={dir}>
+                  <CausalShutter mode="bayer" progress={amount}>Hold</CausalShutter>
+                </div>
+              )))}
+            </div>
           </Yogurt>
         );
       }
@@ -551,6 +558,52 @@ async function checkShutterInk(page) {
   await page.clock.runFor(480);
   assert.equal(await paint(), original);
   assert.equal(await scope.locator("canvas").count(), 0);
+
+  await trigger();
+  await page.clock.runFor(48);
+  await bayer.evaluate((el) => el.dispatchEvent(new Event("scroll")));
+  assert(await pending(), "A sibling scroll must leave the current reveal alone");
+  await surface.evaluate((el) => el.dispatchEvent(new Event("scroll")));
+  assert.equal(await pending(), false, "Scrolling the measured text must release its ink");
+  await trigger();
+  await page.clock.runFor(48);
+  assert(await pending());
+  await surface.evaluate((el) => {
+    document.getSelection().selectAllChildren(el.querySelector("h2"));
+    document.dispatchEvent(new Event("selectionchange"));
+  });
+  assert.equal(await pending(), false, "Selection must expose the original letters");
+  assert.match(await page.evaluate(() => document.getSelection().toString()), /Morning brief/);
+  await page.evaluate(() => document.getSelection().removeAllRanges());
+  await trigger();
+  await page.clock.runFor(48);
+  assert(await pending());
+  await page.evaluate(() => window.dispatchEvent(new Event("resize")));
+  assert.equal(await pending(), false, "Do not draw stale character slots after a resize");
+  await page.clock.runFor(480);
+}
+
+async function checkBayerGrid(page) {
+  const result = await page.locator("[data-fill-grid]").evaluate((host) => {
+    const canvases = [...host.querySelectorAll("canvas")];
+    const [left, right, full, reverse] = canvases.map((canvas) => {
+      const { width, height } = canvas;
+      const data = canvas.getContext("2d").getImageData(0, 0, width, height).data;
+      return data.filter((_, i) => i % 4 === 3);
+    });
+    const { width } = canvases[0];
+    return {
+      mirrored: left.every((alpha, i) => alpha === right[i + width - 1 - 2 * (i % width)]),
+      partial: left.includes(0) && left.includes(255),
+      solid: full.every((alpha) => alpha === 255) && reverse.every((alpha) => alpha === 255),
+      readable: canvases.every(
+        (c) =>
+          Number(getComputedStyle(c).zIndex) <
+          Number(getComputedStyle(c.previousElementSibling).zIndex),
+      ),
+    };
+  });
+  assert.deepEqual(result, { mirrored: true, partial: true, solid: true, readable: true });
 }
 
 async function checkViewportShutter(page) {
@@ -659,6 +712,7 @@ async function checkMarkContinuity(browser) {
   assert.equal(await delayed.locator(".yg-mark-sweep-band").count(), 0);
   assert((await delayed.locator("circle").count()) > 0, "Reduced motion cancels a pending entry");
   await checkShutterInk(page);
+  await checkBayerGrid(page);
   await checkViewportShutter(page);
   await page.close();
 }

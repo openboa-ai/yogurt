@@ -103,7 +103,8 @@
     @supports (mask-position: 0 0) {
       .yg-streaming-reply[data-streaming] { isolation: isolate; }
       .yg-streaming-reply[data-streaming]::before {
-        --yg-pass-width: calc(16 * var(--yg-cell-control));
+        --yg-pitch: var(--yg-cell-control);
+        --yg-pass-ranks: var(--yg-control-ranks);
         content: "";
         position: absolute;
         inset: 0;
@@ -111,11 +112,10 @@
         pointer-events: none;
         background: currentColor;
         opacity: .09;
-        mask: var(--yg-bayer-band) calc(-1 * var(--yg-pass-width)) 0 / auto calc(4 * var(--yg-cell-control)) repeat-y;
       }
       .yg-streaming-reply[data-streaming]:has(> .yg-streaming-body:not(:empty))::before {
-        mask-position: calc(100% + var(--yg-pass-width)) 0;
-        transition: mask-position var(--yg-motion-expand);
+        --yg-pass: 1;
+        transition: --yg-pass var(--yg-motion-expand);
       }
       .yg-streaming-reply:dir(rtl)::before { transform: scaleX(-1); }
     }

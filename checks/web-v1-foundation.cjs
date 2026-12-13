@@ -459,6 +459,17 @@ function relLuma([r, g, b]) {
     const tokenEditor = page.locator("[data-disabled-card] .yg-token-editor");
     await tokenEditor.fill("alpha, alpha, beta,");
     assert.equal(await page.locator("[data-token-list]").textContent(), "alpha|beta");
+    const replay = await tokenEditor.evaluate((editor) => {
+      const chips = [...editor.querySelectorAll(".yg-token-chip")];
+      const sweeps = () =>
+        editor.getAnimations({ subtree: true }).filter((a) => a.transitionProperty === "--yg-pass");
+      for (const animation of sweeps()) animation.finish();
+      editor.blur();
+      editor.getBoundingClientRect();
+      editor.focus();
+      return { count: chips.length, passes: sweeps().length };
+    });
+    assert.deepEqual(replay, { count: 2, passes: 0 }, "Focus must not animate existing tokens");
 
     // 5d. OS prefers-contrast: more propagates on paper and mist (not overridden by material specificity)
     await page.emulateMedia({ contrast: "more" });

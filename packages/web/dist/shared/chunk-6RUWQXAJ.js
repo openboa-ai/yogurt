@@ -5,7 +5,7 @@ import {
   prefersReducedMotion,
   runCanvasSweep,
   sampleSurfaces
-} from "./chunk-B2YHVBVQ.js";
+} from "./chunk-BT72AIN7.js";
 
 // packages/web/src/foundation/ink-arrival.tsx
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
@@ -32,9 +32,20 @@ function watchExit(content, stop) {
 function watchInkActivity(content, stop) {
   const controller = new AbortController();
   const options = { capture: true, signal: controller.signal };
-  for (const event of ["keydown", "pointerdown", "input", "wheel"]) {
-    content.ownerDocument.addEventListener(event, stop, options);
+  const doc = content.ownerDocument;
+  for (const event of ["keydown", "pointerdown", "input"]) {
+    doc.addEventListener(event, stop, options);
   }
+  content.addEventListener("scroll", stop, options);
+  doc.defaultView?.addEventListener("resize", stop, options);
+  doc.addEventListener(
+    "selectionchange",
+    () => {
+      const selection = doc.getSelection();
+      if (selection && !selection.isCollapsed && selection.containsNode(content, true)) stop();
+    },
+    options
+  );
   content.addEventListener("pointermove", stop, options);
   const original = content.textContent;
   const changes = new MutationObserver(() => {

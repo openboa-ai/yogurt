@@ -1,42 +1,42 @@
 "use client";
 import {
   DetailInk
-} from "./chunk-TWL2H72D.js";
+} from "./chunk-ZA7D3BLY.js";
 import {
   formatNumber
 } from "./chunk-ZPAPWPNG.js";
 import {
   Receipt
-} from "./chunk-47H2WZOG.js";
+} from "./chunk-7QFGZCDJ.js";
 import {
   FreeCultureTray,
   HonestRealityTray
-} from "./chunk-6D5GEVGQ.js";
+} from "./chunk-52EKQEQ3.js";
 import {
   HoldButton
-} from "./chunk-V5RUSV3R.js";
+} from "./chunk-I7TYTVGV.js";
 import {
   Badge
-} from "./chunk-GVZTOKFB.js";
+} from "./chunk-ENKGA5TE.js";
 import {
   Button,
   IconButton
-} from "./chunk-AZSG3U4T.js";
+} from "./chunk-SSYNHYAK.js";
 import {
   BinaryGate,
   CalibratedVernier,
   GuardbandTray,
   KineticGlyph
-} from "./chunk-KBAKG6SA.js";
+} from "./chunk-LAKTQNVT.js";
 import {
   InkArrival
-} from "./chunk-XPFMZ6KM.js";
+} from "./chunk-6RUWQXAJ.js";
 import {
   Heading,
   Icon,
   Stack,
   cx
-} from "./chunk-B2YHVBVQ.js";
+} from "./chunk-BT72AIN7.js";
 
 // packages/web/src/patterns/agent-native.tsx
 import { PopoverContent, PopoverTrigger, Popover as SDKPopover } from "@ui-sdk/react/popover";
