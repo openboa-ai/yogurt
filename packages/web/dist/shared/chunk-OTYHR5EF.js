@@ -1,7 +1,7 @@
 "use client";
 import {
   watchInkActivity
-} from "./chunk-JQIFSRTY.js";
+} from "./chunk-YOLIKX52.js";
 import {
   clearCanvas,
   cssVars,
@@ -14,7 +14,7 @@ import {
   sampleSurfaces,
   snap,
   springPreset
-} from "./chunk-FVLOSTPX.js";
+} from "./chunk-JCDICPP3.js";
 
 // packages/web/src/controls/atelier.tsx
 import {

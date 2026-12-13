@@ -995,15 +995,18 @@ function PulseMesh({
   onSelect: (id: string | null) => void;
   onHover: (id: string | null) => void;
 }) {
-  const layout = usePulseField(nodes.map((node) => node.id));
-  const byId = new Map(nodes.map((node) => [node.id, node]));
+  const layout = usePulseField(useMemo(() => nodes.map((node) => node.id), [nodes]));
+  const byId = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes]);
   const [cursor, setCursor] = useState<string | null>(null);
   const roving = nodes.length > 6;
   const tabId = cursor && byId.has(cursor) ? cursor : nodes[0]?.id;
   const shortcuts = roving ? "ArrowLeft ArrowRight ArrowUp ArrowDown Home End" : undefined;
   const selected = selectedId == null ? null : byId.get(selectedId);
   const visible = (focusId && byId.get(focusId)) || selected;
-  const { related, linksByNode, summary, flow } = pulseActivity(byId, edges);
+  const { related, linksByNode, summary, flow } = useMemo(
+    () => pulseActivity(byId, edges),
+    [byId, edges],
+  );
   const caption = selected ? pulseSummary(selected) : summary(visible ?? undefined);
   const connections = selected
     ? related.filter((edge) => edge.from === selected.id || edge.to === selected.id)

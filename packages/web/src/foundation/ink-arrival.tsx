@@ -139,7 +139,8 @@ export function InkArrival({
     // The SDK holds a new panel closed for its first frame. Stage the
     // ink synchronously before the first visible paint. Hydrated open panels
     // have no starting phase and must keep their already visible text.
-    const deadline = performance.now() + SWEEP_DURATION_MS / 2;
+    const deadline =
+      (typeof performance !== "undefined" ? performance.now() : Date.now()) + SWEEP_DURATION_MS / 2;
     let frame = requestAnimationFrame(function ready(now) {
       if (now > deadline || prefersReducedMotion() || content.closest("[data-sweeping]"))
         return finish();

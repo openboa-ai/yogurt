@@ -3,7 +3,7 @@ import {
   LIVING_CULTURE_FORMS,
   LIVING_CULTURE_PIGMENTS,
   LivingCultureAvatar
-} from "./chunk-D3PU3MW2.js";
+} from "./chunk-ZVBWADH7.js";
 import {
   words
 } from "./chunk-5GJUJT3P.js";
@@ -13,7 +13,7 @@ import {
   QUANTIZE_STEPS,
   SWEEP_DURATION_MS,
   describeOpticalOperator
-} from "./chunk-FVLOSTPX.js";
+} from "./chunk-JCDICPP3.js";
 
 // packages/web/src/identity/optical-marks.ts
 var OPENBOA_GEOMETRIC_BEADS = [

@@ -1,16 +1,16 @@
 "use client";
 import {
   MarkdownView
-} from "./chunk-7BU6VE5Z.js";
+} from "./chunk-I4NF5IIH.js";
 import {
   Button
-} from "./chunk-ZC624D3C.js";
+} from "./chunk-UNXMTVH5.js";
 import {
   KineticGlyph
-} from "./chunk-IH2CR4DZ.js";
+} from "./chunk-OTYHR5EF.js";
 import {
   cx
-} from "./chunk-FVLOSTPX.js";
+} from "./chunk-JCDICPP3.js";
 
 // packages/web/src/patterns/motion-conversation.tsx
 import { useLayoutEffect, useRef } from "react";

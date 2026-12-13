@@ -538,14 +538,14 @@ function prepareSweep(
   const height = Math.min(bounds.height - top, window.innerHeight - bounds.top - top);
   if (height <= 0 || bounds.width <= 0) return null;
   const rect = new DOMRect(bounds.left, bounds.top + top, bounds.width, height);
+  const surface = prepareCanvas(canvas, rect);
+  if (!surface) return null;
   const content = options.contentEl;
   const hasContent = kind === "optical" && !!content;
   // Keep the backing pixels at their measured advance while the menu widens.
   if (hasContent) canvas.style.inlineSize = `${canvas.offsetWidth}px`;
   canvas.style.insetBlockStart = `${top}px`;
   canvas.style.blockSize = `${height}px`;
-  const surface = prepareCanvas(canvas, rect);
-  if (!surface) return null;
   const background = hasContent && surfaceMask(content, rect, options.changedSurfaces ?? []);
   const ink =
     hasContent && !options.decodeText ? stageInk(content, rect, isNodeRtl(canvas)) : undefined;
@@ -609,6 +609,9 @@ export function runCanvasSweep(
       if (playingColors.get(to) === animation) playingColors.delete(to);
     }
     surface.ink?.clear();
+    canvas.style.removeProperty("inline-size");
+    canvas.style.removeProperty("inset-block-start");
+    canvas.style.removeProperty("block-size");
     hostEl?.style.removeProperty("--yg-shutter-progress");
   };
 
@@ -738,11 +741,13 @@ function runFallbackViewportShutter(commit: () => void, durationMs: number, rtl:
     apply();
   }
   const surface = prepareCanvas(canvas);
+  const safeDuration =
+    Number.isFinite(durationMs) && durationMs > 0 ? durationMs : SWEEP_DURATION_MS;
   let lastPaint = -1;
   const tick = (now: number) => {
     const progress = prefersReducedMotion()
       ? 1
-      : Math.min(1, Math.max(0, (now - startedAt) / durationMs));
+      : Math.min(1, Math.max(0, (now - startedAt) / safeDuration));
     if (progress >= 1) return finish();
     if (progress >= 0.45) apply();
     if (finishFallback !== finish) return;
@@ -780,7 +785,12 @@ export function runViewportShutter(commit: () => void, options: ViewportShutterO
     commit();
     return;
   }
-  const durationMs = options.durationMs ?? SWEEP_DURATION_MS;
+  const durationMs =
+    typeof options.durationMs === "number" &&
+    Number.isFinite(options.durationMs) &&
+    options.durationMs > 0
+      ? options.durationMs
+      : SWEEP_DURATION_MS;
   const direction = options.direction ?? "rtl";
   const startViewTransition = getStartViewTransition();
   if (!startViewTransition) {
@@ -813,13 +823,30 @@ export function runViewportShutter(commit: () => void, options: ViewportShutterO
     root.style.removeProperty("--yg-wipe-duration");
   };
 
+  let committed = false;
+  let commitError: unknown;
+  let failedCommit = false;
+  const commitOnce = () => {
+    if (committed) return;
+    committed = true;
+    try {
+      commit();
+    } catch (error) {
+      failedCommit = true;
+      commitError = error;
+      throw error;
+    }
+  };
+
   try {
     const transition = startViewTransition(() => {
-      commit();
+      commitOnce();
     });
     transition.finished.catch(() => undefined).finally(clearWipeVars);
-  } catch {
+  } catch (error) {
     clearWipeVars();
-    commit();
+    if (failedCommit) throw commitError;
+    if (!committed) commitOnce();
+    else throw error;
   }
 }

@@ -1,11 +1,11 @@
 "use client";
 import {
   InkArrival
-} from "./chunk-JQIFSRTY.js";
+} from "./chunk-YOLIKX52.js";
 import {
   Icon,
   cx
-} from "./chunk-FVLOSTPX.js";
+} from "./chunk-JCDICPP3.js";
 
 // packages/web/src/patterns/motion-status.tsx
 import { PopoverContent, PopoverTrigger, Popover as SDKPopover } from "@ui-sdk/react/popover";
@@ -70,7 +70,7 @@ function ActivityIsland({
             inert: !state.open
           }
         ),
-        children: /* @__PURE__ */ jsx(InkArrival, { active: true, className: "yg-island-content", children })
+        children: ({ open: open2 }) => /* @__PURE__ */ jsx(InkArrival, { active: open2, className: "yg-island-content", children })
       }
     )
   ] });

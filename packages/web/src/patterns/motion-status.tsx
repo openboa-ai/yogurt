@@ -72,9 +72,11 @@ export function ActivityIsland({
           />
         )}
       >
-        <InkArrival active className="yg-island-content">
-          {children}
-        </InkArrival>
+        {({ open }) => (
+          <InkArrival active={open} className="yg-island-content">
+            {children}
+          </InkArrival>
+        )}
       </PopoverContent>
     </SDKPopover>
   );

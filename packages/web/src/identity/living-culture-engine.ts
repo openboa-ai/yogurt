@@ -419,7 +419,7 @@ function detachGlobalListenersIfIdle() {
 }
 
 function tickScheduler(now: number) {
-  const dt = lastTimestamp ? Math.min((now - lastTimestamp) / 1000, 0.04) : 0.016;
+  const dt = lastTimestamp ? Math.min(Math.max(0, (now - lastTimestamp) / 1000), 0.04) : 0.016;
   lastTimestamp = now;
   let anyRunning = false;
   for (const instance of activeInstances) {
@@ -531,6 +531,7 @@ export function bindLivingCulturePlayback(
   const eyeRight = svg.querySelector<SVGGElement>(".yg-lc-eye-r");
   const eyesRoot = svg.querySelector<SVGGElement>(".yg-lc-eyes");
   const shadowNode = svg.querySelector<SVGEllipseElement>(".yg-lc-shadow");
+  const objNode = svg.querySelector<SVGGElement>(".yg-lc-obj");
   if (!bodyNode || !contourNode || !eyeLeft || !eyeRight || !eyesRoot) return undefined;
   const body = bodyNode;
   const contour = contourNode;
@@ -628,7 +629,6 @@ export function bindLivingCulturePlayback(
     sp.eyeScale.x = prop === "bolt" ? 1.14 : 1;
     sp.secondary.x = 0;
     applyPose(0, 0, resolveStaticEyeMode(state, prop));
-    const objNode = svg.querySelector<SVGGElement>(".yg-lc-obj");
     applyObjectDomTransform(objNode, prop, {
       opacity: prop ? 1 : 0,
       dx: 0,
@@ -658,14 +658,65 @@ export function bindLivingCulturePlayback(
   }
 
   let lastStepAt = 0;
+  let settledIdleMode: "calm" | "subtle" | null = null;
 
-  function isCalmIdle(now: number, elapsed: number): boolean {
-    if (hovered || trackCursor || externalGaze !== null || pokeStart !== null) return false;
-    if (now < blinkEndAt || now >= nextBlinkAt - 32) return false;
+  function setIdleBreath(mode: "calm" | "subtle" | null) {
+    if (mode) {
+      if (svg.dataset.idleBreath !== mode) svg.dataset.idleBreath = mode;
+    } else if ("idleBreath" in svg.dataset) {
+      delete svg.dataset.idleBreath;
+    }
+    settledIdleMode = mode;
+  }
+
+  function axisSettled(axis: SpringAxis, target: number, posEps: number, velEps: number): boolean {
+    return Math.abs(axis.x - target) <= posEps && Math.abs(axis.v) <= velEps;
+  }
+
+  function isSpringsAtPose(state: LivingCultureState, prop: LivingCultureProp | null): boolean {
+    const pose = STATIC_POSES[state];
+    const targetEyeScale = prop === "bolt" ? 1.14 : 1;
     return (
-      (curState === "ready" && curProp === null && elapsed > 0.6) ||
-      (curState === "done" && elapsed > 1.8)
+      axisSettled(sp.bodyX, 0, 0.08, 0.08) &&
+      axisSettled(sp.bodyY, pose.bodyY, 0.08, 0.08) &&
+      axisSettled(sp.rot, pose.rot, 0.12, 0.12) &&
+      axisSettled(sp.sq, pose.sq, 0.015, 0.02) &&
+      axisSettled(sp.gazeX, pose.gazeX, 0.08, 0.08) &&
+      axisSettled(sp.gazeY, pose.gazeY, 0.08, 0.08) &&
+      axisSettled(sp.lidL, pose.lidL, 0.02, 0.04) &&
+      axisSettled(sp.lidR, pose.lidR, 0.02, 0.04) &&
+      axisSettled(sp.eyeScale, targetEyeScale, 0.02, 0.04) &&
+      axisSettled(sp.secondary, 0, 0.03, 0.04)
     );
+  }
+
+  function calmIdleMode(now: number, elapsed: number): "calm" | "subtle" | null {
+    if (hovered || trackCursor || externalGaze !== null || pokeStart !== null) return null;
+    if (now < blinkEndAt) return null;
+    if (curState === "ready" && curProp === null) return "calm";
+    if (curState === "done" && (curProp === null || curProp === "medal") && elapsed > 1.8) {
+      return "calm";
+    }
+    if (curState === "blocked" && curProp === null && elapsed > 0.95) return "subtle";
+    return null;
+  }
+
+  function staticPoseTarget(state: LivingCultureState, prop: LivingCultureProp | null): PoseTarget {
+    const pose = STATIC_POSES[state];
+    return {
+      tx: 0,
+      ty: pose.bodyY,
+      trot: pose.rot,
+      tsq: pose.sq,
+      tgx: pose.gazeX,
+      tgy: pose.gazeY,
+      lidL: pose.lidL,
+      lidR: pose.lidR,
+      eyeScale: prop === "bolt" ? 1.14 : 1,
+      breath: 0,
+      wave: 0,
+      eyeMode: resolveStaticEyeMode(state, prop),
+    };
   }
 
   function advanceSprings(target: PoseTarget, stepDt: number) {
@@ -684,8 +735,7 @@ export function bindLivingCulturePlayback(
     stepAxis(sp.secondary, secTarget, 85, 10.5, stepDt);
   }
 
-  function syncPropsDom(now: number, elapsed: number, t: number) {
-    const objNode = svg.querySelector<SVGGElement>(".yg-lc-obj");
+  function syncPropsDom(now: number, elapsed: number, t: number, pokeElapsed: number | null) {
     if (objNode) {
       applyObjectDomTransform(
         objNode,
@@ -694,8 +744,6 @@ export function bindLivingCulturePlayback(
       );
     }
     if (propSlots.length === 0) return;
-    const pokeElapsed = pokeStart === null ? null : Math.max(0, (now - pokeStart) / 1000);
-    if (pokeElapsed !== null && pokeElapsed >= 0.36) pokeStart = null;
     const specs = computeAnimatedPropSpecs(
       curState,
       curProp,
@@ -708,40 +756,83 @@ export function bindLivingCulturePlayback(
     applyPropSpecsToDom(propSlots, specs, propCache);
   }
 
+  function resolveStepTarget(
+    now: number,
+    elapsed: number,
+    t: number,
+    idleMode: "calm" | "subtle" | null,
+  ): PoseTarget {
+    if (idleMode !== null) return staticPoseTarget(curState, curProp);
+    const [blinkL, blinkR] = nextBlinkLids(now, t);
+    const activeTarget = computePoseTarget(curState, curProp, culture, t, elapsed, blinkL, blinkR);
+    applyGazeOverrides(activeTarget, curState, curProp, externalGaze, trackCursor || hovered, svg);
+    return activeTarget;
+  }
+
+  function settleToIdle(idleMode: "calm" | "subtle") {
+    if (settledIdleMode !== idleMode) {
+      applyStaticPose(curState, curProp);
+      setIdleBreath(idleMode);
+    }
+    activeInstances.delete(instance);
+    detachGlobalListenersIfIdle();
+    lastStepAt = 0;
+  }
+
   const instance: CulturePlaybackInstance = {
     step(now, dt) {
-      if (!visible || isDocumentHidden() || !animated || media?.matches) return false;
-      const elapsed = Math.max(0, (now - stateStart) / 1000);
-      if (isCalmIdle(now, elapsed) && lastStepAt > 0 && now - lastStepAt < 55) {
-        return true;
+      if (!visible || isDocumentHidden() || isPlaybackPaused()) {
+        setIdleBreath(null);
+        return false;
       }
+      const elapsed = Math.max(0, (now - stateStart) / 1000);
+      const pokeElapsed = pokeStart === null ? null : Math.max(0, (now - pokeStart) / 1000);
+      if (pokeElapsed !== null && pokeElapsed >= 0.36) pokeStart = null;
+      const idleMode = calmIdleMode(now, elapsed);
+      if (idleMode !== null && isSpringsAtPose(curState, curProp)) {
+        settleToIdle(idleMode);
+        return false;
+      }
+      setIdleBreath(null);
       const stepDt = lastStepAt > 0 ? Math.min(0.05, Math.max(dt, (now - lastStepAt) / 1000)) : dt;
       lastStepAt = now;
 
       const t = (now + culture.phaseSeed * 1000) / 1000;
-      const [blinkL, blinkR] = nextBlinkLids(now, t);
-      const target = computePoseTarget(curState, curProp, culture, t, elapsed, blinkL, blinkR);
-      applyGazeOverrides(target, curState, curProp, externalGaze, trackCursor || hovered, svg);
+      const target = resolveStepTarget(now, elapsed, t, idleMode);
       advanceSprings(target, stepDt);
       applyPose(target.breath, target.wave, target.eyeMode);
-      syncPropsDom(now, elapsed, t);
+      syncPropsDom(now, elapsed, t, pokeElapsed);
       return true;
     },
   };
 
+  function wakeInstance() {
+    if (!animated || media?.matches || !visible) return;
+    activeInstances.add(instance);
+    attachGlobalListeners();
+    wakeScheduler();
+  }
+
   function syncMembership() {
     if (animated && !media?.matches) {
-      activeInstances.add(instance);
-      attachGlobalListeners();
-      if (visible) wakeScheduler();
+      if (visible) wakeInstance();
+      else {
+        setIdleBreath(null);
+        activeInstances.delete(instance);
+        detachGlobalListenersIfIdle();
+      }
     } else {
+      setIdleBreath(null);
       activeInstances.delete(instance);
       detachGlobalListenersIfIdle();
     }
   }
 
   const onReducedMotionChange = () => {
-    if (media?.matches) applyStaticPose(curState, curProp);
+    if (media?.matches) {
+      setIdleBreath(null);
+      applyStaticPose(curState, curProp);
+    }
     syncMembership();
   };
   media?.addEventListener("change", onReducedMotionChange);
@@ -751,11 +842,18 @@ export function bindLivingCulturePlayback(
       ? null
       : new IntersectionObserver(([entry]) => {
           visible = entry ? entry.isIntersecting : true;
-          if (visible && animated && !media?.matches) wakeScheduler();
+          if (!visible) {
+            setIdleBreath(null);
+            activeInstances.delete(instance);
+            detachGlobalListenersIfIdle();
+          } else if (animated && !media?.matches) {
+            wakeInstance();
+          }
         });
   observer?.observe(svg);
 
   if (!animated || media?.matches) {
+    setIdleBreath(null);
     applyStaticPose(curState, curProp);
   }
   syncMembership();
@@ -765,6 +863,7 @@ export function bindLivingCulturePlayback(
   }
 
   function applyTransition(nextState: LivingCultureState, nextProp: LivingCultureProp | null) {
+    setIdleBreath(null);
     prevProp = curProp;
     curState = nextState;
     curProp = nextProp;
@@ -781,12 +880,14 @@ export function bindLivingCulturePlayback(
       externalGaze = next.externalGaze;
       if (changed) applyTransition(next.state, next.prop);
       if (isPlaybackPaused() && (changed || wasAnimated)) {
+        setIdleBreath(null);
         applyStaticPose(curState, curProp);
       }
       syncMembership();
     },
     poke(strength = 1) {
       if (isPlaybackPaused()) return;
+      setIdleBreath(null);
       pokeDir = -pokeDir;
       sp.sq.v += 4.2 * strength;
       sp.bodyY.v -= 26 * strength;
@@ -794,17 +895,19 @@ export function bindLivingCulturePlayback(
       sp.eyeScale.v += 2.6 * strength;
       sp.secondary.v -= pokeDir * 6.5 * strength;
       pokeStart = typeof performance !== "undefined" ? performance.now() : 0;
-      wakeScheduler();
+      wakeInstance();
     },
     setHovered(flag) {
       hovered = flag;
       if (flag && !isPlaybackPaused()) {
+        setIdleBreath(null);
         sp.sq.v += 1.8;
         sp.eyeScale.v += 0.9;
-        wakeScheduler();
+        wakeInstance();
       }
     },
     dispose() {
+      setIdleBreath(null);
       observer?.disconnect();
       media?.removeEventListener("change", onReducedMotionChange);
       activeInstances.delete(instance);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { bayerThreshold } from "../foundation/bayer.js";
 import { cssVars } from "../foundation/foundation.js";
 import { motionCell } from "../foundation/motion-cells.js";
@@ -45,18 +45,21 @@ function rowCounts(n: number, capacity: number, aspect: number) {
 
 // Scale the whole field with its host. Density changes the art before it changes a hit target.
 function spacing(width: number, n: number, minimum: number) {
-  const scale = Math.sqrt(width / 560);
+  const safeWidth = Math.max(1, Number.isFinite(width) ? width : 320);
+  const safeMin = Math.max(1, Number.isFinite(minimum) ? minimum : 32);
+  const scale = Math.sqrt(safeWidth / 560);
   const small = n <= 6;
   const height = scale * (small ? 282 : 352);
-  const counts = rowCounts(n, Math.max(1, Math.floor(width / minimum)), height / width);
+  const counts = rowCounts(n, Math.max(1, Math.floor(safeWidth / safeMin)), height / safeWidth);
   const columns = counts.reduce((max, count) => Math.max(max, count), 1);
-  const pitch = width / columns;
+  const pitch = safeWidth / columns;
   const proposed = (148 * scale) / Math.max(1, n) ** 0.31;
   const size = Math.floor(Math.min(pitch, Math.max(32, proposed)));
-  const target = Math.max(size, minimum);
+  const target = Math.max(size, safeMin);
   const label = small ? 20 : 0;
   const step = Math.max(target + label, height / Math.max(1, counts.length));
   return {
+    safeWidth,
     pitch,
     size,
     counts,
@@ -68,7 +71,11 @@ function spacing(width: number, n: number, minimum: number) {
 }
 
 function field(width: number, ids: readonly string[], minimum: number) {
-  const { pitch, size, step, firstY, slackX, slackY, counts } = spacing(width, ids.length, minimum);
+  const { safeWidth, pitch, size, step, firstY, slackX, slackY, counts } = spacing(
+    width,
+    ids.length,
+    minimum,
+  );
   const height = counts.length * step;
   const points = new Map<string, Point>();
   const orbit = counts.length === 1 && ids.length > 1;
@@ -81,13 +88,13 @@ function field(width: number, ids: readonly string[], minimum: number) {
       const offset = Math.sin(index * 5.1) * slackX;
       const drift = (orbit ? (rise[col] ?? 0) : Math.cos(index * 2.3)) * slackY;
       points.set(id, {
-        x: width / 2 + (col - (count - 1) / 2) * pitch + offset,
+        x: safeWidth / 2 + (col - (count - 1) / 2) * pitch + offset,
         y: firstY + row * step + drift,
         row,
       });
     }
   }
-  return { points, width, height, size };
+  return { points, width: safeWidth, height, size };
 }
 
 export function usePulseField(ids: readonly string[]) {
@@ -97,21 +104,31 @@ export function usePulseField(ids: readonly string[]) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const query = matchMedia("(pointer: coarse)");
+    const query =
+      typeof window !== "undefined" && typeof window.matchMedia === "function"
+        ? window.matchMedia("(pointer: coarse)")
+        : null;
     const measure = () => {
       if (el.clientWidth) setWidth(el.clientWidth);
-      setMinimum(query.matches ? 44 : 32);
+      setMinimum(query?.matches ? 44 : 32);
     };
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    query.addEventListener("change", measure);
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
+    observer?.observe(el);
+    query?.addEventListener("change", measure);
     measure();
     return () => {
-      observer.disconnect();
-      query.removeEventListener("change", measure);
+      observer?.disconnect();
+      query?.removeEventListener("change", measure);
     };
   }, []);
-  return { ref, ...field(width, ids, minimum) };
+  const idsKey = JSON.stringify(ids);
+  return useMemo(() => {
+    const parsed: unknown = JSON.parse(idsKey);
+    const stableIds = Array.isArray(parsed)
+      ? parsed.filter((value): value is string => typeof value === "string")
+      : [];
+    return { ref, ...field(width, stableIds, minimum) };
+  }, [width, minimum, idsKey]);
 }
 
 // Animate only the exposed part of the curve. The avatar and its caption
@@ -164,6 +181,7 @@ function pathBetween(a: Point, b: Point, layout: ReturnType<typeof field>, lane:
   const dx = b.x - a.x,
     dy = b.y - a.y;
   const length = Math.hypot(dx, dy);
+  if (!Number.isFinite(length) || length < 1) return { d: "", length: 0 };
   const nx = -dy / length,
     ny = dx / length;
   const mx = (a.x + b.x) / 2,
@@ -224,8 +242,9 @@ function cutouts(
 // Each band shares a clock and a Bayer grid. Keep the crest compact on
 // long routes, with a lighter echo following the direction of travel.
 function pulseBands(length: number) {
-  const unit = Math.min(12, (cell * 5.25 * 100) / length);
-  const width = Math.min(1, length / (cell * 15));
+  const safeLength = Math.max(1, Number.isFinite(length) ? length : 1);
+  const unit = Math.min(12, (cell * 5.25 * 100) / safeLength);
+  const width = Math.min(1, safeLength / (cell * 15));
   return [
     { name: "echo", lag: 1.85, span: 0.5, width: 1.8, ink: 0.65 },
     { name: "tail", lag: 0.3, span: 2.2, width: 1.55, ink: 0.7 },
@@ -249,7 +268,23 @@ export function PulseLinks({
   focusId: string | null;
 }) {
   const id = useId();
-  const lanes = new Map<string, number>();
+  const clipPathD = useMemo(() => cutouts(layout, edges), [layout, edges]);
+  const routed = useMemo(() => {
+    const lanes = new Map<string, number>();
+    return edges.flatMap((edge) => {
+      const a = layout.points.get(edge.from),
+        b = layout.points.get(edge.to);
+      if (!a || !b || a === b) return [];
+      const pair = JSON.stringify([edge.from, edge.to].toSorted());
+      const lane = lanes.get(pair) ?? 0;
+      lanes.set(pair, lane + 1);
+      const arc = pathBetween(a, b, layout, lane);
+      if (!arc.d || arc.length < 1) return [];
+      const phase = -((a.row * 7 + b.row * 3 + lane * 5 + Math.round(a.x / cell)) % 16) / 16;
+      return [{ edge, d: arc.d, phase, bands: edge.active ? pulseBands(arc.length) : [] }];
+    });
+  }, [layout, edges]);
+
   return (
     <svg aria-hidden="true" className="yg-pulse-links" width="100%" height="100%" fill="none">
       <defs>
@@ -263,45 +298,35 @@ export function PulseLinks({
           {lattice}
         </pattern>
         <clipPath id={`${id}-clip`}>
-          <path d={cutouts(layout, edges)} clipRule="evenodd" />
+          <path d={clipPathD} clipRule="evenodd" />
         </clipPath>
       </defs>
       <g clipPath={`url(#${id}-clip)`} stroke={`url(#${id})`}>
-        {edges.map((edge) => {
-          const a = layout.points.get(edge.from),
-            b = layout.points.get(edge.to);
-          if (!a || !b || a === b) return null;
+        {routed.map(({ edge, d, phase, bands }) => {
           const near = focusId === edge.from || focusId === edge.to;
           if (!edge.active && !near) return null;
-          const pair = JSON.stringify([edge.from, edge.to].toSorted());
-          const lane = lanes.get(pair) ?? 0;
-          lanes.set(pair, lane + 1);
-          const { d, length } = pathBetween(a, b, layout, lane);
           return (
             <g
               key={edge.id}
               data-muted={focusId !== null && !near}
-              style={cssVars({
-                "--yg-pulse-phase": `${-((a.row * 7 + b.row * 3 + lane * 5 + Math.round(a.x / cell)) % 16) / 16}`,
-              })}
+              style={cssVars({ "--yg-pulse-phase": `${phase}` })}
             >
               <path d={d} strokeWidth={cell} opacity={edge.active ? 0.54 : 0.28} />
-              {edge.active &&
-                pulseBands(length).map(({ name, offset, dash, weight, ink }) => (
-                  <path
-                    key={name}
-                    className={`yg-pulse-${name}`}
-                    data-edge={name === "wave" ? edge.id : undefined}
-                    d={d}
-                    strokeWidth={weight}
-                    strokeLinecap="round"
-                    opacity={ink}
-                    pathLength={100}
-                    strokeDasharray={`${dash} ${100 - dash}`}
-                    strokeDashoffset={offset - 50}
-                    style={cssVars({ "--yg-wave-from": offset, "--yg-wave-to": offset - 100 })}
-                  />
-                ))}
+              {bands.map(({ name, offset, dash, weight, ink }) => (
+                <path
+                  key={name}
+                  className={`yg-pulse-${name}`}
+                  data-edge={name === "wave" ? edge.id : undefined}
+                  d={d}
+                  strokeWidth={weight}
+                  strokeLinecap="round"
+                  opacity={ink}
+                  pathLength={100}
+                  strokeDasharray={`${dash} ${100 - dash}`}
+                  strokeDashoffset={offset - 50}
+                  style={cssVars({ "--yg-wave-from": offset, "--yg-wave-to": offset - 100 })}
+                />
+              ))}
             </g>
           );
         })}

@@ -22,6 +22,49 @@
   .yg-living-culture .yg-lc-eyes[data-eye-mode="sleep"] .yg-lc-sleep { opacity: 1; }
   .yg-living-culture .yg-lc-eyes[data-eye-mode="cross"] .yg-lc-cross { opacity: 1; }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .yg-living-culture[data-idle-breath="calm"] .yg-lc-idle {
+      transform-box: view-box;
+      transform-origin: 50px 78px;
+      animation: yg-lc-idle-breath var(--yg-lc-breath-duration, 5.8s) ease-in-out
+        var(--yg-lc-breath-delay, 0s) infinite;
+    }
+    .yg-living-culture[data-idle-breath="subtle"] .yg-lc-idle {
+      transform-box: view-box;
+      transform-origin: 50px 80px;
+      animation: yg-lc-idle-breath-subtle 7.2s ease-in-out
+        var(--yg-lc-breath-delay, 0s) infinite;
+    }
+    .yg-living-culture[data-idle-breath="calm"] .yg-lc-shadow {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: yg-lc-idle-shadow var(--yg-lc-breath-duration, 5.8s) ease-in-out
+        var(--yg-lc-breath-delay, 0s) infinite;
+    }
+    .yg-living-culture[data-idle-breath="calm"][data-state="ready"] .yg-lc-eyes .yg-lc-dot {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: yg-lc-idle-blink var(--yg-lc-blink-duration, 7.6s) ease-in-out
+        var(--yg-lc-blink-delay, 0s) infinite;
+    }
+  }
+  @keyframes yg-lc-idle-breath {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+    48% { transform: translate3d(0, -1.35px, 0) scale(1.018, 0.986); }
+  }
+  @keyframes yg-lc-idle-breath-subtle {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+    50% { transform: translate3d(0, -0.55px, 0) scale(1.008, 0.994); }
+  }
+  @keyframes yg-lc-idle-shadow {
+    0%, 100% { transform: scale(1, 1); opacity: 1; }
+    48% { transform: scale(0.955, 0.955); opacity: 0.86; }
+  }
+  @keyframes yg-lc-idle-blink {
+    0%, 94%, 100% { transform: scaleY(1); }
+    96.5% { transform: scaleY(0.12); }
+  }
+
   /* FreeCultureTray — uncaged borderless recessed matte tray (ZERO cell boxes) */
   .yg-culture-tray {
     display: grid;
