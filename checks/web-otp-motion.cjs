@@ -48,35 +48,44 @@ const { chromium, webkit } = require("playwright-core");
       assert.deepEqual(await backgrounds(), resting);
       await page.keyboard.press("Tab");
       await checkFirstSlot();
+      // Sample the handoff in the page before a slow keyboard round trip can outlast it.
+      const probe = await cells.nth(1).evaluateHandle((slot) => {
+        const sample = {};
+        const observer = new MutationObserver(() => {
+          if (!slot.hasAttribute("data-active")) return;
+          observer.disconnect();
+          const mask = () => getComputedStyle(slot, "::before");
+          const animations = slot.getAnimations({ subtree: true });
+          const edge = animations.find((a) => a.transitionProperty === "--yg-choice-fill");
+          const point = animations.find((a) => a.animationName === "yg-optical-point");
+          const positions = [];
+          const sizes = [];
+          if (edge) {
+            edge.pause();
+            for (const time of [0, 0.25, 1]) {
+              edge.currentTime = time * edge.effect.getTiming().duration;
+              positions.push(mask().maskPosition);
+              sizes.push(mask().maskSize);
+            }
+            edge.finish();
+          }
+          Object.assign(sample, {
+            optical: Boolean(point),
+            positions,
+            sizes,
+            image: mask().maskImage,
+            digit: slot.previousElementSibling.textContent,
+            other: slot.nextElementSibling.getAnimations({ subtree: true }).length,
+          });
+        });
+        observer.observe(slot, { attributeFilter: ["data-active"] });
+        return sample;
+      });
       await input.press("7");
       assert.equal(await input.inputValue(), "7");
-      const handoff = await cells.nth(1).evaluate((slot) => {
-        const mask = () => getComputedStyle(slot, "::before");
-        const animations = slot.getAnimations({ subtree: true });
-        const edge = animations.find((a) => a.transitionProperty === "--yg-choice-fill");
-        const point = animations.find((a) => a.animationName === "yg-optical-point");
-        const positions = [];
-        const sizes = [];
-        if (edge) {
-          edge.pause();
-          for (const time of [0, 0.25, 1]) {
-            edge.currentTime = time * edge.effect.getTiming().duration;
-            positions.push(mask().maskPosition);
-            sizes.push(mask().maskSize);
-          }
-          edge.finish();
-        }
-        return {
-          active: slot.hasAttribute("data-active"),
-          optical: Boolean(point),
-          positions,
-          sizes,
-          image: mask().maskImage,
-          digit: slot.previousElementSibling.textContent,
-          other: slot.nextElementSibling.getAnimations({ subtree: true }).length,
-        };
-      });
-      assert.equal(handoff.active, true);
+      const handoff = await probe.jsonValue();
+      await probe.dispose();
+      assert.equal(await cells.nth(1).getAttribute("data-active"), "");
       assert.equal(handoff.digit, "7");
       assert.equal(handoff.other, 0);
       assert.equal(handoff.optical, reducedMotion === "no-preference");
