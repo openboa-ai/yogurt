@@ -57,6 +57,8 @@ export interface HonestRealityTrayProps {
     tone?: "unavailable" | "stale" | "breach";
     retryLabel?: string;
     onRetry?: () => void;
+    pending?: boolean;
+    disabled?: boolean;
     className?: string;
 }
-export declare function HonestRealityTray({ title, reason, elapsedLabel, tone, retryLabel, onRetry, className, }: HonestRealityTrayProps): import("react/jsx-runtime").JSX.Element;
+export declare function HonestRealityTray({ title, reason, elapsedLabel, tone, retryLabel, onRetry, pending, disabled, className, }: HonestRealityTrayProps): import("react/jsx-runtime").JSX.Element;

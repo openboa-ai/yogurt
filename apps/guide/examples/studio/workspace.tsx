@@ -427,6 +427,37 @@ export function StudioWorkspace({
   appearance: "light" | "dark";
   material?: Y.Material;
 }) {
+  const [sessionId, setSessionId] = useState(0);
+  return (
+    <StudioWorkspaceSession
+      key={sessionId}
+      appearance={appearance}
+      material={material}
+      initialNotice={sessionId > 0 ? "Sample restarted." : ""}
+      onRestartSample={() => {
+        setSessionId((n) => n + 1);
+      }}
+    />
+  );
+}
+
+function useRestartFocus(hasNotice: boolean, target: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    if (hasNotice) target.current?.focus({ preventScroll: true });
+  }, [hasNotice, target]);
+}
+
+function StudioWorkspaceSession({
+  appearance,
+  material,
+  initialNotice,
+  onRestartSample,
+}: {
+  appearance: "light" | "dark";
+  material: Y.Material;
+  initialNotice: string;
+  onRestartSample: () => void;
+}) {
   const [trail, setTrail] = useState<{ views: (typeof startView)[]; index: number }>({
     views: [startView],
     index: 0,
@@ -449,10 +480,12 @@ export function StudioWorkspace({
   const [server, setServer] = useState("Sourdough Studio");
   const [workspaces, setWorkspaces] = useState(["Sourdough Studio", "Local workspace"]);
   const [manage, setManage] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState(initialNotice);
   const [restart, setRestart] = useState(false);
   const [remove, setRemove] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+
+  useRestartFocus(Boolean(initialNotice), main);
 
   useEffect(() => {
     function keydown(event: KeyboardEvent) {
@@ -733,7 +766,7 @@ export function StudioWorkspace({
           </>
         }
       >
-        <div className="studio-main" ref={main}>
+        <div className="studio-main" ref={main} tabIndex={-1}>
           <header className="studio-toolbar">
             <Y.Inline className="studio-toolbar-lead" gap={6}>
               <span className="studio-sidebar-toggle-slot">
@@ -861,7 +894,7 @@ export function StudioWorkspace({
         <Y.Stack gap={12}>
           <Y.Text>
             {restart
-              ? "The sample will return to Overview."
+              ? "This resets decisions, drafts, files, and views back to the initial sample state."
               : "This removes the workspace from the example menu."}
           </Y.Text>
           <Y.ButtonGroup label="Workspace decision">
@@ -878,13 +911,12 @@ export function StudioWorkspace({
               tone="brand"
               onClick={() => {
                 if (restart) {
-                  navigate("overview");
-                  setNotice("Sample restarted.");
-                } else {
-                  setWorkspaces((previous) => previous.filter((name) => name !== server));
-                  setServer("Sourdough Studio");
-                  setNotice("Sample workspace removed.");
+                  onRestartSample();
+                  return;
                 }
+                setWorkspaces((previous) => previous.filter((name) => name !== server));
+                setServer("Sourdough Studio");
+                setNotice("Sample workspace removed.");
                 setRestart(false);
                 setRemove(false);
               }}

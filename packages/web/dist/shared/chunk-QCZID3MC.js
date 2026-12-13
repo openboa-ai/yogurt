@@ -7,11 +7,11 @@ import {
 } from "./chunk-ZPAPWPNG.js";
 import {
   Receipt
-} from "./chunk-4V7D6ACP.js";
+} from "./chunk-D4GP6LV6.js";
 import {
   FreeCultureTray,
   HonestRealityTray
-} from "./chunk-B26LMBZF.js";
+} from "./chunk-2EWBBVQ6.js";
 import {
   HoldButton
 } from "./chunk-LM3HMK4D.js";
@@ -40,7 +40,7 @@ import {
 
 // packages/web/src/patterns/agent-native.tsx
 import { PopoverContent, PopoverTrigger, Popover as SDKPopover } from "@ui-sdk/react/popover";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 var PROVENANCE_META = {
   verified: { glyph: "equals", tone: "neutral", label: "Verified" },
@@ -233,7 +233,9 @@ var STEP_GLYPH = {
   running: { glyph: "asterisk", tone: "brand", label: "Running" },
   done: { glyph: "equals", tone: "neutral", label: "Done" },
   failed: { glyph: "cross", tone: "danger", label: "Failed" },
-  cancelled: { glyph: "minus", tone: "warning", label: "Cancelled" }
+  cancelled: { glyph: "minus", tone: "warning", label: "Cancelled" },
+  flagged: { glyph: "asterisk", tone: "warning", label: "Flagged" },
+  unknown: { glyph: "minus", tone: "neutral", label: "Unreported" }
 };
 function hasToolStepDetail(step) {
   return Boolean(
@@ -317,6 +319,8 @@ function ExecutionTimeline({
   steps,
   streamState = "complete",
   unavailableReason,
+  realityTitle,
+  realityTone,
   onRetryStream,
   onOpenArtifact,
   className
@@ -324,8 +328,16 @@ function ExecutionTimeline({
   const headingId = useId();
   const completed = steps.filter((step) => step.state === "done").length;
   const failed = steps.filter((step) => step.state === "failed").length;
-  const counts = `${completed}/${steps.length} done${failed > 0 ? ` \xB7 ${failed} failed` : ""}`;
-  const showRealityTray = streamState === "disconnected" || streamState === "unavailable";
+  const flagged = steps.filter((step) => step.state === "flagged").length;
+  const unreported = steps.filter((step) => step.state === "unknown").length;
+  const countParts = [`${completed}/${steps.length} done`];
+  if (failed > 0) countParts.push(`${failed} failed`);
+  if (flagged > 0) countParts.push(`${flagged} flagged`);
+  if (unreported > 0) countParts.push(`${unreported} unreported`);
+  const counts = countParts.join(" \xB7 ");
+  const showRealityTray = streamState === "disconnected" || streamState === "unavailable" || streamState === "halted";
+  const defaultTitle = streamState === "disconnected" ? "Telemetry stream disconnected" : streamState === "halted" ? "Execution halted" : "Run unavailable";
+  const defaultTone = streamState === "disconnected" ? "stale" : streamState === "halted" ? "breach" : "unavailable";
   return /* @__PURE__ */ jsxs(
     "section",
     {
@@ -358,9 +370,9 @@ function ExecutionTimeline({
         showRealityTray && /* @__PURE__ */ jsx("div", { className: "yg-execution-timeline-reality", children: /* @__PURE__ */ jsx(
           HonestRealityTray,
           {
-            title: streamState === "disconnected" ? "Telemetry stream disconnected" : "Run unavailable",
+            title: realityTitle ?? defaultTitle,
             reason: unavailableReason ?? "Live execution events paused. Displayed steps reflect the last confirmed checkpoint.",
-            tone: streamState === "disconnected" ? "stale" : "unavailable",
+            tone: realityTone ?? defaultTone,
             onRetry: onRetryStream
           }
         ) })
@@ -551,7 +563,7 @@ function ApprovalFolioActions({
   onCommit
 }) {
   return /* @__PURE__ */ jsxs("footer", { className: "yg-approval-folio-actions", children: [
-    onReject && /* @__PURE__ */ jsx(Button, { emphasis: "quiet", disabled: busy, onClick: onReject, children: rejectLabel }),
+    onReject && /* @__PURE__ */ jsx(Button, { emphasis: "quiet", disabled: blocked, onClick: onReject, children: rejectLabel }),
     requiresHold ? /* @__PURE__ */ jsx(
       HoldButton,
       {
@@ -610,6 +622,17 @@ function ApprovalFolioHeader({
 function formatApprovalError(error) {
   return error instanceof Error && error.message.trim() ? error.message : "Approval failed. Review state and retry.";
 }
+function addOutstandingKey(keys, key) {
+  const next = new Set(keys);
+  next.add(key);
+  return next;
+}
+function removeOutstandingKey(keys, key) {
+  if (!keys.has(key)) return keys;
+  const next = new Set(keys);
+  next.delete(key);
+  return next;
+}
 function ApprovalFolio({
   id,
   revision,
@@ -631,28 +654,36 @@ function ApprovalFolio({
   className
 }) {
   const headingId = useId();
-  const [submitting, setSubmitting] = useState(false);
+  const [submittingKeys, setSubmittingKeys] = useState(() => /* @__PURE__ */ new Set());
+  const submittingKeysRef = useRef(/* @__PURE__ */ new Set());
   const [commitError, setCommitError] = useState(null);
   const commitmentKey = `${id}:${revision}`;
+  const activeKeyRef = useRef(commitmentKey);
+  activeKeyRef.current = commitmentKey;
   const visibleCommitError = commitError?.key === commitmentKey ? commitError.message : null;
   const risk = RISK_COPY[riskTier];
   const requiresHold = reversibility === "irreversible" || riskTier === "tier-3";
-  const busy = pending || submitting;
+  const busy = pending || submittingKeys.has(commitmentKey);
   const blocked = stale || busy;
   async function handleCommit() {
     if (blocked) return;
     const targetId = id;
     const targetRevision = revision;
     const targetKey = `${targetId}:${targetRevision}`;
+    if (submittingKeysRef.current.has(targetKey)) return;
+    submittingKeysRef.current.add(targetKey);
     setCommitError(null);
-    setSubmitting(true);
+    setSubmittingKeys((current) => addOutstandingKey(current, targetKey));
     try {
       await onApprove({ id: targetId, revision: targetRevision });
     } catch (error) {
       if (requiresHold) throw error;
-      setCommitError({ key: targetKey, message: formatApprovalError(error) });
+      if (activeKeyRef.current === targetKey) {
+        setCommitError({ key: targetKey, message: formatApprovalError(error) });
+      }
     } finally {
-      setSubmitting(false);
+      submittingKeysRef.current.delete(targetKey);
+      setSubmittingKeys((current) => removeOutstandingKey(current, targetKey));
     }
   }
   return /* @__PURE__ */ jsxs(

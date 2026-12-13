@@ -48,11 +48,16 @@ export function AttentionInbox({
   items: readonly AttentionItem[];
   loading?: boolean;
   onMarkRead?: (id: string) => void;
-  onReview?: (decision: DecisionRef) => void;
+  onReview?: (decision: DecisionRef) => void | Promise<void>;
   receipts?: Readonly<Record<string, AttentionReceipt | undefined>>;
 }) {
   const [filter, setFilter] = useState("all");
-  const [preview, setPreview] = useState<DecisionRef | null>(null);
+  const [preview, setPreview] = useState<{
+    id: string;
+    revision: string;
+    title: string;
+    confirmLabel: string;
+  } | null>(null);
   const visible = items.filter(
     (item) =>
       filter === "all" ||
@@ -65,9 +70,9 @@ export function AttentionInbox({
       ? receipt
       : undefined;
   }
-  const reviewed = !loading && items.find((item) => item.id === preview?.id);
-  const decision =
-    reviewed && reviewed.review?.revision === preview?.revision && reviewed.review
+  const reviewed = !loading ? items.find((item) => item.id === preview?.id) : undefined;
+  const decision = preview
+    ? reviewed?.review && onReview
       ? {
           ...reviewed.review,
           id: reviewed.id,
@@ -77,11 +82,17 @@ export function AttentionInbox({
             receiptFor(reviewed)?.state !== "pending" &&
             receiptFor(reviewed)?.state !== "confirmed",
         }
-      : null;
-  const canShowPreview = Boolean(decision && onReview);
-  if (preview && !canShowPreview) {
-    setPreview(null);
-  }
+      : {
+          id: preview.id,
+          revision: `${preview.revision}:withdrawn`,
+          title: preview.title,
+          consequence: !onReview
+            ? "Review is no longer permitted."
+            : "This item is no longer available for review.",
+          confirmLabel: preview.confirmLabel,
+          available: false,
+        }
+    : null;
   function renderList(tabId: string) {
     const filtered = items.filter(
       (item) =>
@@ -145,7 +156,14 @@ export function AttentionInbox({
                     size="compact"
                     aria-label={`Review ${item.title}`}
                     onClick={() => {
-                      if (item.review) setPreview({ id: item.id, revision: item.review.revision });
+                      if (item.review) {
+                        setPreview({
+                          id: item.id,
+                          revision: item.review.revision,
+                          title: item.title,
+                          confirmLabel: item.review.confirmLabel,
+                        });
+                      }
                     }}
                   >
                     Review
@@ -173,7 +191,11 @@ export function AttentionInbox({
       <Stack gap={12}>
         <ListHeader
           title="Attention"
-          action={!loading && <Badge>{`${visible.length} items`}</Badge>}
+          action={
+            !loading && (
+              <Badge>{`${visible.length} ${visible.length === 1 ? "item" : "items"}`}</Badge>
+            )
+          }
         />
         <Tabs
           label="Filter attention"
@@ -186,14 +208,14 @@ export function AttentionInbox({
             panel: renderList(entry.id),
           }))}
         />
-        {decision && onReview && (
+        {decision && (
           <ConfirmDialog
             decision={decision}
             open
             onOpenChange={(open) => {
               if (!open) setPreview(null);
             }}
-            onConfirm={onReview}
+            onConfirm={(original) => onReview?.(original)}
           />
         )}
       </Stack>

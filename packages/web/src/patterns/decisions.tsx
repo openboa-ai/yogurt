@@ -7,7 +7,7 @@ import {
   AlertDialogTitle,
   AlertDialog as SDKAlertDialog,
 } from "@ui-sdk/react/alert-dialog";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button, ButtonGroup, CopyButton } from "../controls/actions.js";
 import {
   KineticGlyph,
@@ -45,6 +45,57 @@ function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
   );
 }
 
+function formatConfirmError(error: unknown): string {
+  return error instanceof Error && error.message.trim()
+    ? error.message
+    : "Action failed. Review state and retry.";
+}
+
+function ConfirmDialogSubmit({
+  decision,
+  useHold,
+  holdDurationMs,
+  changed,
+  pending,
+  busy,
+  onConfirm,
+}: {
+  decision: Decision;
+  useHold: boolean;
+  holdDurationMs: number;
+  changed: boolean;
+  pending: boolean;
+  busy: boolean;
+  onConfirm: () => Promise<void> | void;
+}) {
+  if (useHold) {
+    return (
+      <HoldButton
+        label={decision.confirmLabel}
+        holdingLabel="Keep holding to confirm"
+        pendingLabel="Executing…"
+        variant="bayer"
+        durationMs={holdDurationMs}
+        tone={decision.destructive ? "danger" : "brand"}
+        disabled={!decision.available || changed || pending}
+        onConfirm={onConfirm}
+      />
+    );
+  }
+  return (
+    <Button
+      tone={decision.destructive ? "danger" : "brand"}
+      pending={busy}
+      disabled={!decision.available || changed}
+      onClick={() => {
+        void onConfirm();
+      }}
+    >
+      {decision.confirmLabel}
+    </Button>
+  );
+}
+
 export function ConfirmDialog({
   decision,
   open,
@@ -70,13 +121,31 @@ export function ConfirmDialog({
 }) {
   const sent = useRef(false);
   const prevPending = useRef(pending);
-  const opened = useRef<DecisionRef | null>(null);
+  const mountedRef = useRef(true);
+  const sessionRef = useRef(0);
+  const [opened, setOpened] = useState<DecisionRef | null>(() =>
+    open ? { id: decision.id, revision: decision.revision } : null,
+  );
+  const [submitting, setSubmitting] = useState(false);
+  const [commitError, setCommitError] = useState<string | null>(null);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      sessionRef.current += 1;
+    };
+  }, []);
+
   useEffect(() => {
     if (!open) {
-      opened.current = null;
+      sessionRef.current += 1;
+      setOpened(null);
+      setSubmitting(false);
+      setCommitError(null);
       sent.current = false;
-    } else if (!opened.current) {
-      opened.current = { id: decision.id, revision: decision.revision };
+    } else {
+      setOpened((current) => current ?? { id: decision.id, revision: decision.revision });
     }
   }, [open, decision.id, decision.revision]);
 
@@ -88,46 +157,66 @@ export function ConfirmDialog({
   }, [autoClose, pending]);
 
   const changed =
-    opened.current &&
-    (opened.current.id !== decision.id || opened.current.revision !== decision.revision);
+    opened !== null && (opened.id !== decision.id || opened.revision !== decision.revision);
   const useHold =
     commitment === "hold" ||
     (commitment === undefined && decision.reversibility === "irreversible");
+  const busy = pending || submitting;
 
   function executeConfirm(): Promise<void> | void {
     if (
-      pending ||
+      busy ||
       sent.current ||
       !decision.available ||
-      !opened.current ||
-      opened.current.id !== decision.id ||
-      opened.current.revision !== decision.revision
+      !opened ||
+      opened.id !== decision.id ||
+      opened.revision !== decision.revision
     ) {
       return;
     }
     sent.current = true;
-    if (autoClose) onOpenChange(false);
+    setCommitError(null);
+    const snapshot = { ...opened };
+    const attemptSession = sessionRef.current;
+    const isCurrentAttempt = () => mountedRef.current && sessionRef.current === attemptSession;
     try {
-      const result = onConfirm({ ...opened.current });
+      const result = onConfirm(snapshot);
       if (isPromiseLike(result)) {
+        setSubmitting(true);
         return Promise.resolve(result).then(
           () => {
-            if (!autoClose) sent.current = false;
+            if (!isCurrentAttempt()) return;
+            setSubmitting(false);
+            if (autoClose) onOpenChange(false);
+            else sent.current = false;
           },
           (error: unknown) => {
-            if (!autoClose) sent.current = false;
-            throw error;
+            if (isCurrentAttempt()) {
+              setSubmitting(false);
+              sent.current = false;
+              if (!useHold) setCommitError(formatConfirmError(error));
+            }
+            if (useHold) throw error;
           },
         );
       }
+      if (autoClose) onOpenChange(false);
     } catch (error) {
-      if (!autoClose) sent.current = false;
-      throw error;
+      sent.current = false;
+      setSubmitting(false);
+      if (useHold) throw error;
+      setCommitError(formatConfirmError(error));
     }
   }
 
   return (
-    <SDKAlertDialog open={open} onOpenChange={onOpenChange}>
+    <SDKAlertDialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen && busy) return;
+        onOpenChange(nextOpen);
+      }}
+    >
       <AlertDialogBackdrop className="yg-dialog-backdrop" />
       <AlertDialogContent
         className="yg-dialog yg-alert-dialog"
@@ -150,37 +239,26 @@ export function ConfirmDialog({
               This decision changed. Close and review it again.
             </p>
           )}
+          {commitError && !useHold && (
+            <p className="yg-error" role="alert">
+              {commitError}
+            </p>
+          )}
           <ButtonGroup label="Decision" justify="end">
-            <AlertDialogClose render={<Button emphasis="quiet" disabled={pending} />}>
+            <AlertDialogClose render={<Button emphasis="quiet" disabled={busy} />}>
               {words["action.cancel"]}
             </AlertDialogClose>
-            {confirmAction ??
-              (useHold ? (
-                <HoldButton
-                  label={decision.confirmLabel}
-                  holdingLabel="Keep holding to confirm"
-                  pendingLabel="Executing…"
-                  variant="bayer"
-                  durationMs={holdDurationMs}
-                  tone={decision.destructive ? "danger" : "brand"}
-                  disabled={!decision.available || !!changed || pending}
-                  onConfirm={executeConfirm}
-                />
-              ) : (
-                <Button
-                  tone={decision.destructive ? "danger" : "brand"}
-                  pending={pending}
-                  disabled={!decision.available || !!changed}
-                  onClick={() => {
-                    const result = executeConfirm();
-                    if (isPromiseLike(result)) {
-                      void Promise.resolve(result).catch(() => undefined);
-                    }
-                  }}
-                >
-                  {decision.confirmLabel}
-                </Button>
-              ))}
+            {confirmAction ?? (
+              <ConfirmDialogSubmit
+                decision={decision}
+                useHold={useHold}
+                holdDurationMs={holdDurationMs}
+                changed={changed}
+                pending={pending}
+                busy={busy}
+                onConfirm={executeConfirm}
+              />
+            )}
           </ButtonGroup>
         </Stack>
       </AlertDialogContent>
@@ -276,16 +354,20 @@ export function Receipt({
           }
           tone="stale"
           retryLabel={words["action.lookup-original"]}
+          pending={pending}
           onRetry={onLookup ? () => onLookup(record.id) : undefined}
         />
       )}
-      {onLookup && record.state !== "unknown" && !record.unavailable && (
-        <div>
-          <Button emphasis="soft" pending={pending} onClick={() => onLookup(record.id)}>
-            {words["action.lookup-original"]}
-          </Button>
-        </div>
-      )}
+      {onLookup &&
+        record.state !== "unknown" &&
+        record.state !== "confirmed" &&
+        !record.unavailable && (
+          <div>
+            <Button emphasis="soft" pending={pending} onClick={() => onLookup(record.id)}>
+              {words["action.lookup-original"]}
+            </Button>
+          </div>
+        )}
     </Stack>
   );
 }

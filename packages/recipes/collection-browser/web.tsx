@@ -38,7 +38,10 @@ export function CollectionBrowser({
   return (
     <Card className="yg-collection-browser" density="regular">
       <Stack gap={10}>
-        <ListHeader title={title} action={<Badge>{`${shown.length} views`}</Badge>} />
+        <ListHeader
+          title={title}
+          action={<Badge>{`${shown.length} ${shown.length === 1 ? "view" : "views"}`}</Badge>}
+        />
         <FilterBar
           label="Find a view"
           placeholder="Find a view"

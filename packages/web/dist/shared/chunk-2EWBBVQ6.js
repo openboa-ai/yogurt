@@ -280,6 +280,8 @@ function HonestRealityTray({
   tone = "unavailable",
   retryLabel = "Retry",
   onRetry,
+  pending = false,
+  disabled = false,
   className
 }) {
   const glyphTone = tone === "stale" ? "warning" : "danger";
@@ -297,13 +299,23 @@ function HonestRealityTray({
       ] }),
       /* @__PURE__ */ jsx("div", { className: "yg-reality-reason", children: reason })
     ] }),
-    onRetry && /* @__PURE__ */ jsx("div", { className: "yg-reality-action", children: /* @__PURE__ */ jsxs(Button, { emphasis: "soft", size: "compact", onClick: onRetry, children: [
-      retryLabel,
-      /* @__PURE__ */ jsxs("span", { "aria-hidden": "true", children: [
-        " ",
-        "\u2197"
-      ] })
-    ] }) })
+    onRetry && /* @__PURE__ */ jsx("div", { className: "yg-reality-action", children: /* @__PURE__ */ jsxs(
+      Button,
+      {
+        emphasis: "soft",
+        size: "compact",
+        pending,
+        disabled,
+        onClick: onRetry,
+        children: [
+          retryLabel,
+          /* @__PURE__ */ jsxs("span", { "aria-hidden": "true", children: [
+            " ",
+            "\u2197"
+          ] })
+        ]
+      }
+    ) })
   ] });
 }
 

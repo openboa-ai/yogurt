@@ -285,8 +285,16 @@ function BriefEvidence({ decision, onDecision, files, onOpenFile }: WorkDetailPr
   );
 }
 
-function ObservationReview({ item, review, setReview, files, onOpenFile }: WorkDetailProps) {
+function ObservationReview({
+  item,
+  decision,
+  review,
+  setReview,
+  files,
+  onOpenFile,
+}: WorkDetailProps) {
   const log = files.find((file) => file.id === "log");
+  const gateState: GateState = decision?.state ?? "pending";
   return (
     <Y.Stack className="studio-panel" gap={16}>
       <Y.Stack gap={6}>
@@ -323,7 +331,7 @@ function ObservationReview({ item, review, setReview, files, onOpenFile }: WorkD
       {log ? (
         <>
           <div className="studio-register">
-            <StationReadings state="pending" />
+            <StationReadings state={gateState} />
           </div>
           <Y.Inline className="studio-split" align="center" gap={8}>
             <Y.Button size="compact" emphasis="quiet" onClick={() => onOpenFile(log.id)}>

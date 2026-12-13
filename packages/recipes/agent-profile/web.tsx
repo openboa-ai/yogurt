@@ -7,6 +7,8 @@ import {
   Card,
   FieldError,
   FieldGroup,
+  LIVING_CULTURE_FORMS,
+  LIVING_CULTURE_PIGMENTS,
   type Option,
   Select,
   Stack,
@@ -14,6 +16,17 @@ import {
   TextField,
 } from "@openboa/yogurt";
 import { useId } from "react";
+
+function formatTokenLabel(token: string): string {
+  return token ? `${token.slice(0, 1).toUpperCase()}${token.slice(1)}` : token;
+}
+
+const LIVING_CULTURE_OPTIONS: Option[] = LIVING_CULTURE_FORMS.flatMap((form) =>
+  LIVING_CULTURE_PIGMENTS.map((pigment) => ({
+    id: `${form}-${pigment}`,
+    label: `${formatTokenLabel(form)} · ${formatTokenLabel(pigment)}`,
+  })),
+);
 
 export interface AgentProfileDraft {
   name: string;
@@ -98,16 +111,12 @@ export function AgentProfile({
               label="Living culture"
               value={draft.appearance}
               disabled={pending}
-              options={[
-                { id: "arch-sage", label: "Arch · Sage" },
-                { id: "pear-ochre", label: "Pear · Ochre" },
-                { id: "dome-coral", label: "Dome · Coral" },
-                { id: "drop-teal", label: "Drop · Teal" },
-                { id: "mound-violet", label: "Mound · Violet" },
-                { id: "puff-sky", label: "Puff · Sky" },
-                { id: "cloud-rose", label: "Cloud · Rose" },
-                { id: "sprout-moss", label: "Sprout · Moss" },
-              ]}
+              options={
+                LIVING_CULTURE_OPTIONS.some((entry) => entry.id === draft.appearance) ||
+                !draft.appearance
+                  ? LIVING_CULTURE_OPTIONS
+                  : [{ id: draft.appearance, label: draft.appearance }, ...LIVING_CULTURE_OPTIONS]
+              }
               onValueChange={(appearance) => {
                 if (appearance) onChange({ ...draft, appearance });
               }}
