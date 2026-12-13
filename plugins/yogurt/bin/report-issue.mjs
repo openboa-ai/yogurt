@@ -1,10 +1,14 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { readFileSync, realpathSync } from "node:fs";
+import { lstatSync, readFileSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { isAbsolute, join, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { issueLedger, requirePrivatePath } from "./issue-ledger.mjs";
+
+const MAX_STDIN_BYTES = 256 * 1024;
+const MAX_ISSUE_PAGES = 10;
+const ISSUES_PER_PAGE = 100;
 
 const repositoryName = /^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_.-]+$/;
 const fields = {
@@ -63,10 +67,20 @@ export async function reportIssue({ project, report: input, readPolicy, connecto
   const root = realpathSync(project);
   const report = form(input);
   let routes;
+  const configFile = join(root, "yogurt.config.json");
+  let configStat = null;
   try {
-    routes = json(join(root, "yogurt.config.json")).issueRouting;
+    configStat = lstatSync(configFile);
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
+  }
+  if (configStat) {
+    const configPath = realpathSync(configFile);
+    const rel = relative(root, configPath);
+    if (rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel)) {
+      throw Error("yogurt.config.json escapes the project root.");
+    }
+    routes = json(configPath).issueRouting;
   }
   const target = report.owner === "undetermined" ? null : routes?.[report.owner];
   const validTarget = typeof target === "string" && repositoryName.test(target) &&
@@ -172,6 +186,43 @@ export async function reportIssue({ project, report: input, readPolicy, connecto
   }
 }
 
+export async function readStdinJson(stream = process.stdin, maxBytes = MAX_STDIN_BYTES) {
+  const chunks = [];
+  let total = 0;
+  for await (const raw of stream) {
+    const chunk = Buffer.isBuffer(raw) ? raw : Buffer.from(raw);
+    total += chunk.length;
+    if (total > maxBytes) {
+      stream.destroy?.();
+      throw Error(`Report input exceeds ${maxBytes} byte limit.`);
+    }
+    chunks.push(chunk);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+}
+
+export function listBoundedIssues(
+  fetchPage,
+  target,
+  { maxPages = MAX_ISSUE_PAGES, perPage = ISSUES_PER_PAGE } = {},
+) {
+  const all = [];
+  for (let page = 1; page <= maxPages; page++) {
+    const batch = fetchPage(`repos/${target}/issues?state=all&per_page=${perPage}&page=${page}`);
+    if (!Array.isArray(batch)) throw Error("GitHub returned an invalid issues response.");
+    all.push(...batch.filter((issue) => !issue.pull_request));
+    if (batch.length < perPage) return all;
+  }
+  const probe = fetchPage(
+    `repos/${target}/issues?state=all&per_page=1&page=${maxPages * perPage + 1}`,
+  );
+  if (!Array.isArray(probe)) throw Error("GitHub returned an invalid issues response.");
+  if (probe.length === 0) return all;
+  throw Error(
+    `Repository ${target} exceeds bounded issue reconciliation window (${maxPages * perPage} entries).`,
+  );
+}
+
 function github() {
   function api(method, path, body, extra = []) {
     const args = ["api", "--hostname", "github.com", "--method", method, path, ...extra];
@@ -194,8 +245,7 @@ function github() {
   return {
     actor: () => api("GET", "user").login,
     repository: target => api("GET", "repos/" + target),
-    issues: target => api("GET", `repos/${target}/issues?state=all&per_page=100`, undefined, ["--paginate", "--slurp"])
-      .flat().filter(issue => !issue.pull_request),
+    issues: target => listBoundedIssues(path => api("GET", path), target),
     create: (target, body) => api("POST", `repos/${target}/issues`, body),
   };
 }
@@ -207,7 +257,7 @@ if (process.argv[1] && pathToFileURL(realpathSync(process.argv[1])).href === imp
     const host = join(realpathSync(homedir()), ".config", "openboa", "yogurt");
     console.log(JSON.stringify(await reportIssue({
       project,
-      report: json(0),
+      report: await readStdinJson(),
       connector: github(),
       openLedger: () => issueLedger(join(host, "issue-ledger")),
       readPolicy() {
