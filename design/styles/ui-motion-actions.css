@@ -200,8 +200,8 @@
     --yg-count: var(--yg-progress-segments, 1);
     --yg-position: calc(var(--yg-leading) * var(--yg-count) - var(--yg-progress-index, 0));
     --yg-distance: calc((var(--yg-leading) - var(--yg-trailing)) * var(--yg-count));
-    /* Keep measurement independent of mask support. Cap the moving band at
-       the width of the pending band, centered on the reported transition. */
+    /* Cap the moving edge around the reported transition. Keep the
+       measurement independent of mask support. */
     --yg-unit: calc(100% + var(--yg-progress-gap, 0px));
     --yg-half-band: calc(8 * var(--yg-progress-cell));
     --yg-mid: calc((var(--yg-position) - var(--yg-distance) / 2) * var(--yg-unit));
@@ -229,12 +229,13 @@
   .yg-progress progress:not([value]) + .yg-progress-track > span,
   .yg-progress progress:not([value]) + .yg-progress-segments {
     mask: var(--yg-bayer-band) center / auto calc(4 * var(--yg-progress-cell)) no-repeat;
-    animation: yg-progress-sweep calc(2 * var(--yg-busy)) var(--yg-control-settle) infinite alternate;
+    animation: yg-progress-sweep calc(2 * var(--yg-busy)) linear infinite;
   }
   /* Mask the actual segments so the moving band never paints their gaps.
      Keep a faint impression of the track beneath the band. */
   .yg-progress progress:not([value]) + .yg-progress-segments {
-    mask-image: var(--yg-bayer-band), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3Crect width='1' height='1' opacity='.08'/%3E%3C/svg%3E");
+    --yg-pending-rest: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3Crect width='1' height='1' opacity='.08'/%3E%3C/svg%3E");
+    mask-image: var(--yg-bayer-band), var(--yg-pending-rest);
     mask-size: auto calc(4 * var(--yg-progress-cell)), 100% 100%;
   }
 
@@ -301,9 +302,42 @@
   @media (prefers-reduced-motion: no-preference) {
     .yg-progress progress:not([value]) + .yg-progress-track > span,
     .yg-progress progress:not([value]) + .yg-progress-segments {
-      mask-position: calc(100% * var(--yg-progress-front)) center;
-      @supports (mask-position: round(nearest, 50%, 1px) center) {
-        mask-position: round(nearest, 100% * var(--yg-progress-front), 4 * var(--yg-progress-cell)) center;
+      --yg-band: calc(16 * var(--yg-progress-cell));
+      mask-position: calc((100% + 2 * var(--yg-band)) * var(--yg-progress-front) - var(--yg-band)) center, center;
+    }
+    @supports (width: mod(1cqi, 1px)) and (mask-position: round(down, 50%, 1px) center) {
+      /* Measure inside the track so shrink-to-fit labels keep their width. */
+      .yg-progress progress:not([value]) + .yg-progress-segments {
+        container-type: inline-size;
+        mask: none;
+      }
+      .yg-progress progress:not([value]) + .yg-progress-track > span,
+      .yg-progress progress:not([value]) + .yg-progress-segments > .yg-progress-segment {
+        /* A whole-tile period joins the ends without changing Bayer phase. */
+        --yg-tile: calc(4 * var(--yg-progress-cell));
+        --yg-period: max(8 * var(--yg-tile), round(up, 100cqi, var(--yg-tile)));
+        --yg-x: round(down, var(--yg-period) * var(--yg-progress-front), var(--yg-progress-cell));
+        --yg-y: calc(-4 * mod(var(--yg-x), var(--yg-tile)));
+        --yg-local: calc(var(--yg-x) - var(--yg-segment-offset, 0px));
+        --yg-frame: auto calc(4 * var(--yg-tile));
+        /* Place both ends explicitly. Repeating a mask inside a fractional
+           grid track can resample a cell as it crosses a segment gap. */
+        mask-image: var(--yg-pending-wave), var(--yg-pending-wave);
+        mask-size: var(--yg-frame), var(--yg-frame), 100% 100%;
+        mask-position: var(--yg-local) var(--yg-y), calc(var(--yg-local) - var(--yg-period)) var(--yg-y), center;
+        mask-repeat: no-repeat;
+      }
+      .yg-progress progress:not([value]) + .yg-progress-segments > .yg-progress-segment {
+        --yg-stride: calc((100cqi + var(--yg-progress-cell)) / var(--yg-progress-segments));
+        /* Keep the painted grid and the mask on the same pixels. Derive
+           both edges from the track so rounding cannot accumulate. */
+        --yg-start: calc(var(--yg-progress-index) * var(--yg-stride));
+        --yg-segment-offset: round(nearest, var(--yg-start), 1px);
+        --yg-end: round(nearest, var(--yg-start) + var(--yg-stride), 1px);
+        position: relative;
+        inset-inline-start: calc(var(--yg-segment-offset) - var(--yg-start));
+        inline-size: max(0px, var(--yg-end) - var(--yg-segment-offset) - var(--yg-progress-cell));
+        mask-image: var(--yg-pending-wave), var(--yg-pending-wave), var(--yg-pending-rest);
       }
     }
     .yg-progress progress[value] + :is(.yg-progress-track, .yg-progress-segments) {

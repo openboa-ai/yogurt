@@ -27,6 +27,24 @@ function edgeMask(axis, steps) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
+// Four phases share a fixed screen-space lattice. A passing crest adds
+// cells quickly and releases them over a longer trail in reading order.
+function pendingWave() {
+  let path = "";
+  for (let phase = 0; phase < 4; phase++) {
+    for (let x = 0; x < 32; x++) {
+      const coverage = Math.min(((x + 0.5) / 24) ** 2, (31.5 - x) / 8);
+      for (let row = 0; row < 4; row++) {
+        if (bayerThreshold(row, x + phase) < coverage) {
+          path += `M${x} ${4 * phase + row}h1v1h-1Z`;
+        }
+      }
+    }
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 16" preserveAspectRatio="xMinYMin meet"><path d="${path}" shape-rendering="crispEdges"/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
 // Uneven cuts preserve the full 4×4 order on a two-cell-high bar. Equal
 // quarters collapse to a repeating 2×2 checker. The last layer is solid.
 function progressMasks(cell) {
@@ -99,6 +117,7 @@ function webTokens(ui, types, palette, brand) {
     `    --yg-panel-edge: ${edgeMask("block", 6)};`,
     `    --yg-bayer-band: ${edgeMask("band", 16)};`,
     `    --yg-bayer-line: ${edgeMask("wave", 64)};`,
+    `    --yg-pending-wave: ${pendingWave()};`,
     `    --yg-progress-ranks: ${progressMasks(ui.motionCell.detail)};`,
   ];
 

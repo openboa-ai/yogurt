@@ -51,73 +51,73 @@ const bundle = buildSync({
 
 async function checkProgressHandoff(page, direction, reduced) {
   await page.emulateMedia({ reducedMotion: reduced ? "reduce" : "no-preference" });
-  const result = await page
-    .locator('#navigation-feedback-fixture [data-layout="handoff"]')
-    .evaluate((root, dir) => {
-      root.dir = dir;
-      const edge = dir === "rtl" ? "right" : "left";
-      const native = [...root.querySelectorAll("progress")];
-      const values = () => native.map((node) => node.isConnected && node.getAttribute("value"));
-      const animations = () => root.getAnimations({ subtree: true });
-      const update = (value) => {
-        const button = root.querySelector("button");
-        button.value = String(value);
-        button.click();
-      };
-      const pending = values();
-      const sweeping = animations().length;
-      // Read the first committed frame before a stale full-width fill could shrink away.
-      update(25);
-      const track = root.querySelector(".yg-progress-track");
-      const fill = () => track.firstElementChild.getBoundingClientRect();
-      const bounds = track.getBoundingClientRect();
-      const cells = [...root.querySelectorAll(".yg-progress-segment")];
-      // Each character represents one cell in reading order. Only its foreground counts.
-      const paint = () => ({
-        fraction:
-          Number(getComputedStyle(track.firstElementChild).opacity) > 0
-            ? fill().width / bounds.width
-            : 0,
-        cells: cells
-          .map((cell) => {
-            const ink = getComputedStyle(cell, "::before");
-            const width = Number.parseFloat(ink.width);
-            if (Number(getComputedStyle(cell).opacity) * Number(ink.opacity) === 0 || !width)
-              return ".";
-            return width < cell.getBoundingClientRect().width - 0.1 ? "+" : "#";
-          })
-          .join(""),
-      });
-      const entry = {
-        values: values(),
-        ...paint(),
-        aligned: [fill(), cells[0].getBoundingClientRect()].every(
-          (rect) => Math.abs(rect[edge] - bounds[edge]) < 1,
-        ),
-      };
-      for (const animation of animations()) animation.finish();
-      const seek = (progress) => {
-        const active = animations();
-        const end = Math.max(0, ...active.map((a) => a.effect.getComputedTiming().endTime));
-        for (const a of active) a.currentTime = end * progress;
-        return paint();
-      };
-      const move = (value) => {
-        update(value);
-        const start = paint();
-        const first = seek(0.05);
-        const early = seek(0.25);
-        const late = seek(0.75);
-        const last = seek(0.99);
-        for (const a of animations()) a.finish();
-        return { value, values: values(), start, first, early, late, last, end: paint() };
-      };
-      const moves = [50, 25, 0, 100, 0].map(move);
-      update(100);
-      const interrupted = seek(0.5);
-      moves.push(move(0));
-      return { pending, sweeping, entry, moves, interrupted };
-    }, direction);
+  const fixture = page.locator('#navigation-feedback-fixture [data-layout="handoff"]');
+  if (!reduced) await checkPendingWave(fixture, direction);
+  const result = await fixture.evaluate((root, dir) => {
+    root.dir = dir;
+    const edge = dir === "rtl" ? "right" : "left";
+    const native = [...root.querySelectorAll("progress")];
+    const values = () => native.map((node) => node.isConnected && node.getAttribute("value"));
+    const animations = () => root.getAnimations({ subtree: true });
+    const update = (value) => {
+      const button = root.querySelector("button");
+      button.value = String(value);
+      button.click();
+    };
+    const pending = values();
+    const sweeping = animations().length;
+    // Read the first committed frame before a stale full-width fill could shrink away.
+    update(25);
+    const track = root.querySelector(".yg-progress-track");
+    const fill = () => track.firstElementChild.getBoundingClientRect();
+    const bounds = track.getBoundingClientRect();
+    const cells = [...root.querySelectorAll(".yg-progress-segment")];
+    // Each character represents one cell in reading order. Only its foreground counts.
+    const paint = () => ({
+      fraction:
+        Number(getComputedStyle(track.firstElementChild).opacity) > 0
+          ? fill().width / bounds.width
+          : 0,
+      cells: cells
+        .map((cell) => {
+          const ink = getComputedStyle(cell, "::before");
+          const width = Number.parseFloat(ink.width);
+          if (Number(getComputedStyle(cell).opacity) * Number(ink.opacity) === 0 || !width)
+            return ".";
+          return width < cell.getBoundingClientRect().width - 0.1 ? "+" : "#";
+        })
+        .join(""),
+    });
+    const entry = {
+      values: values(),
+      ...paint(),
+      aligned: [fill(), cells[0].getBoundingClientRect()].every(
+        (rect) => Math.abs(rect[edge] - bounds[edge]) < 1,
+      ),
+    };
+    for (const animation of animations()) animation.finish();
+    const seek = (progress) => {
+      const active = animations();
+      const end = Math.max(0, ...active.map((a) => a.effect.getComputedTiming().endTime));
+      for (const a of active) a.currentTime = end * progress;
+      return paint();
+    };
+    const move = (value) => {
+      update(value);
+      const start = paint();
+      const first = seek(0.05);
+      const early = seek(0.25);
+      const late = seek(0.75);
+      const last = seek(0.99);
+      for (const a of animations()) a.finish();
+      return { value, values: values(), start, first, early, late, last, end: paint() };
+    };
+    const moves = [50, 25, 0, 100, 0].map(move);
+    update(100);
+    const interrupted = seek(0.5);
+    moves.push(move(0));
+    return { pending, sweeping, entry, moves, interrupted };
+  }, direction);
   assert.deepEqual(result.pending, [null, null]);
   assert.equal(result.sweeping, reduced ? 0 : 2);
   assert.deepEqual(result.entry, {
@@ -164,7 +164,60 @@ async function checkProgressHandoff(page, direction, reduced) {
   assert.equal(backward.late.cells, "##+.....");
   assert(interrupted.fraction > 0.25 && interrupted.fraction < 0.75);
   assert.deepEqual(reversal.start, interrupted);
-  await checkProgressPixels(page.locator('#navigation-feedback-fixture [data-layout="handoff"]'));
+  await checkProgressPixels(fixture);
+}
+
+async function readProgressPixels(root) {
+  const png = await root.screenshot();
+  return root.evaluate(async (node, base64) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${base64}`;
+    await image.decode();
+    const ctx = new OffscreenCanvas(image.width, image.height).getContext("2d");
+    ctx.drawImage(image, 0, 0);
+    const top = Math.floor(node.getBoundingClientRect().top);
+    return [...node.querySelectorAll(".yg-progress-track, .yg-progress-segments")].map((track) => {
+      const { y, width, height } = track.getBoundingClientRect();
+      const { data } = ctx.getImageData(0, Math.round(y) - top, width, height);
+      const light = Array.from(
+        { length: width * height },
+        (_, i) => data[4 * i] + data[4 * i + 1] + data[4 * i + 2],
+      );
+      // Both ends can be empty while the task is pending.
+      const threshold = (Math.min(...light) + Math.max(...light)) / 2;
+      return light.map((p) => p > threshold);
+    });
+  }, png.toString("base64"));
+}
+
+async function checkPendingWave(root, direction) {
+  const width = await root.evaluate((node, dir) => {
+    node.dir = dir;
+    return node.clientWidth;
+  }, direction);
+  const sample = async (phase) => {
+    await root.evaluate((node, time) => {
+      for (const a of node.getAnimations({ subtree: true })) {
+        a.pause();
+        a.currentTime = a.effect.getComputedTiming().duration * time;
+      }
+    }, phase);
+    return readProgressPixels(root);
+  };
+  const start = await sample(0.25);
+  const next = await sample(0.26);
+  const wrap = await sample(0.88);
+  assert.deepEqual(await sample(1.25), start, "Each pass must follow the same reading direction");
+  const x = (i) => (direction === "rtl" ? width - 1 - (i % width) : i % width);
+  for (const [index, pixels] of start.entries()) {
+    // A passing crest lights cells ahead and releases them only behind.
+    const gained = pixels.flatMap((empty, i) => (empty && !next[index][i] ? [x(i)] : []));
+    const lost = pixels.flatMap((empty, i) => (!empty && next[index][i] ? [x(i)] : []));
+    assert(gained.length && lost.length && Math.max(...lost) < Math.min(...gained));
+    const edges = wrap[index].flatMap((empty, i) => (empty ? [] : [x(i)]));
+    assert(edges.some((p) => p < width / 4) && edges.some((p) => p > (3 * width) / 4));
+    assert(edges.every((p) => Math.abs(p / width - 0.5) > 0.25));
+  }
 }
 
 async function checkProgressPixels(root) {
@@ -183,27 +236,7 @@ async function checkProgressPixels(root) {
       },
       [value, progress],
     );
-    const png = await root.screenshot();
-    return root.evaluate(async (node, base64) => {
-      const image = new Image();
-      image.src = `data:image/png;base64,${base64}`;
-      await image.decode();
-      const ctx = new OffscreenCanvas(image.width, image.height).getContext("2d");
-      ctx.drawImage(image, 0, 0);
-      const top = Math.floor(node.getBoundingClientRect().top);
-      return [...node.querySelectorAll(".yg-progress-track, .yg-progress-segments")].map(
-        (track) => {
-          const { y, width, height } = track.getBoundingClientRect();
-          const { data } = ctx.getImageData(0, Math.round(y) - top, width, height);
-          const light = Array.from(
-            { length: width * height },
-            (_, i) => data[4 * i] + data[4 * i + 1] + data[4 * i + 2],
-          );
-          // Classify antialiased edges relative to the two ends of the same track.
-          return light.map((p) => p > (light[0] + light[width - 1]) / 2);
-        },
-      );
-    }, png.toString("base64"));
+    return readProgressPixels(root);
   };
   // The handoff sequence ends at zero. Both directions must light the same cells halfway.
   const forward = await sample(100, 0.5);
