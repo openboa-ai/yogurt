@@ -7,6 +7,7 @@ import {
   EmptyResult,
   ExecutionTimeline,
   Heading,
+  HonestRealityTray,
   List,
   ListRow,
   Skeleton,
@@ -44,10 +45,11 @@ export interface RunRecord {
 }
 
 function mapTraceState(state?: TraceEvent["state"]): ToolStepState {
+  if (state === "complete") return "done";
   if (state === "working") return "running";
   if (state === "failed") return "failed";
-  if (state === "flagged") return "cancelled";
-  return "done";
+  if (state === "flagged") return "flagged";
+  return "unknown";
 }
 
 function toToolSteps(steps: readonly TraceEvent[]): ToolStepRecord[] {
@@ -103,18 +105,35 @@ function RunHistoryCard({
   );
 }
 
-function resolveRunStreamState(state: RunState): "live" | "disconnected" | "complete" {
+function resolveRunStreamState(state: RunState): "live" | "queued" | "halted" | "complete" {
   if (state === "running") return "live";
-  if (state === "blocked" || state === "failed") return "disconnected";
+  if (state === "queued") return "queued";
+  if (state === "blocked" || state === "failed") return "halted";
   return "complete";
 }
 
-function resolveUnavailableReason(state: RunState): string | undefined {
+function resolveRealityTitle(state: RunState): string | undefined {
+  if (state === "blocked") return "Run blocked at verification gate";
+  if (state === "failed") return "Run failed";
+  return undefined;
+}
+
+function resolveRealityTone(state: RunState): "stale" | "breach" | undefined {
+  if (state === "blocked") return "stale";
+  if (state === "failed") return "breach";
+  return undefined;
+}
+
+function resolveUnavailableReason(state: RunState, hasSteps: boolean): string | undefined {
   if (state === "blocked") {
-    return "Execution paused at a verification gate. Review findings before retrying.";
+    return hasSteps
+      ? "Execution paused at a verification gate. Review findings before retrying."
+      : "Execution paused at a verification gate before any steps were recorded.";
   }
   if (state === "failed") {
-    return "Run halted with an error. Inspect step stderr before retrying.";
+    return hasSteps
+      ? "Run halted with an error. Inspect step stderr before retrying."
+      : "Run failed before any steps were recorded.";
   }
   return undefined;
 }
@@ -201,14 +220,23 @@ function RunDetailCard({
         <span id={detailId} className="yg-sr-only">
           {run.title}
         </span>
-        {run.steps.length > 0 && (
+        {run.steps.length > 0 ? (
           <ExecutionTimeline
             label="Steps"
             steps={toToolSteps(run.steps)}
             streamState={resolveRunStreamState(run.state)}
-            unavailableReason={resolveUnavailableReason(run.state)}
-            onRetryStream={showRetry && onRetry && !run.pending ? () => onRetry(run.id) : undefined}
+            realityTitle={resolveRealityTitle(run.state)}
+            realityTone={resolveRealityTone(run.state)}
+            unavailableReason={resolveUnavailableReason(run.state, true)}
           />
+        ) : (
+          (run.state === "blocked" || run.state === "failed") && (
+            <HonestRealityTray
+              title={run.state === "blocked" ? "Run blocked at verification gate" : "Run failed"}
+              reason={resolveUnavailableReason(run.state, false) ?? ""}
+              tone={run.state === "blocked" ? "stale" : "breach"}
+            />
+          )
         )}
         {(run.result != null || renderResult) && (
           <Stack gap={4}>

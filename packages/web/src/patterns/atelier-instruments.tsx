@@ -397,6 +397,8 @@ export interface HonestRealityTrayProps {
   tone?: "unavailable" | "stale" | "breach";
   retryLabel?: string;
   onRetry?: () => void;
+  pending?: boolean;
+  disabled?: boolean;
   className?: string;
 }
 
@@ -407,6 +409,8 @@ export function HonestRealityTray({
   tone = "unavailable",
   retryLabel = "Retry",
   onRetry,
+  pending = false,
+  disabled = false,
   className,
 }: HonestRealityTrayProps) {
   const glyphTone = tone === "stale" ? "warning" : "danger";
@@ -428,7 +432,13 @@ export function HonestRealityTray({
       </div>
       {onRetry && (
         <div className="yg-reality-action">
-          <Button emphasis="soft" size="compact" onClick={onRetry}>
+          <Button
+            emphasis="soft"
+            size="compact"
+            pending={pending}
+            disabled={disabled}
+            onClick={onRetry}
+          >
             {retryLabel}
             <span aria-hidden="true"> {"\u2197"}</span>
           </Button>

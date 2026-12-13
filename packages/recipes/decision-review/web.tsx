@@ -12,8 +12,20 @@ import {
   type ReceiptRecord,
   RecordFacts,
   Status,
+  type Tone,
 } from "@openboa/yogurt";
 import { useState } from "react";
+
+const RESULT_TONES: Record<
+  "pending" | "held" | "approved" | "rejected" | "destructive",
+  Exclude<Tone, "accent">
+> = {
+  approved: "success",
+  held: "warning",
+  rejected: "danger",
+  pending: "neutral",
+  destructive: "danger",
+};
 
 export function DecisionReview({
   title,
@@ -22,6 +34,7 @@ export function DecisionReview({
   decision,
   onConfirm,
   onHold,
+  onLookup,
   pending = false,
   result,
   receipt,
@@ -33,6 +46,7 @@ export function DecisionReview({
   decision: Decision;
   onConfirm: (original: DecisionRef) => void;
   onHold?: () => void;
+  onLookup?: (originalId: string) => void;
   pending?: boolean;
   result?: string;
   receipt?: ReceiptRecord;
@@ -46,7 +60,7 @@ export function DecisionReview({
       title={title}
       className="yg-decision-card"
       data-state={cardState}
-      headerAction={result ? <Status tone="success">{result}</Status> : undefined}
+      headerAction={result ? <Status tone={RESULT_TONES[cardState]}>{result}</Status> : undefined}
       action={
         <ButtonGroup label="Decision actions" justify="end">
           {onHold && (
@@ -72,7 +86,7 @@ export function DecisionReview({
       }
     >
       <RecordFacts facts={facts} {...observation} />
-      {receipt && <Receipt record={receipt} pending={pending} />}
+      {receipt && <Receipt record={receipt} onLookup={onLookup} pending={pending} />}
       <ConfirmDialog
         decision={decision}
         open={open}

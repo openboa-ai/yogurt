@@ -43,7 +43,12 @@ export function ProjectAccess({
   project: { id: string; name: string };
   revision: string;
   members: readonly Member[];
-  onInvite?: (projectId: string, email: string, role: ProjectRole, revision: string) => void;
+  onInvite?: (
+    projectId: string,
+    email: string,
+    role: ProjectRole,
+    revision: string,
+  ) => void | Promise<void>;
   onChangeRole?: (projectId: string, memberId: string, role: ProjectRole, revision: string) => void;
   onRemove?: (projectId: string, memberId: string, revision: string) => void;
   pending?: boolean;
@@ -59,6 +64,37 @@ export function ProjectAccess({
 
 type AccessProps = Parameters<typeof ProjectAccess>[0];
 
+function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
+  return (
+    (typeof value === "object" || typeof value === "function") &&
+    value !== null &&
+    "then" in value &&
+    typeof value.then === "function"
+  );
+}
+
+function buildRemoveDecision(
+  review: { id: string; name: string; revision: string },
+  liveMember: Member | undefined,
+  revision: string,
+  hasRemove: boolean,
+  pending: boolean,
+) {
+  return {
+    id: review.id,
+    revision: liveMember && hasRemove ? revision : `${review.revision}:removed`,
+    title: `Remove ${liveMember?.name ?? review.name}?`,
+    consequence: !hasRemove
+      ? "Removing members is no longer permitted."
+      : liveMember
+        ? "They will lose access to this project."
+        : "This member is no longer in the access list.",
+    confirmLabel: "Remove access",
+    available: !pending && Boolean(liveMember && hasRemove),
+    destructive: true,
+  };
+}
+
 function AccessForm({
   project,
   revision,
@@ -71,13 +107,15 @@ function AccessForm({
 }: AccessProps) {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<ProjectRole>("view");
-  const [review, setReview] = useState<{ id: string; revision: string }>();
+  const [inviting, setInviting] = useState(false);
+  const invitingRef = useRef(false);
+  const [review, setReview] = useState<{ id: string; name: string; revision: string }>();
   const [copyFeedback, setCopyFeedback] = useState<{ id: string; state: "copied" | "failed" }>();
   const copyRequestSeq = useRef(0);
-  const member =
-    review?.revision === revision
-      ? members.find((item) => item.id === review.id && item.role !== "owner")
-      : undefined;
+  const liveMember = review
+    ? members.find((item) => item.id === review.id && item.role !== "owner")
+    : undefined;
+  const inviteBusy = Boolean(pending || inviting);
 
   async function copyMemberId(id: string) {
     const seq = ++copyRequestSeq.current;
@@ -113,9 +151,28 @@ function AccessForm({
             aria-label="Invite to project"
             onSubmit={(event) => {
               event.preventDefault();
-              if (!pending && email.trim()) {
-                onInvite(project.id, email.trim(), role, revision);
-                setEmail("");
+              const trimmed = email.trim();
+              if (inviteBusy || invitingRef.current || !trimmed) return;
+              invitingRef.current = true;
+              try {
+                const result = onInvite(project.id, trimmed, role, revision);
+                if (isPromiseLike(result)) {
+                  setInviting(true);
+                  void Promise.resolve(result)
+                    .then(() => {
+                      setEmail("");
+                    })
+                    .catch(() => undefined)
+                    .finally(() => {
+                      invitingRef.current = false;
+                      setInviting(false);
+                    });
+                } else {
+                  invitingRef.current = false;
+                  setEmail("");
+                }
+              } catch {
+                invitingRef.current = false;
               }
             }}
           >
@@ -126,7 +183,7 @@ function AccessForm({
                 placeholder="name@openboa.ai"
                 autoComplete="email"
                 required
-                disabled={pending}
+                disabled={inviteBusy}
                 value={email}
                 onChange={(event) => setEmail(event.currentTarget.value)}
               />
@@ -134,7 +191,7 @@ function AccessForm({
                 label="Role"
                 className="yg-access-role-select"
                 value={role}
-                disabled={pending}
+                disabled={inviteBusy}
                 options={roles}
                 onValueChange={(next) => {
                   const parsed = parseProjectRole(next);
@@ -145,7 +202,7 @@ function AccessForm({
                 type="submit"
                 emphasis="filled"
                 tone="brand"
-                pending={pending}
+                pending={inviteBusy}
                 pendingLabel="Inviting"
                 disabled={!email.trim()}
               >
@@ -200,7 +257,8 @@ function AccessForm({
                       triggerSize="compact"
                       onSelect={(actionId) => {
                         if (actionId === "copy-id") void copyMemberId(item.id);
-                        else if (actionId === "remove") setReview({ id: item.id, revision });
+                        else if (actionId === "remove")
+                          setReview({ id: item.id, name: item.name, revision });
                       }}
                       items={[
                         { id: "copy-id", label: "Copy member ID" },
@@ -230,25 +288,23 @@ function AccessForm({
             Could not copy member ID ({copyFeedback.id}). Select it manually.
           </Status>
         )}
-        {member && onRemove && (
+        {review && (
           <ConfirmDialog
             open
             pending={pending}
             onOpenChange={(open) => {
               if (!open) setReview(undefined);
             }}
-            decision={{
-              id: member.id,
+            decision={buildRemoveDecision(
+              review,
+              liveMember,
               revision,
-              title: `Remove ${member.name}?`,
-              consequence: "They will lose access to this project.",
-              confirmLabel: "Remove access",
-              available: !pending,
-              destructive: true,
-            }}
-            onConfirm={() => {
-              if (pending) return;
-              onRemove(project.id, member.id, revision);
+              Boolean(onRemove),
+              Boolean(pending),
+            )}
+            onConfirm={(original) => {
+              if (pending || !liveMember || !onRemove) return;
+              onRemove(project.id, original.id, original.revision);
               setReview(undefined);
             }}
           />

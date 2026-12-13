@@ -40,7 +40,7 @@ export interface FleetStripProps {
     className?: string;
 }
 export declare function FleetStrip({ label, runs, budgetBreached, budgetSummary, selectedRunId, onSelectRun, footer, open, defaultOpen, onOpenChange, className, }: FleetStripProps): import("react/jsx-runtime").JSX.Element;
-export type ToolStepState = "queued" | "running" | "done" | "failed" | "cancelled";
+export type ToolStepState = "queued" | "running" | "done" | "failed" | "cancelled" | "flagged" | "unknown";
 export interface ToolArtifactRef {
     id: string;
     label: string;
@@ -70,13 +70,15 @@ export declare function ToolStep({ step, defaultOpen, onOpenArtifact, className,
 export interface ExecutionTimelineProps {
     label?: string;
     steps: readonly ToolStepRecord[];
-    streamState?: "live" | "complete" | "disconnected" | "unavailable";
+    streamState?: "live" | "complete" | "queued" | "halted" | "disconnected" | "unavailable";
     unavailableReason?: string;
+    realityTitle?: string;
+    realityTone?: "unavailable" | "stale" | "breach";
     onRetryStream?: () => void;
     onOpenArtifact?: (artifactId: string) => void;
     className?: string;
 }
-export declare function ExecutionTimeline({ label, steps, streamState, unavailableReason, onRetryStream, onOpenArtifact, className, }: ExecutionTimelineProps): import("react/jsx-runtime").JSX.Element;
+export declare function ExecutionTimeline({ label, steps, streamState, unavailableReason, realityTitle, realityTone, onRetryStream, onOpenArtifact, className, }: ExecutionTimelineProps): import("react/jsx-runtime").JSX.Element;
 export interface ContextScopeItem {
     id: string;
     label: string;

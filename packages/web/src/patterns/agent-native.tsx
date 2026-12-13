@@ -1,6 +1,6 @@
 "use client";
 import { PopoverContent, PopoverTrigger, Popover as SDKPopover } from "@ui-sdk/react/popover";
-import { type ReactNode, useId, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { Button, IconButton } from "../controls/actions.js";
 import {
   BinaryGate,
@@ -281,7 +281,14 @@ export function FleetStrip({
  * 3. ExecutionTimeline + ToolStep — Unified Verifiable Run Ledger (Moment 2)
  * ========================================================================== */
 
-export type ToolStepState = "queued" | "running" | "done" | "failed" | "cancelled";
+export type ToolStepState =
+  | "queued"
+  | "running"
+  | "done"
+  | "failed"
+  | "cancelled"
+  | "flagged"
+  | "unknown";
 
 export interface ToolArtifactRef {
   id: string;
@@ -314,6 +321,8 @@ const STEP_GLYPH: Record<
   done: { glyph: "equals", tone: "neutral", label: "Done" },
   failed: { glyph: "cross", tone: "danger", label: "Failed" },
   cancelled: { glyph: "minus", tone: "warning", label: "Cancelled" },
+  flagged: { glyph: "asterisk", tone: "warning", label: "Flagged" },
+  unknown: { glyph: "minus", tone: "neutral", label: "Unreported" },
 };
 
 function hasToolStepDetail(step: ToolStepRecord): boolean {
@@ -428,8 +437,10 @@ export function ToolStep({
 export interface ExecutionTimelineProps {
   label?: string;
   steps: readonly ToolStepRecord[];
-  streamState?: "live" | "complete" | "disconnected" | "unavailable";
+  streamState?: "live" | "complete" | "queued" | "halted" | "disconnected" | "unavailable";
   unavailableReason?: string;
+  realityTitle?: string;
+  realityTone?: "unavailable" | "stale" | "breach";
   onRetryStream?: () => void;
   onOpenArtifact?: (artifactId: string) => void;
   className?: string;
@@ -440,6 +451,8 @@ export function ExecutionTimeline({
   steps,
   streamState = "complete",
   unavailableReason,
+  realityTitle,
+  realityTone,
   onRetryStream,
   onOpenArtifact,
   className,
@@ -447,8 +460,23 @@ export function ExecutionTimeline({
   const headingId = useId();
   const completed = steps.filter((step) => step.state === "done").length;
   const failed = steps.filter((step) => step.state === "failed").length;
-  const counts = `${completed}/${steps.length} done${failed > 0 ? ` · ${failed} failed` : ""}`;
-  const showRealityTray = streamState === "disconnected" || streamState === "unavailable";
+  const flagged = steps.filter((step) => step.state === "flagged").length;
+  const unreported = steps.filter((step) => step.state === "unknown").length;
+  const countParts = [`${completed}/${steps.length} done`];
+  if (failed > 0) countParts.push(`${failed} failed`);
+  if (flagged > 0) countParts.push(`${flagged} flagged`);
+  if (unreported > 0) countParts.push(`${unreported} unreported`);
+  const counts = countParts.join(" · ");
+  const showRealityTray =
+    streamState === "disconnected" || streamState === "unavailable" || streamState === "halted";
+  const defaultTitle =
+    streamState === "disconnected"
+      ? "Telemetry stream disconnected"
+      : streamState === "halted"
+        ? "Execution halted"
+        : "Run unavailable";
+  const defaultTone =
+    streamState === "disconnected" ? "stale" : streamState === "halted" ? "breach" : "unavailable";
 
   return (
     <section
@@ -484,14 +512,12 @@ export function ExecutionTimeline({
       {showRealityTray && (
         <div className="yg-execution-timeline-reality">
           <HonestRealityTray
-            title={
-              streamState === "disconnected" ? "Telemetry stream disconnected" : "Run unavailable"
-            }
+            title={realityTitle ?? defaultTitle}
             reason={
               unavailableReason ??
               "Live execution events paused. Displayed steps reflect the last confirmed checkpoint."
             }
-            tone={streamState === "disconnected" ? "stale" : "unavailable"}
+            tone={realityTone ?? defaultTone}
             onRetry={onRetryStream}
           />
         </div>
@@ -778,7 +804,7 @@ function ApprovalFolioActions({
   return (
     <footer className="yg-approval-folio-actions">
       {onReject && (
-        <Button emphasis="quiet" disabled={busy} onClick={onReject}>
+        <Button emphasis="quiet" disabled={blocked} onClick={onReject}>
           {rejectLabel}
         </Button>
       )}
@@ -881,13 +907,15 @@ export function ApprovalFolio({
   className,
 }: ApprovalFolioProps) {
   const headingId = useId();
-  const [submitting, setSubmitting] = useState(false);
+  const [submittingKey, setSubmittingKey] = useState<string | null>(null);
   const [commitError, setCommitError] = useState<{ key: string; message: string } | null>(null);
   const commitmentKey = `${id}:${revision}`;
+  const activeKeyRef = useRef(commitmentKey);
+  activeKeyRef.current = commitmentKey;
   const visibleCommitError = commitError?.key === commitmentKey ? commitError.message : null;
   const risk = RISK_COPY[riskTier];
   const requiresHold = reversibility === "irreversible" || riskTier === "tier-3";
-  const busy = pending || submitting;
+  const busy = pending || submittingKey === commitmentKey;
   const blocked = stale || busy;
 
   async function handleCommit() {
@@ -896,14 +924,16 @@ export function ApprovalFolio({
     const targetRevision = revision;
     const targetKey = `${targetId}:${targetRevision}`;
     setCommitError(null);
-    setSubmitting(true);
+    setSubmittingKey(targetKey);
     try {
       await onApprove({ id: targetId, revision: targetRevision });
     } catch (error) {
       if (requiresHold) throw error;
-      setCommitError({ key: targetKey, message: formatApprovalError(error) });
+      if (activeKeyRef.current === targetKey) {
+        setCommitError({ key: targetKey, message: formatApprovalError(error) });
+      }
     } finally {
-      setSubmitting(false);
+      setSubmittingKey((current) => (current === targetKey ? null : current));
     }
   }
 

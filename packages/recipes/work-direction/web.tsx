@@ -55,15 +55,34 @@ export function WorkDirection({
   const context = useId();
   if (draft.objectId !== observed.objectId) {
     return (
-      <FieldError role="alert">
-        This edit belongs to another item. Return to that item to continue.
-      </FieldError>
+      <Card className="yg-direction">
+        <Stack gap={12}>
+          <FieldError role="alert">
+            This edit belongs to another item. Return to that item or discard this draft to
+            continue.
+          </FieldError>
+          <ButtonGroup label="Draft actions" justify="end">
+            <Button
+              type="button"
+              size="compact"
+              emphasis="quiet"
+              disabled={pending}
+              onClick={onDiscard}
+            >
+              Discard
+            </Button>
+          </ButtonGroup>
+        </Stack>
+      </Card>
     );
   }
   const stale = draft.revision !== observed.revision;
   const changed = draft.value !== observed.value;
   const previous = changed && !stale ? observed.value : "";
   const ready = !stale && !pending && draft.value.trim().length > 0 && changed;
+  const revisionCopy = stale
+    ? `Revision ${draft.revision} · current ${observed.revision}`
+    : `Revision ${draft.revision}`;
   return (
     <form
       aria-label={title}
@@ -76,9 +95,9 @@ export function WorkDirection({
         <Stack gap={12}>
           <div className="yg-direction-heading">
             <Text variant="label">{title}</Text>
-            <CausalShutter triggerKey={draft.revision}>
+            <CausalShutter triggerKey={revisionCopy}>
               <Text variant="meta" mono>
-                Revision {draft.revision}
+                {revisionCopy}
               </Text>
             </CausalShutter>
           </div>
@@ -89,13 +108,13 @@ export function WorkDirection({
               className="yg-direction-line"
               aria-describedby={context}
               value={draft.value}
-              readOnly={pending}
+              readOnly={pending || stale}
               onChange={(event) => onChange({ ...draft, value: event.target.value })}
               onKeyDown={(event) => {
                 if (event.key !== "Enter" || event.nativeEvent.isComposing || event.shiftKey)
                   return;
                 event.preventDefault();
-                event.currentTarget.form?.requestSubmit();
+                if (ready) event.currentTarget.form?.requestSubmit();
               }}
             />
             <CausalShutter triggerKey={previous}>
@@ -111,26 +130,28 @@ export function WorkDirection({
             </CausalShutter>
           </Stack>
           <div id={context}>
-            {stale ? (
-              <FieldError role="alert">
-                The original changed. Your draft is preserved. Discard it to review the current
-                version.
-              </FieldError>
-            ) : (
-              <Stack gap={6}>
-                <div className="yg-direction-row">
-                  <span aria-hidden="true">+</span>
-                  <DirectionCopy>{scope}</DirectionCopy>
-                </div>
-                {unchanged && (
-                  <div className="yg-direction-row" data-retained="">
-                    <span aria-hidden="true">=</span>
-                    <DirectionCopy>{unchanged}</DirectionCopy>
+            <Stack gap={6}>
+              {stale ? (
+                <FieldError role="alert">
+                  The original changed to revision {observed.revision}. Your draft is preserved.
+                  Discard it to review the current version.
+                </FieldError>
+              ) : (
+                <>
+                  <div className="yg-direction-row">
+                    <span aria-hidden="true">+</span>
+                    <DirectionCopy>{scope}</DirectionCopy>
                   </div>
-                )}
-                {error && <FieldError role="alert">{error}</FieldError>}
-              </Stack>
-            )}
+                  {unchanged && (
+                    <div className="yg-direction-row" data-retained="">
+                      <span aria-hidden="true">=</span>
+                      <DirectionCopy>{unchanged}</DirectionCopy>
+                    </div>
+                  )}
+                </>
+              )}
+              {error && <FieldError role="alert">{error}</FieldError>}
+            </Stack>
           </div>
           <ButtonGroup label="Draft actions" justify="end">
             <Button
