@@ -1,7 +1,7 @@
 "use client";
 import {
   ProvenanceBadge
-} from "../shared/chunk-SQVD22GK.js";
+} from "../shared/chunk-QCZID3MC.js";
 import "../shared/chunk-PXQ44OTE.js";
 import "../shared/chunk-OGHXKBS6.js";
 import "../shared/chunk-ZPAPWPNG.js";

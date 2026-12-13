@@ -886,6 +886,19 @@ function formatApprovalError(error: unknown): string {
     : "Approval failed. Review state and retry.";
 }
 
+function addOutstandingKey(keys: ReadonlySet<string>, key: string): ReadonlySet<string> {
+  const next = new Set(keys);
+  next.add(key);
+  return next;
+}
+
+function removeOutstandingKey(keys: ReadonlySet<string>, key: string): ReadonlySet<string> {
+  if (!keys.has(key)) return keys;
+  const next = new Set(keys);
+  next.delete(key);
+  return next;
+}
+
 export function ApprovalFolio({
   id,
   revision,
@@ -907,7 +920,8 @@ export function ApprovalFolio({
   className,
 }: ApprovalFolioProps) {
   const headingId = useId();
-  const [submittingKey, setSubmittingKey] = useState<string | null>(null);
+  const [submittingKeys, setSubmittingKeys] = useState<ReadonlySet<string>>(() => new Set());
+  const submittingKeysRef = useRef<Set<string>>(new Set());
   const [commitError, setCommitError] = useState<{ key: string; message: string } | null>(null);
   const commitmentKey = `${id}:${revision}`;
   const activeKeyRef = useRef(commitmentKey);
@@ -915,7 +929,7 @@ export function ApprovalFolio({
   const visibleCommitError = commitError?.key === commitmentKey ? commitError.message : null;
   const risk = RISK_COPY[riskTier];
   const requiresHold = reversibility === "irreversible" || riskTier === "tier-3";
-  const busy = pending || submittingKey === commitmentKey;
+  const busy = pending || submittingKeys.has(commitmentKey);
   const blocked = stale || busy;
 
   async function handleCommit() {
@@ -923,8 +937,10 @@ export function ApprovalFolio({
     const targetId = id;
     const targetRevision = revision;
     const targetKey = `${targetId}:${targetRevision}`;
+    if (submittingKeysRef.current.has(targetKey)) return;
+    submittingKeysRef.current.add(targetKey);
     setCommitError(null);
-    setSubmittingKey(targetKey);
+    setSubmittingKeys((current) => addOutstandingKey(current, targetKey));
     try {
       await onApprove({ id: targetId, revision: targetRevision });
     } catch (error) {
@@ -933,7 +949,8 @@ export function ApprovalFolio({
         setCommitError({ key: targetKey, message: formatApprovalError(error) });
       }
     } finally {
-      setSubmittingKey((current) => (current === targetKey ? null : current));
+      submittingKeysRef.current.delete(targetKey);
+      setSubmittingKeys((current) => removeOutstandingKey(current, targetKey));
     }
   }
 

@@ -622,6 +622,17 @@ function ApprovalFolioHeader({
 function formatApprovalError(error) {
   return error instanceof Error && error.message.trim() ? error.message : "Approval failed. Review state and retry.";
 }
+function addOutstandingKey(keys, key) {
+  const next = new Set(keys);
+  next.add(key);
+  return next;
+}
+function removeOutstandingKey(keys, key) {
+  if (!keys.has(key)) return keys;
+  const next = new Set(keys);
+  next.delete(key);
+  return next;
+}
 function ApprovalFolio({
   id,
   revision,
@@ -643,7 +654,8 @@ function ApprovalFolio({
   className
 }) {
   const headingId = useId();
-  const [submittingKey, setSubmittingKey] = useState(null);
+  const [submittingKeys, setSubmittingKeys] = useState(() => /* @__PURE__ */ new Set());
+  const submittingKeysRef = useRef(/* @__PURE__ */ new Set());
   const [commitError, setCommitError] = useState(null);
   const commitmentKey = `${id}:${revision}`;
   const activeKeyRef = useRef(commitmentKey);
@@ -651,15 +663,17 @@ function ApprovalFolio({
   const visibleCommitError = commitError?.key === commitmentKey ? commitError.message : null;
   const risk = RISK_COPY[riskTier];
   const requiresHold = reversibility === "irreversible" || riskTier === "tier-3";
-  const busy = pending || submittingKey === commitmentKey;
+  const busy = pending || submittingKeys.has(commitmentKey);
   const blocked = stale || busy;
   async function handleCommit() {
     if (blocked) return;
     const targetId = id;
     const targetRevision = revision;
     const targetKey = `${targetId}:${targetRevision}`;
+    if (submittingKeysRef.current.has(targetKey)) return;
+    submittingKeysRef.current.add(targetKey);
     setCommitError(null);
-    setSubmittingKey(targetKey);
+    setSubmittingKeys((current) => addOutstandingKey(current, targetKey));
     try {
       await onApprove({ id: targetId, revision: targetRevision });
     } catch (error) {
@@ -668,7 +682,8 @@ function ApprovalFolio({
         setCommitError({ key: targetKey, message: formatApprovalError(error) });
       }
     } finally {
-      setSubmittingKey((current) => current === targetKey ? null : current);
+      submittingKeysRef.current.delete(targetKey);
+      setSubmittingKeys((current) => removeOutstandingKey(current, targetKey));
     }
   }
   return /* @__PURE__ */ jsxs(

@@ -48,7 +48,7 @@ export function AttentionInbox({
   items: readonly AttentionItem[];
   loading?: boolean;
   onMarkRead?: (id: string) => void;
-  onReview?: (decision: DecisionRef) => void;
+  onReview?: (decision: DecisionRef) => void | Promise<void>;
   receipts?: Readonly<Record<string, AttentionReceipt | undefined>>;
 }) {
   const [filter, setFilter] = useState("all");
@@ -215,9 +215,7 @@ export function AttentionInbox({
             onOpenChange={(open) => {
               if (!open) setPreview(null);
             }}
-            onConfirm={(original) => {
-              onReview?.(original);
-            }}
+            onConfirm={(original) => onReview?.(original)}
           />
         )}
       </Stack>

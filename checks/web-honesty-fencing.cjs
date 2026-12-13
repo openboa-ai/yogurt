@@ -177,6 +177,9 @@ const bundle = buildSync({
                 <Button size="compact" data-test="bump-folio-rev" onClick={() => setFolioRev("r2")}>
                   Bump folio rev
                 </Button>
+                <Button size="compact" data-test="back-folio-r1" onClick={() => setFolioRev("r1")}>
+                  Back to r1
+                </Button>
                 <Button size="compact" data-test="resolve-r1" onClick={() => resolversRef.current.r1?.()}>
                   Resolve r1
                 </Button>
@@ -231,7 +234,7 @@ const bundle = buildSync({
                       },
                     },
                   ]}
-                  onReview={() => {}}
+                  onReview={() => Promise.reject(new Error("Feed gate busy"))}
                 />
                 <Button size="compact" data-test="bump-inbox-rev" onClick={() => setInboxRev("rev-2")}>
                   Bump inbox rev
@@ -409,8 +412,16 @@ const bundle = buildSync({
     );
     await scopedApprove.click();
     assert.equal(await scopedApprove.isDisabled(), true, "In-flight r2 Approve must lock");
+    await page.locator('[data-test="back-folio-r1"]').click();
+    assert.equal(
+      await scopedApprove.isDisabled(),
+      true,
+      "Switching back to r1 while r1 is still in-flight must keep r1 locked",
+    );
     await page.locator('[data-test="resolve-r1"]').click();
     await page.waitForTimeout(30);
+    assert.equal(await scopedApprove.isDisabled(), false, "Resolving r1 should unlock r1");
+    await page.locator('[data-test="bump-folio-rev"]').click();
     assert.equal(await scopedApprove.isDisabled(), true, "Completing r1 must not unlock r2");
 
     // 5. WorkDirection readOnly when stale, shows observed revision & independent error, mismatch Discard
@@ -437,6 +448,13 @@ const bundle = buildSync({
       .click();
     const attDialog = page.getByRole("alertdialog");
     await attDialog.waitFor({ state: "visible" });
+    await attDialog.getByRole("button", { name: "Approve feed" }).click();
+    await attDialog.getByRole("alert").waitFor({ state: "visible" });
+    assert.match(
+      await attDialog.getByRole("alert").textContent(),
+      /Feed gate busy/,
+      "AttentionInbox must forward async onReview rejection to ConfirmDialog",
+    );
     await page.evaluate(() => document.querySelector('[data-test="bump-inbox-rev"]').click());
     await attDialog.getByText(/This decision changed/).waitFor({ state: "visible" });
     assert.equal(await attDialog.getByRole("button", { name: "Approve feed" }).isDisabled(), true);

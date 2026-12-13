@@ -50,7 +50,7 @@ export function ProjectAccess({
     revision: string,
   ) => void | Promise<void>;
   onChangeRole?: (projectId: string, memberId: string, role: ProjectRole, revision: string) => void;
-  onRemove?: (projectId: string, memberId: string, revision: string) => void;
+  onRemove?: (projectId: string, memberId: string, revision: string) => void | Promise<void>;
   pending?: boolean;
   error?: string;
 }) {
@@ -304,8 +304,7 @@ function AccessForm({
             )}
             onConfirm={(original) => {
               if (pending || !liveMember || !onRemove) return;
-              onRemove(project.id, original.id, original.revision);
-              setReview(undefined);
+              return onRemove(project.id, original.id, original.revision);
             }}
           />
         )}
