@@ -412,6 +412,19 @@ async function checkGuide(browser, width) {
     await page.getByText("2 agents", { exact: true }).waitFor();
 
     await page.goto(`${base}/library#emoji`);
+    await page.waitForFunction(
+      () => {
+        const imgs = Array.from(document.querySelectorAll('img[src*="/assets/emoji/svg/"]'));
+        return (
+          imgs.length >= 8 &&
+          imgs.every(
+            (img) => img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0,
+          )
+        );
+      },
+      null,
+      { timeout: 5000 },
+    );
     const surface = page.getByRole("radiogroup", { name: "Surface" });
     await surface.getByRole("radio", { name: "Ink" }).click();
     assert.equal(
@@ -425,6 +438,41 @@ async function checkGuide(browser, width) {
       .locator("#emoji-name")
       .filter({ hasText: /Smiling Face/i })
       .waitFor();
+    await page.waitForFunction(
+      () => {
+        const img = document.querySelector(".guide-proof img");
+        return (
+          img instanceof HTMLImageElement &&
+          img.src.includes("/assets/emoji/svg/1f60a.svg") &&
+          img.complete &&
+          img.naturalWidth > 0
+        );
+      },
+      null,
+      { timeout: 5000 },
+    );
+    const assertPngDownload = async (expectedName) => {
+      const [pngDownload] = await Promise.all([
+        page.waitForEvent("download"),
+        page.getByRole("button", { name: "128 px PNG", exact: true }).click(),
+      ]);
+      assert.equal(pngDownload.suggestedFilename(), expectedName);
+      const pngPath = await pngDownload.path();
+      assert.ok(pngPath, "Expected browser download file path for client-side PNG export");
+      const pngBytes = fs.readFileSync(pngPath);
+      assert.deepEqual(
+        [...pngBytes.subarray(0, 8)],
+        [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+        "Expected valid PNG signature from client-side canvas rasterizer",
+      );
+      assert.equal(pngBytes.readUInt32BE(16), 128, "Expected 128px PNG width");
+      assert.equal(pngBytes.readUInt32BE(20), 128, "Expected 128px PNG height");
+      assert.ok(
+        pngBytes.length > 1500,
+        `Expected non-blank rasterized PNG payload, got ${pngBytes.length} bytes`,
+      );
+    };
+    await assertPngDownload("1f60a.png");
     await chooseSelect(
       page.getByRole("combobox", { name: "Face color", exact: true }),
       "Soft peach",
@@ -433,6 +481,20 @@ async function checkGuide(browser, width) {
       await page.getByRole("link", { name: "SVG", exact: true }).getAttribute("href"),
       /variants\/peach/,
     );
+    await page.waitForFunction(
+      () => {
+        const img = document.querySelector(".guide-proof img");
+        return (
+          img instanceof HTMLImageElement &&
+          img.src.includes("variants/peach/svg/1f60a.svg") &&
+          img.complete &&
+          img.naturalWidth > 0
+        );
+      },
+      null,
+      { timeout: 5000 },
+    );
+    await assertPngDownload("1f60a-peach.png");
     const emojiSearch = page.getByRole("searchbox", { name: "Find an emoji" });
     await emojiSearch.fill("zzzznoemoji");
     await page.getByText("No matching emoji.").waitFor();
