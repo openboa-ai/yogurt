@@ -4,7 +4,6 @@
     "packages/web/src/entries/*.ts!",
     "packages/recipes/*/web.tsx!",
     "apps/guide/vite/main.tsx",
-    "apps/guide/tooling/export-design-handbook.mjs",
     "apps/guide/ui-catalog-offline.tsx",
     "apps/guide/motion-comparison.tsx",
     "apps/guide/motion-patterns.tsx",

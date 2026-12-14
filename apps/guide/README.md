@@ -7,14 +7,7 @@ This directory owns the hosted Vite guide ([vite](vite/)), interactive examples 
 | [Brand](https://yogurt.openboa.ai/), [system](https://yogurt.openboa.ai/system) and [artwork library](https://yogurt.openboa.ai/library) | Read the brand rules and interact with design resources in the Vite React guide. |
 | Offline galleries (`npm run gallery:all`) | Generate standalone HTML galleries in `generated/` (`components.html`, `agents.html`, etc.) on demand for local offline review and browser checks. |
 | [Product playbook](https://yogurt.openboa.ai/playbook) | Explore tasks and their states from the [pattern catalog](../../catalog/patterns.json) and [project scenarios](../../examples/project-use/scenarios.json). |
-| [Design handbook](../../docs/index.html) | Read the [Markdown design records](../../docs/README.md) in one offline document. |
-
-From the Yogurt repository root, install the guide's build dependency and regenerate the handbook from the [design records](../../docs/README.md).
-
-```sh
-npm --prefix apps/guide/tooling ci
-npm --prefix apps/guide/tooling run build:handbook
-```
+| [Design records](../../docs/README.md) | Canonical Markdown design records and engineering specifications. |
 
 From the repository root, install the SDK development dependencies with `npm ci` before bundling the galleries.
 
@@ -23,7 +16,7 @@ npm run gallery
 npm run gallery:agents
 ```
 
-The handbook generator writes `docs/index.html`. The guide consumes the shared [catalog](../../catalog/README.md) and [renderer sources](../../packages/README.md).
+The guide consumes the shared [catalog](../../catalog/README.md) and [renderer sources](../../packages/README.md).
 
 ## Hosting
 

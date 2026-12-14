@@ -8,7 +8,7 @@ For Yogurt 2.0, follow the [Flat Matte Atelier specification](engineering/founda
 
 The [Yogurt skills proposal](engineering/adoption/U19D-guide-and-evaluate-skills/spec.md) covers product decisions, implementation, review, GitHub feedback and evaluating skill quality and model cost.
 
-[Read the design handbook in a browser](index.html) · [Art direction](design-direction.md) · [Component foundation](component-foundation.md) · [Default native stack](native-stack.md) · [Component inventory](components.md) · [Motion and craft](component-quality.md)
+[Browse the live guide](https://yogurt.openboa.ai/) · [Art direction](design-direction.md) · [Component foundation](component-foundation.md) · [Default native stack](native-stack.md) · [Component inventory](components.md) · [Motion and craft](component-quality.md)
 
 [Product intent](intent.md) · [Product specification](spec.md) · [Area owners](categories.md) · [Machine-readable portfolio](portfolio.json) · [Existing evidence and open decisions](status.md) · [Repository and distribution](repository.md)
 
@@ -55,9 +55,9 @@ The first component review covers a button, icon button, text field and switch. 
 | Interaction quality · Judge a component while it is moving | [I18](intents/quality/I18-review-interaction-quality/intent.md) | [Spec](intents/quality/I18-review-interaction-quality/spec.md) | [U18A · Review craft and correctness on a real transition](engineering/quality/U18A-rehearse-a-transition/spec.md) |
 | Consumer adoption · Adopt and roll back the shared system per project | [I19](intents/adoption/I19-adopt-a-release/intent.md) | [Spec](intents/adoption/I19-adopt-a-release/spec.md) | [U19A · Resolve and roll back a project pin](engineering/adoption/U19A-pin-a-release/spec.md) · [U19B · Detect a consumer violation and return it to its owner](engineering/adoption/U19B-check-consumer-use/spec.md) · [U19C · Distribute an inspectable product recipe](engineering/adoption/U19C-distribute-pattern-recipes/spec.md) |
 
-## Maintain the browser edition
+## Maintain the browser guide
 
-The Markdown files and portfolio are the editable design sources. Install the pinned generator with `npm --prefix apps/guide/tooling ci` and regenerate the handbook with `npm --prefix apps/guide/tooling run build:handbook`. The generated reader works directly from disk. [Guide source](../apps/guide/README.md)
+The Markdown files and portfolio are the editable design sources. Preview the hosted React guide locally with `npm run guide:dev` or build the production output with `npm run guide:build`. [Guide source](../apps/guide/README.md)
 
 ## Journeys
 
