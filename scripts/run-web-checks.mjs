@@ -175,7 +175,7 @@ function runOne(file) {
       resolve(result);
     };
     const timer = setTimeout(() => {
-      if (settled || child.exitCode !== null || child.signalCode !== null) return;
+      if (settled) return;
       timedOut = true;
       terminateChildTree(child, "SIGTERM");
       killTimer = setTimeout(() => terminateChildTree(child, "SIGKILL"), 5_000);
