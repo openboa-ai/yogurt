@@ -88,6 +88,11 @@ function buildSteps(runAll) {
       timeoutMs: 180_000,
     },
     {
+      name: "Playwright domain specs",
+      command: [NPM_CMD, "run", "test:e2e"],
+      timeoutMs: 300_000,
+    },
+    {
       name: "Offline galleries build",
       command: [NPM_CMD, "run", "gallery:all"],
       timeoutMs: 180_000,

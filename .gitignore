@@ -19,6 +19,8 @@ __pycache__/
 /.vite-guide/
 /.site-*/
 /apps/guide/generated/
+/playwright-report/
+/test-results/
 node_modules/
 *.tgz
 .native/

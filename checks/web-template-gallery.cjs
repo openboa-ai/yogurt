@@ -1,51 +1,8 @@
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const http = require("node:http");
-const path = require("node:path");
-const { chromium } = require("playwright-core");
 const components = require("../catalog/components.json");
-const componentPaths = new Set(components.map((item) => `/components/${item.id}`));
+const { launchBrowser, startSiteServer } = require("./lib/browser-harness.cjs");
 
-const rootDir = path.resolve(__dirname, "..");
-const siteDir = path.join(rootDir, "site");
-const mimeTypes = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".svg": "image/svg+xml",
-  ".woff2": "font/woff2",
-  ".ttf": "font/ttf",
-  ".png": "image/png",
-  ".md": "text/markdown; charset=utf-8",
-  ".txt": "text/plain; charset=utf-8",
-};
-function startSiteServer() {
-  return new Promise((resolve, reject) => {
-    const server = http.createServer((req, res) => {
-      const urlPath = decodeURIComponent((req.url || "/").split("?")[0]);
-      let filePath = path.join(
-        siteDir,
-        urlPath === "/" ? "index.html" : urlPath.replace(/^\/+/, ""),
-      );
-      if (!filePath.startsWith(siteDir)) {
-        res.writeHead(403);
-        res.end();
-        return;
-      }
-      if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory())
-        filePath = path.join(filePath, "index.html");
-      if (!fs.existsSync(filePath)) filePath = path.join(siteDir, "index.html");
-      const ext = path.extname(filePath).toLowerCase();
-      res.writeHead(200, { "Content-Type": mimeTypes[ext] || "application/octet-stream" });
-      fs.createReadStream(filePath).pipe(res);
-    });
-    server.on("error", reject);
-    server.listen(0, "127.0.0.1", () =>
-      resolve({ server, origin: `http://127.0.0.1:${server.address().port}` }),
-    );
-  });
-}
+const componentPaths = new Set(components.map((item) => `/components/${item.id}`));
 
 async function chooseSelect(page, combobox, optionName) {
   await combobox.click();
@@ -352,10 +309,8 @@ async function checkGallery(browser, origin, width) {
 }
 
 (async () => {
-  const hosted = process.env.YOGURT_GUIDE_URL
-    ? { server: null, origin: process.env.YOGURT_GUIDE_URL }
-    : await startSiteServer();
-  const browser = await chromium.launch({ channel: "chrome" });
+  const hosted = await startSiteServer();
+  const browser = await launchBrowser();
   try {
     await Promise.all([
       checkGallery(browser, hosted.origin, 1440),
@@ -363,7 +318,7 @@ async function checkGallery(browser, origin, width) {
     ]);
   } finally {
     await browser.close();
-    hosted.server?.close();
+    await hosted.close();
   }
 })().catch((error) => {
   console.error(error);

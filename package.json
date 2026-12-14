@@ -108,6 +108,7 @@
     "gallery:all": "node apps/guide/tooling/build-ui-gallery.mjs && node apps/guide/tooling/build-ui-gallery.mjs --agents && node apps/guide/tooling/build-ui-gallery.mjs --motion-comparison && node apps/guide/tooling/build-ui-gallery.mjs --motion-patterns && node apps/guide/tooling/build-ui-gallery.mjs --workflows",
     "check:agents": "node apps/guide/tooling/build-ui-gallery.mjs --agents && node checks/agent-family.mjs && node checks/web-agent-family.cjs",
     "check:ui": "node scripts/sdk/check-ui.mjs",
+    "test:e2e": "playwright test",
     "check:web": "node scripts/run-web-checks.mjs",
     "check:web:ci": "node scripts/run-web-checks.mjs --ci"
   },
@@ -121,6 +122,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
+    "@playwright/test": "1.62.1",
     "@types/react": "19.2.10",
     "@types/react-dom": "19.2.2",
     "esbuild": "0.28.2",
