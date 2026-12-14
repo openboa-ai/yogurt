@@ -434,3 +434,59 @@ test("shared roving navigation helper and catalog deprecation metadata obey inva
     assert.ok(Array.isArray(entry.replacedBy) && entry.replacedBy.length > 0, entry.id);
   }
 });
+
+test("shared browser harness enforces channel defaults, contrast math, and site-server traversal bounds", async () => {
+  const { default: harness } = await import("./lib/browser-harness.cjs");
+  const prevChannel = process.env.YOGURT_BROWSER_CHANNEL;
+  const prevGuideUrl = process.env.YOGURT_GUIDE_URL;
+  try {
+    delete process.env.YOGURT_BROWSER_CHANNEL;
+    assert.equal(harness.resolveBrowserChannel(), "chrome");
+    process.env.YOGURT_BROWSER_CHANNEL = "";
+    assert.equal(harness.resolveBrowserChannel(), undefined);
+    process.env.YOGURT_BROWSER_CHANNEL = "chromium";
+    assert.equal(harness.resolveBrowserChannel(), "chromium");
+
+    assert.ok(harness.contrastRatio("rgb(255, 255, 255)", "rgb(0, 0, 0)") > 20.9);
+    assert.equal(harness.contrastRatio("rgb(120, 120, 120)", "rgb(120, 120, 120)"), 1);
+    assert.throws(() => harness.contrastRatio("rgba(0, 0, 0, 0)", "rgb(255, 255, 255)"));
+
+    const emptyRoot = mkdtempSync(join(tmpdir(), "yogurt-empty-site-"));
+    try {
+      await assert.rejects(() => harness.startSiteServer({ siteDir: emptyRoot }), /guide:build/);
+    } finally {
+      rmSync(emptyRoot, { recursive: true, force: true });
+    }
+
+    delete process.env.YOGURT_GUIDE_URL;
+    const siteRoot = mkdtempSync(join(tmpdir(), "yogurt-site-root-"));
+    try {
+      writeFileSync(join(siteRoot, "index.html"), "<!doctype html><h1>ok</h1>");
+      const hosted = await harness.startSiteServer({ siteDir: siteRoot });
+      const { default: http } = await import("node:http");
+      const { port } = new URL(hosted.origin);
+      const rawStatus = (rawPath) =>
+        new Promise((resolve, reject) => {
+          const req = http.get({ host: "127.0.0.1", port, path: rawPath }, (res) => {
+            res.resume();
+            resolve(res.statusCode);
+          });
+          req.on("error", reject);
+        });
+      try {
+        assert.equal(await rawStatus("/"), 200);
+        assert.equal(await rawStatus("/%2e%2e/package.json"), 403);
+        assert.equal(await rawStatus("/%E0%A4%A"), 400);
+      } finally {
+        await hosted.close();
+      }
+    } finally {
+      rmSync(siteRoot, { recursive: true, force: true });
+    }
+  } finally {
+    if (prevChannel === undefined) delete process.env.YOGURT_BROWSER_CHANNEL;
+    else process.env.YOGURT_BROWSER_CHANNEL = prevChannel;
+    if (prevGuideUrl === undefined) delete process.env.YOGURT_GUIDE_URL;
+    else process.env.YOGURT_GUIDE_URL = prevGuideUrl;
+  }
+});

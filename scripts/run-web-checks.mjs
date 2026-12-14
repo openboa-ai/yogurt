@@ -57,12 +57,7 @@ const checks = [
   "checks/web-copy-action.cjs",
   "checks/web-motion-gallery-interactions.cjs",
   "checks/web-workflows.cjs",
-  "checks/web-0-2-gates.cjs",
   "checks/web-studio-workspace.cjs",
-  "checks/web-phase1-core.cjs",
-  "checks/web-phase23-verify.cjs",
-  "checks/web-surface-rubric-gates.cjs",
-  "checks/web-v1-foundation.cjs",
   "checks/web-yogurt-2-atelier.cjs",
   "checks/web-atelier-invariants.cjs",
   "checks/web-agent-native.cjs",
@@ -125,6 +120,38 @@ const SCRIPT_TIMEOUT_MS = Math.max(
   15_000,
   Number.parseInt(process.env.YOGURT_CHECK_TIMEOUT_MS ?? "", 10) || 120_000,
 );
+const useProcessGroups = process.platform !== "win32";
+const activeChildren = new Set();
+
+function terminateChildTree(child, signal) {
+  if (!child.pid) return;
+  if (useProcessGroups) {
+    try {
+      process.kill(-child.pid, signal);
+      return;
+    } catch (error) {
+      if (error.code === "ESRCH" || error.code === "EPERM") return;
+    }
+  }
+  try {
+    child.kill(signal);
+  } catch (error) {
+    if (error.code !== "ESRCH" && error.code !== "EPERM") throw error;
+  }
+}
+
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => {
+    for (const child of activeChildren) {
+      try {
+        terminateChildTree(child, signal);
+      } catch {
+        // Best-effort cleanup across all remaining child trees.
+      }
+    }
+    process.exit(signal === "SIGINT" ? 130 : 143);
+  });
+}
 
 function runOne(file) {
   return new Promise((resolve) => {
@@ -132,7 +159,9 @@ function runOne(file) {
       cwd: rootDir,
       stdio: ["ignore", "pipe", "pipe"],
       env: process.env,
+      detached: useProcessGroups,
     });
+    activeChildren.add(child);
     let output = "";
     let timedOut = false;
     let settled = false;
@@ -140,14 +169,16 @@ function runOne(file) {
     const finish = (result) => {
       if (settled) return;
       settled = true;
+      activeChildren.delete(child);
       clearTimeout(timer);
       if (killTimer) clearTimeout(killTimer);
       resolve(result);
     };
     const timer = setTimeout(() => {
+      if (settled || child.exitCode !== null || child.signalCode !== null) return;
       timedOut = true;
-      child.kill("SIGTERM");
-      killTimer = setTimeout(() => child.kill("SIGKILL"), 5_000);
+      terminateChildTree(child, "SIGTERM");
+      killTimer = setTimeout(() => terminateChildTree(child, "SIGKILL"), 5_000);
       killTimer.unref();
     }, SCRIPT_TIMEOUT_MS);
     child.stdout.on("data", (chunk) => {
@@ -161,6 +192,7 @@ function runOne(file) {
     });
     child.on("close", (code, signal) => {
       if (timedOut) {
+        terminateChildTree(child, "SIGKILL");
         finish({
           file,
           code: 124,

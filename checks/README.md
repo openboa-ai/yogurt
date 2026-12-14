@@ -1,6 +1,6 @@
 # Checks and review
 
-Run `npm run verify` for fast pre-flight static, AST, dead-code, token, CLI, plugin, and eval verification, `npm run check:web:ci` for the core Chromium regression suite, or `npm run verify:all` to rebuild offline galleries and execute the full browser matrix. [Agent evaluations](evals/README.md) cover the plugin workflows with their own fixtures and grading rules.
+Run `npm run verify` for fast pre-flight static, AST, dead-code, token, CLI, plugin, and eval verification, `npm run test:e2e` for the `@playwright/test` domain suite (`checks/specs/*.spec.mjs`), `npm run check:web:ci` for the core Chromium regression suite, or `npm run verify:all` to rebuild offline galleries and execute the full browser matrix. Shared browser launch, static site server, and esbuild fixture helpers live in `checks/lib/browser-harness.cjs`. [Agent evaluations](evals/README.md) cover the plugin workflows with their own fixtures and grading rules.
 
 ## Installed consumer journeys
 
