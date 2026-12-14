@@ -1,9 +1,20 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
 process.chdir(fileURLToPath(new URL("../../..", import.meta.url)));
+for (const required of [
+  "packages/web/dist/index.js",
+  "packages/web/dist/agent-kit.js",
+  "packages/web/dist/THIRD-PARTY-NOTICES.txt",
+]) {
+  if (!existsSync(required)) {
+    throw new Error(
+      `Missing built SDK under packages/web/dist (${required}); run "npm run build" before building offline galleries.`,
+    );
+  }
+}
 const family = process.argv[2] === "--agents";
 const motion = process.argv[2] === "--motion";
 const comparison = process.argv[2] === "--motion-comparison";

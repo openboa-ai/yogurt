@@ -15,6 +15,7 @@ Thumbs.db
 __pycache__/
 
 # Yogurt build and package output
+/packages/web/dist/
 /site/
 /.vite-guide/
 /.site-*/

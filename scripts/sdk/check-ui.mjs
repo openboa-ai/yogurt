@@ -7,6 +7,16 @@ import { assertNoPurgedCss } from "./dead-css-guard.mjs";
 
 const root = new URL("../..", import.meta.url);
 process.chdir(fileURLToPath(root));
+for (const required of [
+  "packages/web/dist/index.js",
+  "packages/web/dist/agent-kit.js",
+  "packages/web/dist/THIRD-PARTY-NOTICES.txt",
+]) {
+  assert.ok(
+    existsSync(required),
+    `Missing built SDK under packages/web/dist (${required}); run "npm run build" before "npm run check:ui".`,
+  );
+}
 generateTokens({ check: true });
 const json = (p) => JSON.parse(readFileSync(p, "utf8"));
 const manifest = json("catalog/brand.json"),
@@ -982,6 +992,24 @@ for (const { id, name, exports = [] } of catalog) {
       `${id} / ${symbol} expected function or array, got ${typeof entry[symbol]}`,
     );
 }
+const oversizedDeclarations = [];
+let declarationCount = 0;
+for (const rel of readdirSync("packages/web/dist", { recursive: true })) {
+  const file = String(rel);
+  if (!file.endsWith(".d.ts")) continue;
+  declarationCount += 1;
+  const size = Buffer.byteLength(
+    readFileSync(path.join("packages/web/dist", file), "utf8"),
+    "utf8",
+  );
+  if (size > 4096) oversizedDeclarations.push(`${file} (${size} B)`);
+}
+assert.ok(declarationCount > 0, "Expected generated .d.ts files under packages/web/dist");
+assert.deepEqual(
+  oversizedDeclarations,
+  [],
+  `Generated declarations exceed resolve-sdk 4096-byte budget: ${oversizedDeclarations.join(", ")}`,
+);
 const noticesTxt = readFileSync("packages/web/dist/THIRD-PARTY-NOTICES.txt", "utf8");
 assert(
   !noticesTxt.includes("@openai/apps-sdk-ui"),

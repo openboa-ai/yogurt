@@ -6,12 +6,12 @@ The Yogurt 2.0 package (`@openboa/yogurt@2.0.0`) is verified through the public 
 
 | Target | Verification scope |
 | --- | --- |
-| Automated gate (`npm run verify`) | Evergreen docs hygiene, multi-target token freshness, Biome format/lint, strict TypeScript (`tsconfig.json` + `tsconfig.workspace.json`), 4-layer AST architecture guard, Knip dead-code/dependency audit, design-source contract tests, CLI/plugin/eval suites, UI token/contrast/Tier-2 CSS isolation guard, and `.github/scripts` control tests. |
+| Automated gate (`npm run verify`) | Evergreen docs hygiene, multi-target token freshness, Biome format/lint, strict TypeScript (`tsconfig.json` + `tsconfig.workspace.json`), 4-layer AST architecture guard, Knip dead-code/dependency audit, design-source contract tests, SDK package build (`packages/web/dist/`), CLI/plugin/eval suites, UI token/contrast/Tier-2 CSS isolation guard, and `.github/scripts` control tests. |
 | Playwright domain suite (`npm run test:e2e`) | Consolidated `@playwright/test` specs (`checks/specs/*.spec.mjs`) covering 3-material × 2-appearance Z-axis, 3-density + 11px floor, high contrast, market polarity, Tailwind `@layer` cascade, focus-visible ring/contrast/forced-colors, Top Layer `ToastViewport`/`ActivityIsland`/`ConfirmDialog`, `MarkdownView` XSS sanitization, `DiffViewer` binary/Split, async `HoldButton`, `CommandBar` coarse touch, `ArtifactLibrary` shutters, and hosted guide invariants. |
 | CI Chromium matrix (`npm run check:web:ci`) | Yogurt 2.0 Atelier 10 components (Day & Night), honesty/fencing/accessibility invariants, Agent-Native 4-moment suite, SDK P1/P2 contracts & parser bounds, and live Studio workspace interactions. |
 | Hosted guide (`npm run guide:build && node checks/web-guide-shell.cjs`) | Vite React guide shell, route aliases, appearance persistence, pattern navigation, and index scrolling. |
 | Full gallery (`npm run verify:all`) | On-demand offline galleries (`npm run gallery:all`) covering 94 component entries and 14 editable blocks across light/dark, desktop/narrow touch, reduced motion, and interrupted motion in Chromium. |
-| WebKit interactions | Dedicated WebKit OTP and dropdown checks (`npm run gallery -- --motion-patterns && node checks/web-otp-motion.cjs webkit && node checks/web-spring-dropdown-motion.cjs webkit`). |
+| WebKit interactions | Dedicated WebKit OTP and dropdown checks (`npm run build && npm run gallery -- --motion-patterns && node checks/web-otp-motion.cjs webkit && node checks/web-spring-dropdown-motion.cjs webkit`). |
 
 Consumer adoption and native controls require their own target observations.
 

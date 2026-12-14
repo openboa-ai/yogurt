@@ -34,6 +34,10 @@ function createInstalledFixture(t) {
   t.after(() => rmSync(project, { recursive: true, force: true }));
 
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+  assert.ok(
+    existsSync(join(ROOT, "packages/web/dist/index.js")),
+    'Missing built SDK under packages/web/dist; run "npm run build" before plugin-contract tests.',
+  );
   const installedSdk = join(project, "node_modules", "@openboa", "yogurt");
   mkdirSync(installedSdk, { recursive: true });
 

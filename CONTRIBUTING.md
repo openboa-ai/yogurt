@@ -54,8 +54,8 @@ The format follows [Conventional Commits 1.0](https://www.conventionalcommits.or
 Run the single-command pre-flight and check whitespace before pushing a topic branch. Each suite must run at least one test and report zero skips.
 
 ```sh
-npm run verify        # Fast pre-flight (~seconds): docs, tokens, Biome, hardened tsc, AST guard, design-sources, check:ui, repo tests
-npm run verify:all    # Full pre-flight: --fast + SDK build, Vite guide build, agent checks, full Playwright web suite
+npm run verify        # Fast pre-flight (~seconds): docs, tokens, Biome, hardened tsc, AST guard, design-sources, SDK build, check:ui, repo tests
+npm run verify:all    # Full pre-flight: --fast + Vite guide build, Playwright domain specs, agent checks, full Playwright web suite
 git diff --check origin/HEAD...HEAD
 ```
 

@@ -21,10 +21,10 @@ In the app's root README, document the SDK source and pin, installation for the 
 
 ### Install the SDK
 
-For Vite and Next.js, install a reviewed Git commit with built package files and keep the dependency lock in the app repository.
+For Vite and Next.js, install a tagged GitHub Release tarball (no registry auth token required for `npm` or `pnpm`) and keep the dependency lock in the app repository. [Install and verify](docs/using-yogurt.md#install-the-sdk)
 
 ```sh
-npm install "git+https://github.com/openboa-ai/yogurt.git#<reviewed-sdk-commit>"
+npm install "https://github.com/openboa-ai/yogurt/releases/download/v<version>/openboa-yogurt-<version>.tgz"
 npx --no-install yogurt list
 ```
 

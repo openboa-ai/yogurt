@@ -44,6 +44,11 @@ function buildSteps(runAll) {
       timeoutMs: 60_000,
     },
     {
+      name: "SDK package build",
+      command: [NPM_CMD, "run", "build"],
+      timeoutMs: 180_000,
+    },
+    {
       name: "CLI, plugin & eval contract tests",
       command: [
         process.execPath,
@@ -72,11 +77,6 @@ function buildSteps(runAll) {
 
   return [
     ...fastSteps,
-    {
-      name: "SDK package build",
-      command: [NPM_CMD, "run", "build"],
-      timeoutMs: 180_000,
-    },
     {
       name: "Vite guide build",
       command: [NPM_CMD, "run", "guide:build"],
@@ -144,8 +144,8 @@ function main() {
   if (args.has("--help") || args.has("-h")) {
     process.stdout.write(
       "Usage: node scripts/verify.mjs [--fast | --all]\n" +
-        "  --fast  Run fast deterministic pre-flight checks (default).\n" +
-        "  --all   Run --fast plus SDK build, guide build, agent checks, and full web checks.\n",
+        "  --fast  Run fast deterministic pre-flight checks and SDK package build (default).\n" +
+        "  --all   Run --fast plus guide build, Playwright domain specs, agent checks, and full web checks.\n",
     );
     return 0;
   }

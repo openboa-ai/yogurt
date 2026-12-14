@@ -25,7 +25,7 @@ This app uses Yogurt's shared components, tokens and composition rules. Its [Yog
 
 ### Install the UI SDK
 
-For Web, the dependency lock pins `@openboa/yogurt` to `<reviewed-sdk-commit-or-archive>`.
+For Web, the dependency lock pins `@openboa/yogurt` to `<reviewed-release-tarball-or-local-archive>`.
 
 ```sh
 npm ci

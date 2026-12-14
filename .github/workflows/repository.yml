@@ -27,13 +27,12 @@ jobs:
         run: npm ci
       - name: Run fast pre-flight quality and architecture checks
         run: npm run verify
-      - name: Verify generated SDK dist and registry are fresh
+      - name: Verify generated SDK entries and registry are fresh
         shell: bash
         run: |
           set -euo pipefail
           npm run build
           git diff --exit-code -- \
-            packages/web/dist \
             packages/web/src/index.ts \
             packages/web/src/entries \
             packages/web/src/foundation/words.ts \
@@ -41,7 +40,6 @@ jobs:
             packages/web/src/identity/agent-motion-data.ts \
             registry
           untracked=$(git ls-files --others --exclude-standard -- \
-            packages/web/dist \
             packages/web/src/index.ts \
             packages/web/src/entries \
             packages/web/src/foundation/words.ts \

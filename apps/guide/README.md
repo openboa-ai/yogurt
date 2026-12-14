@@ -9,9 +9,10 @@ This directory owns the hosted Vite guide ([vite](vite/)), interactive examples 
 | [Product playbook](https://yogurt.openboa.ai/playbook) | Explore tasks and their states from the [pattern catalog](../../catalog/patterns.json) and [project scenarios](../../examples/project-use/scenarios.json). |
 | [Design records](../../docs/README.md) | Canonical Markdown design records and engineering specifications. |
 
-From the repository root, install the SDK development dependencies with `npm ci` before bundling the galleries.
+From the repository root, install dependencies and build the SDK (`npm ci && npm run build`) before bundling the offline galleries.
 
 ```sh
+npm run build
 npm run gallery
 npm run gallery:agents
 ```
@@ -26,7 +27,7 @@ Run `npm run guide:dev` from the repository root for the Vite development server
 
 ## Component motion comparison
 
-Generate the offline comparison with `node apps/guide/tooling/build-ui-gallery.mjs --motion-comparison`. Run `node checks/web-motion-comparison.cjs` from the repository root to exercise interrupted input, keyboard selection and touch drag. The review can follow the system appearance or switch between light and dark.
+Generate the offline comparison with `npm run build && node apps/guide/tooling/build-ui-gallery.mjs --motion-comparison`. Run `node checks/web-motion-comparison.cjs` from the repository root to exercise interrupted input, keyboard selection and touch drag. The review can follow the system appearance or switch between light and dark.
 
 ## Motion pattern review
 
