@@ -18,7 +18,13 @@ import {
 import { Schedule, Tasks, Usage, useSchedule, Workflows } from "./operations";
 import { Customers, Library } from "./records";
 import { Connections, Help, Settings } from "./settings";
-import { buildKaiToolSteps, type GateState, KaiGateCard, WorkDetail } from "./work";
+import {
+  buildKaiToolSteps,
+  type GateState,
+  KaiGateCard,
+  type SavedReleaseDraft,
+  WorkDetail,
+} from "./work";
 
 const primaryWorkspaceIds: readonly View[] = [
   "overview",
@@ -86,7 +92,7 @@ function buildFleetRuns(
     });
 }
 
-function runAvatar(run: Y.FleetRunSummary, size: number) {
+function runAvatar(run: Y.FleetRunSummary, size: number, animated = false) {
   return (
     <Y.LivingCultureAvatar
       seed={run.agentId}
@@ -94,7 +100,7 @@ function runAvatar(run: Y.FleetRunSummary, size: number) {
       pigment={run.pigment}
       size={size}
       state={run.state}
-      animated={false}
+      animated={animated}
       label=""
     />
   );
@@ -121,14 +127,15 @@ function briefActivity(runs: readonly StudioRun[], gateState: GateState, review:
             label: "Release notes await the brief",
           },
         ];
-  const nodes = runs.map((run) => ({
-    id: run.id,
-    name: run.name,
-    role: run.roleLabel,
-    statusLabel: run.summary,
-    state: run.state,
-    avatar: runAvatar(run, 36),
-  }));
+  const nodes = (animated: boolean): Y.AgentPulseNode[] =>
+    runs.map((run) => ({
+      id: run.id,
+      name: run.name,
+      role: run.roleLabel,
+      statusLabel: run.summary,
+      state: run.state,
+      avatar: runAvatar(run, 36, animated),
+    }));
   return { nodes, transfers };
 }
 
@@ -196,7 +203,6 @@ function WorkOverview({
                 agent="arch-sage"
                 size={26}
                 state={gateState === "approved" ? "done" : "waiting"}
-                animated={false}
                 label=""
               />
               <Y.Text variant="help">Kai · Research lead</Y.Text>
@@ -210,8 +216,8 @@ function WorkOverview({
       <CompanyActivity
         selection={selection}
         visible={visible}
-        brief={[
-          ...activity.nodes,
+        brief={(playing) => [
+          ...activity.nodes(playing),
           ...unassigned.map((item) => ({
             id: item.id,
             name: item.name,
@@ -447,6 +453,214 @@ function useRestartFocus(hasNotice: boolean, target: React.RefObject<HTMLDivElem
   }, [hasNotice, target]);
 }
 
+interface StudioPanelContext {
+  readonly view: View;
+  readonly spotlight: string | null;
+  readonly setSpotlight: (id: string | null) => void;
+  readonly fleetRuns: readonly StudioRun[];
+  readonly items: readonly AgentRecord[];
+  readonly currentAgent: AgentRecord | undefined;
+  readonly decisions: readonly BriefDecision[];
+  readonly gateState: GateState;
+  readonly review: ReviewState;
+  readonly setReview: (state: ReviewState) => void;
+  readonly files: typeof studioFiles;
+  readonly setFiles: React.Dispatch<React.SetStateAction<typeof studioFiles>>;
+  readonly fileTarget: { id: string } | undefined;
+  readonly schedule: ReturnType<typeof useSchedule>;
+  readonly activity: ReturnType<typeof briefActivity>;
+  readonly releaseDraft: string | undefined;
+  readonly setReleaseDraft: (value: string | undefined) => void;
+  readonly savedReleaseNotes: SavedReleaseDraft | undefined;
+  readonly setSavedReleaseNotes: React.Dispatch<
+    React.SetStateAction<SavedReleaseDraft | undefined>
+  >;
+  readonly displayName: string;
+  readonly setDisplayName: (name: string) => void;
+  readonly onDecision: (state: BriefDecision["state"]) => void;
+  readonly openWork: (id: string) => void;
+  readonly openFile: (id: string) => void;
+  readonly changeScheme: (next: "light" | "dark" | undefined) => void;
+}
+
+function renderStudioPanel(viewId: View, ctx: StudioPanelContext): ReactNode {
+  switch (viewId) {
+    case "overview":
+      return (
+        <WorkOverview
+          visible={ctx.view === "overview"}
+          selection={{ value: ctx.spotlight, onChange: ctx.setSpotlight }}
+          runs={ctx.fleetRuns}
+          unassigned={ctx.items.filter((item) => !item.run)}
+          decisions={ctx.decisions}
+          files={ctx.files}
+          activity={ctx.activity}
+          onDecision={ctx.onDecision}
+          openWork={ctx.openWork}
+        />
+      );
+    case "work":
+      return ctx.currentAgent ? (
+        <WorkDetail
+          item={ctx.currentAgent}
+          decision={ctx.decisions[0]}
+          onDecision={ctx.onDecision}
+          review={ctx.review}
+          setReview={ctx.setReview}
+          files={ctx.files}
+          onOpenFile={ctx.openFile}
+          draft={ctx.releaseDraft}
+          setDraft={ctx.setReleaseDraft}
+          savedDraft={ctx.savedReleaseNotes}
+          setSavedDraft={ctx.setSavedReleaseNotes}
+        />
+      ) : (
+        <Y.EmptyResult title="Work unavailable">Find an agent in the overview.</Y.EmptyResult>
+      );
+    case "tasks":
+      return (
+        <Tasks
+          agents={ctx.items}
+          gateState={ctx.gateState}
+          review={ctx.review}
+          onOpenWork={ctx.openWork}
+          contributors={
+            ctx.view === "tasks" && (
+              <Y.AgentMesh
+                className="studio-task-contributors"
+                label="Morning brief contributors"
+                variant="pulse"
+                nodes={ctx.activity.nodes(true)}
+                edges={ctx.activity.transfers}
+                onOpenNode={ctx.openWork}
+              />
+            )
+          }
+        />
+      );
+    case "workflows":
+      return <Workflows />;
+    case "schedule":
+      return <Schedule agents={ctx.items} schedule={ctx.schedule} />;
+    case "library":
+      return (
+        <Library
+          agents={ctx.items}
+          files={ctx.files}
+          target={ctx.fileTarget}
+          onRemove={(ids) =>
+            ctx.setFiles((previous) => previous.filter((item) => !ids.includes(item.id)))
+          }
+        />
+      );
+    case "usage":
+      return <Usage />;
+    case "customers":
+      return <Customers />;
+    case "extensions":
+      return <Connections />;
+    case "providers":
+      return <Connections providers />;
+    case "settings":
+      return (
+        <Settings
+          displayName={ctx.displayName}
+          onDisplayNameChange={ctx.setDisplayName}
+          onAppearance={ctx.changeScheme}
+        />
+      );
+    case "help":
+      return <Help />;
+  }
+}
+
+function WorkspaceModals({
+  createOpen,
+  onCreateOpenChange,
+  onCreateAgent,
+  manage,
+  onManageChange,
+  onAddWorkspace,
+  restart,
+  remove,
+  onCloseConfirm,
+  onConfirmAction,
+}: {
+  createOpen: boolean;
+  onCreateOpenChange: (open: boolean) => void;
+  onCreateAgent: (event: React.FormEvent<HTMLFormElement>) => void;
+  manage: boolean;
+  onManageChange: (open: boolean) => void;
+  onAddWorkspace: (name: string) => void;
+  restart: boolean;
+  remove: boolean;
+  onCloseConfirm: () => void;
+  onConfirmAction: () => void;
+}) {
+  return (
+    <>
+      <Y.Dialog title="New agent" open={createOpen} onOpenChange={onCreateOpenChange}>
+        {createOpen && (
+          <form onSubmit={onCreateAgent}>
+            <Y.Stack gap={12}>
+              <Y.TextField label="Name" name="name" required />
+              <Y.Button type="submit" tone="brand">
+                Create agent
+              </Y.Button>
+            </Y.Stack>
+          </form>
+        )}
+      </Y.Dialog>
+
+      <Y.Dialog title="Add sample workspace" open={manage} onOpenChange={onManageChange}>
+        {manage && (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const name = String(new FormData(event.currentTarget).get("name") ?? "").trim();
+              if (name) {
+                onAddWorkspace(name);
+                onManageChange(false);
+              }
+            }}
+          >
+            <Y.Stack gap={12}>
+              <Y.TextField label="Workspace name" name="name" required />
+              <Y.Button type="submit" tone="brand">
+                Add workspace
+              </Y.Button>
+            </Y.Stack>
+          </form>
+        )}
+      </Y.Dialog>
+
+      <Y.Dialog
+        title={restart ? "Restart sample workspace?" : "Remove sample workspace?"}
+        open={restart || remove}
+        onOpenChange={(open) => {
+          if (!open) onCloseConfirm();
+        }}
+      >
+        <Y.Stack gap={12}>
+          <Y.Text>
+            {restart
+              ? "This resets decisions, drafts, files, and views back to the initial sample state."
+              : "This removes the workspace from the example menu."}
+          </Y.Text>
+          <Y.ButtonGroup label="Workspace decision">
+            <Y.Button emphasis="soft" onClick={onCloseConfirm}>
+              Cancel
+            </Y.Button>
+            <Y.Button tone="danger" onClick={onConfirmAction}>
+              {restart ? "Restart sample" : "Remove workspace"}
+            </Y.Button>
+          </Y.ButtonGroup>
+        </Y.Stack>
+      </Y.Dialog>
+    </>
+  );
+}
+
 function StudioWorkspaceSession({
   appearance,
   material,
@@ -462,13 +676,17 @@ function StudioWorkspaceSession({
     views: [startView],
     index: 0,
   });
+  const [visited, setVisited] = useState<ReadonlySet<View>>(() => new Set(["overview"]));
   const { view, selected } = trail.views[trail.index] ?? startView;
+  const mountedViews = visited.has(view) ? visited : new Set([...visited, view]);
   const [items, setItems] = useState(studioAgents);
   const main = useRef<HTMLDivElement>(null);
   const [spotlight, setSpotlight] = useState<string | null>(null);
   const [decisions, setDecisions] = useState<BriefDecision[]>([]);
   const gateState = decisions[0]?.state ?? "pending";
   const [releaseDraft, setReleaseDraft] = useState<string>();
+  const [savedReleaseNotes, setSavedReleaseNotes] = useState<SavedReleaseDraft>();
+  const [displayName, setDisplayName] = useState("Mina Park");
   const [review, setReview] = useState<ReviewState>("running");
   const [fleetOpen, setFleetOpen] = useState(false);
   const [files, setFiles] = useState(studioFiles);
@@ -498,6 +716,7 @@ function StudioWorkspaceSession({
   }, []);
 
   function navigate(next: View, agentId = selected) {
+    setVisited((previous) => (previous.has(next) ? previous : new Set([...previous, next])));
     setTrail((previous) =>
       next === previous.views[previous.index]?.view &&
       agentId === previous.views[previous.index]?.selected
@@ -568,14 +787,19 @@ function StudioWorkspaceSession({
     });
   }
 
-  const workspaceMenuItems = [
+  const workspaceMenuItems: Y.ActionMenuItem[] = [
     { id: "previous", label: "Previous view", disabled: trail.index === 0 },
     { id: "next", label: "Next view", disabled: trail.index >= trail.views.length - 1 },
     ...workspaces.map((name) => ({ id: `workspace:${name}`, label: name })),
     { id: "add", label: "Add sample workspace" },
     { id: "settings", label: "Workspace settings" },
-    { id: "restart", label: "Restart sample" },
-    { id: "remove", label: "Remove sample workspace", disabled: server === "Sourdough Studio" },
+    { id: "restart", label: "Restart sample", tone: "danger", separatorBefore: true },
+    {
+      id: "remove",
+      label: "Remove sample workspace",
+      tone: "danger",
+      disabled: server === "Sourdough Studio",
+    },
   ];
 
   function handleWorkspaceMenu(id: string) {
@@ -613,71 +837,32 @@ function StudioWorkspaceSession({
 
   const activeAgent = view === "work" ? currentAgent : undefined;
   const pageKey = activeAgent ? `work:${activeAgent.id}` : view;
-  const panels: Record<View, ReactNode> = {
-    overview: (
-      <WorkOverview
-        visible={view === "overview"}
-        selection={{ value: spotlight, onChange: setSpotlight }}
-        runs={fleetRuns}
-        unassigned={items.filter((item) => !item.run)}
-        decisions={decisions}
-        files={files}
-        activity={activity}
-        onDecision={decideBrief}
-        openWork={openWork}
-      />
-    ),
-    work: currentAgent ? (
-      <WorkDetail
-        item={currentAgent}
-        decision={decisions[0]}
-        onDecision={decideBrief}
-        review={review}
-        setReview={setReview}
-        files={files}
-        onOpenFile={openFile}
-        draft={releaseDraft}
-        setDraft={setReleaseDraft}
-      />
-    ) : (
-      <Y.EmptyResult title="Work unavailable">Find an agent in the overview.</Y.EmptyResult>
-    ),
-    tasks: (
-      <Tasks
-        gateState={gateState}
-        review={review}
-        onOpenWork={openWork}
-        contributors={
-          view === "tasks" && (
-            <Y.AgentMesh
-              className="studio-task-contributors"
-              label="Morning brief contributors"
-              variant="pulse"
-              nodes={activity.nodes}
-              edges={activity.transfers}
-              onOpenNode={openWork}
-            />
-          )
-        }
-      />
-    ),
-    workflows: <Workflows />,
-    schedule: <Schedule schedule={schedule} />,
-    library: (
-      <Library
-        files={files}
-        target={fileTarget}
-        onRemove={(ids) =>
-          setFiles((previous) => previous.filter((item) => !ids.includes(item.id)))
-        }
-      />
-    ),
-    usage: <Usage />,
-    customers: <Customers />,
-    extensions: <Connections />,
-    providers: <Connections providers />,
-    settings: <Settings onAppearance={changeScheme} />,
-    help: <Help />,
+  const panelContext: StudioPanelContext = {
+    view,
+    spotlight,
+    setSpotlight,
+    fleetRuns,
+    items,
+    currentAgent,
+    decisions,
+    gateState,
+    review,
+    setReview,
+    files,
+    setFiles,
+    fileTarget,
+    schedule,
+    activity,
+    releaseDraft,
+    setReleaseDraft,
+    savedReleaseNotes,
+    setSavedReleaseNotes,
+    displayName,
+    setDisplayName,
+    onDecision: decideBrief,
+    openWork,
+    openFile,
+    changeScheme,
   };
 
   return (
@@ -759,7 +944,7 @@ function StudioWorkspaceSession({
             </Y.SidebarContent>
             <Y.SidebarFooter>
               <Y.Inline justify="between" align="center" gap={8} className="studio-rail-footer">
-                <Y.Text className="studio-rail-user">Mina Park</Y.Text>
+                <Y.Text className="studio-rail-user">{displayName}</Y.Text>
                 <Y.Text variant="meta">Sample</Y.Text>
               </Y.Inline>
             </Y.SidebarFooter>
@@ -829,7 +1014,7 @@ function StudioWorkspaceSession({
                 className="studio-arrival"
                 triggerKey={item.id === view ? pageKey : ""}
               >
-                {panels[item.id]}
+                {mountedViews.has(item.id) ? renderStudioPanel(item.id, panelContext) : null}
               </Y.CausalShutter>
             </section>
           ))}
@@ -849,83 +1034,34 @@ function StudioWorkspaceSession({
         />
       )}
 
-      <Y.Dialog title="New agent" open={createOpen} onOpenChange={setCreateOpen}>
-        <form onSubmit={createAgent}>
-          <Y.Stack gap={12}>
-            <Y.TextField label="Name" name="name" required />
-            <Y.Button type="submit" tone="brand">
-              Create agent
-            </Y.Button>
-          </Y.Stack>
-        </form>
-      </Y.Dialog>
-
-      <Y.Dialog title="Add sample workspace" open={manage} onOpenChange={setManage}>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            const name = String(new FormData(event.currentTarget).get("name") ?? "").trim();
-            if (name) {
-              setWorkspaces((previous) => [...new Set([...previous, name])]);
-              setServer(name);
-              setManage(false);
-            }
-          }}
-        >
-          <Y.Stack gap={12}>
-            <Y.TextField label="Workspace name" name="name" required />
-            <Y.Button type="submit" tone="brand">
-              Add workspace
-            </Y.Button>
-          </Y.Stack>
-        </form>
-      </Y.Dialog>
-
-      <Y.Dialog
-        title={restart ? "Restart sample workspace?" : "Remove sample workspace?"}
-        open={restart || remove}
-        onOpenChange={(open) => {
-          if (!open) {
-            setRestart(false);
-            setRemove(false);
-          }
+      <WorkspaceModals
+        createOpen={createOpen}
+        onCreateOpenChange={setCreateOpen}
+        onCreateAgent={createAgent}
+        manage={manage}
+        onManageChange={setManage}
+        onAddWorkspace={(name) => {
+          setWorkspaces((previous) => [...new Set([...previous, name])]);
+          setServer(name);
         }}
-      >
-        <Y.Stack gap={12}>
-          <Y.Text>
-            {restart
-              ? "This resets decisions, drafts, files, and views back to the initial sample state."
-              : "This removes the workspace from the example menu."}
-          </Y.Text>
-          <Y.ButtonGroup label="Workspace decision">
-            <Y.Button
-              emphasis="soft"
-              onClick={() => {
-                setRestart(false);
-                setRemove(false);
-              }}
-            >
-              Cancel
-            </Y.Button>
-            <Y.Button
-              tone="brand"
-              onClick={() => {
-                if (restart) {
-                  onRestartSample();
-                  return;
-                }
-                setWorkspaces((previous) => previous.filter((name) => name !== server));
-                setServer("Sourdough Studio");
-                setNotice("Sample workspace removed.");
-                setRestart(false);
-                setRemove(false);
-              }}
-            >
-              {restart ? "Restart sample" : "Remove workspace"}
-            </Y.Button>
-          </Y.ButtonGroup>
-        </Y.Stack>
-      </Y.Dialog>
+        restart={restart}
+        remove={remove}
+        onCloseConfirm={() => {
+          setRestart(false);
+          setRemove(false);
+        }}
+        onConfirmAction={() => {
+          if (restart) {
+            onRestartSample();
+            return;
+          }
+          setWorkspaces((previous) => previous.filter((name) => name !== server));
+          setServer("Sourdough Studio");
+          setNotice("Sample workspace removed.");
+          setRestart(false);
+          setRemove(false);
+        }}
+      />
     </Y.Yogurt>
   );
 }

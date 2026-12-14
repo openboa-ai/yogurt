@@ -115,6 +115,12 @@ async function checkTeamActivity(page, overview, go) {
       nodes.every((n) => getComputedStyle(n).animationPlayState === "paused"),
     ),
   );
+  assert(
+    await team
+      .locator(".yg-living-culture")
+      .evaluateAll((svgs) => svgs.every((svg) => !("idleBreath" in svg.dataset))),
+    "Pausing CompanyActivity must pause Living Calm animation on brief and colleague avatars",
+  );
   const replayTime = await log.locator("time").first().textContent();
   await sol.click();
   await team.getByText("Sol → Kai · Observation checks for the brief (active)").waitFor();
@@ -164,6 +170,29 @@ async function checkTeamActivity(page, overview, go) {
   await record.waitFor({ state: "hidden" });
   await oldest.and(page.locator(":focus")).waitFor();
   assert.equal(await oldest.getAttribute("aria-label"), eventName);
+  // Exercise the exact unfreeze bug path: focus & pointer remain outside the log while opening and
+  // closing a record dialog (no blur/pointerleave ever fires on the log after close).
+  await overview.getByRole("button", { name: "Inspect brief" }).focus();
+  await page.mouse.move(4, 4);
+  const currentLast = log.getByRole("button").last();
+  const frozenName = await currentLast.getAttribute("aria-label");
+  await currentLast.dispatchEvent("click");
+  const reopenedRecord = page.getByRole("dialog", {
+    name: frozenName.replace(/^Open /, ""),
+    exact: true,
+  });
+  await reopenedRecord.waitFor();
+  await reopenedRecord.getByRole("button", { name: "Close" }).click();
+  await reopenedRecord.waitFor({ state: "hidden" });
+  await page.waitForFunction(
+    (previousLabel) => {
+      const buttons = document.querySelectorAll('.studio-company-log [role="log"] button');
+      const last = buttons[buttons.length - 1];
+      return Boolean(last && last.getAttribute("aria-label") !== previousLabel);
+    },
+    frozenName,
+    { timeout: 6000 },
+  );
   await page.keyboard.press("Control+k");
   const search = page.getByRole("dialog", { name: "Search workspace" });
   await search.getByRole("searchbox").fill("Amy");
@@ -235,6 +264,11 @@ async function exercise(browser, origin, width) {
     };
     const overview = app.getByRole("region", { name: "Overview", exact: true });
     await overview.getByRole("heading", { name: "Morning brief", exact: true }).waitFor();
+    assert.equal(
+      await app.locator(".studio-view[hidden] .yg-causal-shutter-content > *").count(),
+      0,
+      "inactive Studio views must lazy-mount on first visit instead of eager-mounting all 12 views",
+    );
     await assertNoChat(app);
     const log = overview.getByRole("log", { name: "Work log" });
     const readings = overview.getByRole("progressbar", { name: "Verified readings" });
@@ -415,7 +449,21 @@ async function exercise(browser, origin, width) {
     await page.keyboard.press("Escape");
     await preview.waitFor({ state: "hidden" });
     await go("Agent work", "Noa");
-    await work.getByRole("button", { name: "Discard my edits" }).click();
+    await work.getByText("Revision 4", { exact: true }).waitFor();
+    await work.getByRole("button", { name: "Save change", exact: true }).click();
+    await work.getByText("Revision 4.1", { exact: true }).waitFor();
+    await draft.fill("Temporary unsaved draft");
+    await work.getByRole("button", { name: "Discard", exact: true }).click();
+    assert.equal(
+      await draft.inputValue(),
+      "Keep the sensor exception in the release notes.",
+      "Discard must revert only unsaved changes without destroying saved revisions",
+    );
+    await draft.fill("Keep the sensor exception in the release notes (final).");
+    await work.getByRole("button", { name: "Save change", exact: true }).click();
+    await work.getByText("Revision 4.2", { exact: true }).waitFor();
+    await work.getByRole("button", { name: "Restore Noa’s original", exact: true }).click();
+    await work.getByText("Revision 4", { exact: true }).waitFor();
     assert.equal(
       await draft.inputValue(),
       "Three station readings agree. REG-04 remains unverified.",
@@ -425,6 +473,17 @@ async function exercise(browser, origin, width) {
     const agentMenu = await openNavIfCompact();
     await agentMenu.getByRole("button", { name: "New agent", exact: true }).click();
     const create = page.getByRole("dialog", { name: "New agent", exact: true });
+    await create.getByRole("textbox", { name: "Name" }).fill("Stale draft");
+    await page.keyboard.press("Escape");
+    await create.waitFor({ state: "hidden" });
+    const reopenMenu = await openNavIfCompact();
+    await reopenMenu.getByRole("button", { name: "New agent", exact: true }).click();
+    await create.waitFor();
+    assert.equal(
+      await create.getByRole("textbox", { name: "Name" }).inputValue(),
+      "",
+      "New agent dialog must reset its form on reopen",
+    );
     await create.getByRole("textbox", { name: "Name" }).fill("Ari");
     await create.getByRole("button", { name: "Create agent" }).click();
     await work.getByRole("heading", { name: "No assignment", exact: true }).waitFor();
@@ -455,8 +514,10 @@ async function exercise(browser, origin, width) {
     await tasks.getByRole("button", { name: "New task" }).click();
     const task = page.getByRole("dialog", { name: "New task" });
     await task.getByRole("textbox", { name: "Task", exact: true }).fill("Verify the sample");
+    await chooseSelect(page, task.getByRole("combobox", { name: "Assign to" }), "Ari");
     await task.getByRole("button", { name: "Create task" }).click();
     await tasks.getByRole("heading", { name: "Verify the sample" }).waitFor();
+    await tasks.getByText(/^Ari · Sample queue$/).waitFor();
     await tasks.getByRole("button", { name: "Mark complete" }).click();
     await tasks.getByText("Review recorded").waitFor();
 
@@ -475,7 +536,13 @@ async function exercise(browser, origin, width) {
       .getByText("Prepare the Tuesday brief")
       .waitFor();
     await workflows.getByRole("button", { name: "Run sample" }).click();
-    const reviewOutput = workflows.getByRole("button", { name: "Review output" });
+    await workflows.getByRole("button", { name: "Hold", exact: true }).click();
+    await workflows.getByText("Run held.").waitFor();
+    await workflows.getByRole("button", { name: "Run sample" }).click();
+    await workflows.getByRole("textbox", { name: "Step label" }).fill("Prepare the updated brief");
+    assert.equal(await workflows.getByRole("button", { name: "Approve sample" }).count(), 0);
+    await workflows.getByRole("button", { name: "Run sample" }).click();
+    const reviewOutput = workflows.getByRole("button", { name: "Approve sample" });
     if (width >= 860) {
       assert.equal(
         await reviewOutput.evaluate((button) => {
@@ -487,7 +554,7 @@ async function exercise(browser, origin, width) {
       );
     }
     await reviewOutput.click();
-    await page.getByRole("dialog").getByRole("button", { name: "Approve sample" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Approve sample" }).click();
     await workflows.getByText("Sample run complete").waitFor();
 
     const schedule = await go("Schedule");
@@ -605,6 +672,19 @@ async function exercise(browser, origin, width) {
 
     const extensions = await go("Extensions");
     await extensions.getByRole("radio", { name: "Skills" }).click();
+    await extensions.getByRole("button", { name: "Create skill" }).click();
+    const newExtension = page.getByRole("dialog", { name: "New extension" });
+    await newExtension.getByRole("textbox", { name: "Name" }).fill("Check sources");
+    await newExtension.getByRole("button", { name: "Add to sample" }).click();
+    await newExtension.getByText("That name is already in this group.").waitFor();
+    await page.keyboard.press("Escape");
+    await newExtension.waitFor({ state: "hidden" });
+    await extensions.getByRole("button", { name: "Create skill" }).click();
+    await newExtension.waitFor();
+    assert.equal(await newExtension.getByRole("textbox", { name: "Name" }).inputValue(), "");
+    assert.equal(await newExtension.getByText("That name is already in this group.").count(), 0);
+    await page.keyboard.press("Escape");
+    await newExtension.waitFor({ state: "hidden" });
     await extensions.getByRole("button", { name: "Add", exact: true }).first().click();
     await page.getByRole("dialog").getByRole("button", { name: "Enable sample" }).click();
     await extensions.getByText("Enabled", { exact: true }).waitFor();
@@ -646,6 +726,31 @@ async function exercise(browser, origin, width) {
     await chooseSelect(page, settings.getByRole("combobox", { name: "Color scheme" }), "Dark");
     await settings.getByRole("button", { name: "Save preferences" }).click();
     await settings.getByText("Preferences saved.").waitFor();
+    if (width < 860) {
+      await settings.getByRole("button", { name: "Other preferences" }).click();
+      await page.getByRole("menuitemcheckbox", { name: "Profile" }).click();
+    } else {
+      await settings.getByRole("button", { name: "Profile" }).click();
+    }
+    await settings.getByRole("textbox", { name: "Display name" }).fill("Sora Kim");
+    await settings.getByRole("button", { name: "Save preferences" }).click();
+    await settings.getByText("Preferences saved.").waitFor();
+    const profileHost = await openNavIfCompact();
+    await profileHost.getByText("Sora Kim", { exact: true }).waitFor();
+    if (width < 860) {
+      await page.keyboard.press("Escape");
+      await profileHost.waitFor({ state: "hidden" });
+    }
+    await app.getByRole("button", { name: "Workspace menu" }).click();
+    await page.getByRole("menuitem", { name: "Restart sample" }).click();
+    const restartDialog = page.getByRole("dialog", { name: "Restart sample workspace?" });
+    assert.equal(
+      await restartDialog.getByRole("button", { name: "Restart sample" }).getAttribute("data-tone"),
+      "danger",
+      "Destructive workspace confirmation must use tone=danger",
+    );
+    await page.keyboard.press("Escape");
+    await restartDialog.waitFor({ state: "hidden" });
 
     const finalSearchHost = await openNavIfCompact();
     await finalSearchHost.getByRole("button", { name: "Search", exact: true }).click();

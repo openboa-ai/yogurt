@@ -1,5 +1,6 @@
 import * as Y from "@openboa/yogurt";
 import { useState } from "react";
+import { WorkDirection } from "../../../../packages/recipes/work-direction/web";
 import {
   type AgentRecord,
   type BriefDecision,
@@ -211,6 +212,11 @@ export function KaiGateCard({
   );
 }
 
+export interface SavedReleaseDraft {
+  readonly value: string;
+  readonly revision: number;
+}
+
 interface WorkDetailProps {
   readonly item: AgentRecord;
   readonly decision: BriefDecision | undefined;
@@ -221,6 +227,8 @@ interface WorkDetailProps {
   readonly onOpenFile: (id: string) => void;
   readonly draft: string | undefined;
   readonly setDraft: (value: string | undefined) => void;
+  readonly savedDraft: SavedReleaseDraft | undefined;
+  readonly setSavedDraft: React.Dispatch<React.SetStateAction<SavedReleaseDraft | undefined>>;
 }
 
 function BriefEvidence({ decision, onDecision, files, onOpenFile }: WorkDetailProps) {
@@ -347,39 +355,47 @@ function ObservationReview({
   );
 }
 
-function ReleaseNotes({ item, draft, setDraft }: WorkDetailProps) {
-  const edited = draft !== undefined && draft !== item.summary;
+function ReleaseNotes({ item, draft, setDraft, savedDraft, setSavedDraft }: WorkDetailProps) {
+  const baseline = savedDraft?.value ?? item.summary;
+  const revision = savedDraft ? `${brief.revision}.${savedDraft.revision}` : brief.revision;
+  const currentValue = draft ?? baseline;
+  const hasSavedChange = Boolean(savedDraft && savedDraft.value !== item.summary);
   return (
-    <Y.Stack className="studio-panel" gap={12}>
-      <Y.Inline className="studio-split" align="center" gap={8}>
-        <Y.Heading level={4}>Release notes draft</Y.Heading>
-        <Y.CausalShutter mode="optical" triggerKey={edited ? "edited" : "original"}>
-          <Y.Text variant="help" aria-live="polite" aria-atomic="true">
-            {edited ? "Your local edits" : "Noa’s original"}
-          </Y.Text>
-        </Y.CausalShutter>
-      </Y.Inline>
-      <Y.Textarea
+    <Y.Stack gap={12}>
+      <WorkDirection
+        title="Weekly release notes"
         label="Release notes draft"
-        hiddenLabel
-        value={draft ?? item.summary}
-        rows={6}
-        onChange={(event) => setDraft(event.currentTarget.value)}
-        help="Your edits stay in this sample until reload. Noa’s original draft stays in the log."
+        observed={{ objectId: item.id, revision, value: baseline }}
+        draft={{ objectId: item.id, revision, value: currentValue }}
+        scope="Your edits stay in this sample until reload."
+        unchanged="Noa’s original draft stays in the log."
+        onChange={(next) => setDraft(next.value)}
+        onDiscard={() => setDraft(undefined)}
+        onSave={(next) => {
+          setSavedDraft((previous) => ({
+            value: next.value,
+            revision: (previous?.revision ?? 0) + 1,
+          }));
+          setDraft(undefined);
+        }}
       />
-      <Y.CausalShutter triggerKey={Number(edited)}>
-        {edited && (
-          <Y.Stack gap={6}>
-            <Y.Inline className="studio-split" align="center" gap={8}>
-              <Y.Text variant="label">Noa’s original</Y.Text>
-              <Y.Button emphasis="quiet" size="compact" onClick={() => setDraft(undefined)}>
-                Discard my edits
-              </Y.Button>
-            </Y.Inline>
-            <Y.Text variant="help">{item.summary}</Y.Text>
-          </Y.Stack>
-        )}
-      </Y.CausalShutter>
+      {hasSavedChange && (
+        <Y.Inline className="studio-split" align="center" gap={8}>
+          <Y.Status tone="success">
+            Saved locally in this sample. Noa’s original draft stays in the log.
+          </Y.Status>
+          <Y.Button
+            emphasis="quiet"
+            size="compact"
+            onClick={() => {
+              setSavedDraft(undefined);
+              setDraft(undefined);
+            }}
+          >
+            Restore Noa’s original
+          </Y.Button>
+        </Y.Inline>
+      )}
     </Y.Stack>
   );
 }
@@ -419,7 +435,7 @@ function WorkSource({ item, decision, files, onOpenFile }: WorkDetailProps) {
       <Y.Inline className="studio-split" align="center" gap={8}>
         {owner && (
           <Y.Inline align="center" gap={6}>
-            <Y.AgentAvatar agent={owner.art} size={24} label="" animated={false} />
+            <Y.AgentAvatar agent={owner.art} size={24} label="" />
             <Y.Text variant="help">{owner.name}</Y.Text>
           </Y.Inline>
         )}

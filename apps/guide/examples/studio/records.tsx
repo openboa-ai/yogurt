@@ -1,11 +1,19 @@
 import * as Y from "@openboa/yogurt";
 import { useEffect, useState } from "react";
-import { options, studioAgents, studioFiles } from "./fixtures";
+import { type AgentRecord, options, type studioFiles } from "./fixtures";
 
 type StudioFile = (typeof studioFiles)[number];
 
-function FileContext({ file, onOpen }: { file: StudioFile; onOpen: () => void }) {
-  const owner = studioAgents.find((agent) => agent.name === file.owner);
+function FileContext({
+  agents,
+  file,
+  onOpen,
+}: {
+  agents: readonly AgentRecord[];
+  file: StudioFile;
+  onOpen: () => void;
+}) {
+  const owner = agents.find((agent) => agent.name === file.owner);
   return (
     <Y.Stack className="studio-panel" gap={16}>
       <Y.CausalShutter triggerKey={`${file.kind} ${file.size}`}>
@@ -28,15 +36,7 @@ function FileContext({ file, onOpen }: { file: StudioFile; onOpen: () => void })
       </Y.CausalShutter>
       <Y.Inline justify="between" align="center">
         <Y.Inline gap={6} align="center">
-          {owner && (
-            <Y.AgentAvatar
-              agent={owner.art}
-              color={owner.color}
-              size={24}
-              label=""
-              animated={false}
-            />
-          )}
+          {owner && <Y.AgentAvatar agent={owner.art} color={owner.color} size={24} label="" />}
           <Y.CausalShutter triggerKey={file.owner}>
             <Y.Text>{file.owner}</Y.Text>
           </Y.CausalShutter>
@@ -67,7 +67,7 @@ function RemovalContext({
         <Y.Text key={item.id}>{item.name}</Y.Text>
       ))}
       {selection.length > 0 ? (
-        <Y.Button emphasis="soft" onClick={onRemove}>
+        <Y.Button emphasis="soft" tone="danger" onClick={onRemove}>
           Remove from sample
         </Y.Button>
       ) : (
@@ -78,10 +78,12 @@ function RemovalContext({
 }
 
 export function Library({
+  agents,
   files,
   target,
   onRemove,
 }: {
+  agents: readonly AgentRecord[];
   files: typeof studioFiles;
   target?: { id: string };
   onRemove: (ids: string[]) => void;
@@ -131,7 +133,13 @@ export function Library({
               label="Owner"
               hiddenLabel
               value={owner}
-              options={options("All agents", ...new Set(studioFiles.map((item) => item.owner)))}
+              options={options(
+                ...new Set([
+                  "All agents",
+                  ...files.map((item) => item.owner),
+                  ...agents.map((person) => person.name),
+                ]),
+              )}
               onValueChange={setOwner}
             />
           </Y.Inline>
@@ -243,7 +251,7 @@ export function Library({
             }}
           />
         ) : (
-          focus && <FileContext file={focus} onOpen={() => inspect(focus.id)} />
+          focus && <FileContext agents={agents} file={focus} onOpen={() => inspect(focus.id)} />
         )}
       </Y.CausalShutter>
       <Y.Dialog
@@ -264,21 +272,23 @@ export function Library({
         )}
       </Y.Dialog>
       <Y.Dialog title="New folder" open={folder} onOpenChange={setFolder}>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            const name = String(new FormData(event.currentTarget).get("name") ?? "").trim();
-            if (name) {
-              setFolders((previous) => [...new Set([...previous, name])]);
-              setFolder(false);
-            }
-          }}
-        >
-          <Y.Stack gap={12}>
-            <Y.TextField label="Folder name" name="name" required />
-            <Y.Button type="submit">Create folder</Y.Button>
-          </Y.Stack>
-        </form>
+        {folder && (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const name = String(new FormData(event.currentTarget).get("name") ?? "").trim();
+              if (name) {
+                setFolders((previous) => [...new Set([...previous, name])]);
+                setFolder(false);
+              }
+            }}
+          >
+            <Y.Stack gap={12}>
+              <Y.TextField label="Folder name" name="name" required />
+              <Y.Button type="submit">Create folder</Y.Button>
+            </Y.Stack>
+          </form>
+        )}
       </Y.Dialog>
     </div>
   );
@@ -367,6 +377,40 @@ function Invoice({ paid, onPay }: { paid: boolean; onPay: () => void }) {
         )}
       </Y.Inline>
     </Y.Stack>
+  );
+}
+
+function NewCustomerDialog({
+  open,
+  onOpenChange,
+  onAdd,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onAdd: (name: string, email: string) => void;
+}) {
+  return (
+    <Y.Dialog title="New customer" open={open} onOpenChange={onOpenChange}>
+      {open && (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            const fields = new FormData(event.currentTarget);
+            const name = String(fields.get("name") ?? "").trim();
+            if (name) {
+              onAdd(name, String(fields.get("email") ?? ""));
+              onOpenChange(false);
+            }
+          }}
+        >
+          <Y.Stack gap={12}>
+            <Y.TextField label="Customer name" name="name" required />
+            <Y.TextField label="Email" name="email" type="email" required />
+            <Y.Button type="submit">Save customer</Y.Button>
+          </Y.Stack>
+        </form>
+      )}
+    </Y.Dialog>
   );
 }
 
@@ -513,25 +557,7 @@ export function Customers() {
           />
         )}
       </Y.CausalShutter>
-      <Y.Dialog title="New customer" open={open} onOpenChange={setOpen}>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            const fields = new FormData(event.currentTarget);
-            const name = String(fields.get("name") ?? "").trim();
-            if (name) {
-              add(name, String(fields.get("email") ?? ""));
-              setOpen(false);
-            }
-          }}
-        >
-          <Y.Stack gap={12}>
-            <Y.TextField label="Customer name" name="name" required />
-            <Y.TextField label="Email" name="email" type="email" required />
-            <Y.Button type="submit">Save customer</Y.Button>
-          </Y.Stack>
-        </form>
-      </Y.Dialog>
+      <NewCustomerDialog open={open} onOpenChange={setOpen} onAdd={add} />
     </Y.Stack>
   );
 }
