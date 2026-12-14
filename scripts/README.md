@@ -9,6 +9,7 @@ Run these from the repository root.
 | Verify the SDK and catalog | `npm run check:ui` |
 | Resolve an installed task pattern | `node scripts/describe-pattern.mjs --list` |
 | Export brand CSS and project emoji | `node scripts/brand/export-css.mjs` and `node scripts/brand/export-emoji.mjs` |
+| Verify or refresh the general emoji catalog | `node scripts/brand/build-general-emoji.mjs --check` or `--catalog` |
 | Regenerate offline guide pages and data | [Guide build commands](../apps/guide/README.md) |
 
 Guide page and gallery generators live with the [guide](../apps/guide/README.md). The [consumer CLI](../bin/yogurt.mjs) owns install and check commands.

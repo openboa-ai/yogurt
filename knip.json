@@ -26,6 +26,5 @@
     "checks/**/*.{mjs,cjs}"
   ],
   "ignoreExportsUsedInFile": true,
-  "ignoreBinaries": ["codex"],
-  "ignoreDependencies": ["sharp"]
+  "ignoreBinaries": ["codex"]
 }

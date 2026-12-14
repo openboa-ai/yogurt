@@ -1,16 +1,16 @@
 # OpenBoa emoji
 
-The collection contains 3,831 OpenBoa drawings across eight non-food groups. Each entry has an editable SVG and a transparent 128 × 128 PNG. The three food-project identities have their own masters. [Browse the collection](https://yogurt.openboa.ai/emoji) · [Machine-readable catalog](catalog.json) · [Project emoji](../projects/emoji.json)
+The collection contains 3,831 OpenBoa drawings across eight non-food groups. Individual SVGs are generated at guide-build time from the single source sheet, and transparent 128 × 128 PNGs are exported on demand in the gallery. The four food-project identities have their own masters. [Browse the collection](https://yogurt.openboa.ai/emoji) · [Machine-readable catalog](catalog.json) · [Project emoji](../projects/emoji.json)
 
 ## Choose a file
 
-Search the gallery by English name, character or code point. Check the drawing at 16, 24 or 32 px on a light or ink surface. Copy the character to send Unicode text. Download its image to carry the OpenBoa drawing into a client.
+Search the gallery by English name, character or code point. Check the drawing at 16, 24 or 32 px on a light or ink surface. Copy the character to send Unicode text. Download its SVG or on-demand 128 × 128 PNG to carry the OpenBoa drawing into a client.
 
-Use SVG for scalable interfaces and PNG for messaging or other image-only clients. Keep every part of the catalog ID when building a path, including variation selectors, skin modifiers and joiners. Each SVG has its English name in an accessible title. Supply a localized description when the image stands alone and an empty alt attribute when an adjacent label gives the same meaning. [Rocket SVG](svg/1f680.svg) · [Rocket PNG](png/1f680.png)
+Use SVG for scalable interfaces and PNG for messaging or other image-only clients. Keep every part of the catalog ID when building a path, including variation selectors, skin modifiers and joiners. Each exported SVG has its English name in an accessible title. Supply a localized description when the image stands alone and an empty alt attribute when an adjacent label gives the same meaning.
 
 ## Face finishes
 
-The 104 expressions with a face-color control have two finishes: bright yellow (`#FFDC63`) and soft peach (`orange.200`). Both versions share the same contour, eyes and mouth. The catalog lists `peach` in the entry’s `variants` array. A Unicode skin modifier describes the person or gesture and is encoded separately in its sequence ID. [Bright yellow](svg/1f60a.svg) · [Soft peach SVG](variants/peach/svg/1f60a.svg) · [Soft peach PNG](variants/peach/png/1f60a.png)
+The 104 expressions with a face-color control have two finishes: bright yellow (`#FFDC63`) and soft peach (`orange.200`). Both versions share the same contour, eyes and mouth. The catalog lists `peach` in the entry’s `variants` array. A Unicode skin modifier describes the person or gesture and is encoded separately in its sequence ID.
 
 ## Draw at the size people use
 
@@ -26,11 +26,12 @@ OpenBoa drew the artwork. The names, groups and sequence data come from Unicode,
 
 ## Rebuild from the kit
 
-Edit the symbol in the source sheet. Its `data-fill` and `data-stroke` attributes refer to the shared palette. From the yogurt root run the commands below to export the SVGs, both catalog indexes and all transparent PNGs. The vector exporter uses the Python standard library. The rasterizer uses Node.js with Sharp installed.
+Edit the symbol in the source sheet. Its `data-fill` and `data-stroke` attributes bind every visible color. From the yogurt root run the Node.js exporter to refresh the catalog index, verify source parity, or materialize individual SVGs into an arbitrary build directory (the guide build automatically writes SVGs into `site/assets/emoji/` and exports 128 × 128 PNGs client-side):
 
 ```sh
-python3 scripts/brand/build-general-emoji.py
-node scripts/brand/rasterize-emoji.cjs
+node scripts/brand/build-general-emoji.mjs --catalog
+node scripts/brand/build-general-emoji.mjs --check
+node scripts/brand/build-general-emoji.mjs --out /tmp/openboa-emoji-svgs
 ```
 
 Run `npm run guide:dev` and open `/emoji` (or visit `https://yogurt.openboa.ai/emoji`) to review the result.

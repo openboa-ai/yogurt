@@ -14,6 +14,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkProject } from "../bin/check-project.mjs";
+import { exportGeneralEmoji } from "../scripts/brand/build-general-emoji.mjs";
 import { assertNoPurgedCss } from "../scripts/sdk/dead-css-guard.mjs";
 import { dimension } from "../scripts/tokens/dimension.mjs";
 import { generateTokens } from "../scripts/tokens/generate.mjs";
@@ -433,4 +434,103 @@ test("shared roving navigation helper and catalog deprecation metadata obey inva
   for (const entry of deprecated) {
     assert.ok(Array.isArray(entry.replacedBy) && entry.replacedBy.length > 0, entry.id);
   }
+});
+
+test("general emoji catalog stays fresh from originals.svg with zero committed derived SVGs or PNGs", async (t) => {
+  const verified = await exportGeneralEmoji({ root: kit, check: true });
+  assert.equal(verified.total, 3831);
+  assert.equal(verified.peachCount, 104);
+
+  const outDir = scratch(t);
+  await exportGeneralEmoji({ root: kit, outDir, writeCatalog: true, writeSvgs: true });
+  const yellow = read(join(outDir, "svg", "1f60a.svg"));
+  const peach = read(join(outDir, "variants", "peach", "svg", "1f60a.svg"));
+  const peachHands = read(join(outDir, "variants", "peach", "svg", "1f917.svg"));
+  const rocket = read(join(outDir, "svg", "1f680.svg"));
+  const ampersandFlag = read(join(outDir, "svg", "1f1e6-1f1ec.svg"));
+  const peachHex = json("design/tokens/brand.json").color.orange["200"];
+
+  assert.match(yellow, /width="64" height="64"/);
+  assert.match(yellow, /<title>smiling face with smiling eyes<\/title>/);
+  assert.match(yellow, /data-fill="yellow\.250" fill="#FFDC63"/);
+  assert.match(peach, new RegExp(`data-fill="orange\\.200" fill="${peachHex}"`));
+  assert.ok(
+    !peachHands.includes("#FFD0AB") && peachHands.includes(`fill="${peachHex}"`),
+    "Peach hand-emoji must sync orange.200 hand fills with the peach face finish",
+  );
+  assert.match(rocket, /<title>rocket<\/title>/);
+  assert.match(ampersandFlag, /&amp;/, "XML entities in emoji titles must be escaped");
+  assert.equal(
+    read(join(outDir, "catalog.json")),
+    read(join(kit, "design/assets/emoji/catalog.json")),
+  );
+
+  // Stale SVGs in an existing output directory are pruned on re-export.
+  const straySvg = join(outDir, "svg", "stale-emoji.svg");
+  writeFileSync(straySvg, "<svg/>");
+  await exportGeneralEmoji({ root: kit, outDir, writeCatalog: false, writeSvgs: true });
+  assert.throws(() => read(straySvg), /ENOENT/);
+
+  // Fail-closed negative checks in an isolated scratch repository copy.
+  const sandbox = scratch(t);
+  for (const rel of [
+    "design/tokens/brand.json",
+    "design/assets/emoji/catalog.json",
+    "design/assets/emoji/source/originals.svg",
+    "design/assets/emoji/source/sequences.tsv",
+  ]) {
+    mkdirSync(dirname(join(sandbox, rel)), { recursive: true });
+    copyFileSync(join(kit, rel), join(sandbox, rel));
+  }
+
+  // Rejects nested outDir inside source directory BEFORE writing catalog.json.
+  const nestedOut = join(sandbox, "design/assets/emoji/nested");
+  await assert.rejects(
+    () =>
+      exportGeneralEmoji({
+        root: sandbox,
+        outDir: nestedOut,
+        writeCatalog: true,
+        writeSvgs: true,
+      }),
+    /Refusing to write derived SVGs inside source directory/,
+  );
+  assert.throws(() => read(join(nestedOut, "catalog.json")), /ENOENT/);
+
+  // Rejects stale catalog.json without overwriting it.
+  const sandboxCatalog = join(sandbox, "design/assets/emoji/catalog.json");
+  writeFileSync(sandboxCatalog, '{"stale":true}\n');
+  await assert.rejects(
+    () => exportGeneralEmoji({ root: sandbox, check: true }),
+    /Stale output: .*catalog\.json/,
+  );
+  assert.equal(read(sandboxCatalog), '{"stale":true}\n');
+
+  // Rejects missing catalog.json with an actionable error.
+  rmSync(sandboxCatalog);
+  await assert.rejects(
+    () => exportGeneralEmoji({ root: sandbox, check: true }),
+    /Missing output: .*catalog\.json/,
+  );
+  await exportGeneralEmoji({ root: sandbox, writeCatalog: true, writeSvgs: false });
+  await exportGeneralEmoji({ root: sandbox, check: true });
+
+  // Rejects stray committed derived artifacts.
+  mkdirSync(join(sandbox, "design/assets/emoji/png"), { recursive: true });
+  await assert.rejects(
+    () => exportGeneralEmoji({ root: sandbox, check: true }),
+    /Derived emoji artifact .*png.* must not be committed/,
+  );
+  rmSync(join(sandbox, "design/assets/emoji/png"), { recursive: true, force: true });
+
+  // Rejects unbound fill/stroke in originals.svg.
+  const originalsPath = join(sandbox, "design/assets/emoji/source/originals.svg");
+  writeFileSync(
+    originalsPath,
+    read(originalsPath).replace('data-fill="yellow.250" fill="#FFDC63"', 'fill="#FFDC63"'),
+  );
+  await assert.rejects(
+    () => exportGeneralEmoji({ root: sandbox, check: true }),
+    /Unbound fill in original symbol/,
+  );
 });
