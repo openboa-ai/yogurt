@@ -87,6 +87,15 @@ if (selected.length === 0) {
   process.exit(1);
 }
 
+const requiredDist = ["packages/web/dist/index.js", "packages/web/dist/agent-kit.js"];
+const missingDist = requiredDist.filter((rel) => !existsSync(path.join(rootDir, rel)));
+if (missingDist.length > 0) {
+  console.error(
+    `Missing built SDK (${missingDist.join(", ")}). Run "npm run build" (or "npm run guide:build" for hosted guide/Studio checks) before running web checks.`,
+  );
+  process.exit(1);
+}
+
 const ciCheckSet = new Set(ciChecks);
 const needsGalleries = selected.some((file) => !ciCheckSet.has(file));
 if (needsGalleries) {
@@ -99,7 +108,7 @@ if (needsGalleries) {
   const missing = requiredGalleries.filter((rel) => !existsSync(path.join(rootDir, rel)));
   if (missing.length > 0) {
     console.error(
-      `Missing offline galleries (${missing.join(", ")}). Run "npm run gallery:all" before "npm run check:web" (or use "npm run check:web:ci").`,
+      `Missing offline galleries (${missing.join(", ")}). Run "npm run build && npm run gallery:all" before "npm run check:web" (or use "npm run check:web:ci").`,
     );
     process.exit(1);
   }

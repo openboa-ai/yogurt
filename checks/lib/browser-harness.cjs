@@ -142,6 +142,13 @@ function inlineCss(entryRelPath = "design/styles/ui.css") {
 }
 
 function bundleFixture(contents, sourcefile = "fixture.jsx", options = {}) {
+  const distIndex = path.join(rootDir, "packages/web/dist/index.js");
+  const distAgentKit = path.join(rootDir, "packages/web/dist/agent-kit.js");
+  if (!fs.existsSync(distIndex) || !fs.existsSync(distAgentKit)) {
+    throw new Error(
+      'Missing built SDK under packages/web/dist. Run "npm run build" before running browser fixture checks.',
+    );
+  }
   const { buildSync } = require("esbuild");
   const loader =
     options.loader ??
