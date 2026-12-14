@@ -829,6 +829,31 @@ assert(
   coreBundleCss.includes("html[data-yg-viewport-wipe]::view-transition-new(root)"),
   "Tier-2 core.css must include viewport dot-wipe view-transition rules",
 );
+for (const agentKitSelector of [
+  ".yg-composer",
+  ".yg-command-bar",
+  ".yg-mention-surface",
+  ".yg-streaming-reply",
+  ".yg-streaming-status",
+  ".yg-tool-step",
+  ".yg-run-control-state",
+  ".yg-runtime-preview",
+  ".yg-artifact-preview",
+  ".yg-run-inspector-layout",
+  ".yg-agent-row",
+  ".yg-workspace-row-body",
+  ".yg-fleet-run-item",
+  ".yg-diff-file",
+  ".yg-activity-island",
+  ".yg-agent-mesh",
+  ".yg-trajectory",
+  ".yg-approval-folio",
+]) {
+  assert(
+    !coreBundleCss.includes(agentKitSelector),
+    `Tier-2 core.css must remain free of Tier-3 Agent-Kit selector ${agentKitSelector}`,
+  );
+}
 for (const entry of readdirSync("packages/web/src", { recursive: true, withFileTypes: true })) {
   if (!entry.isFile() || (!entry.name.endsWith(".ts") && !entry.name.endsWith(".tsx"))) continue;
   const rel = `${entry.parentPath}/${entry.name}`;

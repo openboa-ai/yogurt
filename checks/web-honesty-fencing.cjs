@@ -291,6 +291,15 @@ const bundle = buildSync({
                   onOpen={() => {}}
                 />
               </section>
+
+              <section data-test="collection-archived-only">
+                <CollectionBrowser
+                  title="Snapshots"
+                  itemLabel={{ singular: "snapshot", plural: "snapshots" }}
+                  records={[{ id: "s1", title: "Q1 freeze", detail: "Archived", archived: true }]}
+                  onOpen={() => {}}
+                />
+              </section>
             </Stack>
           </Yogurt>
         );
@@ -461,12 +470,17 @@ const bundle = buildSync({
     await attDialog.getByRole("button", { name: "Cancel" }).click();
     await attDialog.waitFor({ state: "hidden" });
 
-    // 7. ProjectAccess preserves email on rejected invite & keeps ConfirmDialog mounted on stale rev
+    // 7. ProjectAccess preserves email + surfaces alert on rejected invite & keeps ConfirmDialog mounted on stale rev
     const accessSec = page.locator('[data-test="project-access"]');
     const emailInput = accessSec.getByRole("textbox", { name: "Email" });
     await emailInput.fill("alex@openboa.ai");
     await accessSec.getByRole("button", { name: "Invite", exact: true }).click();
-    await page.waitForTimeout(40);
+    await accessSec.getByRole("alert").waitFor({ state: "visible" });
+    assert.match(
+      await accessSec.getByRole("alert").textContent(),
+      /Invite rejected/,
+      "ProjectAccess must surface rejected invite errors via role=alert",
+    );
     assert.equal(
       await emailInput.inputValue(),
       "alex@openboa.ai",
@@ -476,6 +490,7 @@ const bundle = buildSync({
     await accessSec.getByRole("button", { name: "Invite", exact: true }).click();
     await page.waitForTimeout(40);
     assert.equal(await emailInput.inputValue(), "", "Resolved invite should clear email");
+    assert.equal(await accessSec.getByRole("alert").count(), 0, "Resolved invite clears alert");
     await accessSec.getByRole("button", { name: "Actions for Sol" }).click();
     await page.getByRole("menuitem", { name: "Remove" }).click();
     const rmDialog = page.getByRole("alertdialog");
@@ -498,6 +513,13 @@ const bundle = buildSync({
       ).trim(),
       "1 view",
     );
+    const archivedSec = page.locator('[data-test="collection-archived-only"]');
+    await archivedSec.getByText("No active snapshots", { exact: true }).waitFor();
+    await archivedSec.getByText(/1 archived snapshot hidden by filter/).waitFor();
+    await archivedSec.getByRole("searchbox", { name: "Find a snapshot" }).fill("Q1");
+    await archivedSec.getByText("No active snapshots match “Q1”", { exact: true }).waitFor();
+    await archivedSec.getByRole("button", { name: "Show archived" }).click();
+    await archivedSec.getByText("Q1 freeze", { exact: true }).waitFor();
 
     assert.deepEqual(errors, [], `Unexpected page errors: ${errors.join("; ")}`);
     console.log("Honesty, confirmation fencing, and Issue #28 regression suite passed.");

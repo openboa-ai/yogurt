@@ -5,7 +5,7 @@ This directory owns the hosted Vite guide ([vite](vite/)), interactive examples 
 | Guide | Source and purpose |
 | --- | --- |
 | [Brand](https://yogurt.openboa.ai/), [system](https://yogurt.openboa.ai/system) and [artwork library](https://yogurt.openboa.ai/library) | Read the brand rules and interact with design resources in the Vite React guide. |
-| [Component gallery](generated/components.html) and [agent family](generated/agents.html) | Render the React library in the offline guide. The gallery generator bundles the [examples](examples/) with styles from this directory and the shared design sources. |
+| Offline galleries (`npm run gallery:all`) | Generate standalone HTML galleries in `generated/` (`components.html`, `agents.html`, etc.) on demand for local offline review and browser checks. |
 | [Product playbook](https://yogurt.openboa.ai/playbook) | Explore tasks and their states from the [pattern catalog](../../catalog/patterns.json) and [project scenarios](../../examples/project-use/scenarios.json). |
 | [Design handbook](../../docs/index.html) | Read the [Markdown design records](../../docs/README.md) in one offline document. |
 

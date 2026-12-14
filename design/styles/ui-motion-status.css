@@ -220,6 +220,11 @@
     }
   }
   @keyframes yg-task-check { from { stroke-dashoffset: .35; } to { stroke-dashoffset: 0; } }
+  @media (prefers-contrast: more) {
+    .yg-activity-island-trigger {
+      border: 1px solid var(--yg-border-chrome);
+    }
+  }
   @media (forced-colors: active) {
     .yg-task-marker { outline: 1px solid CanvasText; }
     .yg-activity-island-trigger:focus-visible,

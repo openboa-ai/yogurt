@@ -18,6 +18,7 @@ __pycache__/
 /site/
 /.vite-guide/
 /.site-*/
+/apps/guide/generated/
 node_modules/
 *.tgz
 .native/

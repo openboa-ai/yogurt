@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -91,6 +92,24 @@ if (selected.length === 0) {
   process.exit(1);
 }
 
+const ciCheckSet = new Set(ciChecks);
+const needsGalleries = selected.some((file) => !ciCheckSet.has(file));
+if (needsGalleries) {
+  const requiredGalleries = [
+    "apps/guide/generated/components.html",
+    "apps/guide/generated/motion-comparison.html",
+    "apps/guide/generated/motion-patterns.html",
+    "apps/guide/generated/workflows.html",
+  ];
+  const missing = requiredGalleries.filter((rel) => !existsSync(path.join(rootDir, rel)));
+  if (missing.length > 0) {
+    console.error(
+      `Missing offline galleries (${missing.join(", ")}). Run "npm run gallery:all" before "npm run check:web" (or use "npm run check:web:ci").`,
+    );
+    process.exit(1);
+  }
+}
+
 const defaultConcurrency = Math.max(2, Math.min(4, os.cpus().length));
 const concurrency = Math.max(
   1,
@@ -102,6 +121,11 @@ let nextIndex = 0;
 let passed = 0;
 const failures = [];
 
+const SCRIPT_TIMEOUT_MS = Math.max(
+  15_000,
+  Number.parseInt(process.env.YOGURT_CHECK_TIMEOUT_MS ?? "", 10) || 120_000,
+);
+
 function runOne(file) {
   return new Promise((resolve) => {
     const child = spawn(process.execPath, [file], {
@@ -110,14 +134,41 @@ function runOne(file) {
       env: process.env,
     });
     let output = "";
+    let timedOut = false;
+    let settled = false;
+    let killTimer;
+    const finish = (result) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (killTimer) clearTimeout(killTimer);
+      resolve(result);
+    };
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill("SIGTERM");
+      killTimer = setTimeout(() => child.kill("SIGKILL"), 5_000);
+      killTimer.unref();
+    }, SCRIPT_TIMEOUT_MS);
     child.stdout.on("data", (chunk) => {
       output += chunk;
     });
     child.stderr.on("data", (chunk) => {
       output += chunk;
     });
-    child.on("close", (code) => {
-      resolve({ file, code: code ?? 1, output });
+    child.on("error", (error) => {
+      finish({ file, code: 1, output: `${output}\nFailed to spawn ${file}: ${error.message}` });
+    });
+    child.on("close", (code, signal) => {
+      if (timedOut) {
+        finish({
+          file,
+          code: 124,
+          output: `${output}\nTimed out after ${SCRIPT_TIMEOUT_MS}ms (signal=${signal ?? "none"}).`,
+        });
+        return;
+      }
+      finish({ file, code: code ?? 1, output });
     });
   });
 }

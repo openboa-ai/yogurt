@@ -1,8 +1,6 @@
 # Checks and review
 
-Run `npm run check:ui` after building. [Agent evaluations](evals/README.md) cover the plugin workflows with their own fixtures and grading rules.
-
-Run `npm run build` followed by `bash checks/web-agent-consumers.sh` to pack the current SDK and test its opt-in Web bridge and supported controls in isolated Vite and Next.js consumers. The fixture uses synthetic values and has no external effects. It checks policy refusal, component discovery, controlled updates, native form behavior, a button wrapper installed by the Yogurt CLI and resolved Web import statements against installed exports. It does not exercise a separate shadcn CLI, a model, a native app or a production service.
+Run `npm run verify` for fast pre-flight static, AST, dead-code, token, CLI, plugin, and eval verification, `npm run check:web:ci` for the core Chromium regression suite, or `npm run verify:all` to rebuild offline galleries and execute the full browser matrix. [Agent evaluations](evals/README.md) cover the plugin workflows with their own fixtures and grading rules.
 
 ## Installed consumer journeys
 

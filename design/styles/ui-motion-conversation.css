@@ -124,6 +124,7 @@
     .yg-streaming-word {
       animation: none;
     }
+    .yg-composer,
     .yg-message-actions {
       transition: none;
     }

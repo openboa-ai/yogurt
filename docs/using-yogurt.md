@@ -1,6 +1,6 @@
 # Use Yogurt in a product
 
-Find the control by what the person wants to do. Its stable catalog ID identifies the supported public entry for the project's SDK pin and target. The product supplies data, navigation and effects. [Design a screen](../DESIGN.md) · [Component catalog](../catalog/components.json) · [Component gallery](../apps/guide/generated/components.html)
+Find the control by what the person wants to do. Its stable catalog ID identifies the supported public entry for the project's SDK pin and target. The product supplies data, navigation and effects. [Design a screen](../DESIGN.md) · [Component catalog](../catalog/components.json) · [Component gallery](https://yogurt.openboa.ai/components)
 
 ## First screen
 
@@ -274,4 +274,4 @@ import { AgentAvatar } from "@openboa/yogurt/agent-avatar";
 <AgentAvatar agent="pear-ochre" state="thinking" size={48} trackCursor />
 ```
 
-[Living culture gallery](../apps/guide/generated/agents.html) · [Motion](motion.md#living-culture-soft-body-physics--optical-peripheral-props-128-matrix)
+[Living culture gallery](https://yogurt.openboa.ai/agents) · [Motion](motion.md#living-culture-soft-body-physics--optical-peripheral-props-128-matrix)

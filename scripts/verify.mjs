@@ -83,6 +83,16 @@ function buildSteps(runAll) {
       timeoutMs: 180_000,
     },
     {
+      name: "Guide shell verification",
+      command: [process.execPath, "checks/web-guide-shell.cjs"],
+      timeoutMs: 180_000,
+    },
+    {
+      name: "Offline galleries build",
+      command: [NPM_CMD, "run", "gallery:all"],
+      timeoutMs: 180_000,
+    },
+    {
       name: "Agent family checks",
       command: [NPM_CMD, "run", "check:agents"],
       timeoutMs: 180_000,

@@ -44,7 +44,7 @@ export function DecisionReview({
   facts: Fact[];
   observation: Observation;
   decision: Decision;
-  onConfirm: (original: DecisionRef) => void;
+  onConfirm: (original: DecisionRef) => void | Promise<void>;
   onHold?: () => void;
   onLookup?: (originalId: string) => void;
   pending?: boolean;

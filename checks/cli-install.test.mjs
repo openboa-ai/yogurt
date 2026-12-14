@@ -157,6 +157,74 @@ test("checkProject rejects string/template-literal raw bypasses, escaping config
 
   writeFileSync(
     join(srcDir, "App.tsx"),
+    [
+      'import { Button } from "@openboa/yogurt/button";',
+      'export const App = () => <a href="https://openboa.ai"><button>Raw</button></a>;',
+    ].join("\n"),
+  );
+  assert.throws(() => checkProject(consumer, kit), /raw-control/);
+
+  writeFileSync(
+    join(srcDir, "App.tsx"),
+    [
+      'import { Button } from "@openboa/yogurt/button";',
+      'const docs = "https://openboa.ai"; const style = { fontSize: 9 };',
+      "export const App = () => <Button data-docs={docs} style={style}>Ok</Button>;",
+    ].join("\n"),
+  );
+  assert.throws(() => checkProject(consumer, kit), /font-floor/);
+
+  writeFileSync(
+    join(srcDir, "App.tsx"),
+    [
+      'import { Button } from "@openboa/yogurt/button";',
+      "// <button>commented out raw control</button>",
+      "/* const style = { fontSize: 9 }; */",
+      "export const App = () => <Button>Ok</Button>;",
+    ].join("\n"),
+  );
+  assert.match(checkProject(consumer, kit), /1 declared surfaces/);
+
+  writeFileSync(
+    join(srcDir, "App.tsx"),
+    [
+      'import { Button } from "@openboa/yogurt/button";',
+      "export const App = () => <div><span>Glob: src/*</span><button>Raw</button></div>;",
+    ].join("\n"),
+  );
+  assert.throws(() => checkProject(consumer, kit), /raw-control/);
+
+  writeFileSync(
+    join(srcDir, "App.tsx"),
+    [
+      'import { Button } from "@openboa/yogurt/button";',
+      "export const App = () => <p>Don't panic {/* <button>commented</button> */}<Button>Ok</Button></p>;",
+    ].join("\n"),
+  );
+  assert.match(checkProject(consumer, kit), /1 declared surfaces/);
+
+  writeFileSync(
+    join(srcDir, "App.tsx"),
+    [
+      'import { Button } from "@openboa/yogurt/button";',
+      "export const App = () => (",
+      "  <div>",
+      "    * <button>Starred raw</button>",
+      "    <Button>Ok</Button>",
+      "  </div>",
+      ");",
+    ].join("\n"),
+  );
+  assert.throws(() => checkProject(consumer, kit), /raw-control/);
+
+  writeFileSync(
+    join(srcDir, "App.tsx"),
+    'import { Button } from "@openboa/yogurt/button";\r\nconst s = "hello \\\r\nworld // not a comment"; const st = { fontSize: 9 };\r\nexport const App = () => <Button title={s} style={st}>Ok</Button>;\r\n',
+  );
+  assert.throws(() => checkProject(consumer, kit), /font-floor/);
+
+  writeFileSync(
+    join(srcDir, "App.tsx"),
     'import { Button } from "@openboa/yogurt/button";\nexport const App = () => <Button>Ok</Button>;\n',
   );
   writeFileSync(join(srcDir, "bad.css"), ".x { color: var(--boa-color-constructor-0); }\n");

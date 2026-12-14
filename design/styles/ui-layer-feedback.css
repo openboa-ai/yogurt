@@ -110,29 +110,3 @@
     }
   }
 }
-
-@layer components.yg-patterns {
-  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    @supports (mask-position: 0 0) {
-      /* One entrance per newly mounted preview. Streaming updates leave the
-         surface intact. The header can acknowledge a different selection. */
-      :is(.yg-runtime-preview, .yg-artifact-preview, .yg-run-inspector-layout > .yg-card:nth-child(2):has(> .yg-card-header)) {
-        position: relative;
-        isolation: isolate;
-        &::before {
-          content: "";
-          position: absolute;
-          inset: 0;
-          z-index: -1;
-          pointer-events: none;
-          background: currentColor;
-          opacity: .09;
-          --yg-pitch: var(--yg-cell-control);
-          --yg-pass-ranks: var(--yg-control-ranks);
-          animation: yg-placeholder-pass var(--yg-motion-expand);
-        }
-        &:dir(rtl)::before { transform: scaleX(-1); }
-      }
-    }
-  }
-}

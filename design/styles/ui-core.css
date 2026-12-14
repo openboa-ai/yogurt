@@ -155,7 +155,7 @@
     gap: var(--yg-gap, var(--yg-gap-inline));
     min-width: 0;
   }
-  .yg-stack > :is(.yg-button, .yg-badge, .yg-segment, .yg-status, .yg-activity-island-trigger) {
+  .yg-stack > :is(.yg-button, .yg-badge, .yg-segment, .yg-status) {
     align-self: flex-start;
   }
   .yg-stack[data-align="stretch"] {
@@ -609,10 +609,10 @@
     box-shadow: var(--yg-keyboard-focus);
   }
   /* Use the existing inset for a focus point. It never takes up layout space. */
-  :is(.yg-input, .yg-command-search, .yg-token-input, .yg-composer, .yg-command-bar) {
+  :is(.yg-input, .yg-command-search, .yg-token-input) {
     position: relative;
   }
-  :is(.yg-input, .yg-combobox-wrap, .yg-command-search, .yg-token-input, .yg-mention-surface, .yg-composer, .yg-command-bar)::before,
+  :is(.yg-input, .yg-combobox-wrap, .yg-command-search, .yg-token-input)::before,
   .yg-otp-slots::after,
   .yg-otp-slots > span::after {
     content: "";
@@ -635,11 +635,11 @@
   .yg-otp:not([data-verified]) [data-active]::after,
   .yg-otp[data-verified]:focus-within .yg-otp-slots::after,
   .yg-otp:focus-within:not(:has([data-active])) .yg-otp-slots::after,
-  :is(.yg-input, .yg-combobox-wrap, .yg-command-search, .yg-token-input, .yg-mention-surface, .yg-composer, .yg-command-bar):focus-within::before {
+  :is(.yg-input, .yg-combobox-wrap, .yg-command-search, .yg-token-input):focus-within::before {
     opacity: 1;
   }
   @media (prefers-reduced-motion: no-preference) {
-    :is(.yg-input, .yg-combobox-wrap, .yg-command-search, .yg-token-input, .yg-mention-surface, .yg-composer, .yg-command-bar)::before,
+    :is(.yg-input, .yg-combobox-wrap, .yg-command-search, .yg-token-input)::before,
     .yg-otp-slots::after,
     .yg-otp-slots > span::after {
       transition: opacity var(--yg-motion-press);
@@ -655,7 +655,7 @@
     }
   }
   @media (forced-colors: active) {
-    :is(.yg-token-input, .yg-composer, .yg-command-bar):focus-within,
+    .yg-token-input:focus-within,
     .yg-otp[data-verified]:focus-within .yg-otp-slots,
     .yg-otp:focus-within:not(:has([data-active])) .yg-otp-slots {
       outline: var(--boa-stroke-focus) solid Highlight;
@@ -1973,7 +1973,7 @@
     border: 0;
     border-radius: var(--yg-radius-card);
   }
-  :is(.yg-decision-card, .yg-runtime-preview, .yg-card) .yg-facts {
+  :is(.yg-decision-card, .yg-card) .yg-facts {
     padding: 0;
     background: transparent;
     border: 0;
@@ -2269,8 +2269,6 @@
     .yg-value-slider-thumb,
     .yg-value-slider-tip,
     .yg-progress-track > span,
-    .yg-composer,
-    .yg-agent-row,
     .yg-sidebar-item,
     .yg-popup-menu,
     .yg-disclosure-trigger {
@@ -2283,7 +2281,6 @@
     .yg-surface,
     .yg-card,
     .yg-metric-card,
-    .yg-diff-file,
     .yg-storage-meter,
     .yg-receipt,
     .yg-facts,
@@ -2300,7 +2297,6 @@
     .yg-dialog,
     .yg-popover,
     .yg-popup-menu,
-    .yg-activity-island-trigger,
     .yg-button[data-emphasis="soft"] {
       border: 1px solid var(--yg-border-chrome);
     }
@@ -2773,7 +2769,6 @@
     .yg-surface,
     .yg-card,
     .yg-metric-card,
-    .yg-diff-file,
     .yg-storage-meter,
     .yg-receipt,
     .yg-facts,
@@ -2790,7 +2785,6 @@
     .yg-dialog,
     .yg-popover,
     .yg-popup-menu,
-    .yg-activity-island-trigger,
     .yg-button[data-emphasis="soft"]
   ) {
     border: 1px solid var(--yg-border-chrome);

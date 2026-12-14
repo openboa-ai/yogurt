@@ -272,6 +272,11 @@
       .yg-diff-file-toggle:dir(rtl)::before { transform: scaleX(-1); }
     }
   }
+  @media (prefers-contrast: more) {
+    .yg-diff-file {
+      border: 1px solid var(--yg-border-chrome);
+    }
+  }
   @media (forced-colors: active) {
     .yg-diff-file-toggle:focus-visible {
       outline: var(--boa-stroke-focus) solid Highlight;

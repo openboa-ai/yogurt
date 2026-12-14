@@ -30,7 +30,7 @@ With the original values, all 125 control templates and 14 recipe templates gene
 
 ## 0.1.0-local.15 · The animated agent family
 
-[Performance specification](spec.md#revision-6-follow-up--animate-the-agent-family) · [Interactive family gallery](../../../../apps/guide/generated/agents.html) · [Roster capture](evidence/agent-family-roster.png)
+[Performance specification](spec.md#revision-6-follow-up--animate-the-agent-family) · [Interactive family gallery](https://yogurt.openboa.ai/agents) · [Roster capture](evidence/agent-family-roster.png)
 
 | Target | Observation |
 | --- | --- |
@@ -178,7 +178,7 @@ The scenes use local sample data and callback results. Live voice, computer sess
 
 ## 0.1.0-local.2 · 20 November 2026
 
-This recorded revision of the [component library](../../../../apps/guide/generated/components.html) contained 116 components and four editable blocks.
+This recorded revision of the [component library](https://yogurt.openboa.ai/components) contained 116 components and four editable blocks.
 
 | What was checked | Observed result |
 | --- | --- |

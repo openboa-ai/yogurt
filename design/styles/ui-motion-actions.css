@@ -9,11 +9,8 @@
     /* Each rank has a different reach. Its origin advances by complete
        tiles, so the changing coverage never drags dots through the face. */
     :where(.yg-toggle, .yg-toggle-item, .yg-calendar-day, .yg-button[data-emphasis="filled"],
-        .yg-copy-button, .yg-nav-list a, .yg-sidebar-item, .yg-row, .yg-fleet-run-item,
-        .yg-pagination-value,
-        .yg-diff-file-toggle, .yg-streaming-reply[data-streaming],
-        .yg-runtime-preview, .yg-artifact-preview,
-        .yg-run-inspector-layout > .yg-card:nth-child(2):has(> .yg-card-header))::before,
+        .yg-copy-button, .yg-nav-list a, .yg-sidebar-item, .yg-row,
+        .yg-pagination-value)::before,
     :where(.yg-select-option, .yg-tree-row, .yg-token-chip)::after {
       --yg-pitch: var(--yg-cell-detail);
       --yg-tile: calc(4 * var(--yg-pitch));
@@ -415,13 +412,7 @@
     }
     /* A fixed optical cell opens from a point to a minus, plus and asterisk.
        Only visible work animates. Hidden pending labels reserve space at rest. */
-    :is(
-      .yg-spinner,
-      .yg-button[aria-busy="true"] .yg-button-pending,
-      .yg-streaming-status[data-status="streaming"],
-      .yg-tool-step[data-state="running"] .yg-tool-step-glyph,
-      .yg-run-control-state[data-running]
-    ) {
+    :is(.yg-spinner, .yg-button[aria-busy="true"] .yg-button-pending) {
       .yg-kg-arm-a { animation: yg-optical-stem var(--yg-busy) var(--yg-control-settle) infinite; }
       :is(.yg-kg-arm-b, .yg-kg-arm-c) {
         animation: yg-optical-open var(--yg-busy) var(--yg-control-settle) infinite;
@@ -459,7 +450,7 @@
         background-color var(--yg-motion-press);
     }
 
-    :is(.yg-row, .yg-row-trigger, .yg-disclosure-trigger, [data-yg-accordion-id], .yg-workspace-row-body, .yg-agent-row, .yg-nav-list a, .yg-attachment,
+    :is(.yg-row, .yg-row-trigger, .yg-disclosure-trigger, [data-yg-accordion-id], .yg-nav-list a, .yg-attachment,
         .yg-sidebar-item-row a, .yg-sidebar-item-row button) {
       transition: background-color var(--yg-motion-press),
         border-color var(--yg-motion-press);

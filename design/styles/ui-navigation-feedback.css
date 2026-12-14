@@ -48,9 +48,9 @@
     @supports (mask-position: 0 0) {
       /* A newly current destination gets one pass behind its label. The
          inactive stop has no transition, so leaving never paints a second row. */
-      .yg-nav-list a, .yg-pagination-value, .yg-row, .yg-fleet-run-item { position: relative; }
-      :is(.yg-nav-list a, .yg-sidebar-item, .yg-row, .yg-fleet-run-item, .yg-pagination-value) { isolation: isolate; }
-      :is(.yg-nav-list a, .yg-sidebar-item, .yg-row, .yg-fleet-run-item, .yg-pagination-value)::before {
+      .yg-nav-list a, .yg-pagination-value, .yg-row { position: relative; }
+      :is(.yg-nav-list a, .yg-sidebar-item, .yg-row, .yg-pagination-value) { isolation: isolate; }
+      :is(.yg-nav-list a, .yg-sidebar-item, .yg-row, .yg-pagination-value)::before {
         content: "";
         position: absolute;
         inset: 0;
@@ -60,11 +60,11 @@
         background: var(--yg-text);
         opacity: .1;
       }
-      :is(.yg-sidebar-item, .yg-row, .yg-fleet-run-item)::before {
+      :is(.yg-sidebar-item, .yg-row)::before {
         --yg-pitch: var(--yg-cell-control);
         --yg-pass-ranks: var(--yg-control-ranks);
       }
-      :is(.yg-sidebar-item, .yg-row, .yg-fleet-run-item):is([aria-current="page"], [aria-current="true"], [data-current="true"]):not(:disabled)::before {
+      :is(.yg-sidebar-item, .yg-row):is([aria-current="page"], [aria-current="true"], [data-current="true"]):not(:disabled)::before {
         --yg-pass: 1;
         transition: --yg-pass var(--yg-sweep) linear;
       }
@@ -78,7 +78,7 @@
           --yg-pass: 0;
         }
       }
-      :is(.yg-nav-list a, .yg-sidebar-item, .yg-row, .yg-fleet-run-item):dir(rtl)::before,
+      :is(.yg-nav-list a, .yg-sidebar-item, .yg-row):dir(rtl)::before,
       .yg-pagination-value[data-direction="next"]:dir(rtl)::before,
       .yg-pagination-value[data-direction="previous"]:dir(ltr)::before {
         transform: scaleX(-1);

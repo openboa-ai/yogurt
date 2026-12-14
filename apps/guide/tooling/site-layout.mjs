@@ -1,6 +1,5 @@
 // Paths in the source tree can move independently of links in the guide.
 export const siteLayout = [
-  ["apps/guide/generated", ""],
   ["design/README.md", "design/README.md"],
   ["design/assets", "assets"],
   ["design/content", "content"],

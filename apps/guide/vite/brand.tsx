@@ -69,7 +69,7 @@ const PRINCIPLES = [
     id: "shutter",
     index: "03",
     label: "Optical Shutter",
-    title: "Quantized 11×11 tile-by-tile sweeps · 0% idle animation",
+    title: "Quantized 11×11 tile-by-tile sweeps · 0% idle JS churn",
     detail:
       "Transitions snap through · + − = × * 1 0 in discrete mechanical steps, synchronized with wavefront text decode and instant settle under reduced motion.",
   },
