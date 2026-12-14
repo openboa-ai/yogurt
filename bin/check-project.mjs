@@ -16,12 +16,12 @@ function scanCommentEnd(source, start, line, addComment) {
     return { index: sliceEnd - 1, line };
   }
   const end = source.indexOf("*/", start + 2);
-  const sliceEnd = end < 0 ? source.length : end;
-  const parts = source.slice(start + 2, sliceEnd).split("\n");
+  if (end < 0) return null;
+  const parts = source.slice(start + 2, end).split("\n");
   for (let offset = 0; offset < parts.length; offset++) {
     addComment(line + offset, parts[offset]);
   }
-  return { index: end < 0 ? source.length : end + 1, line: line + parts.length - 1 };
+  return { index: end + 1, line: line + parts.length - 1 };
 }
 
 function scanRegexEnd(source, start) {
@@ -69,13 +69,14 @@ function canPrecedeRegex(source, slashIndex) {
   return false;
 }
 
-function scanJsComments(source) {
+function scanJsSource(source) {
   const commentsByLine = new Map();
   const addComment = (line, text) => {
     const list = commentsByLine.get(line) ?? [];
     list.push(text);
     commentsByLine.set(line, list);
   };
+  let code = "";
   let line = 0;
   let state = "code";
   const templateDepths = [];
@@ -85,13 +86,24 @@ function scanJsComments(source) {
     const next = source[i + 1];
     if (ch === "\n") {
       if (state === "single" || state === "double") state = "code";
+      code += "\n";
       line++;
       continue;
     }
     if (state !== "code") {
+      code += ch;
       if (ch === "\\") {
-        if (next === "\n") line++;
-        i++;
+        if (next === "\r" && source[i + 2] === "\n") {
+          code += "\r\n";
+          line++;
+          i += 2;
+        } else {
+          if (next !== undefined) {
+            code += next;
+            if (next === "\n") line++;
+          }
+          i++;
+        }
       } else if (
         (state === "single" && ch === "'") ||
         (state === "double" && ch === '"') ||
@@ -99,17 +111,25 @@ function scanJsComments(source) {
       ) {
         state = "code";
       } else if (state === "template" && ch === "$" && next === "{") {
+        code += next;
         templateDepths.push(braceDepth++);
         state = "code";
         i++;
       }
       continue;
     }
-    if (ch === "'" || ch === '"' || ch === "`") {
+    if (
+      (ch === "'" && !(i > 0 && /[A-Za-z0-9_$]/.test(source[i - 1]))) ||
+      ch === '"' ||
+      ch === "`"
+    ) {
+      code += ch;
       state = ch === "'" ? "single" : ch === '"' ? "double" : "template";
     } else if (ch === "{") {
+      code += ch;
       braceDepth++;
     } else if (ch === "}") {
+      code += ch;
       if (templateDepths.length > 0 && braceDepth - 1 === templateDepths.at(-1)) {
         templateDepths.pop();
         braceDepth--;
@@ -119,14 +139,27 @@ function scanJsComments(source) {
       }
     } else if (ch === "/" && (next === "/" || next === "*")) {
       const moved = scanCommentEnd(source, i, line, addComment);
-      i = moved.index;
-      line = moved.line;
+      if (moved) {
+        const newlineCount = moved.line - line;
+        code += newlineCount > 0 ? "\n".repeat(newlineCount) : " ";
+        i = moved.index;
+        line = moved.line;
+      } else {
+        code += ch;
+      }
     } else if (ch === "/" && canPrecedeRegex(source, i)) {
       const regexEnd = scanRegexEnd(source, i);
-      if (regexEnd > i) i = regexEnd;
+      if (regexEnd > i) {
+        code += source.slice(i, regexEnd + 1);
+        i = regexEnd;
+      } else {
+        code += ch;
+      }
+    } else {
+      code += ch;
     }
   }
-  return commentsByLine;
+  return { commentsByLine, codeLines: code.split(/\r?\n/) };
 }
 
 // A consumer opts in by declaring its presentation roots. Its data, images,
@@ -201,7 +234,9 @@ export function checkProject(directory, kit) {
         const source = readFileSync(path, "utf8");
         files++;
         if (/["']@openboa\/yogurt(?:\/[^"']*)?["']/.test(source)) seen = true;
-        const commentsByLine = ext === ".tsx" || ext === ".jsx" ? scanJsComments(source) : null;
+        const scannedJs = ext === ".tsx" || ext === ".jsx" ? scanJsSource(source) : null;
+        const commentsByLine = scannedJs?.commentsByLine ?? null;
+        const codeLines = scannedJs?.codeLines ?? null;
         const hasCommentMatch = (lineIndex, pattern) =>
           (commentsByLine?.get(lineIndex) ?? []).some((text) => pattern.test(text));
         const allowRawInFile =
@@ -269,7 +304,7 @@ export function checkProject(directory, kit) {
             }
           }
           if (ext === ".tsx" || ext === ".jsx") {
-            const strippedLine = line.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/, "");
+            const strippedLine = codeLines?.[i] ?? "";
             for (const m of strippedLine.matchAll(
               /\bfontSize\s*:\s*(?:["']([0-9.]+)px["']|([0-9.]+)(?=[,\s}]))/g,
             )) {
@@ -285,7 +320,7 @@ export function checkProject(directory, kit) {
               allowRawInFile ||
               hasCommentMatch(i, allowRawDirective) ||
               (i > 0 && hasCommentMatch(i - 1, allowRawDirective));
-            if (!allowRawOnLine && !/^\s*\*/.test(strippedLine)) {
+            if (!allowRawOnLine) {
               const rawMatch = strippedLine.match(
                 /(?<!\/)<(button|input|select|textarea)(?=[\s>]|$)/,
               );

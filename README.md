@@ -72,7 +72,7 @@ npm run guide:preview
 npm run check:ui
 ```
 
-Use the [verification guide](https://github.com/openboa-ai/yogurt/blob/main/checks/README.md) to test an installed SDK in an independent project. The generated component galleries can also be opened directly from `apps/guide/generated/`.
+Use the [verification guide](https://github.com/openboa-ai/yogurt/blob/main/checks/README.md) to test an installed SDK in an independent project. Standalone offline galleries can be generated on demand into `apps/guide/generated/` via `npm run gallery:all`.
 
 ## Contributing
 

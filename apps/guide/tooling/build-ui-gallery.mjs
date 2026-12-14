@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -98,8 +98,10 @@ const block =
   licenses +
   "</script>";
 if (review) {
+  mkdirSync(dirname(review), { recursive: true });
   writeFileSync(review, `${block}\n`);
-} else
+} else {
+  mkdirSync("apps/guide/generated", { recursive: true });
   writeFileSync(
     family
       ? "apps/guide/generated/agents.html"
@@ -124,4 +126,5 @@ if (review) {
       block +
       "</body></html>\n",
   );
+}
 console.log(`Offline gallery: ${Buffer.byteLength(block)} bytes.`);

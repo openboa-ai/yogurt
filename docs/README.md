@@ -1,6 +1,6 @@
 # Yogurt design records
 
-[Use Yogurt in React web and WebView apps](using-yogurt.md) · [Live components and brand tokens](../apps/guide/generated/components.html)
+[Use Yogurt in React web and WebView apps](using-yogurt.md) · [Live components and brand tokens](https://yogurt.openboa.ai/components)
 
 Use the [design hierarchy](design-system-rules.md#from-philosophy-to-ui-details) to trace a detail to its purpose and [test whether a separate rule is necessary](design-system-rules.md#when-is-a-separate-rule-necessary) before adding one. See the [repository order](../AGENTS.md#governing-hierarchy--strict-precedence-order), [shared philosophy](../TASTE.md), [product principles](../WHITEPAPER.md#5-six-core-principles) and [system principles](../PRINCIPLES.md#eight-universal-design-principles) for the governing texts.
 

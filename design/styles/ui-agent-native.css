@@ -664,5 +664,128 @@
     }
     .yg-diff-hunk-bar { transition: background-color var(--yg-motion-settle); }
     .yg-tool-step-chevron { transition: rotate var(--yg-motion-expand); }
+    :is(
+      .yg-streaming-status[data-status="streaming"],
+      .yg-tool-step[data-state="running"] .yg-tool-step-glyph,
+      .yg-run-control-state[data-running]
+    ) {
+      .yg-kg-arm-a { animation: yg-optical-stem var(--yg-busy) var(--yg-control-settle) infinite; }
+      :is(.yg-kg-arm-b, .yg-kg-arm-c) {
+        animation: yg-optical-open var(--yg-busy) var(--yg-control-settle) infinite;
+      }
+      .yg-kg-arm-c { --yg-optical-angle: 120deg; }
+    }
+    :where(
+      .yg-fleet-run-item,
+      .yg-diff-file-toggle,
+      .yg-streaming-reply[data-streaming],
+      .yg-runtime-preview,
+      .yg-artifact-preview,
+      .yg-run-inspector-layout > .yg-card:nth-child(2):has(> .yg-card-header)
+    )::before {
+      --yg-pitch: var(--yg-cell-detail);
+      --yg-tile: calc(4 * var(--yg-pitch));
+      --yg-trail: calc(12 * var(--yg-pitch));
+      --yg-travel-x: calc((100% + 2 * var(--yg-trail)) * var(--yg-pass) - var(--yg-trail));
+      mask: var(--yg-bayer-band) calc(var(--yg-travel-x) + (var(--yg-pass) - .5) * 16 * var(--yg-pitch)) 0 / auto var(--yg-tile) repeat-y;
+      @supports (mask-position: round(nearest, 50%, 1px) 0) {
+        --yg-step-x: calc((var(--yg-pass) - .5) * var(--yg-pitch));
+        mask-image: var(--yg-pass-ranks, var(--yg-detail-ranks));
+        mask-repeat: no-repeat;
+        mask-size: calc(20 * var(--yg-pitch)) 100%, calc(15 * var(--yg-pitch)) 100%,
+          calc(11 * var(--yg-pitch)) 100%, calc(7 * var(--yg-pitch)) 100%, calc(3 * var(--yg-pitch)) 100%;
+        mask-position:
+          round(nearest, var(--yg-travel-x) + 20 * var(--yg-step-x), var(--yg-tile)) 0,
+          round(nearest, var(--yg-travel-x) + 15 * var(--yg-step-x), var(--yg-tile)) 0,
+          round(nearest, var(--yg-travel-x) + 11 * var(--yg-step-x), var(--yg-tile)) 0,
+          round(nearest, var(--yg-travel-x) + 7 * var(--yg-step-x), var(--yg-tile)) 0,
+          round(nearest, var(--yg-travel-x) + 3 * var(--yg-step-x), var(--yg-tile)) 0;
+      }
+    }
+    @supports (mask-position: 0 0) {
+      /* One entrance per newly mounted preview. Streaming updates leave the
+         surface intact. The header can acknowledge a different selection. */
+      :is(.yg-runtime-preview, .yg-artifact-preview, .yg-run-inspector-layout > .yg-card:nth-child(2):has(> .yg-card-header)) {
+        position: relative;
+        isolation: isolate;
+        &::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          pointer-events: none;
+          background: currentColor;
+          opacity: .09;
+          --yg-pitch: var(--yg-cell-control);
+          --yg-pass-ranks: var(--yg-control-ranks);
+          animation: yg-placeholder-pass var(--yg-motion-expand);
+        }
+        &:dir(rtl)::before { transform: scaleX(-1); }
+      }
+      .yg-fleet-run-item {
+        position: relative;
+        isolation: isolate;
+      }
+      .yg-fleet-run-item::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        pointer-events: none;
+        background: var(--yg-text);
+        opacity: .1;
+        --yg-pitch: var(--yg-cell-control);
+        --yg-pass-ranks: var(--yg-control-ranks);
+      }
+      .yg-fleet-run-item:is([aria-current="page"], [aria-current="true"], [data-current="true"]):not(:disabled)::before {
+        --yg-pass: 1;
+        transition: --yg-pass var(--yg-sweep) linear;
+      }
+      .yg-fleet-run-item:dir(rtl)::before {
+        transform: scaleX(-1);
+      }
+    }
+  }
+
+  .yg-runtime-preview .yg-facts {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+  :is(.yg-composer, .yg-command-bar) {
+    position: relative;
+  }
+  :is(.yg-mention-surface, .yg-composer, .yg-command-bar)::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: var(--boa-space-2);
+    inset-block-start: calc(50% - 2px);
+    inline-size: 4px;
+    block-size: 4px;
+    background: var(--yg-text-subtle);
+    opacity: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  :is(.yg-mention-surface, .yg-composer, .yg-command-bar):focus-within::before {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.yg-mention-surface, .yg-composer, .yg-command-bar)::before {
+      transition: opacity var(--yg-motion-press);
+    }
+  }
+  @media (forced-colors: active) {
+    :is(.yg-composer, .yg-command-bar):focus-within {
+      outline: var(--boa-stroke-focus) solid Highlight;
+    }
+  }
+}
+
+@layer utilities.yg {
+  :is(:root, .yg-root)[data-contrast="high"] :is(.yg-diff-file, .yg-activity-island-trigger) {
+    border: 1px solid var(--yg-border-chrome);
   }
 }

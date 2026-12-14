@@ -108,6 +108,7 @@ function AccessForm({
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<ProjectRole>("view");
   const [inviting, setInviting] = useState(false);
+  const [inviteError, setInviteError] = useState<string | null>(null);
   const invitingRef = useRef(false);
   const [review, setReview] = useState<{ id: string; name: string; revision: string }>();
   const [copyFeedback, setCopyFeedback] = useState<{ id: string; state: "copied" | "failed" }>();
@@ -154,6 +155,7 @@ function AccessForm({
               const trimmed = email.trim();
               if (inviteBusy || invitingRef.current || !trimmed) return;
               invitingRef.current = true;
+              setInviteError(null);
               try {
                 const result = onInvite(project.id, trimmed, role, revision);
                 if (isPromiseLike(result)) {
@@ -162,7 +164,13 @@ function AccessForm({
                     .then(() => {
                       setEmail("");
                     })
-                    .catch(() => undefined)
+                    .catch((err: unknown) => {
+                      setInviteError(
+                        err instanceof Error && err.message
+                          ? err.message
+                          : "Could not send invite.",
+                      );
+                    })
                     .finally(() => {
                       invitingRef.current = false;
                       setInviting(false);
@@ -171,8 +179,11 @@ function AccessForm({
                   invitingRef.current = false;
                   setEmail("");
                 }
-              } catch {
+              } catch (err: unknown) {
                 invitingRef.current = false;
+                setInviteError(
+                  err instanceof Error && err.message ? err.message : "Could not send invite.",
+                );
               }
             }}
           >
@@ -185,7 +196,10 @@ function AccessForm({
                 required
                 disabled={inviteBusy}
                 value={email}
-                onChange={(event) => setEmail(event.currentTarget.value)}
+                onChange={(event) => {
+                  setEmail(event.currentTarget.value);
+                  if (inviteError) setInviteError(null);
+                }}
               />
               <Select
                 label="Role"
@@ -195,7 +209,10 @@ function AccessForm({
                 options={roles}
                 onValueChange={(next) => {
                   const parsed = parseProjectRole(next);
-                  if (parsed) setRole(parsed);
+                  if (parsed) {
+                    setRole(parsed);
+                    if (inviteError) setInviteError(null);
+                  }
                 }}
               />
               <Button
@@ -211,7 +228,7 @@ function AccessForm({
             </FormRow>
           </form>
         )}
-        {error && <FieldError role="alert">{error}</FieldError>}
+        {(error || inviteError) && <FieldError role="alert">{error || inviteError}</FieldError>}
         <List label="People with access" divided className="yg-access-list">
           {members.map((item) => (
             <ListRow

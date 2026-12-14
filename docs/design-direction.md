@@ -1,6 +1,6 @@
 # OpenBoa product art direction
 
-The [component foundation replacement](engineering/quality/motion-foundation-replacement/spec.md) and [live library](../apps/guide/generated/components.html) apply this direction to product work. The guide uses the same React components that run in browsers and desktop WebViews.
+The [component foundation replacement](engineering/quality/motion-foundation-replacement/spec.md) and [live library](https://yogurt.openboa.ai/components) apply this direction to product work. The guide uses the same React components that run in browsers and desktop WebViews.
 
 Use the [design hierarchy](design-system-rules.md#from-philosophy-to-ui-details) to connect the [Yogurt 2.0 specification](engineering/foundations/yogurt-2-0-atelier/spec.md) to a real screen. The system should feel clear enough to use at once and human enough to remember. Someone reviewing a decision should see what is at stake before they notice the styling. The character can have the opposite role in an agent roster, where recognizing an individual is the job. [Company guide](https://yogurt.openboa.ai/index.html) · [Surface composition spec](engineering/identity/U21A-compose-a-product-surface/spec.md)
 

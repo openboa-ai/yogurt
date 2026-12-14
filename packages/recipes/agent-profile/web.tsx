@@ -15,7 +15,16 @@ import {
   Textarea,
   TextField,
 } from "@openboa/yogurt";
-import { useId } from "react";
+import { useId, useRef, useState } from "react";
+
+function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
+  return (
+    (typeof value === "object" || typeof value === "function") &&
+    value !== null &&
+    "then" in value &&
+    typeof value.then === "function"
+  );
+}
 
 function formatTokenLabel(token: string): string {
   return token ? `${token.slice(0, 1).toUpperCase()}${token.slice(1)}` : token;
@@ -35,7 +44,22 @@ export interface AgentProfileDraft {
   instructions: string;
 }
 
-export function AgentProfile({
+interface AgentProfileProps {
+  agentId: string;
+  draft: AgentProfileDraft;
+  saved: AgentProfileDraft;
+  scopes: Option[];
+  onChange: (draft: AgentProfileDraft) => void;
+  onSave: (agentId: string, draft: AgentProfileDraft) => void | Promise<void>;
+  pending?: boolean;
+  error?: string;
+}
+
+export function AgentProfile(props: AgentProfileProps) {
+  return <AgentProfileForm key={props.agentId} {...props} />;
+}
+
+function AgentProfileForm({
   agentId,
   draft,
   saved,
@@ -44,24 +68,27 @@ export function AgentProfile({
   onSave,
   pending = false,
   error,
-}: {
-  agentId: string;
-  draft: AgentProfileDraft;
-  saved: AgentProfileDraft;
-  scopes: Option[];
-  onChange: (draft: AgentProfileDraft) => void;
-  onSave: (agentId: string, draft: AgentProfileDraft) => void;
-  pending?: boolean;
-  error?: string;
-}) {
+}: AgentProfileProps) {
   const formId = useId();
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const savingRef = useRef(false);
+  const busy = Boolean(pending || saving);
   const dirty =
-    draft.name !== saved.name ||
+    draft.name.trim() !== saved.name.trim() ||
     draft.appearance !== saved.appearance ||
     draft.scopeId !== saved.scopeId ||
     draft.instructions !== saved.instructions;
   const scopeAvailable = scopes.some((scope) => scope.id === draft.scopeId && !scope.disabled);
+  const scopeUnavailableError =
+    draft.scopeId && !scopeAvailable
+      ? "The assigned scope is unavailable. Choose another scope to save."
+      : undefined;
   const canSave = dirty && draft.name.trim() !== "" && scopeAvailable;
+  const updateDraft = (next: AgentProfileDraft) => {
+    if (saveError) setSaveError(null);
+    onChange(next);
+  };
   return (
     <Card
       title="Agent profile"
@@ -73,7 +100,7 @@ export function AgentProfile({
       }
       action={
         <ButtonGroup label="Agent profile actions" justify="end">
-          <Button emphasis="quiet" disabled={!dirty || pending} onClick={() => onChange(saved)}>
+          <Button emphasis="quiet" disabled={!dirty || busy} onClick={() => updateDraft(saved)}>
             Discard
           </Button>
           <Button
@@ -81,8 +108,8 @@ export function AgentProfile({
             form={formId}
             emphasis="filled"
             tone="brand"
-            disabled={!canSave}
-            pending={pending}
+            disabled={!canSave || busy}
+            pending={busy}
             pendingLabel="Saving"
           >
             Save profile
@@ -95,7 +122,32 @@ export function AgentProfile({
         aria-label="Agent profile"
         onSubmit={(event) => {
           event.preventDefault();
-          if (canSave && !pending) onSave(agentId, { ...draft, name: draft.name.trim() });
+          if (!canSave || busy || savingRef.current) return;
+          savingRef.current = true;
+          setSaveError(null);
+          try {
+            const result = onSave(agentId, { ...draft, name: draft.name.trim() });
+            if (isPromiseLike(result)) {
+              setSaving(true);
+              void Promise.resolve(result)
+                .catch((err: unknown) => {
+                  setSaveError(
+                    err instanceof Error && err.message ? err.message : "Could not save profile.",
+                  );
+                })
+                .finally(() => {
+                  savingRef.current = false;
+                  setSaving(false);
+                });
+            } else {
+              savingRef.current = false;
+            }
+          } catch (err: unknown) {
+            savingRef.current = false;
+            setSaveError(
+              err instanceof Error && err.message ? err.message : "Could not save profile.",
+            );
+          }
         }}
       >
         <Stack gap={12}>
@@ -103,14 +155,14 @@ export function AgentProfile({
             <TextField
               label="Name"
               value={draft.name}
-              disabled={pending}
+              disabled={busy}
               required
-              onChange={(event) => onChange({ ...draft, name: event.target.value })}
+              onChange={(event) => updateDraft({ ...draft, name: event.target.value })}
             />
             <Select
               label="Living culture"
               value={draft.appearance}
-              disabled={pending}
+              disabled={busy}
               options={
                 LIVING_CULTURE_OPTIONS.some((entry) => entry.id === draft.appearance) ||
                 !draft.appearance
@@ -118,7 +170,7 @@ export function AgentProfile({
                   : [{ id: draft.appearance, label: draft.appearance }, ...LIVING_CULTURE_OPTIONS]
               }
               onValueChange={(appearance) => {
-                if (appearance) onChange({ ...draft, appearance });
+                if (appearance) updateDraft({ ...draft, appearance });
               }}
             />
           </FieldGroup>
@@ -128,20 +180,21 @@ export function AgentProfile({
               value={scopeAvailable ? draft.scopeId : ""}
               placeholder="Choose an available scope"
               help="Choose where this agent uses its working context."
+              error={scopeUnavailableError}
               required
               options={scopes}
-              disabled={pending}
-              onValueChange={(scopeId) => onChange({ ...draft, scopeId })}
+              disabled={busy}
+              onValueChange={(scopeId) => updateDraft({ ...draft, scopeId })}
             />
             <Textarea
               label="Working instructions"
               value={draft.instructions}
-              disabled={pending}
+              disabled={busy}
               rows={3}
-              onChange={(event) => onChange({ ...draft, instructions: event.target.value })}
+              onChange={(event) => updateDraft({ ...draft, instructions: event.target.value })}
             />
           </FieldGroup>
-          {error && <FieldError role="alert">{error}</FieldError>}
+          {(error || saveError) && <FieldError role="alert">{error || saveError}</FieldError>}
         </Stack>
       </form>
     </Card>

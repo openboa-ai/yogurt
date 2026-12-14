@@ -134,7 +134,13 @@ export function OperationsLibrary({
         <div className="yg-operations-toolbar">
           <ListHeader
             title="Operations"
-            action={!loading && <Badge>{`${visible[tab].length} ${tab}`}</Badge>}
+            action={
+              !loading && (
+                <Badge>
+                  {`${visible[tab].length} ${visible[tab].length === 1 ? tab.slice(0, -1) : tab}`}
+                </Badge>
+              )
+            }
           />
           <FilterBar
             label="Search operations"
