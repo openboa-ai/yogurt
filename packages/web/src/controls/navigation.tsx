@@ -10,7 +10,7 @@ import {
   SegmentedControlItem,
 } from "@ui-sdk/react/segmented-control";
 import { Tabs as SDKTabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
-import { type ComponentProps, type ReactNode, useLayoutEffect, useRef } from "react";
+import { type ComponentProps, type ReactNode, useId, useLayoutEffect, useRef } from "react";
 import { cx, Icon, type IconName, type Option } from "../foundation/foundation.js";
 import { InkArrival, type PanelPaints } from "../foundation/ink-arrival.js";
 import { Button, type ButtonProps } from "./actions.js";
@@ -121,6 +121,10 @@ export function SegmentedControl({
   value,
   onValueChange,
   disabled,
+  invalid,
+  help,
+  error,
+  name,
   size = "regular",
   variant = "default",
   fullWidth = false,
@@ -132,48 +136,82 @@ export function SegmentedControl({
   fullWidth?: boolean;
   className?: string;
 }) {
-  if (variant === "rail") {
-    return (
+  const groupId = useId();
+  const helpId = help ? `${groupId}-help` : undefined;
+  const errorId = error ? `${groupId}-error` : undefined;
+  const describedByIds = [helpId, errorId].filter(Boolean).join(" ") || undefined;
+  const isInvalid = Boolean(invalid || error);
+
+  const control =
+    variant === "rail" ? (
       <CoordinateRail
         label={label}
         options={options}
         value={value}
         onValueChange={onValueChange}
         disabled={disabled}
+        name={name}
+        aria-invalid={isInvalid || undefined}
+        aria-describedby={describedByIds}
         fullWidth={fullWidth}
         className={className}
       />
+    ) : (
+      <SDKSegment
+        className={cx("yg-segment", className)}
+        data-size={size}
+        data-invalid={isInvalid || undefined}
+        aria-label={label}
+        aria-invalid={isInvalid || undefined}
+        aria-describedby={describedByIds}
+        name={name}
+        value={value}
+        disabled={disabled}
+        loop={false}
+        onValueChange={(v) => {
+          if (v) onValueChange(v);
+        }}
+      >
+        <SegmentedControlIndicator
+          className="yg-selection-marker"
+          data-ready=""
+          aria-hidden="true"
+        />
+        {options.map((o) => (
+          <SegmentedControlItem
+            key={o.id}
+            value={o.id}
+            disabled={o.disabled}
+            render={(props, state) => (
+              <button {...props} data-state={state.checked ? "on" : "off"} />
+            )}
+          >
+            <span>{o.label}</span>
+            {o.count !== undefined && (
+              <span className="yg-segment-count" aria-hidden="true">
+                {o.count}
+              </span>
+            )}
+          </SegmentedControlItem>
+        ))}
+      </SDKSegment>
     );
-  }
+
+  if (!help && !error) return control;
   return (
-    <SDKSegment
-      className={cx("yg-segment", className)}
-      data-size={size}
-      aria-label={label}
-      value={value}
-      disabled={disabled}
-      loop={false}
-      onValueChange={(v) => {
-        if (v) onValueChange(v);
-      }}
-    >
-      <SegmentedControlIndicator className="yg-selection-marker" data-ready="" aria-hidden="true" />
-      {options.map((o) => (
-        <SegmentedControlItem
-          key={o.id}
-          value={o.id}
-          disabled={o.disabled}
-          render={(props, state) => <button {...props} data-state={state.checked ? "on" : "off"} />}
-        >
-          <span>{o.label}</span>
-          {o.count !== undefined && (
-            <span className="yg-segment-count" aria-hidden="true">
-              {o.count}
-            </span>
-          )}
-        </SegmentedControlItem>
-      ))}
-    </SDKSegment>
+    <div className="yg-field" data-invalid={isInvalid || undefined}>
+      {control}
+      {help && (
+        <p id={helpId} className="yg-help">
+          {help}
+        </p>
+      )}
+      {error && (
+        <p id={errorId} className="yg-error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 

@@ -28,11 +28,14 @@ export interface CoordinateRailProps {
     value: string;
     onValueChange: (value: string) => void;
     disabled?: boolean;
+    name?: string;
+    "aria-invalid"?: boolean;
+    "aria-describedby"?: string;
     /** Stretch across the available container width (default false for compact inline channels). */
     fullWidth?: boolean;
     className?: string;
 }
-export declare function CoordinateRail({ label, options, value, onValueChange, disabled, fullWidth, className, }: CoordinateRailProps): import("react/jsx-runtime").JSX.Element;
+export declare function CoordinateRail({ label, options, value, onValueChange, disabled, name, "aria-invalid": ariaInvalid, "aria-describedby": ariaDescribedBy, fullWidth, className, }: CoordinateRailProps): import("react/jsx-runtime").JSX.Element;
 export interface CalibratedVernierProps {
     label: string;
     value: number;

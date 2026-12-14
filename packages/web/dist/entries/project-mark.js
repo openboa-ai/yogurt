@@ -2,9 +2,9 @@
 import {
   OpenBoaMark,
   ProjectMark
-} from "../shared/chunk-IUVMN243.js";
-import "../shared/chunk-OXHF7CW6.js";
-import "../shared/chunk-4SVEAWXY.js";
+} from "../shared/chunk-TZIINXWC.js";
+import "../shared/chunk-6Q56WBYL.js";
+import "../shared/chunk-6POVAPVT.js";
 export {
   OpenBoaMark,
   ProjectMark

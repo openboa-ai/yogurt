@@ -17,7 +17,7 @@ import {
   ToastTitle as SDKToastTitle,
   toast,
 } from "@ui-sdk/react/toast";
-import { type ReactNode, useId, useState } from "react";
+import { type ComponentProps, type ReactNode, useId, useState } from "react";
 import { cssVars, cx, Icon, type Tone } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
 import { IconButton } from "./actions.js";
@@ -53,7 +53,8 @@ export function Badge({
   variant = "soft",
   dot,
   className,
-}: {
+  ...props
+}: Omit<ComponentProps<"span">, "children" | "className"> & {
   children: ReactNode;
   tone?: Tone;
   variant?: "soft" | "outline";
@@ -65,6 +66,7 @@ export function Badge({
   const showDot = dot ?? false;
   return (
     <span
+      {...props}
       className={cx("yg-badge", className)}
       data-tone={tone}
       data-variant={variant}
@@ -167,9 +169,10 @@ export function Skeleton({
   lines?: number;
   className?: string;
 }) {
+  const count = Number.isFinite(lines) ? Math.min(8, Math.max(1, Math.round(lines))) : 2;
   return (
     <div role="status" aria-label={label} className={cx("yg-skeleton", className)}>
-      {SKELETON_LINE_KEYS.slice(0, Math.min(8, Math.max(1, lines))).map((lineKey) => (
+      {SKELETON_LINE_KEYS.slice(0, count).map((lineKey) => (
         <span key={lineKey} aria-hidden="true" />
       ))}
     </div>
@@ -198,7 +201,7 @@ export function Progress({
   const current =
     value !== undefined && Number.isFinite(value) ? Math.min(limit, Math.max(0, value)) : undefined;
   const completion = current === undefined ? undefined : current / limit;
-  const count = Math.min(32, Math.max(4, Math.round(segments)));
+  const count = Number.isFinite(segments) ? Math.min(32, Math.max(4, Math.round(segments))) : 16;
   // Only a completed value can light every segment or claim 100%.
   const rounded = (units: number) =>
     current === limit ? units : Math.min(units - 1, Math.round((completion ?? 0) * units));

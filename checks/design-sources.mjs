@@ -391,3 +391,18 @@ test("all generated SDK .d.ts files stay within the 4 KB agent declaration budge
   assert.equal(bad[1].position, 10);
   assert.equal(bad[2].position, 5);
 });
+
+test("living culture eyelid springs remain numerically stable and finite under throttled 20fps frames", async () => {
+  const { stepDampedSpring } = await import("../packages/web/src/foundation/spring-motion.ts");
+  const lid = { x: 0, v: 0 };
+  for (let frame = 0; frame < 200; frame += 1) {
+    stepDampedSpring(lid, 1, 500, 29, 0.05);
+    assert.ok(Number.isFinite(lid.x) && Number.isFinite(lid.v), `Diverged at frame ${frame}`);
+    assert.ok(Math.abs(lid.x) < 1.5, `Overshot bounds at frame ${frame}: ${lid.x}`);
+  }
+  assert.ok(Math.abs(lid.x - 1) < 1e-3, `Expected convergence to 1, got ${lid.x}`);
+
+  const corrupted = { x: Number.NaN, v: Number.POSITIVE_INFINITY };
+  stepDampedSpring(corrupted, 0.8, 500, 29, 0.016);
+  assert.deepEqual(corrupted, { x: 0.8, v: 0 });
+});

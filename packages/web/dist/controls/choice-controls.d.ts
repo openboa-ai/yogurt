@@ -3,7 +3,7 @@ import { type ControlSize, type Option } from "../foundation/foundation.js";
 import { BinaryGate, type BinaryGateProps } from "./atelier.js";
 import { type FieldInfo } from "./form-helpers.js";
 export { BinaryGate, type BinaryGateProps };
-type StandardSelectProps = FieldInfo & Omit<ComponentProps<"select">, "size" | "value" | "defaultValue" | "onChange"> & {
+type StandardSelectProps = FieldInfo & Omit<ComponentProps<"select">, "size" | "value" | "defaultValue" | "onChange" | "multiple"> & {
     options: Option[];
     placeholder?: string;
     size?: ControlSize;
@@ -13,7 +13,7 @@ type StandardSelectProps = FieldInfo & Omit<ComponentProps<"select">, "size" | "
     onValueChange?: (value: string) => void;
     onChange?: React.ChangeEventHandler<HTMLSelectElement>;
 };
-export declare function Select({ id, label, help, error, layout, hiddenLabel, options, placeholder, size, controlSize, value, defaultValue, onValueChange, onChange, name, disabled, required, className, "aria-describedby": ariaDescribedBy, "aria-invalid": ariaInvalid, autoComplete: _autoComplete, form: _form, multiple: _multiple, ...restProps }: StandardSelectProps): import("react/jsx-runtime").JSX.Element;
+export declare function Select({ id, label, help, error, layout, hiddenLabel, options, placeholder, size, controlSize, value, defaultValue, onValueChange, onChange, name, disabled, required, className, "aria-describedby": ariaDescribedBy, "aria-invalid": ariaInvalid, autoComplete, form, ...restProps }: StandardSelectProps): import("react/jsx-runtime").JSX.Element;
 interface Checkable {
     id?: string;
     label: string;

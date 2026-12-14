@@ -1,7 +1,61 @@
 "use client";
 import { type ReactNode, useMemo } from "react";
 import { cx, Icon } from "../foundation/foundation.js";
+import { HonestRealityTray } from "./atelier-instruments.js";
 import { CodeBlock } from "./editorial.js";
+
+const MAX_MARKDOWN_CHARS = 250_000;
+const MAX_MARKDOWN_LINES = 5_000;
+
+interface BoundedMarkdown {
+  readonly lines: string[];
+  readonly totalChars: number;
+  readonly shownChars: number;
+  readonly omittedChars: number;
+  readonly omittedLines: number;
+}
+
+function safeCharSliceEnd(content: string, limit: number): number {
+  let end = Math.min(content.length, limit);
+  if (end <= 0 || end >= content.length) return end;
+  const prev = content.charCodeAt(end - 1);
+  const next = content.charCodeAt(end);
+  if (prev >= 0xd800 && prev <= 0xdbff && next >= 0xdc00 && next <= 0xdfff) {
+    end -= 1;
+  } else if (prev === 0x0d && next === 0x0a) {
+    end -= 1;
+  }
+  return end;
+}
+
+function boundMarkdownContent(content: string): BoundedMarkdown {
+  const totalChars = content.length;
+  const cutEnd =
+    totalChars > MAX_MARKDOWN_CHARS ? safeCharSliceEnd(content, MAX_MARKDOWN_CHARS) : totalChars;
+  const omittedChars = totalChars - cutEnd;
+  const boundedText = omittedChars > 0 ? content.slice(0, cutEnd) : content;
+  const allLines = boundedText.replace(/\r\n/g, "\n").split("\n");
+  const omittedLines =
+    allLines.length > MAX_MARKDOWN_LINES ? allLines.length - MAX_MARKDOWN_LINES : 0;
+  const lines = omittedLines > 0 ? allLines.slice(0, MAX_MARKDOWN_LINES) : allLines;
+  const shownChars = omittedLines > 0 ? lines.join("\n").length : cutEnd;
+  return { lines, totalChars, shownChars, omittedChars, omittedLines };
+}
+
+function formatMarkdownTruncationReason(
+  totalChars: number,
+  shownChars: number,
+  omittedLines: number,
+  omittedChars: number,
+): string {
+  if (omittedLines > 0 && omittedChars > 0) {
+    return `Partial preview: showing first ${MAX_MARKDOWN_LINES.toLocaleString("en-US")} lines (${shownChars.toLocaleString("en-US")} of ${totalChars.toLocaleString("en-US")} characters). Open the source file to inspect the full document.`;
+  }
+  if (omittedLines > 0) {
+    return `Partial preview: showing first ${MAX_MARKDOWN_LINES.toLocaleString("en-US")} lines (${omittedLines.toLocaleString("en-US")} omitted). Open the source file to inspect the full document.`;
+  }
+  return `Partial preview: showing first ${shownChars.toLocaleString("en-US")} of ${totalChars.toLocaleString("en-US")} characters (${omittedChars.toLocaleString("en-US")} omitted). Open the source file to inspect the full document.`;
+}
 
 type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -81,7 +135,7 @@ function slugifyHeading(text: string, idx: number): string {
 
 export function extractMarkdownToc(content: string): TocHeading[] {
   const headings: TocHeading[] = [];
-  const lines = content.replace(/\r\n/g, "\n").split("\n");
+  const { lines } = boundMarkdownContent(content);
   let inFence = false;
   for (let i = 0; i < lines.length; i += 1) {
     const trimmed = (lines[i] ?? "").trim();
@@ -249,7 +303,11 @@ function parseFencedCodeBlock(lines: string[], startIndex: number): ParsedMarkdo
   };
 }
 
-function parseTableBlock(lines: string[], startIndex: number): ParsedMarkdownBlock {
+function parseTableBlock(
+  lines: string[],
+  startIndex: number,
+  tableNumber: number,
+): ParsedMarkdownBlock {
   const rawHeaders = splitTableRow(lines[startIndex] ?? "");
   let i = startIndex + 2;
   const rawRows: string[][] = [];
@@ -269,7 +327,12 @@ function parseTableBlock(lines: string[], startIndex: number): ParsedMarkdownBlo
   }));
   return {
     block: (
-      <div key={`tbl-${i}`} className="yg-table-scroll">
+      <section
+        key={`tbl-${i}`}
+        className="yg-table-scroll"
+        tabIndex={0}
+        aria-label={`Scrollable table ${tableNumber}`}
+      >
         <table className="yg-table">
           <thead>
             <tr>
@@ -290,7 +353,7 @@ function parseTableBlock(lines: string[], startIndex: number): ParsedMarkdownBlo
             ))}
           </tbody>
         </table>
-      </div>
+      </section>
     ),
     nextIndex: i,
   };
@@ -403,7 +466,11 @@ function parseParagraphBlock(lines: string[], startIndex: number): ParsedMarkdow
   };
 }
 
-function parseNextMarkdownBlock(lines: string[], startIndex: number): ParsedMarkdownBlock {
+function parseNextMarkdownBlock(
+  lines: string[],
+  startIndex: number,
+  tableCounter: { current: number },
+): ParsedMarkdownBlock {
   const trimmed = (lines[startIndex] ?? "").trim();
   if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) {
     return parseFencedCodeBlock(lines, startIndex);
@@ -426,16 +493,27 @@ function parseNextMarkdownBlock(lines: string[], startIndex: number): ParsedMark
       nextIndex: startIndex + 1,
     };
   }
-  if (isTableStart(lines, startIndex)) return parseTableBlock(lines, startIndex);
+  if (isTableStart(lines, startIndex)) {
+    tableCounter.current += 1;
+    return parseTableBlock(lines, startIndex, tableCounter.current);
+  }
   if (/^>(?:\s|$)/.test(trimmed)) return parseBlockquoteBlock(lines, startIndex);
   if (/^\d+\.\s+/.test(trimmed)) return parseOrderedListBlock(lines, startIndex);
   if (/^[-*+]\s+/.test(trimmed)) return parseUnorderedListBlock(lines, startIndex);
   return parseParagraphBlock(lines, startIndex);
 }
 
-function parseMarkdownDocument(content: string): ReactNode[] {
-  const lines = content.replace(/\r\n/g, "\n").split("\n");
+function parseMarkdownDocument(content: string): {
+  readonly blocks: ReactNode[];
+  readonly totalChars: number;
+  readonly shownChars: number;
+  readonly omittedLines: number;
+  readonly omittedChars: number;
+} {
+  const { lines, totalChars, shownChars, omittedLines, omittedChars } =
+    boundMarkdownContent(content);
   const blocks: ReactNode[] = [];
+  const tableCounter = { current: 0 };
   let i = 0;
 
   while (i < lines.length) {
@@ -443,11 +521,11 @@ function parseMarkdownDocument(content: string): ReactNode[] {
       i += 1;
       continue;
     }
-    const parsed = parseNextMarkdownBlock(lines, i);
+    const parsed = parseNextMarkdownBlock(lines, i, tableCounter);
     blocks.push(parsed.block);
     i = parsed.nextIndex;
   }
-  return blocks;
+  return { blocks, totalChars, shownChars, omittedLines, omittedChars };
 }
 
 export function MarkdownView({
@@ -459,10 +537,30 @@ export function MarkdownView({
   compact?: boolean;
   className?: string;
 }) {
-  const blocks = useMemo(() => parseMarkdownDocument(content), [content]);
+  const { blocks, totalChars, shownChars, omittedLines, omittedChars } = useMemo(
+    () => parseMarkdownDocument(content),
+    [content],
+  );
+  const truncated = omittedLines > 0 || omittedChars > 0;
 
   return (
-    <div className={cx("yg-markdown", className)} data-compact={compact ? "true" : undefined}>
+    <div
+      className={cx("yg-markdown", className)}
+      data-compact={compact ? "true" : undefined}
+      data-truncated={truncated ? "true" : undefined}
+    >
+      {truncated && (
+        <HonestRealityTray
+          title="Document truncated — partial preview"
+          reason={formatMarkdownTruncationReason(
+            totalChars,
+            shownChars,
+            omittedLines,
+            omittedChars,
+          )}
+          tone="stale"
+        />
+      )}
       {blocks}
     </div>
   );

@@ -274,7 +274,16 @@ function useMenuRovingKeyDown({
   };
 }
 
-function ExpandingActionMenu({ label, items, onSelect, triggerText = label }: ActionMenuProps) {
+function ExpandingActionMenu({
+  label,
+  items,
+  onSelect,
+  triggerText = label,
+  triggerEmphasis,
+  triggerSize,
+  selectionIndicator,
+  align,
+}: ActionMenuProps) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string | undefined>();
   const area = useRef<HTMLDivElement>(null);
@@ -283,6 +292,9 @@ function ExpandingActionMenu({ label, items, onSelect, triggerText = label }: Ac
   const enabled = items.filter((i) => !i.disabled);
   const current = enabled.find((i) => i.id === active) ?? enabled[0];
   const activeId = current?.id;
+  const hasLeadingRail =
+    selectionIndicator === "leading" ||
+    (selectionIndicator !== "none" && items.some((item) => item.checked !== undefined));
   function show(last = false) {
     setActive((last ? enabled.at(-1) : enabled[0])?.id);
     setOpen(true);
@@ -301,7 +313,10 @@ function ExpandingActionMenu({ label, items, onSelect, triggerText = label }: Ac
   });
   useEffect(() => {
     if (!open) return;
-    const selector = activeId !== undefined ? '[role="menuitem"][tabindex="0"]' : '[role="menu"]';
+    const selector =
+      activeId !== undefined
+        ? ':is([role="menuitem"], [role="menuitemcheckbox"])[tabindex="0"]'
+        : '[role="menu"]';
     const node =
       area.current?.querySelector<HTMLElement>(selector) ??
       area.current?.querySelector<HTMLElement>('[role="menu"]');
@@ -317,28 +332,49 @@ function ExpandingActionMenu({ label, items, onSelect, triggerText = label }: Ac
     container.addEventListener("focusout", handleFocusOut);
     return () => container.removeEventListener("focusout", handleFocusOut);
   }, [open]);
-  const options = items.map((item) => (
-    <SDKButton
-      type="button"
-      role="menuitem"
-      key={item.id}
-      aria-disabled={!!item.disabled}
-      tabIndex={activeId === item.id ? 0 : -1}
-      onClick={() => {
-        if (item.disabled) return;
-        close(true);
-        onSelect(item.id);
-      }}
-    >
-      {item.label}
-    </SDKButton>
+  const options = items.map((item, index) => (
+    <Fragment key={item.id}>
+      {item.separatorBefore && index > 0 && <hr className="yg-menu-separator" />}
+      <SDKButton
+        type="button"
+        role={item.checked !== undefined ? "menuitemcheckbox" : "menuitem"}
+        aria-checked={item.checked !== undefined ? item.checked : undefined}
+        aria-disabled={!!item.disabled}
+        data-tone={item.tone === "danger" ? "danger" : undefined}
+        data-checked={item.checked ? "" : undefined}
+        tabIndex={activeId === item.id ? 0 : -1}
+        onClick={() => {
+          if (item.disabled) return;
+          close(true);
+          onSelect(item.id);
+        }}
+      >
+        {hasLeadingRail ? (
+          <>
+            <span className="yg-menu-check-rail" aria-hidden="true">
+              {item.checked && <Icon name="check" size={14} />}
+            </span>
+            <span className="yg-menu-item-label">{item.label}</span>
+          </>
+        ) : (
+          item.label
+        )}
+      </SDKButton>
+    </Fragment>
   ));
   return (
     <SDKPopover open={open} onOpenChange={setOpen} dismissible={false}>
-      <div ref={area} className="yg-action-menu-expanding" data-open={open}>
+      <div
+        ref={area}
+        className="yg-action-menu-expanding"
+        data-open={open}
+        data-align={align}
+        data-selection-rail={hasLeadingRail ? "leading" : undefined}
+      >
         <Button
           ref={trigger}
-          emphasis="soft"
+          emphasis={triggerEmphasis ?? "soft"}
+          size={triggerSize}
           aria-label={label}
           aria-haspopup="menu"
           aria-expanded={open}

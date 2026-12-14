@@ -289,6 +289,12 @@
     display: grid;
     inline-size: 100%;
   }
+  .yg-field > .yg-coordinate-rail:not([data-full]) {
+    justify-self: start;
+  }
+  .yg-coordinate-rail[data-invalid] {
+    box-shadow: inset 0 0 0 1px var(--yg-danger);
+  }
   .yg-coordinate-rail-carriage {
     position: absolute;
     inset-block: 2px;
@@ -501,6 +507,9 @@
   }
   .yg-vernier[data-disabled] .yg-vernier-needle {
     background: var(--yg-state-disabled-fg);
+  }
+  .yg-vernier[data-unavailable="true"] .yg-vernier-needle {
+    opacity: 0;
   }
   .yg-vernier-bounds {
     position: relative;

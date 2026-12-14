@@ -1,9 +1,9 @@
 "use client";
 import {
   Message
-} from "../shared/chunk-6KQEBB3K.js";
+} from "../shared/chunk-EHZNXIMW.js";
 import "../shared/chunk-5GJUJT3P.js";
-import "../shared/chunk-4SVEAWXY.js";
+import "../shared/chunk-6POVAPVT.js";
 export {
   Message
 };

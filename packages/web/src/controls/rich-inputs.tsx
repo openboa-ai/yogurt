@@ -40,6 +40,7 @@ export function Combobox({
   value,
   onValueChange,
   disabled,
+  invalid,
   name,
   help,
   error,
@@ -75,6 +76,7 @@ export function Combobox({
           <span className="yg-combobox-wrap">
             <ComboboxInput
               {...binding}
+              aria-invalid={invalid || binding["aria-invalid"] || undefined}
               className={cx("yg-standalone yg-combobox-input", `yg-input-size-${size}`, className)}
               placeholder={placeholder}
               autoComplete="off"

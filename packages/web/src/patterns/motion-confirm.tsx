@@ -29,11 +29,7 @@ export interface HoldButtonProps {
 type HoldPhase = "idle" | "holding" | "pending" | "done" | "error";
 
 function animateFillDrain(fill: HTMLSpanElement | null, releasedAt: number): Animation | undefined {
-  if (
-    releasedAt <= 0 ||
-    typeof fill?.animate !== "function" ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
+  if (releasedAt <= 0 || typeof fill?.animate !== "function" || prefersReducedMotion()) {
     return undefined;
   }
   return fill.animate([{ transform: `scaleX(${releasedAt})` }, { transform: "scaleX(0)" }], {
@@ -272,8 +268,15 @@ export function HoldButton({
   const frame = useRef<number | null>(null);
   const doneTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mounted = useRef(true);
+  const executing = useRef(false);
+  const armedRef = useRef(false);
   const callback = useRef(onConfirm);
   callback.current = onConfirm;
+
+  const setArmedState = useCallback((next: boolean) => {
+    armedRef.current = next;
+    setArmed(next);
+  }, []);
 
   const isBayer = variant === "bayer";
   const holdDuration = Math.max(200, Number.isFinite(durationMs) ? durationMs : 1200);
@@ -294,8 +297,12 @@ export function HoldButton({
     mounted.current = true;
     return () => {
       mounted.current = false;
+      executing.current = false;
       stopFrame();
-      if (doneTimer.current !== null) clearTimeout(doneTimer.current);
+      if (doneTimer.current !== null) {
+        clearTimeout(doneTimer.current);
+        doneTimer.current = null;
+      }
       drain.current?.cancel();
     };
   }, [stopFrame]);
@@ -361,8 +368,8 @@ export function HoldButton({
     cancel(false);
     stopFrame();
     setProgress(0);
-    setArmed(false);
-  }, [disabled, cancel, stopFrame]);
+    setArmedState(false);
+  }, [disabled, cancel, setArmedState, stopFrame]);
 
   useEffect(() => {
     const onWindowBlur = () => cancel(false);
@@ -371,6 +378,8 @@ export function HoldButton({
   }, [cancel]);
 
   const execute = useCallback(async () => {
+    if (executing.current) return;
+    executing.current = true;
     active.current = null;
     amount.current = 0;
     stopFrame();
@@ -380,13 +389,20 @@ export function HoldButton({
     setPhase("pending");
     try {
       await callback.current();
-      if (!mounted.current) return;
+      if (!mounted.current) {
+        executing.current = false;
+        return;
+      }
       setProgress(0);
       setPhase("done");
+      if (doneTimer.current !== null) clearTimeout(doneTimer.current);
       doneTimer.current = setTimeout(() => {
+        doneTimer.current = null;
+        executing.current = false;
         if (mounted.current) setPhase("idle");
       }, 1800);
     } catch (err) {
+      executing.current = false;
       if (!mounted.current) return;
       setProgress(0);
       setPhase("error");
@@ -395,10 +411,10 @@ export function HoldButton({
   }, [stopFrame]);
 
   const start = (event: PointerEvent<HTMLButtonElement>) => {
-    if (!canStartHold(disabled, phase, event, active.current)) return;
+    if (executing.current || !canStartHold(disabled, phase, event, active.current)) return;
     stopFrame();
     drain.current?.cancel();
-    setArmed(false);
+    setArmedState(false);
     setHint(null);
     setPhase("holding");
     active.current = event.pointerId ?? 1;
@@ -423,12 +439,12 @@ export function HoldButton({
   const elapsedSec = `${((done ? 1 : progress) * (holdDuration / 1000)).toFixed(1)}s`;
 
   const handleKeyboardClick = (detail: number) => {
-    if (disabled || pending || done || detail !== 0) return;
-    if (armed) {
-      setArmed(false);
+    if (disabled || pending || done || executing.current || detail !== 0) return;
+    if (armedRef.current) {
+      setArmedState(false);
       void execute();
     } else {
-      setArmed(true);
+      setArmedState(true);
     }
   };
 
@@ -459,12 +475,12 @@ export function HoldButton({
         onLostPointerCapture={() => cancel(false)}
         onBlur={() => {
           cancel(false);
-          setArmed(false);
+          setArmedState(false);
         }}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
             cancel(false);
-            setArmed(false);
+            setArmedState(false);
           }
         }}
         onClick={(event) => handleKeyboardClick(event.detail)}

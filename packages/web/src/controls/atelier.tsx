@@ -220,16 +220,18 @@ export interface CoordinateRailProps {
   value: string;
   onValueChange: (value: string) => void;
   disabled?: boolean;
+  name?: string;
+  "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
   /** Stretch across the available container width (default false for compact inline channels). */
   fullWidth?: boolean;
   className?: string;
 }
 
-function railKeyStep(key: string, rtl: boolean): "next" | "prev" | "first" | "last" | null {
-  if (key === "ArrowDown" || (rtl ? key === "ArrowLeft" : key === "ArrowRight")) return "next";
-  if (key === "ArrowUp" || (rtl ? key === "ArrowRight" : key === "ArrowLeft")) return "prev";
-  if (key === "Home") return "first";
-  if (key === "End") return "last";
+function resolveRailEdgeKey(event: KeyboardEvent<HTMLButtonElement>): "first" | "last" | null {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return null;
+  if (event.key === "Home") return "first";
+  if (event.key === "End") return "last";
   return null;
 }
 
@@ -239,49 +241,49 @@ export function CoordinateRail({
   value,
   onValueChange,
   disabled = false,
+  name,
+  "aria-invalid": ariaInvalid,
+  "aria-describedby": ariaDescribedBy,
   fullWidth = false,
   className,
 }: CoordinateRailProps) {
   const railRef = useRef<HTMLDivElement>(null);
-  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const selectedIndex = options.findIndex((item) => item.id === value);
   const activeIndex = Math.max(0, selectedIndex);
-  const firstEnabledIndex = disabled ? -1 : options.findIndex((item) => !item.disabled);
-  const tabStopIndex =
-    !disabled && selectedIndex >= 0 && !options[selectedIndex]?.disabled
-      ? selectedIndex
-      : firstEnabledIndex;
   useSpringCssVar(railRef, "--yg-rail-x", activeIndex);
 
-  function moveFocus(startIndex: number, step: number) {
-    if (disabled || !options.length) return;
-    let next = startIndex;
-    for (let i = 0; i < options.length; i += 1) {
-      next = (next + step + options.length) % options.length;
-      const candidate = options[next];
-      if (candidate && !candidate.disabled) {
-        onValueChange(candidate.id);
-        itemRefs.current[next]?.focus();
-        return;
-      }
+  function findEdgeOption(edge: "first" | "last") {
+    if (disabled || !options.length) return null;
+    const step = edge === "first" ? 1 : -1;
+    const start = edge === "first" ? 0 : options.length - 1;
+    for (let i = start; i >= 0 && i < options.length; i += step) {
+      const candidate = options[i];
+      if (candidate && !candidate.disabled) return { index: i, id: candidate.id };
     }
+    return null;
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    if (disabled) return;
-    const action = railKeyStep(event.key, isNodeRtl(event.currentTarget));
-    if (!action) return;
+  function handleEdgeKey(event: KeyboardEvent<HTMLButtonElement>): boolean {
+    if (disabled) return false;
+    const edge = resolveRailEdgeKey(event);
+    const edgeTarget = edge ? findEdgeOption(edge) : null;
+    if (!edgeTarget) return false;
     event.preventDefault();
-    if (action === "next") moveFocus(index, 1);
-    else if (action === "prev") moveFocus(index, -1);
-    else if (action === "first") moveFocus(options.length - 1, 1);
-    else moveFocus(0, -1);
+    if (edgeTarget.id !== value) onValueChange(edgeTarget.id);
+    railRef.current
+      ?.querySelectorAll<HTMLButtonElement>('[role="radio"]')
+      .item(edgeTarget.index)
+      ?.focus();
+    return true;
   }
 
   return (
     <SDKSegmentedControl
       ref={railRef}
       aria-label={label}
+      aria-invalid={ariaInvalid || undefined}
+      aria-describedby={ariaDescribedBy}
+      name={name}
       value={value}
       disabled={disabled}
       loop
@@ -291,6 +293,7 @@ export function CoordinateRail({
       className={cx("yg-coordinate-rail", className)}
       data-full={fullWidth || undefined}
       data-disabled={disabled || undefined}
+      data-invalid={ariaInvalid || undefined}
       style={cssVars({
         "--yg-rail-count": Math.max(1, options.length),
         "--yg-rail-index": activeIndex,
@@ -306,26 +309,30 @@ export function CoordinateRail({
             key={option.id}
             value={option.id}
             disabled={itemDisabled}
-            render={(itemProps) => (
-              <button
-                {...itemProps}
-                ref={(node) => {
-                  itemRefs.current[index] = node;
-                }}
-                type="button"
-                className="yg-coordinate-rail-item"
-                disabled={itemDisabled}
-                tabIndex={index === tabStopIndex ? 0 : -1}
-                data-selected={selected || undefined}
-                onClick={() => {
-                  if (!itemDisabled) onValueChange(option.id);
-                }}
-                onKeyDown={(event) => handleKeyDown(event, index)}
-              >
-                {code && <span className="yg-coordinate-rail-index">{code}</span>}
-                <span className="yg-coordinate-rail-label">{option.label}</span>
-              </button>
-            )}
+            render={(itemProps) => {
+              const {
+                onKeyDown: sdkOnKeyDown,
+                className: sdkClassName,
+                ...restItemProps
+              } = itemProps;
+              return (
+                <button
+                  {...restItemProps}
+                  type="button"
+                  className={cx("yg-coordinate-rail-item", sdkClassName)}
+                  disabled={itemDisabled}
+                  tabIndex={itemProps.tabIndex ?? -1}
+                  data-selected={selected || undefined}
+                  onKeyDown={(event) => {
+                    if (handleEdgeKey(event)) return;
+                    sdkOnKeyDown?.(event);
+                  }}
+                >
+                  {code && <span className="yg-coordinate-rail-index">{code}</span>}
+                  <span className="yg-coordinate-rail-label">{option.label}</span>
+                </button>
+              );
+            }}
           />
         );
       })}
@@ -578,9 +585,10 @@ function resolveVernierGeometry(value: number, min: number, max: number, step: n
   const safeMax = Number.isFinite(max) && max >= safeMin ? max : safeMin;
   const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
   const span = safeMax > safeMin ? safeMax - safeMin : 1;
-  const finiteValue = Number.isFinite(value) ? value : safeMin;
+  const hasFiniteValue = Number.isFinite(value);
+  const finiteValue = hasFiniteValue ? value : safeMin;
   const clamped = Math.max(safeMin, Math.min(safeMax, finiteValue));
-  const ratio = safeMax > safeMin ? (clamped - safeMin) / span : 0;
+  const ratio = hasFiniteValue && safeMax > safeMin ? (clamped - safeMin) / span : 0;
   const pct = Number((ratio * 100).toFixed(3));
   const decimals = Math.min(
     15,
@@ -590,7 +598,46 @@ function resolveVernierGeometry(value: number, min: number, max: number, step: n
       countDecimalPlaces(safeMax),
     ),
   );
-  return { safeMin, safeMax, safeStep, span, clamped, ratio, pct, decimals };
+  return { safeMin, safeMax, safeStep, span, hasFiniteValue, clamped, ratio, pct, decimals };
+}
+
+function resolveVernierPresentation({
+  hasFiniteValue,
+  clamped,
+  safeMin,
+  safeMax,
+  limit,
+  unit,
+  statusText,
+  formatValue,
+}: {
+  hasFiniteValue: boolean;
+  clamped: number;
+  safeMin: number;
+  safeMax: number;
+  limit: number | undefined;
+  unit: string;
+  statusText: string | undefined;
+  formatValue: ((value: number) => string) | undefined;
+}) {
+  if (!hasFiniteValue) {
+    return {
+      numberDisplay: "—",
+      formatted: "Unavailable",
+      status: { text: statusText ?? null, breached: false },
+      canDecrease: false,
+      canIncrease: safeMax > safeMin,
+    };
+  }
+  const numberDisplay = formatValue ? formatValue(clamped) : String(clamped);
+  const formatted = formatValue ? numberDisplay : `${clamped}${unit ? ` ${unit}` : ""}`;
+  return {
+    numberDisplay,
+    formatted,
+    status: resolveVernierStatus(clamped, limit, unit, statusText),
+    canDecrease: clamped > safeMin,
+    canIncrease: clamped < safeMax,
+  };
 }
 
 export function CalibratedVernier({
@@ -626,14 +673,27 @@ export function CalibratedVernier({
     editInputRef.current?.select();
   }, [disabled, editing]);
 
-  const { safeMin, safeMax, safeStep, span, clamped, ratio, pct, decimals } =
+  const { safeMin, safeMax, safeStep, span, hasFiniteValue, clamped, ratio, pct, decimals } =
     resolveVernierGeometry(value, min, max, step);
-  const numberDisplay = formatValue ? formatValue(clamped) : String(clamped);
-  const formatted = formatValue ? numberDisplay : `${clamped}${unit ? ` ${unit}` : ""}`;
+  const { numberDisplay, formatted, status, canDecrease, canIncrease } = resolveVernierPresentation(
+    {
+      hasFiniteValue,
+      clamped,
+      safeMin,
+      safeMax,
+      limit,
+      unit,
+      statusText,
+      formatValue,
+    },
+  );
   const limitInfo = resolveLimitInfo(limit, safeMin, safeMax, span);
   const limitTickIndex = limitInfo.index;
   const hasLimit = limitTickIndex >= 0;
-  const status = resolveVernierStatus(clamped, limit, unit, statusText);
+
+  function emitIfChanged(next: number) {
+    if (!hasFiniteValue || next !== clamped) onValueChange(next);
+  }
 
   function quantize(raw: number): number {
     if (!Number.isFinite(raw)) return clamped;
@@ -650,7 +710,7 @@ export function CalibratedVernier({
     const screenNorm = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     const norm = isNodeRtl(track) ? 1 - screenNorm : screenNorm;
     const next = quantize(safeMin + norm * span);
-    if (next !== clamped) onValueChange(next);
+    emitIfChanged(next);
     onGazeChange?.(screenNorm * 2 - 1);
   }
 
@@ -690,31 +750,27 @@ export function CalibratedVernier({
     );
     if (raw === null) return;
     event.preventDefault();
-    const next = quantize(raw);
-    if (next !== clamped) onValueChange(next);
+    emitIfChanged(quantize(raw));
   }
 
   function commitDraft() {
     if (!disabled) {
       const parsed = parseVernierDraft(draft, unit);
-      if (parsed !== null) {
-        const next = quantize(parsed);
-        if (next !== clamped) onValueChange(next);
-      }
+      if (parsed !== null) emitIfChanged(quantize(parsed));
     }
     setEditing(false);
   }
 
   function stepBy(delta: number) {
     if (disabled) return;
-    const next = quantize(clamped + delta);
-    if (next !== clamped) onValueChange(next);
+    emitIfChanged(quantize(clamped + delta));
   }
 
   return (
     <div
       className={cx("yg-vernier", className)}
       data-disabled={disabled || undefined}
+      data-unavailable={!hasFiniteValue ? "true" : undefined}
       style={cssVars({
         "--yg-vernier-pct": `${pct}%`,
         "--yg-vernier-limit-pct": `${limitInfo.pct}%`,
@@ -733,12 +789,12 @@ export function CalibratedVernier({
             numberDisplay={numberDisplay}
             formatted={formatted}
             unit={unit}
-            showUnit={Boolean(unit && !formatValue)}
+            showUnit={Boolean(hasFiniteValue && unit && !formatValue)}
             inputRef={editInputRef}
             onDraftChange={setDraft}
             onStartEdit={() => {
               if (disabled) return;
-              setDraft(String(clamped));
+              setDraft(hasFiniteValue ? String(clamped) : "");
               setEditing(true);
             }}
             onCommit={commitDraft}
@@ -756,8 +812,8 @@ export function CalibratedVernier({
               <VernierSteppers
                 label={label}
                 disabled={disabled}
-                canDecrease={clamped > safeMin}
-                canIncrease={clamped < safeMax}
+                canDecrease={canDecrease}
+                canIncrease={canIncrease}
                 onDecrease={() => stepBy(-safeStep)}
                 onIncrease={() => stepBy(safeStep)}
               />
@@ -788,7 +844,7 @@ export function CalibratedVernier({
               key={tick.id}
               className="yg-vernier-tick"
               data-major={tick.major || undefined}
-              data-passed={tick.ratio <= ratio + 0.001 || undefined}
+              data-passed={(hasFiniteValue && tick.ratio <= ratio + 0.001) || undefined}
               data-limit={idx === limitTickIndex || undefined}
             />
           ))}

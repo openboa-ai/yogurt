@@ -20,7 +20,7 @@ import { Field } from "./forms.js";
 export { BinaryGate, type BinaryGateProps };
 
 type StandardSelectProps = FieldInfo &
-  Omit<ComponentProps<"select">, "size" | "value" | "defaultValue" | "onChange"> & {
+  Omit<ComponentProps<"select">, "size" | "value" | "defaultValue" | "onChange" | "multiple"> & {
     options: Option[];
     placeholder?: string;
     size?: ControlSize;
@@ -167,9 +167,8 @@ export function Select({
   className,
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
-  autoComplete: _autoComplete,
-  form: _form,
-  multiple: _multiple,
+  autoComplete,
+  form,
   ...restProps
 }: StandardSelectProps) {
   const triggerRest = pickSelectTriggerProps(restProps);
@@ -194,6 +193,8 @@ export function Select({
           value={resolvedValue}
           defaultValue={resolvedDefault}
           name={name}
+          form={form}
+          autoComplete={autoComplete}
           disabled={disabled}
           required={required}
           onValueChange={(next) => {

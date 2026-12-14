@@ -1337,6 +1337,12 @@
     padding: var(--yg-segment-track-padding);
     position: relative;
   }
+  .yg-field > .yg-segment {
+    justify-self: start;
+  }
+  .yg-segment[data-invalid] {
+    box-shadow: var(--yg-optical-recess), inset 0 0 0 1px var(--yg-danger);
+  }
   .yg-sdk-SegmentedControl-SegmentedControlThumb {
     display: none;
   }

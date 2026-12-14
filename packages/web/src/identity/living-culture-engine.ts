@@ -1,3 +1,4 @@
+import { type SpringAxis, stepDampedSpring } from "../foundation/spring-motion.js";
 import { type LivingCultureProp, PROP_ANCHOR_COORDS } from "./living-culture-objects.js";
 import {
   applyPropSpecsToDom,
@@ -348,11 +349,6 @@ function applyGazeOverrides(
   target.trot += (dx / dist) * pull * 3.6;
 }
 
-interface SpringAxis {
-  x: number;
-  v: number;
-}
-
 interface CulturePlaybackInstance {
   step(now: number, dt: number): boolean;
 }
@@ -434,17 +430,7 @@ function wakeScheduler() {
   }
 }
 
-function stepAxis(
-  axis: SpringAxis,
-  target: number,
-  stiffness: number,
-  damping: number,
-  dt: number,
-) {
-  const force = -stiffness * (axis.x - target) - damping * axis.v;
-  axis.v += force * dt;
-  axis.x += axis.v * dt;
-}
+const MAX_STEP_DT = 0.04;
 
 const STATIC_POSES: Record<
   LivingCultureState,
@@ -716,17 +702,17 @@ export function bindLivingCulturePlayback(
   function advanceSprings(target: PoseTarget, stepDt: number) {
     const k = agility;
     const damp = Math.sqrt(k);
-    stepAxis(sp.bodyX, target.tx, 155 * k, 18 * damp, stepDt);
-    stepAxis(sp.bodyY, target.ty, 190 * k, 18 * damp, stepDt);
-    stepAxis(sp.rot, target.trot, 145 * k, 16.5 * damp, stepDt);
-    stepAxis(sp.sq, target.tsq, 235 * k, 19.5 * damp, stepDt);
-    stepAxis(sp.gazeX, target.tgx, 145, 17, stepDt);
-    stepAxis(sp.gazeY, target.tgy, 145, 17, stepDt);
-    stepAxis(sp.lidL, target.lidL, 500, 29, stepDt);
-    stepAxis(sp.lidR, target.lidR, 500, 29, stepDt);
-    stepAxis(sp.eyeScale, target.eyeScale, 240, 22, stepDt);
+    stepDampedSpring(sp.bodyX, target.tx, 155 * k, 18 * damp, stepDt);
+    stepDampedSpring(sp.bodyY, target.ty, 190 * k, 18 * damp, stepDt);
+    stepDampedSpring(sp.rot, target.trot, 145 * k, 16.5 * damp, stepDt);
+    stepDampedSpring(sp.sq, target.tsq, 235 * k, 19.5 * damp, stepDt);
+    stepDampedSpring(sp.gazeX, target.tgx, 145, 17, stepDt);
+    stepDampedSpring(sp.gazeY, target.tgy, 145, 17, stepDt);
+    stepDampedSpring(sp.lidL, target.lidL, 500, 29, stepDt);
+    stepDampedSpring(sp.lidR, target.lidR, 500, 29, stepDt);
+    stepDampedSpring(sp.eyeScale, target.eyeScale, 240, 22, stepDt);
     const secTarget = Math.max(-1.2, Math.min(1.2, -sp.bodyX.v * 0.035 - sp.rot.v * 0.015));
-    stepAxis(sp.secondary, secTarget, 85, 10.5, stepDt);
+    stepDampedSpring(sp.secondary, secTarget, 85, 10.5, stepDt);
   }
 
   function syncPropsDom(now: number, elapsed: number, t: number, pokeElapsed: number | null) {
@@ -788,7 +774,10 @@ export function bindLivingCulturePlayback(
         return false;
       }
       setIdleBreath(null);
-      const stepDt = lastStepAt > 0 ? Math.min(0.05, Math.max(dt, (now - lastStepAt) / 1000)) : dt;
+      const stepDt =
+        lastStepAt > 0
+          ? Math.min(MAX_STEP_DT, Math.max(dt, (now - lastStepAt) / 1000))
+          : Math.min(MAX_STEP_DT, dt);
       lastStepAt = now;
 
       const t = (now + culture.phaseSeed * 1000) / 1000;

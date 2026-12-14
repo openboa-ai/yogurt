@@ -19,6 +19,7 @@ export declare function FormRow({ align, className, children, ...props }: Compon
 }): import("react/jsx-runtime").JSX.Element;
 type InputProps = Omit<ComponentProps<"input">, "size"> & FieldInfo & {
     size?: ControlSize;
+    /** @deprecated Focus motion is built into Yogurt input CSS tokens; this compatibility prop is a no-op. */
     motion?: "spring";
     busy?: boolean;
 };
