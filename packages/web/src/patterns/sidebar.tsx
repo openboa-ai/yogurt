@@ -160,7 +160,7 @@ export function SidebarLayout({
             onClick={(event) => {
               if (
                 event.target instanceof Element &&
-                event.target.closest(".yg-agent-row, [data-sidebar-dismiss]")
+                event.target.closest("[data-sidebar-dismiss]")
               ) {
                 state.dismiss();
                 return;

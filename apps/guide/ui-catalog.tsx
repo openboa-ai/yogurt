@@ -1,4 +1,5 @@
 import {
+  Badge,
   Button,
   CodeBlock,
   Heading,
@@ -7,6 +8,7 @@ import {
   Inline,
   Link,
   type Material,
+  Notice,
   PageHeader,
   ProjectMark,
   SearchField,
@@ -417,6 +419,50 @@ function RelatedButtonActions({ hosted }: { hosted: boolean }) {
   );
 }
 
+function deprecationReplacements(entry: CatalogEntry): readonly string[] | null {
+  if (!("status" in entry) || entry.status !== "deprecated") return null;
+  return "replacedBy" in entry && Array.isArray(entry.replacedBy) ? entry.replacedBy : [];
+}
+
+function CatalogDeprecationNotice({
+  replacedBy,
+  onGo,
+}: {
+  replacedBy: readonly string[];
+  onGo: (next: string) => void;
+}) {
+  return (
+    <div className="catalog-deprecation">
+      <Notice tone="warning" title="Deprecated compatibility entry">
+        <Stack gap={8}>
+          <Text variant="help">
+            Retained for compatibility only. Prefer the canonical autonomous-work surfaces:
+          </Text>
+          <Inline className="catalog-guidance-links" gap={8}>
+            {replacedBy.map((targetId) => {
+              const replacement = catalog.find((item) => item.id === targetId);
+              return (
+                <Link
+                  key={targetId}
+                  className="guide-chip-link"
+                  href={sectionHref("components", targetId)}
+                  onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                    onGo(targetId);
+                  }}
+                >
+                  {replacement?.name ?? targetId}
+                </Link>
+              );
+            })}
+          </Inline>
+        </Stack>
+      </Notice>
+    </div>
+  );
+}
+
 function CatalogEntryDetail({
   id,
   entry,
@@ -452,6 +498,7 @@ function CatalogEntryDetail({
 }) {
   const guidance =
     "guidance" in entry && typeof entry.guidance === "object" ? entry.guidance : undefined;
+  const replacedBy = deprecationReplacements(entry);
   const tokenLabel = {
     button: `Regular action · ${brandTokens.control.height} px high · ${brandTokens.radius.control} px flat-matte`,
     "motion-spring-dropdown": `Featured picker · ${brandTokens.control.comfort} px high · ${brandTokens.radius.panel} px corners`,
@@ -464,7 +511,9 @@ function CatalogEntryDetail({
         title={entry.name}
         detail={entry.description}
         eyebrow={entry.family}
+        action={replacedBy ? <Badge tone="warning">Deprecated</Badge> : undefined}
       />
+      {replacedBy && <CatalogDeprecationNotice replacedBy={replacedBy} onGo={onGo} />}
       <Inline className="preview-tools">
         <Heading level={2}>Preview</Heading>
         <SegmentedControl

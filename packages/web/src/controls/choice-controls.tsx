@@ -13,7 +13,7 @@ import { Switch as SDKSwitch, SwitchThumb } from "@ui-sdk/react/switch";
 import { type ComponentProps, useId, useState } from "react";
 import { type ControlSize, cssVars, cx, Icon, type Option } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
-import { BinaryGate, type BinaryGateProps } from "./atelier.js";
+import { BinaryGate, type BinaryGateProps } from "./binary-gate.js";
 import { describedBy, type FieldInfo } from "./form-helpers.js";
 import { Field } from "./forms.js";
 

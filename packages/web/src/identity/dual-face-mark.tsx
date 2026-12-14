@@ -1,5 +1,6 @@
 "use client";
 import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
+import { isInsideActiveShutter, isInsideOpticalPanelShutter } from "../foundation/bayer-shutter.js";
 import { OPTICAL_SWEEP_GLYPHS, QUANTIZE_STEPS, SWEEP_DURATION_MS } from "../foundation/optical.js";
 import {
   type DualFace,
@@ -248,7 +249,7 @@ function scheduleSweep(
   }
   function play() {
     if (stopped) return;
-    if (media?.matches || node?.closest(".yg-causal-shutter[data-sweeping]")) {
+    if (media?.matches || isInsideActiveShutter(node)) {
       settle();
       return;
     }
@@ -259,17 +260,14 @@ function scheduleSweep(
   }
   function enter() {
     if (stopped) return;
-    if (node?.closest(".yg-causal-shutter[data-sweeping]")) {
+    if (isInsideActiveShutter(node)) {
       settle();
       return;
     }
     timer = window.setTimeout(play, entry?.entryDelayMs);
   }
 
-  if (
-    media?.matches ||
-    node?.closest('[role="tabpanel"] .yg-causal-shutter[data-mode="optical"]')
-  ) {
+  if (media?.matches || isInsideOpticalPanelShutter(node)) {
     settle();
     return cancel;
   }

@@ -155,10 +155,48 @@ test("resolve-sdk resolves pinned local SDK, emits declarations within 4 KB budg
   assert.equal(foundationLookup.status, 0, foundationLookup.stderr);
   const foundationPayload = JSON.parse(foundationLookup.stdout);
   const textEntry = foundationPayload.components.find((c) => c.id === "text");
+  assert.equal(textEntry?.status, "stable");
+  assert.equal(textEntry?.replacedBy, undefined);
   assert.ok(
     textEntry?.types && foundationPayload.declarations[textEntry.types],
     "foundation.d.ts must fit within the 4 KB agent lookup budget",
   );
+
+  // Deprecated compatibility entries surface status + replacedBy for agent routing.
+  const deprecatedLookup = runResolver(project, "web", "--lookup", "message");
+  assert.equal(deprecatedLookup.status, 0, deprecatedLookup.stderr);
+  const deprecatedPayload = JSON.parse(deprecatedLookup.stdout);
+  const messageEntry = deprecatedPayload.components.find((c) => c.id === "message");
+  assert.equal(messageEntry?.status, "deprecated");
+  assert.deepEqual(messageEntry?.replacedBy, ["execution-timeline", "receipt"]);
+
+  // Decomposed leaf modules resolve directly to prop declarations, and 1-hop companion
+  // type modules (agent-mesh-layout, risk-tier) stay bundled within the 4 KB budget.
+  for (const [id, expectedSymbols] of [
+    ["table", ["TableProps", "DataTable"]],
+    ["calibrated-vernier", ["CalibratedVernierProps"]],
+    ["agent-mesh", ["AgentMeshProps", "AgentMeshNode"]],
+    ["approval-folio", ["ApprovalFolioProps", "RiskTier"]],
+    [
+      "diff-viewer",
+      ["export declare function DiffViewer", "export type DiffRiskTier", "export type RiskTier"],
+    ],
+  ]) {
+    const res = runResolver(project, "web", "--lookup", id);
+    assert.equal(res.status, 0, `${id}: ${res.stderr}`);
+    const body = JSON.parse(res.stdout);
+    const bytes = Object.values(body.declarations).reduce(
+      (sum, text) => sum + Buffer.byteLength(text ?? ""),
+      0,
+    );
+    assert.ok(bytes <= 4096, `${id} declarations exceeded 4 KB budget (${bytes} B)`);
+    const joined = Object.values(body.declarations)
+      .filter((text) => typeof text === "string")
+      .join("\n");
+    for (const symbol of expectedSymbols) {
+      assert.ok(joined.includes(symbol), `${id} lookup declarations must expose ${symbol}`);
+    }
+  }
 
   assert.equal(runResolver(project, "web", "--lookup", "nonexistent-control").status, 1);
   assert.equal(runResolver(project, "native").status, 1);

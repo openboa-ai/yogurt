@@ -13,8 +13,13 @@ import { Tabs as SDKTabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from "@u
 import { type ComponentProps, type ReactNode, useId, useLayoutEffect, useRef } from "react";
 import { cx, Icon, type IconName, type Option } from "../foundation/foundation.js";
 import { InkArrival, type PanelPaints } from "../foundation/ink-arrival.js";
+import { resolveRovingIndex } from "../foundation/roving.js";
 import { Button, type ButtonProps } from "./actions.js";
-import { type CoordinateOption, CoordinateRail, type CoordinateRailProps } from "./atelier.js";
+import {
+  type CoordinateOption,
+  CoordinateRail,
+  type CoordinateRailProps,
+} from "./coordinate-rail.js";
 
 export { type CoordinateOption, CoordinateRail, type CoordinateRailProps };
 
@@ -219,20 +224,9 @@ function nextTabIndex(
   key: string,
   index: number,
   length: number,
-  step: number,
+  rtl: boolean,
 ): number | undefined {
-  switch (key) {
-    case "ArrowRight":
-      return (index + step + length) % length;
-    case "ArrowLeft":
-      return (index - step + length) % length;
-    case "Home":
-      return 0;
-    case "End":
-      return length - 1;
-    default:
-      return undefined;
-  }
+  return resolveRovingIndex(key, index, length, { orientation: "horizontal", rtl });
 }
 
 export function Tabs({
@@ -297,8 +291,8 @@ export function Tabs({
           }
           const index = enabled.findIndex((item) => item.id === current.dataset.ygTabId);
           if (index < 0) return;
-          const step = getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1;
-          const next = nextTabIndex(event.key, index, enabled.length, step);
+          const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+          const next = nextTabIndex(event.key, index, enabled.length, rtl);
           const target = next === undefined ? undefined : enabled[next];
           if (!target) return;
           event.preventDefault();
@@ -343,7 +337,7 @@ export function Tabs({
         items.map((o) => (
           <TabsPanel key={o.id} value={o.id} keepMounted tabIndex={0}>
             {transition === "optical" ? (
-              <div className="yg-causal-shutter" data-mode="optical">
+              <div className="yg-causal-shutter" data-mode="optical" data-yg-shutter="optical">
                 <InkArrival active={selected === o.id} skipInitial panelPaints={panelPaints}>
                   {o.panel}
                 </InkArrival>

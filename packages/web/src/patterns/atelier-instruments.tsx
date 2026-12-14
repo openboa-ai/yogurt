@@ -6,6 +6,7 @@ import { KineticGlyph, type KineticGlyphVariant } from "../controls/kinetic-glyp
 import { isNodeRtl } from "../foundation/bayer-shutter.js";
 import { cx } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
+import { resolveRovingIndex } from "../foundation/roving.js";
 import {
   LivingCultureAvatar,
   type LivingCultureForm,
@@ -63,14 +64,7 @@ function resolveListboxKeyIndex(
   length: number,
   rtl: boolean,
 ): number | null {
-  if (length <= 0) return null;
-  const nextKey = rtl ? "ArrowLeft" : "ArrowRight";
-  const prevKey = rtl ? "ArrowRight" : "ArrowLeft";
-  if (key === nextKey || key === "ArrowDown") return (index + 1) % length;
-  if (key === prevKey || key === "ArrowUp") return (index - 1 + length) % length;
-  if (key === "Home") return 0;
-  if (key === "End") return length - 1;
-  return null;
+  return resolveRovingIndex(key, index, length, { orientation: "both", rtl }) ?? null;
 }
 
 export function FreeCultureTray({

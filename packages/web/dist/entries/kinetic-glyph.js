@@ -1,8 +1,8 @@
 "use client";
 import {
   KineticGlyph
-} from "../shared/chunk-IEY3O4MX.js";
-import "../shared/chunk-6POVAPVT.js";
+} from "../shared/chunk-HWSDHSF2.js";
+import "../shared/chunk-FLBH3ER4.js";
 export {
   KineticGlyph
 };

@@ -1,5 +1,9 @@
 "use client";
 import {
+  MetricCard,
+  MetricValue
+} from "./shared/chunk-CRVUNASJ.js";
+import {
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
@@ -8,14 +12,14 @@ import {
   SidebarLayout,
   SidebarSubmenu,
   SidebarTrigger
-} from "./shared/chunk-X4NXK35N.js";
+} from "./shared/chunk-J5I2ORAW.js";
 import {
   InputGroup,
   InputOTP,
   Slider,
   Toggle,
   ToggleGroup
-} from "./shared/chunk-2SXBUG65.js";
+} from "./shared/chunk-VOT47RKT.js";
 import {
   Accordion,
   Calendar,
@@ -23,71 +27,78 @@ import {
   ContextMenu,
   Navbar,
   Tree
-} from "./shared/chunk-KFYQXVIB.js";
+} from "./shared/chunk-4HKGL46D.js";
 import {
   Chart,
+  Legend
+} from "./shared/chunk-FJDQM4JH.js";
+import {
   DataTable,
-  Legend,
-  MetricCard,
-  MetricValue,
   RecordFacts,
   Table
-} from "./shared/chunk-WWJA2YMH.js";
+} from "./shared/chunk-TOEYDGCP.js";
 import {
   Combobox,
   FileDrop,
   TokenInput
-} from "./shared/chunk-PIJ6AXU6.js";
+} from "./shared/chunk-VJLA564S.js";
 import {
   ApprovalFolio
-} from "./shared/chunk-EIG3ZSNV.js";
+} from "./shared/chunk-2HXTOLRG.js";
 import {
   ExecutionTimeline,
   ToolStep
-} from "./shared/chunk-B6WOJJ2P.js";
+} from "./shared/chunk-OX4XYUW6.js";
 import {
   BudgetGuardband,
   ContextScopeBar,
   FleetStrip,
   ProvenanceBadge
-} from "./shared/chunk-ZAF62IOU.js";
+} from "./shared/chunk-HBCCR72T.js";
 import {
   ActivityIsland
-} from "./shared/chunk-E2LUYU7E.js";
+} from "./shared/chunk-7WPFOR46.js";
 import {
   StreamingReply
-} from "./shared/chunk-YVYRDIXR.js";
+} from "./shared/chunk-RROZUR62.js";
 import {
   TaskList
-} from "./shared/chunk-3Z2EGEOL.js";
+} from "./shared/chunk-JLPPQ24W.js";
+import {
+  CalibratedVernier
+} from "./shared/chunk-MQW6KZU6.js";
+import {
+  GuardbandTray
+} from "./shared/chunk-2OHKLEVS.js";
 import {
   DiffViewer,
   parseUnifiedDiff
-} from "./shared/chunk-KJWRLOIA.js";
+} from "./shared/chunk-47QKMYJN.js";
+import "./shared/chunk-BHLHZDT2.js";
 import {
   MarkdownView,
   extractMarkdownToc
-} from "./shared/chunk-Z4U5AGRI.js";
+} from "./shared/chunk-PI63HT3M.js";
 import {
   Composer,
   MentionPicker,
   VoiceControl
-} from "./shared/chunk-YWB6FDWN.js";
+} from "./shared/chunk-AZE6A7PB.js";
 import {
   AgentRelay
-} from "./shared/chunk-7O2LU2IF.js";
+} from "./shared/chunk-7RZ4M2ER.js";
 import {
   AgentMesh
-} from "./shared/chunk-LGYGHHZM.js";
+} from "./shared/chunk-NLRGHG44.js";
 import {
   CommandBar,
   TrajectoryGraph
-} from "./shared/chunk-LTHVJAL5.js";
-import "./shared/chunk-N36S33U2.js";
+} from "./shared/chunk-C4IEDVNL.js";
+import "./shared/chunk-SYOX5AKQ.js";
 import {
   AgentRow,
   RuntimePanel
-} from "./shared/chunk-Z7RW5HKC.js";
+} from "./shared/chunk-CSHANRFW.js";
 import {
   agentPresenceLabels
 } from "./shared/chunk-TAYYIDOO.js";
@@ -95,7 +106,7 @@ import {
   Message,
   ReadingAnchor,
   Transcript
-} from "./shared/chunk-EHZNXIMW.js";
+} from "./shared/chunk-5RL4DRHH.js";
 import {
   Avatar,
   Card,
@@ -103,8 +114,8 @@ import {
   PageHeader,
   Spinner,
   Trace
-} from "./shared/chunk-HSFGM36R.js";
-import "./shared/chunk-VF67BMRV.js";
+} from "./shared/chunk-H2XXL5LI.js";
+import "./shared/chunk-SWL7QYJV.js";
 import {
   MINUS_SIGN,
   formatCurrencyParts,
@@ -115,15 +126,15 @@ import {
 import {
   ConfirmDialog,
   Receipt
-} from "./shared/chunk-NS7LSJAI.js";
+} from "./shared/chunk-4IOXNT45.js";
 import {
   HoldButton
-} from "./shared/chunk-3NXCOG3Q.js";
+} from "./shared/chunk-GMDDT6D7.js";
 import {
   FreeCultureTray,
   HonestRealityTray,
   QuantizedLedger
-} from "./shared/chunk-T3ZBHB7K.js";
+} from "./shared/chunk-MM7NNP2N.js";
 import {
   Activity,
   AgentAvatar,
@@ -133,7 +144,7 @@ import {
   ProjectMark,
   SERVICE_OPTICAL_CELLS,
   getAgentFamily
-} from "./shared/chunk-TZIINXWC.js";
+} from "./shared/chunk-T27FENI2.js";
 import {
   LIVING_CULTURE_FORMS,
   LIVING_CULTURE_PIGMENTS,
@@ -141,7 +152,7 @@ import {
   LIVING_CULTURE_PROP_LABELS,
   LivingCultureAvatar,
   resolveLivingCulture
-} from "./shared/chunk-6Q56WBYL.js";
+} from "./shared/chunk-DWER7XT2.js";
 import {
   EmptyResult,
   FilterBar,
@@ -153,14 +164,14 @@ import {
   SelectionList,
   ThreadRow,
   resourceLabels
-} from "./shared/chunk-JY74JTIJ.js";
+} from "./shared/chunk-6AXFMK5S.js";
 import {
   RoutineRow,
   WorkEvent
-} from "./shared/chunk-5JHVRH7X.js";
+} from "./shared/chunk-S25OUQCL.js";
 import {
   CausalShutter
-} from "./shared/chunk-L5KH6ETK.js";
+} from "./shared/chunk-NXKGIABX.js";
 import {
   Badge,
   Meter,
@@ -172,14 +183,15 @@ import {
   ToastViewport,
   createToaster,
   toast
-} from "./shared/chunk-5P6KOYE6.js";
+} from "./shared/chunk-MZQC5WQX.js";
 import {
   Breadcrumb,
+  CoordinateRail,
   Link,
   Pagination,
   SegmentedControl,
   Tabs
-} from "./shared/chunk-4YB5FMRD.js";
+} from "./shared/chunk-G46RQCPY.js";
 import {
   ActionMenu,
   Dialog,
@@ -191,7 +203,8 @@ import {
   Sheet,
   Tooltip,
   TooltipArrow
-} from "./shared/chunk-6JQ5M5HS.js";
+} from "./shared/chunk-6O67YWAN.js";
+import "./shared/chunk-IMUBMOXD.js";
 import {
   words
 } from "./shared/chunk-5GJUJT3P.js";
@@ -200,13 +213,11 @@ import {
   RadioGroup,
   Select,
   Switch
-} from "./shared/chunk-ED4HE2ZJ.js";
+} from "./shared/chunk-NCO65IZB.js";
 import {
-  BinaryGate,
-  CalibratedVernier,
-  CoordinateRail,
-  GuardbandTray
-} from "./shared/chunk-6635JVQX.js";
+  BinaryGate
+} from "./shared/chunk-AYP65PV3.js";
+import "./shared/chunk-JIRAHYLO.js";
 import {
   Field,
   FieldError,
@@ -217,18 +228,18 @@ import {
   SearchField,
   TextField,
   Textarea
-} from "./shared/chunk-XO4N4SGI.js";
+} from "./shared/chunk-UJ4IK4MK.js";
 import {
   BottomAction,
   Button,
   ButtonGroup,
   CopyButton,
   IconButton
-} from "./shared/chunk-IFF3R22Y.js";
+} from "./shared/chunk-OUHUHBEN.js";
 import {
   KineticGlyph
-} from "./shared/chunk-IEY3O4MX.js";
-import "./shared/chunk-GUHIJVVC.js";
+} from "./shared/chunk-HWSDHSF2.js";
+import "./shared/chunk-XQIFJIKJ.js";
 import {
   Divider,
   Grid,
@@ -249,7 +260,7 @@ import {
   snap,
   spring,
   springPreset
-} from "./shared/chunk-6POVAPVT.js";
+} from "./shared/chunk-FLBH3ER4.js";
 export {
   Accordion,
   ActionMenu,

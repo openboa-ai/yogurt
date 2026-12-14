@@ -110,6 +110,7 @@ export function Status({
         (typeof visibleLabel === "string" ? (
           <InkArrival
             inline
+            ownLiveRegion
             className="yg-status-label"
             active
             skipInitial

@@ -3,12 +3,13 @@ import { type ReactNode, useId, useRef, useState } from "react";
 import { Button } from "../controls/actions.js";
 import { Badge } from "../controls/feedback.js";
 import { cx, Heading, type Tone } from "../foundation/foundation.js";
+import { RISK_TIER_META, type RiskTier } from "../foundation/risk-tier.js";
 import { ProvenanceBadge } from "./agent-native.js";
 import { HonestRealityTray } from "./atelier-instruments.js";
 import { Receipt, type ReceiptRecord } from "./decisions.js";
 import { HoldButton } from "./motion-confirm.js";
 
-export type RiskTier = "tier-1" | "tier-2" | "tier-3";
+export type { RiskTier };
 
 export interface ApprovalFolioProps {
   id: string;
@@ -31,11 +32,7 @@ export interface ApprovalFolioProps {
   className?: string;
 }
 
-const RISK_COPY: Record<RiskTier, { label: string; tone: Tone }> = {
-  "tier-1": { label: "Tier 1 · Low risk", tone: "neutral" },
-  "tier-2": { label: "Tier 2 · Review", tone: "warning" },
-  "tier-3": { label: "Tier 3 · High risk", tone: "danger" },
-};
+const RISK_COPY = RISK_TIER_META;
 
 function ApprovalFolioActions({
   requiresHold,

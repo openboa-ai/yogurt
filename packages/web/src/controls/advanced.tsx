@@ -36,6 +36,7 @@ import {
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { cssVars, cx, Icon, type IconName, type Option } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
+import { resolveRovingIndex } from "../foundation/roving.js";
 import { Button, IconButton } from "./actions.js";
 import { KineticGlyph } from "./kinetic-glyph.js";
 import { Dialog, Disclosure, DisclosureRow } from "./layers.js";
@@ -45,18 +46,7 @@ export { Disclosure, DisclosureRow };
 import { type Destination, Link } from "./navigation.js";
 
 function nextVerticalIndex(key: string, index: number, length: number): number | undefined {
-  switch (key) {
-    case "ArrowDown":
-      return (index + 1) % length;
-    case "ArrowUp":
-      return (index + length - 1) % length;
-    case "Home":
-      return 0;
-    case "End":
-      return length - 1;
-    default:
-      return undefined;
-  }
+  return resolveRovingIndex(key, index, length, { orientation: "vertical" });
 }
 
 export type AccordionItemDef = {

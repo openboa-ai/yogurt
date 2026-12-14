@@ -1,1 +1,1 @@
-export { RecordFacts } from "../controls/data.js";
+export { RecordFacts } from "../controls/table.js";

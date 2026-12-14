@@ -1,7 +1,7 @@
 "use client";
 import {
   ScrollArea
-} from "../shared/chunk-6POVAPVT.js";
+} from "../shared/chunk-FLBH3ER4.js";
 export {
   ScrollArea
 };

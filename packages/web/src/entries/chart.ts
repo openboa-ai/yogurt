@@ -1,1 +1,1 @@
-export { Chart } from "../controls/data.js";
+export { Chart } from "../controls/chart.js";
