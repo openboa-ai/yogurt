@@ -4,7 +4,7 @@ Find the control by what the person wants to do. Its stable catalog ID identifie
 
 ## First screen
 
-1. Obtain the [reviewed SDK archive](#install-the-local-sdk) and follow the setup for [Vite or Next.js](#web). Commit the project configuration and the dependency lock.
+1. Obtain the [reviewed SDK archive](#install-the-sdk) and follow the setup for [Vite or Next.js](#web). Commit the project configuration and the dependency lock.
 2. If an agent will build the screen, [set up the Yogurt plugin](#set-up-an-agent) in the consuming project.
 3. Give the agent a task, target and intended result. For example, “Build a desktop screen to find records by name or ID, open a detail, and return with the same search and selection. Make an unmatched search recoverable.”
 4. Choose a [task pattern](../DESIGN.md#find-the-task) and a [worked composition](screen-composition.md#worked-compositions). Resolve the public SDK entries for the pinned target and connect the app’s actual data and actions.
@@ -44,9 +44,24 @@ Ask `yogurt-build` to implement a screen by stating what someone needs to do and
 
 For a Web SDK backed by a local archive, include how to obtain that exact archive before running the app's dependency install.
 
-## Install the local SDK
+## Install the SDK
 
-Run `npm ci && npm run build && npm pack` at the Yogurt root to produce the archive for the version in `package.json`. In the consuming project, set `YOGURT_ARCHIVE` to that exact file's relative path. In text-only repositories, add `vendor/*.tgz` to `.gitignore` instead of committing the binary archive and document the exact `npm pack` step in the project's `README.md`. The package has React and React DOM 19.2 peers and includes the pinned UI SDK core and React adapter.
+Pin a tagged GitHub Release tarball (built and published by `.github/workflows/release.yml` on `v*` tags on `main`). Public releases install directly in both `npm` and `pnpm` with no registry auth token and ship only the built SDK package (~550 kB instead of a full Git repository archive). In `npm` projects, `package-lock.json` locks the tarball to an exact SRI `integrity` digest verified by `resolve-sdk.mjs . web --inspect`; in `pnpm` projects, `pnpm-lock.yaml` locks the tarball integrity digest (see [Verify the handoff to another project](#verify-the-handoff-to-another-project) for non-npm lockfile verification).
+
+```sh
+# npm
+npm install "https://github.com/openboa-ai/yogurt/releases/download/v<version>/openboa-yogurt-<version>.tgz"
+npx yogurt list
+npx yogurt add button --target web
+
+# pnpm
+pnpm add "https://github.com/openboa-ai/yogurt/releases/download/v<version>/openboa-yogurt-<version>.tgz"
+pnpm exec yogurt list
+```
+
+### Install an unreleased local candidate
+
+To test an unreleased local branch before tagging, run `npm ci && npm run build && npm pack` at the Yogurt root to produce the archive for the version in `package.json`. In the consuming project, set `YOGURT_ARCHIVE` to that exact file's relative path. In text-only repositories, add `vendor/*.tgz` to `.gitignore` instead of committing the binary archive and document the exact `npm pack` step in the project's `README.md`. The package has React and React DOM 19.2 peers and includes the pinned UI SDK core and React adapter.
 
 ```sh
 npm install "${YOGURT_ARCHIVE:?Set the path to the reviewed Yogurt archive}"
