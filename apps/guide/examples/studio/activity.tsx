@@ -1,5 +1,5 @@
 import * as Y from "@openboa/yogurt";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { companyFrame, playbackTicks, seatOrder } from "./company";
 
 type Frame = ReturnType<typeof companyFrame>;
@@ -16,6 +16,15 @@ function usePlayback(playing: boolean) {
   return companyFrame(tick);
 }
 
+function isPointerHovering(el: HTMLElement): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(hover: hover)").matches &&
+    el.matches(":hover")
+  );
+}
+
 function CompanyLog({
   frame,
   assignments,
@@ -27,6 +36,19 @@ function CompanyLog({
 }) {
   const [record, setRecord] = useState<Frame["events"][number]>();
   const [reading, setReading] = useState<Frame["events"]>();
+  const logRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (record) return;
+    const frameId = requestAnimationFrame(() => {
+      const log = logRef.current;
+      if (!log || (!isPointerHovering(log) && !log.matches(":focus-within"))) {
+        setReading(undefined);
+      }
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, [record]);
+
   return (
     <section className="studio-company-log" aria-label="Company log">
       <Y.Inline justify="between" gap={8} align="center" className="studio-playback">
@@ -34,6 +56,7 @@ function CompanyLog({
         {controls}
       </Y.Inline>
       <div
+        ref={logRef}
         role="log"
         aria-live="off"
         aria-label="Work log"
@@ -45,7 +68,13 @@ function CompanyLog({
         }}
         onFocus={() => setReading((current) => current ?? frame.events)}
         onBlur={(event) => {
-          if (!record && !event.currentTarget.contains(event.relatedTarget)) setReading(undefined);
+          if (
+            !record &&
+            !event.currentTarget.contains(event.relatedTarget) &&
+            !isPointerHovering(event.currentTarget)
+          ) {
+            setReading(undefined);
+          }
         }}
       >
         {assignments}
@@ -135,7 +164,6 @@ function MemberWork({
             prop={person.prop}
             size={54}
             state={person.state}
-            animated={false}
             label=""
           />
           <Y.Stack gap={4}>
@@ -184,13 +212,15 @@ export function CompanyActivity({
   visible: boolean;
   selection: ActivitySelection;
   assignments: ReactNode;
-  brief: Y.AgentPulseNode[];
+  brief: (playing: boolean) => Y.AgentPulseNode[];
   transfers: Y.AgentMeshEdge[];
   openWork: (id: string) => void;
 }) {
   const { value: focus, onChange: setFocus } = selection;
-  const [playing, setPlaying] = useState(
-    () => !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  const [playing, setPlaying] = useState(() =>
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : true,
   );
   const [snapshot, setSnapshot] = useState<{ frame: Frame; person: Frame["colleagues"][number] }>();
   const frame = usePlayback(playing && visible);
@@ -214,7 +244,7 @@ export function CompanyActivity({
       ),
     }),
   );
-  nodes.push(...brief);
+  nodes.push(...brief(playing));
   nodes.sort(
     (a, b) => (seatOrder.get(a.id) ?? nodes.length) - (seatOrder.get(b.id) ?? nodes.length),
   );

@@ -1,20 +1,25 @@
 import * as Y from "@openboa/yogurt";
 import { useLayoutEffect, useRef, useState } from "react";
+import { DecisionReview } from "../../../../packages/recipes/decision-review/web";
 import { DayScale } from "./day-scale";
-import { brief, options, type ReviewState, studioAgents } from "./fixtures";
+import { type AgentRecord, brief, options, type ReviewState, studioAgents } from "./fixtures";
 import type { GateState } from "./work";
 
 const sample = { source: "Sample workspace", asOf: "2026-11-21", timeLabel: "Nov 21" };
-function face(name: string, size = 24) {
-  const person = studioAgents.find((item) => item.name === name);
+function face(
+  name: string,
+  size = 24,
+  agents: readonly AgentRecord[] = studioAgents,
+  animated = false,
+) {
+  const person = agents.find((item) => item.name === name);
   return (
     person && (
       <Y.AgentAvatar
         agent={person.art}
-        seed={person.id}
         color={person.color}
         size={size}
-        animated={false}
+        animated={animated}
         label=""
       />
     )
@@ -69,11 +74,13 @@ interface QueueItem {
   note: string;
 }
 export function Tasks({
+  agents,
   gateState,
   review,
   onOpenWork,
   contributors,
 }: {
+  agents: readonly AgentRecord[];
   gateState: GateState;
   review: ReviewState;
   onOpenWork: (id: string) => void;
@@ -87,7 +94,8 @@ export function Tasks({
   const matches = tasks.filter((item) => filter === "All" || filter === item.state);
   const task = matches.find((item) => item.id === selected) ?? matches[0];
   const queued = task?.source === "Sample queue";
-  const owner = queued ? undefined : studioAgents.find((person) => person.name === task?.agent);
+  const owner = queued ? undefined : agents.find((person) => person.name === task?.agent);
+  const assigneeNames = [...new Set(agents.map((person) => person.name))];
   return (
     <Y.Stack gap={16}>
       <Y.Inline className="studio-split">
@@ -121,7 +129,7 @@ export function Tasks({
                 key={item.id}
                 title={item.title}
                 description={`${item.agent} · ${item.source}`}
-                leading={face(item.agent, 28)}
+                leading={face(item.agent, 28, agents)}
                 current={item.id === task?.id}
                 inlineMeta={
                   <Y.Text variant="help" mono>
@@ -143,7 +151,7 @@ export function Tasks({
             <Y.CausalShutter triggerKey={`${task.agent} ${task.source}`}>
               <Y.Inline className="studio-split">
                 <Y.Inline gap={6}>
-                  {face(task.agent)}
+                  {face(task.agent, 24, agents, true)}
                   <Y.Text variant="label">{task.agent}</Y.Text>
                 </Y.Inline>
                 <Y.Text variant="meta" mono>
@@ -191,40 +199,42 @@ export function Tasks({
         {task && !queued && contributors}
       </div>
       <Y.Dialog title="New task" open={create} onOpenChange={setCreate}>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            const form = new FormData(event.currentTarget);
-            const title = String(form.get("title") ?? "").trim();
-            if (!title) return;
-            const id = crypto.randomUUID();
-            setQueue((current) => [
-              ...current,
-              {
-                id,
-                title,
-                agent: String(form.get("agent") || "Kai"),
-                source: "Sample queue",
-                state: "Waiting",
-                note: "Queued in the sample workspace.",
-              },
-            ]);
-            setSelected(id);
-            setFilter("All");
-            setCreate(false);
-          }}
-        >
-          <Y.Stack gap={12}>
-            <Y.TextField label="Task" name="title" required />
-            <Y.Select
-              label="Assign to"
-              name="agent"
-              options={options(...studioAgents.map((person) => person.name))}
-              defaultValue="Kai"
-            />
-            <Y.Button type="submit">Create task</Y.Button>
-          </Y.Stack>
-        </form>
+        {create && (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const form = new FormData(event.currentTarget);
+              const title = String(form.get("title") ?? "").trim();
+              if (!title) return;
+              const id = crypto.randomUUID();
+              setQueue((current) => [
+                ...current,
+                {
+                  id,
+                  title,
+                  agent: String(form.get("agent") || "Kai"),
+                  source: "Sample queue",
+                  state: "Waiting",
+                  note: "Queued in the sample workspace.",
+                },
+              ]);
+              setSelected(id);
+              setFilter("All");
+              setCreate(false);
+            }}
+          >
+            <Y.Stack gap={12}>
+              <Y.TextField label="Task" name="title" required />
+              <Y.Select
+                label="Assign to"
+                name="agent"
+                options={options(...assigneeNames)}
+                defaultValue="Kai"
+              />
+              <Y.Button type="submit">Create task</Y.Button>
+            </Y.Stack>
+          </form>
+        )}
       </Y.Dialog>
     </Y.Stack>
   );
@@ -266,15 +276,15 @@ const defaultNodes = [
 
 export function Workflows() {
   const [flows, setFlows] = useState([
-    { id: "morning", name: "Morning brief", nodes: defaultNodes },
+    { id: "morning", name: "Morning brief", nodes: defaultNodes, revision: 1 },
   ]);
   const [current, setCurrent] = useState("morning");
   const [selected, setSelected] = useState("agent");
-  const [run, setRun] = useState<"idle" | "review" | "done" | "cancelled">("idle");
-  const [confirmed, setConfirmed] = useState(false);
+  const [run, setRun] = useState<"idle" | "review" | "done" | "held">("idle");
   const flow = flows.find((item) => item.id === current) ?? flows[0];
   if (!flow) return null;
   const activeFlow = flow;
+  const flowLabel = activeFlow.name.trim() || "Untitled workflow";
   const step = activeFlow.nodes.find((item) => item.id === selected);
   const stepIndex = activeFlow.nodes.findIndex((item) => item.id === selected);
   function moveStep(delta: -1 | 1) {
@@ -289,7 +299,9 @@ export function Workflows() {
   }
   function updateNodes(nodes: Node[]) {
     setFlows((previous) =>
-      previous.map((item) => (item.id === current ? { ...item, nodes } : item)),
+      previous.map((item) =>
+        item.id === current ? { ...item, nodes, revision: item.revision + 1 } : item,
+      ),
     );
     setRun("idle");
   }
@@ -297,7 +309,7 @@ export function Workflows() {
     const id = crypto.randomUUID();
     setFlows((previous) => [
       ...previous,
-      { id, name: `Untitled workflow ${previous.length + 1}`, nodes: [] },
+      { id, name: `Untitled workflow ${previous.length + 1}`, nodes: [], revision: 1 },
     ]);
     setCurrent(id);
     setSelected("");
@@ -406,7 +418,9 @@ export function Workflows() {
                 setRun("idle");
                 setFlows((previous) =>
                   previous.map((item) =>
-                    item.id === current ? { ...item, name: event.target.value } : item,
+                    item.id === current
+                      ? { ...item, name: event.target.value, revision: item.revision + 1 }
+                      : item,
                   ),
                 );
               }}
@@ -455,6 +469,7 @@ export function Workflows() {
                     </Y.Button>
                     <Y.Button
                       emphasis="quiet"
+                      tone="danger"
                       onClick={() => {
                         updateNodes(flow.nodes.filter((node) => node.id !== step.id));
                         setSelected("");
@@ -471,50 +486,41 @@ export function Workflows() {
       </div>
       <Y.CausalShutter mode="dither" triggerKey={run}>
         {run === "review" && (
-          <Y.Notice
-            title="Approval required"
-            tone="warning"
-            action={
-              <Y.ButtonGroup label="Run decision">
-                <Y.Button emphasis="soft" onClick={() => setRun("cancelled")}>
-                  Stop run
-                </Y.Button>
-                <Y.Button onClick={() => setConfirmed(true)}>Review output</Y.Button>
-              </Y.ButtonGroup>
-            }
-          >
-            {flow.name} · Review the sample before marking this run complete.
-          </Y.Notice>
+          <DecisionReview
+            title={`Approval required · ${flowLabel}`}
+            facts={[
+              {
+                id: "sequence",
+                label: "Steps",
+                value: flow.nodes.map((node) => node.label || "Untitled step").join(" → "),
+              },
+              {
+                id: "delivery",
+                label: "Effect",
+                value: "Sample preview only · No routine will run or publish.",
+              },
+            ]}
+            observation={{ source: "Sample workflow", asOf: brief.date, timeLabel: "Sample" }}
+            decision={{
+              id: `workflow-${flow.id}`,
+              revision: String(activeFlow.revision),
+              title: "Approve the sample run?",
+              consequence: "Approval records this preview only. No routine will run or publish.",
+              confirmLabel: "Approve sample",
+              available: true,
+              reversibility: "reversible",
+            }}
+            onHold={() => setRun("held")}
+            onConfirm={() => setRun("done")}
+          />
         )}
         {run === "done" && (
           <Y.Notice title="Sample run complete" tone="success">
-            {flow.name} · {flow.nodes.length} steps. Nothing was sent.
+            {flowLabel} · {flow.nodes.length} steps. Nothing was sent.
           </Y.Notice>
         )}
-        {run === "cancelled" && <Y.Status>Run stopped.</Y.Status>}
+        {run === "held" && <Y.Status>Run held.</Y.Status>}
       </Y.CausalShutter>
-      <Y.Dialog title="Approve the sample run?" open={confirmed} onOpenChange={setConfirmed}>
-        <Y.Stack>
-          <Y.Heading level={3}>{flow.name}</Y.Heading>
-          <Y.Text>{flow.nodes.map((node) => node.label || "Untitled step").join(" → ")}</Y.Text>
-          <Y.Text variant="help">
-            Approval records this preview only. No routine will run or publish.
-          </Y.Text>
-          <Y.ButtonGroup label="Approval actions">
-            <Y.Button emphasis="quiet" onClick={() => setConfirmed(false)}>
-              Cancel
-            </Y.Button>
-            <Y.Button
-              onClick={() => {
-                setConfirmed(false);
-                setRun("done");
-              }}
-            >
-              Approve sample
-            </Y.Button>
-          </Y.ButtonGroup>
-        </Y.Stack>
-      </Y.Dialog>
     </Y.Stack>
   );
 }
@@ -540,11 +546,13 @@ const morning: Routine = {
 const scheduleDate = new Intl.DateTimeFormat("en", { dateStyle: "full", timeZone: "UTC" });
 
 function RoutineForm({
+  agents,
   date,
   event,
   save,
   discard,
 }: {
+  agents: readonly AgentRecord[];
   date: string;
   event?: Routine;
   save: (item: Routine) => void;
@@ -554,6 +562,7 @@ function RoutineForm({
   const [day, setDay] = useState(date);
   const [time, setTime] = useState(event?.time ?? "09:00");
   const [owner, setOwner] = useState(event?.agent ?? "Sol");
+  const assigneeNames = [...new Set(agents.map((person) => person.name))];
   const changed =
     !event ||
     event.title !== title.trim() ||
@@ -603,7 +612,7 @@ function RoutineForm({
           />
           <Y.Select
             label="Assign to"
-            options={options(...studioAgents.map((person) => person.name))}
+            options={options(...assigneeNames)}
             value={owner}
             onValueChange={setOwner}
           />
@@ -636,7 +645,13 @@ export function useSchedule() {
   return { date, setDate, events, setEvents, editing, setEditing };
 }
 
-export function Schedule({ schedule }: { schedule: ReturnType<typeof useSchedule> }) {
+export function Schedule({
+  agents,
+  schedule,
+}: {
+  agents: readonly AgentRecord[];
+  schedule: ReturnType<typeof useSchedule>;
+}) {
   const { date, setDate, events, setEvents, editing, setEditing } = schedule;
   const [open, setOpen] = useState(false);
   const pane = useRef<HTMLDivElement>(null);
@@ -692,7 +707,7 @@ export function Schedule({ schedule }: { schedule: ReturnType<typeof useSchedule
               </Y.Heading>
               {next && (
                 <Y.Inline gap={6}>
-                  {face(next.agent)}
+                  {face(next.agent, 24, agents, true)}
                   <Y.Text variant="label">{next.agent}</Y.Text>
                   <Y.Text>{next.title}</Y.Text>
                 </Y.Inline>
@@ -706,6 +721,7 @@ export function Schedule({ schedule }: { schedule: ReturnType<typeof useSchedule
           <Y.CausalShutter key={item.id} triggerKey={Number(editing === item.id)}>
             {editing === item.id ? (
               <RoutineForm
+                agents={agents}
                 date={date}
                 event={item}
                 save={save}
@@ -713,7 +729,7 @@ export function Schedule({ schedule }: { schedule: ReturnType<typeof useSchedule
               />
             ) : (
               <div className="studio-routine-row">
-                {face(item.agent, 26)}
+                {face(item.agent, 26, agents)}
                 <Y.Switch
                   label={`${item.time} · ${item.title}`}
                   help={item.agent}
@@ -755,7 +771,9 @@ export function Schedule({ schedule }: { schedule: ReturnType<typeof useSchedule
         )}
       </Y.Stack>
       <Y.Dialog title="Add routine" open={open} onOpenChange={setOpen}>
-        {open && <RoutineForm date={date} save={save} discard={() => setOpen(false)} />}
+        {open && (
+          <RoutineForm agents={agents} date={date} save={save} discard={() => setOpen(false)} />
+        )}
       </Y.Dialog>
     </div>
   );

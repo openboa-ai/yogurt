@@ -230,50 +230,56 @@ export function Connections({ providers = false }: { providers?: boolean }) {
       <Y.Dialog
         title={providers ? "Add sample provider" : "New extension"}
         open={adding}
-        onOpenChange={setAdding}
+        onOpenChange={(open) => {
+          setAdding(open);
+          if (!open) setError("");
+        }}
       >
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            const data = new FormData(event.currentTarget);
-            const title = String(data.get("name") ?? "").trim();
-            if (!title) {
-              setError("Enter a name.");
-              return;
-            }
-            if (
-              items.some(
-                (item) => item.category === tab && item.title.toLowerCase() === title.toLowerCase(),
-              )
-            ) {
-              setError("That name is already in this group.");
-              return;
-            }
-            setItems((previous) => [
-              ...previous,
-              {
-                id: crypto.randomUUID(),
-                title,
-                detail: String(data.get("detail") ?? "").trim(),
-                category: tab,
-              },
-            ]);
-            setAdding(false);
-            setFilter("");
-          }}
-        >
-          <Y.Stack gap={12}>
-            <Y.TextField
-              label="Name"
-              name="name"
-              required
-              error={error || undefined}
-              onChange={() => setError("")}
-            />
-            <Y.Textarea label="Description" name="detail" />
-            <Y.Button type="submit">Add to sample</Y.Button>
-          </Y.Stack>
-        </form>
+        {adding && (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const data = new FormData(event.currentTarget);
+              const title = String(data.get("name") ?? "").trim();
+              if (!title) {
+                setError("Enter a name.");
+                return;
+              }
+              if (
+                items.some(
+                  (item) =>
+                    item.category === tab && item.title.toLowerCase() === title.toLowerCase(),
+                )
+              ) {
+                setError("That name is already in this group.");
+                return;
+              }
+              setItems((previous) => [
+                ...previous,
+                {
+                  id: crypto.randomUUID(),
+                  title,
+                  detail: String(data.get("detail") ?? "").trim(),
+                  category: tab,
+                },
+              ]);
+              setAdding(false);
+              setFilter("");
+            }}
+          >
+            <Y.Stack gap={12}>
+              <Y.TextField
+                label="Name"
+                name="name"
+                required
+                error={error || undefined}
+                onChange={() => setError("")}
+              />
+              <Y.Textarea label="Description" name="detail" />
+              <Y.Button type="submit">Add to sample</Y.Button>
+            </Y.Stack>
+          </form>
+        )}
       </Y.Dialog>
     </Y.Stack>
   );
@@ -350,7 +356,7 @@ for (const section of Object.values(fields)) {
 function differences(before: Preferences, after: Preferences) {
   const changed = Object.entries(after.values)
     .filter(([key, value]) => before.values[key] !== value)
-    .map(([key, value]) => ({ key, from: before.values[key], to: value || "Empty" }));
+    .map(([key, value]) => ({ key, from: before.values[key], to: value.trim() || "Empty" }));
   for (const [key, value] of Object.entries(after.toggles)) {
     if (before.toggles[key] !== value)
       changed.push({ key, from: value ? "Off" : "On", to: value ? "On" : "Off" });
@@ -363,14 +369,24 @@ function scheme(value: string | undefined) {
 }
 
 export function Settings({
+  displayName,
+  onDisplayNameChange,
   onAppearance,
 }: {
+  displayName: string;
+  onDisplayNameChange: (name: string) => void;
   onAppearance: (value: "light" | "dark" | undefined) => void;
 }) {
   const [current, setCurrent] = useState("General");
   const [saved, setSaved] = useState(false);
-  const [baseline, setBaseline] = useState(defaults);
-  const [draft, setDraft] = useState(defaults);
+  const [baseline, setBaseline] = useState<Preferences>(() => ({
+    values: { ...defaults.values, "Display name": displayName },
+    toggles: { ...defaults.toggles },
+  }));
+  const [draft, setDraft] = useState<Preferences>(() => ({
+    values: { ...defaults.values, "Display name": displayName },
+    toggles: { ...defaults.toggles },
+  }));
   const section = fields[current];
   const changed = differences(baseline, draft);
   const dirty = changed.length > 0;
@@ -458,7 +474,14 @@ export function Settings({
                   tone="neutral"
                   disabled={!dirty || nameInvalid}
                   onClick={() => {
-                    setBaseline(draft);
+                    const trimmedName = draft.values["Display name"]?.trim() || displayName;
+                    const committed: Preferences = {
+                      values: { ...draft.values, "Display name": trimmedName },
+                      toggles: { ...draft.toggles },
+                    };
+                    setBaseline(committed);
+                    setDraft(committed);
+                    onDisplayNameChange(trimmedName);
                     setSaved(true);
                   }}
                 >
