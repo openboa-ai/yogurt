@@ -11,7 +11,7 @@ A team can ask “How does someone review this decision?” and find a screen pa
 
 A decision flow can use `pattern.review-decision` followed by `pattern.track-request`. The host supplies the decision scope, exact revision, permitted alternatives and original receipt. Yogurt determines how the consequence, pending state and recovery read on screen. A record view can use `pattern.inspect-record` with its authorized projection, coverage and as-of time. When permission is withdrawn the screen clears cached values. When an authorized record is stale, its original timestamp stays visible. [Consumer journeys](engineering/adoption/U19D-guide-and-evaluate-skills/journeys.md)
 
-The [design handbook](index.html) and [canonical portfolio](README.md) connect these decisions to feature and engineering specifications. Read the [visual direction](design-direction.md) and [component foundation](component-foundation.md) before selecting a new runtime dependency.
+The [hosted guide](https://yogurt.openboa.ai/) and [canonical portfolio](README.md) connect these decisions to feature and engineering specifications. Read the [visual direction](design-direction.md) and [component foundation](component-foundation.md) before selecting a new runtime dependency.
 
 ## Keep one owner for each source
 
@@ -20,7 +20,7 @@ The [design handbook](index.html) and [canonical portfolio](README.md) connect t
 | Brand and language | [Design sources](../design/README.md), [approved terms](../design/content/terms.json), [numbered palette](../design/tokens/brand.json) and [UI roles](../design/tokens/ui.json) | The guide, SDK, brand CSS and Native theme |
 | Design contracts | [Catalog](../catalog/README.md) and the [paired design records](README.md) | The SDK, pattern lookup, guide and plugin |
 | Public rendering | [React components](../packages/README.md), [composition recipes](../packages/recipes/README.md) and [styles](../design/styles/) | Product apps, the guide and examples |
-| Guide presentation | [Guide sources](../apps/guide/README.md) and the design records | Hosted and offline guide, including the generated handbook |
+| Guide presentation | [Guide sources](../apps/guide/README.md) and the design records | Hosted Vite guide and on-demand offline galleries |
 | Product examples | [Examples](../examples/README.md) | The playbook, developers and design review |
 | Installation and agent workflows | [Consumer CLI](../bin/yogurt.mjs), [agent plugin](../plugins/README.md), [installed design entry](../DESIGN.md) | Products and their agents |
 | Verification | [Checks](../checks/README.md), [evals](../checks/evals/README.md) and the maintainers’ [evaluation skill](../.agents/skills/yogurt-evaluate/SKILL.md) | CI and Yogurt maintainers |
