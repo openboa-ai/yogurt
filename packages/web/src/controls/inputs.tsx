@@ -16,6 +16,7 @@ import {
   useState,
 } from "react";
 import { type ControlSize, cssVars, cx, Icon, type Option } from "../foundation/foundation.js";
+import { resolveRovingIndex } from "../foundation/roving.js";
 import { Field } from "./forms.js";
 
 type Input = Omit<ComponentProps<"input">, "size" | "prefix">;
@@ -47,18 +48,7 @@ function nextHorizontalIndex(
   length: number,
   rtl: boolean,
 ): number | undefined {
-  switch (key) {
-    case "ArrowRight":
-      return (index + (rtl ? -1 : 1) + length) % length;
-    case "ArrowLeft":
-      return (index + (rtl ? 1 : -1) + length) % length;
-    case "Home":
-      return 0;
-    case "End":
-      return length - 1;
-    default:
-      return undefined;
-  }
+  return resolveRovingIndex(key, index, length, { orientation: "horizontal", rtl });
 }
 
 function InputGroupControl({

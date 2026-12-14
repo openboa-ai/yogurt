@@ -1,7 +1,7 @@
 import { type ComponentProps, type ReactNode } from "react";
 import { type IconName, type Option } from "../foundation/foundation.js";
 import { type ButtonProps } from "./actions.js";
-import { type CoordinateOption, CoordinateRail, type CoordinateRailProps } from "./atelier.js";
+import { type CoordinateOption, CoordinateRail, type CoordinateRailProps } from "./coordinate-rail.js";
 export { type CoordinateOption, CoordinateRail, type CoordinateRailProps };
 import type { Choices } from "./choice-controls.js";
 export declare function Link({ emphasis, tone, size, className, children, rel, target, ...props }: ComponentProps<"a"> & {

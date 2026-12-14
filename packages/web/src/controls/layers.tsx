@@ -42,6 +42,7 @@ import {
 } from "react";
 import { cx, Icon, type Option } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
+import { resolveRovingIndex } from "../foundation/roving.js";
 import { words } from "../foundation/words.js";
 import { Button, type ButtonProps, type ButtonSize, IconButton } from "./actions.js";
 
@@ -220,18 +221,7 @@ export function ActionMenu({ presentation = "anchored", ...props }: ActionMenuPr
 }
 
 function nextMenuIndex(key: string, index: number, length: number): number | undefined {
-  switch (key) {
-    case "ArrowDown":
-      return (index + 1) % length;
-    case "ArrowUp":
-      return (index - 1 + length) % length;
-    case "Home":
-      return 0;
-    case "End":
-      return length - 1;
-    default:
-      return undefined;
-  }
+  return resolveRovingIndex(key, index, length, { orientation: "vertical" });
 }
 
 function useMenuRovingKeyDown({

@@ -866,7 +866,8 @@ for (const entry of readdirSync("packages/web/src", { recursive: true, withFileT
 // 8. 2-Tier Component Catalog, Agent-Kit Export & Registry Parity
 assert.equal(new Set(terms.map((t) => t.id)).size, terms.length);
 assert.equal(new Set(catalog.map((e) => e.id)).size, catalog.length);
-const componentIds = new Set(catalog.map((entry) => entry.id));
+const componentById = new Map(catalog.map((entry) => [entry.id, entry]));
+const componentIds = new Set(componentById.keys());
 const VALID_Z_ROLES = new Set([
   "z-groove",
   "z-recessed",
@@ -881,7 +882,30 @@ for (const entry of catalog) {
     entry.tier === "core" || entry.tier === "agent-kit",
     `component ${entry.id} missing valid tier`,
   );
-  assert.equal(entry.status, "stable", `component ${entry.id} must have status="stable"`);
+  assert(
+    entry.status === "stable" || entry.status === "deprecated",
+    `component ${entry.id} must have status="stable" or "deprecated"`,
+  );
+  if (entry.status === "deprecated") {
+    assert(
+      Array.isArray(entry.replacedBy) &&
+        entry.replacedBy.length > 0 &&
+        new Set(entry.replacedBy).size === entry.replacedBy.length &&
+        entry.replacedBy.every(
+          (target) =>
+            typeof target === "string" &&
+            target !== entry.id &&
+            componentById.get(target)?.status === "stable",
+        ),
+      `deprecated component ${entry.id} must declare unique non-empty replacedBy targeting stable catalog IDs`,
+    );
+  } else {
+    assert.equal(
+      entry.replacedBy,
+      undefined,
+      `stable component ${entry.id} must not declare replacedBy`,
+    );
+  }
   assert(VALID_Z_ROLES.has(entry.zRole), `component ${entry.id} has invalid zRole=${entry.zRole}`);
   assert.equal(
     entry.densitySupport,

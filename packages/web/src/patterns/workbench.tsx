@@ -4,6 +4,7 @@ import { Button } from "../controls/actions.js";
 import { Badge } from "../controls/feedback.js";
 import { SegmentedControl } from "../controls/navigation.js";
 import { cx, Icon } from "../foundation/foundation.js";
+import { type DiffRiskTier, normalizeRiskTier, RISK_TIER_META } from "../foundation/risk-tier.js";
 import { HonestRealityTray } from "./atelier-instruments.js";
 import { EmptyResult } from "./collections.js";
 
@@ -630,7 +631,7 @@ function DiffUnifiedLineView({
 }
 
 export type DiffHunkDecision = "accepted" | "rejected";
-export type DiffRiskTier = "low" | "medium" | "high";
+export type { DiffRiskTier };
 
 interface DiffHunkControls {
   hunkDecisions?: Readonly<Record<string, DiffHunkDecision>>;
@@ -823,14 +824,10 @@ function DiffFileSection({
   );
 }
 
-const DIFF_RISK_BADGE: Record<
-  DiffRiskTier,
-  { label: string; tone: "neutral" | "warning" | "danger" }
-> = {
-  low: { label: "Low risk", tone: "neutral" },
-  medium: { label: "Medium risk", tone: "warning" },
-  high: { label: "High risk", tone: "danger" },
-};
+function resolveDiffRiskBadge(tier: DiffRiskTier) {
+  const meta = RISK_TIER_META[normalizeRiskTier(tier)];
+  return { label: meta.shortLabel, tone: meta.tone };
+}
 
 function formatDiffFileCount(count: number, omittedFiles: number, omittedLines: number): string {
   if (omittedFiles > 0) return `${count}+ files (partial preview)`;
@@ -890,6 +887,7 @@ export function DiffViewer({
   const parsed = useMemo(() => parseUnifiedDiffDetailed(diff), [diff]);
   const { files, omittedFiles, omittedLines } = parsed;
   const truncated = omittedFiles > 0 || omittedLines > 0;
+  const diffRiskBadge = riskTier ? resolveDiffRiskBadge(riskTier) : null;
   const controls: DiffHunkControls = { hunkDecisions, onHunkDecision, onHunkComment };
 
   if (files.length === 0) {
@@ -904,9 +902,7 @@ export function DiffViewer({
             <span className="yg-meta">
               {formatDiffFileCount(files.length, omittedFiles, omittedLines)}
             </span>
-            {riskTier && (
-              <Badge tone={DIFF_RISK_BADGE[riskTier].tone}>{DIFF_RISK_BADGE[riskTier].label}</Badge>
-            )}
+            {diffRiskBadge && <Badge tone={diffRiskBadge.tone}>{diffRiskBadge.label}</Badge>}
             {provenance && (
               <span className="yg-meta">
                 {provenance.source}

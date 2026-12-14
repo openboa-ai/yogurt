@@ -4,6 +4,7 @@ import { Input as SDKInput } from "@ui-sdk/react/input";
 import { Toggle as SDKToggle } from "@ui-sdk/react/toggle";
 import { type FormEvent, type ReactNode, useMemo, useRef, useState } from "react";
 import { cssVars, Icon } from "../foundation/foundation.js";
+import { resolveRovingIndex } from "../foundation/roving.js";
 import type { AgentColor, AgentVariant, GazeState } from "../identity/identity.js";
 import type { AgentSignalTone } from "./agent-relay.js";
 import { AgentNodeMark, StackedLinks } from "./orchestration-shared.js";
@@ -62,15 +63,8 @@ function resolveTrajectoryKeyTarget(
 ): string | null {
   const idx = orderedIds.indexOf(nodeId);
   if (idx < 0 || orderedIds.length === 0) return null;
-  if (key === "ArrowDown" || key === "ArrowRight") {
-    return orderedIds[(idx + 1) % orderedIds.length] ?? null;
-  }
-  if (key === "ArrowUp" || key === "ArrowLeft") {
-    return orderedIds[(idx - 1 + orderedIds.length) % orderedIds.length] ?? null;
-  }
-  if (key === "Home") return orderedIds[0] ?? null;
-  if (key === "End") return orderedIds[orderedIds.length - 1] ?? null;
-  return null;
+  const next = resolveRovingIndex(key, idx, orderedIds.length, { orientation: "both" });
+  return next === undefined ? null : (orderedIds[next] ?? null);
 }
 
 function handleTrajectoryNodeKeyDown(

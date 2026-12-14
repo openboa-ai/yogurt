@@ -99,6 +99,7 @@ export function WorkEvent(props: WorkEventProps) {
       <div className="yg-work-event-content">
         {log ? (
           <CausalShutter
+            ownLiveRegion
             className="yg-log-ink"
             triggerKey={JSON.stringify([event.time ?? event.reference, props.actor?.name])}
           >
@@ -109,7 +110,7 @@ export function WorkEvent(props: WorkEventProps) {
         )}
         <div className="yg-operations-title-line">
           {log ? (
-            <CausalShutter className="yg-log-ink" triggerKey={event.title}>
+            <CausalShutter ownLiveRegion className="yg-log-ink" triggerKey={event.title}>
               {title}
             </CausalShutter>
           ) : (

@@ -12,7 +12,9 @@ const bundle = buildSync({
     import React from 'react';
     import { createRoot } from 'react-dom/client';
     import { Card, CodeBlock } from './packages/web/src/patterns/editorial.tsx';
-    import { Chart, MetricCard, Table } from './packages/web/src/controls/data.tsx';
+    import { Chart } from './packages/web/src/controls/chart.tsx';
+    import { MetricCard } from './packages/web/src/controls/metric-card.tsx';
+    import { Table } from './packages/web/src/controls/table.tsx';
     const long = 'UnbrokenWorkspaceName'.repeat(6);
     createRoot(document.getElementById('data-long-fixture'), { identifierPrefix: 'dlc-' }).render(<>
       <Card title={long} description={long}><span>{long}</span></Card>

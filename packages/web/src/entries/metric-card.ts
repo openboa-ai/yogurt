@@ -1,1 +1,1 @@
-export { MetricCard, MetricValue } from "../controls/data.js";
+export { MetricCard, MetricValue } from "../controls/metric-card.js";

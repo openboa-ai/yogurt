@@ -164,6 +164,21 @@ function webComponent(binding, manifest, id) {
   };
 }
 
+function localTypeDependencies(kit, declarationFile, source) {
+  const deps = [];
+  const seen = new Set();
+  for (const match of source.matchAll(
+    /\b(?:import|export)\s[^;]*?\bfrom\s+"(\.\.?\/(?:[\w-]+\/)*[\w-]+)\.js";/g,
+  )) {
+    const target = optionalFile(kit, resolve(dirname(declarationFile), `${match[1]}.d.ts`));
+    if (target && target !== declarationFile && !seen.has(target)) {
+      seen.add(target);
+      deps.push(target);
+    }
+  }
+  return deps;
+}
+
 function lookupSdk(binding, ids, includeDeclarations = true) {
   const { target } = binding;
   const catalog = json(inside(binding.kit, catalogPath));
@@ -237,7 +252,15 @@ function lookupSdk(binding, ids, includeDeclarations = true) {
   const entries = [...components].map((id) => {
     const component = inventory.find((item) => item.id === id);
     const guidance = component.guidance ?? null;
-    return { ...webComponent(binding, manifest, id), guidance };
+    const status = component.status ?? "stable";
+    return {
+      ...webComponent(binding, manifest, id),
+      status,
+      ...(status === "deprecated" && Array.isArray(component.replacedBy)
+        ? { replacedBy: component.replacedBy }
+        : {}),
+      guidance,
+    };
   });
   for (const item of motionEntries) {
     const exported = manifest.exports?.["./motion-patterns"];
@@ -265,6 +288,7 @@ function lookupSdk(binding, ids, includeDeclarations = true) {
       entry: item.entry,
       names: [item.name],
       types,
+      status: "stable",
       guidance: item.guidance,
       importStatement: `import { ${item.name} } from ${JSON.stringify(item.entry)};`,
     });
@@ -272,11 +296,29 @@ function lookupSdk(binding, ids, includeDeclarations = true) {
 
   const declarations = Object.create(null);
   if (includeDeclarations) {
-    const files = [...new Set(entries.map((item) => item.types))]
+    const primaryPaths = [...new Set(entries.map((item) => item.types))];
+    const primarySet = new Set(primaryPaths);
+    const primaryFiles = primaryPaths
       .map((path) => ({ path, bytes: statSync(path).size }))
       .sort((a, b) => a.bytes - b.bytes);
     let remaining = 4096;
-    for (const { path, bytes } of files) {
+    const companionPaths = new Set();
+    for (const { path, bytes } of primaryFiles) {
+      if (bytes <= remaining) {
+        const source = readFileSync(path, "utf8");
+        declarations[path] = source;
+        remaining -= bytes;
+        for (const dep of localTypeDependencies(binding.kit, path, source)) {
+          if (!primarySet.has(dep)) companionPaths.add(dep);
+        }
+      } else {
+        declarations[path] = null;
+      }
+    }
+    const companionFiles = [...companionPaths]
+      .map((path) => ({ path, bytes: statSync(path).size }))
+      .sort((a, b) => a.bytes - b.bytes);
+    for (const { path, bytes } of companionFiles) {
       declarations[path] = bytes <= remaining ? readFileSync(path, "utf8") : null;
       if (declarations[path] !== null) remaining -= bytes;
     }

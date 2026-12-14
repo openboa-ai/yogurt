@@ -9,7 +9,9 @@ export interface CausalShutterProps {
     progress?: number;
     /** Opt in only for decorative lettering. Keep labels, values and instructions stable. */
     decodeText?: boolean;
+    /** Mark a shutter that owns its own live region (`role="log"` / `role="status"`). */
+    ownLiveRegion?: boolean;
     children?: ReactNode;
     className?: string;
 }
-export declare function CausalShutter({ mode, triggerKey, progress, decodeText, children, className, }: CausalShutterProps): import("react/jsx-runtime").JSX.Element;
+export declare function CausalShutter({ mode, triggerKey, progress, decodeText, ownLiveRegion, children, className, }: CausalShutterProps): import("react/jsx-runtime").JSX.Element;

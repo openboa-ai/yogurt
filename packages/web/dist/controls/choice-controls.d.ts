@@ -1,6 +1,6 @@
 import { type ComponentProps } from "react";
 import { type ControlSize, type Option } from "../foundation/foundation.js";
-import { BinaryGate, type BinaryGateProps } from "./atelier.js";
+import { BinaryGate, type BinaryGateProps } from "./binary-gate.js";
 import { type FieldInfo } from "./form-helpers.js";
 export { BinaryGate, type BinaryGateProps };
 type StandardSelectProps = FieldInfo & Omit<ComponentProps<"select">, "size" | "value" | "defaultValue" | "onChange" | "multiple"> & {

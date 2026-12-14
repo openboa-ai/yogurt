@@ -1,1 +1,1 @@
-export { GuardbandTray } from "../controls/atelier.js";
+export { GuardbandTray } from "../controls/guardband-tray.js";

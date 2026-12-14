@@ -1,3 +1,4 @@
+import { type DiffRiskTier } from "../foundation/risk-tier.js";
 export type DiffLineKind = "ctx" | "add" | "del" | "hunk";
 export interface ParsedDiffLine {
     kind: DiffLineKind;
@@ -20,7 +21,7 @@ export interface ParsedDiffFile {
 export declare function parseUnifiedDiff(diff: string): ParsedDiffFile[];
 type DiffViewMode = "unified" | "split";
 export type DiffHunkDecision = "accepted" | "rejected";
-export type DiffRiskTier = "low" | "medium" | "high";
+export type { DiffRiskTier };
 export declare function DiffViewer({ diff, mode: controlledMode, onModeChange, defaultMode, hideToolbar, emptyTitle, riskTier, provenance, hunkDecisions, onHunkDecision, onHunkComment, className, }: {
     diff: string;
     mode?: DiffViewMode;
@@ -39,4 +40,3 @@ export declare function DiffViewer({ diff, mode: controlledMode, onModeChange, d
     onHunkComment?: (hunkId: string) => void;
     className?: string;
 }): import("react/jsx-runtime").JSX.Element;
-export {};

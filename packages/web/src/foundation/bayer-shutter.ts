@@ -96,6 +96,17 @@ function boundedCellSize(width: number, height: number, minCell: number): number
   return Math.max(minCell, Math.ceil(maxSpan / MAX_GRID_DIM));
 }
 
+export const SHUTTER_HOST_ATTR = "data-yg-shutter";
+export const INK_OWNED_LIVE_ATTR = "data-yg-live-ink";
+
+export function isInsideActiveShutter(node: Element | null | undefined): boolean {
+  return Boolean(node?.closest(`[${SHUTTER_HOST_ATTR}][data-sweeping]`));
+}
+
+export function isInsideOpticalPanelShutter(node: Element | null | undefined): boolean {
+  return Boolean(node?.closest(`[role="tabpanel"] [${SHUTTER_HOST_ATTR}="optical"]`));
+}
+
 export function clearCanvas(canvas: HTMLCanvasElement | null): void {
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
@@ -308,8 +319,8 @@ function stageInk(content: HTMLElement, bounds: DOMRect, rtl: boolean) {
   // Only the component updating its own label can mask live text. Parent
   // sweeps skip nested live regions. Never rewrite an announcement in the DOM.
   const ownedRegion =
-    content.parentElement?.classList.contains("yg-log-ink") ||
-    content.classList.contains("yg-status-label")
+    content.hasAttribute(INK_OWNED_LIVE_ATTR) ||
+    content.parentElement?.hasAttribute(INK_OWNED_LIVE_ATTR)
       ? content.closest("[role=log], [role=status]")
       : null;
   const slots = Array.from(visibleSlots(content, bounds, ownedRegion));

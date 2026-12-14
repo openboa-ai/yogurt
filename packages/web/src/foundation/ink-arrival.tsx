@@ -86,6 +86,7 @@ export function InkArrival({
   inline = false,
   expansionOnly = false,
   skipInitial = false,
+  ownLiveRegion = false,
   triggerKey,
   panelPaints,
   className,
@@ -95,6 +96,7 @@ export function InkArrival({
   inline?: boolean;
   expansionOnly?: boolean;
   skipInitial?: boolean;
+  ownLiveRegion?: boolean;
   triggerKey?: string;
   panelPaints?: { current: PanelPaints };
   className?: string;
@@ -167,7 +169,11 @@ export function InkArrival({
   }, [active, drawing, expansionOnly]);
 
   return (
-    <Tag ref={bindHost} className={cx("yg-causal-shutter-content", className)}>
+    <Tag
+      ref={bindHost}
+      className={cx("yg-causal-shutter-content", className)}
+      data-yg-live-ink={ownLiveRegion ? "" : undefined}
+    >
       {children}
       {active && drawing && <canvas ref={veil} className="yg-shutter-veil" inert />}
     </Tag>

@@ -958,7 +958,7 @@
     "id": "record-facts",
     "name": "RecordFacts",
     "family": "Data",
-    "module": "data",
+    "module": "table",
     "description": "Keep an observed value with its units and source.",
     "guidance": {
       "useWhen": "Present named observed facts with source and observation time.",
@@ -983,7 +983,7 @@
     "id": "table",
     "name": "Table",
     "family": "Data",
-    "module": "data",
+    "module": "table",
     "description": "Present aligned columns with a caption and semantic row headings.",
     "guidance": {
       "useWhen": "Display related values in semantic rows and columns with a caption.",
@@ -1010,7 +1010,7 @@
     "id": "chart",
     "name": "Chart",
     "family": "Data",
-    "module": "data",
+    "module": "chart",
     "description": "Show change while preserving gaps in the observations.",
     "guidance": {
       "useWhen": "Show one observed series over an ordered range with source and time.",
@@ -1158,7 +1158,11 @@
       ]
     },
     "tier": "agent-kit",
-    "status": "stable",
+    "status": "deprecated",
+    "replacedBy": [
+      "execution-timeline",
+      "receipt"
+    ],
     "zRole": "ambient",
     "densitySupport": true
   },
@@ -1182,7 +1186,11 @@
       ]
     },
     "tier": "agent-kit",
-    "status": "stable",
+    "status": "deprecated",
+    "replacedBy": [
+      "execution-timeline",
+      "agent-mesh"
+    ],
     "zRole": "ambient",
     "densitySupport": true
   },
@@ -1544,7 +1552,11 @@
       ]
     },
     "tier": "agent-kit",
-    "status": "stable",
+    "status": "deprecated",
+    "replacedBy": [
+      "command-bar",
+      "approval-folio"
+    ],
     "zRole": "z-raised",
     "densitySupport": true,
     "exports": [
@@ -1790,7 +1802,7 @@
       "MetricValue"
     ],
     "family": "Data",
-    "module": "data",
+    "module": "metric-card",
     "description": "Locale-aware tabular KPI card with currency part splitting and market-convention deltas.",
     "guidance": {
       "useWhen": "Present key financial or operational metrics with crisp tabular figures and signed change.",
@@ -1986,7 +1998,11 @@
       ]
     },
     "tier": "agent-kit",
-    "status": "stable",
+    "status": "deprecated",
+    "replacedBy": [
+      "execution-timeline",
+      "receipt"
+    ],
     "zRole": "z-raised",
     "densitySupport": true
   },
@@ -2067,7 +2083,7 @@
     "id": "calibrated-vernier",
     "name": "CalibratedVernier",
     "family": "Forms",
-    "module": "atelier",
+    "module": "calibrated-vernier",
     "description": "Direct-editable numeric readout fused with a monochrome tick ruler and single Matte Mandarin needle.",
     "guidance": {
       "useWhen": "Tune a bounded threshold, ceiling, or allocation where both tactile sweeping and exact numeric entry matter.",
@@ -2092,7 +2108,7 @@
     "id": "guardband-tray",
     "name": "GuardbandTray",
     "family": "Data",
-    "module": "atelier",
+    "module": "guardband-tray",
     "description": "Borderless 16-dot threshold gauge with Oxide Crimson \u00d7 breach markers and honest headroom readout.",
     "guidance": {
       "useWhen": "Compare an observed metric against an operational limit without colored alert borders.",

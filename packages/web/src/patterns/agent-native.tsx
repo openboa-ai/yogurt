@@ -2,7 +2,9 @@
 import { PopoverContent, PopoverTrigger, Popover as SDKPopover } from "@ui-sdk/react/popover";
 import type { ReactNode } from "react";
 import { Button, IconButton } from "../controls/actions.js";
-import { BinaryGate, CalibratedVernier, GuardbandTray } from "../controls/atelier.js";
+import { BinaryGate } from "../controls/binary-gate.js";
+import { CalibratedVernier } from "../controls/calibrated-vernier.js";
+import { GuardbandTray } from "../controls/guardband-tray.js";
 import {
   KineticGlyph,
   type KineticGlyphTone,

@@ -4,7 +4,7 @@ This directory owns stable IDs and the metadata that the SDK, guide, plugin and 
 
 | File | Responsibility |
 | --- | --- |
-| [Components](components.json) | Public IDs, guidance and React bindings. |
+| [Components](components.json) | Public IDs, lifecycle `status` (`"stable"` \| `"deprecated"`, with `replacedBy` targeting stable IDs when deprecated), guidance, and React bindings. |
 | [Patterns](patterns.json) | Jobs, screen states, component relationships and recovery |
 | [Blocks](blocks.json) | Reusable compositions and their install targets |
 | [Brand](brand.json) | Identity rules and references to canonical artwork and vocabulary |

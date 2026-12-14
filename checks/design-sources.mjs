@@ -406,3 +406,31 @@ test("living culture eyelid springs remain numerically stable and finite under t
   stepDampedSpring(corrupted, 0.8, 500, 29, 0.016);
   assert.deepEqual(corrupted, { x: 0.8, v: 0 });
 });
+
+test("shared roving navigation helper and catalog deprecation metadata obey invariants", async () => {
+  const { resolveRovingIndex } = await import("../packages/web/src/foundation/roving.ts");
+  assert.equal(resolveRovingIndex("ArrowDown", 2, 3, { orientation: "vertical" }), 0);
+  assert.equal(resolveRovingIndex("ArrowUp", 0, 3, { orientation: "vertical" }), 2);
+  assert.equal(resolveRovingIndex("ArrowRight", 0, 3, { orientation: "vertical" }), undefined);
+  assert.equal(resolveRovingIndex("ArrowRight", 0, 3, { orientation: "horizontal" }), 1);
+  assert.equal(resolveRovingIndex("ArrowRight", 0, 3, { orientation: "horizontal", rtl: true }), 2);
+  assert.equal(
+    resolveRovingIndex("ArrowLeft", 0, 3, { orientation: "horizontal", loop: false }),
+    0,
+  );
+  assert.equal(resolveRovingIndex("Home", 2, 3), 0);
+  assert.equal(resolveRovingIndex("End", 0, 3), 2);
+  assert.equal(resolveRovingIndex("ArrowDown", 0, 0), undefined);
+
+  const components = json("catalog/components.json");
+  const deprecated = components.filter((entry) => entry.status === "deprecated");
+  assert.deepEqual(deprecated.map((entry) => entry.id).sort(), [
+    "composer",
+    "message",
+    "streaming-reply",
+    "transcript",
+  ]);
+  for (const entry of deprecated) {
+    assert.ok(Array.isArray(entry.replacedBy) && entry.replacedBy.length > 0, entry.id);
+  }
+});

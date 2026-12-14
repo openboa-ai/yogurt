@@ -592,12 +592,19 @@ test("SDK and recipes enforce zero escape hatches, pure imports, cast/Record hyg
   assert.deepEqual(problems, [], problems.join("\n"));
 });
 
-test("Guide TS/TSX enforces public entries, zero casts, zero Record<string, unknown>, CSS-var-only styles, centralized routing, and pure views", () => {
-  const guideFiles = walkCodeFiles(
-    path.join(ROOT, "apps", "guide"),
-    new Set([".ts", ".tsx"]),
-    new Set(["generated", "tooling", "node_modules"]),
-  );
+test("Guide and plugin reference examples enforce public entries, zero casts, zero Record<string, unknown>, CSS-var-only styles, centralized routing, and pure views", () => {
+  const guideFiles = [
+    ...walkCodeFiles(
+      path.join(ROOT, "apps", "guide"),
+      new Set([".ts", ".tsx"]),
+      new Set(["generated", "tooling", "node_modules"]),
+    ),
+    ...walkCodeFiles(
+      path.join(ROOT, "plugins", "yogurt", "references", "examples"),
+      new Set([".ts", ".tsx"]),
+      new Set(["node_modules"]),
+    ),
+  ];
   const problems = [];
   for (const full of guideFiles) {
     const rel = toPosix(path.relative(ROOT, full));
@@ -609,7 +616,9 @@ test("Guide TS/TSX enforces public entries, zero casts, zero Record<string, unkn
         checkInlineStyles: true,
         checkDirectFetch: true,
         checkAdHocRouting: true,
-        forbidUseEffect: rel.startsWith("apps/guide/vite/guides/"),
+        forbidUseEffect:
+          rel.startsWith("apps/guide/vite/guides/") ||
+          rel.startsWith("plugins/yogurt/references/examples/"),
       }),
     );
   }

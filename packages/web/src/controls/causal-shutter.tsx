@@ -21,6 +21,8 @@ export interface CausalShutterProps {
   progress?: number;
   /** Opt in only for decorative lettering. Keep labels, values and instructions stable. */
   decodeText?: boolean;
+  /** Mark a shutter that owns its own live region (`role="log"` / `role="status"`). */
+  ownLiveRegion?: boolean;
   children?: ReactNode;
   className?: string;
 }
@@ -76,6 +78,7 @@ export function CausalShutter({
   triggerKey = 0,
   progress = 0,
   decodeText = false,
+  ownLiveRegion = false,
   children,
   className,
 }: CausalShutterProps) {
@@ -138,6 +141,8 @@ export function CausalShutter({
       ref={hostRef}
       className={cx("yg-causal-shutter", className)}
       data-mode={mode}
+      data-yg-shutter={mode}
+      data-yg-live-ink={ownLiveRegion ? "" : undefined}
       data-sweeping={sweepRun.active || undefined}
       data-bayer-active={bayerActive || undefined}
     >

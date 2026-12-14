@@ -44,6 +44,7 @@ export function AgentRow({
     <button
       type="button"
       className="yg-agent-row"
+      data-sidebar-dismiss=""
       aria-label={agent.name}
       aria-describedby={[context, timestamp].filter(Boolean).join(" ")}
       aria-current={current || undefined}

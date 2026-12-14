@@ -45,7 +45,9 @@
     "packages/recipes/**/*.ts",
     "packages/recipes/**/*.tsx",
     "apps/guide/**/*.ts",
-    "apps/guide/**/*.tsx"
+    "apps/guide/**/*.tsx",
+    "plugins/yogurt/references/examples/**/*.ts",
+    "plugins/yogurt/references/examples/**/*.tsx"
   ],
   "exclude": [
     "apps/guide/generated/**",

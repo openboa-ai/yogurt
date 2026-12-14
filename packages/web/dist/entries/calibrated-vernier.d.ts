@@ -1,1 +1,1 @@
-export { CalibratedVernier } from "../controls/atelier.js";
+export { CalibratedVernier } from "../controls/calibrated-vernier.js";

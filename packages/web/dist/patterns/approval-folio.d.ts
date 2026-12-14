@@ -1,6 +1,7 @@
 import { type ReactNode } from "react";
+import { type RiskTier } from "../foundation/risk-tier.js";
 import { type ReceiptRecord } from "./decisions.js";
-export type RiskTier = "tier-1" | "tier-2" | "tier-3";
+export type { RiskTier };
 export interface ApprovalFolioProps {
     id: string;
     revision: string;

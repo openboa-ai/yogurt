@@ -1,54 +1,5 @@
-import { type ReactNode } from "react";
-import { type AgentColor, type AgentVariant, type GazeState } from "../identity/identity.js";
-import type { AgentSignalTone } from "./agent-relay.js";
-export type AgentMeshEdgeKind = "authority" | "peer_review" | "delegation" | "blocker" | "escalation";
-export interface AgentMeshNode {
-    /** Noninteractive identity art, shared with the corresponding roster or log entry. */
-    avatar?: ReactNode;
-    id: string;
-    name: string;
-    role?: string;
-    agent?: AgentVariant;
-    color?: AgentColor;
-    state?: GazeState;
-    tier: "board" | "executive" | "specialist";
-    statusLabel?: string;
-    statusTone?: AgentSignalTone;
-    focusTitle?: string;
-    runtimeLabel?: string;
-    modelLabel?: string;
-    isBoard?: boolean;
-}
-export interface AgentMeshEdge {
-    id: string;
-    from: string;
-    to: string;
-    kind: AgentMeshEdgeKind;
-    active?: boolean;
-    label?: string;
-    refId?: string;
-}
-export interface AgentMeshProps {
-    nodes: readonly AgentMeshNode[];
-    edges: readonly AgentMeshEdge[];
-    variant?: "ensemble" | "canvas";
-    density?: "compact" | "spacious";
-    label?: string;
-    selectedId?: string | null;
-    onSelectNode?: (nodeId: string | null) => void;
-    onOpenNode?: (nodeId: string) => void;
-    renderPeek?: (node: AgentMeshNode) => ReactNode;
-    className?: string;
-}
-/** Pulse placement follows identity and activity, without requiring a reporting hierarchy. */
-export interface AgentPulseNode extends Omit<AgentMeshNode, "tier"> {
-    tier?: AgentMeshNode["tier"];
-}
-export interface AgentPulseProps extends Omit<AgentMeshProps, "nodes" | "variant" | "renderPeek"> {
-    variant: "pulse";
-    nodes: readonly AgentPulseNode[];
-    renderPeek?: (node: AgentPulseNode) => ReactNode;
-}
+import { type AgentMeshEdge, type AgentMeshEdgeKind, type AgentMeshNode, type AgentMeshProps, type AgentPulseNode, type AgentPulseProps } from "./agent-mesh-layout.js";
+export type { AgentMeshEdge, AgentMeshEdgeKind, AgentMeshNode, AgentMeshProps, AgentPulseNode, AgentPulseProps, };
 export declare function AgentMesh(props: AgentMeshProps | AgentPulseProps): React.JSX.Element;
 export declare function AgentMesh(props: AgentPulseProps): React.JSX.Element;
 export declare function AgentMesh(props: AgentMeshProps): React.JSX.Element;
