@@ -1,7 +1,7 @@
 import { type ControlSize } from "../foundation/foundation.js";
 import type { Choices } from "./choice-controls.js";
 import type { FieldInfo } from "./form-helpers.js";
-export declare function Combobox({ id, label, options, value, onValueChange, disabled, name, help, error, layout, hiddenLabel, placeholder, size, className, }: Choices & Pick<FieldInfo, "id" | "help" | "error" | "layout" | "hiddenLabel"> & {
+export declare function Combobox({ id, label, options, value, onValueChange, disabled, invalid, name, help, error, layout, hiddenLabel, placeholder, size, className, }: Choices & Pick<FieldInfo, "id" | "help" | "error" | "layout" | "hiddenLabel"> & {
     placeholder?: string;
     size?: ControlSize;
     className?: string;

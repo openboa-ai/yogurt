@@ -61,6 +61,54 @@ function stepSpring(s: Spring, delta: number): boolean {
   return true;
 }
 
+export interface SpringAxis {
+  x: number;
+  v: number;
+}
+
+const AXIS_SPRING_SUBSTEPS = 4;
+const MAX_AXIS_STEP_DT = 0.04;
+
+export function stepDampedSpring(
+  axis: SpringAxis,
+  target: number,
+  stiffness: number,
+  damping: number,
+  dt: number,
+): void {
+  if (
+    !Number.isFinite(target) ||
+    !Number.isFinite(stiffness) ||
+    !Number.isFinite(damping) ||
+    !Number.isFinite(dt) ||
+    stiffness <= 0 ||
+    damping <= 0
+  ) {
+    if (Number.isFinite(target)) {
+      axis.x = target;
+      axis.v = 0;
+    }
+    return;
+  }
+  if (!Number.isFinite(axis.x) || !Number.isFinite(axis.v)) {
+    axis.x = target;
+    axis.v = 0;
+    return;
+  }
+  const clampedDt = Math.min(Math.max(0, dt), MAX_AXIS_STEP_DT);
+  if (clampedDt === 0) return;
+  const subDt = clampedDt / AXIS_SPRING_SUBSTEPS;
+  for (let i = 0; i < AXIS_SPRING_SUBSTEPS; i += 1) {
+    const force = -stiffness * (axis.x - target) - damping * axis.v;
+    axis.v += force * subDt;
+    axis.x += axis.v * subDt;
+  }
+  if (!Number.isFinite(axis.x) || !Number.isFinite(axis.v)) {
+    axis.x = target;
+    axis.v = 0;
+  }
+}
+
 export function advanceSprings(springs: readonly Spring[], elapsed: number): boolean {
   const safeElapsed = Number.isFinite(elapsed) ? elapsed : 0;
   const delta = Math.min(Math.max(0, safeElapsed), 1 / 30) / 4;

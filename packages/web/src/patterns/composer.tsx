@@ -137,7 +137,7 @@ function ComposerRunControlBar({
 }
 
 function formatContextTokens(tokens: number): string {
-  if (!Number.isFinite(tokens) || tokens < 0) return "0";
+  if (!Number.isFinite(tokens) || tokens < 0) return "—";
   const rounded = Math.round(tokens);
   if (rounded < 1000) return String(rounded);
   const scaled = Math.round(rounded / 100) / 10;

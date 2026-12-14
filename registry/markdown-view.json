@@ -3,7 +3,7 @@
   "name": "markdown-view",
   "type": "registry:ui",
   "title": "MarkdownView",
-  "description": "Safe structured Markdown renderer with CJK keep-all typography and automatic heading TOC.",
+  "description": "Safe structured Markdown renderer with CJK keep-all typography, automatic heading TOC, and bounded 250,000-character / 5,000-line partial-preview disclosure.",
   "files": [
     {
       "path": "ui/markdown-view.tsx",

@@ -1,7 +1,7 @@
 "use client";
 import {
   Yogurt
-} from "../shared/chunk-4SVEAWXY.js";
+} from "../shared/chunk-6POVAPVT.js";
 export {
   Yogurt
 };

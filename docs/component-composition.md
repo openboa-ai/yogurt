@@ -69,7 +69,7 @@ The first column gives the entry to look up. A named export can share that entry
 | --- | --- |
 | `project-mark`, `avatar`, `agent-avatar` | Identify a project, person or agent with the corresponding artwork. Keep the name and observed state readable across appearances. |
 | `agent-row`, `runtime-panel` | Identify a worker in a list. Disclose its actual runtime context and available actions when the person inspects it. |
-| `code-block`, `diff-viewer`, `markdown-view` | Show a code sample, inspect a change or read a report. Preserve the link to the original artifact and revision. |
+| `code-block`, `diff-viewer`, `markdown-view` | Show a code sample, inspect a change or read a report. Both `diff-viewer` and `markdown-view` (250,000-character / 5,000-line cap, shared with `extractMarkdownToc`) disclose partial previews via `HonestRealityTray`, so always preserve a host link to the full original artifact and revision. |
 | `context-scope-bar`, `approval-folio` | Show which sources a change affects. Review a consequential proposal with its revision, evidence and receipt. |
 | `command-bar` | Limit a command to one named operation on the selected object. Give the action a specific verb. Never use this as an open prompt or message input. |
 | `free-culture-tray`, `fleet-strip`, `agent-mesh` | Keep individuals recognizable in a group. Use a fleet summary for exceptions or a network for relationships. Pulse only the connections carrying observed transfers. |

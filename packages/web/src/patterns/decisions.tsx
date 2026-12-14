@@ -120,13 +120,13 @@ export function ConfirmDialog({
   children?: ReactNode;
 }) {
   const sent = useRef(false);
-  const prevPending = useRef(pending);
   const mountedRef = useRef(true);
   const sessionRef = useRef(0);
   const [opened, setOpened] = useState<DecisionRef | null>(() =>
     open ? { id: decision.id, revision: decision.revision } : null,
   );
   const [submitting, setSubmitting] = useState(false);
+  const [syncConfirmTick, setSyncConfirmTick] = useState(0);
   const [commitError, setCommitError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -150,11 +150,11 @@ export function ConfirmDialog({
   }, [open, decision.id, decision.revision]);
 
   useEffect(() => {
-    if (!autoClose && prevPending.current && !pending) {
+    void syncConfirmTick;
+    if (!autoClose && !pending && !submitting) {
       sent.current = false;
     }
-    prevPending.current = pending;
-  }, [autoClose, pending]);
+  }, [autoClose, pending, submitting, syncConfirmTick]);
 
   const changed =
     opened !== null && (opened.id !== decision.id || opened.revision !== decision.revision);
@@ -201,6 +201,7 @@ export function ConfirmDialog({
         );
       }
       if (autoClose) onOpenChange(false);
+      else setSyncConfirmTick((n) => n + 1);
     } catch (error) {
       sent.current = false;
       setSubmitting(false);

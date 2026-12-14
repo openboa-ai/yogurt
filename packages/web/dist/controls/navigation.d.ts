@@ -23,7 +23,7 @@ export interface SegmentedOption extends Option {
     count?: number;
     index?: string;
 }
-export declare function SegmentedControl({ label, options, value, onValueChange, disabled, size, variant, fullWidth, className, }: Omit<Choices, "options"> & {
+export declare function SegmentedControl({ label, options, value, onValueChange, disabled, invalid, help, error, name, size, variant, fullWidth, className, }: Omit<Choices, "options"> & {
     options: SegmentedOption[];
     size?: "compact" | "regular";
     variant?: "default" | "rail";

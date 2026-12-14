@@ -19,27 +19,36 @@ const css = inlineCss(join(process.cwd(), "design/styles/ui.css"));
         import React, { useState } from "react";
         import { createRoot } from "react-dom/client";
         import {
+          ActionMenu,
           AgentMesh,
           AgentRelay,
           ApprovalFolio,
+          Badge,
           BudgetGuardband,
           CalibratedVernier,
           CausalShutter,
           Chart,
+          Combobox,
           Composer,
+          ConfirmDialog,
           Dialog,
           DiffViewer,
           ExecutionTimeline,
           GuardbandTray,
+          HoldButton,
           KineticGlyph,
           Legend,
           Link,
           MarkdownView,
           Message,
           Meter,
+          MetricCard,
+          Progress,
           ProjectMark,
           RadioGroup,
+          SegmentedControl,
           Select,
+          Skeleton,
           StreamingReply,
           Switch,
           Transcript,
@@ -92,6 +101,10 @@ const css = inlineCss(join(process.cwd(), "design/styles/ui.css"));
         const parsedSample = parseUnifiedDiff(diffSamples);
         const parsedHuge = parseUnifiedDiff(hugeDiff);
         const parsedStandalone = parseUnifiedDiff(standalone252);
+        const hugeSparkline = Array.from({ length: 150000 }, (_, i) => i % 100);
+        const hugeMarkdown =
+          "| Col A | Col B |\\n| --- | --- |\\n| 1 | 2 |\\n\\n" +
+          Array.from({ length: 5200 }, (_, i) => "Line " + i).join("\\n");
 
         function Harness() {
           const [vernierVal, setVernierVal] = useState(Number.NaN);
@@ -104,6 +117,14 @@ const css = inlineCss(join(process.cwd(), "design/styles/ui.css"));
           const [detailFocuses, setDetailFocuses] = useState(0);
           const [swatch, setSwatch] = useState("a");
           const [dialogOpen, setDialogOpen] = useState(false);
+          const [confirmOpen, setConfirmOpen] = useState(false);
+          const [syncConfirms, setSyncConfirms] = useState(0);
+          const [holdConfirms, setHoldConfirms] = useState(0);
+          const [expandingChoice, setExpandingChoice] = useState("");
+          const [comboVal, setComboVal] = useState("a");
+          const [segDefault, setSegDefault] = useState("a");
+          const [segRail, setSegRail] = useState("r1");
+          const [railChanges, setRailChanges] = useState(0);
 
           return (
             <Yogurt appearance="light">
@@ -226,6 +247,8 @@ const css = inlineCss(join(process.cwd(), "design/styles/ui.css"));
                     { id: "c1", label: "Small note", tokens: 42 },
                     { id: "c2", label: "Boundary", tokens: 999.6 },
                     { id: "c3", label: "Large spec", tokens: 1500 },
+                    { id: "c4", label: "Unknown", tokens: Number.NaN },
+                    { id: "c5", label: "Negative", tokens: -12 },
                   ]}
                 />
               </section>
@@ -336,6 +359,160 @@ const css = inlineCss(join(process.cwd(), "design/styles/ui.css"));
                   <p>Body</p>
                 </Dialog>
               </section>
+
+              <section data-test="feedback-nan">
+                <Badge aria-label="3 unread">3</Badge>
+                <Progress label="Segmented NaN" value={50} presentation="segmented" segments={Number.NaN} />
+                <Skeleton label="Loading rows" lines={Number.NaN} />
+              </section>
+
+              <section data-test="chart-i18n">
+                <Chart
+                  title="Regional latency"
+                  series="Default"
+                  unit="ms"
+                  locale="de-DE"
+                  emptyLabel="Pending"
+                  points={[
+                    { id: "p1", label: "09:00", value: 1200 },
+                    { id: "p2", label: "09:05", value: null },
+                    { id: "p3", label: "09:10", value: 2400 },
+                  ]}
+                  source="Edge"
+                  asOf="09:10Z"
+                />
+                <Chart
+                  title="Empty telemetry"
+                  series="Idle"
+                  unit="ms"
+                  emptyLabel="No telemetry"
+                  points={[{ id: "e1", label: "09:00", value: null }]}
+                  source="Edge"
+                  asOf="09:10Z"
+                />
+                <Chart
+                  title="Multi sparkline"
+                  series="Fallback"
+                  unit="ms"
+                  presentation="sparkline"
+                  points={[]}
+                  seriesList={[
+                    { id: "s1", label: "Alpha", points: [{ id: "t1", label: "1", value: 10 }, { id: "t2", label: "2", value: 20 }] },
+                    { id: "s2", label: "Beta", points: [{ id: "t1", label: "1", value: 5 }, { id: "t2", label: "2", value: 15 }] },
+                  ]}
+                  source="Edge"
+                  asOf="09:10Z"
+                />
+                <MetricCard label="Huge sparkline" value={99} sparkline={hugeSparkline} />
+              </section>
+
+              <section data-test="sync-confirm">
+                <button type="button" data-test="open-sync-confirm" onClick={() => setConfirmOpen(true)}>
+                  Open sync confirm
+                </button>
+                <ConfirmDialog
+                  open={confirmOpen}
+                  onOpenChange={setConfirmOpen}
+                  autoClose={false}
+                  decision={{
+                    id: "dec-sync",
+                    revision: "r1",
+                    title: "Sync step",
+                    consequence: "Applies the selected checkpoint immediately.",
+                    confirmLabel: "Apply sync",
+                    reversibility: "reversible",
+                    available: true,
+                  }}
+                  onConfirm={() => setSyncConfirms((n) => n + 1)}
+                />
+                <output data-test="sync-confirm-count">{syncConfirms}</output>
+              </section>
+
+              <section data-test="markdown-bounded">
+                <MarkdownView content={hugeMarkdown} />
+              </section>
+
+              <section data-test="hold-lock">
+                <HoldButton
+                  label="Commit release"
+                  onConfirm={() => setHoldConfirms((n) => n + 1)}
+                />
+                <output data-test="hold-confirm-count">{holdConfirms}</output>
+              </section>
+
+              <section data-test="expanding-menu-props">
+                <ActionMenu
+                  label="Row actions"
+                  presentation="expanding"
+                  triggerEmphasis="quiet"
+                  triggerSize="compact"
+                  align="end"
+                  items={[
+                    { id: "pin", label: "Pin workspace", checked: true },
+                    { id: "archive", label: "Archive", tone: "danger", separatorBefore: true },
+                    { id: "purge", label: "Purge locked", tone: "danger", disabled: true },
+                  ]}
+                  onSelect={setExpandingChoice}
+                />
+                <output data-test="expanding-choice">{expandingChoice}</output>
+              </section>
+
+              <section data-test="prop-contracts">
+                <Combobox
+                  label="Invalid combo"
+                  invalid
+                  value={comboVal}
+                  onValueChange={setComboVal}
+                  options={[
+                    { id: "a", label: "Alpha" },
+                    { id: "b", label: "Beta" },
+                  ]}
+                />
+                <form data-test="seg-form" id="external-select-form">
+                  <SegmentedControl
+                    label="Default channel"
+                    name="default_channel"
+                    help="Pick default channel"
+                    error="Channel requires review"
+                    value={segDefault}
+                    onValueChange={setSegDefault}
+                    options={[
+                      { id: "a", label: "Alpha" },
+                      { id: "b", label: "Beta" },
+                    ]}
+                  />
+                  <SegmentedControl
+                    variant="rail"
+                    label="Rail channel"
+                    name="rail_channel"
+                    help="Pick rail channel"
+                    error="Rail conflict"
+                    value={segRail}
+                    onValueChange={(next) => {
+                      setSegRail(next);
+                      setRailChanges((n) => n + 1);
+                    }}
+                    options={[
+                      { id: "r1", label: "Trace", index: "01" },
+                      { id: "r2", label: "Diff", index: "02" },
+                      { id: "r3", label: "Audit", index: "03" },
+                    ]}
+                  />
+                </form>
+                <Select
+                  label="External select"
+                  name="ext_country"
+                  form="external-select-form"
+                  autoComplete="country"
+                  defaultValue="kr"
+                  options={[
+                    { id: "kr", label: "Korea" },
+                    { id: "us", label: "United States" },
+                  ]}
+                />
+                <output data-test="rail-changes">{railChanges}</output>
+                <output data-test="rail-value">{segRail}</output>
+              </section>
             </Yogurt>
           );
         }
@@ -411,10 +588,18 @@ const css = inlineCss(join(process.cwd(), "design/styles/ui.css"));
     );
     assert.match(await truncDiff.locator(".yg-reality-tray").textContent(), /2 files omitted/);
 
-    // 1. CalibratedVernier NaN value + step=0 safe fallback
+    // 1. CalibratedVernier NaN value displays honest unavailable state (no fake zero) + WAI-ARIA 1.2 slider attr + recovers cleanly
     const vernier = page.locator('[data-test="vernier-nan"]');
-    assert.equal((await vernier.locator(".yg-vernier-readout").textContent()).trim(), "0");
+    assert.equal(await vernier.locator(".yg-vernier").getAttribute("data-unavailable"), "true");
+    assert.equal((await vernier.locator(".yg-vernier-readout").textContent()).trim(), "—");
+    assert.equal(await vernier.getByRole("slider").getAttribute("aria-valuenow"), "0");
+    assert.equal(await vernier.getByRole("slider").getAttribute("aria-valuetext"), "Unavailable");
+    assert.equal(
+      await vernier.locator(".yg-vernier-needle").evaluate((el) => getComputedStyle(el).opacity),
+      "0",
+    );
     await vernier.getByRole("button", { name: "Increase Safe dial" }).click();
+    assert.equal(await vernier.locator(".yg-vernier").getAttribute("data-unavailable"), null);
     assert.equal((await vernier.locator(".yg-vernier-readout").textContent()).trim(), "1");
     await vernier.getByRole("slider").focus();
     await page.keyboard.press("ArrowRight");
@@ -455,12 +640,14 @@ const css = inlineCss(join(process.cwd(), "design/styles/ui.css"));
       "Fractional BudgetGuardband at used=0.3 max=0.3 step=0.1 must stay enabled",
     );
 
-    // 4. Composer context chips render exact counts < 1000 and smooth 999.6 -> 1k boundary
+    // 4. Composer context chips render exact counts < 1000, smooth 999.6 -> 1k, and honest "—" for NaN/negative
     const chipsText = await page.locator('[data-test="composer-chips"]').textContent();
     assert.match(chipsText, /Small note42/);
     assert.match(chipsText, /Boundary1k/);
-    assert.doesNotMatch(chipsText, /0k|1000/);
+    assert.doesNotMatch(chipsText, /0k|1000|Unknown0|Negative0/);
     assert.match(chipsText, /Large spec1\.5k/);
+    assert.match(chipsText, /Unknown—/);
+    assert.match(chipsText, /Negative—/);
 
     // 5. Link auto-merges noopener noreferrer case-insensitively on _blank / _BLANK
     const linkRels = await page
@@ -541,11 +728,178 @@ const css = inlineCss(join(process.cwd(), "design/styles/ui.css"));
       "Loaded CSS must resolve 4 swatch columns from --yg-radio-columns",
     );
 
-    // 12. Dialog open/close works cleanly
+    // 12. Sync ConfirmDialog with autoClose={false} stays repeatable without permanent lock
+    await page.locator('[data-test="open-sync-confirm"]').click();
+    const syncApply = page.getByRole("button", { name: "Apply sync" });
+    await syncApply.waitFor({ state: "visible" });
+    await syncApply.click();
+    assert.equal(await page.locator('[data-test="sync-confirm-count"]').textContent(), "1");
+    await syncApply.click();
+    assert.equal(await page.locator('[data-test="sync-confirm-count"]').textContent(), "2");
+    await page.keyboard.press("Escape");
+    await syncApply.waitFor({ state: "hidden" });
+
+    // 13. Dialog open/close works cleanly
     await page.locator('[data-test="open-dlg"]').click();
     await page.getByRole("dialog", { name: "Safe modal" }).waitFor({ state: "visible" });
     await page.keyboard.press("Escape");
     await page.getByRole("dialog", { name: "Safe modal" }).waitFor({ state: "hidden" });
+
+    // 14. Badge aria-label forwarding + Progress/Skeleton NaN fallbacks
+    const fb = page.locator('[data-test="feedback-nan"]');
+    assert.equal(await fb.locator(".yg-badge").getAttribute("aria-label"), "3 unread");
+    assert.equal(await fb.locator(".yg-progress-segments > span").count(), 16);
+    assert.equal(await fb.locator(".yg-skeleton > span").count(), 2);
+
+    // 15. Chart locale, custom emptyLabel, sparkline seriesList figcaption, and 150k-point sparkline safety
+    const i18n = page.locator('[data-test="chart-i18n"]');
+    const scaleTexts = await i18n
+      .locator(".yg-chart")
+      .first()
+      .locator(".yg-chart-scale span")
+      .allTextContents();
+    assert.deepEqual(scaleTexts, ["2.400", "0"]);
+    assert.match(
+      await i18n.locator(".yg-chart").first().locator(".yg-chart-range").textContent(),
+      /Pending/,
+    );
+    assert.equal(
+      (await i18n.locator(".yg-chart").nth(1).locator(".yg-chart-empty").textContent()).trim(),
+      "No telemetry",
+    );
+    assert.equal(
+      (await i18n.locator(".yg-chart-sparkline figcaption").textContent()).trim(),
+      "Multi sparkline — Alpha, Beta (ms)",
+    );
+    assert.ok(
+      (await i18n.locator(".yg-metric-card .yg-metric-spark path").getAttribute("d"))?.startsWith(
+        "M",
+      ),
+      "150k-point MetricCard sparkline must render without stack overflow",
+    );
+
+    // 16. MarkdownView bounds huge documents with HonestRealityTray + keyboard-scrollable table region
+    const md = page.locator('[data-test="markdown-bounded"]');
+    assert.equal(await md.locator(".yg-markdown").getAttribute("data-truncated"), "true");
+    assert.match(
+      await md.locator(".yg-reality-tray").textContent(),
+      /Document truncated — partial preview/,
+    );
+    assert.equal(await md.locator(".yg-table-scroll").getAttribute("tabindex"), "0");
+
+    // 17. HoldButton rapid double keyboard confirm executes strictly once
+    const holdBtn = page.locator('[data-test="hold-lock"] button');
+    await holdBtn.evaluate((btn) => {
+      btn.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 }));
+    });
+    await holdBtn.evaluate((btn) => {
+      btn.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 }));
+      btn.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 }));
+    });
+    assert.equal(await page.locator('[data-test="hold-confirm-count"]').textContent(), "1");
+
+    // 18. Expanding ActionMenu honors triggerEmphasis, triggerSize, align, checked, tone="danger", disabled danger color, separatorBefore, and keyboard focus
+    const exp = page.locator('[data-test="expanding-menu-props"]');
+    assert.equal(await exp.locator(".yg-action-menu-expanding").getAttribute("data-align"), "end");
+    const expTrigger = exp.getByRole("button", { name: "Row actions" });
+    assert.equal(await expTrigger.getAttribute("data-emphasis"), "quiet");
+    assert.equal(await expTrigger.getAttribute("data-control-size"), "compact");
+    await expTrigger.focus();
+    await page.keyboard.press("ArrowDown");
+    const checkedItem = exp.getByRole("menuitemcheckbox", { name: "Pin workspace" });
+    assert.equal(await checkedItem.getAttribute("aria-checked"), "true");
+    assert.equal(
+      await checkedItem.evaluate((el) => el === document.activeElement),
+      true,
+      "ArrowDown must move roving focus onto menuitemcheckbox",
+    );
+    assert.equal(await exp.locator("hr.yg-menu-separator").count(), 1);
+    const dangerItem = exp.getByRole("menuitem", { name: "Archive" });
+    assert.equal(await dangerItem.getAttribute("data-tone"), "danger");
+    const disabledDanger = exp.getByRole("menuitem", { name: "Purge locked" });
+    const [activeDangerColor, disabledDangerColor] = await Promise.all([
+      dangerItem.evaluate((el) => getComputedStyle(el).color),
+      disabledDanger.evaluate((el) => getComputedStyle(el).color),
+    ]);
+    assert.notEqual(
+      disabledDangerColor,
+      activeDangerColor,
+      "Disabled danger item must render disabled ink instead of danger red",
+    );
+    await dangerItem.click();
+    assert.equal(await page.locator('[data-test="expanding-choice"]').textContent(), "archive");
+
+    // 19. Combobox invalid, SegmentedControl/CoordinateRail name+help+error+compact field width+keyboard chaining, Select form+autoComplete
+    const contracts = page.locator('[data-test="prop-contracts"]');
+    assert.equal(
+      await contracts.getByRole("combobox", { name: "Invalid combo" }).getAttribute("aria-invalid"),
+      "true",
+    );
+    const defaultSeg = contracts.getByRole("radiogroup", { name: "Default channel" });
+    assert.equal(await defaultSeg.getAttribute("aria-invalid"), "true");
+    assert.ok((await defaultSeg.getAttribute("aria-describedby"))?.split(" ").length === 2);
+    const segWidths = await defaultSeg.evaluate((el) => ({
+      control: el.getBoundingClientRect().width,
+      field: el.parentElement.getBoundingClientRect().width,
+    }));
+    assert.ok(
+      segWidths.control < segWidths.field * 0.6,
+      `Field-wrapped SegmentedControl must stay compact (got ${segWidths.control} vs ${segWidths.field})`,
+    );
+
+    const railGroup = contracts.getByRole("radiogroup", { name: "Rail channel" });
+    assert.equal(await railGroup.getAttribute("aria-invalid"), "true");
+    assert.ok((await railGroup.getAttribute("aria-describedby"))?.split(" ").length === 2);
+    const railWidths = await railGroup.evaluate((el) => ({
+      control: el.getBoundingClientRect().width,
+      field: el.parentElement.getBoundingClientRect().width,
+    }));
+    assert.ok(
+      railWidths.control < railWidths.field * 0.6,
+      `Field-wrapped non-fullWidth CoordinateRail must stay compact (got ${railWidths.control} vs ${railWidths.field})`,
+    );
+    const railItems = railGroup.locator('[role="radio"]');
+    await railItems.nth(1).click();
+    assert.equal(await page.locator('[data-test="rail-value"]').textContent(), "r2");
+    assert.equal(
+      await page.locator('[data-test="rail-changes"]').textContent(),
+      "1",
+      "CoordinateRail click must fire onValueChange strictly once via SDKSegmentedControl",
+    );
+    await railItems.nth(1).focus();
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await page.locator('[data-test="rail-value"]').textContent(), "r3");
+    assert.equal(await page.locator('[data-test="rail-changes"]').textContent(), "2");
+    await page.keyboard.press("End");
+    assert.equal(
+      await page.locator('[data-test="rail-changes"]').textContent(),
+      "2",
+      "Redundant End on already-selected last option must not re-fire onValueChange",
+    );
+    await page.keyboard.press("Home");
+    assert.equal(await page.locator('[data-test="rail-value"]').textContent(), "r1");
+    assert.equal(await page.locator('[data-test="rail-changes"]').textContent(), "3");
+    await page.keyboard.press("End");
+    assert.equal(await page.locator('[data-test="rail-value"]').textContent(), "r3");
+    assert.equal(await page.locator('[data-test="rail-changes"]').textContent(), "4");
+
+    const formData = await page.evaluate(() => {
+      const form = document.querySelector('[data-test="seg-form"]');
+      const data = new FormData(form);
+      const extControl = document.querySelector('[name="ext_country"]');
+      return {
+        defaultChannel: data.get("default_channel"),
+        railChannel: data.get("rail_channel"),
+        extCountry: data.get("ext_country"),
+        extAutoComplete: extControl?.getAttribute("autocomplete") ?? null,
+      };
+    });
+    assert.deepEqual(formData, {
+      defaultChannel: "a",
+      railChannel: "r3",
+      extCountry: "kr",
+      extAutoComplete: "country",
+    });
 
     assert.deepEqual(errors, [], `Unexpected page errors: ${errors.join("; ")}`);
     console.log("SDK P2 invariants and module compatibility suite passed.");

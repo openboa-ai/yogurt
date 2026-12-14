@@ -108,6 +108,7 @@ export function InputGroup({
   help?: string;
   error?: string;
   size?: ControlSize | "featured";
+  /** @deprecated Focus motion is built into Yogurt input CSS tokens; this compatibility prop is a no-op. */
   motion?: "spring";
   containerClassName?: string;
 }) {

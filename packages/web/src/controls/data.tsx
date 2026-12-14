@@ -409,6 +409,7 @@ function ChartRangeAxis({
   tickIndex,
   missingIndex,
   xy,
+  emptyLabel,
 }: {
   primaryPoints: readonly Reading[];
   hasNumeric: boolean;
@@ -416,6 +417,7 @@ function ChartRangeAxis({
   tickIndex: number;
   missingIndex: number;
   xy: (v: number, i: number, total: number) => readonly [number, number];
+  emptyLabel: string;
 }) {
   const tickPosition = (index: number) =>
     cssVars({
@@ -441,7 +443,7 @@ function ChartRangeAxis({
               style={isInteriorTarget ? tickPosition(index) : undefined}
             >
               {point.label}
-              {isMissing && <small>No reading</small>}
+              {isMissing && <small>{emptyLabel}</small>}
             </span>
           );
         })
@@ -451,7 +453,7 @@ function ChartRangeAxis({
           {tick && hasNumeric && (
             <span className="yg-chart-interior-tick" style={tickPosition(tickIndex)}>
               {tick.label}
-              {missingIndex >= 0 && <small>No reading</small>}
+              {missingIndex >= 0 && <small>{emptyLabel}</small>}
             </span>
           )}
           <span>{primaryPoints.length > 1 ? primaryPoints.at(-1)?.label : undefined}</span>
@@ -497,10 +499,14 @@ export function Chart({
   );
 
   if (presentation === "sparkline") {
+    const sparklineSeriesLabel =
+      builtSeries.length > 1
+        ? builtSeries.map((entry) => entry.label).join(", ")
+        : (builtSeries[0]?.label ?? series);
     return (
       <figure className={cx("yg-chart yg-chart-sparkline", className)} aria-labelledby={id}>
         <figcaption id={id} className="yg-sr-only">
-          {title} — {series} ({unit})
+          {title} — {sparklineSeriesLabel} ({unit})
         </figcaption>
         <svg viewBox="0 0 240 76" preserveAspectRatio="none" aria-hidden="true">
           {builtSeries.map((s) => (
@@ -548,8 +554,8 @@ export function Chart({
         <div className="yg-chart-scale" aria-hidden="true">
           {numeric.length > 0 && (
             <>
-              <span>{formatNumber(upper)}</span>
-              <span>{formatNumber(lower)}</span>
+              <span>{formatNumber(upper, { locale })}</span>
+              <span>{formatNumber(lower, { locale })}</span>
             </>
           )}
         </div>
@@ -583,7 +589,11 @@ export function Chart({
             </g>
           ))}
         </svg>
-        {numeric.length === 0 && <span className="yg-chart-empty">No readings</span>}
+        {numeric.length === 0 && (
+          <span className="yg-chart-empty">
+            {emptyLabel === "No reading" ? "No readings" : emptyLabel}
+          </span>
+        )}
         <ChartRangeAxis
           primaryPoints={axisPoints}
           hasNumeric={numeric.length > 0}
@@ -591,6 +601,7 @@ export function Chart({
           tickIndex={tickIndex}
           missingIndex={missingIndex}
           xy={xy}
+          emptyLabel={emptyLabel}
         />
       </div>
       <p className="yg-meta">
@@ -671,6 +682,16 @@ interface SparklineGeometry {
   dots: { key: string; x: number; y: number }[];
 }
 
+function findFiniteRange(values: readonly number[]): { min: number; max: number } {
+  let min = Number.POSITIVE_INFINITY;
+  let max = Number.NEGATIVE_INFINITY;
+  for (const entry of values) {
+    if (entry < min) min = entry;
+    if (entry > max) max = entry;
+  }
+  return { min, max };
+}
+
 function buildSparklineGeometry(
   values?: readonly (number | null | undefined)[],
 ): SparklineGeometry {
@@ -679,8 +700,7 @@ function buildSparklineGeometry(
     (entry): entry is number => typeof entry === "number" && Number.isFinite(entry),
   );
   if (finiteValues.length === 0) return { path: null, dots: [] };
-  const min = Math.min(...finiteValues);
-  const max = Math.max(...finiteValues);
+  const { min, max } = findFiniteRange(finiteValues);
   const span = max - min || 1;
   const denom = Math.max(1, values.length - 1);
   const segments: string[] = [];
