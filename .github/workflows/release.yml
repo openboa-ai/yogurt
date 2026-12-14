@@ -1,0 +1,309 @@
+name: Release SDK tarball
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+-*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-pack:
+    name: Verify, build, and pack SDK tarball
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      commit_sha: ${{ steps.validate.outputs.commit_sha }}
+      pkg_version: ${{ steps.validate.outputs.pkg_version }}
+      tarball_name: ${{ steps.pack.outputs.tarball_name }}
+      sri_integrity: ${{ steps.pack.outputs.sri_integrity }}
+      sha256: ${{ steps.pack.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate release tag against main and package.json
+        id: validate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          semver_re='^v((0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?)$'
+          if [[ ! "$TAG_NAME" =~ $semver_re ]]; then
+            printf 'Invalid SemVer release tag format: %s\n' "$TAG_NAME" >&2
+            exit 1
+          fi
+          tag_version="${BASH_REMATCH[1]}"
+          pkg_version="$(node -p 'JSON.parse(require("node:fs").readFileSync("package.json", "utf8")).version')"
+          if [[ "$pkg_version" != "$tag_version" ]]; then
+            printf 'Tag version (%s) does not match package.json version (%s).\n' "$tag_version" "$pkg_version" >&2
+            exit 1
+          fi
+          commit_sha="$(git rev-parse --verify 'HEAD^{commit}')"
+          if [[ ! "$commit_sha" =~ ^[0-9a-f]{40}$ ]]; then
+            printf 'Unexpected commit SHA: %s\n' "$commit_sha" >&2
+            exit 1
+          fi
+          compare_status="$(gh api "repos/${GITHUB_REPOSITORY}/compare/heads/main...${commit_sha}" --jq .status)"
+          if [[ "$compare_status" != "identical" && "$compare_status" != "behind" ]]; then
+            printf 'Refusing to publish tag %s: commit %s is %s relative to heads/main.\n' "$TAG_NAME" "$commit_sha" "$compare_status" >&2
+            exit 1
+          fi
+          existing_count="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+            --jq "[.[] | select(.tag_name == \"${TAG_NAME}\")] | length" | awk '{s+=$1} END {print s+0}')"
+          if [[ "$existing_count" -ne 0 ]]; then
+            printf 'Release %s already exists; refusing to overwrite.\n' "$TAG_NAME" >&2
+            exit 1
+          fi
+          {
+            printf 'commit_sha=%s\n' "$commit_sha"
+            printf 'pkg_version=%s\n' "$pkg_version"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build SDK, assert clean tree, and run verification suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run build
+          git diff --exit-code
+          untracked="$(git ls-files --others --exclude-standard)"
+          if [[ -n "$untracked" ]]; then
+            printf 'Untracked generated artifacts detected after npm run build:\n%s\n' "$untracked" >&2
+            exit 1
+          fi
+          npm run verify
+
+      - name: Pack and smoke-test SDK tarball
+        id: pack
+        env:
+          PKG_VERSION: ${{ steps.validate.outputs.pkg_version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          out_dir="${RUNNER_TEMP}/release"
+          mkdir -p "$out_dir"
+          pack_json="$(npm pack --json --ignore-scripts --pack-destination "$out_dir")"
+          read -r tarball_name sri_integrity < <(
+            PACK_JSON="$pack_json" PKG_VERSION="$PKG_VERSION" node -e '
+              const [entry] = JSON.parse(process.env.PACK_JSON);
+              const expected = "openboa-yogurt-" + process.env.PKG_VERSION + ".tgz";
+              if (!entry || entry.filename !== expected) {
+                console.error("Unexpected tarball filename: got " + entry?.filename + ", expected " + expected);
+                process.exit(1);
+              }
+              if (typeof entry.integrity !== "string" || !/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(entry.integrity)) {
+                console.error("Invalid SRI integrity digest: " + entry.integrity);
+                process.exit(1);
+              }
+              process.stdout.write(entry.filename + " " + entry.integrity + "\n");
+            '
+          )
+          tarball_path="${out_dir}/${tarball_name}"
+          (
+            cd "$out_dir"
+            sha256sum "$tarball_name" > SHA256SUMS.txt
+          )
+          sha256_hash="$(awk '{print $1}' "${out_dir}/SHA256SUMS.txt")"
+          if [[ ! "$sha256_hash" =~ ^[0-9a-f]{64}$ ]]; then
+            printf 'Unexpected SHA-256 digest: %s\n' "$sha256_hash" >&2
+            exit 1
+          fi
+
+          # Smoke-test extracted package contents, exports, catalog entries, CLI, and internal docs.
+          inspect_dir="${RUNNER_TEMP}/inspect"
+          mkdir -p "$inspect_dir"
+          tar -xzf "$tarball_path" -C "$inspect_dir"
+          pkg_root="${inspect_dir}/package"
+          PKG_ROOT="$pkg_root" node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const root = process.env.PKG_ROOT;
+            const manifest = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+            const components = JSON.parse(fs.readFileSync(path.join(root, "catalog/components.json"), "utf8"));
+            const required = new Set([
+              "package.json",
+              "DESIGN.md",
+              "bin/yogurt.mjs",
+              "catalog/components.json",
+              "catalog/patterns.json",
+              "catalog/blocks.json",
+              "catalog/brand.json",
+              "docs/using-yogurt.md",
+              "scripts/describe-pattern.mjs",
+              "registry/registry.json",
+              "packages/web/dist/THIRD-PARTY-NOTICES.txt",
+            ]);
+            for (const target of Object.values(manifest.exports ?? {})) {
+              const paths = typeof target === "string" ? [target] : Object.values(target ?? {});
+              for (const rel of paths) {
+                if (typeof rel === "string" && !rel.includes("*")) required.add(rel.replace(/^\.\//, ""));
+              }
+            }
+            for (const entry of components) {
+              required.add("packages/web/dist/entries/" + entry.id + ".js");
+              required.add("packages/web/dist/entries/" + entry.id + ".d.ts");
+              required.add("registry/" + entry.id + ".json");
+            }
+            const missing = [...required].filter((rel) => !fs.existsSync(path.join(root, rel)));
+            if (missing.length) {
+              console.error("Packed tarball missing required files:\n" + missing.join("\n"));
+              process.exit(1);
+            }
+          '
+          for forbidden in apps checks design/assets/emoji .git; do
+            if [[ -e "${pkg_root}/${forbidden}" ]]; then
+              printf 'Packed tarball unexpectedly contains repo-only path: %s\n' "$forbidden" >&2
+              exit 1
+            fi
+          done
+          if [[ ! -x "${pkg_root}/bin/yogurt.mjs" ]]; then
+            printf 'Packed bin/yogurt.mjs is not executable.\n' >&2
+            exit 1
+          fi
+          node "${pkg_root}/bin/yogurt.mjs" list >/dev/null
+          node checks/installed-guidance.mjs "$pkg_root" "$PKG_VERSION"
+
+          {
+            printf 'tarball_name=%s\n' "$tarball_name"
+            printf 'sri_integrity=%s\n' "$sri_integrity"
+            printf 'sha256=%s\n' "$sha256_hash"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload verified release bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sdk-release-bundle
+          path: |
+            ${{ runner.temp }}/release/*.tgz
+            ${{ runner.temp }}/release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish GitHub Release
+    needs: [build-and-pack]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # publish GitHub Release tarball and checksums without running repository code
+    steps:
+      - name: Download verified release bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sdk-release-bundle
+          path: ${{ runner.temp }}/release
+
+      - name: Verify bundle integrity, re-check remote tag, and publish Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+          COMMIT_SHA: ${{ needs.build-and-pack.outputs.commit_sha }}
+          PKG_VERSION: ${{ needs.build-and-pack.outputs.pkg_version }}
+          TARBALL_NAME: ${{ needs.build-and-pack.outputs.tarball_name }}
+          SRI_INTEGRITY: ${{ needs.build-and-pack.outputs.sri_integrity }}
+          EXPECTED_SHA256: ${{ needs.build-and-pack.outputs.sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          semver_re='^v((0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?)$'
+          if [[ ! "$TAG_NAME" =~ $semver_re || "${BASH_REMATCH[1]}" != "$PKG_VERSION" ]]; then
+            printf 'Tag/version mismatch in publish job: %s vs %s\n' "$TAG_NAME" "$PKG_VERSION" >&2
+            exit 1
+          fi
+          if [[ ! "$COMMIT_SHA" =~ ^[0-9a-f]{40}$ || ! "$EXPECTED_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+            printf 'Invalid commit or SHA-256 output in publish job.\n' >&2
+            exit 1
+          fi
+          if [[ "$TARBALL_NAME" != "openboa-yogurt-${PKG_VERSION}.tgz" ]]; then
+            printf 'Unexpected tarball name in publish job: %s\n' "$TARBALL_NAME" >&2
+            exit 1
+          fi
+          if [[ ! "$SRI_INTEGRITY" =~ ^sha512-[A-Za-z0-9+/]+={0,2}$ ]]; then
+            printf 'Invalid SRI integrity in publish job: %s\n' "$SRI_INTEGRITY" >&2
+            exit 1
+          fi
+
+          # Verify downloaded artifact matches build-and-pack SHA-256 digest.
+          release_dir="${RUNNER_TEMP}/release"
+          (
+            cd "$release_dir"
+            sha256sum -c SHA256SUMS.txt
+          )
+          actual_sha256="$(awk '{print $1}' "${release_dir}/SHA256SUMS.txt")"
+          actual_file="$(awk '{print $2}' "${release_dir}/SHA256SUMS.txt")"
+          if [[ "$actual_sha256" != "$EXPECTED_SHA256" || "$actual_file" != "$TARBALL_NAME" ]]; then
+            printf 'Checksum file mismatch: got %s %s\n' "$actual_sha256" "$actual_file" >&2
+            exit 1
+          fi
+
+          # Close TOCTOU window: re-verify remote tag still points to the validated main commit SHA.
+          ref_json="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG_NAME}")"
+          ref_type="$(printf '%s' "$ref_json" | jq -r '.object.type')"
+          ref_sha="$(printf '%s' "$ref_json" | jq -r '.object.sha')"
+          if [[ "$ref_type" == "tag" ]]; then
+            live_commit="$(gh api "repos/${GITHUB_REPOSITORY}/git/tags/${ref_sha}" --jq '.object.sha')"
+          else
+            live_commit="$ref_sha"
+          fi
+          if [[ "$live_commit" != "$COMMIT_SHA" ]]; then
+            printf 'Remote tag %s moved during build (%s != %s); aborting publish.\n' "$TAG_NAME" "$live_commit" "$COMMIT_SHA" >&2
+            exit 1
+          fi
+
+          # Fail closed if either a published or draft release already exists for this tag.
+          existing_count="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+            --jq "[.[] | select(.tag_name == \"${TAG_NAME}\")] | length" | awk '{s+=$1} END {print s+0}')"
+          if [[ "$existing_count" -ne 0 ]]; then
+            printf 'Release %s (published or draft) already exists; refusing to overwrite.\n' "$TAG_NAME" >&2
+            exit 1
+          fi
+
+          notes_file="${release_dir}/NOTES.md"
+          sha256_line="$(cat "${release_dir}/SHA256SUMS.txt")"
+          cat <<EOF > "$notes_file"
+          ## Install \`@openboa/yogurt@${PKG_VERSION}\`
+
+          Pin the tagged release archive directly in \`package.json\` (no registry token required for npm or pnpm):
+
+          \`\`\`json
+          {
+            "dependencies": {
+              "@openboa/yogurt": "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG_NAME}/${TARBALL_NAME}"
+            }
+          }
+          \`\`\`
+
+          ### Integrity
+
+          - **Commit:** \`${COMMIT_SHA}\`
+          - **npm SRI:** \`${SRI_INTEGRITY}\`
+          - **SHA-256:** \`${sha256_line}\`
+          EOF
+          args=(
+            release create "$TAG_NAME"
+            "${release_dir}/${TARBALL_NAME}"
+            "${release_dir}/SHA256SUMS.txt"
+            --repo "$GITHUB_REPOSITORY"
+            --title "$TAG_NAME"
+            --notes-file "$notes_file"
+            --generate-notes
+            --verify-tag
+          )
+          if [[ "$PKG_VERSION" == *-* ]]; then
+            args+=(--prerelease)
+          fi
+          gh "${args[@]}"
