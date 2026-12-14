@@ -1,6 +1,7 @@
 import { cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { exportGeneralEmoji } from "../../../scripts/brand/build-general-emoji.mjs";
 import { guideAliases, guidePages } from "../guide-routes.mjs";
 import { siteLayout, sitePath } from "./site-layout.mjs";
 
@@ -12,6 +13,12 @@ try {
   for (const [source, destination] of siteLayout) {
     await cp(join(root, source), join(stage, destination), { recursive: true });
   }
+  await exportGeneralEmoji({
+    root,
+    outDir: join(stage, "assets", "emoji"),
+    writeCatalog: false,
+    writeSvgs: true,
+  });
   const guideFiles = [
     ...guidePages.map((page) => page.legacy),
     ...Object.keys(guideAliases).map((path) => path.slice(1)),

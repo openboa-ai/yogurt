@@ -16,7 +16,7 @@ import {
   Surface,
   Text,
 } from "@openboa/yogurt";
-import { type KeyboardEvent, useState } from "react";
+import { type KeyboardEvent, useRef, useState } from "react";
 import catalog from "../../../../design/assets/emoji/catalog.json";
 import { readLocationSearch } from "../../routing";
 import { GuidePage } from "./layout";
@@ -65,9 +65,61 @@ const groupOptions = [
   ...catalog.groups.map((id) => ({ id, label: id })),
 ];
 
-function artwork(item: Emoji, format: "svg" | "png", color: string) {
+function artwork(item: Emoji, color: string) {
   const variant = color === "peach" && item.variants?.includes("peach") ? "variants/peach/" : "";
-  return `/assets/emoji/${variant}${format}/${item.id}.${format}`;
+  return `/assets/emoji/${variant}svg/${item.id}.svg`;
+}
+
+function pngFilename(item: Emoji, color: string) {
+  const suffix = color === "peach" && item.variants?.includes("peach") ? "-peach" : "";
+  return `${item.id}${suffix}.png`;
+}
+
+async function rasterizeSvgToPngBlob(svgUrl: string, size: number): Promise<Blob> {
+  const image = await new Promise<HTMLImageElement>((resolveImage, rejectImage) => {
+    const next = new Image();
+    next.decoding = "sync";
+    next.onload = () => resolveImage(next);
+    next.onerror = () => rejectImage(new Error(`Unable to load emoji SVG: ${svgUrl}`));
+    next.src = svgUrl;
+  });
+  if (typeof image.decode === "function") {
+    await image.decode();
+  }
+  if (image.naturalWidth === 0 || image.naturalHeight === 0) {
+    throw new Error(`Emoji SVG decoded with zero dimensions: ${svgUrl}`);
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext("2d");
+  if (!context) {
+    throw new Error("Canvas 2D context is unavailable for PNG export.");
+  }
+  context.clearRect(0, 0, size, size);
+  context.drawImage(image, 0, 0, size, size);
+  const blob = await new Promise<Blob | null>((resolveBlob) =>
+    canvas.toBlob(resolveBlob, "image/png"),
+  );
+  if (!blob) {
+    throw new Error("Browser failed to encode transparent PNG.");
+  }
+  return blob;
+}
+
+function triggerBlobDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.rel = "noopener";
+  document.body.append(link);
+  try {
+    link.click();
+  } finally {
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  }
 }
 function handleGridKeys(event: KeyboardEvent<HTMLDivElement>) {
   const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"];
@@ -101,13 +153,57 @@ function EmojiDetail({
   ink: boolean;
   onInkChange: (value: boolean) => void;
 }) {
-  const svg = artwork(item, "svg", color);
+  const svg = artwork(item, color);
+  const mountedRef = useRef(true);
+  const activeSvgRef = useRef(svg);
+  const requestIdRef = useRef(0);
+  activeSvgRef.current = svg;
+  const [exportingSvg, setExportingSvg] = useState<string | null>(null);
+  const [exportError, setExportError] = useState<{ forSvg: string; message: string } | null>(null);
+  const isExporting = exportingSvg === svg;
+
+  async function handleDownloadPng() {
+    const targetSvg = svg;
+    const filename = pngFilename(item, color);
+    const requestId = requestIdRef.current + 1;
+    requestIdRef.current = requestId;
+    setExportingSvg(targetSvg);
+    setExportError(null);
+    const isCurrent = () =>
+      mountedRef.current &&
+      requestIdRef.current === requestId &&
+      activeSvgRef.current === targetSvg;
+    try {
+      const blob = await rasterizeSvgToPngBlob(targetSvg, 128);
+      if (!isCurrent()) return;
+      triggerBlobDownload(blob, filename);
+    } catch {
+      if (!isCurrent()) return;
+      setExportError({
+        forSvg: targetSvg,
+        message: "Could not export PNG. Try downloading the SVG instead.",
+      });
+    } finally {
+      if (mountedRef.current && requestIdRef.current === requestId) {
+        setExportingSvg((current) => (current === targetSvg ? null : current));
+      }
+    }
+  }
+
   return (
     <Card title="Selected emoji">
       <Stack gap={16}>
         <Surface className="guide-proof" data-ink={ink || undefined}>
           <Stack gap={12}>
-            <img src={svg} width="100" height="100" alt="" />
+            <img
+              ref={(node) => {
+                mountedRef.current = node !== null;
+              }}
+              src={svg}
+              width="100"
+              height="100"
+              alt=""
+            />
             <Inline>
               {[16, 24, 32].map((size) => (
                 <img key={size} src={svg} width={size} height={size} alt={`${size} pixels`} />
@@ -150,11 +246,23 @@ function EmojiDetail({
           <Link href={svg} download emphasis="soft">
             SVG
           </Link>
-          <Link href={artwork(item, "png", color)} download emphasis="soft">
+          <Button
+            emphasis="soft"
+            pending={isExporting}
+            pendingLabel="Exporting…"
+            onClick={() => {
+              void handleDownloadPng();
+            }}
+          >
             128 px PNG
-          </Link>
+          </Button>
           <CopyButton value={glyph(item.id)} />
         </ButtonGroup>
+        {exportError?.forSvg === svg && (
+          <Text role="alert" variant="help">
+            {exportError.message}
+          </Text>
+        )}
       </Stack>
     </Card>
   );
@@ -255,7 +363,7 @@ export function EmojiGallery() {
                     aria-label={item.name}
                     onClick={() => setSelected(item.id)}
                   >
-                    <img src={artwork(item, "svg", color)} width="28" height="28" alt="" />
+                    <img src={artwork(item, color)} width="28" height="28" alt="" />
                   </Button>
                 ))}
               </Grid>
