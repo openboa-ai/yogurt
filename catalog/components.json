@@ -1896,7 +1896,7 @@
     ],
     "family": "Workspaces",
     "module": "markdown-view",
-    "description": "Safe structured Markdown renderer with CJK keep-all typography and automatic heading TOC.",
+    "description": "Safe structured Markdown renderer with CJK keep-all typography, automatic heading TOC, and bounded 250,000-character / 5,000-line partial-preview disclosure.",
     "guidance": {
       "useWhen": "Render agent briefs, run reports, specifications or company notes safely.",
       "combineWith": [
@@ -1904,12 +1904,13 @@
         "scroll-area",
         "code-block"
       ],
-      "avoid": "Do not pass untrusted raw HTML; links are scheme-filtered to safe protocols.",
+      "avoid": "Do not pass untrusted raw HTML (links are scheme-filtered to safe protocols), and do not rely on inline rendering alone for documents above 250,000 characters or 5,000 lines—both MarkdownView and extractMarkdownToc cap input at that prefix and show an HonestRealityTray notice, so the host must expose full-source access.",
       "verify": [
         "headings",
         "code blocks",
         "tables",
-        "korean wrapping"
+        "korean wrapping",
+        "partial preview truncation"
       ]
     },
     "tier": "agent-kit",

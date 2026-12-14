@@ -133,6 +133,10 @@ function slugifyHeading(text: string, idx: number): string {
   return base ? `${base}-${idx}` : `section-${idx}`;
 }
 
+/**
+ * Extract Markdown headings for navigation. Applies the same 250,000-character /
+ * 5,000-line preview ceiling as `MarkdownView`, so headings beyond that prefix are omitted.
+ */
 export function extractMarkdownToc(content: string): TocHeading[] {
   const headings: TocHeading[] = [];
   const { lines } = boundMarkdownContent(content);
@@ -528,6 +532,11 @@ function parseMarkdownDocument(content: string): {
   return { blocks, totalChars, shownChars, omittedLines, omittedChars };
 }
 
+/**
+ * Render structured Markdown safely. Inputs exceeding 250,000 characters or 5,000 lines
+ * render a bounded prefix with an `HonestRealityTray` partial-preview notice; the host
+ * must provide access to the full source document when truncation occurs.
+ */
 export function MarkdownView({
   content,
   compact = false,
