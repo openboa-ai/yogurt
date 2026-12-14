@@ -9,6 +9,7 @@
       "scripts/**",
       "bin/**",
       "checks/**",
+      "playwright.config.mjs",
       "!packages/web/dist",
       "!packages/web/src/index.ts",
       "!packages/web/src/entries",
@@ -113,7 +114,7 @@
       }
     },
     {
-      "includes": ["apps/guide/vite.config.mjs"],
+      "includes": ["apps/guide/vite.config.mjs", "playwright.config.mjs"],
       "linter": {
         "rules": {
           "style": {

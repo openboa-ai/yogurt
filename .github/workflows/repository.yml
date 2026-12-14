@@ -68,6 +68,7 @@ jobs:
           npm ci
           npm run guide:build
           node checks/web-guide-shell.cjs
+          npm run test:e2e
           npm run check:web:ci
 
   webkit:
