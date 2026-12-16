@@ -1,12 +1,15 @@
-<img src="design/assets/projects/yogurt.svg" alt="Yogurt project mark" width="96">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="design/assets/projects/yogurt.svg">
+  <img src="design/assets/projects/yogurt-sweep.svg" width="112" height="112" alt="Yogurt cup">
+</picture>
 
 # yogurt
 
 ships with live cultures
 
-Yogurt is OpenBoa’s AI-native UX/UI design system and UI runtime, with shared design tokens, artwork, product language, and React components for browsers and desktop WebViews.
+Yogurt is the design system people and AI agents use to build OpenBoa interfaces. It brings React components, design tokens, artwork and interaction rules together for browsers and desktop WebViews.
 
-[Browse the design system](https://yogurt.openboa.ai/)
+The cup above is a [project mark](design/assets/README.md). [Explore the design system](https://yogurt.openboa.ai/) or [install the SDK](#install-the-sdk).
 
 ## Getting started
 
@@ -17,7 +20,7 @@ Yogurt is OpenBoa’s AI-native UX/UI design system and UI runtime, with shared 
 
 ## Use Yogurt in your app
 
-In the app's root README, document the SDK source and pin, installation for the targets the app supports, and the matching Codex plugin pin and commands. Keep the README current when either pin changes. [Copy a README example](docs/using-yogurt.md#document-yogurt-in-your-project-readme)
+Pin the SDK and its matching Codex plugin in your app’s README. Include the source, versions and setup commands for each supported target. [Copy a README example](docs/using-yogurt.md#document-yogurt-in-your-project-readme)
 
 ### Install the SDK
 
