@@ -30,7 +30,21 @@ const patternIds = [
   "pattern.review-decision",
   "pattern.track-request",
 ];
-assert.equal(JSON.parse(read(join(kit, "package.json"))).version, version);
+const manifest = JSON.parse(read(join(kit, "package.json")));
+assert.equal(manifest.version, version);
+
+// Resolve from the catalog so a missing packed file cannot skip its own check.
+const recipes = JSON.parse(read(join(kit, "catalog/blocks.json")));
+assert.ok(recipes.length > 0);
+const recipeExports = manifest.exports["./recipes/*"];
+assert.equal(recipeExports.import, "./packages/web/dist/recipes/*/web.js");
+assert.equal(recipeExports.types, "./packages/web/dist/recipes/*/web.d.ts");
+for (const { id } of recipes) {
+  for (const target of [recipeExports.import, recipeExports.types]) {
+    const file = target.replace("*", id);
+    assert.ok(read(join(kit, file)).trim(), file);
+  }
+}
 
 function call(root, entry, ...args) {
   const result = spawnSync(process.execPath, [join(root, entry), ...args], { encoding: "utf8" });
