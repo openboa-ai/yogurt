@@ -10,8 +10,7 @@
     background: var(--yg-canvas);
   }
   .yg-card p,
-  .yg-section-line p,
-  .yg-post p {
+  .yg-section-line p {
     margin: 0;
   }
   .yg-avatar {
@@ -37,15 +36,6 @@
     object-fit: cover;
     inline-size: 100%;
     block-size: 100%;
-  }
-  .yg-post {
-    max-inline-size: 65ch;
-    font: var(--yg-font-reading);
-    overflow-wrap: break-word;
-  }
-  .yg-post > * + *,
-  .yg-post > * + p {
-    margin-block-start: var(--yg-gap-peer);
   }
   .yg-grid-list,
   .yg-trace ol {

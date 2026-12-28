@@ -48,16 +48,18 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
     gap: var(--yg-gap-section) var(--boa-space-24);
   }
-  .pattern-notes .template-component-links,
-  .template-gallery .template-component-links { gap: var(--boa-space-6); }
-  :is(.pattern-notes, .template-gallery) .template-component-links .guide-chip-link {
-    border: 0;
-    background: var(--yg-z-raised);
-    border-radius: var(--yg-radius-inset);
+  .template-work-spread {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--yg-gap-section);
+    align-items: center;
+    padding-block: var(--yg-inset-regular);
   }
-  :is(.pattern-notes, .template-gallery) .template-component-links .guide-chip-link:hover {
-    background: var(--yg-hover);
+  .template-work-spread > [role="log"] { grid-column: 1 / -1; }
+  @container yogurt-agent-detail (width >= 46rem) {
+    .template-work-spread { grid-template-columns: minmax(0, 1fr) minmax(21rem, 35%); }
+    .template-work-spread > .template-work-brief { grid-area: 1 / 2; }
   }
+  .template-prose { font: var(--yg-font-reading); overflow-wrap: break-word; }
   .template-navigation { background: var(--yg-canvas); border-radius: var(--yg-radius-panel); }
   .template-navigation .yg-sidebar-panel { background: var(--yg-surface); }
   .template-navigation[data-layout="floating"] .yg-sidebar-panel { border-radius: var(--yg-radius-panel); }

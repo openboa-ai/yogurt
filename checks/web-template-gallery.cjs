@@ -219,7 +219,7 @@ async function checkGallery(browser, origin, width) {
     assert.equal(await transfer.count(), 1);
     const [network, brief, logBox] = await Promise.all([
       research.boundingBox(),
-      workspace.locator(".yg-work-brief").boundingBox(),
+      workspace.locator(".template-work-brief").boundingBox(),
       log.boundingBox(),
     ]);
     assert.equal(network.x, logBox.x);

@@ -14,8 +14,8 @@ import {
   Stack,
   Text,
 } from "@openboa/yogurt";
+import blocks from "@openboa/yogurt/blocks";
 import { useState } from "react";
-import blocks from "../../../catalog/blocks.json";
 import { BlockExample } from "../examples/block-examples";
 import { AccountPreview } from "../examples/templates/account";
 import { dashboard, galleryGroups, studies } from "../examples/templates/catalog";
@@ -139,7 +139,7 @@ function BlockPatternView({
             <Heading level={2}>Components used</Heading>
             <Inline className="template-component-links">
               {block.components.map((component) => (
-                <Link key={component} className="guide-chip-link" href={`/components/${component}`}>
+                <Link key={component} emphasis="soft" href={`/components/${component}`}>
                   {component}
                 </Link>
               ))}
@@ -245,7 +245,7 @@ export function Templates({ id = "", appearance }: { id?: string; appearance: "l
             <Heading level={2}>Components used</Heading>
             <Inline className="template-component-links">
               {components.map((item) => (
-                <Link key={item} className="guide-chip-link" href={`/components/${item}`}>
+                <Link key={item} emphasis="soft" href={`/components/${item}`}>
                   {item}
                 </Link>
               ))}

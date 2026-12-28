@@ -5,10 +5,9 @@ import {
   type AgentSummary,
   Button,
   ButtonGroup,
-  Card,
   Dialog,
+  Grid,
   Heading,
-  Icon,
   Inline,
   Notice,
   Progress,
@@ -19,13 +18,10 @@ import {
   Text,
   WorkEvent,
 } from "@openboa/yogurt";
+import { AgentWorkspace } from "@openboa/yogurt/recipes/agent-workspace";
+import { type DirectionDraft, WorkDirection } from "@openboa/yogurt/recipes/work-direction";
 import { useLayoutEffect, useRef, useState } from "react";
-import { AgentWorkspace } from "../../../../packages/recipes/agent-workspace/web";
-
-import {
-  type DirectionDraft,
-  WorkDirection,
-} from "../../../../packages/recipes/work-direction/web";
+import { DirectionSummary } from "./direction-summary";
 
 const register = { source: "Research register", asOf: "2026-11-21T12:00:00Z" };
 const initialRevision = 4;
@@ -136,8 +132,8 @@ export function SourdoughPreview() {
         onSelectAgent={setCurrent}
         onShowOverview={() => setCurrent(undefined)}
         overview={
-          <div className="yg-work-spread">
-            <Stack gap={24} className="yg-work-brief">
+          <Grid className="template-work-spread">
+            <Stack gap={12} className="template-work-brief">
               <Stack gap={8}>
                 <Heading level={2}>18 of 20 observations have a source</Heading>
                 <Progress
@@ -151,28 +147,19 @@ export function SourdoughPreview() {
               </Stack>
               <div ref={sentence}>
                 {draft === undefined ? (
-                  <Card className="yg-direction">
-                    <Stack gap={12}>
-                      <div className="yg-direction-heading">
-                        <Text variant="label">{brief} · Private</Text>
-                        <Text variant="meta">Review question</Text>
-                      </div>
-                      <Button
-                        aria-label={`Edit review question. ${question}`}
-                        className="yg-direction-read"
-                        emphasis="quiet"
-                        onClick={() => setDraft(observed)}
-                      >
-                        <span>{question}</span>
-                        <Icon name="edit" size={16} />
-                      </Button>
-                      <Text variant="help" role="status">
-                        {revision === initialRevision
-                          ? "Kai reviews the question. Vale checks sources."
-                          : "Saved for Kai and Vale. Sol’s import stays unchanged."}
-                      </Text>
-                    </Stack>
-                  </Card>
+                  <DirectionSummary
+                    title={`${brief} · Private`}
+                    detail="Review question"
+                    value={question}
+                    editLabel="review question"
+                    onEdit={() => setDraft(observed)}
+                  >
+                    <Text variant="help" role="status">
+                      {revision === initialRevision
+                        ? "Kai reviews the question. Vale checks sources."
+                        : "Saved for Kai and Vale. Sol’s import stays unchanged."}
+                    </Text>
+                  </DirectionSummary>
                 ) : (
                   <WorkDirection
                     title="Research brief"
@@ -273,7 +260,7 @@ export function SourdoughPreview() {
                 />
               ))}
             </Stack>
-          </div>
+          </Grid>
         }
         renderWork={(agent) => (
           <Stack gap={16} key={agent.id}>

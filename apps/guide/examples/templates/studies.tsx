@@ -127,58 +127,56 @@ export function TypeStudy() {
         />
       </Inline>
       <CausalShutter triggerKey={view} mode="dither">
-        <div className="yg-post template-prose" data-measure={measure}>
-          <Stack>
-            {view === "work-log" ? (
-              <>
-                <Heading>Release activity</Heading>
-                <Text variant="meta">November 21 · Workspace 2.4</Text>
-                <WorkEvent
-                  variant="log"
-                  actor={{ name: "Sol" }}
-                  event={{
-                    id: "evidence",
-                    kind: "review",
-                    time: "09:42",
-                    title: "Verified 18 of 20 observations",
-                    detail: "Two source links are missing from the register.",
-                  }}
-                />
-                <WorkEvent
-                  variant="log"
-                  actor={{ name: "Kai" }}
-                  event={{
-                    id: "brief",
-                    kind: "artifact",
-                    time: "09:44",
-                    title: "Updated the release brief",
-                    detail: "Only verified observations appear in the draft.",
-                  }}
-                />
-              </>
-            ) : (
-              <>
-                <Heading>
-                  {view === "documentation" ? "Prepare a release brief" : "Workspace 2.4"}
-                </Heading>
-                <Text variant="meta">Updated November 21 · Studio</Text>
-                <Text>
-                  Start with the outcome, then name the changes the reader needs to understand. Keep
-                  the owner and support information close to the work.
-                </Text>
-                <Heading level={3}>
-                  {view === "record" ? "Release facts" : "Before you publish"}
-                </Heading>
-                <ul>
-                  <li>Check the latest revision.</li>
-                  <li>Resolve the remaining owner question.</li>
-                  <li>Share the brief with reviewers.</li>
-                </ul>
-                <Text variant="help">Keep the next step near the material it affects.</Text>
-              </>
-            )}
-          </Stack>
-        </div>
+        <Stack className="template-prose" data-measure={measure}>
+          {view === "work-log" ? (
+            <>
+              <Heading>Release activity</Heading>
+              <Text variant="meta">November 21 · Workspace 2.4</Text>
+              <WorkEvent
+                variant="log"
+                actor={{ name: "Sol" }}
+                event={{
+                  id: "evidence",
+                  kind: "review",
+                  time: "09:42",
+                  title: "Verified 18 of 20 observations",
+                  detail: "Two source links are missing from the register.",
+                }}
+              />
+              <WorkEvent
+                variant="log"
+                actor={{ name: "Kai" }}
+                event={{
+                  id: "brief",
+                  kind: "artifact",
+                  time: "09:44",
+                  title: "Updated the release brief",
+                  detail: "Only verified observations appear in the draft.",
+                }}
+              />
+            </>
+          ) : (
+            <>
+              <Heading>
+                {view === "documentation" ? "Prepare a release brief" : "Workspace 2.4"}
+              </Heading>
+              <Text variant="meta">Updated November 21 · Studio</Text>
+              <Text>
+                Start with the outcome, then name the changes the reader needs to understand. Keep
+                the owner and support information close to the work.
+              </Text>
+              <Heading level={3}>
+                {view === "record" ? "Release facts" : "Before you publish"}
+              </Heading>
+              <ul>
+                <li>Check the latest revision.</li>
+                <li>Resolve the remaining owner question.</li>
+                <li>Share the brief with reviewers.</li>
+              </ul>
+              <Text variant="help">Keep the next step near the material it affects.</Text>
+            </>
+          )}
+        </Stack>
       </CausalShutter>
     </Stack>
   );

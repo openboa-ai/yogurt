@@ -15,8 +15,8 @@ import {
   Switch,
   Text,
 } from "@openboa/yogurt";
+import blocks from "@openboa/yogurt/blocks";
 import { useState } from "react";
-import blocks from "../../../catalog/blocks.json";
 import { studies, templateGroups } from "../examples/templates/catalog";
 import { MetricRecipe, RecordRecipe } from "../examples/templates/recipe-data";
 import { FormRecipe } from "../examples/templates/recipe-forms";
@@ -313,7 +313,7 @@ export function PatternGallery() {
                     : [];
                 }),
               ].map((item) => (
-                <Link key={item.id} className="guide-chip-link" href={`/patterns/${item.id}`}>
+                <Link key={item.id} emphasis="soft" href={`/patterns/${item.id}`}>
                   {item.title}
                 </Link>
               ))}
@@ -374,7 +374,7 @@ export function TemplateFamily({
           title={family.title}
           detail="Try this example with sample data."
           action={
-            <Link className="guide-chip-link" href="/patterns">
+            <Link emphasis="soft" href="/patterns">
               All patterns
             </Link>
           }
@@ -405,7 +405,7 @@ export function TemplateFamily({
           <Heading level={2}>Components used</Heading>
           <Inline className="template-component-links">
             {componentIds.map((id) => (
-              <Link key={id} className="guide-chip-link" href={`/components/${id}`}>
+              <Link key={id} emphasis="soft" href={`/components/${id}`}>
                 {id}
               </Link>
             ))}

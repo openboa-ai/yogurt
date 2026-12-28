@@ -73,7 +73,6 @@ function AccountForm({
 
   return (
     <form
-      className="yg-form"
       ref={form}
       aria-label={title}
       noValidate
