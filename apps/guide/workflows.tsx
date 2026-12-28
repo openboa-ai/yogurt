@@ -130,7 +130,6 @@ function RecordsWorkflow() {
       >
         <Button
           className="workflow-back"
-          size="compact"
           emphasis="quiet"
           onClick={() => {
             setShowDetail(false);
@@ -194,7 +193,6 @@ function RequestWorkflow() {
             <h2>What needs a second look?</h2>
             <p>Ask for a review, a summary, or the next step in a handoff.</p>
             <Button
-              size="compact"
               emphasis="soft"
               onClick={() => setDraft("Review the release brief for handoff.")}
             >
@@ -221,7 +219,7 @@ function RequestWorkflow() {
         {state === "failed" && (
           <div className="workflow-recovery">
             <Status tone="danger">Could not load the supporting notes.</Status>
-            <Button emphasis="soft" size="compact" onClick={() => start(request, true)}>
+            <Button emphasis="soft" onClick={() => start(request, true)}>
               Retry
             </Button>
           </div>
@@ -330,7 +328,7 @@ export function Workflows({ guideAppearance }: { guideAppearance?: "light" | "da
         <SidebarLayout
           label="Workflows"
           width="12rem"
-          compactAt={760}
+          drawerAt={760}
           variant="flat"
           navigation={
             <SidebarContent label="Workflows">

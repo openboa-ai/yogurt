@@ -30,7 +30,7 @@
     gap: var(--boa-space-4);
     min-block-size: var(--yg-item-height);
     color: var(--yg-text);
-    font: var(--yg-font-compact);
+    font: var(--yg-font-label);
     text-decoration: none;
   }
   .pattern-back.yg-link:hover { text-decoration: underline; }
@@ -149,8 +149,8 @@
   }
   .guide-pattern-preview strong {
     color: var(--yg-text);
-    font: var(--yg-font-compact);
-    letter-spacing: var(--yg-tracking-compact);
+    font: var(--yg-font-label);
+    letter-spacing: var(--yg-tracking-label);
   }
   .guide-pattern-preview > * { min-inline-size: 0; max-inline-size: 100%; }
   .pattern-handoff {

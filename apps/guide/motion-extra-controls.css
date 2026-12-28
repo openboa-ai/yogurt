@@ -24,7 +24,7 @@
 .motion-extra-refresh { width: var(--yg-control-regular); height: var(--yg-control-regular); font-size: var(--boa-size-value); }
 
 /* Keep the interaction and its result together at the specimen's reading edge. */
-.motion-extra { width: min(100%, var(--boa-container-compact)); gap: var(--boa-space-12); }
+.motion-extra { width: min(100%, var(--boa-container-small)); gap: var(--boa-space-12); }
 .motion-extra > strong { font: var(--yg-font-action); }
 .motion-extra-chips { align-items: center; }
 .motion-extra-chips button { min-block-size: var(--yg-control-regular); overflow-wrap: anywhere; }
@@ -36,11 +36,11 @@
 .motion-tag > label { font: var(--yg-font-action); }
 .motion-tag-field { box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: var(--yg-gap-control); min-height: 52px; padding: var(--boa-space-8); border: 0; border-radius: var(--yg-radius-popover); background: var(--yg-input-surface); }
 .motion-tag-field:focus-within { outline: var(--boa-stroke-focus) solid var(--yg-inverse); outline-offset: 2px; }
-.motion-tag-field input { flex: 1; min-width: 90px; height: var(--yg-control-compact); padding: 0 var(--yg-inset-layer); border: 0; outline: 0; color: var(--yg-text); background: transparent; font: inherit; }
-.motion-tag-chip { display: inline-flex; align-items: center; height: var(--yg-control-compact); gap: var(--boa-space-2); padding-left: var(--yg-inset-regular); border-radius: var(--yg-radius-panel); background: var(--yg-field); }
+.motion-tag-field input { flex: 1; min-width: 90px; height: var(--yg-control-regular); padding: 0 var(--yg-inset-layer); border: 0; outline: 0; color: var(--yg-text); background: transparent; font: inherit; }
+.motion-tag-chip { display: inline-flex; align-items: center; height: var(--yg-control-regular); gap: var(--boa-space-2); padding-left: var(--yg-inset-regular); border-radius: var(--yg-radius-panel); background: var(--yg-field); }
 .motion-tag-travel { display: inline-flex; flex: none; overflow: clip; min-inline-size: 0; max-inline-size: 100%; }
 .motion-tag-travel > .motion-tag-chip { flex: none; inline-size: max-content; transform-origin: left center; }
-.motion-tag-chip button { display: grid; place-items: center; width: var(--yg-control-compact); height: var(--yg-control-compact); padding: 0; border: 0; background: none; color: var(--yg-muted); cursor: pointer; font: inherit; }
+.motion-tag-chip button { display: grid; place-items: center; width: var(--yg-control-regular); height: var(--yg-control-regular); padding: 0; border: 0; background: none; color: var(--yg-muted); cursor: pointer; font: inherit; }
 .motion-scrubber-bar { position: relative; height: 36px; overflow: hidden; border-radius: var(--yg-radius-control); background: var(--yg-field); cursor: pointer; touch-action: none; user-select: none; }
 .motion-scrubber-fill, .motion-scrubber-ticks, .motion-scrubber-handle { position: absolute; pointer-events: none; }
 .motion-scrubber-fill { inset-block: 0; inset-inline-start: 0; inline-size: var(--scrub-progress); border-radius: inherit; background: color-mix(in srgb, var(--yg-text) 14%, transparent); }

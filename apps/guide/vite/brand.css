@@ -103,7 +103,7 @@
     background: var(--yg-z-recessed);
   }
   .brand-principle-title {
-    font: var(--yg-font-compact);
+    font: var(--yg-font-label);
     font-weight: 500;
     color: var(--yg-text);
   }

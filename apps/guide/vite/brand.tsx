@@ -430,7 +430,7 @@ function BrandCulturesBand() {
           03 / LIVING CULTURES · 12 FORMS × 8 PIGMENTS × 12 PROPS
         </span>
         <Inline gap={8} align="center">
-          <Button size="compact" emphasis="soft" onClick={triggerDoneFirework}>
+          <Button emphasis="soft" onClick={triggerDoneFirework}>
             <KineticGlyph variant="asterisk" size={11} tone="brand" />
             Firework burst
           </Button>
@@ -471,7 +471,6 @@ function BrandCulturesBand() {
 
         <Inline gap={6} align="center" className="brand-prop-picker">
           <Button
-            size="compact"
             emphasis={cultureProp === "auto" ? "filled" : "soft"}
             onClick={() => selectPropMood("auto")}
           >
@@ -480,7 +479,6 @@ function BrandCulturesBand() {
           {LIVING_CULTURE_PROPS.map((propId) => (
             <Button
               key={propId}
-              size="compact"
               emphasis={cultureProp === propId ? "filled" : "soft"}
               onClick={() => selectPropMood(propId)}
             >
@@ -613,10 +611,10 @@ export function BrandPage() {
           </Stack>
 
           <ButtonGroup label="Explore Yogurt">
-            <Link href="/tokens" emphasis="soft" size="regular">
+            <Link href="/tokens" emphasis="soft">
               Explore the design system
             </Link>
-            <Link href="/components" emphasis="filled" tone="brand" size="regular">
+            <Link href="/components" emphasis="filled" tone="brand">
               Browse components
             </Link>
           </ButtonGroup>
@@ -779,7 +777,6 @@ export function BrandPage() {
                     <Text variant="help">{detail}</Text>
                     <Inline>
                       <Button
-                        size="compact"
                         emphasis={selected ? "soft" : "quiet"}
                         onClick={() => toggleServiceFocus(project)}
                       >

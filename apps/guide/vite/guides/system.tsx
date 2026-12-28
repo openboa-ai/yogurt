@@ -738,7 +738,7 @@ export function SystemGuide() {
           }))}
         />
         <Inline gap={16}>
-          <Link href="/components/button">Control sizes and corners</Link>
+          <Link href="/components/button">Control height and corners</Link>
           <Link href="/components/disclosure-row">Surface motion</Link>
         </Inline>
       </GuideSection>
@@ -758,9 +758,8 @@ export function SystemGuide() {
       </GuideSection>
       <GuideSection id="controls" title="Controls">
         <Text>
-          Use regular ({tokens.control.regular} px) for forms and main actions. Use compact (
-          {tokens.control.compact} px) in a toolbar or table row. Match buttons and fields in the
-          same row across devices.
+          Fields and actions share a {tokens.control.regular} px minimum height in forms, toolbars
+          and tables. Wrap the row when it runs out of room. Allow larger text to grow the control.
         </Text>
         <Text>
           Keep the field label visible as someone types. Use Select for a short fixed list, Checkbox

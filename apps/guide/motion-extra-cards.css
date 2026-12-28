@@ -1,7 +1,7 @@
 @property --reading-left { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --reading-right { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @layer yg.patterns {
-:where(.extra-deck, .extra-pages, .extra-reading, .extra-text, .extra-note, .extra-pass) { display: grid; gap: var(--yg-gap-panel); width: min(100%, var(--boa-container-compact)); }
+:where(.extra-deck, .extra-pages, .extra-reading, .extra-text, .extra-note, .extra-pass) { display: grid; gap: var(--yg-gap-panel); width: min(100%, var(--boa-container-small)); }
 :where(.extra-deck, .extra-pages, .extra-reading, .extra-text, .extra-note, .extra-pass, .extra-ticket) button, button.extra-ticket { font: inherit; cursor: pointer; }
 .extra-actions { display: flex; flex-wrap: wrap; gap: var(--yg-gap-peer); }
 .extra-deck-sheet, .extra-page, .extra-note, .extra-pass, .extra-check-card, .extra-ticket { border: 0; border-radius: var(--yg-radius-panel); background: var(--yg-canvas); padding: var(--yg-inset-panel); }
@@ -20,7 +20,7 @@
 .extra-reading li[data-current="true"] { opacity: 1; font-weight: 700; }
 .extra-note { background: var(--yg-field); }
 .extra-word { display: inline-block; }
-.extra-check-card { display: flex; align-items: center; gap: var(--yg-gap-peer); cursor: pointer; width: min(100%, var(--boa-container-compact)); }
+.extra-check-card { display: flex; align-items: center; gap: var(--yg-gap-peer); cursor: pointer; width: min(100%, var(--boa-container-small)); }
 .extra-check-card[data-done="true"] { background: var(--yg-field); }
 .extra-check-card span { display: grid; gap: var(--yg-gap-tight); }
 @media (prefers-reduced-motion: no-preference) {

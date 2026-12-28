@@ -233,7 +233,7 @@ export function MotionComparison({
           title="Segmented control"
           instruction="Switch views quickly, or replay the same sequence in both."
           action={
-            <Button emphasis="soft" size="compact" onClick={() => setReplay((count) => count + 1)}>
+            <Button emphasis="soft" onClick={() => setReplay((count) => count + 1)}>
               Replay a quick reversal
             </Button>
           }

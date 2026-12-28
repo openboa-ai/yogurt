@@ -60,11 +60,11 @@ export function installSnippet(entry: CatalogEntry, preview?: string): string {
   return `import "@openboa/yogurt/${style}.css";\nimport { ${symbol} } from "@openboa/yogurt/${entry.id}";`;
 }
 
-const compactPreviews = new Set(specimenLayout.compact);
+const intrinsicPreviews = new Set(specimenLayout.intrinsic);
 const widePreviews = new Set(specimenLayout.wide);
 const wideFamilies = new Set(specimenLayout.wideFamilies);
 export function previewLayout(entry: { id: string; family: string }) {
-  if (compactPreviews.has(entry.id)) return "compact";
+  if (intrinsicPreviews.has(entry.id)) return "intrinsic";
   if (wideFamilies.has(entry.family) || widePreviews.has(entry.id)) return "wide";
   return "field";
 }

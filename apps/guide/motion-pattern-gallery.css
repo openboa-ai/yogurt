@@ -298,7 +298,7 @@
 .motion-focus-inbox li strong { font-size: var(--boa-size-body); font-weight: 600; }
 .motion-focus-inbox li > span:nth-child(2) > span { color: var(--yg-muted); font: var(--yg-font-meta); }
 .motion-context-icon, .motion-focus-symbol {
-  display: grid; place-items: center; flex: none; inline-size: var(--yg-control-compact); block-size: var(--yg-control-compact);
+  display: grid; place-items: center; flex: none; inline-size: var(--boa-space-32); block-size: var(--boa-space-32);
   border-radius: 50%; background: var(--yg-field); color: var(--yg-inverse);
 }
 .motion-focus-bar {

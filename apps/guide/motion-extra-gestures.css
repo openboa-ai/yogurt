@@ -32,7 +32,7 @@
 .extra-card strong { overflow-wrap: anywhere; }
 .extra-gesture :is(button, input, summary):focus-visible { outline: var(--boa-stroke-focus) solid var(--yg-inverse); outline-offset: 3px; }
 
-.extra-gesture { width: min(100%, var(--boa-container-compact)); gap: var(--boa-space-12); }
+.extra-gesture { width: min(100%, var(--boa-container-small)); gap: var(--boa-space-12); }
 .extra-gesture > label, .extra-gesture > span { font: var(--yg-font-action); }
 .extra-gesture input[type="range"] { min-block-size: var(--yg-control-regular); margin: 0; }
 .extra-date-choice { min-inline-size: 0; }

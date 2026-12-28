@@ -131,7 +131,7 @@ function MeterExample() {
             detail: (
               <>
                 <span>Review attachments</span>
-                <Button size="compact" emphasis="soft" status={cleanup} onClick={freeSpace}>
+                <Button emphasis="soft" status={cleanup} onClick={freeSpace}>
                   {cleanup === "pending"
                     ? "Freeing…"
                     : cleanup === "success"
@@ -156,15 +156,10 @@ function MeterExample() {
         ]}
       />
       <div className="motion-sample-actions">
-        <Button
-          size="compact"
-          emphasis="soft"
-          onClick={() => setUsed((value) => Math.min(100, value + 12))}
-        >
+        <Button emphasis="soft" onClick={() => setUsed((value) => Math.min(100, value + 12))}>
           Add files
         </Button>
         <Button
-          size="compact"
           emphasis="quiet"
           onClick={() => {
             clearTimeout(timer.current);
@@ -259,10 +254,10 @@ function ConversationExample() {
   return (
     <div className="motion-sample-stack">
       <div className="motion-sample-actions">
-        <Button size="compact" emphasis="soft" onClick={run} disabled={active}>
+        <Button emphasis="soft" onClick={run} disabled={active}>
           Stream a reply
         </Button>
-        <Button size="compact" emphasis="quiet" onClick={stop} disabled={!active}>
+        <Button emphasis="quiet" onClick={stop} disabled={!active}>
           Stop
         </Button>
       </div>
@@ -316,18 +311,13 @@ function StepExample({ agent }: { agent: boolean }) {
       </Text>
       <div className="motion-sample-actions">
         <Button
-          size="compact"
           emphasis="quiet"
           disabled={index === 0}
           onClick={() => setIndex((value) => value - 1)}
         >
           Back
         </Button>
-        <Button
-          size="compact"
-          emphasis="soft"
-          onClick={() => setIndex((value) => (value + 1) % steps.length)}
-        >
+        <Button emphasis="soft" onClick={() => setIndex((value) => (value + 1) % steps.length)}>
           {index === steps.length - 1 ? "Start over" : "Next step"}
         </Button>
       </div>
@@ -385,7 +375,6 @@ function TaskListExample() {
             {failed ? "Retry step" : "Complete step"}
           </Button>
           <Button
-            size="compact"
             emphasis="quiet"
             disabled={failed || active >= steps.length}
             onClick={() => setFailed(true)}
@@ -393,7 +382,6 @@ function TaskListExample() {
             Mark failed
           </Button>
           <Button
-            size="compact"
             emphasis="quiet"
             onClick={() => {
               setActive(0);
@@ -522,7 +510,7 @@ function SidebarExample() {
       <SidebarLayout
         label="Workspace navigation"
         width="min(212px, 56%)"
-        compactAt={0}
+        drawerAt={0}
         collapsed={collapsed}
         onCollapsedChange={setCollapsed}
         navigation={
@@ -551,7 +539,6 @@ function SidebarExample() {
       >
         <div className="motion-sidebar-content">
           <Button
-            size="compact"
             emphasis="soft"
             aria-expanded={!collapsed}
             onClick={() => setCollapsed((value) => !value)}
@@ -581,7 +568,7 @@ function FeedbackExample({ kind }: { kind: "otp" | "hold" | "metric" }) {
           value={24 + count}
           delta={count === 0 ? 0.042 : 0.042 + count * 0.015}
         />
-        <Button emphasis="soft" size="compact" onClick={confirm}>
+        <Button emphasis="soft" onClick={confirm}>
           Review a record
         </Button>
       </div>
@@ -718,7 +705,7 @@ const demos: { title: string; id: string; items: Demo[] }[] = [
         id: "activity-island",
         title: "Expandable activity",
         body: (
-          <ActivityIsland compact label="Activity" summary="2 updates">
+          <ActivityIsland label="Activity" summary="2 updates">
             <Text>Draft ready · Review requested</Text>
           </ActivityIsland>
         ),
@@ -849,7 +836,6 @@ export function Gallery({ guideAppearance }: { guideAppearance?: "light" | "dark
             <Button
               className="motion-index-toggle"
               emphasis="quiet"
-              size="compact"
               type="button"
               aria-expanded={indexOpen}
               aria-controls="pattern-directory"

@@ -97,7 +97,6 @@ function CatalogStandaloneHeader({
       <nav className="catalog-top" aria-label="Yogurt guide">
         <Button
           emphasis="quiet"
-          size="compact"
           aria-current={id !== "brand" ? "page" : undefined}
           onClick={() => onGo("button")}
         >
@@ -105,7 +104,6 @@ function CatalogStandaloneHeader({
         </Button>
         <Button
           emphasis="quiet"
-          size="compact"
           aria-current={id === "brand" ? "page" : undefined}
           onClick={() => onGo("brand")}
         >
@@ -193,7 +191,6 @@ function CatalogSidebar({
       <div className="catalog-search">
         <SearchField
           label="Find a component"
-          size="compact"
           placeholder="Name or task"
           value={search}
           onValueChange={onSearchChange}
@@ -445,7 +442,7 @@ function CatalogEntryDetail({
           {replacedBy && <CatalogDeprecationNotice replacedBy={replacedBy} onGo={onGo} />}
           <Inline className="preview-tools" justify="between">
             <Heading level={2}>Preview</Heading>
-            <Button emphasis="soft" size="compact" aria-expanded={showCode} onClick={onToggleCode}>
+            <Button emphasis="soft" aria-expanded={showCode} onClick={onToggleCode}>
               Use in a project
               <Icon name={showCode ? "down" : "next"} />
             </Button>

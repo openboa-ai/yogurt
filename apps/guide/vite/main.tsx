@@ -400,7 +400,6 @@ function Guide() {
             <Inline gap={6} wrap={false} align="center" className="guide-global-controls">
               <Button
                 emphasis="soft"
-                size="compact"
                 className="guide-kbd-button"
                 aria-label="Search guide"
                 onClick={() => setSearchOpen(true)}
@@ -408,7 +407,6 @@ function Guide() {
                 ⌘K
               </Button>
               <IconButton
-                size="compact"
                 icon={appearance === "dark" ? "sun" : "moon"}
                 label={appearance === "dark" ? "Use light appearance" : "Use dark appearance"}
                 onClick={toggleAppearance}
@@ -436,7 +434,6 @@ function Guide() {
             label="Search components, patterns and guides"
             placeholder="Search components, patterns, tokens…"
             hiddenLabel
-            size="compact"
             value={searchQuery}
             onValueChange={setSearchQuery}
           />

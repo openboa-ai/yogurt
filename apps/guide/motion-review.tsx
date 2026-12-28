@@ -24,11 +24,7 @@ function MotionReview() {
           <section className="agent-motion-comparison" aria-label="Compare at 24 px">
             <div className="agent-motion-comparison-heading">
               <Text>Compare at 24 px</Text>
-              <Button
-                size="compact"
-                emphasis="soft"
-                onClick={() => setReplay((value) => value + 1)}
-              >
+              <Button emphasis="soft" onClick={() => setReplay((value) => value + 1)}>
                 Replay comparison
               </Button>
             </div>

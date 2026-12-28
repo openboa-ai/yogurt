@@ -386,7 +386,7 @@ export function TemplateFamily({
             options={family.recipes.map((item) => ({ id: item.id, label: item.title }))}
             onValueChange={setSelected}
           />
-          <Button emphasis="quiet" size="compact" onClick={() => setReset((value) => value + 1)}>
+          <Button emphasis="quiet" onClick={() => setReset((value) => value + 1)}>
             Reset preview
           </Button>
         </div>

@@ -114,7 +114,7 @@ function BlockPatternView({
         <div className="template-preview">
           <Inline className="template-preview-heading">
             <Heading level={2}>Sample preview</Heading>
-            <Button emphasis="quiet" size="compact" onClick={onReset}>
+            <Button emphasis="quiet" onClick={onReset}>
               <Icon name="refresh" size={14} />
               Reset preview
             </Button>
@@ -189,7 +189,7 @@ export function Templates({ id = "", appearance }: { id?: string; appearance: "l
         label="Pattern directory"
         variant="flat"
         width="13rem"
-        compactAt={810}
+        drawerAt={810}
         navigation={
           <SidebarContent label="Pattern directory">
             <SidebarGroup label="Patterns">
@@ -226,11 +226,7 @@ export function Templates({ id = "", appearance }: { id?: string; appearance: "l
                 <SidebarTrigger label="Browse patterns" />
                 <Heading level={2}>Sample preview</Heading>
               </Inline>
-              <Button
-                emphasis="quiet"
-                size="compact"
-                onClick={() => setReset((value) => value + 1)}
-              >
+              <Button emphasis="quiet" onClick={() => setReset((value) => value + 1)}>
                 Reset preview
               </Button>
             </Inline>

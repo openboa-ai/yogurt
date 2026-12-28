@@ -39,7 +39,7 @@
 
   .studio-rail-footer { inline-size: 100%; }
   .studio-rail-user {
-    font: var(--yg-font-compact);
+    font: var(--yg-font-label);
     font-weight: 500;
     color: var(--yg-text);
   }
@@ -178,8 +178,8 @@
   }
   .studio-split { justify-content: space-between; }
   .studio-toolbar .studio-fleet-trigger {
-    min-block-size: var(--yg-control-face-height);
-    block-size: var(--yg-control-face-height);
+    min-block-size: var(--yg-control-regular);
+    block-size: var(--yg-control-regular);
     padding-inline: var(--boa-space-10);
     box-shadow: none;
   }
