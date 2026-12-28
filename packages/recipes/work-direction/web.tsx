@@ -124,7 +124,7 @@ export function WorkDirection({
             </CausalShutter>
           </Stack>
           <div id={context}>
-            <Stack gap={6}>
+            <Stack>
               {stale ? (
                 <FieldError role="alert">
                   The original changed to revision {observed.revision}. Your draft is preserved.

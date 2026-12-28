@@ -252,7 +252,7 @@ function AccessForm({
               }
               actions={
                 item.role === "owner" ? undefined : (
-                  <Inline gap={6} wrap={false} className="yg-access-member-controls">
+                  <Inline wrap={false} className="yg-access-member-controls">
                     {onChangeRole && (
                       <Select
                         label={`Access for ${item.name}`}

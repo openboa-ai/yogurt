@@ -218,11 +218,6 @@ export function FormRecipe({ recipe }: { recipe: Recipe }) {
             options={options("System", "Light", "Dark")}
             defaultValue="System"
           />
-          <Y.Select
-            label="Density"
-            options={options("Regular", "Spacious")}
-            defaultValue="Regular"
-          />
           <Y.Switch label="Show workspace hints" defaultChecked />
         </Y.Stack>
       );

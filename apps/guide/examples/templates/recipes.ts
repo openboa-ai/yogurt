@@ -57,7 +57,7 @@ export const recipeFamilies = [
     [
       "preferences",
       "Display preferences",
-      "Keep appearance and density choices near their preview.",
+      "Set the display theme and choose whether to show workspace hints.",
       "select",
       "switch",
     ],
@@ -287,8 +287,8 @@ export const recipeFamilies = [
   family("foundations", "Foundations & navigation", [
     [
       "appearance",
-      "Appearance & density",
-      "Compare a single composition across supported surface and density options.",
+      "Appearance and actions",
+      "Preview a task in light or dark mode and inspect its action code.",
       "card",
       "switch",
       "button",

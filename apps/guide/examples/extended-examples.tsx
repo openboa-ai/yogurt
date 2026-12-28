@@ -80,22 +80,6 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
 
   switch (id) {
     case "card":
-      if (variation) {
-        return (
-          <Y.Stack gap={8}>
-            {(["regular", "spacious"] as const).map((density) => (
-              <Y.Card
-                key={density}
-                density={density}
-                title={(density[0]?.toUpperCase() ?? "") + density.slice(1)}
-                description="Weekly review"
-              >
-                {samples.card.body}
-              </Y.Card>
-            ))}
-          </Y.Stack>
-        );
-      }
       return <EditViewCard />;
     case "grid-list":
       return (
@@ -397,7 +381,7 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
       );
     case "metric-card":
       return (
-        <Y.Grid gap={8}>
+        <Y.Grid>
           <Y.MetricCard
             label="Net balance"
             value={142850.5}
@@ -500,7 +484,7 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
     case "activity-island":
       return (
         <Y.ActivityIsland label="Live run" summary="2 active" tone="brand" pulse>
-          <Y.Stack gap={6}>
+          <Y.Stack>
             <Y.Text variant="help">Kai is preparing the Q4 operating brief.</Y.Text>
             <Y.Status tone="success">All checks green</Y.Status>
           </Y.Stack>

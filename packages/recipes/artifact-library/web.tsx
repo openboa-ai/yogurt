@@ -102,7 +102,6 @@ export function ArtifactLibrary({
   return (
     <Card
       title={title}
-      density="regular"
       className="yg-artifact-library"
       headerAction={
         onAdd && (

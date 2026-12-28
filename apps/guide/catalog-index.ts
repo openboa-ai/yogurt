@@ -73,7 +73,6 @@ export const previewName = (id: string) =>
 
 export const variants = new Set([
   "button",
-  "card",
   "icon-button",
   "stack",
   "inline",

@@ -1229,6 +1229,7 @@ function NavigationOverlayExample({ id, variation }: { id: string; variation: bo
   const [choice, setChoice] = useState("sourdough");
   const [count, setCount] = useState(1);
   const [note, setNote] = useState("");
+  const [filter, setFilter] = useState("all");
   const mode = {
     options: projects,
     label: samples["segmented-control"].label,
@@ -1262,12 +1263,12 @@ function NavigationOverlayExample({ id, variation }: { id: string; variation: bo
           </MatrixRow>
           <MatrixRow label="Disabled item">
             <Y.SegmentedControl
-              label="Density mode"
-              value="regular"
-              onValueChange={() => undefined}
+              label="Project filter"
+              value={filter}
+              onValueChange={setFilter}
               options={[
                 { id: "recent", label: "Recent" },
-                { id: "regular", label: "Regular" },
+                { id: "all", label: "All" },
                 { id: "archived", label: "Archived", disabled: true },
               ]}
             />

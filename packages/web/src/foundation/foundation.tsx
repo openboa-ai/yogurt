@@ -13,7 +13,6 @@ import { ICON_PATHS, type IconName } from "./icons.js";
 export type { IconName };
 
 export type Appearance = "auto" | "light" | "dark";
-export type Density = "default" | "comfortable" | "regular" | "spacious";
 export type Contrast = "standard" | "high";
 export type MarketConvention = "western" | "kr";
 export type Tone = "neutral" | "brand" | "success" | "warning" | "danger" | "accent";
@@ -55,23 +54,14 @@ export {
   springPreset,
 } from "./spring-motion.js";
 
-function normalizeDensity(density?: Density): "default" | "comfortable" | undefined {
-  if (!density) return undefined;
-  if (density === "regular") return "default";
-  if (density === "spacious") return "comfortable";
-  return density;
-}
-
 export function Yogurt({
   appearance = "auto",
-  density = "default",
   contrast = "standard",
   marketConvention = "western",
   className,
   ...props
 }: Box & {
   appearance?: Appearance;
-  density?: Density;
   contrast?: Contrast;
   marketConvention?: MarketConvention;
 }) {
@@ -80,7 +70,6 @@ export function Yogurt({
       {...props}
       className={cx("yg-root", className)}
       data-appearance={appearance}
-      data-density={normalizeDensity(density)}
       data-contrast={contrast === "high" ? "high" : undefined}
       data-market-convention={marketConvention !== "western" ? marketConvention : undefined}
     />
@@ -181,25 +170,16 @@ export function Grid({ gap, className, style, ...props }: Layout) {
 }
 
 export function Surface({
-  density = "default",
   variant,
   elevation,
   className,
   ...props
 }: Box & {
-  density?: Density;
   variant?: "surface" | "raised" | "canvas" | "outlined" | "recessed" | "groove";
   elevation?: SurfaceElevation;
 }) {
   const resolvedVariant = elevation ?? (variant === "surface" ? "raised" : (variant ?? "raised"));
-  return (
-    <div
-      {...props}
-      className={cx("yg-surface", className)}
-      data-density={normalizeDensity(density)}
-      data-variant={resolvedVariant}
-    />
-  );
+  return <div {...props} className={cx("yg-surface", className)} data-variant={resolvedVariant} />;
 }
 
 export function Divider({

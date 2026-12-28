@@ -129,7 +129,7 @@ export function OperationsLibrary({
   }
   return (
     <Card className="yg-operations-library">
-      <Stack gap={6}>
+      <Stack>
         <div className="yg-operations-toolbar">
           <ListHeader
             title="Operations"

@@ -33,10 +33,6 @@ const composeAppearanceOptions = [
   { id: "light", label: "Light" },
   { id: "dark", label: "Dark" },
 ] as const;
-const composeDensityOptions = [
-  { id: "regular", label: "Regular" },
-  { id: "spacious", label: "Spacious" },
-] as const;
 const composeShapeOptions = [
   { id: "rounded", label: "Rounded" },
   { id: "pill", label: "Pill" },
@@ -113,7 +109,6 @@ export function ChartStudy() {
 
 export function TypeStudy() {
   const [view, setView] = useState("documentation");
-  const [density, setDensity] = useState("regular");
   const [measure, setMeasure] = useState("standard");
   return (
     <Stack gap={24} className="template-study">
@@ -125,12 +120,6 @@ export function TypeStudy() {
           onValueChange={setView}
         />
         <Select
-          label="Rhythm"
-          options={choices(["Regular", "Spacious"])}
-          value={density}
-          onValueChange={setDensity}
-        />
-        <Select
           label="Reading measure"
           options={choices(["Narrow", "Standard", "Wide"])}
           value={measure}
@@ -139,7 +128,7 @@ export function TypeStudy() {
       </Inline>
       <CausalShutter triggerKey={view} mode="dither">
         <div className="yg-post template-prose" data-measure={measure}>
-          <Stack gap={density === "spacious" ? 24 : 16}>
+          <Stack>
             {view === "work-log" ? (
               <>
                 <Heading>Release activity</Heading>
@@ -198,7 +187,6 @@ export function TypeStudy() {
 export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "dark" }) {
   const [task, setTask] = useState<(typeof composeTaskOptions)[number]["id"]>("review");
   const [appearance, setAppearance] = useState<Appearance>(guideAppearance);
-  const [density, setDensity] = useState<"regular" | "spacious">("regular");
   const [shape, setShape] = useState<"rounded" | "pill">("rounded");
   const [tone, setTone] = useState<"neutral" | "brand">("neutral");
   const [savedEnabled, setSavedEnabled] = useState(true);
@@ -268,9 +256,9 @@ export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "
     `export function ${current.component}(props: Props) {`,
     "  return (",
     `    <Yogurt appearance="${appearance}">`,
-    `      <Card title=${JSON.stringify(current.title)} density="${density}"`,
+    `      <Card title=${JSON.stringify(current.title)}`,
     `        description=${JSON.stringify(current.description)}>`,
-    "        <Stack gap={12}>",
+    "        <Stack>",
     ...current.content,
     "          <CausalShutter triggerKey={props.status}>",
     "            <Status>{props.status}</Status>",
@@ -312,15 +300,6 @@ export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "
           }}
         />
         <Select
-          label="Density"
-          options={[...composeDensityOptions]}
-          value={density}
-          onValueChange={(next) => {
-            const matched = pickOptionId(composeDensityOptions, next);
-            if (matched) setDensity(matched);
-          }}
-        />
-        <Select
           label="Action shape"
           options={[...composeShapeOptions]}
           value={shape}
@@ -340,8 +319,8 @@ export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "
         />
       </Inline>
       <Yogurt appearance={appearance} className="template-composition-canvas">
-        <Card title={current.title} description={current.description} density={density}>
-          <Stack gap={12}>
+        <Card title={current.title} description={current.description}>
+          <Stack>
             {task === "settings" && (
               <Switch
                 label="Review reminders"
