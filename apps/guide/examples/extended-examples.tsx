@@ -320,6 +320,7 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
           >
             Weekly review
           </Y.ContextMenu>
+          <Y.Text variant="help">Right-click, press and hold, or use Shift + F10.</Y.Text>
           {note}
         </Y.Stack>
       );

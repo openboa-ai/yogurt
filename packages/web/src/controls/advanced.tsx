@@ -181,7 +181,23 @@ export function ContextMenu({
 }: CommandProps & { children: ReactNode }) {
   return (
     <Menu loop>
-      <MenuContextTrigger className="yg-context-target" tabIndex={0} aria-label={label}>
+      <MenuContextTrigger
+        className="yg-context-target"
+        tabIndex={0}
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-keyshortcuts="Shift+F10"
+        onKeyDown={(event) => {
+          if (event.target !== event.currentTarget || event.defaultPrevented || event.repeat)
+            return;
+          if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10")) return;
+          // Route keyboard invocation through the SDK's existing anchored context menu.
+          event.preventDefault();
+          event.currentTarget.dispatchEvent(
+            new MouseEvent("contextmenu", { bubbles: true, cancelable: true }),
+          );
+        }}
+      >
         {children}
       </MenuContextTrigger>
       <MenuContent
@@ -291,7 +307,6 @@ export function Command({
         <Icon name="search" size={14} />
         <CommandInput
           ref={input}
-          autoFocus={!inline}
           aria-label="Find a command"
           placeholder={inline ? "Type a command" : "Find a command"}
           onKeyDown={(event) => {
@@ -381,10 +396,16 @@ export function Command({
 
   return (
     <>
-      <Button emphasis="soft" onClick={start}>
+      <Button ref={trigger} emphasis="soft" aria-haspopup="dialog" onClick={start}>
         {label}
       </Button>
-      <Dialog open={open} onOpenChange={setOpen} title={title}>
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        title={title}
+        initialFocus={() => input.current}
+        finalFocus={() => trigger.current}
+      >
         {panel}
       </Dialog>
     </>

@@ -181,12 +181,18 @@
   }
   .yg-voice[data-state=recording] .yg-voice-state { color: var(--yg-danger); }
   .yg-workspace-bar { justify-content: space-between; }
-  .yg-access-invite > .yg-field:first-child {
-    flex: 1 1 12rem;
+  .yg-access-invite {
+    container: invitation / inline-size;
   }
+  .yg-access-invite > .yg-field:first-child { flex: 1 1 12rem; }
   .yg-access-invite > .yg-field:has(.yg-access-role-select) {
     flex: 0 1 7.75rem;
     max-inline-size: 100%;
+  }
+  @container invitation (width < 26rem) {
+    .yg-access-invite > .yg-field:first-child { flex-basis: 100%; }
+    .yg-access-invite > .yg-field:has(.yg-access-role-select) { flex-grow: 1; }
+    .yg-access-invite .yg-access-role-select { inline-size: 100%; }
   }
   .yg-access-role-select {
     inline-size: min(100%, 7.75rem);

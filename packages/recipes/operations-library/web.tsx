@@ -144,7 +144,7 @@ export function OperationsLibrary({
           />
           <FilterBar
             label="Search operations"
-            placeholder="Search routines, skills, or connections..."
+            placeholder="Search operations"
             hiddenLabel
             size="compact"
             query={query}

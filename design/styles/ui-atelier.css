@@ -287,8 +287,15 @@
     max-inline-size: 100%;
   }
   .yg-coordinate-rail[data-full] {
+    container: coordinate / inline-size;
     display: flex;
     inline-size: 100%;
+  }
+  /* Keep the six presence states in balanced rows, including with larger type. */
+  @container coordinate (width < 22.5rem) {
+    .yg-coordinate-rail:has(> button:nth-of-type(6):last-of-type) > .yg-coordinate-rail-item {
+      flex-basis: max(33%, 4rem);
+    }
   }
   .yg-field > .yg-coordinate-rail:not([data-full]) {
     justify-self: start;

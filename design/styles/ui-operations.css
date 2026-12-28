@@ -78,7 +78,7 @@
   }
 
   .yg-operations-toolbar > .yg-filter {
-    flex: 1 1 12rem;
+    flex: 1 1 18rem;
     max-inline-size: min(100%, 20rem);
   }
   .yg-operations-toolbar input:placeholder-shown { text-overflow: ellipsis; }

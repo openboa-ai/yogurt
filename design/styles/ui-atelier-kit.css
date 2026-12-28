@@ -67,6 +67,7 @@
 
   /* FreeCultureTray — uncaged borderless recessed matte tray (ZERO cell boxes) */
   .yg-culture-tray {
+    container: cultures / inline-size;
     display: grid;
     gap: var(--yg-gap-panel);
     min-inline-size: 0;
@@ -76,8 +77,8 @@
     flex-wrap: wrap;
     justify-content: space-evenly;
     align-items: center;
-    gap: var(--yg-gap-control);
-    padding: var(--yg-inset-panel);
+    gap: var(--yg-gap-tight);
+    padding: var(--yg-inset-compact);
     border: 0;
     border-radius: var(--yg-radius-control);
     background: var(--yg-z-recessed);
@@ -87,6 +88,11 @@
     background: transparent;
     padding: var(--boa-space-8) 0;
   }
+  @container cultures (width < 360px) {
+    .yg-culture-tray-stage:has(> :nth-child(6):last-child) > .yg-culture-slot {
+      flex: 1 0 calc(33% - var(--yg-gap-tight));
+    }
+  }
   .yg-culture-slot {
     position: relative;
     max-inline-size: 100%;
@@ -94,7 +100,9 @@
     display: grid;
     justify-items: center;
     gap: var(--boa-space-4);
-    padding: var(--boa-space-2);
+    padding: 0;
+    min-block-size: var(--yg-control-regular);
+    align-content: center;
     border: 0;
     border-radius: var(--yg-radius-control);
     background: transparent;
@@ -104,7 +112,7 @@
   .yg-culture-ring {
     display: grid;
     place-items: center;
-    padding: var(--boa-space-6);
+    padding: var(--yg-gap-control);
     border-radius: 50%;
     background: transparent;
   }

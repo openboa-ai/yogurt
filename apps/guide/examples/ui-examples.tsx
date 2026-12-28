@@ -149,7 +149,8 @@ function DraftEditExample() {
           <Y.Text role="status">{status}</Y.Text>
           <Y.CausalShutter triggerKey={Number(applied)}>
             <Y.Heading level={3}>
-              {!applied && <del className="draft-cut">A quick reminder about</del>} Friday’s demo
+              {!applied && <del className="draft-cut">A quick reminder about</del>}
+              <span>Friday’s demo</span>
             </Y.Heading>
           </Y.CausalShutter>
         </Y.Stack>
@@ -769,7 +770,7 @@ function TranscriptExample() {
   }));
   return (
     <Y.Stack>
-      <Y.Transcript label="Review thread" revision={count}>
+      <Y.Transcript label="Review thread" revision={count} readingAnchor="when-away">
         {replies.map((entry) => (
           <Y.Message
             key={entry.id}

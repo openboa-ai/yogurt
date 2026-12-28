@@ -14,6 +14,7 @@
    * 2. AgentRelay — Inline Borderless Daisy-Chain Handoff Filaments
    * --------------------------------------------------------------------- */
   .yg-agent-relay {
+    container: relay / inline-size;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -27,6 +28,8 @@
     min-inline-size: 0;
   }
   .yg-relay-node {
+    min-inline-size: 0;
+    max-inline-size: 100%;
     display: inline-flex;
     align-items: center;
     gap: var(--boa-space-8);
@@ -38,6 +41,7 @@
     text-align: start;
   }
   .yg-relay-node-btn {
+    min-block-size: var(--yg-control-regular);
     cursor: pointer;
   }
   @media (hover: hover) {
@@ -55,7 +59,7 @@
     font: var(--yg-font-action);
     font-weight: 560;
     color: var(--yg-text);
-    white-space: nowrap;
+    overflow-wrap: break-word;
   }
   .yg-relay-node-cap {
     font-family: var(--boa-font-mono);
@@ -64,7 +68,7 @@
     letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--yg-text-subtle);
-    white-space: nowrap;
+    overflow-wrap: break-word;
   }
   .yg-relay-link {
     display: inline-flex;
@@ -77,12 +81,13 @@
     color: var(--yg-text);
   }
   .yg-relay-edge-cap {
+    min-inline-size: 0;
     font-family: var(--boa-font-family);
     font-size: 11px;
     line-height: 14px;
     letter-spacing: -0.005em;
     color: var(--yg-text-subtle);
-    white-space: nowrap;
+    overflow-wrap: break-word;
     padding-inline: var(--boa-space-4);
   }
   .yg-relay-link[data-active="true"] .yg-relay-edge-cap {
@@ -94,6 +99,32 @@
     overflow: visible;
   }
   .yg-relay-link:dir(rtl) .yg-relay-svg { transform: scaleX(-1); transform-origin: center; }
+  /* Stack the whole sequence before a link could start a new line on its own. */
+  @container relay (width < 34rem) {
+    .yg-relay-segment:not(:only-child) {
+      inline-size: 100%;
+      align-items: start;
+      flex-direction: column;
+      gap: var(--yg-gap-tight);
+    }
+    .yg-relay-link {
+      flex-direction: row;
+      gap: var(--yg-gap-panel);
+      max-inline-size: 100%;
+      min-inline-size: 0;
+      padding-inline-start: var(--yg-gap-inline);
+    }
+    .yg-relay-edge-cap { padding-inline: 0; }
+    .yg-relay-link .yg-relay-svg,
+    .yg-relay-link:dir(rtl) .yg-relay-svg {
+      order: -1;
+      flex: none;
+      inline-size: 26px;
+      block-size: 24px;
+      transform: rotate(90deg);
+    }
+    .yg-agent-relay[data-size="sm"] .yg-relay-link { padding-inline-start: 3px; }
+  }
   .yg-relay-filament {
     fill: none;
     stroke: currentColor;
@@ -227,7 +258,7 @@
   }
   .yg-agent-mesh[data-density="compact"] .yg-mesh-canvas {
     min-block-size: 356px;
-    padding: var(--boa-space-6) var(--boa-space-10);
+    padding-block: var(--boa-space-6);
   }
 
   .yg-mesh-stage {
@@ -555,7 +586,7 @@
     container-name: yg-graph;
   }
   .yg-stacked-links { display: none; }
-  @container yg-graph (width < 38rem) {
+  @container yg-graph (width < 41rem) {
     .yg-agent-mesh .yg-mesh-canvas,
     .yg-agent-mesh[data-density="compact"] .yg-mesh-canvas {
       display: block;

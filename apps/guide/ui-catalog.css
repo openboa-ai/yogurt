@@ -216,6 +216,16 @@ body {
 @container specimen-matrix (width < 28rem) {
   .specimen-matrix-row { grid-template-columns: minmax(0, 1fr); gap: var(--yg-gap-tight); }
 }
+.specimen[data-component="checkbox"] .specimen-matrix-cells:has(> :nth-child(4)) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+}
+@container specimen-matrix (width < 25rem) {
+  .specimen[data-component="switch"] .specimen-matrix-cells:has(> :nth-child(3)) {
+    display: grid;
+    gap: var(--yg-gap-tight);
+  }
+}
 .specimen[data-layout="compact"] .specimen-inner {
   inline-size: fit-content;
   max-inline-size: 100%;
@@ -237,7 +247,7 @@ body {
   .draft-review { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
   .draft-review > .yg-button { grid-column: 2; justify-self: start; }
 }
-.draft-cut { color: var(--yg-muted); font-weight: 400; }
+.draft-cut { display: block; color: var(--yg-muted); font: var(--yg-font-help); }
 .sample-response {
   color: var(--yg-muted);
   font: var(--yg-font-help);
@@ -453,6 +463,33 @@ body {
   border-radius: var(--yg-radius-panel);
 }
 
+.agent-motion-example { container: agent-motion / inline-size; }
+.specimen[data-component="kinetic-glyph"] { container: glyph / inline-size; }
+.agent-motion-choices,
+.glyph-choices {
+  display: grid;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--yg-gap-control);
+}
+.agent-motion-choices > .yg-button,
+.glyph-choices > .yg-button { padding-inline: var(--yg-gap-control); }
+@container glyph (width < 24rem) {
+  .glyph-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container agent-motion (width < 16rem) {
+  .agent-motion-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container agent-motion (width >= 27rem) {
+  .agent-motion-choices:first-child { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .agent-motion-choices:last-child { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+@container agent-motion (width >= 44rem) {
+  .agent-motion-choices:first-child { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+}
 .agent-motion-stage {
   display: flex;
   flex-wrap: wrap;
@@ -473,8 +510,8 @@ body {
   max-inline-size: 100%;
 }
 .agent-motion-tools > .yg-field {
-  flex: 0 1 13rem;
-  min-inline-size: min(10rem, 100%);
+  flex: 1 1 9rem;
+  min-inline-size: min(9rem, 100%);
   max-inline-size: 14rem;
 }
 .agent-motion-tools > .yg-button { flex: none; max-inline-size: 100%; }

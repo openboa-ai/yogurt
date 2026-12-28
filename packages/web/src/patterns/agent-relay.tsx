@@ -43,11 +43,7 @@ export function AgentRelay({
         return (
           <div key={step.id} className="yg-relay-segment">
             {idx > 0 && (
-              <div
-                className="yg-relay-link"
-                data-active={step.edgeActive ? "true" : "false"}
-                aria-hidden="true"
-              >
+              <div className="yg-relay-link" data-active={step.edgeActive ? "true" : "false"}>
                 {step.edgeLabel && <span className="yg-relay-edge-cap">{step.edgeLabel}</span>}
                 <svg
                   className="yg-relay-svg"

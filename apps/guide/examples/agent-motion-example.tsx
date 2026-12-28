@@ -60,7 +60,7 @@ export function AgentMotionExample({ both = false, variation = false }) {
   }
 
   return (
-    <Stack gap={16}>
+    <Stack gap={8} className="agent-motion-example">
       <div className="agent-motion-stage">
         {both ? (
           (
@@ -93,30 +93,32 @@ export function AgentMotionExample({ both = false, variation = false }) {
       </div>
       {!both && (
         <Stack gap={8}>
-          <Inline gap={6}>
+          <fieldset className="agent-motion-choices" aria-label="Form">
             {LIVING_CULTURE_FORMS.map((f) => (
               <Button
                 key={f}
                 size="compact"
                 emphasis={form === f ? "filled" : "quiet"}
+                aria-pressed={form === f}
                 onClick={() => setForm(f)}
               >
                 {f}
               </Button>
             ))}
-          </Inline>
-          <Inline gap={6}>
+          </fieldset>
+          <fieldset className="agent-motion-choices" aria-label="Color">
             {LIVING_CULTURE_PIGMENTS.map((p) => (
               <Button
                 key={p}
                 size="compact"
                 emphasis={pigment === p ? "filled" : "quiet"}
+                aria-pressed={pigment === p}
                 onClick={() => setPigment(p)}
               >
                 {p}
               </Button>
             ))}
-          </Inline>
+          </fieldset>
         </Stack>
       )}
       {both && (

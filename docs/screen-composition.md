@@ -45,7 +45,7 @@ Check the narrowest supported window with enlarged text. The change, its consequ
 
 ### Fit the space the component receives
 
-A narrow inspector can sit in a wide window. Wrap actions and metadata in reading order using the available inline size. Use a named container when the structure must change. Measure the visible selection again after a resize. Keep the selected value, keyboard focus and unsaved input on the same item.
+A narrow inspector can sit in a wide window. Wrap actions and metadata in reading order using the available inline size. Use a named container when the structure must change. Balance short sets of options across rows. Keep a handoff arrow and its label with the receiving agent. Measure the visible selection again after a resize. Keep the selected value, keyboard focus and unsaved input on the same item.
 
 Check the component in a 240 px panel, a 320 px panel at 200% text size and the full product. Inspect the long name, trailing action and recovery message. Only the content that needs two dimensions, such as a table or code sample, may scroll horizontally inside its own region. Keep the page and the surrounding actions in view.
 
@@ -57,7 +57,7 @@ Check the component in a 240 px panel, a 320 px panel at 200% text size and the 
 | Several alternatives | Use ButtonGroup for related actions and attach the group to the owning region. Use soft emphasis for a visible alternative and quiet emphasis for supporting actions. In an English confirm or edit group, put Cancel or Back before the filled commit. Preserve reading and focus order when the group wraps. Use initial safe focus for destructive confirmation. |
 | Navigation and field state | A Link changes destination, a Button invokes an action, and a toggle or selector represents a value. An icon-only action needs an accessible name. Offer visible access to functions that also have shortcuts or context-menu entries. |
 | Submission in a scrollable flow | Put commit actions after their inputs. Use BottomAction when the person would otherwise lose the action during scrolling. Check keyboard and focus behavior as well as the unobstructed final field. |
-| Small anchored choice or contextual action | Use a select or combobox to choose a value, ActionMenu for related commands and Popover for small associated content. Anchor to the trigger. Keep supplemental hover content available through focus and another path where needed. |
+| Small anchored choice or contextual action | Use a select or combobox to choose a value, ActionMenu for related commands and Popover for small associated content. Anchor to the trigger. When opening a command palette, focus its search field. Escape clears an active search first. Dismissing the palette returns focus to its trigger. Keep supplemental hover content available through focus and another path where needed. |
 | Blocking decision or substantial subtask | Use Dialog for a focused interruption and Sheet for temporary detail that needs more space. Restore focus on dismissal and preserve the parent task. Keep pending and observed results distinct and keep retry attached to its failure. |
 
 ## Desktop recipes

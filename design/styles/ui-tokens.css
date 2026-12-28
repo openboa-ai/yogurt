@@ -206,7 +206,8 @@
     --yg-button-compact-radius: var(--boa-radius-small);
     --yg-button-inline-inset: var(--boa-space-10);
     --yg-button-compact-inset: var(--boa-space-8);
-    --yg-button-face-inset: var(--boa-space-4);
+    --yg-button-face-inset: var(--boa-space-8);
+    --yg-button-compact-face-inset: var(--boa-space-6);
     --yg-selection-face-inset: var(--boa-space-6);
     --yg-control-compact: var(--boa-control-compact);
     --yg-control-regular: var(--boa-control-regular);

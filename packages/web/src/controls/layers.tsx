@@ -476,6 +476,8 @@ export interface DialogProps {
   title: string;
   children: ReactNode;
   description?: string;
+  initialFocus?: () => HTMLElement | null;
+  finalFocus?: () => HTMLElement | null;
 }
 
 function Modal({
@@ -483,6 +485,8 @@ function Modal({
   onOpenChange,
   title,
   description,
+  initialFocus,
+  finalFocus,
   children,
   sheet,
   side,
@@ -507,6 +511,8 @@ function Modal({
   return (
     <SDKDialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        initialFocus={initialFocus}
+        finalFocus={finalFocus}
         keepMounted
         inline
         render={

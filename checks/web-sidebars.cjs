@@ -33,15 +33,21 @@ const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/compon
         .getAttribute("aria-current"),
       "page",
     );
-    assert.equal(await root.getByRole("button", { name: "Review queue" }).count(), 0);
+    assert.equal(await panel.getByRole("button", { name: "Review queue", exact: true }).count(), 0);
     await root.getByRole("button", { name: "Work" }).click();
     assert.equal(await layout.getAttribute("data-panel"), "full");
-    await root.getByRole("button", { name: "Review queue" }).click();
+    await panel.getByRole("button", { name: "Review queue", exact: true }).click();
     await root.getByRole("heading", { name: "Review queue", exact: true }).waitFor();
     assert.equal(
-      await root.getByRole("button", { name: "Review queue" }).getAttribute("aria-current"),
+      await panel
+        .getByRole("button", { name: "Review queue", exact: true })
+        .getAttribute("aria-current"),
       "page",
     );
+    await main.getByRole("button", { name: "Return to overview" }).click();
+    await main.getByRole("heading", { name: "Overview", exact: true }).waitFor();
+    await main.getByRole("button", { name: "Open review queue" }).click();
+    await main.getByRole("heading", { name: "Review queue", exact: true }).waitFor();
     await root.getByText("End", { exact: true }).click();
     const panelBounds = await panel.boundingBox();
     const mainBounds = await main.boundingBox();

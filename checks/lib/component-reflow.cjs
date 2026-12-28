@@ -80,9 +80,24 @@ async function checkReflow(browser, url, catalog) {
     }
     assert.deepEqual(failures, []);
     await page.evaluate(() => {
+      document.documentElement.style.fontSize = "100%";
+      document.documentElement.style.setProperty("--panel", "296px");
       location.hash = "free-culture-tray";
     });
     const rail = page.locator('.specimen[data-component="free-culture-tray"] .yg-coordinate-rail');
+    await rail.waitFor();
+    for (const selector of [".yg-coordinate-rail-item", ".yg-culture-slot"]) {
+      const rows = await page
+        .locator(`.specimen[data-component="free-culture-tray"] ${selector}`)
+        .evaluateAll((items) => {
+          const positions = items.map((item) => Math.round(item.getBoundingClientRect().top));
+          return [...new Set(positions)].map((y) => positions.filter((v) => v === y).length);
+        });
+      assert.deepEqual(rows, [3, 3], selector);
+    }
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
     const choice = rail.getByRole("radio").last();
     await choice.click();
     await choice.focus();

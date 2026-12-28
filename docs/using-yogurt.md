@@ -215,7 +215,7 @@ Start with the default. Choose one height for the entire task row, including the
 | Form, dialog or main action | Omit `size` for `regular` | 44 px |
 | Table row or repeated toolbar | `size="compact"` | 32 px |
 
-`Button`, `IconButton`, action links, `TextField`, `SearchField`, `InputGroup` and `Combobox` share these two sizes. Set `controlSize` on `Select`. An appearance, density or pointer change keeps the same height. Let long labels wrap and keep the entire target clickable. Use `emphasis` to show priority. Keep the default rounded shape unless the task calls for a pill.
+`Button`, `IconButton`, action links, `TextField`, `SearchField`, `InputGroup` and `Combobox` share these two sizes. Set `controlSize` on `Select`. An appearance, density or pointer change keeps the same height. For single-line buttons at default contrast, the visible fill is 28 px high on regular and 20 px on compact. Align controls by their centers and keep the full 44 or 32 px target clickable. Let long labels wrap. Use `emphasis` to show priority. Keep the default rounded shape unless the task calls for a pill.
 
 **Updating an existing screen.** Remove `size="touch"`, `size="comfortable"`, `size="spacious"` and the former `InputGroup` value `size="featured"`. Remove the corresponding `controlSize` or `triggerSize` if present. Use `compact` only when the row calls for it. Leave `density` on cards and workspaces unchanged. Check the narrowest row and its longest label after updating the SDK.
 

@@ -41,7 +41,7 @@ const assert = require("node:assert/strict");
             hits(rect.bottom - 1),
           ];
         });
-        const faceHeight = height - 8;
+        const faceHeight = label === "Regular" ? 28 : 20;
         assert.equal(target, height, label);
         assert.equal(face, faceHeight, label);
         assert.equal(clip, "padding-box");
@@ -79,7 +79,12 @@ const assert = require("node:assert/strict");
         });
         const target = height;
         assert.deepEqual(geometry, [target, target, glyphWidth, 0, 0], name);
-        assert.equal(await button.evaluate((node) => node.clientHeight === node.clientWidth), true);
+        const side = height === 44 ? 28 : 20;
+        assert.deepEqual(
+          await button.evaluate((node) => [node.clientHeight, node.clientWidth]),
+          [side, side],
+          name,
+        );
       }
       await iconSpecimen.getByRole("button", { name: "Add a view (compact)" }).press("Enter");
       await iconSpecimen.getByRole("status").filter({ hasText: "2 views" }).waitFor();

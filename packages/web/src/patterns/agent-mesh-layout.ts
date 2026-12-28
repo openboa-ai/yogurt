@@ -115,7 +115,7 @@ const COMPACT_MESH_METRICS = {
   arcCx: 390,
 } as const;
 
-const SPACIOUS_MESH_METRICS = {
+export const SPACIOUS_MESH_METRICS = {
   width: 940,
   height: 436,
   boardX: 98,

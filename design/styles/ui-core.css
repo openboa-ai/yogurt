@@ -1857,26 +1857,44 @@
     .yg-button {
       --yg-face-inset: var(--yg-button-face-inset);
       --yg-face-radius: var(--yg-button-radius);
-      padding-block: 0;
+      padding-block: var(--yg-gap-control);
       border-inline-width: 0;
       border-block-width: var(--yg-face-inset);
       background-clip: padding-box;
       border-radius: var(--yg-face-radius) / calc(var(--yg-face-radius) + var(--yg-face-inset));
     }
-    .yg-button[data-control-size="compact"] { --yg-face-radius: var(--yg-button-compact-radius); }
+    .yg-button[data-control-size="compact"] {
+      --yg-face-inset: var(--yg-button-compact-face-inset);
+      --yg-face-radius: var(--yg-button-compact-radius);
+      padding-block: var(--yg-gap-tight);
+    }
     .yg-button[data-icon-only] {
+      padding: 0;
       border-inline-width: var(--yg-face-inset);
       border-radius: calc(var(--yg-face-radius) + var(--yg-face-inset));
     }
     .yg-button[data-shape="pill"] { border-radius: var(--yg-button-pill-radius); }
     .yg-toggle {
-      padding: var(--yg-face-inset) 0;
-      background-clip: content-box;
+      border-block-style: solid;
+      border-block-color: transparent;
     }
-    .yg-toggle::before { inset-block: var(--yg-face-inset); }
-    .yg-toggle > .yg-button-inner {
-      padding-inline: var(--yg-action-inset, var(--yg-button-inline-inset));
+    .yg-toggle-group {
+      padding-block: 0;
+      background: transparent;
+      box-shadow: none;
     }
+    .yg-toggle-group > .yg-toggle-item {
+      min-block-size: var(--yg-control-regular);
+      border-block: var(--yg-button-face-inset) solid transparent;
+      padding-block: var(--yg-gap-tight);
+      background-clip: padding-box;
+    }
+    .yg-toggle-group[data-control-size="compact"] > .yg-toggle-item {
+      min-block-size: var(--yg-control-compact);
+      border-block-width: var(--yg-button-compact-face-inset);
+      font: var(--yg-font-compact);
+    }
+    .yg-toggle-item:not([data-state="on"]):not(:hover) { background-color: var(--yg-state-hover); }
     @media (pointer: coarse) {
       .yg-calendar-day {
         border: var(--yg-selection-face-inset) solid transparent;

@@ -12,6 +12,7 @@ import {
   formatMeshNodeAriaLabel,
   formatMeshWhisper,
   resolveMeshGlyphSize,
+  SPACIOUS_MESH_METRICS,
 } from "./agent-mesh-layout.js";
 import { PulseMesh } from "./agent-mesh-pulse.js";
 import { AgentNodeMark, StackedLinks } from "./orchestration-shared.js";
@@ -261,8 +262,18 @@ function AgentMeshCanvas({
   onHover: (nodeId: string | null) => void;
   renderPeek?: (node: AgentMeshNode) => ReactNode;
 }) {
-  const isCompact = density === "compact";
   const canvasRef = useRef<HTMLDivElement>(null);
+  const [narrow, setNarrow] = useState(false);
+  const isCompact = density === "compact" || narrow;
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || density === "compact") return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setNarrow(entry.contentRect.width < SPACIOUS_MESH_METRICS.width);
+    });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [density]);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
   useEffect(() => {
@@ -291,7 +302,7 @@ function AgentMeshCanvas({
   return (
     <section
       className={`yg-agent-mesh ${className}`.trim()}
-      data-density={density}
+      data-density={isCompact ? "compact" : "spacious"}
       aria-label={label}
     >
       <div ref={canvasRef} className="yg-mesh-canvas">

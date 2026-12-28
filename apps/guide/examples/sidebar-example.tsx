@@ -282,8 +282,11 @@ export function SidebarExample({ id }: { id: string }) {
                 />
               ))}
           {id === "sidebar-layout" && (
-            <Button emphasis="quiet" onClick={() => setSelected("overview")}>
-              Return to overview
+            <Button
+              emphasis="quiet"
+              onClick={() => setSelected(selected === "overview" ? "queue" : "overview")}
+            >
+              {selected === "overview" ? "Open review queue" : "Return to overview"}
             </Button>
           )}
         </Stack>

@@ -133,12 +133,13 @@ function KineticGlyphExample() {
           {locked ? "Unlock datum" : "Lock 90°"}
         </Y.Button>
       </Y.Inline>
-      <Y.Inline gap={6}>
+      <fieldset className="glyph-choices" aria-label="Symbol">
         {GLYPH_SPECIMENS.map((item) => (
           <Y.Button
             key={item.variant}
             size="compact"
             emphasis={selected === item.variant ? "filled" : "soft"}
+            aria-pressed={selected === item.variant}
             onClick={() => setSelected(item.variant)}
           >
             <Y.KineticGlyph
@@ -149,7 +150,7 @@ function KineticGlyphExample() {
             {item.role}
           </Y.Button>
         ))}
-      </Y.Inline>
+      </fieldset>
     </Y.Stack>
   );
 }

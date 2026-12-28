@@ -215,9 +215,23 @@ const catalog = [...require("../catalog/components.json"), ...require("../catalo
         await root.getByRole("button", { name: /next month/i }).click();
         await root.getByText("December 2026").waitFor();
         root = await show("context-menu");
+        const context = root.locator(".yg-context-target");
+        await context.press("Shift+F10");
+        await root.getByRole("menuitem", { name: "Pin review" }).waitFor();
+        await page.keyboard.press("Escape");
+        await root.locator(".yg-context-target:focus").waitFor();
         await root.getByText("Weekly review").click({ button: "right" });
         await root.getByRole("menuitem", { name: "Pin review" }).click();
         await root.getByText("Review pinned", { exact: true }).waitFor();
+        root = await show("command");
+        await root.getByRole("button", { name: "Run workspace command" }).press("Enter");
+        await root.locator('input[aria-label="Find a command"]:focus').waitFor();
+        await page.keyboard.type("brief");
+        await root.getByText("Search records", { exact: true }).waitFor({ state: "hidden" });
+        await page.keyboard.press("Escape");
+        await root.getByText("Search records", { exact: true }).waitFor();
+        await page.keyboard.press("Escape");
+        await root.locator('button[aria-haspopup="dialog"]:focus').waitFor();
         root = await show("toggle");
         const toggle = root.getByRole("button", { name: "Meatball" });
         const pass = () =>
