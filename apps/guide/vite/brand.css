@@ -59,12 +59,6 @@
     text-transform: uppercase;
     color: var(--yg-text-subtle);
   }
-  .guide-brand-title .yg-heading {
-    font-size: clamp(3rem, 5.8vw, 4.75rem);
-    font-weight: var(--boa-role-weight-heading);
-    line-height: 0.98;
-    letter-spacing: -0.045em;
-  }
   .guide-brand-intro {
     grid-area: intro;
     padding-block: var(--boa-space-16) clamp(var(--boa-space-24), 4vi, var(--boa-space-32));
@@ -141,7 +135,7 @@
     place-items: center;
   }
   .brand-hero-sweep-trigger { inline-size: 100%; block-size: 100%; }
-  .brand-hero-sweep-trigger .yg-mark {
+  .brand-hero-mark {
     inline-size: min(72%, 13.75rem);
     block-size: auto;
     color: var(--yg-text);
@@ -226,14 +220,6 @@
     letter-spacing: 0.045em;
     color: var(--yg-text-subtle);
   }
-  .brand-band-intro h2 {
-    font-size: clamp(1.5rem, 2.6vw, 2rem);
-    line-height: 1.12;
-    letter-spacing: -0.025em;
-  }
-  .brand-band-intro .yg-text {
-    max-inline-size: 64ch;
-  }
 
   /* Band 01 Company Identity */
   .guide-company-layout {
@@ -247,22 +233,9 @@
     justify-content: center;
   }
   .brand-lockup-trigger { justify-self: start; }
-  .brand-lockup-trigger .yg-mark {
-    display: block;
-    color: var(--yg-text);
-  }
   .brand-manifesto-copy {
     padding: var(--boa-space-24) 0 var(--boa-space-16) clamp(var(--boa-space-20), 3vi, var(--boa-space-32));
     justify-content: center;
-  }
-  .brand-manifesto-copy h2 {
-    font-size: clamp(1.625rem, 3vw, 2.375rem);
-    line-height: 1.08;
-    letter-spacing: -0.03em;
-  }
-  .brand-manifesto-copy .yg-text {
-    max-inline-size: 54ch;
-    color: var(--yg-muted);
   }
 
   /* Band 02 4-Service Continuous Hairline Sheet */
@@ -282,9 +255,6 @@
   .brand-service-cell[data-selected] {
     background: var(--yg-z-recessed);
   }
-  .brand-service-cell .yg-mark {
-    color: var(--yg-text);
-  }
   .brand-service-slogan {
     font-weight: 500;
     color: var(--yg-text);
@@ -301,9 +271,6 @@
   /* Band 03 12x8 Living Cultures Stage */
   .brand-culture-console {
     min-inline-size: 0;
-  }
-  .brand-culture-console .yg-culture-tray-stage {
-    padding: var(--boa-space-24) var(--boa-space-12);
   }
   .brand-culture-secondary {
     display: grid;
@@ -391,11 +358,6 @@
     padding: var(--boa-space-16);
     border-radius: var(--yg-radius-small);
     background: var(--yg-z-recessed);
-    color: var(--yg-text);
-  }
-  .brand-mark-well .yg-mark {
-    display: block;
-    max-inline-size: 100%;
     color: var(--yg-text);
   }
   .brand-wordmark-study {

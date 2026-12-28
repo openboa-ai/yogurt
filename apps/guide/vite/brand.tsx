@@ -101,7 +101,9 @@ export function BrandPage() {
           <Text variant="help" className="brand-eyebrow">
             OpenBoa design system
           </Text>
-          <Heading level={1}>Yogurt</Heading>
+          <Heading level={1} variant="display">
+            Yogurt
+          </Heading>
         </Stack>
 
         <Stack className="guide-brand-intro" gap={20}>
@@ -165,6 +167,7 @@ export function BrandPage() {
             >
               <ProjectMark
                 project="yogurt"
+                className="brand-hero-mark"
                 face={heroFace}
                 sweepNonce={heroSweep}
                 entryDelayMs={360}
@@ -227,7 +230,9 @@ export function BrandPage() {
               </Text>
             </Stack>
             <Stack gap={12} className="brand-manifesto-copy">
-              <Heading level={2}>Every limit has a shelf life.</Heading>
+              <Heading variant="value" level={2}>
+                Every limit has a shelf life.
+              </Heading>
               <Text>
                 Nothing is permanently out of reach. OpenBoa exists to break what stands between
                 imagination and reality. In <strong>OpenBoa</strong>, <strong>Boa</strong> stands
@@ -244,7 +249,7 @@ export function BrandPage() {
             <span className="brand-band-meta">MONOTONE DEFAULT · SOLID → OPTICAL ENTRY</span>
           </div>
           <Stack gap={16} className="brand-band-intro">
-            <Heading level={2} id="family-heading">
+            <Heading variant="value" level={2} id="family-heading">
               Four services, one dual-face grammar
             </Heading>
             <Text variant="help">
@@ -315,7 +320,7 @@ export function BrandPage() {
             </Inline>
           </div>
           <Stack gap={12} className="brand-band-intro">
-            <Heading level={2} id="atelier-heading">
+            <Heading variant="value" level={2} id="atelier-heading">
               Six signature instruments on one hairline sheet
             </Heading>
             <Text variant="help">
@@ -333,7 +338,7 @@ export function BrandPage() {
             <span className="brand-band-meta">SINGLE SOURCE OF TRUTH · SSOT SPECIMENS</span>
           </div>
           <Stack gap={16} className="brand-band-intro">
-            <Heading level={2} id="logo-heading">
+            <Heading variant="value" level={2} id="logo-heading">
               Dual-face mark specimens &amp; 97/3 matte palette
             </Heading>
           </Stack>
@@ -464,7 +469,7 @@ export function BrandPage() {
             </Inline>
           </div>
           <Stack gap={16} className="brand-band-intro">
-            <Heading level={2} id="files-heading">
+            <Heading variant="value" level={2} id="files-heading">
               Verified assets, fonts &amp; token sources
             </Heading>
           </Stack>

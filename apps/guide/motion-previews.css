@@ -44,7 +44,7 @@
   background: var(--yg-group-surface);
 }
 .motion-smooth-tabs, .motion-sample-sidebar { inline-size: min(100%, var(--yg-container-small)); }
-.motion-smooth-tabs [role="tabpanel"] { padding-block-start: var(--yg-gap-section); }
+.motion-tab-panel-copy { margin-block-start: var(--yg-gap-section); }
 .motion-tab-panel-copy, .motion-sidebar-content {
   display: grid;
   align-content: start;

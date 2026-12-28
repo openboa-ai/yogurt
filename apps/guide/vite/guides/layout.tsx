@@ -29,7 +29,9 @@ export function GuidePage({
         {chapters && (
           <aside className="guide-editorial-rail">
             <Stack gap={8}>
-              <Heading level={2}>On this page</Heading>
+              <Heading variant="label" level={2}>
+                On this page
+              </Heading>
               <nav aria-label={`${title} sections`}>
                 <Stack className="guide-chapters">
                   {chapters.map(([chapterId, label]) => (

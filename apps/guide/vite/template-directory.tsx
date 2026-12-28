@@ -12,6 +12,7 @@ import {
   ProjectMark,
   Select,
   Stack,
+  Surface,
   Switch,
   Text,
 } from "@openboa/yogurt";
@@ -278,15 +279,20 @@ export function PatternGallery() {
                       <PatternSample id={id} />
                     </div>
                     <Link
+                      presentation="block"
                       className="guide-pattern-link"
                       href={`/patterns/${id}`}
                       aria-label={`Open ${title}`}
                     >
-                      <Inline justify="between" gap={4} wrap={false}>
-                        <Heading level={3}>{title}</Heading>
-                        <Icon name="arrow" />
-                      </Inline>
-                      <Text variant="help">{block.description}</Text>
+                      <Stack gap={4}>
+                        <Inline justify="between" gap={4} wrap={false}>
+                          <Heading level={3} variant="card">
+                            {title}
+                          </Heading>
+                          <Icon name="arrow" />
+                        </Inline>
+                        <Text variant="help">{block.description}</Text>
+                      </Stack>
                     </Link>
                   </article>
                 );
@@ -379,18 +385,20 @@ export function TemplateFamily({
             </Link>
           }
         />
-        <div className="template-family-controls">
-          <Select
-            label="Example"
-            value={recipe.id}
-            options={family.recipes.map((item) => ({ id: item.id, label: item.title }))}
-            onValueChange={setSelected}
-          />
+        <Inline align="end">
+          <Stack className="template-family-choice">
+            <Select
+              label="Example"
+              value={recipe.id}
+              options={family.recipes.map((item) => ({ id: item.id, label: item.title }))}
+              onValueChange={setSelected}
+            />
+          </Stack>
           <Button emphasis="quiet" onClick={() => setReset((value) => value + 1)}>
             Reset preview
           </Button>
-        </div>
-        <div
+        </Inline>
+        <Surface
           className="template-stage template-recipe-preview"
           data-layout="centered"
           data-family={family.id}
@@ -400,7 +408,7 @@ export function TemplateFamily({
               <Preview family={family.id} recipe={recipe} appearance={appearance} />
             </Card>
           </CausalShutter>
-        </div>
+        </Surface>
         <Stack gap={8}>
           <Heading level={2}>Components used</Heading>
           <Inline className="template-component-links">

@@ -140,7 +140,7 @@ export function SourdoughPreview() {
                   label="Research register · 12:00"
                   value={18}
                   max={20}
-                  presentation="segmented"
+                  presentation="dots"
                   segments={20}
                   valueLabel="2 missing"
                 />

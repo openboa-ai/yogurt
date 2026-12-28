@@ -130,6 +130,16 @@ test("the hosted Vite guide composes Yogurt instead of embedding a separate UI",
     const destination = join(consumer, path);
     mkdirSync(dirname(destination), { recursive: true });
     writeFileSync(destination, source);
+    assert.doesNotMatch(
+      source,
+      /\.yg-[\w-]+|\[data-yg-|\[class[*^$~|]?=["']yg-/,
+      `${path} targets SDK internals. Use a public component prop or a guide-owned wrapper.`,
+    );
+    assert.doesNotMatch(
+      source,
+      /--yg-[\w-]+["']?\s*:|\.setProperty\(\s*["']--yg-/,
+      `${path} overrides an SDK variable. Read the shared token or use a public component prop.`,
+    );
     if (path.endsWith(".css")) continue;
     assert.doesNotMatch(
       source,

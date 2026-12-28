@@ -19,6 +19,8 @@ npm run gallery:agents
 
 The guide runs against the package exports. Build the SDK before running standalone workspace type checks. The hosted guide and offline galleries use the same React entries, styles, tokens and compiled recipes as installed clients. Keep example data in the guide and compose screens with the exported components. The guide owns page layout. Component geometry and interaction belong in the SDK.
 
+The hosted route graph is checked as a consumer project, including lazy previews. Keep guide selectors on the elements the guide owns. Read token values with `var()`. Avoid overriding SDK variables or selecting internal classes. Use a public prop for component behavior and a local class for page placement or artwork. Validate a shared behavior in the SDK fixture without loading guide styles.
+
 ## Hosting
 
 Run `npm run guide:dev` from the repository root for the Vite development server. Run `npm run guide:build` followed by `npm run guide:preview` to build and serve the production site locally. The [Vercel configuration](../../vercel.json) builds the same output. The published guide uses extensionless paths such as `/components/button` and `/components/motion-checkbox-list`; previously shared HTML links remain available. The hosted routes share a single React shell and appearance preference. The published artwork, typography and story are available from Brand; original editable sources are available from Design sources. With the preview running on port 5273, run `node checks/web-guide-shell.cjs` to exercise the common navigation and direct links. Open `generated/components.html` and the other files in `generated/` directly for the offline galleries.

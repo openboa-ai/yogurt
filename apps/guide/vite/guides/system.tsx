@@ -72,7 +72,7 @@ function Roster() {
   }
   return (
     <Yogurt appearance={dark ? "dark" : "light"}>
-      <Surface className="guide-panel" id="roster">
+      <Surface id="roster">
         <Stack gap={16}>
           <Inline gap={16}>
             <Heading level={3}>Agent roster</Heading>

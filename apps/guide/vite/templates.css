@@ -5,16 +5,8 @@
     margin-inline: auto;
     padding: var(--yg-gap-section) var(--guide-gutter) var(--boa-space-24);
   }
-  .guide-templates > .yg-sidebar-layout > .yg-sidebar-panel { padding-inline-start: 0; }
   .template-detail { min-inline-size: 0; padding-inline-start: var(--yg-gap-panel); }
-  .template-preview-heading { justify-content: space-between; margin-block-end: var(--yg-gap-peer); }
-  .template-preview-heading .yg-heading { font: var(--yg-font-action); }
-  .template-stage {
-    min-inline-size: 0;
-    border-radius: var(--yg-radius-card);
-    background: var(--yg-surface);
-    padding: var(--yg-gap-panel);
-  }
+  .template-preview-heading { margin-block-end: var(--yg-gap-peer); }
   .template-stage[data-layout="centered"] {
     display: flex;
     justify-content: center;
@@ -24,25 +16,6 @@
     min-inline-size: 0;
   }
   .pattern-detail .pattern-detail-header { grid-template-columns: minmax(0, 1fr) auto; }
-  .pattern-back.yg-link {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--boa-space-4);
-    min-block-size: var(--yg-control-regular);
-    color: var(--yg-text);
-    font: var(--yg-font-label);
-    text-decoration: none;
-  }
-  .pattern-back.yg-link:hover { text-decoration: underline; }
-  @media (pointer: coarse) {
-    .pattern-back.yg-link { min-block-size: var(--yg-control-regular); }
-  }
-  .pattern-detail .template-stage { border-radius: var(--yg-radius-inset); }
-  .pattern-detail .template-stage[data-layout="centered"] {
-    background: var(--yg-z-recessed);
-    padding-block: var(--yg-inset-roomy);
-  }
-  .pattern-detail .template-stage > .yg-causal-shutter { overflow: visible; }
   .pattern-notes {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
@@ -61,9 +34,6 @@
   }
   .template-prose { font: var(--yg-font-reading); overflow-wrap: break-word; }
   .template-navigation { background: var(--yg-canvas); border-radius: var(--yg-radius-panel); }
-  .template-navigation .yg-sidebar-panel { background: var(--yg-surface); }
-  .template-navigation[data-layout="floating"] .yg-sidebar-panel { border-radius: var(--yg-radius-panel); }
-  .template-navigation[data-layout="nested"] .yg-sidebar-group { padding-inline-start: var(--yg-gap-panel); }
   .template-navigation[data-layout="sticky"] { max-block-size: 31rem; overflow-y: auto; }
   .template-sticky { position: sticky; inset-block-start: 0; background: var(--yg-canvas); padding-block: var(--yg-gap-peer); z-index: 1; }
   .template-workspace { padding: var(--yg-gap-section); min-inline-size: 0; }
@@ -77,7 +47,6 @@
     gap: var(--yg-gap-peer);
   }
   .template-composition-controls > * { min-inline-size: 0; }
-  .template-composition-canvas > .yg-card { max-inline-size: 36rem; }
   @media (max-width: 63rem) {
     .template-composition-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
@@ -101,7 +70,6 @@
   }
   .template-account-main { display: grid; place-content: center; padding: var(--yg-gap-section); min-inline-size: 0; }
   .template-account-release { inline-size: 100%; min-inline-size: 0; }
-  .template-delivery .yg-chart-plot { --yg-plot-height: clamp(6rem, 10vi, 8rem); }
   .template-account-fields { inline-size: min(100%, 22rem); }
   .template-account-art {
     display: flex;
@@ -111,12 +79,11 @@
   }
   .template-account[data-layout="framed"] .template-account-art { background: var(--yg-canvas); }
   .template-sourdough-title { padding: var(--yg-gap-panel); align-items: center; }
-  .template-sourdough .yg-agent-workspace { background: var(--yg-canvas); border-radius: var(--yg-radius-panel); }
   @media (max-width: 56rem) {
     .template-detail { padding-inline-start: 0; }
   }
   @media (max-width: 42rem) {
-    .template-stage, .template-workspace { padding: var(--yg-gap-peer); }
+    .template-workspace { padding: var(--yg-gap-peer); }
     .template-account[data-layout="split"], .template-account[data-layout="framed"] { grid-template-columns: minmax(0, 1fr); }
     .template-account-main { padding: var(--yg-gap-panel); }
   }
@@ -216,26 +183,18 @@
     border-radius: var(--yg-radius-inset);
   }
   .pattern-sample-line > :last-child:not(:first-child) { margin-inline-start: auto; }
-  .guide-pattern-link.yg-link {
-    display: grid;
-    min-inline-size: 0;
-    gap: var(--boa-space-4);
+  .guide-pattern-link {
     padding-block-start: var(--boa-space-8);
     inline-size: 100%;
-    color: var(--yg-text);
-    text-decoration: none;
   }
   .guide-pattern-link::after {
     content: "";
     position: absolute;
     inset: 0;
   }
-  .guide-pattern-link .yg-heading { font: var(--yg-font-card-title); }
-  .guide-pattern-link .yg-icon { color: var(--yg-muted); }
   .guide-pattern-item:focus-within .guide-pattern-preview { background: var(--yg-z-thumb); }
   @media (hover: hover) {
     .guide-pattern-item:hover .guide-pattern-preview { background: var(--yg-z-thumb); }
-    .guide-pattern-item:hover .guide-pattern-link .yg-heading { text-decoration: underline; }
   }
   @media (min-width: 68rem) {
     .template-gallery-section:has(> .template-gallery-board) {
@@ -251,7 +210,9 @@
     .template-gallery-section > .template-gallery-board { grid-template-columns: minmax(0, 1fr); gap: var(--boa-space-8); }
     .guide-pattern-item { display: grid; grid-template-columns: 41% minmax(0, 1fr); gap: var(--boa-space-12); }
     .guide-pattern-preview { min-block-size: 6rem; padding: var(--boa-space-6); }
-    .guide-pattern-link.yg-link { align-content: center; padding-block-start: 0; }
+    .guide-pattern-link {
+      align-self: center;
+      padding-block-start: 0; }
     .pattern-paper { padding: var(--boa-space-6); }
     .pattern-handoff { inline-size: var(--boa-space-16); }
   }
@@ -262,13 +223,7 @@
     flex-wrap: wrap;
     gap: var(--yg-gap-peer);
   }
-  .template-family-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: var(--yg-gap-peer);
-  }
-  .template-family-controls > .yg-field { inline-size: min(100%, 22rem); }
+  .template-family-choice { inline-size: min(100%, 22rem); }
   .template-recipe-preview[data-family="forms"] > * { max-inline-size: 34rem; }
   .template-cover { align-items: center; }
   .template-pairing-code {

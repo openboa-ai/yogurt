@@ -12,6 +12,7 @@ import {
   SidebarLayout,
   SidebarTrigger,
   Stack,
+  Surface,
   Text,
 } from "@openboa/yogurt";
 import blocks from "@openboa/yogurt/blocks";
@@ -105,21 +106,24 @@ function BlockPatternView({
           title={block.name}
           detail={block.description}
           action={
-            <Link href="/patterns" className="pattern-back">
+            <Link href="/patterns" emphasis="quiet">
               <Icon name="back" size={14} />
               All patterns
             </Link>
           }
         />
         <div className="template-preview">
-          <Inline className="template-preview-heading">
-            <Heading level={2}>Sample preview</Heading>
+          <Inline justify="between" className="template-preview-heading">
+            <Heading variant="label" level={2}>
+              Sample preview
+            </Heading>
             <Button emphasis="quiet" onClick={onReset}>
               <Icon name="refresh" size={14} />
               Reset preview
             </Button>
           </Inline>
-          <div
+          <Surface
+            variant={fullWidthBlocks.has(id) ? "raised" : "recessed"}
             className="template-stage"
             data-layout={fullWidthBlocks.has(id) ? "full" : "centered"}
             data-pattern-stage={id}
@@ -127,7 +131,7 @@ function BlockPatternView({
             <CausalShutter triggerKey={`${id}:${reset}`}>
               <BlockExample key={`${id}:${reset}`} id={id} />
             </CausalShutter>
-          </div>
+          </Surface>
         </div>
         <div className="pattern-notes">
           <Stack gap={8}>
@@ -221,16 +225,18 @@ export function Templates({ id = "", appearance }: { id?: string; appearance: "l
         <Stack gap={24} className="template-detail">
           <PageHeader title={entry.title} detail={entry.detail} eyebrow={group.label} />
           <div className="template-preview">
-            <Inline className="template-preview-heading">
+            <Inline justify="between" className="template-preview-heading">
               <Inline>
                 <SidebarTrigger label="Browse patterns" />
-                <Heading level={2}>Sample preview</Heading>
+                <Heading variant="label" level={2}>
+                  Sample preview
+                </Heading>
               </Inline>
               <Button emphasis="quiet" onClick={() => setReset((value) => value + 1)}>
                 Reset preview
               </Button>
             </Inline>
-            <div className="template-stage">
+            <Surface className="template-stage">
               <CausalShutter mode="dither" triggerKey={reset}>
                 <StudyPatternStage
                   key={`${id}:${reset}`}
@@ -239,7 +245,7 @@ export function Templates({ id = "", appearance }: { id?: string; appearance: "l
                   account={account}
                 />
               </CausalShutter>
-            </div>
+            </Surface>
           </div>
           <Stack gap={8}>
             <Heading level={2}>Components used</Heading>

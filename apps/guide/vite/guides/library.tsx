@@ -116,7 +116,7 @@ function ProjectEmoji() {
 function Motion() {
   const [state, setState] = useState<GazeState>("ready");
   return (
-    <Surface className="guide-panel" id="motion-demo">
+    <Surface id="motion-demo">
       <Stack gap={16}>
         <Select
           label="Agent state"

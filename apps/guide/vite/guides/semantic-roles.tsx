@@ -1,4 +1,15 @@
-import { Badge, cssVars, Grid, Heading, Inline, Stack, Table, Text, Yogurt } from "@openboa/yogurt";
+import {
+  Badge,
+  cssVars,
+  Grid,
+  Heading,
+  Inline,
+  Stack,
+  Surface,
+  Table,
+  Text,
+  Yogurt,
+} from "@openboa/yogurt";
 import {
   BRAND_DAY_INK,
   BRAND_ORANGE,
@@ -252,10 +263,10 @@ export function SemanticRoles() {
     <Stack gap={24}>
       <Grid className="guide-tier-preview-grid" gap={12}>
         {(["light", "dark"] as const).map((mode) => (
-          <Yogurt key={mode} appearance={mode} className="guide-tier-preview-card">
-            <Stack gap={10}>
+          <Yogurt key={mode} appearance={mode}>
+            <Surface variant="canvas" gap={10}>
               <Inline justify="between" gap={8}>
-                <Text className="guide-tier-preview-title">
+                <Text variant="label">
                   {mode === "light" ? "Light" : "Dark"} ·{" "}
                   {resolveTokenColor(getRoleSpec(uiRoles, "canvas", mode === "light" ? 0 : 1))}
                 </Text>
@@ -263,7 +274,7 @@ export function SemanticRoles() {
               </Inline>
               <div className="guide-tier-surface-strip">
                 {(["canvas", "field", "raised", "hover", "popover"] as const).map((roleKey) => (
-                  <div key={roleKey} className="guide-tier-chip-col">
+                  <Stack key={roleKey} gap={4}>
                     <span
                       className="guide-tier-chip-box"
                       aria-hidden="true"
@@ -274,7 +285,7 @@ export function SemanticRoles() {
                       })}
                     />
                     <Text variant="meta">{roleKey}</Text>
-                  </div>
+                  </Stack>
                 ))}
               </div>
               <Inline>
@@ -284,7 +295,7 @@ export function SemanticRoles() {
                 <Badge tone="warning">Flagged</Badge>
                 <Badge tone="danger">Error</Badge>
               </Inline>
-            </Stack>
+            </Surface>
           </Yogurt>
         ))}
       </Grid>
@@ -314,11 +325,13 @@ export function SemanticRoles() {
                     <th scope="row">
                       <Stack gap={2}>
                         <Text>{label}</Text>
-                        <span className="guide-role-token">{token}</span>
+                        <Text as="code" variant="meta">
+                          {token}
+                        </Text>
                       </Stack>
                     </th>
                     <td>
-                      <span className="guide-role-swatch-cell">
+                      <Inline wrap={false} gap={8} className="guide-role-swatch-cell">
                         <span
                           className="guide-role-chip"
                           aria-hidden="true"
@@ -326,12 +339,14 @@ export function SemanticRoles() {
                         />
                         <Stack gap={2}>
                           <Text variant="meta">{formatRoleRef(lightRef)}</Text>
-                          <span className="guide-role-token">{lightHex}</span>
+                          <Text as="code" variant="meta">
+                            {lightHex}
+                          </Text>
                         </Stack>
-                      </span>
+                      </Inline>
                     </td>
                     <td>
-                      <span className="guide-role-swatch-cell">
+                      <Inline wrap={false} gap={8} className="guide-role-swatch-cell">
                         <span
                           className="guide-role-chip"
                           aria-hidden="true"
@@ -339,9 +354,11 @@ export function SemanticRoles() {
                         />
                         <Stack gap={2}>
                           <Text variant="meta">{formatRoleRef(darkRef)}</Text>
-                          <span className="guide-role-token">{darkHex}</span>
+                          <Text as="code" variant="meta">
+                            {darkHex}
+                          </Text>
                         </Stack>
-                      </span>
+                      </Inline>
                     </td>
                     <td>
                       <Text variant="help">{purpose}</Text>

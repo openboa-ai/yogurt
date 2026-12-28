@@ -149,7 +149,7 @@ export function Palette() {
                 gap={4}
                 style={cssVars({ "--guide-shades": group.shadeOrder.length })}
               >
-                <Grid className="guide-color-row guide-color-header" aria-hidden="true">
+                <Grid gap={8} className="guide-color-row guide-color-header" aria-hidden="true">
                   <Text className="guide-color-family" variant="meta">
                     Family
                   </Text>
@@ -162,13 +162,14 @@ export function Palette() {
                   </Grid>
                 </Grid>
                 {group.rows.map((row) => (
-                  <Grid className="guide-color-row" key={row.family}>
+                  <Grid gap={8} className="guide-color-row" key={row.family}>
                     <Text className="guide-color-family" aria-hidden="true" variant="help">
                       {row.label}
                     </Text>
                     <RadioGroup
                       label={`${row.label} shades`}
                       presentation="swatches"
+                      hiddenLabel
                       columns={group.shadeOrder.length}
                       value={row.family === family ? step : ""}
                       options={row.samples}

@@ -364,13 +364,14 @@ function Guide() {
   const active = page?.parent ?? id;
   return (
     <Yogurt appearance={appearance} className="guide-shell">
-      <Link className="guide-skip" href="#guide-content">
+      <Link presentation="skip" href="#guide-content">
         Skip to content
       </Link>
       <div className="guide-masthead-wrap">
         <Navbar
           variant="sections"
           className="guide-masthead"
+          placement="page"
           label="Yogurt guide"
           destinations={destinations}
           current={active}
@@ -381,6 +382,7 @@ function Guide() {
             <Link
               href="/"
               className="guide-identity"
+              presentation="block"
               aria-label="Yogurt home"
               onClick={() => setNavMarkSweep((n) => n + 1)}
             >
@@ -392,7 +394,7 @@ function Guide() {
                 label=""
                 size={24}
               />
-              Yogurt
+              <Text variant="card">Yogurt</Text>
             </Link>
           }
           action={

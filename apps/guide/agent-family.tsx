@@ -111,7 +111,7 @@ export function AgentFamily() {
       </Grid>
       <section aria-label="Detail preview" className="family-detail">
         <Inline>
-          <Heading>{titleCase(form)}</Heading>
+          <Heading variant="label">{titleCase(form)}</Heading>
           <Text variant="meta">96 px · {pigments.length} pigments</Text>
         </Inline>
         <Inline className="family-detail-pair" gap={16} key={replay}>
@@ -135,7 +135,7 @@ export function AgentFamily() {
       </section>
       <section aria-label="Roster preview">
         <Inline>
-          <Heading>Roster</Heading>
+          <Heading variant="label">Roster</Heading>
           <Text variant="meta">24 px · {forms.length * pigments.length} living cultures</Text>
         </Inline>
         <Grid className="family-roster">

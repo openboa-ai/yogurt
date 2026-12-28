@@ -114,7 +114,7 @@ export function Playbook() {
             <Text>{project.inputs}</Text>
           </Stack>
         </Card>
-        <Surface className="guide-panel">
+        <Surface>
           <Stack gap={16}>
             <Inline gap={8}>
               <ProjectMark project={projectMarkFor(project.id)} label="" size={32} />

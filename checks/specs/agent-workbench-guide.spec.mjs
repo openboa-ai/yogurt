@@ -369,6 +369,33 @@ test.describe("Hosted guide invariants", () => {
     expect(ramp.hasSemanticTable).toBe(true);
   });
 
+  test("Each palette shows the shade once when shared headings give way to individual labels", async ({
+    page,
+  }) => {
+    await page.goto(`${hosted.origin}/tokens`);
+    const matrices = page.locator(".guide-color-matrix");
+    await expect(matrices).toHaveCount(2);
+    for (const width of [320, 640, 700, 768, 1024, 1120, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const issues = await matrices.evaluateAll((groups) =>
+        groups.flatMap((group) => {
+          const header = group.querySelector(".guide-color-header");
+          const shared = header && header.getClientRects().length > 0;
+          return [...group.querySelectorAll('[role="radio"]')].flatMap((radio) => {
+            const shade = radio.getAttribute("aria-label")?.match(/\s(\d+),/)?.[1];
+            const own = radio.parentElement?.innerText.trim() === shade;
+            return !shade ||
+              shared === own ||
+              (shared && !header.innerText.split(/\s+/).includes(shade))
+              ? [radio.getAttribute("aria-label")]
+              : [];
+          });
+        }),
+      );
+      expect(issues, `Visible shade labels at ${width}px`).toEqual([]);
+    }
+  });
+
   test("Dark mode /patterns/traffic-mix SVG donut contrast >= 3.0:1 and 390px /components single gutter", async ({
     browser,
   }) => {
