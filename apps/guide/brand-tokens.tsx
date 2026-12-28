@@ -8,11 +8,11 @@ import {
   Stack,
   Text,
 } from "@openboa/yogurt";
+import brand from "@openboa/yogurt/brand";
+import palette from "@openboa/yogurt/palette";
+import language from "@openboa/yogurt/terms";
+import ui from "@openboa/yogurt/tokens";
 import { useState } from "react";
-import brand from "../../catalog/brand.json";
-import language from "../../design/content/terms.json";
-import palette from "../../design/tokens/brand.json";
-import ui from "../../design/tokens/ui.json";
 
 type RoleToken = string | { readonly token: string; readonly alpha: number };
 

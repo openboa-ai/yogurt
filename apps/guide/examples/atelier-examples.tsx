@@ -3,113 +3,17 @@ import {
   FreeCultureTray,
   HoldButton,
   HonestRealityTray,
-  type LivingCultureForm,
-  type LivingCulturePigment,
   type LivingCultureState,
   QuantizedLedger,
 } from "@openboa/yogurt/agent-kit";
 import { useState } from "react";
-import tokens from "../../../design/tokens/brand.json";
-
-const BRAND_ORANGE = tokens.color.orange["500"];
-
-const GLYPH_SPECIMENS: readonly {
-  readonly variant: Y.KineticGlyphVariant;
-  readonly role: string;
-  readonly tone?: Y.KineticGlyphTone;
-}[] = [
-  { variant: "dot", role: "presence" },
-  { variant: "plus", role: "datum" },
-  { variant: "minus", role: "collapse" },
-  { variant: "equals", role: "verified", tone: "success" },
-  { variant: "cross", role: "halted", tone: "danger" },
-  { variant: "asterisk", role: "attention", tone: "brand" },
-  { variant: "one", role: "armed" },
-  { variant: "zero", role: "idle" },
-];
-
-const CULTURE_STATE_OPTIONS: readonly Y.CoordinateOption[] = [
-  { id: "ready", label: "Ready", index: "" },
-  { id: "thinking", label: "Thinking", index: "" },
-  { id: "working", label: "Working", index: "" },
-  { id: "waiting", label: "Waiting", index: "" },
-  { id: "blocked", label: "Blocked", index: "" },
-  { id: "done", label: "Done", index: "" },
-];
-
-const ATELIER_CULTURES: readonly {
-  readonly id: string;
-  readonly form: LivingCultureForm;
-  readonly pigment: LivingCulturePigment;
-  readonly roleLabel: string;
-  readonly summary: string;
-}[] = [
-  {
-    id: "culture-sage",
-    form: "arch",
-    pigment: "sage",
-    roleLabel: "Verifier",
-    summary: "Reconciling 14=14 settlement invariants across the active band.",
-  },
-  {
-    id: "culture-ochre",
-    form: "pear",
-    pigment: "ochre",
-    roleLabel: "Planner",
-    summary: "Proposal: raise the execution ceiling from 4.0% to 4.4%.",
-  },
-  {
-    id: "culture-coral",
-    form: "cloud",
-    pigment: "coral",
-    roleLabel: "Reviewer",
-    summary: "Holding dispatch until signed host receipt seals rev #49.",
-  },
-  {
-    id: "culture-teal",
-    form: "sprout",
-    pigment: "sky",
-    roleLabel: "Builder",
-    summary: "120=120 counterfactual windows clean inside 5.0% safe band.",
-  },
-  {
-    id: "culture-violet",
-    form: "clover",
-    pigment: "moss",
-    roleLabel: "Observer",
-    summary: "Watching quote staleness guardband with zero synthetic zeros.",
-  },
-  {
-    id: "culture-rose",
-    form: "star",
-    pigment: "rose",
-    roleLabel: "Auditor",
-    summary: "Zero colored borders and 696 WCAG AA contrast pairs verified.",
-  },
-];
-
-const PLANE_OPTIONS: readonly Y.CoordinateOption[] = [
-  { id: "gated", label: "Gated" },
-  { id: "shadow", label: "Shadow" },
-  { id: "replay", label: "Replay" },
-];
-
-const PLANE_READOUTS: Record<string, string> = {
-  gated: "01 / GATED · Human hold required before dispatch · 120=120 replays clean.",
-  shadow: "02 / SHADOW · Mirrors live orders in sandbox · 0 external writes.",
-  replay: "03 / REPLAY · Deterministic seed #91 counterfactual verification.",
-};
-
-function isCultureState(value: string): value is LivingCultureState {
-  return (
-    value === "ready" ||
-    value === "thinking" ||
-    value === "working" ||
-    value === "waiting" ||
-    value === "blocked" ||
-    value === "done"
-  );
-}
+import {
+  ATELIER_CULTURES,
+  GLYPH_SPECIMENS,
+  PLANE_OPTIONS,
+  PLANE_READOUTS,
+} from "./atelier-specimens";
+import { cultureOptions, isCultureState } from "./culture-options";
 
 function KineticGlyphExample() {
   const [selected, setSelected] = useState<Y.KineticGlyphVariant>("asterisk");
@@ -154,7 +58,7 @@ function KineticGlyphExample() {
   );
 }
 
-function CausalShutterExample() {
+export function CausalShutterExample() {
   const [opticalKey, setOpticalKey] = useState(0);
   const [ditherKey, setDitherKey] = useState(0);
   const [commits, setCommits] = useState(0);
@@ -299,7 +203,7 @@ function FreeCultureExample() {
         onValueChange={(next) => {
           if (isCultureState(next)) setPresence(next);
         }}
-        options={CULTURE_STATE_OPTIONS}
+        options={cultureOptions}
         fullWidth
       />
       <FreeCultureTray
@@ -325,7 +229,7 @@ function FreeCultureExample() {
   );
 }
 
-function LedgerExample() {
+export function LedgerExample() {
   return (
     <QuantizedLedger
       label="Observed run ledger"
@@ -388,162 +292,6 @@ function HonestRealityExample() {
         </Y.Text>
       )}
     </Y.Stack>
-  );
-}
-
-export function AtelierSheetShowcase() {
-  const [guard, setGuard] = useState(true);
-  const [verify, setVerify] = useState(false);
-  const [plane, setPlane] = useState("gated");
-  const [ceiling, setCeiling] = useState(4.4);
-  const [staleness, setStaleness] = useState(14);
-  const [presence, setPresence] = useState<LivingCultureState>("ready");
-  const [selectedCulture, setSelectedCulture] = useState("culture-ochre");
-  const [gaze, setGaze] = useState<number | null>(null);
-  const [retries, setRetries] = useState(0);
-
-  return (
-    <div className="atelier-sheet-grid">
-      <article className="atelier-sheet-cell">
-        <header className="atelier-plate-head">
-          <span>01 / COMMITMENT ACTUATOR</span>
-          <span>ONE PRIMARY {BRAND_ORANGE}</span>
-        </header>
-        <Y.Stack gap={12}>
-          <Y.Inline>
-            <Y.Button emphasis="filled" tone="brand">
-              Commit ceiling
-            </Y.Button>
-            <Y.Button emphasis="soft">Pause</Y.Button>
-            <Y.Button emphasis="quiet">
-              <Y.KineticGlyph variant="cross" size={11} />
-              Dismiss
-            </Y.Button>
-            <Y.Button emphasis="soft" disabled>
-              Locked
-            </Y.Button>
-          </Y.Inline>
-          <CausalShutterExample />
-        </Y.Stack>
-      </article>
-
-      <article className="atelier-sheet-cell">
-        <header className="atelier-plate-head">
-          <span>02 / BINARY GATES &amp; COORDINATE RAIL</span>
-          <span>[ 0 | 1 ] · 4PX SIGNAL</span>
-        </header>
-        <Y.Stack gap={12}>
-          <Y.Inline gap={12}>
-            <Y.BinaryGate label="Guard" checked={guard} onCheckedChange={setGuard} />
-            <Y.BinaryGate label="Verify" checked={verify} onCheckedChange={setVerify} />
-            <Y.BinaryGate
-              label="Locked"
-              checked={false}
-              onCheckedChange={() => undefined}
-              disabled
-            />
-          </Y.Inline>
-          <Y.Stack>
-            <Y.CoordinateRail
-              label="Execution plane"
-              value={plane}
-              onValueChange={setPlane}
-              options={PLANE_OPTIONS}
-              fullWidth
-            />
-            <Y.CausalShutter mode="dither" triggerKey={plane}>
-              <Y.Text variant="meta">{PLANE_READOUTS[plane] ?? PLANE_READOUTS.gated}</Y.Text>
-            </Y.CausalShutter>
-          </Y.Stack>
-        </Y.Stack>
-      </article>
-
-      <article className="atelier-sheet-cell">
-        <header className="atelier-plate-head">
-          <span>03 / VERNIER &amp; GUARDBAND</span>
-          <span>MONO SCALE · 1 NEEDLE</span>
-        </header>
-        <Y.Stack gap={12}>
-          <Y.CalibratedVernier
-            label="Execution ceiling *"
-            value={ceiling}
-            min={2.0}
-            max={6.0}
-            step={0.1}
-            limit={5.0}
-            unit="%"
-            onValueChange={setCeiling}
-            onGazeChange={setGaze}
-          />
-          <Y.Divider />
-          <Y.GuardbandTray
-            label="Quote staleness"
-            detail="10m max"
-            value={staleness}
-            limit={10}
-            max={16}
-            unit="m"
-            onValueChange={setStaleness}
-          />
-        </Y.Stack>
-      </article>
-
-      <article className="atelier-sheet-cell">
-        <header className="atelier-plate-head">
-          <span>04 / QUANTIZED LEDGER &amp; TRACE</span>
-          <span>MONO BEADS · IN-PLACE</span>
-        </header>
-        <LedgerExample />
-      </article>
-
-      <article className="atelier-sheet-cell">
-        <header className="atelier-plate-head">
-          <span>05 / HONEST REALITY</span>
-          <span>ZERO BORDER · 5×5 MATRIX</span>
-        </header>
-        <Y.Stack gap={8}>
-          <Y.CausalShutter mode="optical" triggerKey={retries}>
-            <HonestRealityTray
-              title="Quote feed unavailable"
-              reason="Order dispatch remains held closed. Missing data is never coerced to 0."
-              elapsedLabel="14m"
-              tone="breach"
-              onRetry={() => setRetries((prev) => prev + 1)}
-            />
-          </Y.CausalShutter>
-          {retries > 0 && (
-            <Y.Text variant="meta" role="status">
-              Reconnect attempt #{retries} dispatched.
-            </Y.Text>
-          )}
-        </Y.Stack>
-      </article>
-
-      <article className="atelier-sheet-cell">
-        <header className="atelier-plate-head">
-          <span>06 / LIVING CULTURES</span>
-          <span>6 UNNAMED · FREE TRAY</span>
-        </header>
-        <Y.Stack gap={8}>
-          <Y.CoordinateRail
-            label="Sheet culture presence"
-            value={presence}
-            onValueChange={(next) => {
-              if (isCultureState(next)) setPresence(next);
-            }}
-            options={CULTURE_STATE_OPTIONS}
-            fullWidth
-          />
-          <FreeCultureTray
-            label="Sheet living cultures"
-            selectedId={selectedCulture}
-            onSelect={setSelectedCulture}
-            externalGaze={gaze}
-            cultures={ATELIER_CULTURES.map((item) => ({ ...item, state: presence }))}
-          />
-        </Y.Stack>
-      </article>
-    </div>
   );
 }
 

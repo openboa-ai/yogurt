@@ -1,8 +1,8 @@
+import { BRAND_ORANGE } from "../brand-colors";
+import "./brand.css";
 import {
-  AgentAvatar,
   Button,
   ButtonGroup,
-  CalibratedVernier,
   CausalShutter,
   CoordinateRail,
   cssVars,
@@ -12,318 +12,22 @@ import {
   Heading,
   Inline,
   KineticGlyph,
-  LIVING_CULTURE_PROP_LABELS,
-  LIVING_CULTURE_PROPS,
+  LIVING_CULTURE_FORMS,
+  LIVING_CULTURE_PIGMENTS,
   Link,
-  type LivingCultureForm,
-  type LivingCulturePigment,
-  type LivingCultureProp,
-  type LivingCulturePropInput,
-  type LivingCultureState,
   OpenBoaLockup,
-  OpenBoaMark,
-  OpenBoaWordmark,
   ProjectMark,
   Stack,
   Text,
 } from "@openboa/yogurt";
-import { FreeCultureTray } from "@openboa/yogurt/agent-kit";
+import blocks from "@openboa/yogurt/blocks";
+import components from "@openboa/yogurt/components";
+import tokens from "@openboa/yogurt/palette";
 import { useState } from "react";
-import tokens from "../../../design/tokens/brand.json";
-import { AtelierSheetShowcase } from "../examples/atelier-examples";
-import "./brand.css";
-
-const BRAND_ORANGE = tokens.color.orange["500"];
-const CANVAS = tokens.color.canvas;
-const DANGER_RED = tokens.color.red["500"];
-const SUCCESS_SAGE = tokens.color.sage["600"];
-const WARNING_OCHRE = tokens.color.ochre["500"];
-
-const chapters = [
-  ["identity", "01 Identity"],
-  ["family", "02 Services"],
-  ["cultures", "03 Living Cultures"],
-  ["atelier", "04 Atelier"],
-  ["logo", "05 Marks & Spec"],
-  ["files", "06 Files"],
-].map(([id, label]) => ({ id, label, href: `#${id}` }));
-
-const PRINCIPLES = [
-  {
-    id: "monochrome",
-    index: "01",
-    label: "Signal",
-    title: "97% monochrome · 3% signal",
-    detail: `The canvas stays ${CANVAS[0]} in light mode and ${CANVAS[950]} in dark mode. Keep everyday controls quiet so one important action can stand out.`,
-  },
-  {
-    id: "dual-face",
-    index: "02",
-    label: "Marks",
-    title: "Organic Solid (agentic) ↔ 11×11 Optical Pattern (cutting-edge)",
-    detail:
-      "OpenBoa and every service share a 1:1 silhouette twin—calm flat-matte mineral form for brand surfaces, adaptive currentColor Swiss beads and vector operators for product chrome.",
-  },
-  {
-    id: "shutter",
-    index: "03",
-    label: "Motion",
-    title: "Quantized 11×11 tile-by-tile sweeps · 0% idle JS churn",
-    detail:
-      "Transitions snap through · + − = × * 1 0 in discrete mechanical steps, synchronized with wavefront text decode and instant settle under reduced motion.",
-  },
-  {
-    id: "cultures",
-    index: "04",
-    label: "Agents",
-    title: "Permanent organic solid bodies · Optical peripheral expressions",
-    detail:
-      "Twelve sculptural forms × eight mineral pigments (96 unnamed identities) keep intact matte bodies while thinking, working, waiting, blocked, and done firework bursts shutter around the perimeter.",
-  },
-] as const;
-
-const names = [
-  {
-    project: "meatball",
-    code: "01",
-    slogan: "keep the ball rolling",
-    role: "Autonomous workflow momentum",
-    detail: "A familiar invitation to keep work moving already has the word “ball” in it.",
-  },
-  {
-    project: "sourdough",
-    code: "02",
-    slogan: "put the dough to work",
-    role: "Multi-agent execution studio",
-    detail: "Dough is something a baker works with and an everyday word for money.",
-  },
-  {
-    project: "yogurt",
-    code: "03",
-    slogan: "ships with live cultures",
-    role: "Shared design system & UI SDK",
-    detail:
-      "A spoonful of yogurt carries its culture into the next batch. This kit carries OpenBoa’s words, type and shapes into the next product.",
-  },
-  {
-    project: "coffee",
-    code: "04",
-    slogan: "wake up the studio",
-    role: "Everyday conversation surfaces",
-    detail:
-      "An adaptive flat-matte mug with an ochre collar and rising steam for everyday conversation surfaces.",
-  },
-] as const;
-
-const HERO_CULTURES_PRIMARY: readonly {
-  readonly id: string;
-  readonly form: LivingCultureForm;
-  readonly pigment: LivingCulturePigment;
-  readonly roleLabel: string;
-  readonly summary: string;
-}[] = [
-  {
-    id: "stage-cloud",
-    form: "cloud",
-    pigment: "sky",
-    roleLabel: "Cloud · Sky",
-    summary: "Three-lobe ceramic cloud silhouette holding steady while optical cues shutter above.",
-  },
-  {
-    id: "stage-sprout",
-    form: "sprout",
-    pigment: "moss",
-    roleLabel: "Sprout · Moss",
-    summary: "Single-contour botanical crown bud paired with calibrated matcha mineral fill.",
-  },
-  {
-    id: "stage-clover",
-    form: "clover",
-    pigment: "sage",
-    roleLabel: "Clover · Sage",
-    summary: "Four-lobe blossom cushion verifying 14=14 settlement invariants.",
-  },
-  {
-    id: "stage-ghost",
-    form: "ghost",
-    pigment: "violet",
-    roleLabel: "Ghost · Violet",
-    summary: "Three-scallop floating culture undulating smoothly at 120fps soft-body cadence.",
-  },
-  {
-    id: "stage-star",
-    form: "star",
-    pigment: "ochre",
-    roleLabel: "Star · Ochre",
-    summary: "Five-point plush pillow star firing radial optical fireworks upon host receipt.",
-  },
-  {
-    id: "stage-pebble",
-    form: "pebble",
-    pigment: "coral",
-    roleLabel: "Pebble · Coral",
-    summary: "Canted river-stone solid preserving 5.8:1+ Matte Charcoal eye legibility.",
-  },
-];
-
-const HERO_CULTURES_SECONDARY: readonly {
-  readonly form: LivingCultureForm;
-  readonly pigment: LivingCulturePigment;
-  readonly state: LivingCultureState;
-  readonly prop: LivingCultureProp;
-  readonly label: string;
-  readonly scene: string;
-}[] = [
-  {
-    form: "arch",
-    pigment: "teal",
-    state: "working",
-    prop: "laptop",
-    label: "Arch · Teal",
-    scene: "Coding · Laptop",
-  },
-  {
-    form: "pear",
-    pigment: "rose",
-    state: "working",
-    prop: "magnifier",
-    label: "Pear · Rose",
-    scene: "Audit · Inspect",
-  },
-  {
-    form: "dome",
-    pigment: "ochre",
-    state: "working",
-    prop: "wrench",
-    label: "Dome · Ochre",
-    scene: "Repair · Fix",
-  },
-  {
-    form: "drop",
-    pigment: "sky",
-    state: "waiting",
-    prop: "coffee",
-    label: "Drop · Sky",
-    scene: "Break · Coffee",
-  },
-  {
-    form: "mound",
-    pigment: "sage",
-    state: "ready",
-    prop: "heart",
-    label: "Mound · Sage",
-    scene: "Warm · Delight",
-  },
-  {
-    form: "puff",
-    pigment: "moss",
-    state: "ready",
-    prop: "zzz",
-    label: "Puff · Moss",
-    scene: "Idle · Snooze",
-  },
-];
-
-const CULTURE_STATES: readonly { readonly id: LivingCultureState; readonly label: string }[] = [
-  { id: "ready", label: "Ready" },
-  { id: "thinking", label: "Thinking" },
-  { id: "working", label: "Working" },
-  { id: "waiting", label: "Waiting" },
-  { id: "blocked", label: "Blocked" },
-  { id: "done", label: "Done" },
-];
-
-const CULTURE_STATE_META: Record<LivingCultureState, string> = {
-  ready: "READY · 0 peripheral clutter · calm organic solid breathing with natural glances",
-  thinking: "THINKING · optical shutter → solid lightbulb + asymmetric curious squint",
-  working: "WORKING · optical shutter → solid slate laptop + rising 1 0 + code sparks",
-  waiting: "WAITING · polite double-hop + solid Matte Orange (*) decision card + radar ticks",
-  blocked: "BLOCKED · impact recoil + solid Matte Kiln Red (×) stop shield + guardband brackets",
-  done: "DONE · crouch → high hop + 10-ray optical firework → solid Matte Sage (=) medal",
-};
-
-const signature = "/assets/logo/openboa-lockup.svg";
-const artwork = [
-  {
-    id: "lockup",
-    code: "01",
-    title: "Horizontal signature",
-    href: signature,
-    width: 150,
-    height: 30,
-    detail: "Company covers, headers and presentations (B2 construction).",
-  },
-  {
-    id: "organic",
-    code: "02",
-    title: "Organic solid mark",
-    href: "/assets/logo/openboa-mark-organic.svg",
-    width: 48,
-    height: 48,
-    detail: `Matte Orange (${BRAND_ORANGE}) 84×84 squircle with 6-spoke negative-space asterisk.`,
-  },
-  {
-    id: "geometric",
-    code: "03",
-    title: "Geometric monotone mark",
-    href: "/assets/logo/openboa-mark-geometric.svg",
-    width: 48,
-    height: 48,
-    detail: "1:1 silhouette twin built from a 3-tone optical bead grid in adaptive currentColor.",
-  },
-  {
-    id: "wordmark",
-    code: "04",
-    title: "Wordmark",
-    href: "/assets/logo/openboa-wordmark.svg",
-    width: 120,
-    height: 27,
-    detail: "Outlined OpenBoa name alone for compact company credits.",
-  },
-] as const;
-
-const PALETTE_PROOF = [
-  { label: "Light", token: "canvas.0", hex: CANVAS[0], role: "Canvas" },
-  { label: "Dark", token: "canvas.950", hex: CANVAS[950], role: "Canvas" },
-  { label: "Commitment", token: "orange.500", hex: BRAND_ORANGE, role: "3% Primary" },
-  { label: "Kiln Red", token: "red.500", hex: DANGER_RED, role: "Danger" },
-  { label: "Botanical Sage", token: "sage.600", hex: SUCCESS_SAGE, role: "Success" },
-  { label: "Signal Ochre", token: "ochre.500", hex: WARNING_OCHRE, role: "Warning" },
-] as const;
-
-function BrandArtworkSpecimen({
-  id,
-  width,
-  height,
-  face,
-  sweepNonce,
-}: {
-  id: (typeof artwork)[number]["id"];
-  width: number;
-  height: number;
-  face?: DualFace;
-  sweepNonce?: number;
-}) {
-  switch (id) {
-    case "lockup":
-      return (
-        <OpenBoaLockup
-          width={width}
-          height={height}
-          face={face ?? "geometric"}
-          sweepNonce={sweepNonce}
-          entryDelayMs={220}
-          label=""
-        />
-      );
-    case "organic":
-      return <OpenBoaMark face="organic" entrySweep={false} size={width} label="" />;
-    case "geometric":
-      return <OpenBoaMark face="geometric" entrySweep={false} size={width} label="" />;
-    case "wordmark":
-      return <OpenBoaWordmark width={width} height={height} label="" />;
-  }
-}
+import { AtelierSheetShowcase } from "../examples/atelier-sheet";
+import { artwork, BrandArtworkSpecimen } from "./brand-artwork";
+import { chapters, names, PALETTE_PROOF, PRINCIPLES } from "./brand-content";
+import { BrandCulturesBand } from "./brand-cultures";
 
 const resources = [
   { label: "Logo artwork", links: artwork.map((item) => ({ label: item.title, href: item.href })) },
@@ -351,206 +55,6 @@ const resources = [
     ],
   },
 ];
-
-function isCultureState(value: string): value is LivingCultureState {
-  return (
-    value === "ready" ||
-    value === "thinking" ||
-    value === "working" ||
-    value === "waiting" ||
-    value === "blocked" ||
-    value === "done"
-  );
-}
-
-function cultureStateGlyph(state: LivingCultureState): "cross" | "equals" | "dot" | "asterisk" {
-  if (state === "blocked") return "cross";
-  if (state === "done") return "equals";
-  if (state === "ready") return "dot";
-  return "asterisk";
-}
-
-function cultureStateTone(state: LivingCultureState): "danger" | "success" | "brand" | "neutral" {
-  if (state === "blocked") return "danger";
-  if (state === "done") return "success";
-  if (state === "waiting" || state === "working") return "brand";
-  return "neutral";
-}
-
-const PROP_DEFAULT_STATE: Record<LivingCultureProp, LivingCultureState> = {
-  laptop: "working",
-  magnifier: "working",
-  wrench: "working",
-  document: "working",
-  bulb: "thinking",
-  card: "waiting",
-  coffee: "waiting",
-  shield: "blocked",
-  medal: "done",
-  heart: "ready",
-  bolt: "ready",
-  zzz: "ready",
-};
-
-function formatCultureBanner(state: LivingCultureState, prop: LivingCulturePropInput): string {
-  if (prop === "auto" || prop === "none") return CULTURE_STATE_META[state];
-  return `PROP / ${LIVING_CULTURE_PROP_LABELS[prop].toUpperCase()} · optical shutter → flat-matte solid object + live acting`;
-}
-
-function BrandCulturesBand() {
-  const [cultureState, setCultureState] = useState<LivingCultureState>("working");
-  const [cultureProp, setCultureProp] = useState<LivingCulturePropInput>("auto");
-  const [selectedCulture, setSelectedCulture] = useState("stage-star");
-  const [cultureReplay, setCultureReplay] = useState(0);
-  const [fireworkRemount, setFireworkRemount] = useState(0);
-  const [cultureGaze, setCultureGaze] = useState<number | null>(null);
-  const [cultureDial, setCultureDial] = useState(4.4);
-
-  function triggerDoneFirework() {
-    if (cultureState === "done" && cultureProp === "auto") {
-      setFireworkRemount((n) => n + 1);
-    }
-    setCultureProp("auto");
-    setCultureState("done");
-    setCultureReplay((n) => n + 1);
-  }
-
-  function selectPropMood(nextProp: LivingCulturePropInput) {
-    setCultureProp(nextProp);
-    if (nextProp !== "auto" && nextProp !== "none") {
-      setCultureState(PROP_DEFAULT_STATE[nextProp]);
-    }
-    setCultureReplay((n) => n + 1);
-  }
-
-  return (
-    <section id="cultures" className="brand-band" aria-labelledby="cultures-heading">
-      <div className="brand-band-head">
-        <span className="brand-band-code">
-          03 / LIVING CULTURES · 12 FORMS × 8 PIGMENTS × 12 PROPS
-        </span>
-        <Inline gap={8}>
-          <Button emphasis="soft" onClick={triggerDoneFirework}>
-            <KineticGlyph variant="asterisk" size={11} tone="brand" />
-            Firework burst
-          </Button>
-          <Link href="/agents">All 96 cultures</Link>
-          <Link href="/library#emoji">Project emoji</Link>
-        </Inline>
-      </div>
-      <Stack gap={16} className="brand-band-intro">
-        <Heading level={2} id="cultures-heading">
-          Permanent organic solids, optical shutter props &amp; situational acting
-        </Heading>
-        <Text variant="help">
-          Twelve sculptural silhouettes × eight mineral pigments (96 unnamed identities). Bodies
-          stay calm and solid while situational objects—laptop, magnifier, wrench, lightbulb,
-          coffee, stop shield, verified medal, heart, bolt, snooze—shutter in via quantized optical
-          operators. Click any culture to poke it.
-        </Text>
-      </Stack>
-
-      <Stack gap={16} className="brand-culture-console">
-        <CoordinateRail
-          label="Living culture state"
-          value={cultureState}
-          onValueChange={(next) => {
-            if (isCultureState(next)) {
-              setCultureProp("auto");
-              setCultureState(next);
-              setCultureReplay((n) => n + 1);
-            }
-          }}
-          options={CULTURE_STATES.map((item) => ({
-            id: item.id,
-            index: "",
-            label: item.label,
-          }))}
-          fullWidth
-        />
-
-        <Inline className="brand-prop-picker">
-          <Button
-            emphasis={cultureProp === "auto" ? "filled" : "soft"}
-            onClick={() => selectPropMood("auto")}
-          >
-            Auto
-          </Button>
-          {LIVING_CULTURE_PROPS.map((propId) => (
-            <Button
-              key={propId}
-              emphasis={cultureProp === propId ? "filled" : "soft"}
-              onClick={() => selectPropMood(propId)}
-            >
-              {LIVING_CULTURE_PROP_LABELS[propId]}
-            </Button>
-          ))}
-        </Inline>
-
-        <div key={fireworkRemount}>
-          <FreeCultureTray
-            label="OpenBoa living cultures"
-            selectedId={selectedCulture}
-            onSelect={setSelectedCulture}
-            externalGaze={cultureGaze}
-            avatarSize={68}
-            showLabels
-            cultures={HERO_CULTURES_PRIMARY.map((item) => ({
-              ...item,
-              state: cultureState,
-              prop: cultureProp,
-            }))}
-          />
-        </div>
-
-        <div className="brand-culture-secondary">
-          {HERO_CULTURES_SECONDARY.map((item) => (
-            <div key={item.form} className="brand-culture-mini">
-              <AgentAvatar
-                form={item.form}
-                pigment={item.pigment}
-                state={item.state}
-                prop={item.prop}
-                size={60}
-                trackCursor
-                externalGaze={cultureGaze}
-                label={`${item.label} · ${item.scene}`}
-              />
-              <Text variant="meta">{item.scene}</Text>
-            </div>
-          ))}
-        </div>
-
-        <CausalShutter
-          mode="optical"
-          triggerKey={`${cultureState}:${cultureProp}:${cultureReplay}`}
-        >
-          <div className="brand-culture-meta-bar">
-            <KineticGlyph
-              variant={cultureStateGlyph(cultureState)}
-              size={11}
-              tone={cultureStateTone(cultureState)}
-            />
-            <Text variant="meta">{formatCultureBanner(cultureState, cultureProp)}</Text>
-          </div>
-        </CausalShutter>
-
-        <CalibratedVernier
-          label="Coupled gaze sweep — drag to steer all 12 living cultures"
-          value={cultureDial}
-          min={2.0}
-          max={6.0}
-          step={0.1}
-          limit={5.0}
-          unit="%"
-          showSteppers={false}
-          onValueChange={setCultureDial}
-          onGazeChange={setCultureGaze}
-        />
-      </Stack>
-    </section>
-  );
-}
 
 export function BrandPage() {
   const [heroFace, setHeroFace] = useState<DualFace>("geometric");
@@ -587,7 +91,8 @@ export function BrandPage() {
           OPENBOA · YOGURT 2.0 FLAT MATTE ATELIER
         </span>
         <span className="brand-telemetry-item">
-          97% MONOCHROME · 3% {BRAND_ORANGE} · 94 COMPONENTS · 96 LIVING CULTURES
+          97% MONOCHROME · 3% {BRAND_ORANGE} · {components.length} COMPONENTS ·{" "}
+          {LIVING_CULTURE_FORMS.length * LIVING_CULTURE_PIGMENTS.length} LIVING CULTURES
         </span>
       </div>
 
@@ -680,16 +185,14 @@ export function BrandPage() {
         </div>
       </Grid>
 
-      <nav
-        aria-label="Brand guide sections"
-        className="yg-nav-list brand-chapter-strip"
-        data-orientation="horizontal"
-      >
-        {chapters.map((chapter) => (
-          <Link key={chapter.id} href={chapter.href}>
-            {chapter.label}
-          </Link>
-        ))}
+      <nav aria-label="Brand guide sections" className="brand-chapter-strip">
+        <Inline>
+          {chapters.map((chapter) => (
+            <Link emphasis="quiet" key={chapter.id} href={chapter.href}>
+              {chapter.label}
+            </Link>
+          ))}
+        </Inline>
       </nav>
 
       <Stack className="guide-brand-body">
@@ -806,8 +309,8 @@ export function BrandPage() {
           <div className="brand-band-head">
             <span className="brand-band-code">04 / FLAT MATTE ATELIER</span>
             <Inline gap={12}>
-              <Link href="/components">111 components</Link>
-              <Link href="/patterns">14 patterns</Link>
+              <Link href="/components">{components.length} components</Link>
+              <Link href="/patterns">{blocks.length} patterns</Link>
               <Link href="/examples">Sourdough Studio</Link>
             </Inline>
           </div>
