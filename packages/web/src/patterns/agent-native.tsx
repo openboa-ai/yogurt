@@ -10,6 +10,7 @@ import {
   type KineticGlyphTone,
   type KineticGlyphVariant,
 } from "../controls/kinetic-glyph.js";
+import { PressTarget } from "../controls/press-target.js";
 import { formatNumber } from "../foundation/format.js";
 import { cx, Icon, Stack } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
@@ -72,14 +73,14 @@ export function ProvenanceBadge({
 
   if (onInspect) {
     return (
-      <button
+      <PressTarget
         type="button"
         className={cx("yg-provenance-badge yg-provenance-interactive", className)}
         data-status={status}
         onClick={onInspect}
       >
         {content}
-      </button>
+      </PressTarget>
     );
   }
 
@@ -245,7 +246,7 @@ export function FleetStrip({
               <ul className="yg-fleet-run-list" aria-label={`${label} runs`}>
                 {visibleRuns.map((run) => (
                   <li key={run.id}>
-                    <button
+                    <PressTarget
                       type="button"
                       className="yg-fleet-run-item"
                       aria-current={run.id === selectedRunId ? "true" : undefined}
@@ -257,7 +258,7 @@ export function FleetStrip({
                         {run.elapsed && <span className="yg-meta">{run.elapsed}</span>}
                       </span>
                       <span className="yg-fleet-run-summary">{run.summary}</span>
-                    </button>
+                    </PressTarget>
                   </li>
                 ))}
               </ul>
@@ -362,7 +363,7 @@ export function ContextScopeBar({
             data-kind={item.kind}
           >
             {onInspect ? (
-              <button
+              <PressTarget
                 type="button"
                 className="yg-context-scope-trigger"
                 onClick={() => onInspect(item.id)}
@@ -372,7 +373,7 @@ export function ContextScopeBar({
                   <span className="yg-context-scope-tok">{formatTokenWeight(item.tokens)}</span>
                 )}
                 {item.stale && <span className="yg-context-scope-stale">Stale</span>}
-              </button>
+              </PressTarget>
             ) : (
               <span className="yg-context-scope-static">
                 <span className="yg-context-scope-name">{item.label}</span>

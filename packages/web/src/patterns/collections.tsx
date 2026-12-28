@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Button } from "../controls/actions.js";
 import { Checkbox } from "../controls/choice-controls.js";
 import { SearchField } from "../controls/forms.js";
+import { PressTarget } from "../controls/press-target.js";
 import {
   type ControlSize,
   cssVars,
@@ -147,14 +148,14 @@ function ListRowTrigger({
     );
   }
   return (
-    <button
+    <PressTarget
       type="button"
       className={className}
       onClick={onActivate}
       aria-current={current || undefined}
     >
       {children}
-    </button>
+    </PressTarget>
   );
 }
 

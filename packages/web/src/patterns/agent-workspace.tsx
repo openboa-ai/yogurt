@@ -3,6 +3,7 @@
 import { type ComponentProps, type ReactNode, useId } from "react";
 import { Button } from "../controls/actions.js";
 import { Status } from "../controls/feedback.js";
+import { PressTarget } from "../controls/press-target.js";
 import { Heading, Stack, Text } from "../foundation/foundation.js";
 import { agentPresenceLabels } from "../identity/agent-motion-data.js";
 import type { GazeState } from "../identity/identity.js";
@@ -41,7 +42,7 @@ export function AgentRow({
     agent.avatar ??
     (agent.art ? <AgentAvatar agent={agent.art} state={agent.state} size={28} /> : null);
   return (
-    <button
+    <PressTarget
       type="button"
       className="yg-agent-row"
       data-sidebar-dismiss=""
@@ -88,7 +89,7 @@ export function AgentRow({
           )}
         </span>
       </span>
-    </button>
+    </PressTarget>
   );
 }
 

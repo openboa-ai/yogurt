@@ -1,8 +1,8 @@
 "use client";
-import { Button as SDKButton } from "@ui-sdk/react/button";
 import { Input as SDKInput } from "@ui-sdk/react/input";
 import { Toggle as SDKToggle } from "@ui-sdk/react/toggle";
 import { type FormEvent, type ReactNode, useMemo, useRef, useState } from "react";
+import { PressTarget } from "../controls/press-target.js";
 import { cssVars, Icon } from "../foundation/foundation.js";
 import { resolveRovingIndex } from "../foundation/roving.js";
 import type { AgentColor, AgentVariant, GazeState } from "../identity/identity.js";
@@ -162,7 +162,7 @@ function TrajectorySpineNode({
         </div>
       </div>
       {onOpenNode && (
-        <button
+        <PressTarget
           type="button"
           className="yg-trajectory-open"
           onClick={(e) => {
@@ -171,7 +171,7 @@ function TrajectorySpineNode({
           }}
         >
           Open →
-        </button>
+        </PressTarget>
       )}
     </div>
   );
@@ -253,7 +253,7 @@ function TrajectoryCanvasNode({
         <div className="yg-trajectory-top-row">
           {node.eyebrow && <span className="yg-trajectory-eyebrow">{node.eyebrow}</span>}
           {onOpenNode && (
-            <button
+            <PressTarget
               type="button"
               className="yg-trajectory-open"
               onClick={(e) => {
@@ -262,7 +262,7 @@ function TrajectoryCanvasNode({
               }}
             >
               Open →
-            </button>
+            </PressTarget>
           )}
         </div>
 
@@ -507,7 +507,7 @@ export function CommandBar({
           </div>
         )}
 
-        <SDKButton
+        <PressTarget
           type="submit"
           className="yg-command-bar-submit"
           disabled={disabled || !canSubmit}
@@ -515,10 +515,10 @@ export function CommandBar({
           title={submitLabel}
         >
           <Icon name="next" size={14} />
-        </SDKButton>
+        </PressTarget>
 
         {shortcutLabel && onShortcutClick && (
-          <SDKButton
+          <PressTarget
             type="button"
             className="yg-command-bar-shortcut"
             onClick={onShortcutClick}
@@ -526,7 +526,7 @@ export function CommandBar({
             title={`Command Palette (${shortcutLabel})`}
           >
             {shortcutLabel}
-          </SDKButton>
+          </PressTarget>
         )}
       </form>
 

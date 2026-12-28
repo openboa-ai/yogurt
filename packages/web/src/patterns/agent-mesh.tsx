@@ -1,5 +1,6 @@
 "use client";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { PressTarget } from "../controls/press-target.js";
 import { cssVars } from "../foundation/foundation.js";
 import {
   type AgentMeshEdge,
@@ -40,7 +41,7 @@ function EnsembleNodeButton({
   onHover: (nodeId: string | null) => void;
 }) {
   return (
-    <button
+    <PressTarget
       type="button"
       className="yg-ensemble-node"
       data-focused={isFocused ? "true" : "false"}
@@ -65,7 +66,7 @@ function EnsembleNodeButton({
           <span>{node.statusLabel}</span>
         </span>
       )}
-    </button>
+    </PressTarget>
   );
 }
 
@@ -181,7 +182,7 @@ function MeshCanvasNodeButton({
   const whisperText = formatMeshWhisper(node);
 
   return (
-    <button
+    <PressTarget
       type="button"
       className="yg-mesh-node"
       data-tier={node.tier}
@@ -231,7 +232,7 @@ function MeshCanvasNodeButton({
           <span className="yg-mesh-node-model">{node.modelLabel}</span>
         )}
       </span>
-    </button>
+    </PressTarget>
   );
 }
 

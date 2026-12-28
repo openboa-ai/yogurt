@@ -6,6 +6,7 @@ import {
   type KineticGlyphTone,
   type KineticGlyphVariant,
 } from "../controls/kinetic-glyph.js";
+import { PressTarget } from "../controls/press-target.js";
 import { cx, Heading, Icon } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
 import { ProvenanceBadge } from "./agent-native.js";
@@ -149,7 +150,7 @@ export function ToolStep({
       {step.artifacts && step.artifacts.length > 0 && (
         <div className="yg-tool-step-artifacts">
           {step.artifacts.map((art) => (
-            <button
+            <PressTarget
               key={art.id}
               type="button"
               className="yg-tool-artifact-chip"
@@ -159,7 +160,7 @@ export function ToolStep({
               <Icon name="file" size={14} />
               <span>{art.label}</span>
               {art.kind && <span className="yg-meta">{art.kind}</span>}
-            </button>
+            </PressTarget>
           ))}
         </div>
       )}

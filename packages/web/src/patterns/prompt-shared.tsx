@@ -1,5 +1,6 @@
 "use client";
 
+import { Textarea as SDKTextarea } from "@ui-sdk/react/textarea";
 import {
   type ReactNode,
   type Ref,
@@ -9,7 +10,10 @@ import {
   useRef,
 } from "react";
 
-type EditorProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "value"> & {
+type EditorProps = Omit<
+  TextareaHTMLAttributes<HTMLTextAreaElement>,
+  "value" | "defaultValue" | "onSubmit"
+> & {
   value: string;
   inputRef?: Ref<HTMLTextAreaElement>;
   after?: ReactNode;
@@ -68,7 +72,7 @@ export function PromptEditor({ value, rows = 1, inputRef, after, ...props }: Edi
         {value}
         {"\u200b"}
       </span>
-      <textarea {...props} ref={setTextarea} rows={rows} value={value} />
+      <SDKTextarea {...props} ref={setTextarea} rows={rows} value={value} />
       {after}
     </div>
   );

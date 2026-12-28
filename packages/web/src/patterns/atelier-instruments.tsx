@@ -3,6 +3,7 @@ import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
 import { Button } from "../controls/actions.js";
 import { CausalShutter } from "../controls/causal-shutter.js";
 import { KineticGlyph, type KineticGlyphVariant } from "../controls/kinetic-glyph.js";
+import { PressTarget } from "../controls/press-target.js";
 import { isNodeRtl } from "../foundation/bayer-shutter.js";
 import { cx } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
@@ -105,7 +106,7 @@ export function FreeCultureTray({
           const selected = culture.id === activeId;
           const stateText = CULTURE_STATE_COPY[culture.state];
           return (
-            <button
+            <PressTarget
               key={culture.id}
               ref={(node) => {
                 itemRefs.current[index] = node;
@@ -143,7 +144,7 @@ export function FreeCultureTray({
                   </span>
                 </span>
               )}
-            </button>
+            </PressTarget>
           );
         })}
       </div>
@@ -297,7 +298,7 @@ function QuantizedLedgerItem({
   return (
     <li className="yg-ledger-item" data-open={isOpen || undefined}>
       <div className="yg-ledger-row">
-        <button
+        <PressTarget
           type="button"
           className="yg-ledger-trigger"
           disabled={!hasTrace}
@@ -323,7 +324,7 @@ function QuantizedLedgerItem({
           </span>
           <QuantizedLedgerDensityTrack ratio={row.ratio} />
           <span className="yg-ledger-value">{row.valueLabel}</span>
-        </button>
+        </PressTarget>
       </div>
       {hasTrace && (
         <QuantizedLedgerTrace

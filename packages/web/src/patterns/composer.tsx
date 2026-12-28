@@ -4,6 +4,7 @@ import { type ReactNode, useId, useRef, useState } from "react";
 import { Button, IconButton } from "../controls/actions.js";
 import { KineticGlyph } from "../controls/kinetic-glyph.js";
 import { ActionMenu } from "../controls/layers.js";
+import { PressTarget } from "../controls/press-target.js";
 import { Icon } from "../foundation/foundation.js";
 import { MentionOptions, useMention } from "./mention-controller.js";
 
@@ -329,12 +330,16 @@ export function Composer({
               data-tone={chip.stale ? "warning" : (chip.tone ?? "neutral")}
             >
               {chip.onInspect ? (
-                <button type="button" className="yg-composer-chip-trigger" onClick={chip.onInspect}>
+                <PressTarget
+                  type="button"
+                  className="yg-composer-chip-trigger"
+                  onClick={chip.onInspect}
+                >
                   <span>{chip.label}</span>
                   {chip.tokens !== undefined && (
                     <span className="yg-meta">{formatContextTokens(chip.tokens)}</span>
                   )}
-                </button>
+                </PressTarget>
               ) : (
                 <>
                   <span>{chip.label}</span>
@@ -344,14 +349,14 @@ export function Composer({
                 </>
               )}
               {chip.onRemove && (
-                <button
+                <PressTarget
                   type="button"
                   className="yg-composer-chip-remove"
                   aria-label={`Remove ${chip.label}`}
                   onClick={chip.onRemove}
                 >
                   <Icon name="close" size={14} />
-                </button>
+                </PressTarget>
               )}
             </span>
           ))}

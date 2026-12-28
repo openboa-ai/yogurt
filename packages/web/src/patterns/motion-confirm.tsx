@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import { KineticGlyph } from "../controls/kinetic-glyph.js";
+import { PressTarget } from "../controls/press-target.js";
 import { clearCanvas, paintBayerFill, prefersReducedMotion } from "../foundation/bayer-shutter.js";
 import { cssVars, cx, Icon } from "../foundation/foundation.js";
 
@@ -450,7 +451,7 @@ export function HoldButton({
 
   return (
     <span className={cx("yg-hold-wrap", className)} data-full={fullWidth || undefined}>
-      <button
+      <PressTarget
         type="button"
         disabled={disabled || pending}
         aria-label={armed ? `Confirm ${label}` : label}
@@ -499,7 +500,7 @@ export function HoldButton({
           doneLabel={doneLabel}
           elapsedSec={elapsedSec}
         />
-      </button>
+      </PressTarget>
       {hint && (
         <span className={phase === "error" ? "yg-error" : "yg-help"} role="status">
           {hint}

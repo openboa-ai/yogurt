@@ -1,5 +1,6 @@
 "use client";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { PressTarget } from "../controls/press-target.js";
 import { Inline } from "../foundation/foundation.js";
 import { words } from "../foundation/words.js";
 
@@ -55,9 +56,9 @@ export function ReadingAnchor({
   children?: ReactNode;
 }) {
   return (
-    <button type="button" className="yg-reading-anchor" onClick={onClick}>
+    <PressTarget type="button" className="yg-reading-anchor" onClick={onClick}>
       {children}
-    </button>
+    </PressTarget>
   );
 }
 

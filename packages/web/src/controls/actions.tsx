@@ -1,9 +1,7 @@
 "use client";
-import { Button as SDKButton } from "@ui-sdk/react/button";
 import { Toolbar as SDKToolbar } from "@ui-sdk/react/toolbar";
 import {
   type ButtonHTMLAttributes,
-  type MouseEvent,
   type ReactNode,
   type Ref,
   useEffect,
@@ -21,6 +19,7 @@ import {
 } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
 import { KineticGlyph } from "./kinetic-glyph.js";
+import { PressTarget } from "./press-target.js";
 
 export type ButtonSize = ControlSize;
 export type ButtonStatus = "idle" | "pending" | "success" | "error";
@@ -35,14 +34,6 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   status?: ButtonStatus;
   statusLabel?: string;
   ref?: Ref<HTMLButtonElement>;
-}
-
-function isButtonMouseEvent(
-  event: MouseEvent<HTMLElement>,
-): event is MouseEvent<HTMLButtonElement> {
-  return (
-    event.currentTarget instanceof HTMLButtonElement || event.currentTarget.tagName === "BUTTON"
-  );
 }
 
 function resolveButtonMeta({
@@ -159,7 +150,7 @@ export function Button({
   });
 
   return (
-    <SDKButton
+    <PressTarget
       {...props}
       type={type}
       className={cx("yg-button", className)}
@@ -170,13 +161,7 @@ export function Button({
       data-status={meta.effectiveStatus !== "idle" ? meta.effectiveStatus : undefined}
       aria-disabled={meta.blocked || props.disabled || undefined}
       aria-busy={meta.isPending || undefined}
-      onClick={(event) => {
-        if (meta.blocked) {
-          event.preventDefault();
-          return;
-        }
-        if (onClick && isButtonMouseEvent(event)) onClick(event);
-      }}
+      onClick={onClick}
     >
       <ButtonLabel
         effectiveStatus={meta.effectiveStatus}
@@ -188,7 +173,7 @@ export function Button({
       >
         {children}
       </ButtonLabel>
-    </SDKButton>
+    </PressTarget>
   );
 }
 

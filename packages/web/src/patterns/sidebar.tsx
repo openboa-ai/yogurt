@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 import { Button, IconButton } from "../controls/actions.js";
+import { PressTarget } from "../controls/press-target.js";
 import { type ControlSize, cssVars, cx, Icon } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
 
@@ -354,7 +355,7 @@ export function SidebarItem({
           {body}
         </a>
       ) : (
-        <button
+        <PressTarget
           {...attrs}
           type="button"
           disabled={disabled}
@@ -364,7 +365,7 @@ export function SidebarItem({
           }}
         >
           {body}
-        </button>
+        </PressTarget>
       )}
       {!rail && action && <span className="yg-sidebar-item-action">{action}</span>}
     </div>
@@ -428,7 +429,7 @@ export function SidebarSubmenu({
   const expanded = !rail && open;
   return (
     <div className="yg-sidebar-submenu">
-      <button
+      <PressTarget
         type="button"
         className="yg-sidebar-item"
         aria-controls={id}
@@ -451,7 +452,7 @@ export function SidebarSubmenu({
             <Icon name="down" />
           </span>
         )}
-      </button>
+      </PressTarget>
       <div
         id={id}
         className="yg-sidebar-submenu-content"

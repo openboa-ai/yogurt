@@ -128,6 +128,25 @@ Verify a shared fix at its public entry in a consumer and exercise the same inte
 
 The Vite development guide watches the token sources. `npm run check:tokens` compares the generated styles with the source without writing files. `node --test checks/design-sources.mjs` changes a token in a disposable copy and checks the guide’s component imports. Keep a regression check with the layer that owns the decision.
 
+### How a value reaches a screen
+
+A control combines two inputs. Tokens describe appearance. The headless primitive owns interaction. A composition uses the result through the public API.
+
+| Owner | Decision | Example |
+| --- | --- | --- |
+| Token source | The shared scale and the relationship it describes | One `gap-peer` value per density spaces siblings in either direction. Deprecated names resolve to that value and cannot override it independently. |
+| Headless behavior | Focus, navigation, form participation, disabled behavior and accessible state | Select owns its highlighted item and committed value. The trigger and popup share a controller. Keep its refs, event handlers and ARIA attributes on the actual interactive element. |
+| Yogurt component | The visible state, hit area, label, feedback and supported variants | Select renders a check for the saved value and highlights a different candidate. Button and custom press targets share the press path. A regular field and action have the same target and visible height. |
+| Layout and composition | Relationships, task data, ordering and available space | FormRow wraps the email field, role selector and invitation action. ProjectAccess owns the pending invitation and reports errors. The product supplies the operation. |
+
+In [ProjectAccess](../packages/recipes/project-access/web.tsx), follow `FormRow` into [forms](../packages/web/src/controls/forms.tsx), [Select](../packages/web/src/controls/choice-controls.tsx) and [Button](../packages/web/src/controls/actions.tsx). Moving to an option must leave the saved role intact. Escape cancels navigation. Committing a new role updates the form. Only the submit action invites someone. Test each boundary separately, including a narrow host and a failed invitation.
+
+Use a public control directly for the same interaction. Inside the SDK, a graph node or a row may need a different shape while sharing button behavior. Use the internal press target in that case. A form action uses Button. Keep a single focusable element per action. A screen may constrain the available column or reorder independent groups. Leave control padding, state colors, focus and selection marks with the control.
+
+Choose the smallest owner that can fix every occurrence. Two adjacent fields need a parent gap. A control that clips enlarged text needs a change to its shared minimum size. Introduce a token only when existing roles cannot express the relationship and the new value needs to vary independently. Changing a component name or turning a row into a column should require no token changes.
+
+Check the [dependency rules](../checks/architecture.mjs) and [rendered layout](../checks/lib/component-reflow.cjs). The dependency checks cover direct JSX and imports. They cannot decide whether a custom gesture has the right meaning. Confirm that by exercising the public component inside the real composition.
+
 ## Required reuse
 
 | Layer | Product requirement |

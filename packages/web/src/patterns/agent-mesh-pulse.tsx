@@ -1,7 +1,7 @@
 "use client";
-import { Button as SDKButton } from "@ui-sdk/react/button";
 import { useMemo, useState } from "react";
 import { CausalShutter } from "../controls/causal-shutter.js";
+import { PressTarget } from "../controls/press-target.js";
 import { cssVars } from "../foundation/foundation.js";
 import { SWEEP_DURATION_MS } from "../foundation/motion-cells.js";
 import { agentPresenceLabels } from "../identity/agent-motion-data.js";
@@ -157,7 +157,7 @@ export function PulseMesh({
           const current = node.id === selectedId;
           const links = linksByNode.get(node.id) ?? [];
           return (
-            <SDKButton
+            <PressTarget
               key={node.id}
               type="button"
               className="yg-pulse-node"
@@ -192,7 +192,7 @@ export function PulseMesh({
                   {node.name}
                 </span>
               )}
-            </SDKButton>
+            </PressTarget>
           );
         })}
       </div>

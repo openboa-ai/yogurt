@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { PressTarget } from "../controls/press-target.js";
 import { cssVars } from "../foundation/foundation.js";
 
 type Person = { id: string; label: string };
@@ -164,7 +165,10 @@ export function useMention({
       onChange(next);
     }
   }
-  const editorProps: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "value"> = {
+  const editorProps: Omit<
+    TextareaHTMLAttributes<HTMLTextAreaElement>,
+    "value" | "defaultValue" | "onSubmit"
+  > = {
     "aria-autocomplete": "list",
     "aria-controls": open ? `${id}-list` : undefined,
     "aria-activedescendant": open ? `${id}-option-${index}` : undefined,
@@ -246,7 +250,7 @@ export function MentionOptions({ mention }: { mention: ReturnType<typeof useMent
         >
           <span ref={marker} className="yg-mention-marker" aria-hidden="true" />
           {options.map((person, i) => (
-            <button
+            <PressTarget
               id={`${id}-option-${i}`}
               key={person.id}
               role="option"
@@ -261,7 +265,7 @@ export function MentionOptions({ mention }: { mention: ReturnType<typeof useMent
             >
               <span aria-hidden="true">{Array.from(person.label)[0]?.toLocaleUpperCase()}</span>
               <b>{person.label}</b>
-            </button>
+            </PressTarget>
           ))}
         </div>
       </div>
