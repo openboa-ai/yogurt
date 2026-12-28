@@ -47,6 +47,7 @@ function resolveSafeRel(target: string | undefined, rel: string | undefined): st
 }
 
 export function Link({
+  presentation,
   emphasis,
   tone,
   className,
@@ -56,6 +57,7 @@ export function Link({
   ...props
 }: ComponentProps<"a"> & {
   href: string;
+  presentation?: "block" | "skip";
   emphasis?: ButtonProps["emphasis"];
   tone?: ButtonProps["tone"];
 }) {
@@ -75,7 +77,13 @@ export function Link({
     );
   }
   return (
-    <a {...props} target={target} rel={safeRel} className={cx("yg-link", className)}>
+    <a
+      {...props}
+      target={target}
+      rel={safeRel}
+      className={cx("yg-link", className)}
+      data-presentation={presentation}
+    >
       {children}
     </a>
   );

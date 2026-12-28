@@ -131,6 +131,20 @@
     font-size: 0.75rem;
     line-height: 1rem;
   }
+  /* A heading keeps its document level when its typographic role changes. */
+  .yg-heading[data-type="display"] {
+    font-size: clamp(3rem, 5.8vi, 4.75rem);
+    font-weight: var(--boa-role-weight-heading);
+    line-height: .98;
+    letter-spacing: -.045em;
+  }
+  .yg-heading[data-type="value"] { font: var(--yg-font-value); letter-spacing: var(--yg-tracking-value); font-variant-numeric: tabular-nums; }
+  .yg-text[data-type="card"],
+  .yg-heading[data-type="card"] {
+    font: var(--yg-font-card-title);
+    letter-spacing: var(--yg-tracking-card-title);
+  }
+  .yg-heading[data-type="label"] { font: var(--yg-font-heading); letter-spacing: var(--yg-tracking-heading); }
   .yg-text {
     font: var(--yg-font-body);
     letter-spacing: var(--yg-tracking-body);

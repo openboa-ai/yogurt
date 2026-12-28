@@ -204,6 +204,32 @@ const { inlineCss, bundleFixture, launchBrowser } = require("./lib/browser-harne
       "Loaded CSS must resolve 4 swatch columns from --yg-radio-columns",
     );
 
+    // These examples must work without any guide CSS.
+    const surface = page.locator('[data-test="public-surface"]');
+    const title = surface.getByRole("heading", { level: 2, name: "Project overview" });
+    assert.equal(await title.count(), 1);
+    assert.equal(await surface.evaluate((node) => getComputedStyle(node).rowGap), "12px");
+    assert.equal(
+      await surface.getByRole("link").evaluate((node) => getComputedStyle(node).display),
+      "block",
+    );
+    const dots = surface.locator(".yg-progress-segments");
+    assert.equal(await dots.locator("> span").count(), 4);
+    assert.match(
+      await dots.evaluate((node) => getComputedStyle(node).maskImage),
+      /^url\(.+\), url\(/,
+    );
+    const swatches = page.locator('[data-test="swatch-radio"]');
+    await swatches.evaluate((node) => {
+      node.style.inlineSize = "10rem";
+    });
+    await swatches.getByText("A", { exact: true }).waitFor({ state: "visible" });
+    assert(await swatches.evaluate((node) => node.scrollWidth <= node.clientWidth));
+    await swatches.evaluate((node) => {
+      node.style.removeProperty("inline-size");
+    });
+    await swatches.getByText("A", { exact: true }).waitFor({ state: "hidden" });
+
     // 12. Sync ConfirmDialog with autoClose={false} stays repeatable without permanent lock
     await page.locator('[data-test="open-sync-confirm"]').click();
     const syncApply = page.getByRole("button", { name: "Apply sync" });

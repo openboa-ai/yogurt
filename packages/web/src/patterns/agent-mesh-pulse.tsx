@@ -103,6 +103,7 @@ function pulseSummary(node: AgentPulseNode) {
 }
 
 export function PulseMesh({
+  paused,
   nodes,
   edges,
   label,
@@ -137,7 +138,11 @@ export function PulseMesh({
     ? related.filter((edge) => edge.from === selected.id || edge.to === selected.id)
     : [];
   return (
-    <section aria-label={label} className={`yg-pulse-mesh ${className}`}>
+    <section
+      aria-label={label}
+      data-paused={paused || undefined}
+      className={`yg-pulse-mesh ${className}`}
+    >
       <div
         className="yg-pulse-field"
         ref={layout.ref}

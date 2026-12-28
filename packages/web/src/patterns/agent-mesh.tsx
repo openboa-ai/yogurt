@@ -409,6 +409,7 @@ export function AgentMesh({
   nodes,
   edges,
   variant,
+  paused,
   label = "Agent collaboration network",
   selectedId: controlledSelectedId,
   onSelectNode,
@@ -441,6 +442,7 @@ export function AgentMesh({
     return (
       <PulseMesh
         variant="pulse"
+        paused={paused}
         nodes={nodes}
         edges={edges}
         label={label}

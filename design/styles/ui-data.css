@@ -1,5 +1,6 @@
 @layer components.yg-patterns {
   .yg-chart {
+    container: chart / inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     min-inline-size: 0;
@@ -154,6 +155,15 @@
   .yg-chart-range[data-dense="true"] > .yg-chart-tick:first-child { text-align: start; }
   .yg-chart-range[data-dense="true"] > .yg-chart-tick:last-child:not(:only-child) { text-align: end; }
   .yg-chart-range > span:last-child { text-align: end; }
+  @container chart (width < 28rem) {
+    .yg-chart-plot { --yg-plot-height: clamp(6rem, 32cqi, 8rem); }
+    .yg-chart-range[data-dense="true"] > .yg-chart-tick:not(:first-child, :last-child, .yg-chart-interior-tick) {
+      display: none;
+    }
+    /* Each end absorbs the hidden intervals on its side of the visible reading. */
+    .yg-chart-range[data-dense="true"] > .yg-chart-tick:first-child { flex-grow: var(--yg-chart-before, 1); }
+    .yg-chart-range[data-dense="true"] > .yg-chart-tick:last-child { flex-grow: var(--yg-chart-after, 1); }
+  }
   .yg-chart > .yg-meta { margin: 0; overflow-wrap: break-word; }
   .yg-chart details { margin: 0; }
   .yg-chart summary {

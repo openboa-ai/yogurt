@@ -1,5 +1,6 @@
 "use client";
 import { useId, useRef } from "react";
+import { cx } from "../foundation/foundation.js";
 import type { agentPresenceLabels } from "./agent-motion-data.js";
 import type { marks } from "./art-data.js";
 import {
@@ -55,6 +56,7 @@ export { OpenBoaLockup, OpenBoaWordmark } from "./openboa-signature.js";
 export { type DualFace, SERVICE_OPTICAL_CELLS, type ServiceProject } from "./optical-marks.js";
 
 export function OpenBoaMark({
+  className,
   face = "geometric",
   sweepNonce,
   entrySweep,
@@ -62,6 +64,7 @@ export function OpenBoaMark({
   label,
   size = 32,
 }: {
+  className?: string;
   face?: OpenBoaMarkFace;
   sweepNonce?: number;
   entrySweep?: boolean;
@@ -84,7 +87,7 @@ export function OpenBoaMark({
       height={size}
       viewBox="0 0 100 100"
       fill="none"
-      className="yg-mark"
+      className={cx("yg-mark", className)}
       data-project="openboa"
       data-face={face}
       data-sweeping={sweep && sweep.progress > 0 ? "true" : undefined}
@@ -104,6 +107,7 @@ export function OpenBoaMark({
 }
 
 function ServiceDualFaceMark({
+  className,
   project,
   face = "geometric",
   sweepNonce,
@@ -112,6 +116,7 @@ function ServiceDualFaceMark({
   label,
   size = 32,
 }: {
+  className?: string;
   project: ServiceProject;
   face?: DualFace;
   sweepNonce?: number;
@@ -137,7 +142,7 @@ function ServiceDualFaceMark({
       height={size}
       viewBox="0 0 100 100"
       fill="none"
-      className="yg-mark"
+      className={cx("yg-mark", className)}
       data-project={project}
       data-face={face}
       data-sweeping={sweep && sweep.progress > 0 ? "true" : undefined}
@@ -183,6 +188,7 @@ export function getAgentFamily(): AgentFamily {
 }
 export function ProjectMark({
   project,
+  className,
   face,
   sweepNonce,
   entrySweep,
@@ -190,6 +196,7 @@ export function ProjectMark({
   label,
   size = 32,
 }: {
+  className?: string;
   project: Project;
   face?: DualFace;
   sweepNonce?: number;
@@ -201,6 +208,7 @@ export function ProjectMark({
   if (project === "openboa" || project === "openboaGeometric") {
     return (
       <OpenBoaMark
+        className={className}
         face={face ?? "geometric"}
         sweepNonce={sweepNonce}
         entrySweep={entrySweep}
@@ -212,6 +220,7 @@ export function ProjectMark({
   }
   return (
     <ServiceDualFaceMark
+      className={className}
       project={project}
       face={face ?? "geometric"}
       sweepNonce={sweepNonce}

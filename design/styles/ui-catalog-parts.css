@@ -567,6 +567,21 @@
     justify-content: start;
     gap: var(--yg-gap-section);
   }
+  .yg-navbar[data-placement="page"] {
+    background: var(--yg-canvas);
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+  }
+  .yg-navbar-identity > .yg-link[data-presentation="block"] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--yg-gap-peer);
+    vertical-align: middle;
+  }
+  @media (max-width: 62rem) {
+    .yg-navbar[data-placement="page"] { padding-block: var(--boa-space-4); }
+  }
   .yg-navbar[data-variant="sections"] .yg-navbar-actions {
     display: flex;
     gap: var(--yg-gap-tight);
@@ -822,6 +837,7 @@
     block-size: var(--boa-space-20);
   }
   .yg-inline-command-trigger > span { flex: 1; text-align: start; }
+  kbd.yg-text,
   .yg-inline-command kbd {
     padding: var(--boa-space-2) var(--yg-gap-control);
     border-radius: var(--yg-radius-small);

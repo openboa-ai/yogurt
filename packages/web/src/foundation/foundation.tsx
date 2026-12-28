@@ -79,9 +79,10 @@ export function Yogurt({
 type TextProps = (
   | (ComponentProps<"span"> & { as?: "span" })
   | (ComponentProps<"p"> & { as: "p" })
+  | (ComponentProps<"kbd"> & { as: "kbd" })
   | (ComponentProps<"code"> & { as: "code" })
 ) & {
-  variant?: "body" | "reading" | "help" | "meta" | "cap" | "label";
+  variant?: "body" | "card" | "reading" | "help" | "meta" | "cap" | "label";
   mono?: boolean;
   tabular?: boolean;
 };
@@ -105,12 +106,17 @@ export function Text({
 
 export function Heading({
   level = 2,
+  variant,
   className,
   ...props
-}: HTMLAttributes<HTMLHeadingElement> & { level?: 1 | 2 | 3 | 4 | 5 | 6 }): ReactElement {
+}: HTMLAttributes<HTMLHeadingElement> & {
+  level?: 1 | 2 | 3 | 4 | 5 | 6;
+  variant?: "display" | "value" | "card" | "label";
+}): ReactElement {
   return createElement(`h${level}`, {
     ...props,
     "data-level": level,
+    "data-type": variant,
     className: cx("yg-heading", className),
   });
 }
@@ -172,14 +178,23 @@ export function Grid({ gap, className, style, ...props }: Layout) {
 export function Surface({
   variant,
   elevation,
+  gap,
+  style,
   className,
   ...props
-}: Box & {
+}: Layout & {
   variant?: "surface" | "raised" | "canvas" | "outlined" | "recessed" | "groove";
   elevation?: SurfaceElevation;
 }) {
   const resolvedVariant = elevation ?? (variant === "surface" ? "raised" : (variant ?? "raised"));
-  return <div {...props} className={cx("yg-surface", className)} data-variant={resolvedVariant} />;
+  return (
+    <div
+      {...props}
+      className={cx("yg-surface", gap !== undefined && "yg-stack", className)}
+      data-variant={resolvedVariant}
+      style={layoutStyle(gap, style)}
+    />
+  );
 }
 
 export function Divider({

@@ -56,6 +56,22 @@
     font-variant-numeric: tabular-nums;
     cursor: pointer;
   }
+  .yg-fleet-strip-trigger[data-placement="toolbar"] {
+    border: 0;
+    border-radius: var(--yg-radius-control);
+    padding: 0 var(--yg-inset-regular);
+    flex-wrap: nowrap;
+  }
+  @media (max-width: 36rem) {
+    .yg-fleet-strip-trigger[data-placement="toolbar"] {
+      min-inline-size: var(--yg-control-regular);
+      padding-inline: var(--yg-inset-layer);
+      justify-content: center;
+    }
+    .yg-fleet-strip-trigger[data-placement="toolbar"] :is(.yg-fleet-strip-label, .yg-fleet-strip-summary, .yg-island-chevron) {
+      display: none;
+    }
+  }
   .yg-fleet-strip-trigger[data-tone="warning"] {
     background: var(--yg-warning-soft);
     color: var(--yg-warning);

@@ -18,6 +18,8 @@ import {
   ExecutionTimeline,
   GuardbandTray,
   HoldButton,
+  Heading,
+  Surface,
   KineticGlyph,
   Legend,
   Link,
@@ -314,6 +316,13 @@ function Harness() {
         <output data-test="detail-toggles">{detailToggles}</output>
         <output data-test="detail-focuses">{detailFocuses}</output>
       </section>
+
+      <Surface gap={12} data-test="public-surface">
+        <Link href="#example" presentation="block">
+          <Heading level={2} variant="card">Project overview</Heading>
+        </Link>
+        <Progress label="Reviewed" value={2} max={4} presentation="dots" segments={4} />
+      </Surface>
 
       <section data-test="swatch-radio">
         <RadioGroup

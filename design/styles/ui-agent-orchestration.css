@@ -976,6 +976,9 @@
       animation-delay: calc(var(--yg-pulse-time) * var(--yg-pulse-phase));
       animation-play-state: var(--yg-pulse-play-state, running);
     }
+    .yg-pulse-mesh[data-paused] {
+      --yg-pulse-play-state: paused;
+    }
   }
   @keyframes yg-pulse-pass {
     from { stroke-dashoffset: var(--yg-wave-from); }

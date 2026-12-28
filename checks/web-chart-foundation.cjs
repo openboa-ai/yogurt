@@ -22,6 +22,12 @@ const { renderToStaticMarkup } = require("react-dom/server");
     { id: "c", label: "Last", value: 3 },
   ];
   const markup = renderToStaticMarkup(React.createElement(Chart, { ...common, points: readings }));
+  const offCenter = renderToStaticMarkup(
+    React.createElement(Chart, {
+      ...common,
+      points: [...readings, { id: "d", label: "End", value: 2 }],
+    }),
+  );
   const missing = renderToStaticMarkup(
     React.createElement(Chart, { ...common, points: [{ id: "n", label: "Missing", value: null }] }),
   );
@@ -54,7 +60,7 @@ const { renderToStaticMarkup } = require("react-dom/server");
             host.innerHTML = html;
             node.appendChild(host);
           },
-          markup + missing + empty + extremes,
+          markup + missing + empty + extremes + offCenter,
         );
         const charts = specimen.locator(".chart-check .yg-chart");
         const chart = charts.nth(0);
@@ -158,6 +164,18 @@ const { renderToStaticMarkup } = require("react-dom/server");
         assert(
           Math.abs(layout.labels.at(-1).right - layout.dots[1].centerX) <= 2,
           `last label should align with the last point at ${width}px`,
+        );
+        const offset = await charts.nth(4).evaluate((root) => {
+          const [first, , last] = [...root.querySelectorAll(".yg-chart-plot circle")].map((dot) => {
+            const box = dot.getBoundingClientRect();
+            return box.left + box.width / 2;
+          });
+          const label = root.querySelector(".yg-chart-interior-tick").getBoundingClientRect();
+          return label.left + label.width / 2 - (first + (last - first) / 3);
+        });
+        assert(
+          Math.abs(offset) < 2,
+          `missing sample stays at its original time at ${width}px (offset ${offset})`,
         );
         await page.close();
       }

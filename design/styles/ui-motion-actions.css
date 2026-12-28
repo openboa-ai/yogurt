@@ -214,6 +214,15 @@
     background: var(--yg-progress-rest);
   }
 
+  .yg-progress[data-presentation="dots"] > .yg-progress-segments {
+    --yg-pitch: calc(2 * var(--yg-progress-cell));
+    block-size: calc(3 * var(--yg-pitch));
+    gap: var(--yg-pitch);
+    /* Two staggered passes of the same optical rank form an even dot grid. */
+    mask-image: var(--yg-detail-rank-0), var(--yg-detail-rank-0);
+    mask-size: calc(2 * var(--yg-pitch)) calc(2 * var(--yg-pitch));
+    mask-position: 0 0, var(--yg-pitch) 0;
+  }
   .yg-progress > :is(.yg-progress-track, .yg-progress-segments):dir(rtl) {
     direction: ltr;
     scale: -1 1;

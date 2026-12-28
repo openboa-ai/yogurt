@@ -41,6 +41,7 @@ export interface AgentMeshProps {
   nodes: readonly AgentMeshNode[];
   edges: readonly AgentMeshEdge[];
   variant?: "ensemble" | "canvas";
+  paused?: never;
   label?: string;
   selectedId?: string | null;
   onSelectNode?: (nodeId: string | null) => void;
@@ -53,8 +54,10 @@ export interface AgentMeshProps {
 export interface AgentPulseNode extends Omit<AgentMeshNode, "tier"> {
   tier?: AgentMeshNode["tier"];
 }
-export interface AgentPulseProps extends Omit<AgentMeshProps, "nodes" | "variant" | "renderPeek"> {
+export interface AgentPulseProps
+  extends Omit<AgentMeshProps, "nodes" | "variant" | "renderPeek" | "paused"> {
   variant: "pulse";
+  paused?: boolean;
   nodes: readonly AgentPulseNode[];
   renderPeek?: (node: AgentPulseNode) => ReactNode;
 }

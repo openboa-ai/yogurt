@@ -109,6 +109,7 @@ export interface FleetRunSummary {
 }
 
 export interface FleetStripProps {
+  placement?: "standalone" | "toolbar";
   label?: string;
   runs: readonly FleetRunSummary[];
   budgetBreached?: boolean;
@@ -161,6 +162,7 @@ function summarizeFleet(runs: readonly FleetRunSummary[], budgetBreached: boolea
 }
 
 export function FleetStrip({
+  placement = "standalone",
   label = "Fleet",
   runs,
   budgetBreached = false,
@@ -192,6 +194,7 @@ export function FleetStrip({
     <SDKPopover open={open} defaultOpen={defaultOpen} onOpenChange={(next) => onOpenChange?.(next)}>
       <PopoverTrigger
         className={cx("yg-fleet-strip-trigger", className)}
+        data-placement={placement}
         data-tone={stats.tone !== "neutral" ? stats.tone : undefined}
         aria-label={`${label}: ${stats.headline}`}
       >

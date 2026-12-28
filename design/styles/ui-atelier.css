@@ -69,9 +69,12 @@
   /* 2. CausalShutter — 2D Canvas optical 8-glyph curtain, Bayer wipe, & Bayer fill */
   .yg-causal-shutter {
     position: relative;
+    min-inline-size: 0;
     overflow: hidden;
     border-radius: var(--yg-radius-small);
   }
+  .yg-causal-shutter[data-mode="dither"]:not([data-sweeping]) { overflow: visible; }
+  .yg-causal-shutter:has(> .yg-causal-shutter-content:empty):not([data-sweeping]) { display: none; }
   .yg-causal-shutter-content {
     position: relative;
     z-index: 1;

@@ -416,6 +416,7 @@ type NavbarProps = { className?: string; action?: ReactNode } & (
   | { variant?: "back"; label: string; onBack: () => void }
   | {
       variant: "sections";
+      placement?: "page" | "panel";
       label: string;
       identity: ReactNode;
       destinations: Destination[];
@@ -452,7 +453,12 @@ export function Navbar(props: NavbarProps) {
   const className = cx("yg-navbar", props.className);
   if (props.variant === "sections") {
     return (
-      <header ref={header} className={className} data-variant="sections">
+      <header
+        ref={header}
+        className={className}
+        data-variant="sections"
+        data-placement={props.placement}
+      >
         <div className="yg-navbar-identity">{props.identity}</div>
         <nav
           id={navigationId}

@@ -192,7 +192,7 @@ export function Progress({
   label: string;
   value?: number;
   max?: number;
-  presentation?: "bar" | "segmented";
+  presentation?: "bar" | "segmented" | "dots";
   segments?: number;
   valueLabel?: string;
   className?: string;
@@ -230,7 +230,7 @@ export function Progress({
         max={limit}
         render={(props) => <progress {...props} id={progressId} value={current} max={limit} />}
       />
-      {presentation === "segmented" ? (
+      {presentation !== "bar" ? (
         <span
           key={trackKey}
           className="yg-progress-segments"

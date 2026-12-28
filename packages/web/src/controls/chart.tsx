@@ -195,6 +195,14 @@ function ChartRangeAxis({
     <div
       className="yg-chart-range"
       data-dense={primaryPoints.length <= 7 || undefined}
+      style={
+        primaryPoints.length <= 7 && tick
+          ? cssVars({
+              "--yg-chart-before": tickIndex - 0.5,
+              "--yg-chart-after": primaryPoints.length - 1 - tickIndex - 0.5,
+            })
+          : undefined
+      }
       aria-hidden="true"
     >
       {primaryPoints.length <= 7 && hasNumeric ? (
@@ -207,7 +215,6 @@ function ChartRangeAxis({
               className={
                 isInteriorTarget ? "yg-chart-interior-tick yg-chart-tick" : "yg-chart-tick"
               }
-              style={isInteriorTarget ? tickPosition(index) : undefined}
             >
               {point.label}
               {isMissing && <small>{emptyLabel}</small>}
