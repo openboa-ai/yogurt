@@ -1,34 +1,11 @@
 import * as Y from "@openboa/yogurt";
-import { type ReactNode, useDeferredValue, useEffect, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useRef, useState } from "react";
 import samples from "../../../catalog/specimens/components.json";
 import { sectionHref } from "../routing";
 import { AgentMotionExample } from "./agent-motion-example";
 import { ExtendedExample } from "./extended-examples";
 
-export function SpecimenMatrix({ children }: { children: ReactNode }) {
-  return <div className="specimen-matrix">{children}</div>;
-}
-
-export function MatrixRow({
-  label,
-  stack = false,
-  children,
-}: {
-  label: string;
-  stack?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <div className="specimen-matrix-row">
-      <Y.Text variant="meta" className="specimen-matrix-label">
-        {label}
-      </Y.Text>
-      <div className="specimen-matrix-cells" data-stack={stack || undefined}>
-        {children}
-      </div>
-    </div>
-  );
-}
+import { MatrixRow, SpecimenMatrix } from "./specimen-matrix";
 
 type ProjectOption = Y.Option & { id: Y.Project };
 const projectIds: readonly Y.Project[] = ["openboa", "yogurt", "sourdough", "meatball", "coffee"];
@@ -46,7 +23,7 @@ const observation = {
 const points = samples.readings.points;
 const records = samples.records;
 const titles = Array.from({ length: 8 }, (_, i) => `Review ${i + 1}`);
-const controlSizes = ["compact", "regular", "comfortable", "spacious", "touch"] as const;
+const controlSizes = ["regular", "compact"] as const satisfies readonly Y.ControlSize[];
 const facts = [
   { id: "views", label: "Saved views", value: 12 },
   { id: "coverage", label: "Coverage", value: 5, unit: "days" },
@@ -141,115 +118,131 @@ function usePendingSave() {
   return { pending, note, setNote, save };
 }
 
-function ButtonExample({ variation }: { variation: boolean }) {
-  const { pending, note, setNote, save } = usePendingSave();
-  const primary = (
-    <Y.Button pending={pending} onClick={save}>
-      {samples.button.label}
-    </Y.Button>
-  );
+function DraftEditExample() {
+  const [phase, setPhase] = useState<"suggested" | "pending" | "applied" | "restored">("suggested");
+  const pending = phase === "pending";
+  const applied = phase === "applied";
+  const status = {
+    suggested: "Sol suggests a shorter subject",
+    pending: "Applying Sol’s edit…",
+    applied: "Subject updated",
+    restored: "Original subject restored",
+  }[phase];
+
+  useEffect(() => {
+    if (!pending) return;
+    // Only this local draft changes. Leaving the example cancels the simulated delay.
+    const update = setTimeout(() => setPhase("applied"), 480);
+    return () => clearTimeout(update);
+  }, [pending]);
+
   return (
-    <Y.Stack gap={variation ? 16 : 10}>
-      {variation ? (
-        <>
-          <Y.Stack gap={8}>
-            <Y.Text variant="help">Emphasis</Y.Text>
-            <Y.ButtonGroup label="Button emphasis">
-              {primary}
-              <Y.Button emphasis="soft" onClick={() => setNote("Draft kept.")}>
-                Keep as draft
-              </Y.Button>
-              <Y.Button emphasis="quiet" onClick={() => setNote("Changes discarded.")}>
-                Discard
-              </Y.Button>
-            </Y.ButtonGroup>
+    <Y.Card>
+      <Y.Stack gap={16}>
+        <Y.Inline wrap={false} gap={10}>
+          <Y.AgentAvatar
+            agent="arch-ochre"
+            size={36}
+            state={pending ? "working" : applied ? "done" : "ready"}
+          />
+          <Y.Stack gap={2}>
+            <Y.Text variant="meta">Local draft</Y.Text>
+            <Y.Text role="status">{status}</Y.Text>
           </Y.Stack>
-          <Y.Stack gap={8}>
-            <Y.Text variant="help">Size</Y.Text>
-            <Y.ButtonGroup label="Button sizes">
-              {controlSizes.map((size) => {
-                const label = capitalize(size);
-                return (
-                  <Y.Button
-                    key={size}
-                    size={size}
-                    emphasis="soft"
-                    onClick={() => setNote(`${label} action selected.`)}
-                  >
-                    {label}
-                  </Y.Button>
-                );
-              })}
-            </Y.ButtonGroup>
-          </Y.Stack>
-          <Y.Stack gap={8}>
-            <Y.Text variant="help">Shape</Y.Text>
-            <Y.ButtonGroup label="Button shapes">
-              <Y.Button emphasis="soft" onClick={() => setNote("Draft opened.")}>
-                Open draft
+        </Y.Inline>
+        <Y.CausalShutter triggerKey={Number(applied)}>
+          <Y.Heading level={3}>
+            {!applied && <del className="draft-cut">A quick reminder about</del>} Friday’s demo
+          </Y.Heading>
+        </Y.CausalShutter>
+        <Y.Inline>
+          <Y.Button
+            pending={pending}
+            emphasis={applied ? "soft" : "filled"}
+            onClick={() => setPhase(applied ? "restored" : "pending")}
+          >
+            {applied ? "Undo edit" : "Apply edit"}
+          </Y.Button>
+        </Y.Inline>
+      </Y.Stack>
+    </Y.Card>
+  );
+}
+
+function ButtonVariants() {
+  const { pending, note, setNote, save } = usePendingSave();
+  return (
+    <Y.Stack gap={16}>
+      <Y.Stack gap={8}>
+        <Y.Text variant="help">Emphasis</Y.Text>
+        <Y.ButtonGroup label="Button emphasis">
+          <Y.Button pending={pending} onClick={save}>
+            {samples.button.label}
+          </Y.Button>
+          <Y.Button emphasis="soft" onClick={() => setNote("Draft kept.")}>
+            Keep as draft
+          </Y.Button>
+          <Y.Button emphasis="quiet" onClick={() => setNote("Changes discarded.")}>
+            Discard
+          </Y.Button>
+        </Y.ButtonGroup>
+      </Y.Stack>
+      <Y.Stack gap={8}>
+        <Y.Text variant="help">Size</Y.Text>
+        <Y.ButtonGroup label="Button sizes">
+          {controlSizes.map((size) => {
+            const label = capitalize(size);
+            return (
+              <Y.Button
+                key={size}
+                size={size}
+                emphasis="soft"
+                onClick={() => setNote(`${label} action selected.`)}
+              >
+                {label}
               </Y.Button>
-              <Y.Button emphasis="soft" shape="pill" onClick={() => setNote("Draft kept.")}>
-                Keep draft
-              </Y.Button>
-            </Y.ButtonGroup>
-          </Y.Stack>
-        </>
-      ) : (
-        <SpecimenMatrix>
-          <MatrixRow label="Emphasis">
-            <Y.ButtonGroup label="View actions">
-              {primary}
-              <Y.Button emphasis="soft" onClick={() => setNote("Draft kept.")}>
-                Keep draft
-              </Y.Button>
-              <Y.Button emphasis="quiet" onClick={() => setNote("Changes discarded.")}>
-                Discard
-              </Y.Button>
-            </Y.ButtonGroup>
-          </MatrixRow>
-          <MatrixRow label="Tones">
-            <Y.Button tone="brand" onClick={() => setNote("Invitation sent.")}>
-              Invite member
-            </Y.Button>
-            <Y.Button tone="danger" onClick={() => setNote("Access removed.")}>
-              Remove
-            </Y.Button>
-            <Y.Button tone="danger" emphasis="soft" onClick={() => setNote("Session revoked.")}>
-              Revoke
-            </Y.Button>
-          </MatrixRow>
-          <MatrixRow label="Sizes">
-            <Y.Button size="compact" emphasis="soft" onClick={() => setNote("Compact clicked.")}>
-              Compact
-            </Y.Button>
-            <Y.Button size="regular" emphasis="soft" onClick={() => setNote("Regular clicked.")}>
-              Regular
-            </Y.Button>
-            <Y.Button
-              size="comfortable"
-              emphasis="soft"
-              onClick={() => setNote("Comfortable clicked.")}
-            >
-              Comfortable
-            </Y.Button>
-            <Y.Button size="touch" emphasis="soft" onClick={() => setNote("Touch clicked.")}>
-              Touch
-            </Y.Button>
-          </MatrixRow>
-          <MatrixRow label="States">
-            <Y.Button disabled>Disabled</Y.Button>
-            <Y.Button emphasis="soft" disabled>
-              Disabled soft
-            </Y.Button>
-            <Y.Button emphasis="quiet" disabled>
-              Disabled quiet
-            </Y.Button>
-            <Y.Button shape="pill" emphasis="soft" onClick={() => setNote("Pill clicked.")}>
-              Pill
-            </Y.Button>
-          </MatrixRow>
-        </SpecimenMatrix>
-      )}
+            );
+          })}
+        </Y.ButtonGroup>
+      </Y.Stack>
+      <Y.Stack gap={8}>
+        <Y.Text variant="help">Shape</Y.Text>
+        <Y.ButtonGroup label="Button shapes">
+          <Y.Button emphasis="soft" onClick={() => setNote("Draft opened.")}>
+            Open draft
+          </Y.Button>
+          <Y.Button emphasis="soft" shape="pill" onClick={() => setNote("Draft kept.")}>
+            Keep draft
+          </Y.Button>
+        </Y.ButtonGroup>
+      </Y.Stack>
+
+      <Y.Stack gap={8}>
+        <Y.Text variant="help">Tone</Y.Text>
+        <Y.ButtonGroup label="Button tones">
+          <Y.Button tone="brand" onClick={() => setNote("Invitation sent.")}>
+            Invite member
+          </Y.Button>
+          <Y.Button tone="danger" onClick={() => setNote("Access removed.")}>
+            Remove
+          </Y.Button>
+          <Y.Button tone="danger" emphasis="soft" onClick={() => setNote("Session revoked.")}>
+            Revoke
+          </Y.Button>
+        </Y.ButtonGroup>
+      </Y.Stack>
+      <Y.Stack gap={8}>
+        <Y.Text variant="help">Disabled</Y.Text>
+        <Y.ButtonGroup label="Disabled actions">
+          <Y.Button disabled>Save view</Y.Button>
+          <Y.Button emphasis="soft" disabled>
+            Keep as draft
+          </Y.Button>
+          <Y.Button emphasis="quiet" disabled>
+            Discard
+          </Y.Button>
+        </Y.ButtonGroup>
+      </Y.Stack>
       <SampleStatus note={note} />
     </Y.Stack>
   );
@@ -292,39 +285,19 @@ function IconButtonExample({ variation }: { variation: boolean }) {
   return (
     <Y.Stack gap={12}>
       {variation ? (
-        <Y.Inline>
-          <Y.IconButton
-            label="Add a view"
-            icon="plus"
-            emphasis="soft"
-            onClick={() => setCount((n) => n + 1)}
-          />
-          <Y.IconButton
-            label="Find a view"
-            icon="search"
-            size="compact"
-            onClick={() => setNote("Search selected.")}
-          />
-          <Y.IconButton
-            label="Copy a view"
-            icon="copy"
-            size="comfortable"
-            emphasis="soft"
-            onClick={() => setNote("View copied.")}
-          />
-          <Y.IconButton
-            label="Save a view"
-            icon="bookmark"
-            size="touch"
-            emphasis="filled"
-            onClick={() => setNote("View saved.")}
-          />
-          <Y.IconButton
-            label="Close views"
-            icon="close"
-            size="spacious"
-            onClick={() => setNote("Views closed.")}
-          />
+        <Y.Inline gap={24}>
+          {controlSizes.map((size) => (
+            <Y.Stack key={size} gap={6} align="center">
+              <Y.Text variant="help">{capitalize(size)}</Y.Text>
+              <Y.IconButton
+                label={`Add a view (${size})`}
+                icon="plus"
+                size={size}
+                emphasis="soft"
+                onClick={() => setCount((n) => n + 1)}
+              />
+            </Y.Stack>
+          ))}
         </Y.Inline>
       ) : (
         <SpecimenMatrix>
@@ -362,36 +335,6 @@ function IconButtonExample({ variation }: { variation: boolean }) {
               emphasis="soft"
               tone="danger"
               onClick={() => setNote("Removed.")}
-            />
-          </MatrixRow>
-          <MatrixRow label="Sizes">
-            <Y.IconButton
-              label="Compact search"
-              icon="search"
-              size="compact"
-              emphasis="soft"
-              onClick={() => setNote("Compact.")}
-            />
-            <Y.IconButton
-              label="Regular search"
-              icon="search"
-              size="regular"
-              emphasis="soft"
-              onClick={() => setNote("Regular.")}
-            />
-            <Y.IconButton
-              label="Comfortable search"
-              icon="search"
-              size="comfortable"
-              emphasis="soft"
-              onClick={() => setNote("Comfortable.")}
-            />
-            <Y.IconButton
-              label="Touch search"
-              icon="search"
-              size="touch"
-              emphasis="soft"
-              onClick={() => setNote("Touch.")}
             />
           </MatrixRow>
           <MatrixRow label="Disabled">
@@ -1447,7 +1390,7 @@ function InputControlExample({ id, variation }: { id: string; variation: boolean
 
   switch (id) {
     case "button":
-      return <ButtonExample variation={variation} />;
+      return variation ? <ButtonVariants /> : <DraftEditExample />;
     case "button-group":
       return <ButtonGroupExample />;
     case "icon-button":

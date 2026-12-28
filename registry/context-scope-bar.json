@@ -3,7 +3,7 @@
   "name": "context-scope-bar",
   "type": "registry:ui",
   "title": "ContextScopeBar",
-  "description": "Show, inspect, and prune active files, branches, and memory scopes with token weights.",
+  "description": "Review the sources an agent will use before it acts.",
   "files": [
     {
       "path": "ui/context-scope-bar.tsx",

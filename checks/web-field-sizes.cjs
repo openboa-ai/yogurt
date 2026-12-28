@@ -6,8 +6,15 @@ const assert = require("node:assert/strict");
 (async () => {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
-    for (const width of [320, 1440]) {
+    const sizes = { Regular: 44, Compact: 32 };
+    for (const [width, hasTouch] of [
+      [320, false],
+      [320, true],
+      [1440, false],
+      [1440, true],
+    ]) {
       const page = await browser.newPage({
+        hasTouch,
         viewport: { width, height: 950 },
         colorScheme: width === 320 ? "dark" : "light",
       });
@@ -16,13 +23,7 @@ const assert = require("node:assert/strict");
           "#text-field",
       );
       const section = page.locator(".variation .specimen");
-      for (const [label, height] of Object.entries({
-        Compact: 24,
-        Regular: 28,
-        Comfortable: 32,
-        Spacious: 44,
-        Touch: 44,
-      })) {
+      for (const [label, height] of Object.entries(sizes)) {
         const input = section.getByRole("textbox", { name: label, exact: true });
         await input.waitFor();
         const wrapper = input.locator("xpath=..");
@@ -35,13 +36,7 @@ const assert = require("node:assert/strict");
           "#search-field",
       );
       const searches = page.locator(".variation .specimen");
-      for (const [label, height] of Object.entries({
-        Compact: 24,
-        Regular: 28,
-        Comfortable: 32,
-        Spacious: 44,
-        Touch: 44,
-      })) {
+      for (const [label, height] of Object.entries(sizes)) {
         const input = searches.getByRole("searchbox", { name: label, exact: true });
         await input.waitFor();
         assert.equal(
@@ -59,13 +54,7 @@ const assert = require("node:assert/strict");
         `${pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href}#select`,
       );
       const selects = page.locator(".variation .specimen");
-      for (const [label, height] of Object.entries({
-        Compact: 24,
-        Regular: 28,
-        Comfortable: 32,
-        Spacious: 44,
-        Touch: 44,
-      })) {
+      for (const [label, height] of Object.entries(sizes)) {
         const trigger = selects.getByRole("combobox", { name: label, exact: true });
         await trigger.waitFor();
         assert.equal(Math.round((await trigger.boundingBox()).height), height, label);

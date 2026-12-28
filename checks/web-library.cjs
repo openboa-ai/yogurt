@@ -37,6 +37,54 @@ const catalog = [...require("../catalog/components.json"), ...require("../catalo
         try {
           await example.waitFor({ state: "visible" });
           assert.ok((await example.locator("*").count()) > 0);
+          if ("tier" in entry) {
+            assert(
+              (await page.locator(".catalog-guidance").textContent()).includes(
+                entry.guidance.check,
+              ),
+            );
+            const controls = await example
+              .locator(".yg-button")
+              .evaluateAll((nodes) =>
+                nodes
+                  .filter((node) => node.getClientRects().length > 0)
+                  .map((node) => [
+                    node.dataset.controlSize ?? "regular",
+                    node.offsetWidth,
+                    node.offsetHeight,
+                  ]),
+              );
+            for (const [size, w, h] of controls) {
+              const target = size === "compact" ? 32 : 44;
+              assert(
+                ["regular", "compact"].includes(size) && w >= target && h >= target,
+                `${entry.id} ${size} button measured ${w}×${h}`,
+              );
+            }
+            const group = {
+              card: ".yg-card",
+              "metric-card": ".yg-metric-card",
+              "execution-timeline": ".yg-execution-timeline",
+              "approval-folio": ".yg-approval-folio",
+              receipt: ".yg-receipt",
+              "task-list": ".yg-task-list",
+            }[entry.id];
+            if (group) {
+              const fills = await example.locator(group).evaluateAll((nodes) =>
+                nodes.map((node) => {
+                  const c = getComputedStyle(node);
+                  return [c.backgroundColor, c.borderTopWidth, c.boxShadow];
+                }),
+              );
+              assert(fills.length > 0);
+              for (const paint of fills)
+                assert.deepEqual(paint, [
+                  scheme === "light" ? "rgb(242, 242, 242)" : "rgb(26, 26, 24)",
+                  "0px",
+                  "none",
+                ]);
+            }
+          }
           const overflow = await page.evaluate(
             () => document.documentElement.scrollWidth - innerWidth,
           );
@@ -99,7 +147,42 @@ const catalog = [...require("../catalog/components.json"), ...require("../catalo
           await root.waitFor();
           return root;
         };
-        let root = await show("table");
+        let root = await show("button");
+        const mainAction = root.getByRole("button");
+        await mainAction.focus();
+        await mainAction.evaluate((node) => {
+          node.click();
+          node.click();
+        });
+        assert.equal(await mainAction.getAttribute("aria-busy"), "true");
+        await root.getByRole("button", { name: "Undo edit" }).waitFor();
+        assert.equal(await root.locator("del").count(), 0);
+        assert(await mainAction.evaluate((node) => document.activeElement === node));
+        await mainAction.press("Enter");
+        await root.getByText("Original subject restored").waitFor();
+        assert.equal(await root.locator("del").count(), 1);
+        for (const [id, style] of [
+          ["button", "core"],
+          ["approval-folio", "styles"],
+        ]) {
+          await show(id);
+          await page.getByRole("button", { name: "Use in a project" }).click();
+          const code = await page.locator(".install-code").textContent();
+          assert(
+            code.includes(`@openboa/yogurt/${style}.css`) && code.includes(`@openboa/yogurt/${id}`),
+          );
+        }
+        root = await show("card");
+        const title = root.getByRole("textbox", { name: "View name" });
+        const original = await title.inputValue();
+        await title.fill(" ");
+        assert(await root.getByRole("button", { name: "Save name" }).isDisabled());
+        await root.getByRole("button", { name: "Discard" }).click();
+        assert.equal(await title.inputValue(), original);
+        await title.fill("Monday review");
+        await title.press("Enter");
+        await root.getByRole("heading", { name: "Monday review" }).waitFor();
+        root = await show("table");
         const table = root.getByRole("table", { name: "Weekly readings" });
         const header = table.getByRole("columnheader", { name: "Reviews" });
         const sort = header.getByRole("button");
@@ -214,12 +297,18 @@ const catalog = [...require("../catalog/components.json"), ...require("../catalo
           ["icón–button", "IconButton"],
           ["icon b", "IconButton"],
           ["Accordion", "Accordion"],
+          ["lost connection", "Receipt"],
+          ["clipboard access", "CopyButton"],
+          ["blocked next step", "TaskList"],
         ]) {
           await lookup.fill(query);
-          await page.getByRole("link", { name, exact: true }).waitFor();
+          await page.locator("aside").getByRole("link", { name, exact: true }).waitFor();
         }
         await lookup.fill("Unused component alias");
         await page.getByText("No matching components.", { exact: true }).waitFor();
+        await lookup.press("Escape");
+        assert.equal(await lookup.inputValue(), "");
+        assert(await lookup.evaluate((node) => node === document.activeElement));
       }
       await ctx.close();
     }

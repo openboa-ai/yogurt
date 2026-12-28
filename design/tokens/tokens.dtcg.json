@@ -2591,63 +2591,21 @@
   },
   "control": {
     "$type": "dimension",
-    "micro": {
-      "$value": {
-        "value": 24,
-        "unit": "px"
-      }
-    },
     "compact": {
       "$value": {
-        "value": 24,
-        "unit": "px"
-      }
-    },
-    "height": {
-      "$value": {
-        "value": 28,
-        "unit": "px"
-      }
-    },
-    "row": {
-      "$value": {
         "value": 32,
         "unit": "px"
       }
     },
-    "comfort": {
-      "$value": {
-        "value": 32,
-        "unit": "px"
-      }
-    },
-    "touch": {
+    "regular": {
       "$value": {
         "value": 44,
-        "unit": "px"
-      }
-    },
-    "icon": {
-      "$value": {
-        "value": 28,
         "unit": "px"
       }
     },
     "glyph": {
       "$value": {
         "value": 16,
-        "unit": "px"
-      }
-    },
-    "spacious": {
-      "$value": {
-        "value": 44,
-        "unit": "px"
-      }
-    },
-    "featured": {
-      "$value": {
-        "value": 44,
         "unit": "px"
       }
     }
@@ -3212,6 +3170,24 @@
         "ai.openboa.modes": {
           "light": "{color.neutral.0}",
           "dark": "{color.neutral.850}"
+        }
+      }
+    },
+    "group-surface": {
+      "$value": "{color.neutral.50}",
+      "$extensions": {
+        "ai.openboa.modes": {
+          "light": "{color.neutral.50}",
+          "dark": "{color.neutral.850}"
+        }
+      }
+    },
+    "edit-surface": {
+      "$value": "{color.neutral.50}",
+      "$extensions": {
+        "ai.openboa.modes": {
+          "light": "{color.neutral.50}",
+          "dark": "{color.neutral.800}"
         }
       }
     },

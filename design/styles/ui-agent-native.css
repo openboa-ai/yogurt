@@ -42,7 +42,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--boa-space-8);
-    min-block-size: var(--yg-size-regular);
+    min-block-size: var(--yg-item-height);
     max-inline-size: 100%;
     padding: 0 var(--boa-space-12);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
@@ -148,7 +148,8 @@
     gap: 0;
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-card);
-    background: var(--yg-z-raised);
+    background: var(--yg-group-surface);
+    --yg-local-edit: var(--yg-z-thumb);
     overflow: hidden;
     min-inline-size: 0;
   }
@@ -361,7 +362,7 @@
     align-items: center;
     gap: var(--boa-space-2);
     max-inline-size: 100%;
-    min-block-size: var(--yg-size-regular);
+    min-block-size: var(--yg-item-height);
     padding-inline: var(--yg-inset-regular) var(--yg-gap-tight);
     border: 0;
     border-radius: var(--boa-radius-round);
@@ -406,17 +407,12 @@
     font: var(--yg-font-mono-xs);
     font-weight: 600;
   }
-  .yg-context-scope-remove {
-    --yg-action-height: var(--yg-size-compact);
-    inline-size: var(--yg-size-compact);
-    block-size: var(--yg-size-compact);
-  }
   @media (pointer: coarse) {
     .yg-context-scope-trigger,
     .yg-provenance-interactive,
     .yg-tool-step-summary,
     .yg-tool-artifact-chip {
-      min-block-size: var(--yg-size-touch);
+      min-block-size: var(--yg-control-regular);
     }
   }
 
@@ -427,7 +423,8 @@
     padding: var(--yg-inset-regular);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-card);
-    background: var(--yg-z-raised);
+    background: var(--yg-group-surface);
+    --yg-local-edit: var(--yg-z-thumb);
     min-inline-size: 0;
   }
 
@@ -438,7 +435,8 @@
     padding: var(--yg-inset-panel);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-card);
-    background: var(--yg-z-raised);
+    background: var(--yg-group-surface);
+    --yg-local-edit: var(--yg-z-thumb);
     min-inline-size: 0;
   }
   .yg-approval-folio-title {
@@ -514,7 +512,7 @@
     padding: var(--boa-space-12) var(--boa-space-16);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-card);
-    background: var(--yg-z-raised);
+    background: var(--yg-group-surface);
     min-inline-size: 0;
   }
   .yg-streaming-steps {

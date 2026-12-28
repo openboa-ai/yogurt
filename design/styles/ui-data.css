@@ -162,7 +162,7 @@
     align-items: center;
     gap: var(--yg-gap-inline);
     list-style: none;
-    min-block-size: var(--yg-size-regular);
+    min-block-size: var(--yg-item-height);
     padding-inline: var(--yg-gap-tight);
     border-radius: var(--yg-radius-control);
     background: transparent;
@@ -213,7 +213,7 @@
     gap: var(--yg-gap-inline);
     padding: var(--yg-card-inset-regular);
     border-radius: var(--yg-card-corner);
-    background: var(--yg-z-raised);
+    background: var(--yg-group-surface);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     min-inline-size: 0;
   }

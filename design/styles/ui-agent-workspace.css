@@ -274,7 +274,8 @@
 
   .yg-runtime-panel {
     padding: var(--yg-inset-regular);
-    background: var(--yg-raised);
+    background: var(--yg-group-surface);
+    --yg-local-edit: var(--yg-z-thumb);
     border: 0;
     border-radius: var(--yg-radius-card);
     overflow-wrap: break-word;

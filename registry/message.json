@@ -3,7 +3,7 @@
   "name": "message",
   "type": "registry:ui",
   "title": "Message",
-  "description": "Compatibility primitive for existing integrations. Use work-direction for edits and execution-timeline for activity.",
+  "description": "Read a message from an existing conversation.",
   "files": [
     {
       "path": "ui/message.tsx",

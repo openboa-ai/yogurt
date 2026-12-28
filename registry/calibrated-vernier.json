@@ -3,7 +3,7 @@
   "name": "calibrated-vernier",
   "type": "registry:ui",
   "title": "CalibratedVernier",
-  "description": "Direct-editable numeric readout fused with a monochrome tick ruler and single Matte Mandarin needle.",
+  "description": "Adjust a number by feel or type the exact value.",
   "files": [
     {
       "path": "ui/calibrated-vernier.tsx",

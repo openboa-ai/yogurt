@@ -3,7 +3,7 @@
   "name": "guardband-tray",
   "type": "registry:ui",
   "title": "GuardbandTray",
-  "description": "Borderless 16-dot threshold gauge with Oxide Crimson × breach markers and honest headroom readout.",
+  "description": "Spot the first reading outside the allowed range.",
   "files": [
     {
       "path": "ui/guardband-tray.tsx",

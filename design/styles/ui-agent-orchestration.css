@@ -590,7 +590,7 @@
       position: static;
       inline-size: 100%;
       min-inline-size: 0;
-      min-block-size: var(--yg-size-touch);
+      min-block-size: var(--yg-control-regular);
       transform: none;
       align-items: center;
       padding: var(--yg-gap-inline);
@@ -674,7 +674,7 @@
     color: var(--yg-text);
   }
   .yg-command-bar:focus-within {
-    background: var(--yg-elevated);
+    background: var(--yg-local-edit);
     box-shadow: none;
   }
   .yg-command-bar-leading {
@@ -713,7 +713,7 @@
   }
   .yg-command-bar-mode {
     border: 0;
-    min-block-size: var(--yg-size-regular);
+    min-block-size: var(--yg-item-height);
     overflow-wrap: break-word;
     padding: 0 var(--boa-space-10);
     border-radius: var(--yg-radius-control);
@@ -727,7 +727,7 @@
     background: var(--yg-surface);
   }
   .yg-command-bar-mode[data-active="true"] {
-    background: var(--yg-inverse);
+    background: var(--yg-control-fill);
     color: var(--yg-on-inverse);
   }
   .yg-command-bar-mode[data-active="true"][data-danger="true"] {
@@ -737,23 +737,31 @@
   .yg-command-bar-submit {
     display: inline-grid;
     place-items: center;
-    inline-size: var(--yg-size-regular);
-    block-size: var(--yg-size-regular);
+    inline-size: var(--yg-item-height);
+    block-size: var(--yg-item-height);
     flex: none;
     border: 0;
     border-radius: var(--yg-radius-control);
-    background: var(--yg-inverse);
+    background: var(--yg-control-fill);
     color: var(--yg-on-inverse);
     cursor: pointer;
   }
+  @media (hover: hover) {
+    .yg-command-bar-submit:hover:enabled {
+      background: var(--yg-control-hover);
+    }
+  }
+  .yg-command-bar-submit:active:enabled {
+    background: var(--yg-control-press);
+  }
   .yg-command-bar-submit:disabled {
-    background: var(--yg-surface);
+    background: var(--yg-state-disabled-bg);
     color: var(--yg-text-disabled);
     cursor: default;
   }
   .yg-command-bar-shortcut {
     border: 0;
-    min-block-size: var(--yg-size-regular);
+    min-block-size: var(--yg-item-height);
     padding: 3px var(--boa-space-6);
     border-radius: var(--yg-radius-inset);
     background: var(--yg-canvas);
@@ -778,8 +786,8 @@
   @media (pointer: coarse) {
     .yg-command-bar > :is(input, button),
     .yg-command-bar-mode {
-      min-inline-size: var(--yg-size-touch);
-      min-block-size: var(--yg-size-touch);
+      min-inline-size: var(--yg-control-regular);
+      min-block-size: var(--yg-control-regular);
     }
   }
   .yg-command-bar-receipt {
@@ -883,8 +891,8 @@
     background: transparent;
     color: inherit;
     border-radius: var(--yg-radius-control);
-    inline-size: max(var(--yg-size-regular), var(--yg-node-d));
-    block-size: max(var(--yg-size-regular), var(--yg-node-d));
+    inline-size: max(var(--yg-item-height), var(--yg-node-d));
+    block-size: max(var(--yg-item-height), var(--yg-node-d));
   }
   .yg-pulse-node > span:first-child {
     display: grid;
@@ -941,8 +949,8 @@
   .yg-pulse-context { margin-block-start: var(--boa-space-4); }
   @media (pointer: coarse) {
     .yg-pulse-node {
-      min-inline-size: var(--yg-size-touch);
-      min-block-size: var(--yg-size-touch);
+      min-inline-size: var(--yg-control-regular);
+      min-block-size: var(--yg-control-regular);
     }
   }
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {

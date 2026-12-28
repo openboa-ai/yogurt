@@ -87,7 +87,7 @@ export function InputGroup({
   help,
   error,
   id,
-  size = "featured",
+  size = "regular",
   motion: _motion,
   containerClassName,
   ...input
@@ -97,7 +97,7 @@ export function InputGroup({
   trailing?: ReactNode;
   help?: string;
   error?: string;
-  size?: ControlSize | "featured";
+  size?: ControlSize;
   /** @deprecated Focus motion is built into Yogurt input CSS tokens; this compatibility prop is a no-op. */
   motion?: "spring";
   containerClassName?: string;

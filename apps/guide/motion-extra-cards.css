@@ -50,7 +50,7 @@
 .extra-deck-sheet[data-depth="1"] { z-index: 2; transform: translateY(16px) scale(.945); filter: brightness(.85); }
 .extra-deck-sheet[data-depth="2"] { z-index: 1; transform: translateY(32px) scale(.89); filter: brightness(.7); }
 .extra-deck-preview { height: 172px; padding: var(--yg-inset-regular); box-sizing: border-box; display: grid; grid-template-rows: 10px 1fr 34px; gap: var(--yg-gap-inline); border-radius: var(--yg-radius-popover); background: var(--yg-field); overflow: hidden; }
-.extra-deck-preview i { display: block; border-radius: var(--yg-radius-control); background: var(--yg-raised-surface); }
+.extra-deck-preview i { display: block; border-radius: var(--yg-radius-control); background: var(--yg-raised); }
 .extra-deck-preview > i:first-child { width: 60%; border-radius: 5px; }
 .extra-deck-preview > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--yg-gap-inline); }
 .extra-deck-body { padding: var(--yg-inset-row) var(--yg-inset-layer) 0; }
@@ -59,7 +59,7 @@
 .extra-ticket-stage { width: 264px; height: 356px; max-width: 100%; perspective: 900px; }
 button.extra-ticket { display: block; position: relative; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; transform-style: preserve-3d; transform: rotateX(var(--tilt-x, 0deg)) rotateY(calc(var(--tilt-y, 0deg) + var(--flip, 0deg))); }
 button.extra-ticket[data-flipped="true"] { --flip: 180deg; background: transparent; }
-.extra-ticket-side { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: var(--yg-radius-sheet); backface-visibility: hidden; background: var(--yg-raised-surface); }
+.extra-ticket-side { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: var(--yg-radius-sheet); backface-visibility: hidden; background: var(--yg-group-surface); }
 .extra-ticket-front { background: var(--yg-field); }
 .extra-ticket-art { position: absolute; inset: -20px; background: var(--yg-field); border: 1px solid var(--yg-border-subtle); transform: translate(calc(var(--layer-x, 0px) * -.5), calc(var(--layer-y, 0px) * -.5)); }
 .extra-ticket-copy { position: absolute; inset: auto 24px 26px; display: grid; gap: var(--yg-gap-panel); transform: translate(calc(var(--layer-x, 0px) * .5), calc(var(--layer-y, 0px) * .5)); }
@@ -95,15 +95,15 @@ button.extra-ticket[data-flipped="true"] { --flip: 180deg; background: transpare
 }
 .extra-deck-sheet[data-flight] { z-index: 4; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .extra-deck-sheet { transition: transform var(--yg-motion-deck-depth), filter var(--yg-motion-deck-depth); }
-  .extra-deck-sheet[data-dragging] { transition: transform var(--yg-motion-drag-position); cursor: grabbing; }
-  .extra-deck-sheet[data-depth="0"]:not([data-dragging]) { transition: transform var(--yg-motion-deck-release); }
+  .extra-deck-sheet { transition: transform var(--yg-motion-settle), filter var(--yg-motion-settle); }
+  .extra-deck-sheet[data-dragging] { transition: transform var(--yg-instant) linear; cursor: grabbing; }
+  .extra-deck-sheet[data-depth="0"]:not([data-dragging]) { transition: transform var(--yg-motion-expand); }
   .extra-deck-sheet[data-flight] {
     transition: none; filter: brightness(1);
     transform: translate(var(--flight-x, var(--drag-x)), var(--flight-y, var(--drag-y))) rotate(var(--flight-spin, var(--drag-rotate)));
   }
-  button.extra-ticket, .extra-ticket-art, .extra-ticket-copy { transition: transform var(--yg-motion-ticket-turn); }
-  .extra-reading p button { transition: color var(--yg-motion-reading-marker), background-color var(--yg-motion-reading-marker); }
+  button.extra-ticket, .extra-ticket-art, .extra-ticket-copy { transition: transform var(--yg-motion-expand); }
+  .extra-reading p button { transition: color var(--yg-motion-settle), background-color var(--yg-motion-settle); }
   .extra-page-current { transition: transform var(--yg-expand) var(--yg-arrive); }
   .extra-page-stack[data-dragging] .extra-page-current { transition: none; }
   .extra-page-current { animation: extra-page-turn var(--yg-reveal) var(--yg-arrive); }
@@ -120,8 +120,8 @@ button.extra-ticket[data-flipped="true"] { --flip: 180deg; background: transpare
     backface-visibility: hidden; pointer-events: none;
     animation: extra-turn-over 600ms cubic-bezier(.32,.72,0,1) both;
   }
-  .extra-note-fold { transition: grid-template-rows var(--yg-motion-card-open); }
-  .extra-note-fold p { transform-origin: top center; transform: perspective(500px) rotateX(-48deg); opacity: 0; transition: transform var(--yg-motion-card-open), opacity var(--yg-motion-picker-opacity); }
+  .extra-note-fold { transition: grid-template-rows var(--yg-motion-expand); }
+  .extra-note-fold p { transform-origin: top center; transform: perspective(500px) rotateX(-48deg); opacity: 0; transition: transform var(--yg-motion-expand), opacity var(--yg-motion-layer); }
   .extra-note[data-open="true"] .extra-note-fold p { transform: perspective(500px) rotateX(0); opacity: 1; }
 }
 @keyframes extra-turn-over { from { transform: rotateY(var(--turn-from)); } to { transform: rotateY(var(--turn-to)); } }

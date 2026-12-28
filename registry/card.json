@@ -3,7 +3,7 @@
   "name": "card",
   "type": "registry:ui",
   "title": "Card",
-  "description": "Group related content with a title and optional actions.",
+  "description": "Group one object with its details and actions.",
   "files": [
     {
       "path": "ui/card.tsx",

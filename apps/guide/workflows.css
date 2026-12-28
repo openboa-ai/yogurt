@@ -20,7 +20,7 @@ body { margin: 0; }
 .workflow-parts a {
   display: inline-flex;
   align-items: center;
-  min-block-size: var(--yg-size-compact);
+  min-block-size: var(--yg-item-tight);
   padding-inline: var(--yg-inset-compact);
   border-radius: var(--yg-radius-small);
   color: var(--yg-muted);
@@ -73,6 +73,6 @@ body { margin: 0; }
 }
 .workflow-body .yg-sidebar-layout[data-compact="true"] > .yg-sidebar-main:has(.workflow-records) { padding-inline-start: 0; }
 @media (pointer: coarse) {
-  .workflow-parts a { min-block-size: var(--yg-size-touch); }
+  .workflow-parts a { min-block-size: var(--yg-control-regular); }
 }
 }

@@ -3,7 +3,7 @@
   "name": "agent-mesh",
   "type": "registry:ui",
   "title": "AgentMesh",
-  "description": "Follow individual agents and concurrent work across a network of observed relationships.",
+  "description": "Follow several agents working on the same outcome.",
   "files": [
     {
       "path": "ui/agent-mesh.tsx",

@@ -3,7 +3,7 @@
   "name": "approval-folio",
   "type": "registry:ui",
   "title": "ApprovalFolio",
-  "description": "Review reversibility, risk tier, and blast radius, then commit with calibrated physical friction.",
+  "description": "Review the exact change, who it affects and whether it can be undone.",
   "files": [
     {
       "path": "ui/approval-folio.tsx",

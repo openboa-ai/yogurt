@@ -144,7 +144,19 @@ const semanticRoleTiers = [
         key: "raised",
         label: "Raised",
         token: "--yg-raised",
-        purpose: "Static cards, tables and active panels",
+        purpose: "Subtle cards and explicitly raised panels",
+      },
+      {
+        key: "group-surface",
+        label: "Group",
+        token: "--yg-group-surface",
+        purpose: "Default cards, tables, run history and approvals",
+      },
+      {
+        key: "edit-surface",
+        label: "Editing",
+        token: "--yg-edit-surface",
+        purpose: "Focused fields on the page. Grouped fields use the thumb fill.",
       },
       {
         key: "elevated",
@@ -745,6 +757,11 @@ export function SystemGuide() {
         </Inline>
       </GuideSection>
       <GuideSection id="controls" title="Controls">
+        <Text>
+          Use regular ({tokens.control.regular} px) for forms and main actions. Use compact (
+          {tokens.control.compact} px) in a toolbar or table row. Match buttons and fields in the
+          same row across devices.
+        </Text>
         <Text>
           Keep the field label visible as someone types. Use Select for a short fixed list, Checkbox
           for an independent choice and Disclosure for details that can open in place.

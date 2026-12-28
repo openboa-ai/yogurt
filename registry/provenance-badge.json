@@ -3,7 +3,7 @@
   "name": "provenance-badge",
   "type": "registry:ui",
   "title": "ProvenanceBadge",
-  "description": "Attach source, revision, timestamp, and verification state directly to any claim or output.",
+  "description": "See where a claim came from and when it was checked.",
   "files": [
     {
       "path": "ui/provenance-badge.tsx",

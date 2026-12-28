@@ -397,6 +397,12 @@ for (const [k, v] of Object.entries(base.radius)) {
       `radius.${k} (${v}) must be on the Flat Matte Atelier grid [2, 3, 4, 6, 8]`,
     );
 }
+assert.deepEqual(base.control, { compact: 32, regular: 44, glyph: 16 });
+for (const size of ["compact", "regular"]) {
+  const key = `control-${size}`;
+  assert.equal(ui.geometry[key], `control.${size}`);
+  for (const density of Object.values(ui.densities)) assert(!Object.hasOwn(density, key));
+}
 for (const [k, v] of Object.entries(base.control)) {
   assert(Number.isSafeInteger(v) && v % 2 === 0, `control.${k} (${v}) must be an even integer`);
   if (k === "glyph") assert.equal(v, 16, "control.glyph must be 16");
@@ -440,6 +446,10 @@ let pairs = 0;
 {
   const { roles } = ui;
   for (const pair of Object.values(roles)) pair.forEach(resolveColorSpec);
+
+  // Grouping and editing follow different pairs of depth steps across appearances.
+  assert.deepEqual(roles["group-surface"], [roles["z-ground"][0], roles["z-raised"][1]]);
+  assert.deepEqual(roles["edit-surface"], [roles["z-ground"][0], roles["z-thumb"][1]]);
 
   // Unified alias parity (zero split-brain)
   for (const [alias, canonical] of [
@@ -739,6 +749,22 @@ const styleContents = styleFiles.map((file) => {
   for (const m of css.matchAll(/(--boa-[a-z0-9-]+)\s*:/gi)) definedBoaVars.add(m[1]);
   return [file, css];
 });
+// An unresolved custom property discards the whole background or motion declaration.
+const guideRoles = new Set(
+  styleContents.flatMap(([, css]) =>
+    Array.from(css.matchAll(/(--yg-[a-z0-9-]+)\s*:/gi), (match) => match[1]),
+  ),
+);
+for (const file of readdirSync("apps/guide", { recursive: true }).filter((name) =>
+  name.endsWith(".css"),
+)) {
+  const css = readFileSync(path.join("apps/guide", file), "utf8");
+  for (const [, role] of css.matchAll(
+    /var\((--yg-(?:motion-[\w-]+|[\w-]+-surface|control-(?:regular|compact)|size-[\w-]+))\)/g,
+  )) {
+    assert(guideRoles.has(role), `apps/guide/${file} references undefined ${role}`);
+  }
+}
 const ALLOWED_RADII = new Set([
   "0",
   "0px",
@@ -957,8 +983,14 @@ for (const entry of catalog) {
     true,
     `component ${entry.id} must declare densitySupport=true`,
   );
-  if (!entry.guidance) continue;
-  const { useWhen, combineWith, avoid, verify } = entry.guidance;
+  const sdk = await import(new URL(`packages/web/dist/entries/${entry.id}.js`, root).href);
+  assert(Object.hasOwn(sdk, entry.name), `${entry.id} must export ${entry.name}`);
+  assert(entry.guidance, `${entry.id} needs product guidance`);
+  const { useWhen, combineWith, avoid, verify, check } = entry.guidance;
+  assert(
+    typeof check === "string" && check.trim() && check !== useWhen,
+    `${entry.id} needs a task check`,
+  );
   assert(typeof useWhen === "string" && useWhen.trim(), entry.id);
   assert(typeof avoid === "string" && avoid.trim(), entry.id);
   assert(

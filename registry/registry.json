@@ -148,7 +148,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "Commit one named action.",
+      "description": "Run one named action.",
       "files": [
         {
           "path": "ui/button.tsx",
@@ -638,7 +638,7 @@
       "name": "agent-avatar",
       "type": "registry:ui",
       "title": "AgentAvatar",
-      "description": "Unnamed composable 12x8 organic living culture avatar with 120fps soft-body physics, permanent solid silhouette, and optical peripheral shutter props across six causal states.",
+      "description": "Recognize the same agent across tasks and changes in activity.",
       "files": [
         {
           "path": "ui/agent-avatar.tsx",
@@ -652,7 +652,7 @@
       "name": "message",
       "type": "registry:ui",
       "title": "Message",
-      "description": "Compatibility primitive for existing integrations. Use work-direction for edits and execution-timeline for activity.",
+      "description": "Read a message from an existing conversation.",
       "files": [
         {
           "path": "ui/message.tsx",
@@ -666,7 +666,7 @@
       "name": "transcript",
       "type": "registry:ui",
       "title": "Transcript",
-      "description": "Compatibility primitive for existing integrations. Use work-direction for edits and execution-timeline for activity.",
+      "description": "Browse the history of an existing conversation.",
       "files": [
         {
           "path": "ui/transcript.tsx",
@@ -680,7 +680,7 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "Group related content with a title and optional actions.",
+      "description": "Group one object with its details and actions.",
       "files": [
         {
           "path": "ui/card.tsx",
@@ -876,7 +876,7 @@
       "name": "composer",
       "type": "registry:ui",
       "title": "Composer",
-      "description": "Compatibility primitive for existing integrations. Use work-direction for edits and execution-timeline for activity.",
+      "description": "Maintain a draft in an existing conversation.",
       "files": [
         {
           "path": "ui/composer.tsx",
@@ -904,7 +904,7 @@
       "name": "agent-relay",
       "type": "registry:ui",
       "title": "AgentRelay",
-      "description": "Inline borderless daisy-chain handoff filaments linking collaborating agents and board sign-off.",
+      "description": "See who handed the work to whom.",
       "files": [
         {
           "path": "ui/agent-relay.tsx",
@@ -918,7 +918,7 @@
       "name": "agent-mesh",
       "type": "registry:ui",
       "title": "AgentMesh",
-      "description": "Follow individual agents and concurrent work across a network of observed relationships.",
+      "description": "Follow several agents working on the same outcome.",
       "files": [
         {
           "path": "ui/agent-mesh.tsx",
@@ -932,7 +932,7 @@
       "name": "trajectory-graph",
       "type": "registry:ui",
       "title": "TrajectoryGraph",
-      "description": "Borderless unbounded causal dependency DAG and compact spine showing work lineage with live owner avatars.",
+      "description": "Trace which step unlocked a piece of work and what depends on it.",
       "files": [
         {
           "path": "ui/trajectory-graph.tsx",
@@ -1072,7 +1072,7 @@
       "name": "markdown-view",
       "type": "registry:ui",
       "title": "MarkdownView",
-      "description": "Safe structured Markdown renderer with CJK keep-all typography, automatic heading TOC, and bounded 250,000-character / 5,000-line partial-preview disclosure.",
+      "description": "Read a formatted document with headings, tables and code.",
       "files": [
         {
           "path": "ui/markdown-view.tsx",
@@ -1114,7 +1114,7 @@
       "name": "streaming-reply",
       "type": "registry:ui",
       "title": "StreamingReply",
-      "description": "Compatibility primitive for existing integrations. Use work-direction for edits and execution-timeline for activity.",
+      "description": "Read a reply still arriving in an existing conversation.",
       "files": [
         {
           "path": "ui/streaming-reply.tsx",
@@ -1142,7 +1142,7 @@
       "name": "kinetic-glyph",
       "type": "registry:ui",
       "title": "KineticGlyph",
-      "description": "Vector 8-glyph causal instrument (. + − = × * 1 0) with deterministic state morphs.",
+      "description": "Mark a change in state beside the text it affects.",
       "files": [
         {
           "path": "ui/kinetic-glyph.tsx",
@@ -1156,7 +1156,7 @@
       "name": "causal-shutter",
       "type": "registry:ui",
       "title": "CausalShutter",
-      "description": "Directional optical glyph shutter and 4x4 Matte Mandarin Bayer commitment sweep with zero idle motion.",
+      "description": "Reveal a changed value at its original position.",
       "files": [
         {
           "path": "ui/causal-shutter.tsx",
@@ -1170,7 +1170,7 @@
       "name": "calibrated-vernier",
       "type": "registry:ui",
       "title": "CalibratedVernier",
-      "description": "Direct-editable numeric readout fused with a monochrome tick ruler and single Matte Mandarin needle.",
+      "description": "Adjust a number by feel or type the exact value.",
       "files": [
         {
           "path": "ui/calibrated-vernier.tsx",
@@ -1184,7 +1184,7 @@
       "name": "guardband-tray",
       "type": "registry:ui",
       "title": "GuardbandTray",
-      "description": "Borderless 16-dot threshold gauge with Oxide Crimson × breach markers and honest headroom readout.",
+      "description": "Spot the first reading outside the allowed range.",
       "files": [
         {
           "path": "ui/guardband-tray.tsx",
@@ -1198,7 +1198,7 @@
       "name": "free-culture-tray",
       "type": "registry:ui",
       "title": "FreeCultureTray",
-      "description": "Partition-free recessed matte stage hosting unnamed living cultures with roving keyboard selection.",
+      "description": "Pick an agent by identity and inspect its current state.",
       "files": [
         {
           "path": "ui/free-culture-tray.tsx",
@@ -1212,7 +1212,7 @@
       "name": "quantized-ledger",
       "type": "registry:ui",
       "title": "QuantizedLedger",
-      "description": "Hairline-divided ledger with embedded 10-bead monochrome magnitude tracks and inline causal trace stems.",
+      "description": "Compare relative amounts and open the underlying entries.",
       "files": [
         {
           "path": "ui/quantized-ledger.tsx",
@@ -1226,7 +1226,7 @@
       "name": "honest-reality-tray",
       "type": "registry:ui",
       "title": "HonestRealityTray",
-      "description": "Borderless 5x5 × unavailable or stale reality tray with elapsed age and immediate recovery action.",
+      "description": "Show what went stale, what is missing and how to try again.",
       "files": [
         {
           "path": "ui/honest-reality-tray.tsx",
@@ -1240,7 +1240,7 @@
       "name": "fleet-strip",
       "type": "registry:ui",
       "title": "FleetStrip",
-      "description": "Supervise an active fleet quietly and escalate only on waiting, blocked, or budget breaches.",
+      "description": "Find the run that needs attention without leaving the current task.",
       "files": [
         {
           "path": "ui/fleet-strip.tsx",
@@ -1254,7 +1254,7 @@
       "name": "execution-timeline",
       "type": "registry:ui",
       "title": "ExecutionTimeline",
-      "description": "Inspect ordered tool calls, outputs, exit codes, artifacts, and stream disconnects honestly.",
+      "description": "Inspect a run one attempt at a time.",
       "files": [
         {
           "path": "ui/execution-timeline.tsx",
@@ -1268,7 +1268,7 @@
       "name": "provenance-badge",
       "type": "registry:ui",
       "title": "ProvenanceBadge",
-      "description": "Attach source, revision, timestamp, and verification state directly to any claim or output.",
+      "description": "See where a claim came from and when it was checked.",
       "files": [
         {
           "path": "ui/provenance-badge.tsx",
@@ -1282,7 +1282,7 @@
       "name": "context-scope-bar",
       "type": "registry:ui",
       "title": "ContextScopeBar",
-      "description": "Show, inspect, and prune active files, branches, and memory scopes with token weights.",
+      "description": "Review the sources an agent will use before it acts.",
       "files": [
         {
           "path": "ui/context-scope-bar.tsx",
@@ -1296,7 +1296,7 @@
       "name": "budget-guardband",
       "type": "registry:ui",
       "title": "BudgetGuardband",
-      "description": "Monitor live quota usage, adjust hard ceilings, and arm or disarm autonomous continuation.",
+      "description": "Compare usage with a limit and inspect what would exceed it.",
       "files": [
         {
           "path": "ui/budget-guardband.tsx",
@@ -1310,7 +1310,7 @@
       "name": "approval-folio",
       "type": "registry:ui",
       "title": "ApprovalFolio",
-      "description": "Review reversibility, risk tier, and blast radius, then commit with calibrated physical friction.",
+      "description": "Review the exact change, who it affects and whether it can be undone.",
       "files": [
         {
           "path": "ui/approval-folio.tsx",

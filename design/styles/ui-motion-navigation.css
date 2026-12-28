@@ -38,8 +38,8 @@
     .yg-breadcrumb .yg-link {
       display: grid;
       place-items: center;
-      min-inline-size: var(--yg-size-touch);
-      min-block-size: var(--yg-size-touch);
+      min-inline-size: var(--yg-control-regular);
+      min-block-size: var(--yg-control-regular);
       overflow-wrap: break-word;
     }
   }
@@ -144,7 +144,7 @@
     }
   }
 
-  .yg-tabs [role="tab"] { min-block-size: var(--yg-size-regular); }
+  .yg-tabs [role="tab"] { min-block-size: var(--yg-item-height); }
   .yg-segment > button:focus-visible {
     position: relative;
     z-index: 1;
@@ -228,7 +228,7 @@
     }
   }
   .yg-tabs[data-presentation="pill"] [role="tab"][aria-selected="true"] {
-    background: var(--yg-inverse);
+    background: var(--yg-control-fill);
     color: var(--yg-on-inverse);
   }
   .yg-tabs[data-presentation="pill"] [role="tab"][aria-selected="true"] .yg-segment-count {
@@ -238,7 +238,7 @@
   .yg-tabs[data-presentation="pill"] > [role="tablist"] > .yg-selection-marker {
     border: 0;
     border-radius: var(--yg-radius-small);
-    background: var(--yg-inverse);
+    background: var(--yg-control-fill);
   }
   @media (forced-colors: none) {
     /* Touch retains the same outer hit box as other actions. */
@@ -250,15 +250,15 @@
         content: "";
         position: absolute;
         z-index: -2;
-        inset: var(--yg-button-touch-face-inset) 0;
+        inset: var(--yg-selection-face-inset) 0;
         border-radius: inherit;
         background: var(--yg-surface);
         pointer-events: none;
       }
       .yg-tabs[data-presentation="pill"] [role="tablist"] > :is([role="tab"], .yg-selection-marker) {
-        --yg-tab-inset: var(--yg-button-touch-face-inset);
-        border-block: var(--yg-button-touch-face-inset) solid transparent;
-        border-radius: var(--yg-radius-small) / calc(var(--yg-radius-small) + var(--yg-button-touch-face-inset));
+        --yg-tab-inset: var(--yg-selection-face-inset);
+        border-block: var(--yg-selection-face-inset) solid transparent;
+        border-radius: var(--yg-radius-small) / calc(var(--yg-radius-small) + var(--yg-selection-face-inset));
         background-clip: padding-box;
       }
     }

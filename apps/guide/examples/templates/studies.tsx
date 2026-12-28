@@ -41,7 +41,6 @@ const composeDensityOptions = [
 const composeSizeOptions = [
   { id: "compact", label: "Compact" },
   { id: "regular", label: "Regular" },
-  { id: "touch", label: "Touch" },
 ] as const;
 const composeShapeOptions = [
   { id: "rounded", label: "Rounded" },
@@ -205,7 +204,7 @@ export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "
   const [task, setTask] = useState<(typeof composeTaskOptions)[number]["id"]>("review");
   const [appearance, setAppearance] = useState<Appearance>(guideAppearance);
   const [density, setDensity] = useState<"compact" | "regular" | "spacious">("regular");
-  const [size, setSize] = useState<"compact" | "regular" | "touch">("regular");
+  const [size, setSize] = useState<(typeof composeSizeOptions)[number]["id"]>("regular");
   const [shape, setShape] = useState<"rounded" | "pill">("rounded");
   const [tone, setTone] = useState<"neutral" | "brand">("neutral");
   const [savedEnabled, setSavedEnabled] = useState(true);

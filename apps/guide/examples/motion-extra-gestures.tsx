@@ -139,13 +139,7 @@ function Toolbar() {
           Text formatting
         </summary>
         <div className="extra-toolbar">
-          <Button
-            type="button"
-            size="touch"
-            emphasis="soft"
-            aria-pressed={bold}
-            onClick={() => setBold(!bold)}
-          >
+          <Button type="button" emphasis="soft" aria-pressed={bold} onClick={() => setBold(!bold)}>
             <span className="extra-format-icon" aria-hidden="true">
               B
             </span>
@@ -153,7 +147,6 @@ function Toolbar() {
           </Button>
           <Button
             type="button"
-            size="touch"
             emphasis="soft"
             aria-pressed={italic}
             onClick={() => setItalic(!italic)}

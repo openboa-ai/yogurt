@@ -101,8 +101,8 @@
 }
 .guide-color-sample {
   display: block;
-  inline-size: var(--yg-size-touch);
-  block-size: var(--yg-size-touch);
+  inline-size: var(--yg-control-regular);
+  block-size: var(--yg-control-regular);
   border-radius: var(--yg-radius-control);
   background-color: var(--guide-swatch);
   box-shadow: inset 0 0 0 1px var(--yg-border-subtle);
@@ -170,7 +170,7 @@
 }
 .guide-editorial .guide-split { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); align-items: start; }
 .guide-editorial .guide-emoji-tiles {
-  grid-template-columns: repeat(auto-fill, minmax(var(--yg-size-touch), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--yg-control-regular), 1fr));
 }
 .guide-emoji-tiles .yg-button { min-inline-size: 0; }
 .guide-emoji-tiles .yg-button[aria-pressed="true"] { background: var(--yg-field); }
@@ -201,7 +201,7 @@
   }
   .guide-editorial-rail { position: static; }
   .guide-editorial-rail .yg-nav-list { display: flex; flex-wrap: wrap; }
-  .guide-editorial-rail .yg-nav-list a { inline-size: auto; min-block-size: var(--yg-size-compact); }
+  .guide-editorial-rail .yg-nav-list a { inline-size: auto; min-block-size: var(--yg-item-tight); }
 }
 @media (max-width: 44rem) {
   .guide-editorial :is(.guide-pairs, .guide-emoji-layout, .guide-palette-heading, .guide-split) { grid-template-columns: minmax(0, 1fr); }

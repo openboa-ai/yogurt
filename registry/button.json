@@ -3,7 +3,7 @@
   "name": "button",
   "type": "registry:ui",
   "title": "Button",
-  "description": "Commit one named action.",
+  "description": "Run one named action.",
   "files": [
     {
       "path": "ui/button.tsx",

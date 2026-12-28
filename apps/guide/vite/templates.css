@@ -28,14 +28,14 @@
     display: inline-flex;
     align-items: center;
     gap: var(--boa-space-4);
-    min-block-size: var(--yg-size-regular);
+    min-block-size: var(--yg-item-height);
     color: var(--yg-text);
     font: var(--yg-font-compact);
     text-decoration: none;
   }
   .pattern-back.yg-link:hover { text-decoration: underline; }
   @media (pointer: coarse) {
-    .pattern-back.yg-link { min-block-size: var(--yg-size-touch); }
+    .pattern-back.yg-link { min-block-size: var(--yg-control-regular); }
   }
   .pattern-detail .template-stage { border-radius: var(--yg-radius-inset); }
   .pattern-detail .template-stage[data-layout="centered"] {

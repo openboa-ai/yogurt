@@ -3,7 +3,7 @@
   "name": "budget-guardband",
   "type": "registry:ui",
   "title": "BudgetGuardband",
-  "description": "Monitor live quota usage, adjust hard ceilings, and arm or disarm autonomous continuation.",
+  "description": "Compare usage with a limit and inspect what would exceed it.",
   "files": [
     {
       "path": "ui/budget-guardband.tsx",

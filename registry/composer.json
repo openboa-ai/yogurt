@@ -3,7 +3,7 @@
   "name": "composer",
   "type": "registry:ui",
   "title": "Composer",
-  "description": "Compatibility primitive for existing integrations. Use work-direction for edits and execution-timeline for activity.",
+  "description": "Maintain a draft in an existing conversation.",
   "files": [
     {
       "path": "ui/composer.tsx",

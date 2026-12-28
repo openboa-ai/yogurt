@@ -3,7 +3,7 @@
   "name": "kinetic-glyph",
   "type": "registry:ui",
   "title": "KineticGlyph",
-  "description": "Vector 8-glyph causal instrument (. + − = × * 1 0) with deterministic state morphs.",
+  "description": "Mark a change in state beside the text it affects.",
   "files": [
     {
       "path": "ui/kinetic-glyph.tsx",

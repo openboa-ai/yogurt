@@ -356,7 +356,6 @@ export function EmojiGallery() {
                   <Button
                     key={item.id}
                     emphasis="quiet"
-                    size="touch"
                     title={item.name}
                     aria-pressed={item.id === active?.id}
                     tabIndex={item.id === active?.id ? 0 : -1}

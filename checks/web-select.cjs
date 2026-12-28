@@ -104,7 +104,7 @@ const refBundle = buildSync({
       });
       assert.equal(metrics.corner, `${radius.menu}px`);
       assert.ok(
-        metrics.optionHeight >= (touch ? control.touch : control.compact),
+        metrics.optionHeight >= (touch ? control.regular : brand.space[24]),
         JSON.stringify(metrics),
       );
       assert.ok(

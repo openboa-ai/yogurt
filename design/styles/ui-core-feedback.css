@@ -22,7 +22,7 @@
     padding: var(--yg-inset-row) var(--yg-gap-inline) var(--yg-gap-inline);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-panel);
-    background: var(--yg-z-raised);
+    background: var(--yg-group-surface);
   }
   .yg-storage-head {
     min-inline-size: 0;
@@ -235,7 +235,7 @@
 
   @media (pointer: coarse) {
     .yg-copy-button,
-    .yg-storage-categories li > button { min-block-size: var(--yg-size-touch); }
+    .yg-storage-categories li > button { min-block-size: var(--yg-control-regular); }
   }
   @media (forced-colors: active) {
     .yg-storage-categories li > button:focus-visible,

@@ -79,7 +79,7 @@ export function Playbook() {
       id="playbook"
       detail="Choose the job your screen needs to do. See which facts the product supplies and how Yogurt turns them into an interface."
       action={
-        <Link href="#pb-directory-section" emphasis="soft" size="touch">
+        <Link href="#pb-directory-section" emphasis="soft">
           Browse all task patterns
         </Link>
       }

@@ -4,7 +4,7 @@ import samples from "../../../catalog/specimens/components.json";
 import brandTokens from "../../../design/tokens/brand.json";
 import { sectionHref } from "../routing";
 import { AtelierExample } from "./atelier-examples";
-import { MatrixRow, SpecimenMatrix } from "./ui-examples";
+import { MatrixRow, SpecimenMatrix } from "./specimen-matrix";
 
 const projects: { id: Y.Project; label: string }[] = [
   { id: "yogurt", label: "Yogurt" },
@@ -15,6 +15,52 @@ const links = [
   { id: "calendar", label: "Calendar", href: sectionHref("components", "calendar") },
   { id: "select", label: "Select", href: sectionHref("components", "select") },
 ];
+
+function EditViewCard() {
+  const [name, setName] = useState(samples.card.title);
+  const [draft, setDraft] = useState(name);
+  const [pinned, setPinned] = useState(false);
+  const changed = draft !== name;
+  const empty = !draft.trim();
+  const canSave = !empty && draft.trim() !== name;
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!canSave) return;
+        setName(draft.trim());
+        setDraft(draft.trim());
+      }}
+    >
+      <Y.Card
+        title={name}
+        description={samples.card.body}
+        headerAction={
+          <Y.Button size="compact" emphasis="soft" onClick={() => setPinned(!pinned)}>
+            {pinned ? samples.card.unpin : samples.card.pin}
+          </Y.Button>
+        }
+        action={
+          <Y.ButtonGroup label="Edit saved view">
+            <Y.Button emphasis="quiet" disabled={!changed} onClick={() => setDraft(name)}>
+              Discard
+            </Y.Button>
+            <Y.Button type="submit" disabled={!canSave}>
+              Save name
+            </Y.Button>
+          </Y.ButtonGroup>
+        }
+      >
+        <Y.TextField
+          label="View name"
+          value={draft}
+          error={empty ? "Enter a name for this view." : undefined}
+          onChange={(event) => setDraft(event.target.value)}
+        />
+      </Y.Card>
+    </form>
+  );
+}
 
 export function ExtendedExample({ id, variation = false }: { id: string; variation?: boolean }) {
   const [text, setText] = useState(""),
@@ -50,43 +96,7 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
           </Y.Stack>
         );
       }
-      return (
-        <SpecimenMatrix>
-          <MatrixRow label="Raised" stack>
-            <Y.Card
-              variant="raised"
-              title={samples.card.title}
-              description={samples.card.detail}
-              headerAction={<Y.Badge tone="success">Ready</Y.Badge>}
-              action={
-                <Y.Button emphasis="soft" onClick={() => setOn(!on)}>
-                  {on ? samples.card.unpin : samples.card.pin}
-                </Y.Button>
-              }
-            >
-              {samples.card.body}
-            </Y.Card>
-          </MatrixRow>
-          <MatrixRow label="Variants" stack>
-            <Y.Card
-              variant="outlined"
-              density="compact"
-              title="Outlined"
-              description="Quiet border frame"
-            >
-              Secondary grouping without lift shadow.
-            </Y.Card>
-            <Y.Card
-              variant="subtle"
-              density="compact"
-              title="Subtle"
-              description="Recessed surface"
-            >
-              Low-contrast region inside a raised panel.
-            </Y.Card>
-          </MatrixRow>
-        </SpecimenMatrix>
-      );
+      return <EditViewCard />;
     case "grid-list":
       return (
         <Y.GridList
@@ -240,8 +250,8 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
             />
           </MatrixRow>
           <MatrixRow label="Sizes & state">
+            <Y.Toggle>Regular</Y.Toggle>
             <Y.Toggle size="compact">Compact</Y.Toggle>
-            <Y.Toggle size="touch">Touch</Y.Toggle>
             <Y.Toggle disabled>Disabled</Y.Toggle>
           </MatrixRow>
         </SpecimenMatrix>

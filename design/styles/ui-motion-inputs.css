@@ -16,7 +16,7 @@
     background: var(--yg-z-recessed);
   }
   .yg-mention-surface:focus-within {
-    background: var(--yg-z-thumb);
+    background: var(--yg-local-edit);
   }
   @media (forced-colors: active) {
     .yg-mention-surface:focus-within { outline: var(--boa-stroke-focus) solid Highlight; box-shadow: none; }
@@ -134,7 +134,7 @@
   }
   .yg-mention-list-heading span { font-variant-numeric: tabular-nums; }
   @media (pointer: coarse) {
-    .yg-mention-layer { --yg-mention-row: var(--yg-size-touch); }
+    .yg-mention-layer { --yg-mention-row: var(--yg-control-regular); }
     .yg-mention textarea { font: var(--yg-font-touch); }
   }
   @media (prefers-reduced-motion: no-preference) {

@@ -198,7 +198,6 @@ function Stepper() {
         <Y.Button
           emphasis="soft"
           shape="pill"
-          size="comfortable"
           aria-label="Remove guest"
           disabled={value <= 0}
           onClick={() => setValue((v) => Math.max(0, v - 1))}
@@ -213,7 +212,6 @@ function Stepper() {
           label="Add guest"
           emphasis="soft"
           shape="pill"
-          size="comfortable"
           disabled={value >= 12}
           onClick={() => setValue((v) => Math.min(12, v + 1))}
         />

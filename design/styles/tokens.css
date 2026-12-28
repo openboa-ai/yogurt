@@ -303,16 +303,9 @@
     --boa-radius-round: 999px;
     --boa-stroke-rule: 1px;
     --boa-stroke-focus: 2px;
-    --boa-control-micro: 24px;
-    --boa-control-compact: 24px;
-    --boa-control-height: 28px;
-    --boa-control-row: 32px;
-    --boa-control-comfort: 32px;
-    --boa-control-touch: 44px;
-    --boa-control-icon: 28px;
+    --boa-control-compact: 32px;
+    --boa-control-regular: 44px;
     --boa-control-glyph: 16px;
-    --boa-control-spacious: 44px;
-    --boa-control-featured: 44px;
     --boa-container-compact: 360px;
     --boa-container-narrow: 480px;
     --boa-container-medium: 720px;

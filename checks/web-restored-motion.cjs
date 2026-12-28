@@ -277,7 +277,9 @@ async function checkSwitchRest(toggle, reduced) {
       } finally {
         await page.mouse.up();
       }
-      await root.getByRole("status").filter({ hasText: "View saved." }).waitFor();
+      await root.getByRole("status").filter({ hasText: "Subject updated" }).waitFor();
+      assert.equal(await root.locator("del").count(), 0);
+      await root.getByRole("button", { name: "Undo edit" }).waitFor();
       assert.equal(
         await action.evaluate((node) => Number(getComputedStyle(node).scale) || 1),
         1,

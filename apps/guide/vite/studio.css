@@ -39,8 +39,10 @@
     border-start-start-radius: inherit;
     border-end-start-radius: inherit;
   }
-  .studio-demo > .yg-sidebar-layout > .yg-sidebar-panel > .yg-sidebar-header,
-  .studio-demo .yg-sidebar-drawer > .yg-sidebar-header {
+  .studio-demo .yg-sidebar-drawer {
+    --yg-sidebar-width: 16rem;
+  }
+  .studio-demo > .yg-sidebar-layout > .yg-sidebar-panel > .yg-sidebar-header {
     padding: 0 14px;
     min-block-size: 52px;
     block-size: 52px;
@@ -61,7 +63,6 @@
   .studio-kbd-trigger {
     inline-size: 100%;
     justify-content: start;
-    min-block-size: var(--yg-size-regular);
     color: var(--yg-muted);
     padding-inline: var(--boa-space-10);
   }
@@ -331,7 +332,7 @@
     color: var(--yg-muted);
   }
   .studio-workflow-step .yg-row {
-    min-block-size: var(--yg-size-touch);
+    min-block-size: var(--yg-control-regular);
     border: none;
     border-radius: var(--yg-radius-control);
   }
@@ -476,7 +477,7 @@
     .studio-settings-nav > .yg-stack:not(:first-child),
     .studio-settings-nav .yg-list-item:nth-child(n+3) { display:none; }
     .studio-settings-more { display: flex; align-items: center; }
-    .studio-settings-more button { min-block-size: var(--yg-size-touch); }
+    .studio-settings-more button { min-block-size: var(--yg-control-regular); }
     .studio-settings-nav .yg-list {
       container-type: normal;
       flex-flow: row nowrap;
@@ -525,17 +526,13 @@
     .studio-toolbar .studio-workspace-menu { gap: var(--boa-space-4); }
     .studio-toolbar .studio-fleet-trigger {
       padding-inline: var(--boa-space-8);
-      min-inline-size: var(--yg-size-touch);
-      min-block-size: var(--yg-size-touch);
+      min-inline-size: var(--yg-control-regular);
+      min-block-size: var(--yg-control-regular);
       justify-content: center;
     }
     .studio-toolbar .studio-fleet-trigger :is(.yg-fleet-strip-label, .yg-fleet-strip-summary),
     .studio-back-label { display: none; }
     .studio-toolbar .studio-back { padding-inline: var(--boa-space-6); }
-    .studio-toolbar .studio-workspace-menu > button {
-      min-inline-size: var(--yg-size-touch);
-      min-block-size: var(--yg-size-touch);
-    }
     .studio-toolbar .studio-view-title {
       white-space: nowrap;
       gap: var(--boa-space-4);

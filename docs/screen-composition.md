@@ -38,7 +38,7 @@ Use Rethink Sans and one page title per active screen. Apply display to the page
 | Peer sections | `gap-section` |
 | Ordinary card content | `card-inset-regular` |
 
-Resolve the [UI bindings](../design/tokens/ui.json) at the chosen density. Use the layer inset for an anchored menu, panel inset for a card and sheet inset for a modal. Choose regular controls by default and compact controls for a dense desktop toolbar. Check [touch sizing](using-yogurt.md#control-sizes-and-action-shapes) before wrapping related controls in task order. Keep each group's alignment as the available space changes.
+Resolve the [UI bindings](../design/tokens/ui.json) at the chosen density. Use the layer inset for an anchored menu, panel inset for a card and sheet inset for a modal. Choose [regular controls](using-yogurt.md#control-sizes-and-action-shapes) by default and compact controls for a repeated toolbar. Wrap related controls in task order. Keep each group's alignment as the available space changes.
 
 
 ## Actions and overlays

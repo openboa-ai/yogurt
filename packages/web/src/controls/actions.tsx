@@ -197,12 +197,7 @@ export function IconButton({
   icon,
   ...props
 }: Omit<ButtonProps, "children"> & { label: string; icon: IconName }) {
-  const iconSize =
-    props.size === "compact"
-      ? 14
-      : props.size === "comfortable" || props.size === "spacious" || props.size === "touch"
-        ? 20
-        : 16;
+  const iconSize = props.size === "compact" ? 14 : 16;
   return (
     <Button
       emphasis="quiet"

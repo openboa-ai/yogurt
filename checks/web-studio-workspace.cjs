@@ -328,7 +328,18 @@ async function exercise(browser, origin, width) {
       const drawer = page.getByRole("dialog", { name: "Studio navigation" });
       await drawer.waitFor();
       await assertNoChat(drawer);
-      await drawer.getByRole("button", { name: "Close studio navigation" }).click();
+      const close = drawer.getByRole("button", { name: "Close studio navigation" });
+      const create = drawer.getByRole("button", { name: "New agent" });
+      const separation = await drawer.evaluate((node) => {
+        const a = node.querySelector('[aria-label="New agent"]').getBoundingClientRect();
+        const b = node
+          .querySelector('[aria-label="Close studio navigation"]')
+          .getBoundingClientRect();
+        return b.left - a.right;
+      });
+      assert(separation >= 4, "creation and dismissal must have separate targets");
+      await create.click({ trial: true });
+      await close.click();
       assert(
         await trigger.evaluate((el) => document.activeElement === el),
         "closing studio navigation restores toolbar focus",
@@ -476,12 +487,15 @@ async function exercise(browser, origin, width) {
     await tasks.getByRole("button", { name: "Mark complete" }).click();
     await tasks.getByText("Review recorded").waitFor();
 
-    const workflows = await go("Workflows");
-    await page.waitForFunction(() =>
-      Array.from(CSS.highlights.get("yg-incoming") ?? []).some((range) =>
-        range.startContainer.parentElement.closest('.studio-view[data-view="workflows"]'),
+    // Observe the incoming ink throughout navigation, before measuring the new layout.
+    const [, workflows] = await Promise.all([
+      page.waitForFunction(() =>
+        Array.from(CSS.highlights.get("yg-incoming") ?? []).some((range) =>
+          range.startContainer.parentElement.closest('.studio-view[data-view="workflows"]'),
+        ),
       ),
-    );
+      go("Workflows"),
+    ]);
     await workflows.getByRole("button", { name: "Prepare the morning brief" }).click();
     await workflows.getByRole("textbox", { name: "Step label" }).fill("Prepare the Tuesday brief");
     await workflows.getByRole("button", { name: "Move up" }).click();

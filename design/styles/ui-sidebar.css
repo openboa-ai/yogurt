@@ -255,7 +255,7 @@
   .yg-sidebar-drawer {
     inset-block: 0;
     inset-inline: 0;
-    inline-size: min(var(--yg-sidebar-width), calc(100% - var(--yg-size-touch)));
+    inline-size: min(var(--yg-sidebar-width), calc(100% - var(--yg-control-regular)));
     max-inline-size: none;
     block-size: 100%;
     max-block-size: none;
@@ -278,18 +278,19 @@
   .yg-sidebar-drawer > .yg-sidebar-header:first-of-type {
     display: grid;
     align-items: center;
-    min-block-size: var(--yg-size-touch);
-    padding-inline-end: var(--yg-size-touch);
+    min-block-size: var(--yg-control-regular);
+    /* Reserve the close action outside the header's own content padding. */
+    margin-inline-end: calc(var(--yg-control-regular) + var(--boa-space-4));
   }
   .yg-sidebar-drawer:not(:has(> .yg-sidebar-header)) {
-    padding-block-start: calc(var(--yg-size-touch) + 2 * var(--boa-space-8));
+    padding-block-start: calc(var(--yg-control-regular) + 2 * var(--boa-space-8));
   }
   @media (pointer: coarse) {
-    .yg-sidebar-item, .yg-sidebar-close > button { min-block-size: var(--yg-size-touch); }
+    .yg-sidebar-item { min-block-size: var(--yg-control-regular); }
     .yg-sidebar-layout[data-panel="rail"] > .yg-sidebar-panel { padding-inline: var(--boa-space-4); }
     .yg-sidebar-layout[data-panel="rail"] .yg-sidebar-item {
-      inline-size: var(--yg-size-touch);
-      min-block-size: var(--yg-size-touch);
+      inline-size: var(--yg-control-regular);
+      min-block-size: var(--yg-control-regular);
     }
   }
 

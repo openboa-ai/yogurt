@@ -689,7 +689,7 @@
     position: relative;
     justify-content: space-between;
     inline-size: 100%;
-    padding-inline: var(--yg-inset-regular) var(--yg-size-touch);
+    padding-inline: var(--yg-inset-regular) var(--yg-control-regular);
     border: 0;
     border-radius: inherit;
   }
@@ -702,7 +702,7 @@
     align-items: center;
     gap: var(--boa-space-6);
     inline-size: calc(100% - 10px);
-    min-block-size: var(--yg-size-regular);
+    min-block-size: var(--yg-item-height);
     margin-inline: 5px;
     padding-inline: 10px;
     border: 0;
@@ -753,7 +753,7 @@
   .yg-action-menu-expanding[data-open="true"] .yg-action-menu-glyph i:last-child { translate: 0 0; rotate: -45deg; }
   @media (pointer: coarse) {
     .yg-action-menu-expanding > .yg-button,
-    .yg-action-menu-rows > button { min-block-size: var(--yg-size-touch); }
+    .yg-action-menu-rows > button { min-block-size: var(--yg-control-regular); }
   }
   @media (prefers-reduced-motion: no-preference) {
     .yg-action-menu-expanding { transition: inline-size var(--yg-motion-layer), border-radius var(--yg-motion-layer); }

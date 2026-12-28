@@ -15,7 +15,7 @@
     transition: background-color var(--yg-motion-settle);
   }
   .yg-composer:focus-within {
-    background: var(--yg-elevated);
+    background: var(--yg-local-edit);
     box-shadow: none;
   }
   .yg-composer-header {
@@ -66,7 +66,7 @@
   }
   .yg-conversation-presence {
     display: flex;
-    min-block-size: var(--yg-size-compact);
+    min-block-size: var(--yg-item-tight);
     align-items: center;
     gap: var(--boa-space-8);
     padding-block: var(--boa-space-4);
@@ -77,7 +77,7 @@
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
-    min-block-size: var(--yg-size-touch);
+    min-block-size: var(--yg-control-regular);
     padding: var(--boa-space-4) var(--boa-space-4) var(--boa-space-4) 0;
     resize: none;
     color: var(--yg-text);
@@ -145,11 +145,6 @@
   .yg-composer-sources .yg-file-name small {
     font: var(--yg-font-meta);
     color: var(--yg-muted);
-  }
-  .yg-composer-sources .yg-icon-button {
-    --yg-action-height: var(--yg-size-compact);
-    inline-size: var(--yg-size-compact);
-    block-size: var(--yg-size-compact);
   }
   .yg-composer-tools, .yg-composer-footer, .yg-voice {
     display: flex;
@@ -274,7 +269,7 @@
   }
   .yg-work-spread > :is(.yg-work-brief, [role="log"]) {
     padding: var(--boa-space-16);
-    background: var(--yg-z-raised);
+    background: var(--yg-group-surface);
     border-radius: var(--yg-radius-card);
   }
   .yg-work-brief {

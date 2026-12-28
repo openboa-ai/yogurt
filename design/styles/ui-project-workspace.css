@@ -152,7 +152,7 @@
   @media (pointer: coarse) {
     button.yg-workspace-row-body,
     .yg-resource-row > .yg-button {
-      min-block-size: var(--yg-size-touch);
+      min-block-size: var(--yg-control-regular);
     }
   }
 

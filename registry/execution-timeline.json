@@ -3,7 +3,7 @@
   "name": "execution-timeline",
   "type": "registry:ui",
   "title": "ExecutionTimeline",
-  "description": "Inspect ordered tool calls, outputs, exit codes, artifacts, and stream disconnects honestly.",
+  "description": "Inspect a run one attempt at a time.",
   "files": [
     {
       "path": "ui/execution-timeline.tsx",

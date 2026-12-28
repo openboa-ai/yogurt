@@ -15,7 +15,7 @@
   }
   .yg-diff-file {
     border-radius: var(--yg-radius-panel);
-    background: var(--yg-z-raised);
+    background: var(--yg-group-surface);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     overflow: hidden;
     min-inline-size: 0;
@@ -41,7 +41,7 @@
     font: var(--yg-font-mono-sm);
     cursor: pointer;
     min-inline-size: 0;
-    min-block-size: var(--yg-size-compact);
+    min-block-size: var(--yg-item-tight);
   }
   @media (hover: hover) {
     .yg-diff-file-toggle:hover { background: var(--yg-state-hover); }

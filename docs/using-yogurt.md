@@ -10,6 +10,17 @@ Find the control by what the person wants to do. Its stable catalog ID identifie
 4. Choose a [task pattern](../DESIGN.md#find-the-task) and a [worked composition](screen-composition.md#worked-compositions). Resolve the public SDK entries for the pinned target and connect the app’s actual data and actions.
 5. Run the [consumer checks](#check-a-consuming-project). Open the app, complete the task, exercise its recovery case and check where focus returns.
 
+### Find a component by task
+
+In the [component guide](https://yogurt.openboa.ai/components) search by name or task. Open **Use in a project** for the public import and the stylesheet. Load the stylesheet once, mount inside `Yogurt`, then try the action under **Check in your product** with your own data.
+
+| The person needs to… | Start with | Check the outcome |
+| --- | --- | --- |
+| See who received work | `AgentMesh` | Only an observed handoff connects the actors. |
+| See which step stopped | `ExecutionTimeline` | A failed step leaves the earlier results intact. |
+| Decide whether to proceed | `ApprovalFolio` | Let go before confirmation and verify nothing was submitted. |
+| Recover after a lost connection | `Receipt` | Look up the original request before retrying. Keep the outcome uncertain until confirmed. |
+
 ## Document Yogurt in your project README
 
 Every app that adopts Yogurt must have a `UI development with Yogurt` section in its root `README.md`. Include the supported targets, the exact SDK and plugin pins, where the SDK comes from, and the commands a teammate runs from a fresh checkout. Link to the app's `yogurt.config.json` and include the command for checking its installed SDK. Update the README with changes to either pin or the installation path.
@@ -197,7 +208,16 @@ For individual imports, resolve `agent-mesh` and `execution-timeline` with the i
 
 ### Control sizes and action shapes
 
-Web `Button`, `TextField` and `SearchField` accept the same size names: `compact`, `regular`, `comfortable`, `spacious` and `touch`, corresponding to 24, 28, 32, 44 and 44 px on a fine pointer at default density. Use `controlSize` for the same visual choices on `Select`; its native `size` attribute retains its HTML meaning. Regular is the default. Align the control boxes and measure their visible faces separately. In standard contrast, the five button faces measure 20, 24, 28, 36 and 36 px on a fine pointer. Touch targets stay at least 44 px tall with 28, 32, 36, 36 and 36 px faces. A wrapped label can grow the button. Keep focus and hit testing on the entire box. Buttons support `shape="rounded"` and `shape="pill"`; filled, soft and quiet describe emphasis rather than size. The component guide demonstrates each option.
+Start with the default. Choose one height for the entire task row, including the field, its clear action, the selector and the submit button.
+
+| Context | Choice | Single-line target |
+| --- | --- | --- |
+| Form, dialog or main action | Omit `size` for `regular` | 44 px |
+| Table row or repeated toolbar | `size="compact"` | 32 px |
+
+`Button`, `IconButton`, action links, `TextField`, `SearchField`, `InputGroup` and `Combobox` share these two sizes. Set `controlSize` on `Select`. An appearance, density or pointer change keeps the same height. Let long labels wrap and keep the entire target clickable. Use `emphasis` to show priority. Keep the default rounded shape unless the task calls for a pill.
+
+**Updating an existing screen.** Remove `size="touch"`, `size="comfortable"`, `size="spacious"` and the former `InputGroup` value `size="featured"`. Remove the corresponding `controlSize` or `triggerSize` if present. Use `compact` only when the row calls for it. Leave `density` on cards and workspaces unchanged. Check the narrowest row and its longest label after updating the SDK.
 
 The default `Tabs` presentation uses a solid rectangular selection with a 2 px corner on a 4 px rail. The existing `presentation="pill"` value selects this same treatment. The underline and dock presentations keep their own navigation behavior.
 

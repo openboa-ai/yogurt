@@ -47,7 +47,9 @@ Use the numbered ink scale and the two canvas endpoints for local control depth.
 
 Neutral soft buttons use 2.5% ink at rest, 5% on hover and 8% on press in light appearance. In dark appearance they use 4%, 7% and 10%. Quiet buttons start transparent. Neutral filled buttons mix 15% of the light canvas or 10% of the dark canvas into each inverse fill. Keep brand and danger fills at full strength.
 
-Default cards use local ground in light appearance and the raised surface in dark appearance. Separate them from the canvas by fill alone at standard contrast. Preserve the high-contrast edge. A focused field on the light canvas uses local ground. Inside a default card or in dark appearance, it uses the thumb fill. Keep the focus point visible and restore the recessed fill when editing ends.
+Bind cards, result groups, run history and approval panels to `--yg-group-surface`. It resolves to local ground by day and raised by night. Separate each group by fill alone at standard contrast. Preserve the high-contrast edge. `Surface variant="canvas"` always paints the page unless the caller explicitly supplies `elevation`.
+
+`--yg-edit-surface` resolves to local ground on the light page and thumb on the dark page. A grouped editor uses thumb in both appearances. Restart that context on an inner canvas. Keep the focus point visible and restore the recessed fill when editing ends.
 
 Text inks enforce strict WCAG AA (`≥ 4.5:1`) across every Z-surface including `z-groove` Light and `z-overlay` Dark (`neutral.850` `#1A1A18` primary Day / `neutral.100` `#ECECE9` primary Night; `neutral.600` `#454542` / `neutral.300` `#BDBDB8` muted; `neutral.500` `#5D5D5A` / `neutral.400` `#9C9C98` subtle).
 
@@ -69,7 +71,7 @@ Text inks enforce strict WCAG AA (`≥ 4.5:1`) across every Z-surface including 
 
 ### 3.4 Web controls and motion
 
-At default density, align the regular button, text field and select at 28 px with a fine pointer. Use 12 px inside the regular card and a 32 px minimum for a single-line list row. Let long content grow. Keep a 44 px target for coarse input. Preserve the type scale and check nested controls for visible keyboard focus.
+Choose one control height per task row. Regular is 44 px for the main task. Compact is 32 px for repeated actions in tables and toolbars. Buttons, icon buttons, fields and select triggers share the same heights on every pointer and at every density. Let long labels grow. Keep the whole box operable and keep focus visible. Card density adjusts padding independently.
 
 The mark, optical sweep and Bayer wipe share a 440 ms reveal. Sample the mark and canvas on 20 elapsed-time steps. A slower display may skip a step without extending the sequence. The Yogurt cup keeps its sage and teal pigments. Its geometric face and moving operators use neutral ink, including inside a colored link. Check the [scope of a transition](../../../motion.md#scope-of-a-transition) in both directions.
 

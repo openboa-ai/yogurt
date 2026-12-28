@@ -34,12 +34,12 @@
 
 .extra-gesture { width: min(100%, 360px); gap: var(--boa-space-12); }
 .extra-gesture > label, .extra-gesture > span { font: var(--yg-font-action); }
-.extra-gesture input[type="range"] { min-block-size: var(--yg-size-touch); margin: 0; }
+.extra-gesture input[type="range"] { min-block-size: var(--yg-control-regular); margin: 0; }
 .extra-date-choice { min-inline-size: 0; }
 .extra-date-choice > .yg-field { min-inline-size: 0; width: 100%; }
 .extra-date-choice > .yg-button { justify-self: start; }
-.extra-disclosure { background: var(--yg-raised-surface); }
-.extra-disclosure summary { min-block-size: var(--yg-size-touch); display: flex; align-items: center; gap: var(--boa-space-8); list-style: none; }
+.extra-disclosure { background: var(--yg-group-surface); }
+.extra-disclosure summary { min-block-size: var(--yg-control-regular); display: flex; align-items: center; gap: var(--boa-space-8); list-style: none; }
 .extra-disclosure summary::-webkit-details-marker { display: none; }
 .extra-disclosure summary > .yg-icon { flex: none; inline-size: var(--yg-glyph-large); block-size: var(--yg-glyph-large); color: var(--yg-inverse); transition: rotate var(--yg-change) var(--yg-settle); }
 .extra-disclosure[open] summary > .yg-icon { rotate: 90deg; }
@@ -48,11 +48,11 @@
 .extra-format-icon-italic { font-style: italic; }
 .extra-format-sample { font-weight: var(--guide-sample-weight, 400); font-style: var(--guide-sample-style, normal); }
 .extra-counter { gap: var(--boa-space-12); }
-.extra-counter button { min-inline-size: var(--yg-size-touch); min-block-size: var(--yg-size-touch); }
+.extra-counter button { min-inline-size: var(--yg-control-regular); min-block-size: var(--yg-control-regular); }
 .extra-gesture-page { min-block-size: 96px; }
 .extra-gesture-page span, .extra-card small { color: var(--yg-muted); opacity: 1; }
 .extra-card { background: var(--yg-field); }
-@media (pointer: coarse) { .extra-toolbar > button { min-block-size: var(--yg-size-touch); } }
+@media (pointer: coarse) { .extra-toolbar > button { min-block-size: var(--yg-control-regular); } }
 @media (prefers-reduced-motion: reduce) { .extra-disclosure summary > .yg-icon { transition: none; } }
 .extra-exposure-preview { filter: brightness(var(--exposure-light, 1)); }
 .extra-exposure-ring { position: relative; display: grid; place-items: center; justify-self: center; width: 75px; height: 75px; font: var(--yg-font-action); }
@@ -75,18 +75,18 @@
 .extra-date-result, .extra-gesture-page, .extra-counter output, .extra-card strong { overflow: clip; }
 .extra-quantity-value, .extra-date-result > span { display: inline-block; }
 @media (prefers-reduced-motion: no-preference) {
-  .extra-exposure-preview { transition: filter var(--yg-motion-exposure); }
+  .extra-exposure-preview { transition: filter var(--yg-motion-settle); }
   .extra-disclosure::details-content {
     block-size: 0; overflow: clip;
-    transition: block-size var(--yg-motion-menu-height), content-visibility var(--yg-motion-menu-height) allow-discrete;
+    transition: block-size var(--yg-motion-expand), content-visibility var(--yg-motion-expand) allow-discrete;
     interpolate-size: allow-keywords;
   }
   .extra-disclosure[open]::details-content { block-size: auto; }
-  .extra-format-sample { transition: font-weight var(--yg-motion-picker-slide); }
-  .extra-quantity-value { animation: extra-quantity-in var(--yg-motion-stepper-spin); }
-  .extra-gesture-page > div { animation: extra-note-in var(--yg-motion-card-detail); }
-  .extra-card strong { animation: extra-mask-in var(--yg-motion-picker-slide); }
-  .extra-date-result > span { animation: extra-quantity-in var(--yg-motion-picker-slide); }
+  .extra-format-sample { transition: font-weight var(--yg-motion-indicator); }
+  .extra-quantity-value { animation: extra-quantity-in var(--yg-motion-press); }
+  .extra-gesture-page > div { animation: extra-note-in var(--yg-motion-layer); }
+  .extra-card strong { animation: extra-mask-in var(--yg-motion-indicator); }
+  .extra-date-result > span { animation: extra-quantity-in var(--yg-motion-indicator); }
 }
 @keyframes extra-rating-pop { from { scale: .7; } }
 @keyframes extra-quantity-in { from { opacity: 0; translate: 0 14px; } }

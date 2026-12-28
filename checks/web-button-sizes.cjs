@@ -9,6 +9,7 @@ const assert = require("node:assert/strict");
       [320, false],
       [1440, false],
       [320, true],
+      [1440, true],
     ]) {
       const page = await b.newPage({
         viewport: { width, height: 950 },
@@ -20,7 +21,11 @@ const assert = require("node:assert/strict");
       );
       const section = page.locator(".variation .specimen");
       await section.waitFor();
-      const sizes = { Compact: 24, Regular: 28, Comfortable: 32, Spacious: 44, Touch: 44 };
+      const sizes = { Regular: 44, Compact: 32 };
+      assert.equal(
+        await section.getByRole("group", { name: "Button sizes" }).getByRole("button").count(),
+        2,
+      );
       for (const [label, height] of Object.entries(sizes)) {
         const button = section.getByRole("button", { name: label, exact: true });
         await button.waitFor();
@@ -36,8 +41,8 @@ const assert = require("node:assert/strict");
             hits(rect.bottom - 1),
           ];
         });
-        const faceHeight = hasTouch ? Math.min(36, height + 4) : height - (height === 44 ? 8 : 4);
-        assert.equal(target, hasTouch ? 44 : height, label);
+        const faceHeight = height - 8;
+        assert.equal(target, height, label);
         assert.equal(face, faceHeight, label);
         assert.equal(clip, "padding-box");
         assert(top && bottom, `${label} must accept a press above and below its face`);
@@ -57,11 +62,8 @@ const assert = require("node:assert/strict");
       );
       const iconSpecimen = page.locator(".variation .specimen");
       for (const [name, height, glyphWidth] of [
-        ["Find a view", 24, 14],
-        ["Add a view", 28, 16],
-        ["Copy a view", 32, 20],
-        ["Save a view", 44, 20],
-        ["Close views", 44, 20],
+        ["Add a view (compact)", 32, 14],
+        ["Add a view (regular)", 44, 16],
       ]) {
         const button = iconSpecimen.getByRole("button", { name, exact: true });
         const geometry = await button.evaluate((node) => {
@@ -75,15 +77,17 @@ const assert = require("node:assert/strict");
             Math.abs(button.y + button.height / 2 - icon.y - icon.height / 2),
           ];
         });
-        const target = hasTouch ? 44 : height;
+        const target = height;
         assert.deepEqual(geometry, [target, target, glyphWidth, 0, 0], name);
         assert.equal(await button.evaluate((node) => node.clientHeight === node.clientWidth), true);
       }
-      await iconSpecimen.getByRole("button", { name: "Copy a view" }).press("Enter");
-      await iconSpecimen.getByRole("status").filter({ hasText: "View copied." }).waitFor();
+      await iconSpecimen.getByRole("button", { name: "Add a view (compact)" }).press("Enter");
+      await iconSpecimen.getByRole("status").filter({ hasText: "2 views" }).waitFor();
       await page.close();
     }
-    console.log("Five button sizes, pill shape and actions verified at 320 and 1440 px.");
+    console.log(
+      "Both button sizes, pill shape and actions verified across pointers at 320 and 1440 px.",
+    );
   } finally {
     await b.close();
   }

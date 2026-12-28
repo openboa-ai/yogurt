@@ -24,11 +24,11 @@
     overflow: hidden;
     min-inline-size: min(168px, 100%);
     max-inline-size: 100%;
-    min-block-size: var(--yg-size-comfort);
+    min-block-size: var(--yg-control-compact);
     border: 0;
     border-radius: var(--yg-radius-control);
     padding: var(--boa-space-4) var(--yg-inset-roomy);
-    background: color-mix(in srgb, var(--yg-text) 7%, transparent);
+    background: var(--yg-state-hover);
     color: var(--yg-text);
     font: var(--yg-font-action);
     letter-spacing: var(--yg-tracking-action);
@@ -38,7 +38,7 @@
   }
   @media (hover: hover) {
     .yg-hold-confirm:not(:disabled, [data-tone], [data-done], [data-variant="bayer"]):hover {
-      background: color-mix(in srgb, var(--yg-text) 12%, transparent);
+      background: var(--yg-state-active);
     }
   }
   .yg-hold-confirm:not(:disabled, [data-tone], [data-done], [data-variant="bayer"]):active {
@@ -91,7 +91,7 @@
   }
 
   .yg-hold-confirm[data-done] {
-    background: var(--yg-inverse);
+    background: var(--yg-control-fill);
     color: var(--yg-on-inverse);
   }
 
@@ -234,6 +234,6 @@
     }
   }
   @media (pointer: coarse) {
-    .yg-hold-confirm { min-block-size: var(--yg-size-touch); }
+    .yg-hold-confirm { min-block-size: var(--yg-control-regular); }
   }
 }

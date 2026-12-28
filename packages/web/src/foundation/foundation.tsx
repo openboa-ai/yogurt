@@ -17,8 +17,9 @@ export type Density = "compact" | "default" | "comfortable" | "regular" | "spaci
 export type Contrast = "standard" | "high";
 export type MarketConvention = "western" | "kr";
 export type Tone = "neutral" | "brand" | "success" | "warning" | "danger" | "accent";
-export type Size = "compact" | "regular" | "touch";
-export type ControlSize = Size | "comfortable" | "spacious";
+/** Use regular for ordinary actions and compact in repeated controls. */
+export type ControlSize = "regular" | "compact";
+export type Size = ControlSize;
 export type SurfaceElevation = "groove" | "recessed" | "ground" | "raised" | "thumb" | "outlined";
 
 export interface Option {
@@ -192,9 +193,7 @@ export function Surface({
   variant?: "surface" | "raised" | "canvas" | "outlined" | "recessed" | "groove";
   elevation?: SurfaceElevation;
 }) {
-  const resolvedVariant =
-    elevation ??
-    (variant === "canvas" ? "ground" : variant === "surface" ? "raised" : (variant ?? "raised"));
+  const resolvedVariant = elevation ?? (variant === "surface" ? "raised" : (variant ?? "raised"));
   return (
     <div
       {...props}

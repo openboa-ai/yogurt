@@ -27,71 +27,26 @@ import {
   useRef,
   useState,
 } from "react";
-import blocks from "../../catalog/blocks.json";
 import catalog from "../../catalog/components.json";
 import motion from "../../catalog/motion.json";
-import specimenLayout from "../../catalog/specimens/layout.json";
-import brandTokens from "../../design/tokens/brand.json";
 import { BrandTokens } from "./brand-tokens";
-import { componentPreviews, previewExport } from "./component-previews";
+import {
+  byId,
+  type CatalogEntry,
+  entries,
+  findEntries,
+  type GuidanceInfo,
+  installSnippet,
+  previewLayout,
+  previewName,
+  variants,
+} from "./catalog-index";
+import { componentPreviews } from "./component-previews";
 import { BlockExample } from "./examples/block-examples";
 import { scopedExamples } from "./examples/scoped-examples";
 import { Example } from "./examples/ui-examples";
 import { guideHref, locationId, navigateSection, sectionHref, subscribeLocation } from "./routing";
 
-const entries = [
-  ...catalog,
-  ...blocks.map((block) => ({ ...block, family: "Blocks", module: "blocks" })),
-];
-function foldName(name: string) {
-  return name.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
-}
-function compactName(name: string) {
-  return name.replace(/[\s_\p{Dash_Punctuation}]+/gu, "");
-}
-const compactPreviews = new Set(specimenLayout.compact);
-const widePreviews = new Set(specimenLayout.wide);
-const wideFamilies = new Set(specimenLayout.wideFamilies);
-function previewLayout(entry: { id: string; family: string }) {
-  if (compactPreviews.has(entry.id)) return "compact";
-  if (wideFamilies.has(entry.family) || widePreviews.has(entry.id)) return "wide";
-  return "field";
-}
-const previewName = (id: string) => (id[0]?.toUpperCase() ?? "") + id.slice(1).replaceAll("-", " ");
-const offlineEntries = [...entries];
-const hostedEntries = [...catalog];
-const searchIndex = offlineEntries.map((entry) => {
-  const names = [entry.name, entry.family, entry.id, ...(componentPreviews[entry.id] ?? [])].map(
-    foldName,
-  );
-  return { entry, text: names.join(" "), aliases: names.map(compactName) };
-});
-const variants = new Set([
-  "button",
-  "card",
-  "icon-button",
-  "stack",
-  "inline",
-  "grid",
-  "text-field",
-  "textarea",
-  "search-field",
-  "select",
-  "checkbox",
-  "slider",
-  "switch",
-  "list",
-  "list-row",
-  "action-menu",
-  "dialog",
-  "empty-result",
-  "badge",
-  "status",
-  "notice",
-  "skeleton",
-  "agent-avatar",
-  "field",
-]);
 function keyFromHash() {
   return (
     locationId("components") ||
@@ -99,14 +54,6 @@ function keyFromHash() {
     "button"
   );
 }
-type CatalogEntry = (typeof offlineEntries)[number];
-type GuidanceInfo = {
-  useWhen: string;
-  avoid: string;
-  combineWith: string[];
-  verify: string[];
-};
-
 // The embedded guide can run local form examples while its frame blocks navigation.
 function submitPreviewForm(event: globalThis.MouseEvent, container: HTMLDivElement) {
   if (event.defaultPrevented || !(event.target instanceof Element)) return;
@@ -122,21 +69,6 @@ function submitPreviewForm(event: globalThis.MouseEvent, container: HTMLDivEleme
   event.preventDefault();
   if (!form.noValidate && !submitter.formNoValidate && !form.reportValidity()) return;
   form.dispatchEvent(new SubmitEvent("submit", { bubbles: true, cancelable: true, submitter }));
-}
-
-function installSnippet(
-  id: string,
-  entry: CatalogEntry,
-  activePreview: string | undefined,
-): string {
-  if ("examples" in entry) {
-    return `import { ${entry.name} } from "@openboa/yogurt/${entry.id}";`;
-  }
-  if (entry.family === "Blocks") {
-    return `yogurt add ${id} --target web`;
-  }
-  const symbol = (activePreview && previewExport(id, activePreview)) || entry.name;
-  return `import { ${symbol} } from "@openboa/yogurt/${entry.id}";`;
 }
 
 function CatalogStandaloneHeader({
@@ -229,6 +161,16 @@ function CatalogSidebar({
   onCloseMenu: () => void;
   onExpandChange: (family: string, open: boolean) => void;
 }) {
+  const renderItem = (item: CatalogEntry) => (
+    <SidebarItem
+      key={item.id}
+      label={item.name}
+      active={item.id === id}
+      href={sectionHref("components", item.id)}
+      onSelect={onCloseMenu}
+    />
+  );
+  const searching = search.trim().length > 0;
   return (
     <aside
       ref={navigationRef}
@@ -236,7 +178,14 @@ function CatalogSidebar({
       data-open={menu}
       aria-label="Components"
       onKeyDown={(event) => {
-        if (event.key !== "Escape" || !menu || !hosted) return;
+        if (event.key !== "Escape") return;
+        if (searching) {
+          event.preventDefault();
+          onSearchChange("");
+          navigationRef.current?.querySelector("input")?.focus();
+          return;
+        }
+        if (!menu || !hosted) return;
         onCloseMenu();
         menuTriggerRef.current?.focus({ preventScroll: true });
       }}
@@ -244,36 +193,35 @@ function CatalogSidebar({
       <div className="catalog-search">
         <SearchField
           label="Find a component"
-          placeholder="Find a component"
+          size="compact"
+          placeholder="Name or task"
           value={search}
           onValueChange={onSearchChange}
         />
       </div>
       <SidebarContent label="Component index">
-        {families.map((family) => {
-          const rows = matches.filter((item) => item.family === family);
-          if (!rows.length) return null;
-          return (
-            <SidebarSubmenu
-              key={family}
-              label={family}
-              containsCurrent={rows.some((item) => item.id === id)}
-              open={!!search || expanded.includes(family)}
-              onOpenChange={(open) => onExpandChange(family, open)}
-            >
-              {rows.map((item) => (
-                <SidebarItem
-                  key={item.id}
-                  label={item.name}
-                  active={item.id === id}
-                  href={sectionHref("components", item.id)}
-                  onSelect={onCloseMenu}
-                />
-              ))}
-            </SidebarSubmenu>
-          );
-        })}
-        {!matches.length && <Text variant="help">No matching components.</Text>}
+        {searching
+          ? matches.map(renderItem)
+          : families.map((family) => {
+              const rows = matches.filter((item) => item.family === family);
+              if (!rows.length) return null;
+              return (
+                <SidebarSubmenu
+                  key={family}
+                  label={family}
+                  containsCurrent={rows.some((item) => item.id === id)}
+                  open={expanded.includes(family)}
+                  onOpenChange={(open) => onExpandChange(family, open)}
+                >
+                  {rows.map(renderItem)}
+                </SidebarSubmenu>
+              );
+            })}
+        {!matches.length && (
+          <Text role="status" variant="help">
+            No matching components.
+          </Text>
+        )}
       </SidebarContent>
     </aside>
   );
@@ -336,38 +284,39 @@ function CatalogGuidanceSection({
   onGo: (next: string) => void;
 }) {
   return (
-    <section className="catalog-guidance">
-      <Stack gap={12}>
-        <Heading>When to use</Heading>
+    <section className="catalog-guidance" aria-label="Component guidance">
+      <Stack gap={8}>
+        <Heading level={2}>When to use</Heading>
         <Text>{guidance.useWhen}</Text>
         <Text variant="help">{guidance.avoid}</Text>
-        {guidance.combineWith.length > 0 && (
-          <>
-            <Heading level={3}>Works with</Heading>
-            <Inline className="catalog-guidance-links" gap={8}>
-              {guidance.combineWith.map((companion) => {
-                const component = catalog.find((item) => item.id === companion);
-                return (
-                  <Link
-                    key={companion}
-                    className="guide-chip-link"
-                    href={sectionHref("components", companion)}
-                    onClick={(event) => {
-                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                      event.preventDefault();
-                      onGo(companion);
-                    }}
-                  >
-                    {component?.name ?? companion}
-                  </Link>
-                );
-              })}
-            </Inline>
-          </>
-        )}
-        <Heading level={3}>Check</Heading>
+      </Stack>
+      <Stack gap={8}>
+        <Heading level={2}>Check in your product</Heading>
+        <Text>{guidance.check}</Text>
         <Text variant="help">{guidance.verify.join(" · ")}</Text>
       </Stack>
+      {guidance.combineWith.length > 0 && (
+        <Inline className="catalog-guidance-links" gap={8}>
+          <Text variant="help">Works with</Text>
+          {guidance.combineWith.map((companion) => {
+            const component = byId.get(companion);
+            return (
+              <Link
+                key={companion}
+                className="guide-chip-link"
+                href={sectionHref("components", companion)}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  onGo(companion);
+                }}
+              >
+                {component?.name ?? companion}
+              </Link>
+            );
+          })}
+        </Inline>
+      )}
     </section>
   );
 }
@@ -426,11 +375,12 @@ function CatalogDeprecationNotice({
       <Notice tone="warning" title="Deprecated compatibility entry">
         <Stack gap={8}>
           <Text variant="help">
-            Retained for compatibility only. Prefer the canonical autonomous-work surfaces:
+            Existing integrations can keep this component. For new work, use one of these
+            replacements.
           </Text>
           <Inline className="catalog-guidance-links" gap={8}>
             {replacedBy.map((targetId) => {
-              const replacement = catalog.find((item) => item.id === targetId);
+              const replacement = byId.get(targetId);
               return (
                 <Link
                   key={targetId}
@@ -481,11 +431,6 @@ function CatalogEntryDetail({
   const guidance =
     "guidance" in entry && typeof entry.guidance === "object" ? entry.guidance : undefined;
   const replacedBy = deprecationReplacements(entry);
-  const tokenLabel = {
-    button: `Regular action · ${brandTokens.control.height} px high · ${brandTokens.radius.control} px flat-matte`,
-    "motion-spring-dropdown": `Featured picker · ${brandTokens.control.comfort} px high · ${brandTokens.radius.panel} px corners`,
-  }[id];
-
   return (
     <>
       <PageHeader
@@ -498,7 +443,32 @@ function CatalogEntryDetail({
       {replacedBy && <CatalogDeprecationNotice replacedBy={replacedBy} onGo={onGo} />}
       <Inline className="preview-tools">
         <Heading level={2}>Preview</Heading>
+        <Button emphasis="soft" size="compact" aria-expanded={showCode} onClick={onToggleCode}>
+          Use in a project
+          <Icon name={showCode ? "down" : "next"} />
+        </Button>
       </Inline>
+      {showCode && (
+        <Stack className="install-code" gap={12}>
+          <Text variant="help">
+            {"tier" in entry
+              ? "Load the stylesheet once at the app root. Mount the component inside Yogurt."
+              : "Add the editable block to your project."}
+          </Text>
+          <CodeBlock
+            language={entry.family === "Blocks" ? "Shell" : "TypeScript"}
+            code={installSnippet(entry, activePreview)}
+          />
+          {motion
+            .filter((item) => item.id === id)
+            .map((item) => (
+              <Text variant="help" key={item.id}>
+                <strong>{item.role}</strong> · {item.treatment}
+              </Text>
+            ))}
+        </Stack>
+      )}
+
       {previewChoices && (
         <Inline className="preview-variant-links" gap={8}>
           <Link
@@ -528,11 +498,7 @@ function CatalogEntryDetail({
         activePreview={activePreview}
         motionPreview={motionPreview}
       />
-      {tokenLabel && (
-        <Text className="preview-caption" variant="meta">
-          {tokenLabel}
-        </Text>
-      )}
+      {guidance && <CatalogGuidanceSection guidance={guidance} onGo={onGo} />}
       {variants.has(id) && (
         <section className="variation">
           <Heading>Variations</Heading>
@@ -549,30 +515,7 @@ function CatalogEntryDetail({
           </Yogurt>
         </section>
       )}
-      {guidance && <CatalogGuidanceSection guidance={guidance} onGo={onGo} />}
       {id === "button" && <RelatedButtonActions hosted={hosted} />}
-      <section className="install-code">
-        <Button emphasis="quiet" size="compact" aria-expanded={showCode} onClick={onToggleCode}>
-          Use in a project
-          <Icon name={showCode ? "down" : "next"} />
-        </Button>
-        {showCode && (
-          <Stack gap={12}>
-            <Text variant="help">From a project with the pinned Yogurt package installed.</Text>
-            <CodeBlock
-              language={entry.family === "Blocks" ? "Shell" : "TypeScript"}
-              code={installSnippet(id, entry, activePreview)}
-            />
-            {motion
-              .filter((item) => item.id === id)
-              .map((item) => (
-                <Text variant="help" key={item.id}>
-                  <strong>{item.role}</strong> · {item.treatment}
-                </Text>
-              ))}
-          </Stack>
-        )}
-      </section>
     </>
   );
 }
@@ -595,22 +538,6 @@ function revealActiveNavItem(
   const row = active.getBoundingClientRect();
   if (row.top < available.top) list.scrollTop += row.top - available.top;
   if (row.bottom > available.bottom) list.scrollTop += row.bottom - available.bottom;
-}
-
-function filterCatalogEntries(
-  search: string,
-  availableEntries: readonly CatalogEntry[],
-): CatalogEntry[] {
-  const term = foldName(search.trim());
-  const compact = compactName(term);
-  return searchIndex
-    .filter(({ entry }) => availableEntries.includes(entry))
-    .filter(
-      ({ text, aliases }) =>
-        text.includes(term) ||
-        (compact.length > 0 && aliases.some((alias) => alias.includes(compact))),
-    )
-    .map(({ entry }) => entry);
 }
 
 function CatalogNotFoundHeader({
@@ -639,14 +566,6 @@ function CatalogNotFoundHeader({
       }
     />
   );
-}
-
-function resolveAvailableEntries(
-  guideAppearance: "light" | "dark" | undefined,
-  hasMotionPreview: boolean,
-): readonly CatalogEntry[] {
-  if (guideAppearance) return hostedEntries;
-  return hasMotionPreview ? offlineEntries : entries;
 }
 
 function resolveActivePreview(
@@ -730,7 +649,7 @@ export function Catalog({
   const navigationId = useId();
   const id = route?.id ?? standaloneId;
   const previousId = useRef(id);
-  const availableEntries = resolveAvailableEntries(guideAppearance, Boolean(MotionPreview));
+  const availableEntries = guideAppearance ? catalog : entries;
   const families = [...new Set(availableEntries.map((item) => item.family))];
   const entry = availableEntries.find((item) => item.id === id) ?? availableEntries[0];
   const entryFamily = entry?.family;
@@ -771,10 +690,7 @@ export function Catalog({
     if (menu && hosted) navigation.current?.querySelector("input")?.focus({ preventScroll: true });
   }, [menu, hosted]);
 
-  const matches = useMemo(
-    () => filterCatalogEntries(search, availableEntries),
-    [search, availableEntries],
-  );
+  const matches = useMemo(() => findEntries(search, availableEntries), [search, availableEntries]);
 
   function go(next: string) {
     select(next);

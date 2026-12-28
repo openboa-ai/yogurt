@@ -11,6 +11,8 @@
     --yg-backdrop: light-dark(var(--boa-color-neutral-150), var(--boa-color-neutral-950));
     --yg-canvas: light-dark(var(--boa-color-canvas-0), var(--boa-color-canvas-950));
     --yg-surface: light-dark(var(--boa-color-neutral-0), var(--boa-color-neutral-850));
+    --yg-group-surface: light-dark(var(--boa-color-neutral-50), var(--boa-color-neutral-850));
+    --yg-edit-surface: light-dark(var(--boa-color-neutral-50), var(--boa-color-neutral-800));
     --yg-raised: light-dark(var(--boa-color-neutral-0), var(--boa-color-neutral-850));
     --yg-surface-inspector: light-dark(var(--boa-color-neutral-75), var(--boa-color-neutral-900));
     --yg-surface-list: light-dark(var(--boa-color-neutral-75), var(--boa-color-neutral-900));
@@ -131,15 +133,9 @@
     --yg-radius-feature: var(--boa-radius-feature);
     --yg-radius-sheet: var(--boa-radius-sheet);
     --yg-radius-pill: var(--boa-radius-round);
-    --yg-size-micro: var(--boa-control-micro);
-    --yg-size-compact: var(--boa-control-compact);
-    --yg-size-regular: var(--boa-control-height);
-    --yg-size-comfort: var(--boa-control-comfort);
-    --yg-size-touch: var(--boa-control-touch);
-    --yg-size-row: var(--boa-control-row);
-    --yg-size-spacious: var(--boa-control-spacious);
-    --yg-size-featured: var(--boa-control-featured);
-    --yg-size-icon: var(--boa-control-icon);
+    --yg-item-tight: var(--boa-space-24);
+    --yg-item-height: 28px;
+    --yg-size-row: var(--boa-control-compact);
     --yg-glyph: var(--boa-control-glyph);
     --yg-glyph-small: 14px;
     --yg-glyph-large: var(--boa-space-20);
@@ -164,7 +160,7 @@
     --yg-gap-card-copy: var(--boa-space-4);
     --yg-offset-layer: var(--boa-space-6);
     --yg-layer-shift: var(--boa-space-4);
-    --yg-menu-row: var(--boa-control-height);
+    --yg-menu-row: 28px;
     --yg-anchored-menu-min-width: 176px;
     --yg-dialog-width: 400px;
     --yg-composer-measure: 640px;
@@ -182,20 +178,20 @@
     --yg-otp-slot-gap: 8px;
     --yg-otp-slot-radius: var(--boa-radius-panel);
     --yg-tab-pill-padding: var(--boa-space-2);
-    --yg-tab-pill-height: var(--boa-control-compact);
+    --yg-tab-pill-height: var(--boa-space-24);
     --yg-segment-track-padding: var(--boa-space-2);
     --yg-segment-option-gap: var(--boa-space-2);
     --yg-segment-option-inset-inline: var(--boa-space-10);
-    --yg-segment-option-height: var(--boa-control-compact);
+    --yg-segment-option-height: var(--boa-space-24);
     --yg-segment-track-radius: var(--boa-radius-panel);
     --yg-segment-option-radius: var(--boa-radius-control);
     --yg-slider-track-height: 4px;
     --yg-slider-thumb-size: 16px;
-    --yg-slider-hit-height: var(--boa-control-row);
-    --yg-slider-tip-height: var(--boa-control-compact);
+    --yg-slider-hit-height: var(--boa-control-compact);
+    --yg-slider-tip-height: var(--boa-space-24);
     --yg-slider-tip-lift: var(--boa-space-16);
     --yg-slider-card-width: 320px;
-    --yg-list-row-height: var(--boa-control-row);
+    --yg-list-row-height: var(--boa-control-compact);
     --yg-list-row-gap: var(--boa-space-8);
     --yg-list-row-inset: var(--boa-space-8);
     --yg-card-corner: var(--boa-radius-card);
@@ -205,21 +201,15 @@
     --yg-card-inset-spacious: var(--boa-space-16);
     --yg-action-glyph-compact: 14px;
     --yg-action-glyph-regular: var(--boa-control-glyph);
-    --yg-action-glyph-large: var(--boa-space-20);
     --yg-button-radius: var(--boa-radius-control);
     --yg-button-pill-radius: var(--boa-radius-round);
     --yg-button-compact-radius: var(--boa-radius-small);
     --yg-button-inline-inset: var(--boa-space-10);
     --yg-button-compact-inset: var(--boa-space-8);
-    --yg-button-touch-inset: var(--boa-space-12);
-    --yg-button-face-inset: var(--boa-space-2);
-    --yg-button-touch-face-inset: var(--boa-space-6);
-    --yg-button-size-compact: var(--boa-control-compact);
-    --yg-button-size-regular: var(--boa-control-height);
-    --yg-button-size-comfort: var(--boa-control-comfort);
-    --yg-button-size-spacious: var(--boa-control-spacious);
-    --yg-button-size-touch: var(--boa-control-touch);
-    --yg-field-featured-height: var(--boa-control-featured);
+    --yg-button-face-inset: var(--boa-space-4);
+    --yg-selection-face-inset: var(--boa-space-6);
+    --yg-control-compact: var(--boa-control-compact);
+    --yg-control-regular: var(--boa-control-regular);
     --yg-field-featured-radius: var(--boa-radius-control);
     --yg-field-featured-gap: var(--boa-space-8);
     --yg-field-featured-inset-start: var(--boa-space-12);
@@ -392,14 +382,7 @@
     }
   }
   :root[data-density="compact"], .yg-root[data-density="compact"] {
-    --yg-size-compact: var(--boa-control-micro);
-    --yg-size-regular: var(--boa-control-compact);
-    --yg-size-comfort: var(--boa-control-height);
-    --yg-button-size-compact: var(--boa-control-micro);
-    --yg-button-size-regular: var(--boa-control-compact);
-    --yg-button-size-comfort: var(--boa-control-height);
-    --yg-button-inline-inset: var(--boa-space-10);
-    --yg-button-compact-inset: var(--boa-space-8);
+    --yg-item-height: var(--boa-space-24);
     --yg-radius-control: var(--boa-radius-small);
     --yg-radius-panel: var(--boa-radius-control);
     --yg-radius-card: var(--boa-radius-control);
@@ -414,19 +397,14 @@
     --yg-gap-stack: var(--boa-space-6);
     --yg-gap-panel: var(--boa-space-10);
     --yg-gap-section: var(--boa-space-12);
-    --yg-list-row-height: var(--boa-control-height);
+    --yg-list-row-height: 28px;
     --yg-list-row-inset: var(--boa-space-6);
     --yg-segment-option-height: 22px;
     --yg-segment-option-inset-inline: var(--boa-space-8);
   }
   :root[data-density="comfortable"], .yg-root[data-density="comfortable"], :root[data-density="spacious"], .yg-root[data-density="spacious"] {
-    --yg-size-compact: var(--boa-control-height);
-    --yg-size-regular: var(--boa-control-comfort);
-    --yg-size-comfort: var(--boa-control-touch);
-    --yg-button-size-compact: var(--boa-control-height);
-    --yg-button-size-regular: var(--boa-control-comfort);
-    --yg-button-size-comfort: var(--boa-control-touch);
-    --yg-button-inline-inset: var(--boa-space-20);
+    --yg-item-tight: 28px;
+    --yg-item-height: var(--boa-control-compact);
     --yg-card-inset-compact: var(--boa-space-16);
     --yg-card-inset-regular: var(--boa-space-20);
     --yg-card-inset-spacious: var(--boa-space-24);
@@ -435,7 +413,7 @@
     --yg-gap-stack: var(--boa-space-12);
     --yg-gap-panel: var(--boa-space-20);
     --yg-gap-section: var(--boa-space-24);
-    --yg-list-row-height: var(--boa-control-touch);
+    --yg-list-row-height: var(--boa-control-regular);
   }
   :root[data-market-convention="kr"],
   .yg-root[data-market-convention="kr"],

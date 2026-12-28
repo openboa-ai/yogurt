@@ -56,12 +56,19 @@ const fixtureCode = bundleFixture(
               <TextField label="Title" defaultValue="Notes" />
               <Card><TextField label="Draft name" /></Card>
               <Card variant="subtle">Supporting details</Card>
+              <Surface variant="canvas" elevation="ground" data-local-group>
+                <Surface variant="canvas" data-page>
+                  <TextField label="Nested page" />
+                </Surface>
+              </Surface>
             </Yogurt>
         ))}
 
         {["compact", "default", "comfortable"].map((density) => (
           <Yogurt key={density} appearance="light" density={density} data-density-probe={density}>
             <Button>Action</Button>
+            <Button size="compact">Tool</Button>
+            <Card>Local group</Card>
             <span className="yg-meta" data-meta>
               Meta 11px floor
             </span>
@@ -322,6 +329,20 @@ test("Neutral fills stay close to each canvas and retain distinct hover, press a
         "background-color",
         "rgb(226, 125, 49)",
       );
+      const group = root.locator("[data-local-group]");
+      const nestedPage = group.locator("[data-page]");
+      await expect(group).toHaveCSS(
+        "background-color",
+        await root
+          .locator('[data-z="z-ground"]')
+          .evaluate((el) => getComputedStyle(el).backgroundColor),
+      );
+      await expect(nestedPage).toHaveCSS("background-color", pageColor);
+      await nestedPage.getByLabel("Nested page").focus();
+      await expect(nestedPage.locator(".yg-input")).toHaveCSS(
+        "background-color",
+        mode === "light" ? "rgb(242, 242, 242)" : "rgb(31, 31, 31)",
+      );
       const field = root.locator(".yg-input").filter({ has: page.getByLabel("Title") });
       const card = root.locator('.yg-card[data-variant="raised"]');
       const nested = card.locator(".yg-input");
@@ -371,14 +392,24 @@ test("3-density axis + 11px floor, high contrast + prefers-contrast:more in both
         [...document.querySelectorAll("[data-density-probe]")].map((r) => [
           r.dataset.densityProbe,
           {
-            h: r.querySelector("button").getBoundingClientRect().height,
+            controls: [...r.querySelectorAll("button")].map(
+              (node) => node.getBoundingClientRect().height,
+            ),
+            widths: [...r.querySelectorAll("button")].map(
+              (node) => node.getBoundingClientRect().width,
+            ),
+            inset: Number.parseFloat(getComputedStyle(r.querySelector(".yg-card")).paddingTop),
             metaPx: Number.parseFloat(getComputedStyle(r.querySelector("[data-meta]")).fontSize),
           },
         ]),
       ),
     );
-    expect(densities.compact.h).toBeLessThan(densities.default.h);
-    expect(densities.default.h).toBeLessThan(densities.comfortable.h);
+    for (const key of ["compact", "default", "comfortable"]) {
+      expect(densities[key].controls).toEqual([44, 32]);
+      expect(densities[key].widths).toEqual(densities.default.widths);
+    }
+    expect(densities.compact.inset).toBeLessThan(densities.default.inset);
+    expect(densities.default.inset).toBeLessThan(densities.comfortable.inset);
     expect(densities.compact.metaPx).toBeGreaterThanOrEqual(11);
 
     const contrast = await page.evaluate(() => ({

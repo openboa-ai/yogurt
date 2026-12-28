@@ -28,10 +28,10 @@ export function AdoptionGuide() {
       chapters={chapters}
       action={
         <ButtonGroup label="Adopt Yogurt">
-          <Link href="#brief" emphasis="soft" size="touch">
+          <Link href="#brief" emphasis="soft">
             Compose a screen
           </Link>
-          <Link href="#setup" emphasis="filled" size="touch">
+          <Link href="#setup" emphasis="filled">
             Set up a project
           </Link>
         </ButtonGroup>

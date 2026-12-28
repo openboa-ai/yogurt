@@ -87,24 +87,23 @@
     align-self: flex-start;
     inline-size: fit-content;
     gap: var(--boa-space-4);
-    min-block-size: 1.625rem;
+    min-block-size: var(--yg-item-height);
     padding: 0 var(--boa-space-10);
-    border-radius: var(--boa-radius-round);
-    border: 1px solid var(--yg-border-subtle);
-    background: var(--yg-raised);
+    border-radius: var(--yg-radius-control);
+    border: 0;
+    background: var(--yg-state-hover);
     color: var(--yg-text);
     font: var(--yg-font-badge);
     letter-spacing: var(--yg-tracking-badge);
     text-decoration: none;
     white-space: nowrap;
-    transition: background-color var(--yg-motion-press), border-color var(--yg-motion-press);
+    transition: background-color var(--yg-motion-press);
   }
   .guide-chip-link.yg-link:hover,
   .catalog-guidance-links .yg-link:hover,
   .related-actions .yg-link:hover,
   .template-component-links .yg-link:hover {
-    background: var(--yg-hover);
-    border-color: var(--yg-border-strong);
+    background: var(--yg-state-active);
     text-decoration: none;
   }
 }

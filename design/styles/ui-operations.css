@@ -10,15 +10,15 @@
     padding: var(--boa-space-10) var(--boa-space-12);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-panel);
-    background: var(--yg-z-raised);
+    background: var(--yg-group-surface);
   }
 
   .yg-work-event-icon {
     flex: none;
     display: grid;
     place-items: center;
-    inline-size: var(--boa-control-compact);
-    block-size: var(--boa-control-compact);
+    inline-size: var(--boa-space-24);
+    block-size: var(--boa-space-24);
     border-radius: var(--yg-radius-control);
     background: var(--yg-field);
     color: var(--yg-inverse);
@@ -129,7 +129,8 @@
     gap: var(--yg-gap-row);
     padding: var(--yg-inset-regular);
     border-radius: var(--yg-radius-card);
-    background: var(--yg-z-raised);
+    background: var(--yg-group-surface);
+    --yg-local-edit: var(--yg-z-thumb);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
   }
 
@@ -161,7 +162,7 @@
   }
 
   .yg-operations-library .yg-tabs [role="tab"] {
-    min-block-size: var(--yg-size-regular);
+    min-block-size: var(--yg-item-height);
     padding-block: var(--boa-space-4);
   }
 
@@ -202,7 +203,7 @@
     padding: var(--boa-space-2) 0;
     border: 0;
     background: transparent;
-    min-block-size: var(--boa-control-compact);
+    min-block-size: var(--boa-space-24);
     overflow-wrap: break-word;
   }
   .yg-work-event[data-variant="log"] .yg-work-event-content {
@@ -239,7 +240,7 @@
     }
   }
   @media (pointer: coarse) {
-    .yg-operations-library .yg-tabs [role="tab"] { min-block-size: var(--yg-size-touch); }
+    .yg-operations-library .yg-tabs [role="tab"] { min-block-size: var(--yg-control-regular); }
   }
 
   @media (prefers-reduced-motion: reduce) {

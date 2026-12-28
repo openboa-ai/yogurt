@@ -145,10 +145,10 @@ export function DesignSources() {
       chapters={chapters}
       action={
         <ButtonGroup label="Explore design sources">
-          <Link href="/agents" emphasis="soft" size="touch">
+          <Link href="/agents" emphasis="soft">
             Explore agent motion
           </Link>
-          <Link href="/emoji" emphasis="filled" size="touch">
+          <Link href="/emoji" emphasis="filled">
             Browse emoji
           </Link>
         </ButtonGroup>
