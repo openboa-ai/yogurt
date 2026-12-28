@@ -1,4 +1,4 @@
-import { Icon, InputGroup } from "@openboa/yogurt";
+import { IconButton, InputGroup, Text } from "@openboa/yogurt";
 import { useEffect, useId, useRef, useState } from "react";
 
 export function SpringInputExample() {
@@ -38,7 +38,6 @@ export function SpringInputExample() {
         ref={input}
         label="Name this workspace"
         motion="spring"
-        containerClassName="motion-spring-field-control"
         value={value}
         aria-invalid={result === "invalid" || undefined}
         aria-describedby={result === "invalid" ? `${id}-feedback` : undefined}
@@ -48,30 +47,31 @@ export function SpringInputExample() {
           setResult("idle");
         }}
         trailing={
-          <button
+          <IconButton
+            icon={result === "done" ? "check" : "arrow"}
             type={result === "done" ? "button" : "submit"}
-            aria-label={result === "done" ? "Rename workspace" : "Use name"}
+            label={result === "done" ? "Rename workspace" : "Use name"}
             onClick={
               result === "done"
-                ? () => {
+                ? (event) => {
+                    // The same button becomes a submitter before this click finishes.
+                    event.preventDefault();
                     setValue("");
                     setResult("idle");
                     input.current?.focus();
                   }
                 : undefined
             }
-          >
-            <Icon name={result === "done" ? "check" : "arrow"} />
-          </button>
+          />
         }
       />
-      <span id={`${id}-feedback`} role="status">
+      <Text variant="help" id={`${id}-feedback`} role="status">
         {result === "invalid"
           ? "Enter at least two characters."
           : result === "done"
             ? "Workspace named"
             : ""}
-      </span>
+      </Text>
     </form>
   );
 }

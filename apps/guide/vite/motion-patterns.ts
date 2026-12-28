@@ -1,7 +1,3 @@
-import "../motion-pattern-gallery.css";
-import "../motion-extra-cards.css";
-import "../motion-extra-controls.css";
-import "../motion-extra-gestures.css";
-import "../motion-extra-utilities.css";
+import "../motion-previews.css";
 
-export { MotionComponentPreview } from "../motion-patterns";
+export { MotionComponentPreview } from "../motion-previews";

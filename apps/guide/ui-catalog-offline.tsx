@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { MotionComponentPreview } from "./motion-patterns";
+import { MotionComponentPreview } from "./motion-previews";
 import { Catalog } from "./ui-catalog";
 
 const host = document.getElementById("yogurt-ui-library");

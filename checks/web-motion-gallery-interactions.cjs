@@ -348,6 +348,11 @@ const actions = {
     assert.equal(await input.inputValue(), "Review workspace");
     await input.press("Enter");
     await root.getByRole("status").getByText("Workspace named").waitFor();
+    await click(root, "Rename workspace");
+    assert.equal(await input.inputValue(), "");
+    assert.equal(await input.getAttribute("aria-invalid"), null);
+    await input.fill("New workspace");
+    await show(root, "Use name", "Workspace named");
   },
   "star-rating": async (root) => {
     const item = root.getByRole("radio", { name: "5 of 5" });

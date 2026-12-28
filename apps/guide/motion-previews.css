@@ -1,0 +1,61 @@
+@layer yg.patterns {
+.motion-pattern-sample, .motion-sample-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+  gap: var(--yg-gap-peer);
+}
+.motion-pattern-sample { justify-items: center; }
+.motion-sample-stack { inline-size: min(100%, 24rem); }
+.motion-spring-field {
+  display: grid;
+  gap: var(--yg-gap-control);
+  inline-size: min(100%, var(--yg-container-small));
+}
+.motion-spring-field[data-result="invalid"] [role="status"] { color: var(--yg-danger); }
+.motion-segmented {
+  inline-size: min(100%, 20rem);
+}
+.motion-segment-caption {
+  margin-block-start: var(--yg-gap-panel);
+  min-block-size: var(--boa-line-height-editor);
+  text-align: center;
+  color: var(--yg-muted);
+}
+.motion-segment-caption span { display: block; }
+.motion-segment-caption strong { color: var(--yg-text); font: var(--yg-font-action); }
+@media (prefers-reduced-motion: no-preference) {
+  .motion-segment-caption span { animation: motion-caption var(--yg-panel) var(--yg-arrive) both; }
+}
+@keyframes motion-caption { from { opacity: 0; translate: 0 6px; filter: blur(3px); } }
+
+.motion-sample-stack[data-command-example] {
+  justify-items: center;
+  align-items: center;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.motion-sample-stack[data-command-example="palette"] { min-block-size: 20rem; }
+.motion-sample-stack[data-command-example="menu"] { min-block-size: 15rem; }
+.motion-sample-stack[data-command-example] > [role="status"] { text-align: center; }
+.motion-switches {
+  inline-size: min(100%, 20rem);
+  padding: var(--yg-inset-layer);
+  border-radius: var(--yg-radius-sheet);
+  background: var(--yg-group-surface);
+}
+.motion-smooth-tabs, .motion-sample-sidebar { inline-size: min(100%, var(--yg-container-small)); }
+.motion-smooth-tabs [role="tabpanel"] { padding-block-start: var(--yg-gap-section); }
+.motion-tab-panel-copy, .motion-sidebar-content {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--yg-gap-control);
+  padding: var(--yg-inset-regular);
+  border-radius: var(--yg-radius-panel);
+  background: var(--yg-group-surface);
+}
+.motion-tab-panel-copy strong { font: var(--yg-font-action); }
+.motion-sample-nav { display: grid; min-inline-size: 0; gap: var(--yg-gap-tight); }
+.motion-sample-nav > svg { margin: var(--boa-space-6) var(--boa-space-8); }
+.motion-pill-tabs, .motion-bottom-bar { max-inline-size: 100%; }
+}

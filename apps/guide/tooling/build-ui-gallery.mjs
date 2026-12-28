@@ -49,13 +49,15 @@ const inlineStyles = (path) =>
   read(path).replace(/^@import "\.\/([^"]+)";$/gm, (_, imported) =>
     inlineStyles(join(dirname(path), imported)),
   );
+const sdkStyles = fileURLToPath(import.meta.resolve("@openboa/yogurt/styles.css"));
 const galleryStyles = [
-  "design/styles/ui.css",
+  sdkStyles,
   "apps/guide/ui-catalog.css",
   ...(motion ? ["apps/guide/motion-review.css"] : []),
   ...(comparison ? ["apps/guide/motion-comparison.css"] : []),
   ...(workflows ? ["apps/guide/workflows.css"] : []),
-  ...(patterns || entry === "ui-catalog-offline"
+  ...(patterns || entry === "ui-catalog-offline" ? ["apps/guide/motion-previews.css"] : []),
+  ...(patterns
     ? [
         "apps/guide/motion-pattern-gallery.css",
         "apps/guide/motion-extra-cards.css",
@@ -65,7 +67,7 @@ const galleryStyles = [
       ]
     : []),
 ];
-const familyStyles = ["design/styles/ui.css", "apps/guide/agent-family.css"];
+const familyStyles = [sdkStyles, "apps/guide/agent-family.css"];
 const styles = (family ? familyStyles : galleryStyles)
   .map(inlineStyles)
   .join("\n")

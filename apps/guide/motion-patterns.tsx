@@ -1,641 +1,38 @@
 import {
-  ActionMenu,
   Button,
-  Command,
   CopyButton,
-  Disclosure,
-  FileDrop,
   Icon,
   IconButton,
-  InputOTP,
   Link,
-  Meter,
-  MetricCard,
-  Progress,
   ProjectMark,
   SearchField,
-  SegmentedControl,
-  Select,
-  SidebarItem,
-  SidebarLayout,
-  Slider,
-  Switch,
-  Tabs,
   Text,
   Yogurt,
 } from "@openboa/yogurt";
-import {
-  ActivityIsland,
-  HoldButton,
-  MentionPicker,
-  StreamingReply,
-  TaskList,
-} from "@openboa/yogurt/agent-kit";
+import { ActivityIsland } from "@openboa/yogurt/agent-kit";
+import componentCatalog from "@openboa/yogurt/components";
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import componentCatalog from "../../catalog/components.json";
 import { extraCards } from "./examples/motion-extra-cards";
 import { extraControls } from "./examples/motion-extra-controls";
 import { extraGestures } from "./examples/motion-extra-gestures";
 import { extraUtilities } from "./examples/motion-extra-utilities";
 import { NotificationStackExample } from "./examples/notification-stack";
-import { SpringInputExample } from "./examples/spring-field";
+import { CommandExample, FeedbackExample } from "./motion-controls";
+import { motionPreview } from "./motion-previews";
+import {
+  ConversationExample,
+  FilesExample,
+  MentionExample,
+  MeterExample,
+  SelectDropdownExample,
+  StepExample,
+  TaskListExample,
+} from "./motion-workflows";
 import { guideHref, locationId, navigateSection, sectionHref, subscribeLocation } from "./routing";
 
-const pages = [
-  { id: "overview", label: "Overview" },
-  { id: "notes", label: "Notes" },
-  { id: "files", label: "Files" },
-];
-const commands = [
-  {
-    id: "overview",
-    label: "Overview",
-    hint: "Workspace home and recent updates",
-    shortcut: "O",
-    icon: "menu",
-  },
-  {
-    id: "notes",
-    label: "Review notes",
-    hint: "Open the release brief",
-    shortcut: "R",
-    icon: "copy",
-  },
-  {
-    id: "files",
-    label: "Source files",
-    hint: "Browse recent attachments",
-    shortcut: "F",
-    icon: "next",
-  },
-  {
-    id: "records",
-    label: "Find a record",
-    hint: "Find an entry in the workspace",
-    shortcut: "E",
-    icon: "search",
-  },
-  {
-    id: "history",
-    label: "Project history",
-    hint: "See the latest revisions",
-    shortcut: "H",
-    icon: "clock",
-  },
-  {
-    id: "settings",
-    label: "Workspace settings",
-    hint: "Manage locally displayed settings",
-    shortcut: "S",
-    icon: "menu",
-  },
-] as const;
-const people = [
-  { id: "kai", label: "Kai" },
-  { id: "sol", label: "Sol" },
-  { id: "morgan", label: "Morgan" },
-];
-const steps = [
-  { id: "read", label: "Read the brief", detail: "Gather the source notes." },
-  { id: "draft", label: "Draft the update", detail: "Prepare the next revision." },
-  { id: "handoff", label: "Ask for review", detail: "Wait for a person to respond." },
-];
-
-function MeterExample() {
-  const [used, setUsed] = useState(64);
-  const [cleanup, setCleanup] = useState<"idle" | "pending" | "success">("idle");
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  function freeSpace() {
-    if (used <= 34 || cleanup === "pending") return;
-    setCleanup("pending");
-    timer.current = setTimeout(() => {
-      setUsed((value) => Math.max(34, value - 12));
-      setCleanup("success");
-      timer.current = setTimeout(() => setCleanup("idle"), 1600);
-    }, 900);
-  }
-  return (
-    <div className="motion-sample-stack">
-      <Meter
-        label="Workspace storage"
-        used={used}
-        capacity={100}
-        unit="GB"
-        categories={[
-          {
-            id: "files",
-            label: "Source files",
-            amount: used - 34,
-            detail: (
-              <>
-                <span>Review attachments</span>
-                <Button emphasis="soft" status={cleanup} onClick={freeSpace}>
-                  {cleanup === "pending"
-                    ? "Freeing…"
-                    : cleanup === "success"
-                      ? "Space freed"
-                      : "Free up space"}
-                </Button>
-              </>
-            ),
-          },
-          {
-            id: "exports",
-            label: "Exports",
-            amount: 22,
-            detail: <span>Saved review exports</span>,
-          },
-          {
-            id: "notes",
-            label: "Workspace notes",
-            amount: 12,
-            detail: <span>Notes and decision history</span>,
-          },
-        ]}
-      />
-      <div className="motion-sample-actions">
-        <Button emphasis="soft" onClick={() => setUsed((value) => Math.min(100, value + 12))}>
-          Add files
-        </Button>
-        <Button
-          emphasis="quiet"
-          onClick={() => {
-            clearTimeout(timer.current);
-            setCleanup("idle");
-            setUsed(64);
-          }}
-        >
-          Reset
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-function MentionExample() {
-  const [value, setValue] = useState("");
-  return <MentionPicker label="Write a note" people={people} value={value} onChange={setValue} />;
-}
-
-function FilesExample() {
-  const [files, setFiles] = useState<File[]>([]);
-  const [progress, setProgress] = useState(0);
-  const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
-  useEffect(() => () => clearInterval(timer.current), []);
-  function prepare(next: File[]) {
-    clearInterval(timer.current);
-    setFiles(next);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setProgress(1);
-      return;
-    }
-    setProgress(0);
-    const start = performance.now();
-    timer.current = setInterval(() => {
-      const fraction = Math.min(1, (performance.now() - start) / 2100);
-      const paced =
-        fraction < 0.35
-          ? fraction * 1.4
-          : fraction < 0.6
-            ? 0.49 + (fraction - 0.35) * 0.4
-            : 0.59 + (fraction - 0.6) * 1.025;
-      setProgress(fraction === 1 ? 1 : Math.min(0.99, paced));
-      if (fraction === 1) clearInterval(timer.current);
-    }, 30);
-  }
-  return (
-    <div className="motion-sample-stack">
-      <FileDrop
-        label="Attach files"
-        onFiles={prepare}
-        progress={progress}
-        multiple
-        accept=".txt,.png,application/pdf"
-      />
-      {files.length > 0 && (
-        <Text variant="help" role="status">
-          {files.map((file) => file.name).join(", ")}
-        </Text>
-      )}
-    </div>
-  );
-}
-
-const answer =
-  "The brief is ready to review. I found two decisions to confirm before publishing the next revision.";
-const replyWords = answer.match(/\S+\s*/g) ?? [];
-
-function ConversationExample() {
-  const [reply, setReply] = useState("");
-  const [active, setActive] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  function stop() {
-    clearTimeout(timer.current);
-    setActive(false);
-  }
-  function run() {
-    clearTimeout(timer.current);
-    setReply("");
-    setActive(true);
-    let next = 0;
-    const word = () => {
-      const chunk = replyWords[next++];
-      setReply((previous) => previous + chunk);
-      if (next === replyWords.length) stop();
-      else timer.current = setTimeout(word, 70);
-    };
-    timer.current = setTimeout(word, 600);
-  }
-
-  return (
-    <div className="motion-sample-stack">
-      <div className="motion-sample-actions">
-        <Button emphasis="soft" onClick={run} disabled={active}>
-          Stream a reply
-        </Button>
-        <Button emphasis="quiet" onClick={stop} disabled={!active}>
-          Stop
-        </Button>
-      </div>
-      {(reply || active) && <StreamingReply value={reply} active={active} />}
-    </div>
-  );
-}
-
-function CommandExample({ kind }: { kind: "palette" | "menu" }) {
-  const [selection, setSelection] = useState("");
-  return (
-    <div className="motion-sample-stack" data-command-example={kind}>
-      {kind === "palette" && (
-        <Command
-          label="Open command palette"
-          presentation="inline"
-          triggerText="Search"
-          items={[...commands]}
-          onSelect={setSelection}
-        />
-      )}
-      {kind === "menu" && (
-        <ActionMenu
-          label="View actions"
-          presentation="expanding"
-          items={pages.map((page) => ({ ...page, disabled: page.id === selection }))}
-          onSelect={setSelection}
-        />
-      )}
-      <Text variant="help" role="status">
-        {selection
-          ? `Opened ${(kind === "palette" ? commands : pages).find((page) => page.id === selection)?.label}`
-          : ""}
-      </Text>
-    </div>
-  );
-}
-
-function StepExample({ agent }: { agent: boolean }) {
-  const [index, setIndex] = useState(0);
-  const currentStep = steps[index];
-  return (
-    <div className="motion-sample-stack">
-      <Progress
-        label={agent ? "Agent steps" : "Step progress"}
-        value={index + 1}
-        max={steps.length}
-      />
-      <Text variant="help">
-        {currentStep ? `${currentStep.label} — ${currentStep.detail}` : ""}
-      </Text>
-      <div className="motion-sample-actions">
-        <Button
-          emphasis="quiet"
-          disabled={index === 0}
-          onClick={() => setIndex((value) => value - 1)}
-        >
-          Back
-        </Button>
-        <Button emphasis="soft" onClick={() => setIndex((value) => (value + 1) % steps.length)}>
-          {index === steps.length - 1 ? "Start over" : "Next step"}
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-const reviewDetails = ["2 files", "1 draft", "1 reviewer"];
-
-function reviewStepState(index: number, active: number, failed: boolean) {
-  if (index < active) return "done" as const;
-  if (index === active) return failed ? ("failed" as const) : ("running" as const);
-  return "queued" as const;
-}
-
-function buildReviewSubsteps(active: number) {
-  return [
-    {
-      id: "notes",
-      label: "Open the source notes",
-      state: active > 0 ? ("done" as const) : ("running" as const),
-    },
-    {
-      id: "references",
-      label: "Verify the revision",
-      state: active > 0 ? ("done" as const) : ("queued" as const),
-    },
-  ];
-}
-
-function TaskListExample() {
-  const [active, setActive] = useState(1);
-  const [failed, setFailed] = useState(false);
-  return (
-    <div className="motion-sample-stack">
-      <TaskList
-        label="Review the brief"
-        tasks={steps.map((step, index) => ({
-          ...step,
-          detail: reviewDetails[index],
-          state: reviewStepState(index, active, failed),
-          steps: index === 0 ? buildReviewSubsteps(active) : undefined,
-        }))}
-      />
-      <Disclosure label="Example controls">
-        <div className="motion-sample-actions">
-          <Button
-            emphasis="soft"
-            disabled={active >= steps.length}
-            onClick={() => {
-              if (failed) setFailed(false);
-              else setActive((index) => index + 1);
-            }}
-          >
-            {failed ? "Retry step" : "Complete step"}
-          </Button>
-          <Button
-            emphasis="quiet"
-            disabled={failed || active >= steps.length}
-            onClick={() => setFailed(true)}
-          >
-            Mark failed
-          </Button>
-          <Button
-            emphasis="quiet"
-            onClick={() => {
-              setActive(0);
-              setFailed(false);
-            }}
-          >
-            Restart
-          </Button>
-        </div>
-      </Disclosure>
-    </div>
-  );
-}
-
-const periods = [
-  { id: "day", label: "Day" },
-  { id: "week", label: "Week" },
-  { id: "month", label: "Month" },
-  { id: "year", label: "Year" },
-];
-function SegmentsExample() {
-  const [period, setPeriod] = useState("week");
-  return (
-    <div className="motion-segmented">
-      <SegmentedControl
-        fullWidth
-        label="Reporting period"
-        options={periods}
-        value={period}
-        onValueChange={setPeriod}
-      />
-      <div className="motion-segment-caption" role="status">
-        <span key={period}>
-          Showing this <strong>{period}</strong>
-        </span>
-      </div>
-    </div>
-  );
-}
-
-const workspaceTabs = [
-  { id: "overview", label: "Overview" },
-  { id: "projects", label: "Projects" },
-  { id: "team", label: "Team" },
-  { id: "settings", label: "Settings" },
-];
-const sectionSummaries: Record<string, { title: string; detail: string }> = {
-  overview: { title: "Workspace overview", detail: "2 updates to review" },
-  notes: { title: "Review notes", detail: "1 draft ready for feedback" },
-  files: { title: "Source files", detail: "3 attachments in this workspace" },
-};
-function TabsExample({ smooth }: { smooth?: boolean }) {
-  const [value, setValue] = useState("overview");
-  return (
-    <div className={smooth ? "motion-smooth-tabs" : "motion-pill-tabs"}>
-      <Tabs
-        label={smooth ? "Sections" : "Workspace tabs"}
-        value={value}
-        onValueChange={setValue}
-        presentation="pill"
-        items={(smooth ? pages : workspaceTabs).map((page) => {
-          const summary = sectionSummaries[page.id];
-          return {
-            ...page,
-            panel:
-              smooth && summary ? (
-                <div className="motion-tab-panel-copy">
-                  <strong>{summary.title}</strong>
-                  <Text variant="help">{summary.detail}</Text>
-                </div>
-              ) : null,
-          };
-        })}
-      />
-    </div>
-  );
-}
-
-const destinations = [
-  { id: "home", label: "Home", icon: "home" },
-  { id: "search", label: "Search", icon: "search" },
-  { id: "saved", label: "Saved", icon: "bookmark" },
-  { id: "profile", label: "Profile", icon: "person" },
-] as const;
-function BottomBarExample() {
-  const [value, setValue] = useState("home");
-  return (
-    <div className="motion-bottom-bar">
-      <Tabs
-        label="Destination"
-        value={value}
-        onValueChange={setValue}
-        presentation="dock"
-        items={destinations.map((item) => ({ ...item, panel: null }))}
-      />
-    </div>
-  );
-}
-
-const preferences = [
-  { label: "Wi-Fi", help: "Home network", enabled: true },
-  { label: "Bluetooth", help: "2 devices", enabled: true },
-  { label: "Airplane mode", help: "Off", enabled: false },
-  { label: "Low power", help: "Saves battery", enabled: false },
-];
-function SwitchesExample() {
-  return (
-    <div className="motion-switches">
-      {preferences.map((option) => (
-        <Switch
-          key={option.label}
-          label={option.label}
-          help={option.help}
-          defaultChecked={option.enabled}
-        />
-      ))}
-    </div>
-  );
-}
-
-function SidebarExample() {
-  const [collapsed, setCollapsed] = useState(false);
-  const [destination, setDestination] = useState("Overview");
-  return (
-    <div className="motion-sample-sidebar">
-      <SidebarLayout
-        label="Workspace navigation"
-        width="min(212px, 56%)"
-        drawerAt={0}
-        collapsed={collapsed}
-        onCollapsedChange={setCollapsed}
-        navigation={
-          <div className="motion-sample-nav">
-            <ProjectMark project="openboa" size={26} />
-            <SidebarItem
-              label="Overview"
-              icon={<Icon name="home" />}
-              active={destination === "Overview"}
-              onSelect={() => setDestination("Overview")}
-            />
-            <SidebarItem
-              label="Search"
-              icon={<Icon name="search" />}
-              active={destination === "Search"}
-              onSelect={() => setDestination("Search")}
-            />
-            <SidebarItem
-              label="Saved"
-              icon={<Icon name="bookmark" />}
-              active={destination === "Saved"}
-              onSelect={() => setDestination("Saved")}
-            />
-          </div>
-        }
-      >
-        <div className="motion-sidebar-content">
-          <Button
-            emphasis="soft"
-            aria-expanded={!collapsed}
-            onClick={() => setCollapsed((value) => !value)}
-          >
-            {collapsed ? "Expand" : "Collapse"}
-          </Button>
-          <Text variant="help">{destination}</Text>
-        </div>
-      </SidebarLayout>
-    </div>
-  );
-}
-
-function FeedbackExample({ kind }: { kind: "otp" | "hold" | "metric" }) {
-  const [count, setCount] = useState(0);
-  const [value, setValue] = useState("");
-  const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timeout.current), []);
-  const confirm = () => setCount((v) => v + 1);
-
-  if (kind === "metric") {
-    return (
-      <div className="motion-sample-stack">
-        <MetricCard
-          label="Records reviewed"
-          detail="This week"
-          value={24 + count}
-          delta={count === 0 ? 0.042 : 0.042 + count * 0.015}
-        />
-        <Button emphasis="soft" onClick={confirm}>
-          Review a record
-        </Button>
-      </div>
-    );
-  }
-  if (kind === "otp") {
-    return (
-      <InputOTP
-        label="Verification code"
-        length={6}
-        value={value}
-        verified={value.length === 6}
-        onValueChange={(next) => {
-          clearTimeout(timeout.current);
-          setValue(next);
-          if (next.length === 6) timeout.current = setTimeout(() => setValue(""), 2750);
-        }}
-      />
-    );
-  }
-  return (
-    <div className="motion-sample-stack">
-      <HoldButton label="Hold to approve" onConfirm={confirm} />
-      <Text variant="help" role="status">
-        {count ? `Approved ${count} time${count === 1 ? "" : "s"}.` : ""}
-      </Text>
-    </div>
-  );
-}
-
-function RangeExample() {
-  const [value, setValue] = useState(190);
-  const [end, setEnd] = useState(760);
-  return (
-    <Slider
-      label="Price"
-      detail="per night"
-      value={value}
-      onValueChange={setValue}
-      end={end}
-      onEndChange={setEnd}
-      max={1000}
-      step={10}
-      minThumbGap={34}
-      formatValue={(price) => `$${price}`}
-    />
-  );
-}
-
-function SelectDropdownExample() {
-  const [status, setStatus] = useState("active");
-  return (
-    <Select
-      label="Work status"
-      value={status}
-      onValueChange={setStatus}
-      options={[
-        { id: "queued", label: "Queued" },
-        { id: "active", label: "In progress" },
-        { id: "review", label: "In review" },
-        { id: "complete", label: "Complete" },
-      ]}
-    />
-  );
-}
-
 type Demo = { id: string; title: string; body: ReactNode; detail?: string; wide?: boolean };
+
 const demos: { title: string; id: string; items: Demo[] }[] = [
   {
     title: "Inputs and choices",
@@ -654,10 +51,10 @@ const demos: { title: string; id: string; items: Demo[] }[] = [
         body: <FilesExample />,
       },
       { id: "spring-dropdown", title: "Select dropdown", body: <SelectDropdownExample /> },
-      { id: "range-slider", title: "Range slider", body: <RangeExample /> },
-      { id: "otp", title: "OTP", body: <FeedbackExample kind="otp" /> },
-      { id: "toggle-switch", title: "Toggle switch", body: <SwitchesExample /> },
-      { id: "spring-input", title: "Spring input", body: <SpringInputExample /> },
+      { id: "range-slider", title: "Range slider", body: motionPreview("range-slider") },
+      { id: "otp", title: "OTP", body: motionPreview("otp") },
+      { id: "toggle-switch", title: "Toggle switch", body: motionPreview("toggle-switch") },
+      { id: "spring-input", title: "Spring input", body: motionPreview("spring-input") },
     ],
   },
   {
@@ -670,17 +67,21 @@ const demos: { title: string; id: string; items: Demo[] }[] = [
         title: "Command palette",
         body: <CommandExample kind="palette" />,
       },
-      { id: "dynamic-menu", title: "Dynamic menu", body: <CommandExample kind="menu" /> },
-      { id: "tab-pill", title: "Solid tabs", body: <TabsExample /> },
-      { id: "smooth-tabs", title: "Smooth tabs", body: <TabsExample smooth /> },
-      { id: "segmented-control", title: "Segmented control", body: <SegmentsExample /> },
-      { id: "bottom-bar", title: "Bottom bar", body: <BottomBarExample /> },
+      { id: "dynamic-menu", title: "Dynamic menu", body: motionPreview("dynamic-menu") },
+      { id: "tab-pill", title: "Solid tabs", body: motionPreview("tab-pill") },
+      { id: "smooth-tabs", title: "Smooth tabs", body: motionPreview("smooth-tabs") },
+      {
+        id: "segmented-control",
+        title: "Segmented control",
+        body: motionPreview("segmented-control"),
+      },
+      { id: "bottom-bar", title: "Bottom bar", body: motionPreview("bottom-bar") },
       {
         id: "sidebar-collapse",
         detail: "Keep workspace destinations available in a compact rail.",
         wide: true,
         title: "Sidebar collapse",
-        body: <SidebarExample />,
+        body: motionPreview("sidebar-collapse"),
       },
     ],
   },
@@ -745,11 +146,6 @@ const demos: { title: string; id: string; items: Demo[] }[] = [
 ];
 
 const patterns = demos.flatMap((section) => section.items.map((item) => ({ ...item, section })));
-
-export function MotionComponentPreview({ id }: { id: string }) {
-  const pattern = patterns.find((example) => example.id === id);
-  return pattern ? <div className="motion-pattern-sample">{pattern.body}</div> : null;
-}
 
 function locationPattern() {
   const id = locationId("motion");
@@ -936,4 +332,5 @@ export function Gallery({ guideAppearance }: { guideAppearance?: "light" | "dark
 }
 
 const host = document.getElementById("yogurt-motion-patterns");
+
 if (host) createRoot(host).render(<Gallery />);
