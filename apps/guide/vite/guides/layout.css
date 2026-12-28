@@ -155,43 +155,6 @@
   border: 1px solid var(--yg-border-subtle);
   background-color: var(--guide-swatch);
 }
-.guide-material-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.guide-material-card {
-  border-radius: var(--yg-radius-panel);
-  border: 1px solid var(--yg-border-subtle);
-  background: var(--yg-canvas);
-  padding: var(--yg-inset-regular);
-}
-.guide-material-surface {
-  border-radius: var(--yg-radius-control);
-  border: 1px solid var(--yg-border-subtle);
-  background: var(--yg-surface);
-  padding: var(--yg-inset-compact);
-}
-.guide-material-raised {
-  border-radius: var(--yg-radius-small);
-  border: 1px solid var(--yg-border-subtle);
-  background: var(--yg-raised);
-  padding: var(--boa-space-8) var(--boa-space-10);
-}
-.guide-material-swatches {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--boa-space-4);
-}
-.guide-material-swatch {
-  display: grid;
-  gap: 2px;
-}
-.guide-material-swatch > span:first-child {
-  display: block;
-  block-size: 1.25rem;
-  border-radius: var(--yg-radius-inset);
-  background-color: var(--guide-swatch);
-  box-shadow: inset 0 0 0 1px var(--yg-border-subtle);
-}
 .guide-editorial .guide-type-sample {
   font-size: var(--guide-type-size);
   line-height: var(--guide-type-line-height);
@@ -229,7 +192,6 @@
     color: var(--yg-muted);
     font-variant-numeric: tabular-nums;
   }
-  .guide-material-grid,
   .guide-tier-preview-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 58rem) {

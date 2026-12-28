@@ -280,16 +280,22 @@ test.describe("Hosted guide invariants", () => {
     await hosted?.close();
   });
 
-  test("Global Material switcher propagates across routes, /tokens 15/11 matrix non-clipping, root 16px/13px anchor", async ({
+  test("Host appearance propagates across routes, /tokens 16/11 matrix non-clipping, root 16px/13px anchor", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${hosted.origin}/components/button`);
-    await page.locator(".guide-masthead").getByRole("radio", { name: "Paper" }).click();
-    await expect(page.locator(".catalog")).toHaveAttribute("data-material", "paper");
-    await expect(page.locator(".specimen").first()).toHaveAttribute("data-material", "paper");
-    await page.locator(".guide-masthead").getByRole("link", { name: "Examples" }).click();
-    await expect(page.locator(".studio-demo")).toHaveAttribute("data-material", "paper");
+    const header = page.locator(".guide-masthead");
+    await expect(page.locator("[data-material]")).toHaveCount(0);
+    await expect(page.getByText(/^(Neutral|Mist|Paper|Compare surfaces)$/)).toHaveCount(0);
+    await header.getByRole("button", { name: "Use dark appearance" }).click();
+    await expect(page.locator(".catalog")).toHaveAttribute("data-appearance", "dark");
+    await expect(page.locator(".specimen").first()).toHaveAttribute("data-appearance", "dark");
+    await header.getByRole("link", { name: "Examples" }).click();
+    await expect(page.locator(".studio-demo")).toHaveAttribute("data-appearance", "dark");
+    await expect(page.locator(".guide-shell")).toHaveCSS("background-color", "rgb(18, 18, 18)");
+    await header.getByRole("button", { name: "Use light appearance" }).click();
+    await expect(page.locator(".guide-shell")).toHaveCSS("background-color", "rgb(252, 252, 252)");
 
     const rootFs = await page.evaluate(() => ({
       html: Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
@@ -327,6 +333,7 @@ test.describe("Hosted guide invariants", () => {
     expect(ramp.headerGroups[0]).toEqual([
       "0",
       "50",
+      "75",
       "100",
       "150",
       "200",

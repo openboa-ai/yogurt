@@ -1,5 +1,7 @@
 # Yogurt 1.0 Design System Architecture Specification
 
+> Historical 1.0 specification. Use the [current page canvas and component depth](../yogurt-2-0-atelier/spec.md#31-page-canvas-and-component-depth) for new work.
+
 ## 1. Intent & Scope
 
 Yogurt `1.0.0` establishes OpenBoa's canonical, multi-product design system from core tokens upward, replacing draft-era `0.2.x`/`0.3.x` split surfaces, bundled unused showcase CSS, and inconsistent interaction states with one mathematically verified architecture shared across OpenBoa's web applications and desktop WebView surfaces (`sourdough`, `openboa-website`, `openboa`, and `coffee-chat`). Independent game surfaces (such as pixel-art interactive experiences) remain explicitly out of scope.

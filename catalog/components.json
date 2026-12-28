@@ -6,7 +6,7 @@
     "module": "foundation",
     "description": "A scoped appearance and surface for a product.",
     "guidance": {
-      "useWhen": "Scope shared appearance and material to a product surface.",
+      "useWhen": "Apply the shared light or dark canvas to a product surface.",
       "combineWith": [
         "surface",
         "stack"
@@ -15,7 +15,7 @@
       "verify": [
         "light",
         "dark",
-        "material"
+        "auto"
       ]
     },
     "tier": "core",

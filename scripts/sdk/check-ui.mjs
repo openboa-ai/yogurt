@@ -163,8 +163,7 @@ function contrast(fgSpec, bgSpec) {
 assert(!Object.hasOwn(base.color, "gray-green"), "legacy gray-green ramp must be removed");
 assert(!Object.hasOwn(base.color, "coral"), "legacy coral ramp must be replaced by terracotta");
 
-// 1. Calibrated Mathematical Color Grid Guards (3 neutral 15-stop materials + 18 chromatic 11-stop families)
-const EXPECTED_NEUTRAL_FAMILIES = ["neutral", "paper", "mist"];
+// 1. A single grayscale ramp and eighteen chromatic families
 const EXPECTED_CHROMATIC_FAMILIES = [
   "slate",
   "blue",
@@ -188,6 +187,7 @@ const EXPECTED_CHROMATIC_FAMILIES = [
 const EXPECTED_NEUTRAL_STEPS = [
   "0",
   "50",
+  "75",
   "100",
   "150",
   "200",
@@ -218,17 +218,16 @@ const EXPECTED_CHROMATIC_STEPS = [
 
 assert.deepEqual(
   Object.keys(base.color),
-  [...EXPECTED_NEUTRAL_FAMILIES, ...EXPECTED_CHROMATIC_FAMILIES],
-  "brand.json color families must match the 3 neutral + 18 chromatic families",
+  ["neutral", "canvas", ...EXPECTED_CHROMATIC_FAMILIES],
+  "the palette contains a canvas pair, one numbered scale for ink and depth and eighteen color families",
 );
-for (const family of EXPECTED_NEUTRAL_FAMILIES) {
-  const keys = Object.keys(base.color[family]).sort((a, b) => Number(a) - Number(b));
-  assert.deepEqual(
-    keys,
-    EXPECTED_NEUTRAL_STEPS,
-    `neutral material ${family} must provide the 15 calibrated Z-axis steps`,
-  );
-}
+assert.deepEqual(Object.keys(base.color.neutral), EXPECTED_NEUTRAL_STEPS);
+assert.deepEqual(Object.keys(base.color.canvas), ["0", "950"]);
+assert(!Object.hasOwn(ui, "materials"), "appearance alone determines the canvas");
+assert.deepEqual(ui.roles.canvas.map(parseHex), [
+  [252, 252, 252],
+  [18, 18, 18],
+]);
 for (const family of EXPECTED_CHROMATIC_FAMILIES) {
   const keys = Object.keys(base.color[family]).sort((a, b) => Number(a) - Number(b));
   assert.deepEqual(
@@ -287,15 +286,11 @@ assert.equal(
   "#F7F7F5",
   "Matte porcelain peak white #F7F7F5 (non-#FFFFFF) must live at neutral.0",
 );
-assert.equal(
-  base.color.neutral["100"],
-  "#ECECE9",
-  "Matte grey-white Day ground #ECECE9 must live at neutral.100",
-);
+assert.equal(base.color.neutral["100"], "#ECECE9", "Dark ink #ECECE9 must live at neutral.100");
 assert.equal(
   base.color.neutral["850"],
   "#1A1A18",
-  "Matte charcoal Night ground & primary ink #1A1A18 must live at neutral.850",
+  "Dark raised surface and primary ink #1A1A18 must live at neutral.850",
 );
 assert.equal(
   base.color.terracotta["600"],
@@ -368,7 +363,7 @@ for (const borderRole of [
   }
 }
 
-// 3. Strict Luminance Monotonicity across ALL 21 families
+// 3. Strict Luminance Monotonicity across all families
 for (const hue of Object.keys(base.color)) {
   const steps = Object.keys(base.color[hue])
     .map(Number)
@@ -442,8 +437,8 @@ for (const key of ["shadow-key", "shadow-ambient"]) {
 
 // 6. Bidirectional Overhead-Light Z-Axis Physics, Alias Parity & WCAG Contrast Matrix
 let pairs = 0;
-for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materials)]) {
-  const roles = { ...ui.roles, ...over };
+{
+  const { roles } = ui;
   for (const pair of Object.values(roles)) pair.forEach(resolveColorSpec);
 
   // Unified alias parity (zero split-brain)
@@ -453,7 +448,6 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
     ["surface-list", "z-recessed"],
     ["input-surface", "z-recessed"],
     ["field", "z-recessed"],
-    ["canvas", "z-ground"],
     ["surface", "z-raised"],
     ["raised", "z-raised"],
     ["state-selected", "z-thumb"],
@@ -463,7 +457,7 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
     assert.deepEqual(
       roles[alias],
       roles[canonical],
-      `${materialName}: ${alias} must match canonical Z-role ${canonical}`,
+      `${alias} must match canonical Z-role ${canonical}`,
     );
   }
 
@@ -475,13 +469,13 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
     const dL = currL - prevL;
     assert(
       dL >= 1.4 && dL <= 4.5,
-      `${materialName} Light ΔL* out of uniform range [1.4, 4.5]: ${lightChain[i - 1]}(${prevL.toFixed(2)}) -> ${lightChain[i]}(${currL.toFixed(2)}) ΔL*=${dL.toFixed(2)}`,
+      `Light ΔL* out of uniform range [1.4, 4.5]: ${lightChain[i - 1]}(${prevL.toFixed(2)}) -> ${lightChain[i]}(${currL.toFixed(2)}) ΔL*=${dL.toFixed(2)}`,
     );
   }
   assert.equal(
     roles["z-overlay"][0],
     roles["z-thumb"][0],
-    `${materialName} Light z-overlay must sit at pure white z-thumb`,
+    `Light z-overlay must sit at the lightest thumb`,
   );
 
   // Bidirectional Dark staircase: z-groove < z-recessed < z-ground < z-raised < z-thumb < z-overlay
@@ -492,8 +486,23 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
     const dL = currL - prevL;
     assert(
       dL >= 1.8 && dL <= 4.5,
-      `${materialName} Dark ΔL* out of uniform range [1.8, 4.5]: ${darkChain[i - 1]}(${prevL.toFixed(2)}) -> ${darkChain[i]}(${currL.toFixed(2)}) ΔL*=${dL.toFixed(2)}`,
+      `Dark ΔL* out of uniform range [1.8, 4.5]: ${darkChain[i - 1]}(${prevL.toFixed(2)}) -> ${darkChain[i]}(${currL.toFixed(2)}) ΔL*=${dL.toFixed(2)}`,
     );
+  }
+
+  // A uniformly spaced depth scale can still drift too far from the page.
+  for (const [mode, chain, limit] of [
+    [0, lightChain, 6.7],
+    [1, darkChain, 9],
+  ]) {
+    const page = cieLstar(roles.canvas[mode]);
+    for (const step of chain) {
+      const distance = Math.abs(cieLstar(roles[step][mode]) - page);
+      assert(
+        distance <= limit,
+        `${step} is ${distance.toFixed(2)} L* from the canvas (max ${limit})`,
+      );
+    }
   }
 
   // Disabled surface must stay distinct from both z-ground and z-raised in Light & Dark
@@ -501,45 +510,46 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
     assert.notEqual(
       roles["state-disabled-bg"][i],
       roles["z-ground"][i],
-      `${materialName} ${i === 0 ? "Light" : "Dark"} state-disabled-bg must not collide with z-ground`,
+      `${i === 0 ? "Light" : "Dark"} state-disabled-bg must not collide with z-ground`,
     );
     assert.notEqual(
       roles["state-disabled-bg"][i],
       roles["z-raised"][i],
-      `${materialName} ${i === 0 ? "Light" : "Dark"} state-disabled-bg must not collide with z-raised`,
+      `${i === 0 ? "Light" : "Dark"} state-disabled-bg must not collide with z-raised`,
     );
   }
 
   // Unified Matte Orange (#E27D31) + Matte Charcoal Ink (#1A1A18) contrast invariants
   assert(
     contrast(roles["on-brand"][0], roles.brand[0]) >= 5.5,
-    `${materialName} Day on-brand (#1A1A18) vs Matte Orange (#E27D31) must pass AA+ >= 5.5`,
+    `Day on-brand (#1A1A18) vs Matte Orange (#E27D31) must pass AA+ >= 5.5`,
   );
   assert(
     contrast(roles["on-brand"][1], roles.brand[1]) >= 5.5,
-    `${materialName} Night on-brand (#1A1A18) vs Matte Orange (#E27D31) must pass AA+ >= 5.5`,
+    `Night on-brand (#1A1A18) vs Matte Orange (#E27D31) must pass AA+ >= 5.5`,
   );
   assert(
     contrast(roles["brand-ink"][0], roles["z-ground"][0]) >= 4.5,
-    `${materialName} Day brand-ink (#994A10) vs z-ground must pass AA >= 4.5`,
+    `Day brand-ink (#994A10) vs z-ground must pass AA >= 4.5`,
   );
   assert(
     contrast(roles["brand-ink"][0], roles["z-raised"][0]) >= 4.5,
-    `${materialName} Day brand-ink (#994A10) vs z-raised must pass AA >= 4.5`,
+    `Day brand-ink (#994A10) vs z-raised must pass AA >= 4.5`,
   );
   assert(
     contrast(roles.brand[1], roles["z-ground"][1]) >= 4.5,
-    `${materialName} Night Matte Orange vs z-ground must pass AA >= 4.5`,
+    `Night Matte Orange vs z-ground must pass AA >= 4.5`,
   );
   assert(
     contrast(roles.brand[1], roles["z-raised"][1]) >= 4.5,
-    `${materialName} Night Matte Orange vs z-raised must pass AA >= 4.5`,
+    `Night Matte Orange vs z-raised must pass AA >= 4.5`,
   );
 
   // WCAG AA Text (>= 4.5:1) across ALL Z-surfaces + signals + charts + deltas
   for (const [fg, bg] of [
     ["text", "z-groove"],
     ["text", "z-recessed"],
+    ["text", "canvas"],
     ["text", "z-ground"],
     ["text", "z-raised"],
     ["text", "z-thumb"],
@@ -547,6 +557,7 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
     ["text", "hover"],
     ["muted", "z-groove"],
     ["muted", "z-recessed"],
+    ["muted", "canvas"],
     ["muted", "z-ground"],
     ["muted", "z-raised"],
     ["muted", "z-thumb"],
@@ -554,6 +565,7 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
     ["muted", "hover"],
     ["text-subtle", "z-groove"],
     ["text-subtle", "z-recessed"],
+    ["text-subtle", "canvas"],
     ["text-subtle", "z-ground"],
     ["text-subtle", "z-raised"],
     ["text-subtle", "z-thumb"],
@@ -566,6 +578,7 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
     ["on-brand", "brand-hover"],
     ["brand-ink", "brand-soft"],
     ["brand-ink", "brand-soft-hover"],
+    ["brand-ink", "canvas"],
     ["brand-ink", "z-ground"],
     ["brand-ink", "z-raised"],
     ["on-action", "action"],
@@ -573,6 +586,7 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
     ["on-action", "action-hover"],
     ["action-ink", "action-soft"],
     ["action-ink", "action-soft-hover"],
+    ["action-ink", "canvas"],
     ["action-ink", "z-ground"],
     ["action-ink", "z-raised"],
     ["on-accent", "accent"],
@@ -580,6 +594,7 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
     ["on-accent", "accent-press"],
     ["accent", "accent-soft"],
     ["accent", "accent-soft-hover"],
+    ["accent", "canvas"],
     ["accent", "z-ground"],
     ["accent", "z-raised"],
     ["on-danger", "danger"],
@@ -590,6 +605,7 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
     ["on-danger-fill", "danger-fill-press"],
     ["danger", "danger-soft"],
     ["danger", "danger-soft-hover"],
+    ["danger", "canvas"],
     ["danger", "z-ground"],
     ["danger", "z-raised"],
     ["on-success", "success"],
@@ -597,6 +613,7 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
     ["on-success-fill", "success-fill-hover"],
     ["success", "success-soft"],
     ["success", "success-soft-hover"],
+    ["success", "canvas"],
     ["success", "z-ground"],
     ["success", "z-raised"],
     ["on-warning", "warning"],
@@ -605,28 +622,43 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
     ["on-accent-fill", "accent-fill"],
     ["warning", "warning-soft"],
     ["warning", "warning-soft-hover"],
+    ["warning", "canvas"],
     ["warning", "z-ground"],
     ["warning", "z-raised"],
     ["on-signal-positive", "signal-positive"],
     ["signal-positive", "signal-positive-soft"],
+    ["signal-warning", "canvas"],
     ["signal-warning", "z-ground"],
     ["signal-warning", "z-raised"],
+    ["signal-limit", "canvas"],
     ["signal-limit", "z-ground"],
     ["signal-limit", "z-raised"],
+    ["signal-rating", "canvas"],
     ["signal-rating", "z-ground"],
+    ["delta-up", "canvas"],
     ["delta-up", "z-ground"],
     ["delta-up", "z-raised"],
+    ["delta-down", "canvas"],
     ["delta-down", "z-ground"],
     ["delta-down", "z-raised"],
+    ["delta-flat", "canvas"],
     ["delta-flat", "z-ground"],
     ["delta-flat", "z-raised"],
+    ["chart-1", "canvas"],
     ["chart-1", "z-ground"],
+    ["chart-2", "canvas"],
     ["chart-2", "z-ground"],
+    ["chart-3", "canvas"],
     ["chart-3", "z-ground"],
+    ["chart-4", "canvas"],
     ["chart-4", "z-ground"],
+    ["chart-5", "canvas"],
     ["chart-5", "z-ground"],
+    ["chart-6", "canvas"],
     ["chart-6", "z-ground"],
+    ["chart-7", "canvas"],
     ["chart-7", "z-ground"],
+    ["chart-8", "canvas"],
     ["chart-8", "z-ground"],
     ["chart-1", "z-raised"],
     ["chart-2", "z-raised"],
@@ -642,7 +674,6 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
       assert(
         ratio >= 4.5,
         [
-          materialName,
           fg,
           bg,
           i === 0 ? "light" : "dark",
@@ -657,21 +688,26 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
 
   // Non-text UI boundaries & focus rings (>= 3.0:1)
   for (const [fg, bg] of [
+    ["border-control", "canvas"],
     ["border-control", "z-ground"],
     ["border-control", "z-recessed"],
     ["border-control", "z-raised"],
     ["border-indicator", "z-groove"],
     ["border-indicator", "z-recessed"],
+    ["border-indicator", "canvas"],
     ["border-indicator", "z-ground"],
     ["border-indicator", "z-raised"],
     ["border-indicator", "hover"],
     ["border-strong", "z-recessed"],
+    ["border-strong", "canvas"],
     ["border-strong", "z-ground"],
     ["border-strong", "z-raised"],
     ["border-strong", "hover"],
+    ["focus-ring", "canvas"],
     ["focus-ring", "z-ground"],
     ["focus-ring", "z-raised"],
     ["focus-ring", "z-recessed"],
+    ["off", "canvas"],
     ["off", "z-ground"],
     ["off", "z-raised"],
     ["thumb", "off"],
@@ -682,7 +718,6 @@ for (const [materialName, over] of [["neutral", {}], ...Object.entries(ui.materi
         ratio >= 3,
         [
           "non-text",
-          materialName,
           fg,
           bg,
           i === 0 ? "light" : "dark",
@@ -1030,7 +1065,7 @@ console.log(
     blocks.length +
     " editable blocks, " +
     pairs +
-    " appearance/material contrast checks and " +
+    " appearance contrast checks and " +
     terms.length +
     " vocabulary entries passed.",
 );

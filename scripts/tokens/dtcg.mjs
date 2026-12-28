@@ -60,13 +60,6 @@ export function dtcgTokens(brand, ui) {
   };
 
   const semantic = buildSemanticMap(ui.roles);
-  const materials = Object.fromEntries(
-    Object.entries(ui.materials ?? {}).map(([name, overrides]) => [
-      name,
-      buildSemanticMap(overrides),
-    ]),
-  );
-
   const fontWeight = { $type: "fontWeight" };
   for (const [k, v] of Object.entries({ ...brand.type.weight, ...brand.type.roleWeight })) {
     fontWeight[k] = { $value: v };
@@ -128,7 +121,6 @@ export function dtcgTokens(brand, ui) {
         easing,
       },
       semantic,
-      materials,
     },
     null,
     2,

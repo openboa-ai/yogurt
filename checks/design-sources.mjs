@@ -235,14 +235,30 @@ test("multi-target token generation covers tailwind, dtcg and macOS native heade
     read(join(root, "design/assets/logo/openboa-mark-organic.svg")).includes("#E27D31"),
     "Organic mark SVG must stay SSOT-synced with orange.500",
   );
-  assert(
-    dtcg.materials.paper && dtcg.materials.mist,
-    "DTCG export must include paper and mist materials",
-  );
+  assert(!Object.hasOwn(dtcg, "materials"));
+  assert.deepEqual(dtcg.semantic.canvas.$extensions["ai.openboa.modes"], {
+    light: "{color.canvas.0}",
+    dark: "{color.canvas.950}",
+  });
+  assert.equal(dtcg.color.canvas["0"].$value.hex, "#fcfcfc");
+  assert.equal(dtcg.color.canvas["950"].$value.hex, "#121212");
+  assert.doesNotMatch(read(join(root, "design/styles/ui-tokens.css")), /data-material/);
+  assert.doesNotMatch(read(join(root, "design/styles/tokens.css")), /--boa-color-(paper|mist)-/);
   assert.equal(typeof dtcg.semantic["state-hover"].$value.alpha, "number");
+  const native = JSON.parse(read(join(root, "design/tokens/native/macos-surfaces.json")));
+  assert.equal(native.schemaVersion, 2);
+  assert(!Object.hasOwn(native, "materials"));
+  assert.equal(native.roles.canvas.light.hex, "#FCFCFC");
+  assert.equal(native.roles.canvas.dark.hex, "#121212");
   const header = read(headerPath);
-  for (const z of ["Z_GROOVE", "Z_RECESSED", "Z_GROUND", "Z_RAISED", "Z_THUMB", "Z_OVERLAY"]) {
-    assert(header.includes(`YOGURT_NEUTRAL_${z}_DARK_R`), `YogurtSurfaceTokens.h missing ${z}`);
+  for (const [role, colors] of Object.entries(native.roles)) {
+    const name = role.replaceAll("-", "_").toUpperCase();
+    for (const mode of ["light", "dark"]) {
+      for (const channel of ["r", "g", "b"]) {
+        const macro = `YOGURT_${name}_${mode.toUpperCase()}_${channel.toUpperCase()}`;
+        assert(header.includes(`#define ${macro} ${colors[mode][channel].toFixed(6)}`), macro);
+      }
+    }
   }
   assert(read(join(root, "design/styles/tailwind-theme.css")).includes("@theme inline"));
 });

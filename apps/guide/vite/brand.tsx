@@ -34,8 +34,7 @@ import { AtelierSheetShowcase } from "../examples/atelier-examples";
 import "./brand.css";
 
 const BRAND_ORANGE = tokens.color.orange["500"];
-const MATTE_GROUND = tokens.color.neutral["100"];
-const MATTE_CHARCOAL = tokens.color.neutral["850"];
+const CANVAS = tokens.color.canvas;
 const DANGER_RED = tokens.color.red["500"];
 const SUCCESS_SAGE = tokens.color.sage["600"];
 const WARNING_OCHRE = tokens.color.ochre["500"];
@@ -53,14 +52,14 @@ const PRINCIPLES = [
   {
     id: "monochrome",
     index: "01",
-    label: "97/3 Signal",
-    title: "97% quiet glare-free monochrome · 3% Matte Orange focal signal",
-    detail: `Everyday controls, borders, and focus rings stay strictly achromatic on ${MATTE_GROUND} Day and ${MATTE_CHARCOAL} Night—zero #FFFFFF, zero #000000, zero colored borders.`,
+    label: "Signal",
+    title: "97% monochrome · 3% signal",
+    detail: `The canvas stays ${CANVAS[0]} in light mode and ${CANVAS[950]} in dark mode. Keep everyday controls quiet so one important action can stand out.`,
   },
   {
     id: "dual-face",
     index: "02",
-    label: "Dual-Face",
+    label: "Marks",
     title: "Organic Solid (agentic) ↔ 11×11 Optical Pattern (cutting-edge)",
     detail:
       "OpenBoa and every service share a 1:1 silhouette twin—calm flat-matte mineral form for brand surfaces, adaptive currentColor Swiss beads and vector operators for product chrome.",
@@ -68,7 +67,7 @@ const PRINCIPLES = [
   {
     id: "shutter",
     index: "03",
-    label: "Optical Shutter",
+    label: "Motion",
     title: "Quantized 11×11 tile-by-tile sweeps · 0% idle JS churn",
     detail:
       "Transitions snap through · + − = × * 1 0 in discrete mechanical steps, synchronized with wavefront text decode and instant settle under reduced motion.",
@@ -76,7 +75,7 @@ const PRINCIPLES = [
   {
     id: "cultures",
     index: "04",
-    label: "Living Cultures",
+    label: "Agents",
     title: "Permanent organic solid bodies · Optical peripheral expressions",
     detail:
       "Twelve sculptural forms × eight mineral pigments (96 unnamed identities) keep intact matte bodies while thinking, working, waiting, blocked, and done firework bursts shutter around the perimeter.",
@@ -284,8 +283,8 @@ const artwork = [
 ] as const;
 
 const PALETTE_PROOF = [
-  { label: "Day Ground", token: "neutral.100", hex: MATTE_GROUND, role: "97% Canvas" },
-  { label: "Night Ink", token: "neutral.850", hex: MATTE_CHARCOAL, role: "97% Ink" },
+  { label: "Light", token: "canvas.0", hex: CANVAS[0], role: "Canvas" },
+  { label: "Dark", token: "canvas.950", hex: CANVAS[950], role: "Canvas" },
   { label: "Commitment", token: "orange.500", hex: BRAND_ORANGE, role: "3% Primary" },
   { label: "Kiln Red", token: "red.500", hex: DANGER_RED, role: "Danger" },
   { label: "Botanical Sage", token: "sage.600", hex: SUCCESS_SAGE, role: "Success" },

@@ -24,26 +24,20 @@ function resolveRole(brand, roles, key) {
 }
 
 export function nativeSurfaceArtifacts(brand, ui) {
-  const roles = ["z-groove", "z-recessed", "z-ground", "z-raised", "z-thumb", "z-overlay"];
-  const materials = {
-    neutral: ui.roles,
-    ...Object.fromEntries(
-      Object.entries(ui.materials).map(([name, over]) => [name, { ...ui.roles, ...over }]),
-    ),
-  };
-
+  const roles = [
+    "canvas",
+    "z-groove",
+    "z-recessed",
+    "z-ground",
+    "z-raised",
+    "z-thumb",
+    "z-overlay",
+  ];
   const payload = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     generatedFrom: ["design/tokens/brand.json", "design/tokens/ui.json"],
-    materials: {},
+    roles: Object.fromEntries(roles.map((role) => [role, resolveRole(brand, ui.roles, role)])),
   };
-
-  for (const [matName, matRoles] of Object.entries(materials)) {
-    payload.materials[matName] = {};
-    for (const role of roles) {
-      payload.materials[matName][role] = resolveRole(brand, matRoles, role);
-    }
-  }
 
   const headerLines = [
     "/* Generated from design/tokens/brand.json and design/tokens/ui.json. Do not edit manually. */",
@@ -51,21 +45,18 @@ export function nativeSurfaceArtifacts(brand, ui) {
     "#define YOGURT_SURFACE_TOKENS_H",
     "",
   ];
-  for (const [matName, matMap] of Object.entries(payload.materials)) {
-    const matUpper = matName.toUpperCase();
-    for (const role of roles) {
-      const roleUpper = role.replace(/-/g, "_").toUpperCase();
-      for (const mode of ["light", "dark"]) {
-        const c = matMap[role][mode];
-        const prefix = `YOGURT_${matUpper}_${roleUpper}_${mode.toUpperCase()}`;
-        headerLines.push(`/* ${matName} ${role} (${mode}): ${c.hex} */`);
-        headerLines.push(`#define ${prefix}_R ${c.r.toFixed(6)}`);
-        headerLines.push(`#define ${prefix}_G ${c.g.toFixed(6)}`);
-        headerLines.push(`#define ${prefix}_B ${c.b.toFixed(6)}`);
-      }
+  for (const role of roles) {
+    const roleUpper = role.replace(/-/g, "_").toUpperCase();
+    for (const mode of ["light", "dark"]) {
+      const c = payload.roles[role][mode];
+      const prefix = `YOGURT_${roleUpper}_${mode.toUpperCase()}`;
+      headerLines.push(`/* ${role} (${mode}): ${c.hex} */`);
+      headerLines.push(`#define ${prefix}_R ${c.r.toFixed(6)}`);
+      headerLines.push(`#define ${prefix}_G ${c.g.toFixed(6)}`);
+      headerLines.push(`#define ${prefix}_B ${c.b.toFixed(6)}`);
     }
-    headerLines.push("");
   }
+  headerLines.push("");
   headerLines.push("#endif /* YOGURT_SURFACE_TOKENS_H */", "");
 
   return {

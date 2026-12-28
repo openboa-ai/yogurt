@@ -1,5 +1,4 @@
 import {
-  ActionMenu,
   Button,
   CausalShutter,
   Dialog,
@@ -15,7 +14,6 @@ import {
   runViewportShutter,
   ScrollArea,
   SearchField,
-  SegmentedControl,
   Stack,
   Text,
   Yogurt,
@@ -55,12 +53,6 @@ import {
 } from "../routing";
 
 const blockIds = new Set(blocks.map((block) => block.id));
-type SurfaceMaterial = "neutral" | "paper" | "mist";
-const materials = [
-  { id: "neutral", label: "Neutral" },
-  { id: "paper", label: "Paper" },
-  { id: "mist", label: "Mist" },
-] as const;
 
 const globalSearchItems = [
   ...catalogComponents.map((item) => ({
@@ -203,14 +195,10 @@ function alignPage(url: URL, focusHeading: boolean) {
 function GuideContent({
   id,
   appearance,
-  material,
-  onMaterialChange,
   href,
 }: {
   id: string;
   appearance: Appearance;
-  material: SurfaceMaterial;
-  onMaterialChange: (next: SurfaceMaterial) => void;
   href: string;
 }) {
   const previousHref = useRef(startingUrl);
@@ -237,26 +225,14 @@ function GuideContent({
     case "emoji":
       return <EmojiGallery key={url.search} />;
     case "components":
-      return (
-        <Catalog
-          guideAppearance={appearance}
-          guideMaterial={material}
-          onGuideMaterialChange={onMaterialChange}
-          url={url}
-        />
-      );
+      return <Catalog guideAppearance={appearance} url={url} />;
     case "templates":
       return (
         <Templates key={url.pathname} id={url.pathname.split("/")[2]} appearance={appearance} />
       );
     case "examples":
       return (
-        <Examples
-          key={url.pathname}
-          id={url.pathname.split("/")[2]}
-          appearance={appearance}
-          material={material}
-        />
+        <Examples key={url.pathname} id={url.pathname.split("/")[2]} appearance={appearance} />
       );
     case "agents":
       return (
@@ -296,7 +272,6 @@ function findInternalLinkUrl(event: MouseEvent): string | null {
 function Guide() {
   const [href, setHref] = useState(startingUrl);
   const [appearance, setAppearance] = useState(initialAppearance);
-  const [material, setMaterial] = useState<SurfaceMaterial>("neutral");
   const [menu, setMenu] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -387,19 +362,9 @@ function Guide() {
     );
   }
 
-  function changeMaterial(nextMaterial: SurfaceMaterial) {
-    if (nextMaterial === material) return;
-    runViewportShutter(
-      () => {
-        flushSync(() => setMaterial(nextMaterial));
-      },
-      { direction: "ltr", durationMs: 380 },
-    );
-  }
-
   const active = page?.parent ?? id;
   return (
-    <Yogurt appearance={appearance} material={material} className="guide-shell">
+    <Yogurt appearance={appearance} className="guide-shell">
       <Link className="guide-skip" href="#guide-content">
         Skip to content
       </Link>
@@ -442,29 +407,6 @@ function Guide() {
               >
                 ⌘K
               </Button>
-              <span className="guide-material-desktop">
-                <SegmentedControl
-                  label="Surface material"
-                  value={material}
-                  onValueChange={(next) => {
-                    const matched = materials.find((item) => item.id === next);
-                    if (matched) changeMaterial(matched.id);
-                  }}
-                  options={[...materials]}
-                />
-              </span>
-              <span className="guide-material-compact">
-                <ActionMenu
-                  label="Surface material"
-                  triggerText={materials.find((item) => item.id === material)?.label ?? "Neutral"}
-                  triggerSize="compact"
-                  items={[...materials]}
-                  onSelect={(next) => {
-                    const matched = materials.find((item) => item.id === next);
-                    if (matched) changeMaterial(matched.id);
-                  }}
-                />
-              </span>
               <IconButton
                 size="compact"
                 icon={appearance === "dark" ? "sun" : "moon"}
@@ -484,13 +426,7 @@ function Guide() {
               </Text>
             }
           >
-            <GuideContent
-              id={id}
-              appearance={appearance}
-              material={material}
-              onMaterialChange={changeMaterial}
-              href={href}
-            />
+            <GuideContent id={id} appearance={appearance} href={href} />
           </Suspense>
         </CausalShutter>
       </div>

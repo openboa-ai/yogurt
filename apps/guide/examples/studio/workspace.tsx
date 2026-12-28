@@ -426,19 +426,12 @@ function StudioTitle({
 
 const startView: { view: View; selected: string } = { view: "overview", selected: "kai" };
 
-export function StudioWorkspace({
-  appearance,
-  material = "neutral",
-}: {
-  appearance: "light" | "dark";
-  material?: Y.Material;
-}) {
+export function StudioWorkspace({ appearance }: { appearance: "light" | "dark" }) {
   const [sessionId, setSessionId] = useState(0);
   return (
     <StudioWorkspaceSession
       key={sessionId}
       appearance={appearance}
-      material={material}
       initialNotice={sessionId > 0 ? "Sample restarted." : ""}
       onRestartSample={() => {
         setSessionId((n) => n + 1);
@@ -663,12 +656,10 @@ function WorkspaceModals({
 
 function StudioWorkspaceSession({
   appearance,
-  material,
   initialNotice,
   onRestartSample,
 }: {
   appearance: "light" | "dark";
-  material: Y.Material;
   initialNotice: string;
   onRestartSample: () => void;
 }) {
@@ -866,7 +857,7 @@ function StudioWorkspaceSession({
   };
 
   return (
-    <Y.Yogurt appearance={scheme ?? appearance} material={material} className="studio-demo">
+    <Y.Yogurt appearance={scheme ?? appearance} className="studio-demo">
       <Y.SidebarLayout
         label="Studio navigation"
         width="12rem"

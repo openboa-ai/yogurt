@@ -2,29 +2,29 @@
 @layer theme.yg {
   :root, .yg-root {
     --yg-overlay-ink: light-dark(var(--boa-color-neutral-950), var(--boa-color-neutral-950));
-    --yg-z-groove: light-dark(var(--boa-color-neutral-200), var(--boa-color-neutral-950));
-    --yg-z-recessed: light-dark(var(--boa-color-neutral-150), var(--boa-color-neutral-900));
-    --yg-z-ground: light-dark(var(--boa-color-neutral-100), var(--boa-color-neutral-850));
-    --yg-z-raised: light-dark(var(--boa-color-neutral-50), var(--boa-color-neutral-800));
-    --yg-z-thumb: light-dark(var(--boa-color-neutral-0), var(--boa-color-neutral-750));
-    --yg-z-overlay: light-dark(var(--boa-color-neutral-0), var(--boa-color-neutral-700));
-    --yg-backdrop: light-dark(var(--boa-color-neutral-200), var(--boa-color-neutral-950));
-    --yg-canvas: light-dark(var(--boa-color-neutral-100), var(--boa-color-neutral-850));
-    --yg-surface: light-dark(var(--boa-color-neutral-50), var(--boa-color-neutral-800));
-    --yg-raised: light-dark(var(--boa-color-neutral-50), var(--boa-color-neutral-800));
-    --yg-surface-inspector: light-dark(var(--boa-color-neutral-150), var(--boa-color-neutral-900));
-    --yg-surface-list: light-dark(var(--boa-color-neutral-150), var(--boa-color-neutral-900));
-    --yg-input-surface: light-dark(var(--boa-color-neutral-150), var(--boa-color-neutral-900));
-    --yg-field: light-dark(var(--boa-color-neutral-150), var(--boa-color-neutral-900));
-    --yg-elevated: light-dark(var(--boa-color-neutral-0), var(--boa-color-neutral-700));
-    --yg-popover: light-dark(var(--boa-color-neutral-0), var(--boa-color-neutral-700));
-    --yg-hover: light-dark(var(--boa-color-neutral-200), var(--boa-color-neutral-750));
-    --yg-state-hover: light-dark(rgba(12, 12, 11, 0.05), rgba(247, 247, 245, 0.06));
-    --yg-state-active: light-dark(rgba(12, 12, 11, 0.1), rgba(247, 247, 245, 0.12));
-    --yg-state-selected: light-dark(var(--boa-color-neutral-0), var(--boa-color-neutral-750));
-    --yg-state-disabled-bg: light-dark(var(--boa-color-neutral-200), var(--boa-color-neutral-950));
+    --yg-z-groove: light-dark(var(--boa-color-neutral-150), var(--boa-color-neutral-950));
+    --yg-z-recessed: light-dark(var(--boa-color-neutral-75), var(--boa-color-neutral-900));
+    --yg-z-ground: light-dark(var(--boa-color-neutral-50), var(--boa-color-canvas-950));
+    --yg-z-raised: light-dark(var(--boa-color-neutral-0), var(--boa-color-neutral-850));
+    --yg-z-thumb: light-dark(var(--boa-color-canvas-0), var(--boa-color-neutral-800));
+    --yg-z-overlay: light-dark(var(--boa-color-canvas-0), var(--boa-color-neutral-750));
+    --yg-backdrop: light-dark(var(--boa-color-neutral-150), var(--boa-color-neutral-950));
+    --yg-canvas: light-dark(var(--boa-color-canvas-0), var(--boa-color-canvas-950));
+    --yg-surface: light-dark(var(--boa-color-neutral-0), var(--boa-color-neutral-850));
+    --yg-raised: light-dark(var(--boa-color-neutral-0), var(--boa-color-neutral-850));
+    --yg-surface-inspector: light-dark(var(--boa-color-neutral-75), var(--boa-color-neutral-900));
+    --yg-surface-list: light-dark(var(--boa-color-neutral-75), var(--boa-color-neutral-900));
+    --yg-input-surface: light-dark(var(--boa-color-neutral-75), var(--boa-color-neutral-900));
+    --yg-field: light-dark(var(--boa-color-neutral-75), var(--boa-color-neutral-900));
+    --yg-elevated: light-dark(var(--boa-color-canvas-0), var(--boa-color-neutral-750));
+    --yg-popover: light-dark(var(--boa-color-canvas-0), var(--boa-color-neutral-750));
+    --yg-hover: light-dark(var(--boa-color-neutral-150), var(--boa-color-neutral-800));
+    --yg-state-hover: light-dark(rgba(6, 6, 6, 0.025), rgba(247, 247, 245, 0.04));
+    --yg-state-active: light-dark(rgba(6, 6, 6, 0.05), rgba(247, 247, 245, 0.07));
+    --yg-state-selected: light-dark(var(--boa-color-canvas-0), var(--boa-color-neutral-800));
+    --yg-state-disabled-bg: light-dark(var(--boa-color-neutral-150), var(--boa-color-neutral-950));
     --yg-state-disabled-fg: light-dark(var(--boa-color-neutral-400), var(--boa-color-neutral-500));
-    --yg-state-disabled-border: light-dark(rgba(12, 12, 11, 0.08), rgba(247, 247, 245, 0.08));
+    --yg-state-disabled-border: light-dark(rgba(6, 6, 6, 0.08), rgba(247, 247, 245, 0.08));
     --yg-text: light-dark(var(--boa-color-neutral-850), var(--boa-color-neutral-100));
     --yg-muted: light-dark(var(--boa-color-neutral-600), var(--boa-color-neutral-300));
     --yg-text-subtle: light-dark(var(--boa-color-neutral-500), var(--boa-color-neutral-400));
@@ -391,90 +391,6 @@
       --yg-progress-follow: linear(0, 0.1 12% 17%, 0.2 22% 27%, 0.3 32% 37%, 0.4 42% 47%, 0.5 52% 57%, 0.6 62% 67%, 0.7 72% 77%, 0.8 82% 87%, 0.9 92% 97%, 1);
     }
   }
-  :root[data-material="paper"], .yg-root[data-material="paper"] {
-    --yg-z-groove: light-dark(var(--boa-color-paper-200), var(--boa-color-paper-950));
-    --yg-z-recessed: light-dark(var(--boa-color-paper-150), var(--boa-color-paper-900));
-    --yg-z-ground: light-dark(var(--boa-color-paper-100), var(--boa-color-paper-850));
-    --yg-z-raised: light-dark(var(--boa-color-paper-50), var(--boa-color-paper-800));
-    --yg-z-thumb: light-dark(var(--boa-color-paper-0), var(--boa-color-paper-750));
-    --yg-z-overlay: light-dark(var(--boa-color-paper-0), var(--boa-color-paper-700));
-    --yg-backdrop: light-dark(var(--boa-color-paper-200), var(--boa-color-paper-950));
-    --yg-canvas: light-dark(var(--boa-color-paper-100), var(--boa-color-paper-850));
-    --yg-surface: light-dark(var(--boa-color-paper-50), var(--boa-color-paper-800));
-    --yg-raised: light-dark(var(--boa-color-paper-50), var(--boa-color-paper-800));
-    --yg-surface-inspector: light-dark(var(--boa-color-paper-150), var(--boa-color-paper-900));
-    --yg-surface-list: light-dark(var(--boa-color-paper-150), var(--boa-color-paper-900));
-    --yg-input-surface: light-dark(var(--boa-color-paper-150), var(--boa-color-paper-900));
-    --yg-field: light-dark(var(--boa-color-paper-150), var(--boa-color-paper-900));
-    --yg-elevated: light-dark(var(--boa-color-paper-0), var(--boa-color-paper-700));
-    --yg-popover: light-dark(var(--boa-color-paper-0), var(--boa-color-paper-700));
-    --yg-hover: light-dark(var(--boa-color-paper-200), var(--boa-color-paper-750));
-    --yg-state-hover: light-dark(rgba(14, 13, 12, 0.05), rgba(248, 246, 241, 0.06));
-    --yg-state-active: light-dark(rgba(14, 13, 12, 0.1), rgba(248, 246, 241, 0.12));
-    --yg-state-selected: light-dark(var(--boa-color-paper-0), var(--boa-color-paper-750));
-    --yg-state-disabled-bg: light-dark(var(--boa-color-paper-200), var(--boa-color-paper-950));
-    --yg-state-disabled-fg: light-dark(var(--boa-color-paper-400), var(--boa-color-paper-500));
-    --yg-state-disabled-border: light-dark(rgba(14, 13, 12, 0.08), rgba(248, 246, 241, 0.08));
-    --yg-text: light-dark(var(--boa-color-paper-950), var(--boa-color-paper-100));
-    --yg-muted: light-dark(var(--boa-color-paper-600), var(--boa-color-paper-300));
-    --yg-text-subtle: light-dark(var(--boa-color-paper-500), var(--boa-color-paper-400));
-    --yg-text-decorative: light-dark(var(--boa-color-paper-500), var(--boa-color-paper-400));
-    --yg-text-disabled: light-dark(var(--boa-color-paper-400), var(--boa-color-paper-500));
-    --yg-inverse: light-dark(var(--boa-color-paper-950), var(--boa-color-paper-100));
-    --yg-on-inverse: light-dark(var(--boa-color-paper-0), var(--boa-color-paper-950));
-    --yg-inverse-hover: light-dark(var(--boa-color-paper-800), var(--boa-color-paper-200));
-    --yg-inverse-press: light-dark(var(--boa-color-paper-700), var(--boa-color-paper-300));
-    --yg-thumb: light-dark(var(--boa-color-paper-0), var(--boa-color-paper-950));
-    --yg-off: light-dark(var(--boa-color-paper-500), var(--boa-color-paper-400));
-    --yg-delta-flat: light-dark(var(--boa-color-paper-500), var(--boa-color-paper-400));
-    --yg-border-subtle: light-dark(rgba(14, 13, 12, 0.08), rgba(248, 246, 241, 0.08));
-    --yg-border-chrome: light-dark(rgba(14, 13, 12, 0.12), rgba(248, 246, 241, 0.12));
-    --yg-border-control: light-dark(rgba(14, 13, 12, 0.48), rgba(248, 246, 241, 0.44));
-    --yg-border-strong: light-dark(rgba(14, 13, 12, 0.54), rgba(248, 246, 241, 0.52));
-    --yg-border-indicator: light-dark(rgba(14, 13, 12, 0.52), rgba(248, 246, 241, 0.48));
-  }
-  :root[data-material="mist"], .yg-root[data-material="mist"] {
-    --yg-z-groove: light-dark(var(--boa-color-mist-200), var(--boa-color-mist-950));
-    --yg-z-recessed: light-dark(var(--boa-color-mist-150), var(--boa-color-mist-900));
-    --yg-z-ground: light-dark(var(--boa-color-mist-100), var(--boa-color-mist-850));
-    --yg-z-raised: light-dark(var(--boa-color-mist-50), var(--boa-color-mist-800));
-    --yg-z-thumb: light-dark(var(--boa-color-mist-0), var(--boa-color-mist-750));
-    --yg-z-overlay: light-dark(var(--boa-color-mist-0), var(--boa-color-mist-700));
-    --yg-backdrop: light-dark(var(--boa-color-mist-200), var(--boa-color-mist-950));
-    --yg-canvas: light-dark(var(--boa-color-mist-100), var(--boa-color-mist-850));
-    --yg-surface: light-dark(var(--boa-color-mist-50), var(--boa-color-mist-800));
-    --yg-raised: light-dark(var(--boa-color-mist-50), var(--boa-color-mist-800));
-    --yg-surface-inspector: light-dark(var(--boa-color-mist-150), var(--boa-color-mist-900));
-    --yg-surface-list: light-dark(var(--boa-color-mist-150), var(--boa-color-mist-900));
-    --yg-input-surface: light-dark(var(--boa-color-mist-150), var(--boa-color-mist-900));
-    --yg-field: light-dark(var(--boa-color-mist-150), var(--boa-color-mist-900));
-    --yg-elevated: light-dark(var(--boa-color-mist-0), var(--boa-color-mist-700));
-    --yg-popover: light-dark(var(--boa-color-mist-0), var(--boa-color-mist-700));
-    --yg-hover: light-dark(var(--boa-color-mist-200), var(--boa-color-mist-750));
-    --yg-state-hover: light-dark(rgba(11, 13, 15, 0.05), rgba(245, 247, 248, 0.06));
-    --yg-state-active: light-dark(rgba(11, 13, 15, 0.1), rgba(245, 247, 248, 0.12));
-    --yg-state-selected: light-dark(var(--boa-color-mist-0), var(--boa-color-mist-750));
-    --yg-state-disabled-bg: light-dark(var(--boa-color-mist-200), var(--boa-color-mist-950));
-    --yg-state-disabled-fg: light-dark(var(--boa-color-mist-400), var(--boa-color-mist-500));
-    --yg-state-disabled-border: light-dark(rgba(11, 13, 15, 0.08), rgba(245, 247, 248, 0.08));
-    --yg-text: light-dark(var(--boa-color-mist-950), var(--boa-color-mist-100));
-    --yg-muted: light-dark(var(--boa-color-mist-600), var(--boa-color-mist-300));
-    --yg-text-subtle: light-dark(var(--boa-color-mist-500), var(--boa-color-mist-400));
-    --yg-text-decorative: light-dark(var(--boa-color-mist-500), var(--boa-color-mist-400));
-    --yg-text-disabled: light-dark(var(--boa-color-mist-400), var(--boa-color-mist-500));
-    --yg-inverse: light-dark(var(--boa-color-mist-950), var(--boa-color-mist-100));
-    --yg-on-inverse: light-dark(var(--boa-color-mist-0), var(--boa-color-mist-950));
-    --yg-inverse-hover: light-dark(var(--boa-color-mist-800), var(--boa-color-mist-200));
-    --yg-inverse-press: light-dark(var(--boa-color-mist-700), var(--boa-color-mist-300));
-    --yg-thumb: light-dark(var(--boa-color-mist-0), var(--boa-color-mist-950));
-    --yg-off: light-dark(var(--boa-color-mist-500), var(--boa-color-mist-400));
-    --yg-delta-flat: light-dark(var(--boa-color-mist-500), var(--boa-color-mist-400));
-    --yg-border-subtle: light-dark(rgba(11, 13, 15, 0.08), rgba(245, 247, 248, 0.08));
-    --yg-border-chrome: light-dark(rgba(11, 13, 15, 0.12), rgba(245, 247, 248, 0.12));
-    --yg-border-control: light-dark(rgba(11, 13, 15, 0.48), rgba(245, 247, 248, 0.44));
-    --yg-border-strong: light-dark(rgba(11, 13, 15, 0.54), rgba(245, 247, 248, 0.52));
-    --yg-border-indicator: light-dark(rgba(11, 13, 15, 0.52), rgba(245, 247, 248, 0.48));
-  }
   :root[data-density="compact"], .yg-root[data-density="compact"] {
     --yg-size-compact: var(--boa-control-micro);
     --yg-size-regular: var(--boa-control-compact);
@@ -530,46 +446,18 @@
     --yg-delta-down-soft: light-dark(var(--boa-color-blue-50), var(--boa-color-blue-900));
   }
   :root[data-contrast="high"], .yg-root[data-contrast="high"] {
-    --yg-border-subtle: light-dark(rgba(12, 12, 11, 0.28), rgba(247, 247, 245, 0.28));
-    --yg-border-chrome: light-dark(rgba(12, 12, 11, 0.42), rgba(247, 247, 245, 0.42));
-    --yg-border-control: light-dark(rgba(12, 12, 11, 0.72), rgba(247, 247, 245, 0.68));
-    --yg-border-strong: light-dark(rgba(12, 12, 11, 0.85), rgba(247, 247, 245, 0.85));
-    --yg-card-border-width: 1px;
-  }
-  :root[data-material="paper"][data-contrast="high"], .yg-root[data-material="paper"][data-contrast="high"] {
-    --yg-border-subtle: light-dark(rgba(14, 13, 12, 0.28), rgba(248, 246, 241, 0.28));
-    --yg-border-chrome: light-dark(rgba(14, 13, 12, 0.42), rgba(248, 246, 241, 0.42));
-    --yg-border-control: light-dark(rgba(14, 13, 12, 0.72), rgba(248, 246, 241, 0.68));
-    --yg-border-strong: light-dark(rgba(14, 13, 12, 0.85), rgba(248, 246, 241, 0.85));
-    --yg-card-border-width: 1px;
-  }
-  :root[data-material="mist"][data-contrast="high"], .yg-root[data-material="mist"][data-contrast="high"] {
-    --yg-border-subtle: light-dark(rgba(11, 13, 15, 0.28), rgba(245, 247, 248, 0.28));
-    --yg-border-chrome: light-dark(rgba(11, 13, 15, 0.42), rgba(245, 247, 248, 0.42));
-    --yg-border-control: light-dark(rgba(11, 13, 15, 0.72), rgba(245, 247, 248, 0.68));
-    --yg-border-strong: light-dark(rgba(11, 13, 15, 0.85), rgba(245, 247, 248, 0.85));
+    --yg-border-subtle: light-dark(rgba(6, 6, 6, 0.28), rgba(247, 247, 245, 0.28));
+    --yg-border-chrome: light-dark(rgba(6, 6, 6, 0.42), rgba(247, 247, 245, 0.42));
+    --yg-border-control: light-dark(rgba(6, 6, 6, 0.72), rgba(247, 247, 245, 0.68));
+    --yg-border-strong: light-dark(rgba(6, 6, 6, 0.85), rgba(247, 247, 245, 0.85));
     --yg-card-border-width: 1px;
   }
   @media (prefers-contrast: more) {
     :root, .yg-root {
-      --yg-border-subtle: light-dark(rgba(12, 12, 11, 0.28), rgba(247, 247, 245, 0.28));
-      --yg-border-chrome: light-dark(rgba(12, 12, 11, 0.42), rgba(247, 247, 245, 0.42));
-      --yg-border-control: light-dark(rgba(12, 12, 11, 0.72), rgba(247, 247, 245, 0.68));
-      --yg-border-strong: light-dark(rgba(12, 12, 11, 0.85), rgba(247, 247, 245, 0.85));
-      --yg-card-border-width: 1px;
-    }
-    :root[data-material="paper"], .yg-root[data-material="paper"] {
-      --yg-border-subtle: light-dark(rgba(14, 13, 12, 0.28), rgba(248, 246, 241, 0.28));
-      --yg-border-chrome: light-dark(rgba(14, 13, 12, 0.42), rgba(248, 246, 241, 0.42));
-      --yg-border-control: light-dark(rgba(14, 13, 12, 0.72), rgba(248, 246, 241, 0.68));
-      --yg-border-strong: light-dark(rgba(14, 13, 12, 0.85), rgba(248, 246, 241, 0.85));
-      --yg-card-border-width: 1px;
-    }
-    :root[data-material="mist"], .yg-root[data-material="mist"] {
-      --yg-border-subtle: light-dark(rgba(11, 13, 15, 0.28), rgba(245, 247, 248, 0.28));
-      --yg-border-chrome: light-dark(rgba(11, 13, 15, 0.42), rgba(245, 247, 248, 0.42));
-      --yg-border-control: light-dark(rgba(11, 13, 15, 0.72), rgba(245, 247, 248, 0.68));
-      --yg-border-strong: light-dark(rgba(11, 13, 15, 0.85), rgba(245, 247, 248, 0.85));
+      --yg-border-subtle: light-dark(rgba(6, 6, 6, 0.28), rgba(247, 247, 245, 0.28));
+      --yg-border-chrome: light-dark(rgba(6, 6, 6, 0.42), rgba(247, 247, 245, 0.42));
+      --yg-border-control: light-dark(rgba(6, 6, 6, 0.72), rgba(247, 247, 245, 0.68));
+      --yg-border-strong: light-dark(rgba(6, 6, 6, 0.85), rgba(247, 247, 245, 0.85));
       --yg-card-border-width: 1px;
     }
   }

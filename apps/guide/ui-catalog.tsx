@@ -7,12 +7,10 @@ import {
   IconButton,
   Inline,
   Link,
-  type Material,
   Notice,
   PageHeader,
   ProjectMark,
   SearchField,
-  SegmentedControl,
   SidebarContent,
   SidebarItem,
   SidebarSubmenu,
@@ -68,11 +66,6 @@ const searchIndex = offlineEntries.map((entry) => {
   );
   return { entry, text: names.join(" "), aliases: names.map(compactName) };
 });
-const materials: { id: Material; label: string }[] = [
-  { id: "neutral", label: "Neutral" },
-  { id: "paper", label: "Paper" },
-  { id: "mist", label: "Mist" },
-];
 const variants = new Set([
   "button",
   "card",
@@ -290,7 +283,6 @@ function SpecimenStage({
   id,
   entry,
   appearance,
-  material,
   inlinePreview,
   activePreview,
   motionPreview: MotionPreview,
@@ -298,7 +290,6 @@ function SpecimenStage({
   id: string;
   entry: CatalogEntry;
   appearance: "light" | "dark";
-  material: Material;
   inlinePreview: boolean;
   activePreview: string | undefined;
   motionPreview?: ComponentType<{ id: string }>;
@@ -325,7 +316,6 @@ function SpecimenStage({
   return (
     <Yogurt
       appearance={appearance}
-      material={material}
       className="specimen"
       data-component={id}
       data-layout={previewLayout(entry)}
@@ -467,14 +457,10 @@ function CatalogEntryDetail({
   id,
   entry,
   appearance,
-  material,
-  onMaterialChange,
   previewChoices,
   activePreview,
   inlinePreview,
   motionPreview,
-  compare,
-  onToggleCompare,
   showCode,
   onToggleCode,
   hosted,
@@ -483,14 +469,10 @@ function CatalogEntryDetail({
   id: string;
   entry: CatalogEntry;
   appearance: "light" | "dark";
-  material: Material;
-  onMaterialChange: (next: Material) => void;
   previewChoices: readonly string[] | undefined;
   activePreview: string | undefined;
   inlinePreview: boolean;
   motionPreview?: ComponentType<{ id: string }>;
-  compare: boolean;
-  onToggleCompare: () => void;
   showCode: boolean;
   onToggleCode: () => void;
   hosted: boolean;
@@ -516,15 +498,6 @@ function CatalogEntryDetail({
       {replacedBy && <CatalogDeprecationNotice replacedBy={replacedBy} onGo={onGo} />}
       <Inline className="preview-tools">
         <Heading level={2}>Preview</Heading>
-        <SegmentedControl
-          label="Neutral palette"
-          options={materials}
-          value={material}
-          onValueChange={(v) => {
-            const matched = materials.find((item) => item.id === v);
-            if (matched) onMaterialChange(matched.id);
-          }}
-        />
       </Inline>
       {previewChoices && (
         <Inline className="preview-variant-links" gap={8}>
@@ -551,44 +524,20 @@ function CatalogEntryDetail({
         id={id}
         entry={entry}
         appearance={appearance}
-        material={material}
         inlinePreview={inlinePreview}
         activePreview={activePreview}
         motionPreview={motionPreview}
       />
-      <Inline className="preview-caption preview-surface-controls">
-        {tokenLabel && <Text variant="meta">{tokenLabel}</Text>}
-        <Button
-          emphasis="quiet"
-          size="compact"
-          type="button"
-          onClick={onToggleCompare}
-          aria-expanded={compare}
-        >
-          {compare ? "Hide surfaces" : "Compare surfaces"}
-        </Button>
-      </Inline>
-      {compare && (
-        <div className="surface-comparison">
-          {materials.map((m) => (
-            <Yogurt key={m.id} material={m.id} appearance={appearance}>
-              <span className="yg-meta">{m.label}</span>
-              <div className="sample-material">
-                <span>Saved view</span>
-                <Button emphasis="soft" size="compact" onClick={() => onMaterialChange(m.id)}>
-                  Apply
-                </Button>
-              </div>
-            </Yogurt>
-          ))}
-        </div>
+      {tokenLabel && (
+        <Text className="preview-caption" variant="meta">
+          {tokenLabel}
+        </Text>
       )}
       {variants.has(id) && (
         <section className="variation">
           <Heading>Variations</Heading>
           <Yogurt
             appearance={appearance}
-            material={material}
             className="specimen variant-body"
             data-variant-component={id}
             data-layout={previewLayout(entry)}
@@ -717,14 +666,10 @@ function CatalogMainContent({
   entry,
   hosted,
   appearance,
-  material,
-  onMaterialChange,
   previewChoices,
   activePreview,
   inlinePreview,
   motionPreview,
-  compare,
-  onToggleCompare,
   showCode,
   onToggleCode,
   onGo,
@@ -734,14 +679,10 @@ function CatalogMainContent({
   entry: CatalogEntry | undefined;
   hosted: boolean;
   appearance: "light" | "dark";
-  material: Material;
-  onMaterialChange: (next: Material) => void;
   previewChoices: readonly string[] | undefined;
   activePreview: string | undefined;
   inlinePreview: boolean;
   motionPreview?: ComponentType<{ id: string }>;
-  compare: boolean;
-  onToggleCompare: () => void;
   showCode: boolean;
   onToggleCode: () => void;
   onGo: (next: string) => void;
@@ -754,14 +695,10 @@ function CatalogMainContent({
       id={id}
       entry={entry}
       appearance={appearance}
-      material={material}
-      onMaterialChange={onMaterialChange}
       previewChoices={previewChoices}
       activePreview={activePreview}
       inlinePreview={inlinePreview}
       motionPreview={motionPreview}
-      compare={compare}
-      onToggleCompare={onToggleCompare}
       showCode={showCode}
       onToggleCode={onToggleCode}
       hosted={hosted}
@@ -773,15 +710,11 @@ function CatalogMainContent({
 export function Catalog({
   inlinePreview = false,
   guideAppearance,
-  guideMaterial,
-  onGuideMaterialChange,
   motionPreview: MotionPreview,
   route,
 }: {
   inlinePreview?: boolean;
   guideAppearance?: "light" | "dark";
-  guideMaterial?: Material;
-  onGuideMaterialChange?: (next: Material) => void;
   motionPreview?: ComponentType<{ id: string }>;
   route?: { id: string; preview: string | null };
 }) {
@@ -790,11 +723,7 @@ export function Catalog({
     [expanded, expand] = useState<string[]>(["Actions"]),
     [menu, setMenu] = useState(false),
     [dark, setDark] = useState(() => matchMedia("(prefers-color-scheme:dark)").matches),
-    [localMaterial, setLocalMaterial] = useState<Material>("neutral"),
-    [compare, setCompare] = useState(false),
     [showCode, setShowCode] = useState(false);
-  const material = guideMaterial ?? localMaterial;
-  const setMaterial = onGuideMaterialChange ?? setLocalMaterial;
   const navigation = useRef<HTMLElement>(null);
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const lastRevealed = useRef<string>(null);
@@ -857,12 +786,7 @@ export function Catalog({
   const appearance = guideAppearance ?? (dark ? "dark" : "light");
 
   return (
-    <Yogurt
-      appearance={appearance}
-      material={material}
-      className="catalog"
-      data-hosted={hosted || undefined}
-    >
+    <Yogurt appearance={appearance} className="catalog" data-hosted={hosted || undefined}>
       <Link className="skip" href="#yg-inspect">
         Skip to component
       </Link>
@@ -915,14 +839,10 @@ export function Catalog({
             entry={entry}
             hosted={hosted}
             appearance={appearance}
-            material={material}
-            onMaterialChange={setMaterial}
             previewChoices={previewChoices}
             activePreview={activePreview}
             inlinePreview={inlinePreview}
             motionPreview={MotionPreview}
-            compare={compare}
-            onToggleCompare={() => setCompare(!compare)}
             showCode={showCode}
             onToggleCode={() => setShowCode(!showCode)}
             onGo={go}

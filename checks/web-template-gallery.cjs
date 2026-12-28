@@ -125,17 +125,19 @@ async function checkGallery(browser, origin, width) {
     await page.goto(`${origin}/patterns/compose`);
     await chooseSelect(page, stage.getByRole("combobox", { name: "Density" }), "Compact");
     await stage.locator('.yg-card[data-density="compact"]').waitFor();
-    await chooseSelect(page, stage.getByRole("combobox", { name: "Surface" }), "Paper");
-    assert.equal(
-      await stage.locator(".template-composition-canvas").getAttribute("data-material"),
-      "paper",
-    );
+    assert.equal(await stage.getByRole("combobox", { name: "Surface" }).count(), 0);
+    await chooseSelect(page, stage.getByRole("combobox", { name: "Appearance" }), "Dark");
+    const canvas = stage.locator(".template-composition-canvas");
+    assert.equal(await canvas.getAttribute("data-appearance"), "dark");
+    assert.equal(await canvas.getAttribute("data-material"), null);
     await chooseSelect(page, stage.getByRole("combobox", { name: "Task" }), "Settings");
     await stage.getByRole("switch", { name: "Review reminders" }).click();
     await stage.getByRole("button", { name: "Save preferences" }).click();
     await stage.getByText("Preferences saved", { exact: true }).waitFor();
     const snippet = stage.locator(".yg-code code");
     const settingsCode = await snippet.innerText();
+    assert.doesNotMatch(settingsCode, /material=/);
+    assert.match(settingsCode, /appearance="dark"/);
     assert.match(settingsCode, /density="compact"/);
     assert.match(settingsCode, /onCheckedChange=\{props.onEnabledChange\}/);
     await chooseSelect(page, stage.getByRole("combobox", { name: "Task" }), "Register");

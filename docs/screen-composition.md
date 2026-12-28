@@ -126,7 +126,7 @@ Apply these six placement criteria to every Yogurt `2.0` (*Flat Matte Atelier*) 
 
 Start with the [UI quality criteria](design-system-rules.md#ui-quality-criteria). Test what a person can follow through the change, then check the rendered surfaces below.
 
-Before shipping a screen or recipe, inspect live Light and Dark renders (at `1440px` desktop and `390px` narrow widths) across `neutral`, `paper`, and `mist` materials:
+Before shipping a screen or recipe, inspect live Light and Dark renders (at `1440px` desktop and `390px` narrow widths). Include one appearance change while work is visible.
 
 - Zero horizontal overflow or right-edge clipping (including wide data tables and token strips); verify wide `DataTable` columns scroll cleanly instead of crushing at `390px`.
 - Zero CSS gradients, zero colored borders, and zero static card drop shadows; tight shadows reserved for floating transient layers (`Popover`, `ActionMenu`, `Select` popup, `Dialog`, `Sheet`, `Toast`).

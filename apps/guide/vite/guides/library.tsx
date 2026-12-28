@@ -50,7 +50,7 @@ const states = [
 ] as const;
 
 function ProjectEmoji() {
-  const [ink, setInk] = useState("paper");
+  const [ink, setInk] = useState("default");
   const [face, setFace] = useState<DualFace>("geometric");
   return (
     <Stack gap={16}>
@@ -58,7 +58,7 @@ function ProjectEmoji() {
         <SegmentedControl
           label="Surface"
           options={[
-            { id: "paper", label: "Paper" },
+            { id: "default", label: "Default" },
             { id: "ink", label: "Ink" },
           ]}
           value={ink}

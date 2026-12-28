@@ -128,17 +128,15 @@ const refBundle = buildSync({
         await page.getByRole("option", { name: "Yogurt", exact: true }).click();
         await listbox.waitFor({ state: "hidden" });
         assert.match(await select.innerText(), /Yogurt/);
-        for (const name of ["Paper", "Mist"]) {
-          await page.getByRole("radio", { name, exact: true }).click();
-          await select.click();
-          await listbox.waitFor();
-          const bg = await page
-            .locator(".yg-select-popup[data-open]")
-            .evaluate((el) => getComputedStyle(el).backgroundColor);
-          seen.push([theme, name, bg]);
-          await page.keyboard.press("Escape");
-          await listbox.waitFor({ state: "hidden" });
-        }
+        await select.click();
+        await listbox.waitFor();
+        const bg = await page
+          .locator(".yg-select-popup[data-open]")
+          .evaluate((el) => getComputedStyle(el).backgroundColor);
+        assert.notEqual(bg, "rgba(0, 0, 0, 0)");
+        seen.push([theme, bg]);
+        await page.keyboard.press("Escape");
+        await listbox.waitFor({ state: "hidden" });
       } else {
         await page.getByRole("option", { name: "Yogurt", exact: true }).tap();
         await listbox.waitFor({ state: "hidden" });

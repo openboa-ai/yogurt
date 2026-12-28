@@ -42,12 +42,6 @@
     padding-inline: 7px;
     color: var(--yg-muted);
   }
-  .guide-material-desktop {
-    display: inline-flex;
-  }
-  .guide-material-compact {
-    display: none;
-  }
   .guide-search-results {
     max-block-size: 20rem;
   }
@@ -80,8 +74,6 @@
     .guide-masthead { padding-block: var(--boa-space-4); }
   }
   @media (max-width: 48rem) {
-    .guide-material-desktop { display: none; }
-    .guide-material-compact { display: inline-flex; }
     .guide-catalog-tools { display: block; padding: var(--boa-space-10) var(--guide-gutter) 0; }
   }
 

@@ -1,4 +1,4 @@
-import { type Material, Text } from "@openboa/yogurt";
+import { Text } from "@openboa/yogurt";
 import { lazy, Suspense } from "react";
 import "../ui-catalog.css";
 import { Catalog } from "../ui-catalog";
@@ -17,13 +17,9 @@ function MotionPreview({ id }: { id: string }) {
 
 export function Components({
   guideAppearance,
-  guideMaterial,
-  onGuideMaterialChange,
   url,
 }: {
   guideAppearance: "light" | "dark";
-  guideMaterial?: Material;
-  onGuideMaterialChange?: (next: Material) => void;
   url: URL;
 }) {
   const path = url.pathname.split("/")[2] ?? "button";
@@ -36,8 +32,6 @@ export function Components({
   return (
     <Catalog
       guideAppearance={guideAppearance}
-      guideMaterial={guideMaterial}
-      onGuideMaterialChange={onGuideMaterialChange}
       motionPreview={MotionPreview}
       route={{ id, preview: url.searchParams.get("preview") }}
     />

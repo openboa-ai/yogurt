@@ -310,13 +310,22 @@
   /* Buttons & IconButton */
   .yg-button,
   .yg-reading-anchor {
-    --yg-button-fill: var(--yg-inverse);
+    --yg-button-fill: light-dark(
+      color-mix(in srgb, var(--yg-inverse) 85%, var(--yg-canvas)),
+      color-mix(in srgb, var(--yg-inverse) 90%, var(--yg-canvas))
+    );
     --yg-button-ink: var(--yg-on-inverse);
-    --yg-button-hover: var(--yg-inverse-hover);
-    --yg-button-press: var(--yg-inverse-press);
-    --yg-button-soft: color-mix(in srgb, var(--yg-text) 7%, transparent);
-    --yg-button-soft-hover: color-mix(in srgb, var(--yg-text) 13%, transparent);
-    --yg-button-quiet-hover: var(--yg-hover);
+    --yg-button-hover: light-dark(
+      color-mix(in srgb, var(--yg-inverse-hover) 85%, var(--yg-canvas)),
+      color-mix(in srgb, var(--yg-inverse-hover) 90%, var(--yg-canvas))
+    );
+    --yg-button-press: light-dark(
+      color-mix(in srgb, var(--yg-inverse-press) 85%, var(--yg-canvas)),
+      color-mix(in srgb, var(--yg-inverse-press) 90%, var(--yg-canvas))
+    );
+    --yg-button-soft: var(--yg-state-hover);
+    --yg-button-soft-hover: var(--yg-state-active);
+    --yg-button-quiet-hover: var(--yg-state-hover);
     --yg-button-text: var(--yg-text);
     --yg-glyph: var(--yg-action-glyph-regular);
     box-sizing: border-box;
@@ -418,6 +427,15 @@
   }
   .yg-button[data-emphasis="filled"]:active:not(:disabled, [aria-disabled="true"]) {
     background: var(--yg-button-press);
+  }
+  .yg-button[data-tone="neutral"][data-emphasis="soft"]:active:not(:disabled, [aria-disabled="true"]) {
+    background: light-dark(
+      color-mix(in srgb, var(--yg-text) 8%, transparent),
+      color-mix(in srgb, var(--yg-text) 10%, transparent)
+    );
+  }
+  .yg-button[data-tone="neutral"][data-emphasis="quiet"]:active:not(:disabled, [aria-disabled="true"]) {
+    background: var(--yg-state-active);
   }
   .yg-button[data-emphasis="filled"]:is(:disabled, [aria-disabled="true"]):not([aria-busy="true"]) {
     background: var(--yg-state-disabled-bg);
@@ -598,10 +616,15 @@
       color: var(--yg-text);
     }
   }
+  /* Keep the editing area distinct from its nearest page or card. */
+  .yg-root,
+  .yg-card {
+    --yg-edit-surface: light-dark(var(--yg-z-ground), var(--yg-z-thumb));
+  }
   .yg-input:focus-within,
   .yg-select-trigger:focus-visible,
   .yg-standalone:focus-visible {
-    background: var(--yg-z-thumb);
+    background: var(--yg-edit-surface);
     outline: none;
     box-shadow: none;
   }
@@ -1552,6 +1575,10 @@
     background: var(--yg-raised);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     box-shadow: none;
+  }
+  .yg-card[data-variant="raised"] {
+    background: light-dark(var(--yg-z-ground), var(--yg-raised));
+    --yg-edit-surface: var(--yg-z-thumb);
   }
   .yg-card[data-variant="outlined"] {
     background: var(--yg-canvas);

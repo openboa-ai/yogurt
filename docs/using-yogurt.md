@@ -118,7 +118,7 @@ import { ActivityIsland, DiffViewer } from "@openboa/yogurt/agent-kit";
 
 export function SaveView({ onSave }: { onSave: () => void }) {
   return (
-    <Yogurt appearance="auto" material="neutral" density="default" contrast="standard" marketConvention="western">
+    <Yogurt appearance="auto" density="default" contrast="standard" marketConvention="western">
       <Button onClick={onSave}>Save view</Button>
     </Yogurt>
   );
@@ -203,7 +203,7 @@ The default `Tabs` presentation uses a solid rectangular selection with a 2 px c
 
 Use the [selection index](component-composition.md) for the installable ID. The public entry may include several exports. For example, install `accordion` for either Accordion or DisclosureRow. The [motion catalog](../catalog/motion.json) describes behavior under the same ID.
 
-Card density controls the inset. Resolve the [card roles](design-system-rules.md#interface-geometry) in the active density and material. Keep the same card shape when its content becomes more compact.
+Card density controls the inset. Resolve the [card roles](design-system-rules.md#interface-geometry) for the active density and appearance. Keep the same card shape when its content becomes more compact.
 
 An `AgentAvatar` uses the host’s `ready`, `thinking`, `working`, `waiting`, `blocked` or `done` state. Pass the state to `AgentWorkspace` through `AgentSummary`. Keep a readable status label next to active work and use `animated={false}` for archived portraits. AgentAvatar follows the system motion preference and uses a still version of the current expression when motion is reduced. [Motion and component behavior](motion.md)
 
@@ -217,7 +217,11 @@ An `AgentAvatar` uses the host’s `ready`, `thinking`, `working`, `waiting`, `b
 | Paired light/dark surface and action roles, dimensions and motion | [UI bindings](../design/tokens/ui.json) | `@openboa/yogurt/tokens`, generated CSS |
 | Names, purpose and recipes | [Component inventory](../catalog/components.json) and [task patterns](../catalog/patterns.json) | Single-component import or local source installation |
 
-Keep all colors on the same numbered palette. Neutral is the approved default. Paper shifts the surroundings warmer and Mist cooler. All three preserve the primary action role and brand master. Shared dimensions are generated from the UI bindings; use the component's documented roles rather than local copies of measurements. A new role needs a real use and a legible light/dark pair. Add it here and regenerate both targets. [Shared token rules](design-system-rules.md#one-source-for-ui)
+Set `appearance` once at the root. Use `var(--yg-canvas)` for pages, workspaces and drawing backgrounds. The host resolves `auto` to light or dark. For an opaque drawing, set the canvas element's CSS background to that role and read its computed `backgroundColor` before painting. Repaint on an appearance change.
+
+When upgrading, remove the `material` prop, its type import, selectors and any saved preference for it. The numbered `neutral` scale still supplies component ink and depth. The native surface export now exposes `roles.canvas.light` and `roles.canvas.dark`. Header constants use the role and appearance directly, for example `YOGURT_CANVAS_DARK_R`.
+
+ Shared dimensions are generated from the UI bindings; use the component's documented roles rather than local copies of measurements. A new role needs a real use and a legible light/dark pair. Add it here and regenerate both targets. [Shared token rules](design-system-rules.md#one-source-for-ui)
 
 Web controls share the `@ui-sdk/react` behavior runtime and Yogurt presentation. Use [catalog entries](../catalog/components.json) to resolve their public imports. An application that explicitly connects an agent must resolve its bridge and these controls to the same installed UI SDK core. Yogurt does not start a bridge or grant actions by rendering a component. The host owns access and effects. The built package retains third-party notices.
 

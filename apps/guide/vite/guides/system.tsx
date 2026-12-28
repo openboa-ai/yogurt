@@ -12,11 +12,9 @@ import {
   Heading,
   Inline,
   Link,
-  type Material,
   RadioGroup,
   ScrollArea,
   SearchField,
-  SegmentedControl,
   Select,
   Stack,
   Surface,
@@ -56,13 +54,12 @@ const roles = [
   ["Caption", "caption", "caption", "meta"],
 ] as const;
 const palette: Record<string, Record<string, string>> = tokens.color;
-const NEUTRAL_MATERIAL_IDS = new Set(["neutral", "paper", "mist"]);
-const colorFamilies = Object.keys(palette).map((id) => ({ id, label: id.replaceAll("-", " ") }));
-const neutralFamilies = colorFamilies.filter(({ id }) => NEUTRAL_MATERIAL_IDS.has(id));
-const chromaticFamilies = colorFamilies.filter(({ id }) => !NEUTRAL_MATERIAL_IDS.has(id));
-const neutralShades = [
-  ...new Set(neutralFamilies.flatMap(({ id }) => Object.keys(palette[id] ?? {}))),
-].sort((a, b) => Number(a) - Number(b));
+const colorFamilies = Object.keys(palette)
+  .filter((id) => id !== "canvas")
+  .map((id) => ({ id, label: id === "neutral" ? "Grayscale" : id.replaceAll("-", " ") }));
+const neutralFamilies = colorFamilies.filter(({ id }) => id === "neutral");
+const chromaticFamilies = colorFamilies.filter(({ id }) => id !== "neutral");
+const neutralShades = Object.keys(tokens.color.neutral);
 const chromaticShades = [
   ...new Set(chromaticFamilies.flatMap(({ id }) => Object.keys(palette[id] ?? {}))),
 ].sort((a, b) => Number(a) - Number(b));
@@ -86,7 +83,6 @@ const colorCount = colorRows.reduce((total, row) => total + row.samples.length, 
 
 type RoleSpec = string | { readonly token: string; readonly alpha: number };
 const uiRoles: Record<string, readonly RoleSpec[]> = uiTokens.roles;
-const uiMaterials: Record<string, Record<string, readonly RoleSpec[]>> = uiTokens.materials;
 
 function getRoleSpec(
   source: Record<string, readonly RoleSpec[]>,
@@ -130,7 +126,7 @@ const semanticRoleTiers = [
     title: "Tier 1 · Surface luminance ladder",
     caption: "Light and Dark surface bindings",
     description:
-      "Flat tonal steps separate canvas, sidebars, cards, recessed fields and floating popovers without drop shadows or gradients.",
+      "Keep panels close to the page color. Recess the track and lift the selected item. Check both appearances before adding an edge.",
     roles: [
       {
         key: "canvas",
@@ -142,7 +138,7 @@ const semanticRoleTiers = [
         key: "surface",
         label: "Surface",
         token: "--yg-surface",
-        purpose: "Secondary rails, recessed tracks and sidebars",
+        purpose: "Resting panels and secondary surfaces",
       },
       {
         key: "raised",
@@ -160,13 +156,13 @@ const semanticRoleTiers = [
         key: "field",
         label: "Field",
         token: "--yg-field",
-        purpose: "Secondary buttons, subtle fills and dark inputs",
+        purpose: "Text inputs, selectors and recessed tracks",
       },
       {
         key: "hover",
         label: "Hover",
         token: "--yg-hover",
-        purpose: "Hovered rows and pressed soft fills",
+        purpose: "Hovered rows and fields",
       },
       {
         key: "popover",
@@ -349,27 +345,7 @@ const semanticRoleTiers = [
   },
 ] as const;
 
-const materialCards: readonly { id: Material; label: string; note: string }[] = [
-  {
-    id: "neutral",
-    label: "Neutral (default)",
-    note: "Glare-free matte grey-white Day and matte charcoal Night luminance ladder (zero #FFFFFF / #000000).",
-  },
-  {
-    id: "paper",
-    label: "Paper",
-    note: "Warm editorial paper tint for reading and documentation surfaces.",
-  },
-  {
-    id: "mist",
-    label: "Mist",
-    note: "Cool architectural mist tint for analytical and studio panels.",
-  },
-];
-
 function SemanticRoles() {
-  const [materialAppearance, setMaterialAppearance] = useState<"light" | "dark">("light");
-  const modeIndex = materialAppearance === "light" ? 0 : 1;
   return (
     <Stack gap={24}>
       <Grid className="guide-tier-preview-grid" gap={12}>
@@ -378,12 +354,13 @@ function SemanticRoles() {
             <Stack gap={10}>
               <Inline justify="between" align="center" gap={8}>
                 <Text className="guide-tier-preview-title">
-                  {mode === "light" ? "Day · Matte Grey-White" : "Night · Matte Charcoal"}
+                  {mode === "light" ? "Light" : "Dark"} ·{" "}
+                  {resolveTokenColor(getRoleSpec(uiRoles, "canvas", mode === "light" ? 0 : 1))}
                 </Text>
                 <Badge tone="brand">Matte Orange primary</Badge>
               </Inline>
               <div className="guide-tier-surface-strip">
-                {(["canvas", "surface", "raised", "field", "hover"] as const).map((roleKey) => (
+                {(["canvas", "field", "raised", "hover", "popover"] as const).map((roleKey) => (
                   <div key={roleKey} className="guide-tier-chip-col">
                     <span
                       className="guide-tier-chip-box"
@@ -474,83 +451,6 @@ function SemanticRoles() {
           </Table>
         </Stack>
       ))}
-      <Stack gap={12}>
-        <Inline justify="between" align="center" gap={12}>
-          <Stack gap={4}>
-            <Heading level={3}>Materials: Neutral, Paper and Mist</Heading>
-            <Text variant="help">
-              Every material overrides the complete surface, ink, inverse and border role set across
-              Light and Dark appearances.
-            </Text>
-          </Stack>
-          <SegmentedControl
-            label="Material comparison appearance"
-            value={materialAppearance}
-            onValueChange={(next) => {
-              if (next === "light" || next === "dark") setMaterialAppearance(next);
-            }}
-            options={[
-              { id: "light", label: "Light" },
-              { id: "dark", label: "Dark" },
-            ]}
-          />
-        </Inline>
-        <Grid className="guide-material-grid" gap={16}>
-          {materialCards.map(({ id, label, note }) => {
-            const roleSource = id === "neutral" ? uiRoles : { ...uiRoles, ...uiMaterials[id] };
-            return (
-              <Yogurt
-                key={id}
-                appearance={materialAppearance}
-                material={id}
-                className="guide-material-card"
-              >
-                <Stack gap={12}>
-                  <Inline justify="between" align="center" gap={8}>
-                    <Heading level={4}>{label}</Heading>
-                    <Badge tone="neutral" variant="outline">
-                      {materialAppearance}
-                    </Badge>
-                  </Inline>
-                  <Text variant="help">{note}</Text>
-                  <div className="guide-material-surface">
-                    <Stack gap={8}>
-                      <Text variant="meta">
-                        Surface · {formatRoleRef(getRoleSpec(roleSource, "surface", modeIndex))}
-                      </Text>
-                      <div className="guide-material-raised">
-                        <Inline justify="between" align="center" gap={8}>
-                          <Stack gap={2}>
-                            <Text>Raised card</Text>
-                            <Text variant="meta">
-                              {formatRoleRef(getRoleSpec(roleSource, "raised", modeIndex))}
-                            </Text>
-                          </Stack>
-                          <Button size="compact" tone="brand">
-                            Action
-                          </Button>
-                        </Inline>
-                      </div>
-                    </Stack>
-                  </div>
-                  <div className="guide-material-swatches">
-                    {(["canvas", "surface", "raised", "field"] as const).map((roleKey) => {
-                      const ref = getRoleSpec(roleSource, roleKey, modeIndex);
-                      const hex = resolveTokenColor(ref);
-                      return (
-                        <div key={roleKey} className="guide-material-swatch">
-                          <span aria-hidden="true" style={cssVars({ "--guide-swatch": hex })} />
-                          <Text variant="meta">{roleKey}</Text>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </Stack>
-              </Yogurt>
-            );
-          })}
-        </Grid>
-      </Stack>
     </Stack>
   );
 }
@@ -600,8 +500,8 @@ function Palette() {
         <Stack className="guide-color-groups" gap={20}>
           {[
             {
-              id: "neutral-materials",
-              heading: `Neutral material depth ramps · ${neutralRows.length} families × ${neutralShades.length} stops`,
+              id: "grayscale",
+              heading: `Grayscale · ${neutralShades.length} stops`,
               shadeOrder: neutralShades,
               rows: neutralRows,
             },
@@ -736,9 +636,8 @@ export function SystemGuide() {
     >
       <GuideSection id="color" title="Color">
         <Text>
-          Compare lightness across all 21 color families: 3 calibrated 15-stop neutral material
-          ramps (0–950) and 18 chromatic 11-stop families (50–950). Each color keeps its value
-          across themes.
+          Use the canvas role for page backgrounds. It follows the appearance of the host. Compare
+          the grayscale and color ramps below to choose ink and accents.
         </Text>
         <Palette />
         <Text>

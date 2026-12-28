@@ -28,14 +28,8 @@ const fixtureCode = bundleFixture(
     const [seg, setSeg] = useState("grid");
     return (
       <div>
-        {["light", "dark"].map((appearance) =>
-          ["neutral", "paper", "mist"].map((material) => (
-            <Yogurt
-              key={appearance + "-" + material}
-              appearance={appearance}
-              material={material}
-              data-matrix={appearance + "-" + material}
-            >
+        {["light", "dark", "auto"].map((appearance) => (
+            <Yogurt key={appearance} appearance={appearance} data-matrix={appearance}>
               {["z-groove", "z-recessed", "z-ground", "z-raised", "z-thumb", "z-overlay"].map(
                 (z) => (
                   <div
@@ -55,9 +49,15 @@ const fixtureCode = bundleFixture(
               >
                 Brand
               </div>
+              <Button emphasis="soft">Preview</Button>
+              <Button>Save draft</Button>
+              <Button emphasis="quiet">Cancel</Button>
+              <Button tone="brand">Publish</Button>
+              <TextField label="Title" defaultValue="Notes" />
+              <Card><TextField label="Draft name" /></Card>
+              <Card variant="subtle">Supporting details</Card>
             </Yogurt>
-          )),
-        )}
+        ))}
 
         {["compact", "default", "comfortable"].map((density) => (
           <Yogurt key={density} appearance="light" density={density} data-density-probe={density}>
@@ -175,7 +175,7 @@ const EXTRA_HEAD_CSS = `
 `;
 const EXTRA_TAIL_CSS = "@layer utilities { .tw-pad-override { padding-top: 24px; } }";
 
-test("3 materials x 2 appearances Z-axis monotonicity, distinct grounds, brand tokens & CJK typography", async ({
+test("Canvas by appearance, Z-axis monotonicity, brand tokens & CJK typography", async ({
   page,
 }) => {
   const mounted = await mountFixture(page, fixtureCode, {
@@ -183,6 +183,7 @@ test("3 materials x 2 appearances Z-axis monotonicity, distinct grounds, brand t
     tailCss: EXTRA_TAIL_CSS,
   });
   try {
+    await page.emulateMedia({ colorScheme: "light" });
     const matrix = await page.evaluate(() => {
       const luma = (rgb) => {
         const [, r, g, b] = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/).map(Number);
@@ -207,6 +208,7 @@ test("3 materials x 2 appearances Z-axis monotonicity, distinct grounds, brand t
         );
         out[root.dataset.matrix] = {
           z,
+          canvas: cs.backgroundColor,
           brand: b.backgroundColor,
           onBrand: b.borderTopColor,
           brandInk: b.color,
@@ -220,7 +222,8 @@ test("3 materials x 2 appearances Z-axis monotonicity, distinct grounds, brand t
     });
 
     for (const [key, d] of Object.entries(matrix)) {
-      const [mode] = key.split("-");
+      const mode = key === "auto" ? "light" : key;
+      expect(d.canvas).toBe(mode === "light" ? "rgb(252, 252, 252)" : "rgb(18, 18, 18)");
       expect(d.wordBreak).toBe("keep-all");
       expect(d.overflowWrap).toBe("break-word");
       expect(d.fontFamily).toContain("Rethink Sans");
@@ -237,13 +240,17 @@ test("3 materials x 2 appearances Z-axis monotonicity, distinct grounds, brand t
       else expect(d.z["z-thumb"].l).toBe(d.z["z-overlay"].l);
       expect(d.z["z-overlay"].rgb).not.toBe("rgba(0, 0, 0, 0)");
     }
-    for (const mode of ["light", "dark"]) {
-      const grounds = new Set([
-        matrix[`${mode}-neutral`].z["z-ground"].rgb,
-        matrix[`${mode}-paper`].z["z-ground"].rgb,
-        matrix[`${mode}-mist`].z["z-ground"].rgb,
-      ]);
-      expect(grounds.size).toBe(3);
+    expect(Object.keys(matrix)).toEqual(["light", "dark", "auto"]);
+    await expect(page.locator("[data-material]")).toHaveCount(0);
+    await page.emulateMedia({ colorScheme: "dark", contrast: "more" });
+    for (const mode of ["auto", "dark", "light"]) {
+      const root = page.locator(`[data-matrix="${mode}"]`);
+      const expected = mode === "light" ? "rgb(252, 252, 252)" : "rgb(18, 18, 18)";
+      await expect(root).toHaveCSS("background-color", expected);
+      for (const value of ["neutral", "mist", "paper"]) {
+        await root.evaluate((el, legacy) => el.setAttribute("data-material", legacy), value);
+        await expect(root).toHaveCSS("background-color", expected);
+      }
     }
     expect(mounted.pageErrors).toEqual([]);
   } finally {
@@ -251,7 +258,107 @@ test("3 materials x 2 appearances Z-axis monotonicity, distinct grounds, brand t
   }
 });
 
-test("3-density axis + 11px floor, high contrast + prefers-contrast:more on paper/mist, and market polarity", async ({
+test("Neutral fills stay close to each canvas and retain distinct hover, press and edit states", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const mounted = await mountFixture(page, fixtureCode);
+  try {
+    for (const mode of ["light", "dark"]) {
+      const root = page.locator(`[data-matrix="${mode}"]`);
+      const pageColor = await root.evaluate((el) => getComputedStyle(el).backgroundColor);
+      const paint = async (button) =>
+        button.evaluate(async (el, base) => {
+          await Promise.all(el.getAnimations().map((a) => a.finished));
+          const ctx = document.createElement("canvas").getContext("2d");
+          const sample = (color) => {
+            ctx.fillStyle = color;
+            ctx.fillRect(0, 0, 1, 1);
+            return Array.from(ctx.getImageData(0, 0, 1, 1).data).slice(0, 3);
+          };
+          const luminance = (rgb) => {
+            const [r, g, b] = rgb.map((v) =>
+              v <= 10 ? v / 3294.6 : ((v / 255 + 0.055) / 1.055) ** 2.4,
+            );
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          };
+          const style = getComputedStyle(el);
+          const canvas = sample(base);
+          const fill = sample(style.backgroundColor);
+          const fg = luminance(sample(style.color));
+          const bg = luminance(fill);
+          return {
+            distance: Math.max(...fill.map((c, i) => Math.abs(c - canvas[i]))),
+            contrast: (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05),
+          };
+        }, pageColor);
+      for (const name of ["Preview", "Save draft", "Cancel"]) {
+        const button = root.getByRole("button", { name });
+        await page.mouse.move(0, 0);
+        const rest = await paint(button);
+        await button.hover();
+        const hover = await paint(button);
+        await page.mouse.down();
+        const press = await paint(button);
+        await page.mouse.up();
+        for (const state of [rest, hover, press])
+          expect(state.contrast).toBeGreaterThanOrEqual(4.5);
+        if (name === "Save draft") {
+          expect(rest.distance).toBeLessThan(mode === "light" ? 200 : 215);
+          expect(rest.distance).toBeGreaterThan(hover.distance);
+          expect(hover.distance).toBeGreaterThan(press.distance);
+        } else {
+          if (name === "Cancel") expect(rest.distance).toBe(0);
+          else {
+            expect(rest.distance).toBeGreaterThanOrEqual(mode === "light" ? 6 : 8);
+            expect(rest.distance).toBeLessThanOrEqual(mode === "light" ? 7 : 11);
+          }
+          expect(rest.distance).toBeLessThan(hover.distance);
+          expect(hover.distance).toBeLessThan(press.distance);
+          expect(press.distance).toBeLessThanOrEqual(mode === "light" ? 19 : 24);
+        }
+      }
+      await expect(root.getByRole("button", { name: "Publish" })).toHaveCSS(
+        "background-color",
+        "rgb(226, 125, 49)",
+      );
+      const field = root.locator(".yg-input").filter({ has: page.getByLabel("Title") });
+      const card = root.locator('.yg-card[data-variant="raised"]');
+      const nested = card.locator(".yg-input");
+      const recessed = mode === "light" ? "rgb(238, 238, 237)" : "rgb(13, 13, 13)";
+      await expect(card).toHaveCSS(
+        "background-color",
+        mode === "light" ? "rgb(242, 242, 242)" : "rgb(26, 26, 24)",
+      );
+      await expect(card).toHaveCSS("border-top-width", "0px");
+      await expect(card).toHaveCSS("outline-style", "none");
+      await expect(card).toHaveCSS("box-shadow", "none");
+      await expect(root.locator('.yg-card[data-variant="subtle"]')).toHaveCSS(
+        "background-color",
+        mode === "light" ? "rgb(247, 247, 245)" : "rgb(26, 26, 24)",
+      );
+      await expect(field).toHaveCSS("background-color", recessed);
+      await expect(nested).toHaveCSS("background-color", recessed);
+      await root.getByLabel("Title").focus();
+      await expect(field).toHaveCSS(
+        "background-color",
+        mode === "light" ? "rgb(242, 242, 242)" : "rgb(31, 31, 31)",
+      );
+      await card.getByLabel("Draft name").focus();
+      await expect(nested).toHaveCSS(
+        "background-color",
+        mode === "light" ? "rgb(252, 252, 252)" : "rgb(31, 31, 31)",
+      );
+      await root.getByLabel("Title").focus();
+      await expect(nested).toHaveCSS("background-color", recessed);
+    }
+    expect(mounted.pageErrors).toEqual([]);
+  } finally {
+    mounted.dispose();
+  }
+});
+
+test("3-density axis + 11px floor, high contrast + prefers-contrast:more in both appearances, and market polarity", async ({
   page,
 }) => {
   const mounted = await mountFixture(page, fixtureCode, {
@@ -283,9 +390,9 @@ test("3-density axis + 11px floor, high contrast + prefers-contrast:more on pape
     expect(contrast.std).not.toBe(contrast.hi);
 
     await page.emulateMedia({ contrast: "more" });
-    for (const mat of ["light-paper", "light-mist"]) {
+    for (const mode of ["light", "dark"]) {
       const chrome = await page
-        .locator(`[data-matrix="${mat}"]`)
+        .locator(`[data-matrix="${mode}"]`)
         .evaluate((el) => getComputedStyle(el).getPropertyValue("--yg-border-chrome").trim());
       expect(chrome).toContain("0.42");
     }

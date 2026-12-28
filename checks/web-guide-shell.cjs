@@ -1,6 +1,8 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const { color: palette } = require("../design/tokens/brand.json");
+const {
+  color: { canvas, ...palette },
+} = require("../design/tokens/brand.json");
 const { launchBrowser, startSiteServer } = require("./lib/browser-harness.cjs");
 
 let base = process.env.YOGURT_GUIDE_URL ?? "";
@@ -339,6 +341,9 @@ async function checkGuide(browser, width) {
     await page.goto(`${base}/system#color`);
     const matrix = page.getByRole("region", { name: "Color matrix", exact: true });
     await matrix.getByRole("radiogroup", { name: "slate shades" }).waitFor();
+    for (const hex of Object.values(canvas)) {
+      assert((await page.locator(".guide-tier-preview-grid").innerText()).includes(hex));
+    }
     assert.equal(await matrix.getByRole("radiogroup").count(), Object.keys(palette).length);
     assert.equal(
       await matrix.getByRole("radio").count(),

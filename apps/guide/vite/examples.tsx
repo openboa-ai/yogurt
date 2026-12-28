@@ -1,18 +1,10 @@
-import { Heading, Inline, Link, type Material, PageHeader, Stack } from "@openboa/yogurt";
+import { Heading, Inline, Link, PageHeader, Stack } from "@openboa/yogurt";
 import { StudioWorkspace } from "../examples/studio/workspace";
 import { SourdoughPreview } from "../examples/templates/sourdough";
 import "./templates.css";
 import "./studio.css";
 
-export function Examples({
-  id,
-  appearance,
-  material = "neutral",
-}: {
-  id?: string;
-  appearance: "light" | "dark";
-  material?: Material;
-}) {
+export function Examples({ id, appearance }: { id?: string; appearance: "light" | "dark" }) {
   if (!id)
     return (
       <main className="guide-templates studio-page">
@@ -20,7 +12,7 @@ export function Examples({
           <Heading level={1}>Sourdough Studio</Heading>
           <Link href="/examples/sourdough">Research review</Link>
         </Inline>
-        <StudioWorkspace appearance={appearance} material={material} />
+        <StudioWorkspace appearance={appearance} />
       </main>
     );
 

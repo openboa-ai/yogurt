@@ -13,7 +13,6 @@ import { ICON_PATHS, type IconName } from "./icons.js";
 export type { IconName };
 
 export type Appearance = "auto" | "light" | "dark";
-export type Material = "neutral" | "paper" | "mist";
 export type Density = "compact" | "default" | "comfortable" | "regular" | "spacious";
 export type Contrast = "standard" | "high";
 export type MarketConvention = "western" | "kr";
@@ -67,7 +66,6 @@ function normalizeDensity(density?: Density): "compact" | "default" | "comfortab
 
 export function Yogurt({
   appearance = "auto",
-  material = "neutral",
   density = "default",
   contrast = "standard",
   marketConvention = "western",
@@ -75,7 +73,6 @@ export function Yogurt({
   ...props
 }: Box & {
   appearance?: Appearance;
-  material?: Material;
   density?: Density;
   contrast?: Contrast;
   marketConvention?: MarketConvention;
@@ -85,7 +82,6 @@ export function Yogurt({
       {...props}
       className={cx("yg-root", className)}
       data-appearance={appearance}
-      data-material={material}
       data-density={normalizeDensity(density)}
       data-contrast={contrast === "high" ? "high" : undefined}
       data-market-convention={marketConvention !== "western" ? marketConvention : undefined}

@@ -4,7 +4,7 @@
 
 Yogurt `2.0.0` (*Flat Matte Atelier*) succeeds the `1.0.0` visual material era under the permanent North Star in [WHITEPAPER.md](../../../../WHITEPAPER.md). Every OpenBoa product surface is governed by seven non-negotiable principles:
 
-1. **97% Quiet Tactile Monochrome Architecture**: Every everyday control (`Button[filled]`, `Switch`, `Checkbox`, `Radio`, `Toggle`, `Tabs`, `Slider`, `Input`), focus ring (`--yg-focus-ring`), and hairline divider stays calm, glare-free monochrome (`#ECECE9` Day / `#1A1A18` Night, strictly zero `#FFFFFF` / `#000000`) on a bidirectional overhead-lit Z-axis ladder (`darker = recessed -Z`, `lighter = raised +Z`), with zero CSS gradients, zero backdrop blur, zero static card shadows, and `0%` colored borders.
+1. **97% Quiet Tactile Monochrome Architecture**: Every everyday control (`Button[filled]`, `Switch`, `Checkbox`, `Radio`, `Toggle`, `Tabs`, `Slider`, `Input`), focus ring (`--yg-focus-ring`), and hairline divider stays calm, glare-free monochrome (`#FCFCFC` light canvas / `#121212` dark canvas, strictly zero `#FFFFFF` / `#000000`) on a bidirectional overhead-lit Z-axis ladder (`darker = recessed -Z`, `lighter = raised +Z`), with zero CSS gradients, zero backdrop blur, zero static card shadows, and `0%` colored borders.
 2. **3% Calibrated Matte Pigment Signal (Day === Night Single Hex)**: Chromatic surface fills stay identical across Day and Night like physical matte enamel:
    - Primary Commitment (at most one focal CTA per decision zone): **Matte Orange** `orange.500` (`#E27D31`) paired strictly with Matte Charcoal `neutral.850` (`#1A1A18`, `5.99:1` AA+), hover `orange.600` (`#CC6A22`, `4.69:1` AA).
    - Operational Fills: **Matte Kiln Red** `red.500` (`#C24740` + `#F7F7F5`, `4.59:1` AA / hover `5.71:1`), **Matte Botanical Sage** `sage.600` (`#537957` + `#F7F7F5`, `4.62:1` AA), **Matte Signal Ochre** `ochre.500` (`#C69A48` + `#1A1A18`, `6.74:1` AA+), and **Mineral Coral** `terracotta.300` (`#D58673` + `#1A1A18`, `6.10:1` AA+).
@@ -30,18 +30,24 @@ Yogurt `2.0.0` (*Flat Matte Atelier*) succeeds the `1.0.0` visual material era u
 
 ## 3. Normative Foundations Contract
 
-### 3.1 Glare-Free Bidirectional Z-Axis Staircase (`neutral`)
+### 3.1 Page canvas and component depth
 
-Both Light and Dark follow one overhead-light physical rule (**darker = recessed `-Z`, lighter = raised `+Z`**) with zero pure `#FFFFFF` or `#000000`:
+`--yg-canvas` binds to `canvas.0` (`#FCFCFC`) in light appearance and `canvas.950` (`#121212`) in dark appearance. A host can follow the system or pick either appearance. Density, contrast, market convention, agent state and old preferences leave the page color unchanged. Apply the role to the document, workspace, native window and unmarked drawing area. Check the first paint and both directions of an appearance change, including the page edge and any cached drawing.
 
-| Z-Role | Physical Role | Day — Matte Grey-White (`L*`) | Night — Matte Charcoal (`L*`) |
+Use the numbered ink scale and the two canvas endpoints for local control depth. Keep large surfaces close to the page. Bound the distance from the page to any depth step to 6.7 L* in light appearance and 9 L* in dark appearance. Recessed controls remain darker than the local ground and selected parts remain lighter. The two lightest steps can share a fill because only a floating layer gets the overlay shadow.
+
+| Role | Use | Light (L*) | Dark (L*) |
 | --- | --- | --- | --- |
-| `--yg-z-groove` (`-2`) | Deep tracks, code wells, disabled beds | `#D7D7D3` (`85.9`) | `#0C0C0B` (`3.3`) |
-| `--yg-z-recessed` (`-1`) | Sidebars, inspector rails, recessed wells | `#E2E2DF` (`89.8`) | `#131311` (`5.8`) |
-| `--yg-z-ground` (`0`) | Primary continuous matte plane | `#ECECE9` (`93.3`) | `#1A1A18` (`9.2`) |
-| `--yg-z-raised` (`+1`) | Raised panels, neutral keys, confirmation trays | `#F2F2F0` (`95.4`) | `#222220` (`13.2`) |
-| `--yg-z-thumb` (`+2`) | Active thumbs, focused control surfaces | `#F7F7F5` (`97.2`) | `#2B2B28` (`17.4`) |
-| `--yg-z-overlay` (`+3`) | Floating Top Layer dialogs, sheets, popovers | `#F7F7F5` (`97.2`) | `#31312E` (`20.3`) |
+| `--yg-z-groove` | Deep tracks and disabled beds | `#E9E9E9` (92.3) | `#060606` (1.6) |
+| `--yg-z-recessed` | Fields and selection tracks | `#EEEEED` (94.1) | `#0D0D0D` (3.6) |
+| `--yg-z-ground` | Local ground and default light cards | `#F2F2F2` (95.5) | `#121212` (5.5) |
+| `--yg-z-raised` | Subtle cards, default dark cards and raised panels | `#F7F7F5` (97.2) | `#1A1A18` (9.2) |
+| `--yg-z-thumb` | Selected segment or thumb | `#FCFCFC` (99.0) | `#1F1F1F` (11.8) |
+| `--yg-z-overlay` | Dialogs, sheets and popovers | `#FCFCFC` (99.0) | `#242424` (14.2) |
+
+Neutral soft buttons use 2.5% ink at rest, 5% on hover and 8% on press in light appearance. In dark appearance they use 4%, 7% and 10%. Quiet buttons start transparent. Neutral filled buttons mix 15% of the light canvas or 10% of the dark canvas into each inverse fill. Keep brand and danger fills at full strength.
+
+Default cards use local ground in light appearance and the raised surface in dark appearance. Separate them from the canvas by fill alone at standard contrast. Preserve the high-contrast edge. A focused field on the light canvas uses local ground. Inside a default card or in dark appearance, it uses the thumb fill. Keep the focus point visible and restore the recessed fill when editing ends.
 
 Text inks enforce strict WCAG AA (`≥ 4.5:1`) across every Z-surface including `z-groove` Light and `z-overlay` Dark (`neutral.850` `#1A1A18` primary Day / `neutral.100` `#ECECE9` primary Night; `neutral.600` `#454542` / `neutral.300` `#BDBDB8` muted; `neutral.500` `#5D5D5A` / `neutral.400` `#9C9C98` subtle).
 
@@ -80,7 +86,7 @@ All changes MUST pass:
 1. `npm run tokens && npm run check:tokens` (zero drift across CSS, Tailwind, DTCG, macOS headers, logo SVGs, geometric service SVGs, and company opener).
 2. `npm run verify` (`docs-hygiene`, `check:tokens`, `Biome`, hardened `typecheck`, `check:arch`, `design-sources`, `check:ui` with `#E27D31`/`#C24740`/`#1A1A18`, zero `#FFFFFF`/`#000000`, neutral focus ring, CIE `ΔL*`, and `696` WCAG AA contrast assertions).
 3. `npm run build && npm run gallery && npm run gallery:agents && npm run guide:build`.
-4. `npm run check:agents && npm run check:web` (real Chromium browser verification across Light/Dark and all 3 materials).
+4. `npm run check:agents && npm run check:web` (real Chromium browser verification in both appearances and system-following mode).
 5. Manual 2× Retina visual review in Day & Night modes with zero console errors.
 
 ## Autonomous work in the shared kit

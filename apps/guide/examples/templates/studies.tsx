@@ -8,7 +8,6 @@ import {
   CodeBlock,
   Heading,
   Inline,
-  type Material,
   RecordFacts,
   SegmentedControl,
   Select,
@@ -34,11 +33,6 @@ const composeAppearanceOptions = [
   { id: "light", label: "Light" },
   { id: "dark", label: "Dark" },
 ] as const;
-const composeMaterialOptions = [
-  { id: "neutral", label: "Neutral" },
-  { id: "paper", label: "Paper" },
-  { id: "mist", label: "Mist" },
-] as const;
 const composeDensityOptions = [
   { id: "compact", label: "Compact" },
   { id: "regular", label: "Regular" },
@@ -54,7 +48,7 @@ const composeShapeOptions = [
   { id: "pill", label: "Pill" },
 ] as const;
 const composeToneOptions = [
-  { id: "neutral", label: "Neutral" },
+  { id: "neutral", label: "Default" },
   { id: "brand", label: "Brand" },
 ] as const;
 
@@ -209,7 +203,6 @@ export function TypeStudy() {
 
 export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "dark" }) {
   const [task, setTask] = useState<(typeof composeTaskOptions)[number]["id"]>("review");
-  const [material, setMaterial] = useState<Material>("neutral");
   const [appearance, setAppearance] = useState<Appearance>(guideAppearance);
   const [density, setDensity] = useState<"compact" | "regular" | "spacious">("regular");
   const [size, setSize] = useState<"compact" | "regular" | "touch">("regular");
@@ -281,7 +274,7 @@ export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "
     "",
     `export function ${current.component}(props: Props) {`,
     "  return (",
-    `    <Yogurt appearance="${appearance}" material="${material}">`,
+    `    <Yogurt appearance="${appearance}">`,
     `      <Card title=${JSON.stringify(current.title)} density="${density}"`,
     `        description=${JSON.stringify(current.description)}>`,
     "        <Stack gap={12}>",
@@ -326,15 +319,6 @@ export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "
           }}
         />
         <Select
-          label="Surface"
-          options={[...composeMaterialOptions]}
-          value={material}
-          onValueChange={(next) => {
-            const matched = pickOptionId(composeMaterialOptions, next);
-            if (matched) setMaterial(matched);
-          }}
-        />
-        <Select
           label="Density"
           options={[...composeDensityOptions]}
           value={density}
@@ -371,7 +355,7 @@ export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "
           }}
         />
       </Inline>
-      <Yogurt appearance={appearance} material={material} className="template-composition-canvas">
+      <Yogurt appearance={appearance} className="template-composition-canvas">
         <Card title={current.title} description={current.description} density={density}>
           <Stack gap={12}>
             {task === "settings" && (
