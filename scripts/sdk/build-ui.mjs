@@ -124,17 +124,14 @@ writeFileSync(
     2,
   )}\n`,
 );
-const declarations = execFileSync(
-  process.execPath,
-  [
-    "node_modules/typescript/bin/tsc",
-    "--emitDeclarationOnly",
-    "--listEmittedFiles",
-    "--pretty",
-    "false",
-  ],
-  { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
-);
+function compile(project) {
+  return execFileSync(
+    process.execPath,
+    ["node_modules/typescript/bin/tsc", "-p", project, "--listEmittedFiles", "--pretty", "false"],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
+  );
+}
+const declarations = compile("tsconfig.json");
 const entryPoints = Object.fromEntries([
   ["index", `${src}/index.ts`],
   ["agent", `${src}/agent.ts`],
@@ -203,14 +200,20 @@ const notice = [...notices]
   .map(([name, body]) => `${name}\n${body}`)
   .join("\n\n");
 writeFileSync("packages/web/dist/THIRD-PARTY-NOTICES.txt", `${notice.trimEnd()}\n`);
-const emittedDeclarations = new Set(
-  declarations
+// Compile recipes against the same declarations available to an installed consumer.
+const recipes = compile("tsconfig.recipes.json");
+const emittedFiles = new Set(
+  `${declarations}\n${recipes}`
     .split(/\r?\n/)
     .filter((line) => line.startsWith("TSFILE: "))
     .map((line) => resolve(line.slice("TSFILE: ".length))),
 );
 for (const file of readdirSync("packages/web/dist", { recursive: true })) {
   const path = resolve("packages/web/dist", file);
-  if (file.endsWith(".d.ts") && !emittedDeclarations.has(path)) unlinkSync(path);
+  if (
+    (file.endsWith(".d.ts") || (file.startsWith("recipes/") && file.endsWith(".js"))) &&
+    !emittedFiles.has(path)
+  )
+    unlinkSync(path);
 }
 console.log(`Built ${catalog.length} component entries and local registry items.`);

@@ -83,7 +83,14 @@
     "./art/*": "./design/assets/*",
     "./brand": "./catalog/brand.json",
     "./terms": "./design/content/terms.json",
-    "./blocks": "./catalog/blocks.json"
+    "./components": "./catalog/components.json",
+    "./patterns": "./catalog/patterns.json",
+    "./motion": "./catalog/motion.json",
+    "./blocks": "./catalog/blocks.json",
+    "./recipes/*": {
+      "types": "./packages/web/dist/recipes/*/web.d.ts",
+      "import": "./packages/web/dist/recipes/*/web.js"
+    }
   },
   "scripts": {
     "tokens": "node scripts/tokens/generate.mjs",

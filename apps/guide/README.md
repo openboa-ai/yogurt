@@ -17,7 +17,7 @@ npm run gallery
 npm run gallery:agents
 ```
 
-The guide consumes the shared [catalog](../../catalog/README.md) and [renderer sources](../../packages/README.md).
+The guide runs against the package exports. Build the SDK before running standalone workspace type checks. The hosted guide and offline galleries use the same React entries, styles, tokens and compiled recipes as installed clients. Keep example data in the guide and compose screens with the exported components. The guide owns page layout. Component geometry and interaction belong in the SDK.
 
 ## Hosting
 

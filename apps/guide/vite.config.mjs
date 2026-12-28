@@ -45,15 +45,6 @@ export default defineConfig({
   publicDir: resolve(repo, "site"),
   appType: "mpa",
   plugins: [guideRoutes(), watchTokens()],
-  resolve: {
-    alias: [
-      { find: /^@openboa\/yogurt$/, replacement: resolve(repo, "packages/web/src/index.ts") },
-      {
-        find: /^@openboa\/yogurt\/agent-kit$/,
-        replacement: resolve(repo, "packages/web/src/agent-kit.ts"),
-      },
-    ],
-  },
   optimizeDeps: {
     include: ["react", "react/jsx-runtime", "react-dom", "react-dom/client"],
   },

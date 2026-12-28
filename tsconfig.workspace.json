@@ -24,21 +24,7 @@
     "noEmit": true,
     "types": [
       "vite/client"
-    ],
-    "paths": {
-      "@openboa/yogurt": [
-        "./packages/web/src/index.ts"
-      ],
-      "@openboa/yogurt/agent-kit": [
-        "./packages/web/src/agent-kit.ts"
-      ],
-      "@openboa/yogurt/agent": [
-        "./packages/web/src/agent.ts"
-      ],
-      "@openboa/yogurt/*": [
-        "./packages/web/src/entries/*.ts"
-      ]
-    }
+    ]
   },
   "include": [
     "checks/fixtures/agent-mesh-types.tsx",
