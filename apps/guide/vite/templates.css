@@ -3,7 +3,7 @@
     inline-size: 100%;
     max-inline-size: var(--guide-width);
     margin-inline: auto;
-    padding: var(--yg-gap-section) var(--guide-gutter) var(--boa-space-48);
+    padding: var(--yg-gap-section) var(--guide-gutter) var(--boa-space-24);
   }
   .guide-templates > .yg-sidebar-layout > .yg-sidebar-panel { padding-inline-start: 0; }
   .template-detail { min-inline-size: 0; padding-inline-start: var(--yg-gap-panel); }
@@ -40,13 +40,13 @@
   .pattern-detail .template-stage { border-radius: var(--yg-radius-inset); }
   .pattern-detail .template-stage[data-layout="centered"] {
     background: var(--yg-z-recessed);
-    padding-block: clamp(var(--boa-space-16), 3vw, var(--boa-space-40));
+    padding-block: var(--yg-inset-sheet);
   }
   .pattern-detail .template-stage > .yg-causal-shutter { overflow: visible; }
   .pattern-notes {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-    gap: var(--boa-space-24) var(--boa-space-48);
+    gap: var(--yg-gap-section) var(--boa-space-24);
   }
   .pattern-notes .template-component-links,
   .template-gallery .template-component-links { gap: var(--boa-space-6); }
@@ -127,7 +127,7 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: stretch;
-    gap: var(--boa-space-16);
+    gap: var(--yg-gap-section);
   }
   .template-gallery-board:where(:has(> :last-child:nth-child(2))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .template-gallery-board:where(:has(> :last-child:nth-child(4))) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -140,7 +140,7 @@
     grid-template-columns: minmax(0, 1fr);
     place-items: center;
     min-block-size: 7rem;
-    padding: var(--boa-space-12);
+    padding: var(--yg-inset-panel);
     background: var(--yg-z-raised);
     border-radius: var(--yg-radius-inset);
     font: var(--yg-font-help);
@@ -180,7 +180,7 @@
     align-items: center;
     gap: var(--boa-space-8);
     background: var(--yg-z-thumb);
-    padding: var(--boa-space-12);
+    padding: var(--yg-inset-panel);
     border-radius: var(--yg-radius-inset);
   }
   .pattern-paper { inline-size: min(100%, 10rem); }
@@ -196,15 +196,15 @@
   .pattern-text-lines::after { inline-size: 62%; }
   .pattern-pane {
     grid-template-columns: auto 1fr;
-    gap: var(--boa-space-16);
+    gap: var(--yg-gap-section);
     inline-size: min(100%, 16rem);
     padding: 0;
   }
   .pattern-pane > :first-child {
-    padding: var(--boa-space-12) var(--boa-space-16);
+    padding: var(--yg-inset-panel);
     background: var(--yg-z-recessed);
   }
-  .pattern-pane > :last-child { padding-inline-end: var(--boa-space-16); }
+  .pattern-pane > :last-child { padding-inline-end: var(--yg-inset-panel); }
   .pattern-sample-line {
     display: flex;
     align-items: center;

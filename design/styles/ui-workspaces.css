@@ -185,11 +185,12 @@
     flex: 1 1 12rem;
   }
   .yg-access-invite > .yg-field:has(.yg-access-role-select) {
-    flex: 0 0 auto;
+    flex: 0 1 7.75rem;
+    max-inline-size: 100%;
   }
   .yg-access-role-select {
-    inline-size: 7.75rem;
-    min-inline-size: 7.75rem;
+    inline-size: min(100%, 7.75rem);
+    min-inline-size: 0;
   }
   .yg-access-list .yg-row {
     padding: 3px 0;
@@ -209,6 +210,10 @@
   }
   .yg-access-member-controls {
     align-items: center;
+    max-inline-size: 100%;
+  }
+  .yg-access-member-controls > .yg-field {
+    flex: 0 1 7.75rem;
   }
   .yg-artifact-filter {
     display: flex;
@@ -276,7 +281,6 @@
     align-self: center;
   }
   .yg-work-brief .yg-progress { margin-block-start: var(--boa-space-4); }
-  .yg-work-spread > [role="log"] .yg-operations-actions { flex: none; }
   @container yogurt-agent-detail (width >= 46rem) {
     .yg-work-brief > .yg-stack > .yg-heading { font: var(--yg-font-value); letter-spacing: -.035em; }
     .yg-work-spread > [role="log"] .yg-work-event-content { grid-template-columns: minmax(0, 8rem) minmax(0, 1fr); }

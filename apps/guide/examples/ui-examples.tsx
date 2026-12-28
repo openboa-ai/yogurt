@@ -138,33 +138,29 @@ function DraftEditExample() {
 
   return (
     <Y.Card>
-      <Y.Stack gap={16}>
-        <Y.Inline wrap={false} gap={10}>
-          <Y.AgentAvatar
-            agent="arch-ochre"
-            size={36}
-            state={pending ? "working" : applied ? "done" : "ready"}
-          />
-          <Y.Stack gap={2}>
-            <Y.Text variant="meta">Local draft</Y.Text>
-            <Y.Text role="status">{status}</Y.Text>
-          </Y.Stack>
-        </Y.Inline>
-        <Y.CausalShutter triggerKey={Number(applied)}>
-          <Y.Heading level={3}>
-            {!applied && <del className="draft-cut">A quick reminder about</del>} Friday’s demo
-          </Y.Heading>
-        </Y.CausalShutter>
-        <Y.Inline>
-          <Y.Button
-            pending={pending}
-            emphasis={applied ? "soft" : "filled"}
-            onClick={() => setPhase(applied ? "restored" : "pending")}
-          >
-            {applied ? "Undo edit" : "Apply edit"}
-          </Y.Button>
-        </Y.Inline>
-      </Y.Stack>
+      <div className="draft-review">
+        <Y.AgentAvatar
+          agent="arch-ochre"
+          size={36}
+          state={pending ? "working" : applied ? "done" : "ready"}
+        />
+        <Y.Stack gap={2}>
+          <Y.Text variant="meta">Local draft</Y.Text>
+          <Y.Text role="status">{status}</Y.Text>
+          <Y.CausalShutter triggerKey={Number(applied)}>
+            <Y.Heading level={3}>
+              {!applied && <del className="draft-cut">A quick reminder about</del>} Friday’s demo
+            </Y.Heading>
+          </Y.CausalShutter>
+        </Y.Stack>
+        <Y.Button
+          pending={pending}
+          emphasis={applied ? "soft" : "filled"}
+          onClick={() => setPhase(applied ? "restored" : "pending")}
+        >
+          {applied ? "Undo edit" : "Apply edit"}
+        </Y.Button>
+      </div>
     </Y.Card>
   );
 }
@@ -172,9 +168,8 @@ function DraftEditExample() {
 function ButtonVariants() {
   const { pending, note, setNote, save } = usePendingSave();
   return (
-    <Y.Stack gap={16}>
-      <Y.Stack gap={8}>
-        <Y.Text variant="help">Emphasis</Y.Text>
+    <SpecimenMatrix>
+      <MatrixRow label="Emphasis">
         <Y.ButtonGroup label="Button emphasis">
           <Y.Button pending={pending} onClick={save}>
             {samples.button.label}
@@ -186,9 +181,8 @@ function ButtonVariants() {
             Discard
           </Y.Button>
         </Y.ButtonGroup>
-      </Y.Stack>
-      <Y.Stack gap={8}>
-        <Y.Text variant="help">Size</Y.Text>
+      </MatrixRow>
+      <MatrixRow label="Size">
         <Y.ButtonGroup label="Button sizes">
           {controlSizes.map((size) => {
             const label = capitalize(size);
@@ -204,9 +198,8 @@ function ButtonVariants() {
             );
           })}
         </Y.ButtonGroup>
-      </Y.Stack>
-      <Y.Stack gap={8}>
-        <Y.Text variant="help">Shape</Y.Text>
+      </MatrixRow>
+      <MatrixRow label="Shape">
         <Y.ButtonGroup label="Button shapes">
           <Y.Button emphasis="soft" onClick={() => setNote("Draft opened.")}>
             Open draft
@@ -215,10 +208,9 @@ function ButtonVariants() {
             Keep draft
           </Y.Button>
         </Y.ButtonGroup>
-      </Y.Stack>
+      </MatrixRow>
 
-      <Y.Stack gap={8}>
-        <Y.Text variant="help">Tone</Y.Text>
+      <MatrixRow label="Tone">
         <Y.ButtonGroup label="Button tones">
           <Y.Button tone="brand" onClick={() => setNote("Invitation sent.")}>
             Invite member
@@ -230,9 +222,8 @@ function ButtonVariants() {
             Revoke
           </Y.Button>
         </Y.ButtonGroup>
-      </Y.Stack>
-      <Y.Stack gap={8}>
-        <Y.Text variant="help">Disabled</Y.Text>
+      </MatrixRow>
+      <MatrixRow label="Disabled">
         <Y.ButtonGroup label="Disabled actions">
           <Y.Button disabled>Save view</Y.Button>
           <Y.Button emphasis="soft" disabled>
@@ -242,16 +233,16 @@ function ButtonVariants() {
             Discard
           </Y.Button>
         </Y.ButtonGroup>
-      </Y.Stack>
+      </MatrixRow>
       <SampleStatus note={note} />
-    </Y.Stack>
+    </SpecimenMatrix>
   );
 }
 
 function ButtonGroupExample() {
   const { pending, note, setNote, save } = usePendingSave();
   return (
-    <Y.Stack gap={10}>
+    <Y.Stack>
       <SpecimenMatrix>
         <MatrixRow label="Decision">
           <Y.ButtonGroup label="Review actions">
@@ -283,9 +274,9 @@ function IconButtonExample({ variation }: { variation: boolean }) {
   const [count, setCount] = useState(1);
   const [note, setNote] = useState("");
   return (
-    <Y.Stack gap={12}>
+    <Y.Stack gap={8}>
       {variation ? (
-        <Y.Inline gap={24}>
+        <Y.Inline gap={12}>
           {controlSizes.map((size) => (
             <Y.Stack key={size} gap={6} align="center">
               <Y.Text variant="help">{capitalize(size)}</Y.Text>
@@ -358,7 +349,7 @@ function TextFieldExample({ id, variation }: { id: string; variation: boolean })
 
   if (id === "text-field" && variation) {
     return (
-      <Y.Stack gap={12}>
+      <Y.Stack gap={8}>
         {controlSizes.map((size) => (
           <Y.TextField
             key={size}
@@ -420,7 +411,7 @@ function SearchFilterExample({ id, variation }: { id: string; variation: boolean
 
   if (id === "search-field" && variation) {
     return (
-      <Y.Stack gap={12}>
+      <Y.Stack gap={8}>
         {controlSizes.map((size) => (
           <Y.SearchField
             key={size}
@@ -461,7 +452,7 @@ function SelectExample({ variation }: { variation: boolean }) {
   const [choice, setChoice] = useState("sourdough");
   if (variation) {
     return (
-      <Y.Stack gap={12}>
+      <Y.Stack gap={8}>
         {controlSizes.map((size) => (
           <Y.Select
             key={size}
@@ -500,7 +491,7 @@ function CheckboxExample({ variation }: { variation: boolean }) {
   const [active, setActive] = useState(true);
   if (variation) {
     return (
-      <Y.Stack gap={8}>
+      <Y.Stack>
         <form aria-label="Checkbox form">
           <Y.Checkbox label="Include notes" name="notes" value="include" defaultChecked />
         </form>
@@ -540,14 +531,14 @@ function SwitchExample({ variation }: { variation: boolean }) {
   );
   if (variation) {
     return (
-      <Y.Stack gap={8}>
+      <Y.Stack>
         {dates}
         <Y.Switch label="Inset presentation" presentation="inset" defaultChecked />
       </Y.Stack>
     );
   }
   return (
-    <Y.Stack gap={10}>
+    <Y.Stack>
       <SpecimenMatrix>
         <MatrixRow label="Interactive" stack>
           {dates}
@@ -566,7 +557,7 @@ function SwitchExample({ variation }: { variation: boolean }) {
 function ActionMenuExample({ variation }: { variation: boolean }) {
   const [note, setNote] = useState("");
   return (
-    <Y.Stack gap={10}>
+    <Y.Stack>
       {variation ? (
         <Y.ActionMenu
           label={samples.menu.label}
@@ -692,7 +683,7 @@ function BadgeExample({ variation }: { variation: boolean }) {
 function DataTableExample() {
   const [note, setNote] = useState("");
   return (
-    <Y.Stack gap={10}>
+    <Y.Stack>
       <SpecimenMatrix>
         <MatrixRow label="Sortable" stack>
           <SampleReadingsTable />
@@ -717,7 +708,7 @@ function DataTableExample() {
                 id: "maya",
                 cells: {
                   member: (
-                    <Y.Inline gap={8}>
+                    <Y.Inline>
                       <Y.Avatar label="Maya Chen" size={28} />
                       <Y.Text>Maya Chen</Y.Text>
                     </Y.Inline>
@@ -731,7 +722,7 @@ function DataTableExample() {
                 id: "jules",
                 cells: {
                   member: (
-                    <Y.Inline gap={8}>
+                    <Y.Inline>
                       <Y.Avatar label="Jules Reed" size={28} />
                       <Y.Text>Jules Reed</Y.Text>
                     </Y.Inline>
@@ -863,7 +854,7 @@ function FoundationExample({ id, variation }: { id: string; variation: boolean }
       );
     case "icon":
       return (
-        <Y.Inline gap={16}>
+        <Y.Inline gap={12}>
           {(["search", "check", "down", "arrow", "clock"] as const).map((n) => (
             <Y.Icon key={n} name={n} label={n} />
           ))}
@@ -874,7 +865,7 @@ function FoundationExample({ id, variation }: { id: string; variation: boolean }
     case "grid": {
       const Layout = id === "stack" ? Y.Stack : id === "inline" ? Y.Inline : Y.Grid;
       return (
-        <Layout gap={variation ? 16 : 8}>
+        <Layout gap={variation ? 12 : undefined}>
           {projects.map((p) => (
             <Y.Inline key={p.id}>
               {mark(p.id)}
@@ -1030,7 +1021,7 @@ function FeedbackExample({ id, variation }: { id: string; variation: boolean }) 
       return <ProgressExample />;
     case "toast":
       return (
-        <Y.Stack gap={10}>
+        <Y.Stack>
           <Y.Inline>
             <Y.Button emphasis="soft" onClick={() => setOpen(true)}>
               Save view
@@ -1113,7 +1104,7 @@ function AgentConversationExample({ id, variation }: { id: string; variation: bo
   switch (id) {
     case "project-mark":
       return (
-        <Y.Inline gap={16}>
+        <Y.Inline gap={12}>
           {[...projects, { id: "coffee" as const, label: "Coffee" }].map((p) => (
             <Y.ProjectMark key={p.id} project={p.id} label={p.label} size={40} />
           ))}

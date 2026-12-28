@@ -19,7 +19,7 @@ export function GuidePage({
 }) {
   return (
     <main className="guide-editorial" id={id}>
-      <Grid className="guide-editorial-layout" data-chapters={!!chapters} gap={32}>
+      <Grid className="guide-editorial-layout" data-chapters={!!chapters}>
         <PageHeader
           className="guide-editorial-intro"
           title={title}
@@ -40,7 +40,7 @@ export function GuidePage({
             </Stack>
           </aside>
         )}
-        <Stack className="guide-editorial-sections" gap={32}>
+        <Stack className="guide-editorial-sections" gap={16}>
           {children}
         </Stack>
       </Grid>
@@ -59,7 +59,7 @@ export function GuideSection({
 }) {
   return (
     <section className="guide-section" id={id} aria-labelledby={`${id}-title`}>
-      <Stack gap={16}>
+      <Stack gap={8}>
         <Heading id={`${id}-title`}>{title}</Heading>
         {children}
       </Stack>
@@ -68,9 +68,5 @@ export function GuideSection({
 }
 
 export function GuideGrid({ children, split = false }: { children: ReactNode; split?: boolean }) {
-  return (
-    <Grid className={split ? "guide-grid guide-split" : "guide-grid"} gap={16}>
-      {children}
-    </Grid>
-  );
+  return <Grid className={split ? "guide-grid guide-split" : "guide-grid"}>{children}</Grid>;
 }

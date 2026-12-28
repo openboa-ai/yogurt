@@ -52,6 +52,7 @@
   }
 
   .yg-agent-row-copy {
+    container: agent-copy / inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     flex: 1;
@@ -72,17 +73,15 @@
     align-items: baseline;
     gap: 0 var(--boa-space-4);
   }
-  .yg-agent-row-heading { justify-content: space-between; flex-wrap: nowrap; }
-  .yg-agent-row-signals { flex: none; column-gap: var(--boa-space-4); white-space: nowrap; }
+  .yg-agent-row-heading { justify-content: space-between; flex-wrap: wrap; }
+  .yg-agent-row-signals { flex-wrap: wrap; column-gap: var(--boa-space-4); overflow-wrap: break-word; }
 
   .yg-agent-row-name {
     min-inline-size: 0;
     font: var(--yg-font-action);
     font-weight: 560;
     letter-spacing: var(--yg-tracking-action);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: break-word;
   }
 
   .yg-agent-row-state,
@@ -117,12 +116,18 @@
   }
 
   .yg-agent-row-time {
-    flex: none;
-    max-inline-size: 50%;
-    overflow: hidden;
-    text-overflow: ellipsis;
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+    overflow-wrap: break-word;
+  }
+
+  @container agent-copy (width < 22rem) {
+    .yg-agent-row-context { flex-wrap: wrap; row-gap: 0; }
+    .yg-agent-row-context > .yg-agent-row-sep { display: none; }
+    .yg-agent-row-preview {
+      flex-basis: 100%;
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
   }
 
   .yg-agent-workspace,

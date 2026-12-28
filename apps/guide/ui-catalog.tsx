@@ -285,18 +285,18 @@ function CatalogGuidanceSection({
 }) {
   return (
     <section className="catalog-guidance" aria-label="Component guidance">
-      <Stack gap={8}>
+      <Stack gap={4}>
         <Heading level={2}>When to use</Heading>
         <Text>{guidance.useWhen}</Text>
         <Text variant="help">{guidance.avoid}</Text>
       </Stack>
-      <Stack gap={8}>
+      <Stack gap={4}>
         <Heading level={2}>Check in your product</Heading>
         <Text>{guidance.check}</Text>
         <Text variant="help">{guidance.verify.join(" · ")}</Text>
       </Stack>
       {guidance.combineWith.length > 0 && (
-        <Inline className="catalog-guidance-links" gap={8}>
+        <Inline className="catalog-guidance-links">
           <Text variant="help">Works with</Text>
           {guidance.combineWith.map((companion) => {
             const component = byId.get(companion);
@@ -373,12 +373,12 @@ function CatalogDeprecationNotice({
   return (
     <div className="catalog-deprecation">
       <Notice tone="warning" title="Deprecated compatibility entry">
-        <Stack gap={8}>
+        <Stack>
           <Text variant="help">
             Existing integrations can keep this component. For new work, use one of these
             replacements.
           </Text>
-          <Inline className="catalog-guidance-links" gap={8}>
+          <Inline className="catalog-guidance-links">
             {replacedBy.map((targetId) => {
               const replacement = byId.get(targetId);
               return (
@@ -433,72 +433,76 @@ function CatalogEntryDetail({
   const replacedBy = deprecationReplacements(entry);
   return (
     <>
-      <PageHeader
-        className="catalog-intro"
-        title={entry.name}
-        detail={entry.description}
-        eyebrow={entry.family}
-        action={replacedBy ? <Badge tone="warning">Deprecated</Badge> : undefined}
-      />
-      {replacedBy && <CatalogDeprecationNotice replacedBy={replacedBy} onGo={onGo} />}
-      <Inline className="preview-tools">
-        <Heading level={2}>Preview</Heading>
-        <Button emphasis="soft" size="compact" aria-expanded={showCode} onClick={onToggleCode}>
-          Use in a project
-          <Icon name={showCode ? "down" : "next"} />
-        </Button>
-      </Inline>
-      {showCode && (
-        <Stack className="install-code" gap={12}>
-          <Text variant="help">
-            {"tier" in entry
-              ? "Load the stylesheet once at the app root. Mount the component inside Yogurt."
-              : "Add the editable block to your project."}
-          </Text>
-          <CodeBlock
-            language={entry.family === "Blocks" ? "Shell" : "TypeScript"}
-            code={installSnippet(entry, activePreview)}
+      <div className="catalog-reference" data-layout={previewLayout(entry)}>
+        <div className="catalog-example">
+          <PageHeader
+            className="catalog-intro"
+            title={entry.name}
+            detail={entry.description}
+            eyebrow={entry.family}
+            action={replacedBy ? <Badge tone="warning">Deprecated</Badge> : undefined}
           />
-          {motion
-            .filter((item) => item.id === id)
-            .map((item) => (
-              <Text variant="help" key={item.id}>
-                <strong>{item.role}</strong> · {item.treatment}
+          {replacedBy && <CatalogDeprecationNotice replacedBy={replacedBy} onGo={onGo} />}
+          <Inline className="preview-tools">
+            <Heading level={2}>Preview</Heading>
+            <Button emphasis="soft" size="compact" aria-expanded={showCode} onClick={onToggleCode}>
+              Use in a project
+              <Icon name={showCode ? "down" : "next"} />
+            </Button>
+          </Inline>
+          {showCode && (
+            <Stack className="install-code">
+              <Text variant="help">
+                {"tier" in entry
+                  ? "Load the stylesheet once at the app root. Mount the component inside Yogurt."
+                  : "Add the editable block to your project."}
               </Text>
-            ))}
-        </Stack>
-      )}
+              <CodeBlock
+                language={entry.family === "Blocks" ? "Shell" : "TypeScript"}
+                code={installSnippet(entry, activePreview)}
+              />
+              {motion
+                .filter((item) => item.id === id)
+                .map((item) => (
+                  <Text variant="help" key={item.id}>
+                    <strong>{item.role}</strong> · {item.treatment}
+                  </Text>
+                ))}
+            </Stack>
+          )}
 
-      {previewChoices && (
-        <Inline className="preview-variant-links" gap={8}>
-          <Link
-            className="guide-chip-link"
-            href={sectionHref("components", id)}
-            aria-current={!activePreview ? "page" : undefined}
-          >
-            Default
-          </Link>
-          {previewChoices.map((key) => (
-            <Link
-              key={key}
-              className="guide-chip-link"
-              href={`${sectionHref("components", id)}?preview=${key}`}
-              aria-current={activePreview === key ? "page" : undefined}
-            >
-              {previewName(key)}
-            </Link>
-          ))}
-        </Inline>
-      )}
-      <SpecimenStage
-        id={id}
-        entry={entry}
-        appearance={appearance}
-        inlinePreview={inlinePreview}
-        activePreview={activePreview}
-        motionPreview={motionPreview}
-      />
-      {guidance && <CatalogGuidanceSection guidance={guidance} onGo={onGo} />}
+          {previewChoices && (
+            <Inline className="preview-variant-links">
+              <Link
+                className="guide-chip-link"
+                href={sectionHref("components", id)}
+                aria-current={!activePreview ? "page" : undefined}
+              >
+                Default
+              </Link>
+              {previewChoices.map((key) => (
+                <Link
+                  key={key}
+                  className="guide-chip-link"
+                  href={`${sectionHref("components", id)}?preview=${key}`}
+                  aria-current={activePreview === key ? "page" : undefined}
+                >
+                  {previewName(key)}
+                </Link>
+              ))}
+            </Inline>
+          )}
+          <SpecimenStage
+            id={id}
+            entry={entry}
+            appearance={appearance}
+            inlinePreview={inlinePreview}
+            activePreview={activePreview}
+            motionPreview={motionPreview}
+          />
+        </div>
+        {guidance && <CatalogGuidanceSection guidance={guidance} onGo={onGo} />}
+      </div>
       {variants.has(id) && (
         <section className="variation">
           <Heading>Variations</Heading>

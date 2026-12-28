@@ -120,7 +120,7 @@ function WorkNote({
         />
       )}
       <div hidden={editing}>
-        <Stack gap={8}>
+        <Stack>
           <Text variant="meta">{field}</Text>
           <CausalShutter triggerKey={observed.revision}>
             <Text>{observed.value}</Text>
@@ -236,7 +236,7 @@ export function AgentWorkspaceExample({ id }: { id: string }) {
   const leadAgent = agents[0];
   if (id === "agent-row" && leadAgent) {
     return (
-      <Stack gap={12}>
+      <Stack gap={8}>
         <AgentRow agent={leadAgent} current={selected} onSelect={() => setSelected(true)} />
         {selected && <Status>Kai selected</Status>}
       </Stack>
@@ -245,7 +245,7 @@ export function AgentWorkspaceExample({ id }: { id: string }) {
 
   if (id === "runtime-panel" && leadAgent) {
     return (
-      <Stack gap={12}>
+      <Stack gap={8}>
         {renderComputer(leadAgent)}
         {runtime.kai !== "offline" && (
           <Button emphasis="quiet" onClick={() => setRuntimeFor("kai", "offline")}>
@@ -263,7 +263,7 @@ export function AgentWorkspaceExample({ id }: { id: string }) {
       onSelectAgent={setCurrentId}
       onShowOverview={() => setCurrentId(undefined)}
       overview={
-        <Stack gap={16}>
+        <Stack gap={12}>
           <AgentMesh
             variant="pulse"
             label="Release review"
@@ -305,7 +305,7 @@ export function AgentWorkspaceExample({ id }: { id: string }) {
       }
       renderRuntime={renderComputer}
       renderWork={(agent) => (
-        <Stack gap={12}>
+        <Stack gap={8}>
           <WorkEvent
             event={{
               ...(agent.id === kai.id ? releaseReview : handoff),

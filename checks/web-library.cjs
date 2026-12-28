@@ -1,4 +1,5 @@
 const { chromium } = require("playwright-core");
+const { checkReflow } = require("./lib/component-reflow.cjs");
 const assert = require("node:assert/strict"),
   path = require("node:path"),
   { pathToFileURL } = require("node:url");
@@ -316,6 +317,7 @@ const catalog = [...require("../catalog/components.json"), ...require("../catalo
       JSON.stringify({ browser: browser.version(), renders, failures, checks: ink }, null, 2),
     );
     assert.deepEqual(failures, []);
+    await checkReflow(browser, url, catalog);
   } finally {
     await browser.close();
   }

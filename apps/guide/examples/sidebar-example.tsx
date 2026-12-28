@@ -96,7 +96,7 @@ function WorkEditor({
           onSave({ owner, title: title.trim(), detail: detail.trim() });
         }}
       >
-        <Stack gap={12}>
+        <Stack gap={8}>
           <TextField
             label={agent ? "Task title" : "View name"}
             value={title}
@@ -162,7 +162,7 @@ function SidebarNavigation({
   ) : (
     <>
       <SidebarHeader compact={<ProjectMark project="yogurt" size={24} label="" />}>
-        <Inline gap={8}>
+        <Inline>
           <ProjectMark project="yogurt" size={24} label="" />
           <Heading level={3}>Yogurt</Heading>
         </Inline>
@@ -223,7 +223,7 @@ export function SidebarExample({ id }: { id: string }) {
     (selected === "queue" ? "Review queue" : "Overview");
 
   return (
-    <Stack gap={12}>
+    <Stack gap={8}>
       {id === "sidebar-layout" && (
         <SegmentedControl
           label="Sidebar position"
@@ -250,8 +250,8 @@ export function SidebarExample({ id }: { id: string }) {
           />
         }
       >
-        <Stack gap={16} className="sidebar-sample-main">
-          <Inline gap={8}>
+        <Stack className="sidebar-sample-main">
+          <Inline>
             <SidebarTrigger />
             <Breadcrumb
               items={[

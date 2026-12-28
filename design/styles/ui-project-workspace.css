@@ -69,7 +69,8 @@
   .yg-workspace-row-copy {
     flex: 1;
     display: grid;
-    gap: var(--boa-space-2);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--yg-gap-tight);
     min-inline-size: 0;
     overflow-wrap: break-word;
   }

@@ -115,9 +115,9 @@ function KineticGlyphExample() {
   const [selected, setSelected] = useState<Y.KineticGlyphVariant>("asterisk");
   const [locked, setLocked] = useState(false);
   return (
-    <Y.Stack gap={16}>
-      <Y.Inline justify="between" align="center" gap={12}>
-        <Y.Inline gap={10} align="center">
+    <Y.Stack gap={12}>
+      <Y.Inline justify="between" align="center" gap={8}>
+        <Y.Inline align="center">
           <Y.KineticGlyph
             variant={selected}
             active={locked}
@@ -159,7 +159,7 @@ function CausalShutterExample() {
   const [ditherKey, setDitherKey] = useState(0);
   const [commits, setCommits] = useState(0);
   return (
-    <Y.Stack gap={12}>
+    <Y.Stack gap={8}>
       <Y.Stack gap={6}>
         <HoldButton
           variant="bayer"
@@ -173,7 +173,7 @@ function CausalShutterExample() {
             setCommits((prev) => prev + 1);
           }}
         />
-        <Y.Inline justify="between" align="center" gap={8}>
+        <Y.Inline justify="between" align="center">
           <Y.Text variant="meta">causal 4×4 bayer fill on press · * folds to = on receipt</Y.Text>
           <Y.CausalShutter mode="optical" triggerKey={commits}>
             <Y.Text variant="meta">REV #{48 + commits}</Y.Text>
@@ -182,7 +182,7 @@ function CausalShutterExample() {
       </Y.Stack>
       <Y.Divider />
       <Y.CausalShutter mode="optical" triggerKey={opticalKey}>
-        <Y.Inline justify="between" align="center" gap={12}>
+        <Y.Inline justify="between" align="center" gap={8}>
           <Y.Text variant="help">A diagonal sweep reveals the next record.</Y.Text>
           <Y.Button
             size="compact"
@@ -194,7 +194,7 @@ function CausalShutterExample() {
         </Y.Inline>
       </Y.CausalShutter>
       <Y.CausalShutter mode="dither" triggerKey={ditherKey}>
-        <Y.Inline justify="between" align="center" gap={12}>
+        <Y.Inline justify="between" align="center" gap={8}>
           <Y.Text variant="help">A fine halftone reveals the next surface.</Y.Text>
           <Y.Button size="compact" emphasis="soft" onClick={() => setDitherKey((prev) => prev + 1)}>
             Bayer wipe
@@ -209,7 +209,7 @@ function BinaryGateExample() {
   const [guard, setGuard] = useState(true);
   const [verify, setVerify] = useState(false);
   return (
-    <Y.Inline gap={20} align="center">
+    <Y.Inline gap={12} align="center">
       <Y.BinaryGate label="Guard" checked={guard} onCheckedChange={setGuard} />
       <Y.BinaryGate label="Verify" checked={verify} onCheckedChange={setVerify} />
       <Y.BinaryGate label="Locked" checked={false} onCheckedChange={() => undefined} disabled />
@@ -220,7 +220,7 @@ function BinaryGateExample() {
 function CoordinateRailExample() {
   const [plane, setPlane] = useState("gated");
   return (
-    <Y.Stack gap={10}>
+    <Y.Stack>
       <Y.CoordinateRail
         label="Execution plane mode"
         value={plane}
@@ -239,7 +239,7 @@ function VernierAndGuardbandExample() {
   const [ceiling, setCeiling] = useState(4.4);
   const [staleness, setStaleness] = useState(14);
   return (
-    <Y.Stack gap={16}>
+    <Y.Stack gap={12}>
       <Y.CalibratedVernier
         label="Execution ceiling *"
         value={ceiling}
@@ -267,7 +267,7 @@ function VernierAndGuardbandExample() {
 function GuardbandExample() {
   const [staleness, setStaleness] = useState(14);
   return (
-    <Y.Stack gap={16}>
+    <Y.Stack gap={12}>
       <Y.GuardbandTray
         label="Quote staleness"
         detail="10m max"
@@ -296,7 +296,7 @@ function FreeCultureExample() {
   const [ceiling, setCeiling] = useState(4.4);
   const [gaze, setGaze] = useState<number | null>(null);
   return (
-    <Y.Stack gap={12}>
+    <Y.Stack gap={8}>
       <Y.CoordinateRail
         label="Culture presence state"
         value={presence}
@@ -372,7 +372,7 @@ function LedgerExample() {
 function HonestRealityExample() {
   const [retries, setRetries] = useState(0);
   return (
-    <Y.Stack gap={12}>
+    <Y.Stack gap={8}>
       <HonestRealityTray
         title="Quote feed unavailable"
         reason="Order dispatch remains held closed. Missing data is never coerced to 0."
@@ -413,8 +413,8 @@ export function AtelierSheetShowcase() {
           <span>01 / COMMITMENT ACTUATOR</span>
           <span>ONE PRIMARY {BRAND_ORANGE}</span>
         </header>
-        <Y.Stack gap={16}>
-          <Y.Inline gap={8} align="center">
+        <Y.Stack gap={12}>
+          <Y.Inline align="center">
             <Y.Button emphasis="filled" tone="brand">
               Commit ceiling
             </Y.Button>
@@ -436,8 +436,8 @@ export function AtelierSheetShowcase() {
           <span>02 / BINARY GATES &amp; COORDINATE RAIL</span>
           <span>[ 0 | 1 ] · 4PX SIGNAL</span>
         </header>
-        <Y.Stack gap={16}>
-          <Y.Inline gap={20} align="center">
+        <Y.Stack gap={12}>
+          <Y.Inline gap={12} align="center">
             <Y.BinaryGate label="Guard" checked={guard} onCheckedChange={setGuard} />
             <Y.BinaryGate label="Verify" checked={verify} onCheckedChange={setVerify} />
             <Y.BinaryGate
@@ -447,7 +447,7 @@ export function AtelierSheetShowcase() {
               disabled
             />
           </Y.Inline>
-          <Y.Stack gap={8}>
+          <Y.Stack>
             <Y.CoordinateRail
               label="Execution plane"
               value={plane}
@@ -467,7 +467,7 @@ export function AtelierSheetShowcase() {
           <span>03 / VERNIER &amp; GUARDBAND</span>
           <span>MONO SCALE · 1 NEEDLE</span>
         </header>
-        <Y.Stack gap={16}>
+        <Y.Stack gap={12}>
           <Y.CalibratedVernier
             label="Execution ceiling *"
             value={ceiling}
@@ -505,7 +505,7 @@ export function AtelierSheetShowcase() {
           <span>05 / HONEST REALITY</span>
           <span>ZERO BORDER · 5×5 MATRIX</span>
         </header>
-        <Y.Stack gap={12}>
+        <Y.Stack gap={8}>
           <Y.CausalShutter mode="optical" triggerKey={retries}>
             <HonestRealityTray
               title="Quote feed unavailable"
@@ -528,7 +528,7 @@ export function AtelierSheetShowcase() {
           <span>06 / LIVING CULTURES</span>
           <span>6 UNNAMED · FREE TRAY</span>
         </header>
-        <Y.Stack gap={12}>
+        <Y.Stack gap={8}>
           <Y.CoordinateRail
             label="Sheet culture presence"
             value={presence}

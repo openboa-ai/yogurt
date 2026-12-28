@@ -28,6 +28,7 @@
     flex: 1 1 14rem;
     min-width: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--yg-gap-control);
     overflow-wrap: break-word;
@@ -71,13 +72,14 @@
   }
 
   .yg-operations-toolbar > .yg-section-line {
-    flex: 0 0 auto;
-    gap: var(--boa-space-8);
+    flex: 0 1 auto;
+    max-inline-size: 100%;
+    gap: var(--yg-gap-inline);
   }
 
   .yg-operations-toolbar > .yg-filter {
     flex: 1 1 12rem;
-    max-inline-size: 20rem;
+    max-inline-size: min(100%, 20rem);
   }
   .yg-operations-toolbar input:placeholder-shown { text-overflow: ellipsis; }
 
@@ -100,6 +102,7 @@
   }
 
   .yg-operations-actions {
+    max-inline-size: 100%;
     margin-inline-start: auto;
     align-self: center;
   }
@@ -206,6 +209,9 @@
     min-block-size: var(--boa-space-24);
     overflow-wrap: break-word;
   }
+  .yg-work-event[data-variant="log"] > .yg-operations-actions {
+    flex: none;
+  }
   .yg-work-event[data-variant="log"] .yg-work-event-content {
     align-items: center;
     gap: var(--boa-space-2) var(--boa-space-8);
@@ -221,7 +227,10 @@
     color: var(--yg-text);
   }
   @container work-event (width >= 23rem) {
-    .yg-work-event[data-variant="log"] .yg-work-event-content {
+    .yg-work-event[data-variant="log"] > .yg-operations-actions {
+    flex: none;
+  }
+  .yg-work-event[data-variant="log"] .yg-work-event-content {
       grid-template-columns: minmax(0, 5rem) minmax(0, 1fr);
     }
     .yg-work-event[data-variant="log"] .yg-work-event-content:has(time, .yg-work-reference) {

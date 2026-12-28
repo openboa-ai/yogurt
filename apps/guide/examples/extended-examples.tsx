@@ -82,7 +82,7 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
     case "card":
       if (variation) {
         return (
-          <Y.Stack gap={12}>
+          <Y.Stack gap={8}>
             {(["compact", "regular", "spacious"] as const).map((density) => (
               <Y.Card
                 key={density}
@@ -284,7 +284,7 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
       );
     case "accordion":
       return (
-        <Y.Stack gap={12}>
+        <Y.Stack gap={8}>
           <Y.Accordion
             label="Project details"
             items={[
@@ -325,7 +325,7 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
       );
     case "navbar":
       return (
-        <Y.Stack gap={24}>
+        <Y.Stack gap={12}>
           <Y.Navbar
             variant="sections"
             label="Workspace sections"
@@ -342,7 +342,7 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
       return <Y.Calendar label="Review date" value={date} onValueChange={setDate} />;
     case "copy-button":
       return (
-        <Y.Inline gap={12}>
+        <Y.Inline gap={8}>
           <Y.Text mono>npm install @openboa/yogurt</Y.Text>
           <Y.CopyButton value="npm install @openboa/yogurt" />
         </Y.Inline>
@@ -396,7 +396,7 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
       );
     case "metric-card":
       return (
-        <Y.Grid gap={12}>
+        <Y.Grid gap={8}>
           <Y.MetricCard
             label="Net balance"
             value={142850.5}
@@ -416,7 +416,7 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
       );
     case "tree":
       return (
-        <Y.Stack gap={8}>
+        <Y.Stack>
           <Y.Tree
             label="Workspace files"
             value={treeId}
@@ -450,7 +450,7 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
       );
     case "command":
       return (
-        <Y.Stack gap={8}>
+        <Y.Stack>
           <Y.Command
             label="Run workspace command"
             items={[
@@ -507,7 +507,7 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
       );
     case "hold-button":
       return (
-        <Y.Stack gap={12}>
+        <Y.Stack gap={8}>
           <Y.HoldButton
             variant="bayer"
             tone="brand"

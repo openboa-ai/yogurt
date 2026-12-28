@@ -253,7 +253,7 @@ function WorkOverview({
             if (!open) setInspect(null);
           }}
         >
-          <Y.Stack gap={12}>
+          <Y.Stack gap={8}>
             <Y.Text variant="help">
               {inspected.actor.name} · {inspected.title}
             </Y.Text>
@@ -339,7 +339,7 @@ function StudioSearch({
         if (!open) close();
       }}
     >
-      <Y.Stack gap={12}>
+      <Y.Stack gap={8}>
         <Y.SearchField
           label="Search agents, files, views and routines"
           value={query}
@@ -595,7 +595,7 @@ function WorkspaceModals({
       <Y.Dialog title="New agent" open={createOpen} onOpenChange={onCreateOpenChange}>
         {createOpen && (
           <form onSubmit={onCreateAgent}>
-            <Y.Stack gap={12}>
+            <Y.Stack gap={8}>
               <Y.TextField label="Name" name="name" required />
               <Y.Button type="submit" tone="brand">
                 Create agent
@@ -617,7 +617,7 @@ function WorkspaceModals({
               }
             }}
           >
-            <Y.Stack gap={12}>
+            <Y.Stack gap={8}>
               <Y.TextField label="Workspace name" name="name" required />
               <Y.Button type="submit" tone="brand">
                 Add workspace
@@ -634,7 +634,7 @@ function WorkspaceModals({
           if (!open) onCloseConfirm();
         }}
       >
-        <Y.Stack gap={12}>
+        <Y.Stack gap={8}>
           <Y.Text>
             {restart
               ? "This resets decisions, drafts, files, and views back to the initial sample state."
@@ -867,14 +867,8 @@ function StudioWorkspaceSession({
         navigation={
           <>
             <Y.SidebarHeader>
-              <Y.Inline
-                justify="between"
-                align="center"
-                gap={8}
-                wrap={false}
-                className="studio-brand-bar"
-              >
-                <Y.Inline gap={8} align="center" wrap={false}>
+              <Y.Inline justify="between" align="center" wrap={false} className="studio-brand-bar">
+                <Y.Inline align="center" wrap={false}>
                   <Y.ProjectMark project="sourdough" size={26} label="" />
                   <Y.Text className="studio-brand-title">
                     <Y.CausalShutter triggerKey={server}>
@@ -934,7 +928,7 @@ function StudioWorkspaceSession({
               </Y.SidebarGroup>
             </Y.SidebarContent>
             <Y.SidebarFooter>
-              <Y.Inline justify="between" align="center" gap={8} className="studio-rail-footer">
+              <Y.Inline justify="between" align="center" className="studio-rail-footer">
                 <Y.Text className="studio-rail-user">{displayName}</Y.Text>
                 <Y.Text variant="meta">Sample</Y.Text>
               </Y.Inline>

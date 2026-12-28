@@ -83,10 +83,10 @@ function extensionActionLabel(isEnabled: boolean, providers: boolean, tab: strin
 
 function AccessSummary({ items }: { items: CatalogItem[] }) {
   return (
-    <Y.Stack gap={12} className="studio-panel">
+    <Y.Stack gap={8} className="studio-panel">
       <Y.Heading level={4}>Workspace access</Y.Heading>
       <Y.CausalShutter triggerKey={items.map((item) => item.id).join(" ")}>
-        <Y.Stack gap={8} aria-live="polite" aria-atomic="true">
+        <Y.Stack aria-live="polite" aria-atomic="true">
           {items.map((item) => (
             <Y.Inline key={item.id} gap={6} align="center" wrap={false}>
               <Y.KineticGlyph variant="plus" size={12} />
@@ -118,7 +118,7 @@ export function Connections({ providers = false }: { providers?: boolean }) {
   );
   const find = providers ? "Find a provider" : "Find extensions";
   return (
-    <Y.Stack gap={16}>
+    <Y.Stack gap={12}>
       <Y.Inline align="center" className="studio-split">
         <Y.Heading className="studio-heading" level={3}>
           {providers ? "Model access" : "Workspace extensions"}
@@ -136,7 +136,7 @@ export function Connections({ providers = false }: { providers?: boolean }) {
         </Y.Button>
       </Y.Inline>
       <div className="studio-split-pane">
-        <Y.Stack gap={12}>
+        <Y.Stack gap={8}>
           <Y.Inline align="center" className="studio-split">
             {!providers && (
               <Y.SegmentedControl
@@ -198,7 +198,7 @@ export function Connections({ providers = false }: { providers?: boolean }) {
         }}
       >
         {selected && (
-          <Y.Stack gap={12}>
+          <Y.Stack gap={8}>
             <Y.Text>{selected.detail}</Y.Text>
             <Y.Text variant="help">
               {isConnected
@@ -267,7 +267,7 @@ export function Connections({ providers = false }: { providers?: boolean }) {
               setFilter("");
             }}
           >
-            <Y.Stack gap={12}>
+            <Y.Stack gap={8}>
               <Y.TextField
                 label="Name"
                 name="name"
@@ -441,7 +441,7 @@ export function Settings({
           />
         </div>
       </nav>
-      <Y.Stack gap={12} className="studio-settings-body">
+      <Y.Stack gap={8} className="studio-settings-body">
         <Y.CausalShutter triggerKey={current}>
           <Y.Heading className="studio-heading" level={3}>
             {current}
@@ -492,7 +492,7 @@ export function Settings({
           }
         >
           <Y.CausalShutter mode="dither" triggerKey={current}>
-            <Y.Stack gap={12}>
+            <Y.Stack gap={8}>
               {section?.detail && <Y.Text variant="help">{section.detail}</Y.Text>}
               {current === "Profile" && (
                 <Y.TextField
@@ -557,7 +557,7 @@ export function Help() {
   const [previewing, setPreviewing] = useState(false);
   return (
     <div className="studio-split-pane">
-      <Y.Stack gap={20}>
+      <Y.Stack gap={12}>
         <Y.Heading level={3} className="studio-heading">
           Working in Studio
         </Y.Heading>
@@ -608,12 +608,12 @@ export function Help() {
           if (draft.trim()) setPreviewing(true);
         }}
       >
-        <Y.Stack gap={12}>
+        <Y.Stack gap={8}>
           <Y.Heading level={3}>Feedback preview</Y.Heading>
           <Y.Text variant="help">Private to this sample session.</Y.Text>
           <Y.CausalShutter mode="dither" triggerKey={Number(previewing)}>
             {previewing ? (
-              <Y.Stack gap={12}>
+              <Y.Stack gap={8}>
                 <Y.Text className="studio-feedback-copy" as="p">
                   {draft.trim()}
                 </Y.Text>
@@ -632,7 +632,7 @@ export function Help() {
                 </Y.Inline>
               </Y.Stack>
             ) : (
-              <Y.Stack gap={12}>
+              <Y.Stack gap={8}>
                 <Y.Textarea
                   label="Feedback"
                   hiddenLabel

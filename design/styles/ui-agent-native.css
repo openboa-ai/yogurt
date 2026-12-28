@@ -41,12 +41,15 @@
   .yg-fleet-strip-trigger {
     display: inline-flex;
     align-items: center;
-    gap: var(--yg-gap-inline);
+    flex-wrap: wrap;
+    gap: var(--yg-gap-tight) var(--yg-gap-inline);
     min-block-size: var(--yg-item-height);
     max-inline-size: 100%;
-    padding: 0 var(--boa-space-12);
+    padding: var(--yg-gap-control) var(--yg-inset-regular);
+    text-align: start;
+    overflow-wrap: break-word;
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
-    border-radius: var(--boa-radius-round);
+    border-radius: var(--yg-radius-panel);
     background: var(--yg-z-raised);
     color: var(--yg-text);
     font: var(--yg-font-action);
@@ -79,14 +82,16 @@
   .yg-fleet-strip-trigger[aria-expanded="true"] .yg-island-chevron {
     rotate: 180deg;
   }
-  .yg-fleet-strip-label {
-    white-space: nowrap;
+  .yg-fleet-strip-label,
+  .yg-fleet-strip-summary,
+  .yg-fleet-strip-budget {
+    min-inline-size: 0;
+    max-inline-size: 100%;
   }
   .yg-fleet-strip-summary,
   .yg-fleet-strip-budget {
     color: var(--yg-muted);
     font: var(--yg-font-mono-xs);
-    white-space: nowrap;
   }
   .yg-fleet-strip-trigger[data-tone] .yg-fleet-strip-summary {
     color: currentColor;
@@ -145,6 +150,7 @@
   /* 3. ExecutionTimeline + ToolStep */
   .yg-execution-timeline {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-card);
@@ -155,6 +161,7 @@
   }
   .yg-execution-timeline-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--yg-gap-inline);
@@ -172,6 +179,7 @@
   }
   .yg-execution-timeline-list {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
     list-style: none;
     margin: 0;
@@ -180,6 +188,7 @@
   .yg-tool-step-static,
   .yg-tool-step-summary {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--yg-gap-inline);
     min-block-size: var(--yg-size-row);
@@ -215,8 +224,9 @@
     align-items: baseline;
     flex-wrap: wrap;
     gap: var(--boa-space-2) var(--boa-space-6);
-    flex: 1;
+    flex: 1 1 min(10rem, 100% - 16px - var(--yg-gap-inline));
     min-inline-size: 0;
+    overflow-wrap: break-word;
   }
   .yg-tool-step-title {
     font: var(--yg-font-compact);
@@ -231,7 +241,10 @@
     display: inline-flex;
     align-items: center;
     gap: var(--yg-gap-inline);
-    flex: none;
+    flex-wrap: wrap;
+    margin-inline-start: auto;
+    max-inline-size: 100%;
+    overflow-wrap: break-word;
   }
   .yg-tool-step-duration {
     color: var(--yg-text-subtle);
@@ -322,6 +335,8 @@
   /* 4. ContextScopeBar */
   .yg-context-scope-bar {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: break-word;
     gap: var(--yg-gap-inline);
     padding: var(--yg-gap-row) var(--yg-inset-row);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
@@ -331,6 +346,7 @@
   }
   .yg-context-scope-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
     gap: var(--yg-gap-inline);
@@ -340,6 +356,7 @@
     font: var(--yg-font-meta);
   }
   .yg-context-scope-weight {
+    min-inline-size: 0;
     color: var(--yg-muted);
     font: var(--yg-font-mono-xs);
     font-variant-numeric: tabular-nums;
@@ -365,7 +382,7 @@
     min-block-size: var(--yg-item-height);
     padding-inline: var(--yg-inset-regular) var(--yg-gap-tight);
     border: 0;
-    border-radius: var(--boa-radius-round);
+    border-radius: var(--yg-radius-panel);
     background: var(--yg-z-raised);
     color: var(--yg-text);
     font: var(--yg-font-compact);
@@ -377,6 +394,8 @@
   .yg-context-scope-trigger,
   .yg-context-scope-static {
     display: inline-flex;
+    flex-wrap: wrap;
+    text-align: start;
     min-inline-size: 0;
     align-items: center;
     gap: var(--boa-space-6);
@@ -559,12 +578,15 @@
   }
   .yg-receipt-id-row {
     display: inline-flex;
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+    overflow-wrap: break-word;
     align-items: center;
     gap: var(--boa-space-6);
   }
   .yg-receipt-facts {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
     gap: var(--yg-gap-row) var(--yg-gap-section);
     margin: 0;
     padding: var(--yg-gap-row) var(--yg-inset-panel);

@@ -43,6 +43,12 @@ The [UI bindings](../design/tokens/ui.json) supply the defaults. An explicit gap
 
 Check the narrowest supported window with enlarged text. The change, its consequence and the action should be readable together. If they separate, remove duplicate padding before moving the action or hiding content.
 
+### Fit the space the component receives
+
+A narrow inspector can sit in a wide window. Wrap actions and metadata in reading order using the available inline size. Use a named container when the structure must change. Measure the visible selection again after a resize. Keep the selected value, keyboard focus and unsaved input on the same item.
+
+Check the component in a 240 px panel, a 320 px panel at 200% text size and the full product. Inspect the long name, trailing action and recovery message. Only the content that needs two dimensions, such as a table or code sample, may scroll horizontally inside its own region. Keep the page and the surrounding actions in view.
+
 ## Actions and overlays
 
 | Situation | Composition rule |

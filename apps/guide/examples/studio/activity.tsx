@@ -51,7 +51,7 @@ function CompanyLog({
 
   return (
     <section className="studio-company-log" aria-label="Company log">
-      <Y.Inline justify="between" gap={8} align="center" className="studio-playback">
+      <Y.Inline justify="between" align="center" className="studio-playback">
         <Y.Heading level={4}>Company log</Y.Heading>
         {controls}
       </Y.Inline>
@@ -118,8 +118,8 @@ function CompanyLog({
             if (!open) setRecord(undefined);
           }}
         >
-          <Y.Stack gap={12}>
-            <Y.Inline gap={8} align="center">
+          <Y.Stack gap={8}>
+            <Y.Inline align="center">
               <Y.AgentAvatar seed={record.actor.id} size={36} label="" />
               <Y.Text>
                 {record.actor.name} · {record.actor.role}
@@ -157,8 +157,8 @@ function MemberWork({
         if (!open) close();
       }}
     >
-      <Y.Stack gap={16}>
-        <Y.Inline align="center" gap={12}>
+      <Y.Stack gap={12}>
+        <Y.Inline align="center" gap={8}>
           <Y.AgentAvatar
             seed={person.id}
             prop={person.prop}
@@ -174,7 +174,7 @@ function MemberWork({
           </Y.Stack>
         </Y.Inline>
         {related.length > 0 && (
-          <Y.Stack gap={8} role="log" aria-label="Related observations">
+          <Y.Stack role="log" aria-label="Related observations">
             {related.map((entry) => (
               <Y.WorkEvent
                 key={entry.id}
@@ -255,9 +255,9 @@ export function CompanyActivity({
   return (
     <>
       <div className="studio-company" data-playing={playing}>
-        <Y.Inline justify="between" align="center" gap={8}>
+        <Y.Inline justify="between" align="center">
           <Y.Heading level={3}>{nodes.length} agents</Y.Heading>
-          <Y.Inline gap={12} align="center">
+          <Y.Inline gap={8} align="center">
             <Y.Text variant="help">{active} working</Y.Text>
             <Y.Text variant="help">{edges.filter((edge) => edge.active).length} transfers</Y.Text>
           </Y.Inline>
@@ -290,7 +290,7 @@ export function CompanyActivity({
         frame={frame}
         assignments={assignments}
         controls={
-          <Y.Inline align="center" gap={12}>
+          <Y.Inline align="center" gap={8}>
             <Y.Inline align="center" gap={6}>
               <Y.Text variant="help">Sample replay</Y.Text>
               <Y.Button

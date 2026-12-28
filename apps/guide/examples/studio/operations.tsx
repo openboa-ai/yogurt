@@ -97,7 +97,7 @@ export function Tasks({
   const owner = queued ? undefined : agents.find((person) => person.name === task?.agent);
   const assigneeNames = [...new Set(agents.map((person) => person.name))];
   return (
-    <Y.Stack gap={16}>
+    <Y.Stack gap={12}>
       <Y.Inline className="studio-split">
         <Y.SegmentedControl
           label="Task status"
@@ -114,7 +114,7 @@ export function Tasks({
         </Y.Button>
       </Y.Inline>
       <div className="studio-split-pane">
-        <Y.Stack gap={8}>
+        <Y.Stack>
           <Y.Inline className="studio-split">
             <Y.Text variant="help">Sample workspace · {brief.date}</Y.Text>
             <Y.CausalShutter triggerKey={`${matches.length}/${tasks.length}`}>
@@ -147,7 +147,7 @@ export function Tasks({
           </Y.List>
         </Y.Stack>
         {task && (
-          <Y.Stack gap={16} className="studio-panel">
+          <Y.Stack gap={12} className="studio-panel">
             <Y.CausalShutter triggerKey={`${task.agent} ${task.source}`}>
               <Y.Inline className="studio-split">
                 <Y.Inline gap={6}>
@@ -160,7 +160,7 @@ export function Tasks({
               </Y.Inline>
             </Y.CausalShutter>
             <Y.CausalShutter triggerKey={task.id}>
-              <Y.Stack gap={8}>
+              <Y.Stack>
                 <Y.Heading className="studio-heading" level={3}>
                   {task.title}
                 </Y.Heading>
@@ -223,7 +223,7 @@ export function Tasks({
               setCreate(false);
             }}
           >
-            <Y.Stack gap={12}>
+            <Y.Stack gap={8}>
               <Y.TextField label="Task" name="title" required />
               <Y.Select
                 label="Assign to"
@@ -321,7 +321,7 @@ export function Workflows() {
     setSelected(id);
   }
   return (
-    <Y.Stack gap={16}>
+    <Y.Stack gap={12}>
       <Y.Inline className="studio-split">
         <Y.Select
           label="Workflow"
@@ -348,7 +348,7 @@ export function Workflows() {
         </Y.ButtonGroup>
       </Y.Inline>
       <div className="studio-split-pane">
-        <Y.Stack gap={12}>
+        <Y.Stack gap={8}>
           <Y.Inline className="studio-split">
             <Y.Heading level={3}>Workflow steps</Y.Heading>
             <Y.Text variant="help">Sample only · No delivery</Y.Text>
@@ -397,7 +397,7 @@ export function Workflows() {
             />
           </Y.Inline>
         </Y.Stack>
-        <Y.Stack gap={16} className="studio-panel">
+        <Y.Stack gap={12} className="studio-panel">
           <Y.CausalShutter triggerKey={[step?.type, stepIndex, flow.nodes.length].join(" ")}>
             <Y.Inline className="studio-split">
               <Y.Heading level={3} className="studio-heading">
@@ -410,7 +410,7 @@ export function Workflows() {
               )}
             </Y.Inline>
           </Y.CausalShutter>
-          <Y.Stack gap={12}>
+          <Y.Stack gap={8}>
             <Y.TextField
               label="Workflow name"
               value={flow.name}
@@ -427,7 +427,7 @@ export function Workflows() {
             />
             <Y.CausalShutter triggerKey={step?.id ?? ""}>
               {step && (
-                <Y.Stack gap={12}>
+                <Y.Stack gap={8}>
                   <Y.TextField
                     label="Step label"
                     value={step.label}
@@ -586,7 +586,7 @@ function RoutineForm({
           });
       }}
     >
-      <Y.Stack gap={12}>
+      <Y.Stack gap={8}>
         <Y.TextField
           label="Routine name"
           value={title}
@@ -681,7 +681,7 @@ export function Schedule({
   }
   return (
     <div className="studio-split-pane" ref={pane}>
-      <Y.Stack gap={20}>
+      <Y.Stack gap={12}>
         <Y.Inline className="studio-split">
           <Y.CausalShutter triggerKey={date}>
             <Y.Heading level={3} className="studio-heading">
@@ -698,10 +698,10 @@ export function Schedule({
             Add routine
           </Y.Button>
         </Y.Inline>
-        <Y.Stack gap={16} className="studio-panel">
+        <Y.Stack gap={12} className="studio-panel">
           <Y.Text variant="help">Next run on this date · Sample schedule</Y.Text>
           <Y.CausalShutter triggerKey={`${next?.time} ${next?.agent} ${next?.title}`}>
-            <Y.Stack gap={8} aria-live="polite" aria-atomic="true">
+            <Y.Stack aria-live="polite" aria-atomic="true">
               <Y.Heading level={3} className="studio-heading">
                 {next ? `${next.time} UTC` : "No active routines"}
               </Y.Heading>
@@ -756,7 +756,7 @@ export function Schedule({
           </Y.CausalShutter>
         ))}
       </Y.Stack>
-      <Y.Stack className="studio-panel" gap={12}>
+      <Y.Stack className="studio-panel" gap={8}>
         <Y.Heading level={4}>Calendar</Y.Heading>
         <div inert={!!editing}>
           <Y.Calendar
@@ -838,7 +838,7 @@ export function Usage() {
     cost ? `$${(amount / 100).toFixed(2)}` : `${amount / 1000}K tokens`;
   const scope = `${agent} · ${period} · ${metric}`;
   return (
-    <Y.Stack gap={20}>
+    <Y.Stack gap={12}>
       <div className="studio-usage-filters">
         <Y.Select
           label="Agent"
@@ -860,7 +860,7 @@ export function Usage() {
         />
       </div>
       <div className="studio-split-pane">
-        <Y.Stack gap={16}>
+        <Y.Stack gap={12}>
           <Y.CausalShutter triggerKey={scope}>
             <Y.Stack gap={4}>
               <Y.Text variant="help">
@@ -881,8 +881,8 @@ export function Usage() {
             />
           </Y.CausalShutter>
         </Y.Stack>
-        <Y.Stack gap={24} className="studio-panel">
-          <Y.Stack gap={8}>
+        <Y.Stack gap={12} className="studio-panel">
+          <Y.Stack>
             <Y.Heading level={4}>Breakdown</Y.Heading>
             <Y.SegmentedControl
               label="Group usage by"
@@ -911,7 +911,7 @@ export function Usage() {
               </Y.List>
             </Y.CausalShutter>
           </Y.Stack>
-          <Y.Stack gap={12}>
+          <Y.Stack gap={8}>
             <Y.Inline className="studio-split">
               <Y.Heading level={4}>Workspace resources</Y.Heading>
               <Y.Text variant="help">Nov 21 · Sample</Y.Text>

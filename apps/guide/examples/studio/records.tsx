@@ -15,7 +15,7 @@ function FileContext({
 }) {
   const owner = agents.find((agent) => agent.name === file.owner);
   return (
-    <Y.Stack className="studio-panel" gap={16}>
+    <Y.Stack className="studio-panel" gap={12}>
       <Y.CausalShutter triggerKey={`${file.kind} ${file.size}`}>
         <Y.Inline justify="between" align="center">
           <Y.Text variant="help">{file.kind}</Y.Text>
@@ -25,7 +25,7 @@ function FileContext({
         </Y.Inline>
       </Y.CausalShutter>
       <Y.CausalShutter triggerKey={file.id}>
-        <Y.Stack gap={12}>
+        <Y.Stack gap={8}>
           <Y.Heading level={3} className="studio-heading">
             {file.name}
           </Y.Heading>
@@ -57,7 +57,7 @@ function RemovalContext({
   onRemove: () => void;
 }) {
   return (
-    <Y.Stack className="studio-panel" gap={12}>
+    <Y.Stack className="studio-panel" gap={8}>
       <Y.CausalShutter triggerKey={selection.length}>
         <Y.Heading level={3} className="studio-heading">
           {selection.length} selected
@@ -119,7 +119,7 @@ export function Library({
   }
   return (
     <div className="studio-split-pane">
-      <Y.Stack gap={12}>
+      <Y.Stack gap={8}>
         <Y.Inline className="studio-split" align="center">
           <Y.Inline align="center">
             <Y.SearchField
@@ -260,7 +260,7 @@ export function Library({
         onOpenChange={setPreview}
       >
         {file && (
-          <Y.Stack gap={12}>
+          <Y.Stack gap={8}>
             <Y.Text variant="help">
               {file.kind} · {file.owner} · {file.size}
             </Y.Text>
@@ -283,7 +283,7 @@ export function Library({
               }
             }}
           >
-            <Y.Stack gap={12}>
+            <Y.Stack gap={8}>
               <Y.TextField label="Folder name" name="name" required />
               <Y.Button type="submit">Create folder</Y.Button>
             </Y.Stack>
@@ -355,7 +355,7 @@ function CustomerList({
 
 function Invoice({ paid, onPay }: { paid: boolean; onPay: () => void }) {
   return (
-    <Y.Stack gap={10}>
+    <Y.Stack>
       <Y.Inline align="center" justify="between">
         <Y.Text variant="label">November invoice</Y.Text>
         <Y.Text mono tabular>
@@ -403,7 +403,7 @@ function NewCustomerDialog({
             }
           }}
         >
-          <Y.Stack gap={12}>
+          <Y.Stack gap={8}>
             <Y.TextField label="Customer name" name="name" required />
             <Y.TextField label="Email" name="email" type="email" required />
             <Y.Button type="submit">Save customer</Y.Button>
@@ -440,7 +440,7 @@ export function Customers() {
     setTab("Customers");
   }
   return (
-    <Y.Stack gap={16}>
+    <Y.Stack gap={12}>
       <Y.Inline justify="between" align="center">
         <Y.SegmentedControl
           label="Customer register views"
@@ -455,7 +455,7 @@ export function Customers() {
       <Y.CausalShutter mode="dither" triggerKey={[tab, dismissed].join(" ")}>
         {tab === "Customers" && (
           <div className="studio-split-pane">
-            <Y.Stack gap={12}>
+            <Y.Stack gap={8}>
               <Y.Inline className="studio-split" align="center">
                 <Y.SearchField
                   label="Filter customers"
@@ -486,7 +486,7 @@ export function Customers() {
               )}
             </Y.Stack>
             {current && (
-              <Y.Stack className="studio-panel" gap={16}>
+              <Y.Stack className="studio-panel" gap={12}>
                 <Y.Inline justify="between" align="center">
                   <Y.Status tone={current.status === "Trial" ? "neutral" : "success"}>
                     {current.status}
@@ -499,7 +499,7 @@ export function Customers() {
                   />
                 </Y.Inline>
                 <Y.CausalShutter triggerKey={current.id}>
-                  <Y.Stack gap={8}>
+                  <Y.Stack>
                     <Y.Heading level={3} className="studio-heading">
                       {current.name}
                     </Y.Heading>
@@ -515,7 +515,7 @@ export function Customers() {
           </div>
         )}
         {tab === "Payments" && (
-          <Y.Stack className="studio-panel studio-customer-action" gap={16}>
+          <Y.Stack className="studio-panel studio-customer-action" gap={12}>
             <Y.Heading level={3} className="studio-heading">
               Fieldwork Studio
             </Y.Heading>
@@ -524,7 +524,7 @@ export function Customers() {
         )}
         {tab === "Suggestions" &&
           (suggestions && !dismissed ? (
-            <Y.Stack className="studio-panel studio-customer-action" gap={12}>
+            <Y.Stack className="studio-panel studio-customer-action" gap={8}>
               <Y.Text variant="help">Listed in the release notes</Y.Text>
               <Y.Heading level={3} className="studio-heading">
                 Field Notes Co.

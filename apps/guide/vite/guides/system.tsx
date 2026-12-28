@@ -718,8 +718,8 @@ export function SystemGuide() {
       </GuideSection>
       <GuideSection id="dimensions" title="Dimensions">
         <Text>
-          Use 4–6 px within a label group, 8–10 px between related controls and 24 px between
-          groups.
+          Start with Stack or Inline for related controls and Grid for panels. Give each group one
+          inset. Let labels wrap and keep errors beside their fields.
         </Text>
         <GridList
           label="Spacing scale in pixels"

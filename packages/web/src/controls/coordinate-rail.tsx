@@ -2,13 +2,13 @@
 import {
   SegmentedControl as SDKSegmentedControl,
   SegmentedControlItem as SDKSegmentedControlItem,
+  SegmentedControlIndicator,
 } from "@ui-sdk/react/segmented-control";
 import { type KeyboardEvent, useRef } from "react";
-import { cssVars, cx } from "../foundation/foundation.js";
-import { useSpringCssVar } from "./atelier-shared.js";
+import { cx } from "../foundation/foundation.js";
 
 /* ============================================================================
- * 4. CoordinateRail — Flush Monochrome 01 / 02 / 03 Spring-Carriage Channel
+ * 4. CoordinateRail
  * ========================================================================== */
 
 export interface CoordinateOption {
@@ -52,10 +52,6 @@ export function CoordinateRail({
   className,
 }: CoordinateRailProps) {
   const railRef = useRef<HTMLDivElement>(null);
-  const selectedIndex = options.findIndex((item) => item.id === value);
-  const activeIndex = Math.max(0, selectedIndex);
-  useSpringCssVar(railRef, "--yg-rail-x", activeIndex);
-
   function findEdgeOption(edge: "first" | "last") {
     if (disabled || !options.length) return null;
     const step = edge === "first" ? 1 : -1;
@@ -98,12 +94,12 @@ export function CoordinateRail({
       data-full={fullWidth || undefined}
       data-disabled={disabled || undefined}
       data-invalid={ariaInvalid || undefined}
-      style={cssVars({
-        "--yg-rail-count": Math.max(1, options.length),
-        "--yg-rail-index": activeIndex,
-      })}
     >
-      <span className="yg-coordinate-rail-carriage" aria-hidden="true" />
+      <SegmentedControlIndicator
+        className="yg-selection-marker yg-coordinate-rail-carriage"
+        data-ready=""
+        aria-hidden="true"
+      />
       {options.map((option, index) => {
         const selected = option.id === value;
         const itemDisabled = Boolean(disabled || option.disabled);

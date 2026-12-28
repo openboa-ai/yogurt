@@ -142,8 +142,8 @@ export function KaiGateCard({
       {overview ? (
         <BriefRegister state={gateState} />
       ) : (
-        <Y.Inline className="studio-split" align="center" gap={8}>
-          <Y.Inline gap={8} align="center">
+        <Y.Inline className="studio-split" align="center">
+          <Y.Inline align="center">
             <Y.Heading level={4}>Source verification gate</Y.Heading>
             <Y.CausalShutter triggerKey={badgeLabel}>
               <Y.Badge tone={gateState === "approved" ? "success" : "warning"}>
@@ -161,7 +161,7 @@ export function KaiGateCard({
         </Y.Inline>
       )}
       <Y.CausalShutter triggerKey={gateState}>
-        <Y.Stack gap={10}>
+        <Y.Stack>
           {overview && gateState !== "approved" && (
             <Y.Heading level={4}>
               {gateState === "held"
@@ -176,7 +176,7 @@ export function KaiGateCard({
           </Y.Text>
         </Y.Stack>
       </Y.CausalShutter>
-      <Y.Inline justify="between" align="center" gap={8} className="studio-gate-actions">
+      <Y.Inline justify="between" align="center" className="studio-gate-actions">
         <Y.Button
           emphasis="quiet"
           size="compact"
@@ -185,7 +185,7 @@ export function KaiGateCard({
           Inspect brief <Y.Icon name="arrow" />
         </Y.Button>
         {gateState !== "approved" && (
-          <Y.Inline gap={8}>
+          <Y.Inline>
             <Y.Button
               emphasis="soft"
               size="compact"
@@ -242,8 +242,8 @@ function BriefEvidence({ decision, onDecision, files, onOpenFile }: WorkDetailPr
         onDecision={onDecision}
         onInspectBrief={() => setInspect(true)}
       />
-      <Y.Stack gap={10}>
-        <Y.Inline align="center" justify="between" gap={8}>
+      <Y.Stack>
+        <Y.Inline align="center" justify="between">
           <Y.Heading level={4}>Brief evidence</Y.Heading>
           <Y.SegmentedControl
             label="Brief evidence"
@@ -261,8 +261,8 @@ function BriefEvidence({ decision, onDecision, files, onOpenFile }: WorkDetailPr
               onOpenArtifact={onOpenFile}
             />
           ) : (
-            <Y.Stack gap={8}>
-              <Y.Inline className="studio-split" gap={8}>
+            <Y.Stack>
+              <Y.Inline className="studio-split">
                 <Y.Text variant="meta">diff · Morning brief.md</Y.Text>
                 <Y.CausalShutter triggerKey={Number(decision?.state === "approved")}>
                   <Y.Text variant="help">
@@ -304,9 +304,9 @@ function ObservationReview({
   const log = files.find((file) => file.id === "log");
   const gateState: GateState = decision?.state ?? "pending";
   return (
-    <Y.Stack className="studio-panel" gap={16}>
+    <Y.Stack className="studio-panel" gap={12}>
       <Y.Stack gap={6}>
-        <Y.Inline className="studio-split" align="center" gap={8}>
+        <Y.Inline className="studio-split" align="center">
           <Y.CausalShutter mode="optical" triggerKey={review}>
             <Y.Heading level={4}>
               <span aria-live="polite" aria-atomic="true">
@@ -315,7 +315,7 @@ function ObservationReview({
             </Y.Heading>
           </Y.CausalShutter>
           {review !== "stopped" && (
-            <Y.Inline gap={8}>
+            <Y.Inline>
               <Y.Button
                 size="compact"
                 emphasis="soft"
@@ -341,7 +341,7 @@ function ObservationReview({
           <div className="studio-register">
             <StationReadings state={gateState} />
           </div>
-          <Y.Inline className="studio-split" align="center" gap={8}>
+          <Y.Inline className="studio-split" align="center">
             <Y.Button size="compact" emphasis="quiet" onClick={() => onOpenFile(log.id)}>
               Open {log.name} <Y.Icon name="arrow" />
             </Y.Button>
@@ -361,7 +361,7 @@ function ReleaseNotes({ item, draft, setDraft, savedDraft, setSavedDraft }: Work
   const currentValue = draft ?? baseline;
   const hasSavedChange = Boolean(savedDraft && savedDraft.value !== item.summary);
   return (
-    <Y.Stack gap={12}>
+    <Y.Stack gap={8}>
       <WorkDirection
         title="Weekly release notes"
         label="Release notes draft"
@@ -380,7 +380,7 @@ function ReleaseNotes({ item, draft, setDraft, savedDraft, setSavedDraft }: Work
         }}
       />
       {hasSavedChange && (
-        <Y.Inline className="studio-split" align="center" gap={8}>
+        <Y.Inline className="studio-split" align="center">
           <Y.Status tone="success">
             Saved locally in this sample. Noa’s original draft stays in the log.
           </Y.Status>
@@ -411,8 +411,8 @@ function WorkSource({ item, decision, files, onOpenFile }: WorkDetailProps) {
     approved: "The brief was approved without REG-04. Its timestamp is still missing.",
   }[state];
   return (
-    <Y.Stack className="studio-panel" gap={16}>
-      <Y.Inline className="studio-split" align="center" gap={8}>
+    <Y.Stack className="studio-panel" gap={12}>
+      <Y.Inline className="studio-split" align="center">
         <Y.Heading level={4}>{register ? "Research register" : "Morning brief"}</Y.Heading>
         <Y.Text variant="meta" mono>
           24 Nov · rev {brief.revision}
@@ -423,7 +423,7 @@ function WorkSource({ item, decision, files, onOpenFile }: WorkDetailProps) {
           <StationReadings state={state} />
         </div>
       ) : (
-        <Y.Stack gap={12}>
+        <Y.Stack gap={8}>
           {source && <Y.Text variant="reading">{source.detail}</Y.Text>}
           <Y.CausalShutter mode="optical" triggerKey={state}>
             <Y.Text variant="help" aria-live="polite" aria-atomic="true">
@@ -432,7 +432,7 @@ function WorkSource({ item, decision, files, onOpenFile }: WorkDetailProps) {
           </Y.CausalShutter>
         </Y.Stack>
       )}
-      <Y.Inline className="studio-split" align="center" gap={8}>
+      <Y.Inline className="studio-split" align="center">
         {owner && (
           <Y.Inline align="center" gap={6}>
             <Y.AgentAvatar agent={owner.art} size={24} label="" />
@@ -457,12 +457,12 @@ function WorkSource({ item, decision, files, onOpenFile }: WorkDetailProps) {
 export function WorkDetail(props: WorkDetailProps) {
   const { item } = props;
   return (
-    <Y.Stack gap={20}>
-      <Y.Inline className="studio-split" align="center" gap={8}>
+    <Y.Stack gap={12}>
+      <Y.Inline className="studio-split" align="center">
         <Y.Heading level={3} className="studio-heading">
           {item.topic}
         </Y.Heading>
-        <Y.Inline gap={12} align="center">
+        <Y.Inline gap={8} align="center">
           <Y.Text variant="help">{item.role}</Y.Text>
           {item.run && (
             <Y.Text variant="meta" mono>
@@ -473,7 +473,7 @@ export function WorkDetail(props: WorkDetailProps) {
       </Y.Inline>
       {item.run ? (
         <div className="studio-split-pane">
-          <Y.Stack className="studio-work-detail" gap={20}>
+          <Y.Stack className="studio-work-detail" gap={12}>
             {item.id === "kai" && <BriefEvidence {...props} />}
             {item.id === "sol" && <ObservationReview {...props} />}
             {item.id === "noa" && <ReleaseNotes {...props} />}

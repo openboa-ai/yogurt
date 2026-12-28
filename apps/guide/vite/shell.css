@@ -2,7 +2,7 @@
   body { margin: 0; }
   .guide-shell {
     --guide-width: 90rem;
-    --guide-gutter: clamp(var(--yg-inset-roomy), 4vi, var(--boa-space-48));
+    --guide-gutter: clamp(var(--yg-inset-roomy), 1.8vi, var(--boa-space-24));
     --guide-rail-gap: 0px;
     --guide-rail-width: 13.5rem;
     min-block-size: 100dvh;

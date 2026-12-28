@@ -29,6 +29,7 @@
     font: var(--yg-font-action);
     letter-spacing: var(--yg-tracking-action);
     text-align: center;
+    max-inline-size: 100%;
     overflow-wrap: break-word;
     scale: 1;
     transition: background-color var(--yg-motion-press),
@@ -506,6 +507,8 @@
   }
   .yg-choice label,
   .yg-radio label {
+    min-inline-size: 0;
+    overflow-wrap: break-word;
     cursor: pointer;
     color: var(--yg-text);
     font: var(--yg-font-body);
@@ -518,6 +521,8 @@
       color-mix(in srgb, var(--yg-off) 65%, var(--yg-thumb))
     );
     --yg-switch-off: var(--yg-switch-rest);
+    /* Reserve the full hit area inside the row, including its trailing edge. */
+    padding-inline-end: calc((var(--yg-control-regular) - var(--yg-switch-width)) / 2);
     justify-content: space-between;
     border-radius: var(--yg-radius-control);
     transition: background-color var(--yg-motion-settle);
@@ -1008,7 +1013,6 @@
   }
   .yg-segment {
     isolation: isolate;
-    flex-wrap: nowrap;
     gap: var(--yg-segment-option-gap);
     border-radius: var(--yg-segment-track-radius);
     background: var(--yg-z-recessed);
@@ -1017,6 +1021,11 @@
     padding: var(--yg-segment-track-padding);
     position: relative;
   }
+  .yg-segment[data-full] {
+    display: flex;
+    inline-size: 100%;
+  }
+  .yg-segment[data-full] > button { flex: 1 1 auto; }
   .yg-field > .yg-segment {
     justify-self: start;
   }
@@ -1041,7 +1050,7 @@
   }
   .yg-segment > button {
     min-block-size: var(--yg-segment-option-height);
-    padding-inline: var(--yg-segment-option-inset-inline);
+    padding-inline: clamp(var(--yg-inset-layer), 3vi, var(--yg-segment-option-inset-inline));
     border-radius: var(--yg-segment-option-radius);
   }
   .yg-segment button:disabled {
@@ -1060,12 +1069,6 @@
       color: var(--yg-text);
     }
   }
-  @media (max-width: 30rem) {
-    .yg-segment > button {
-      padding-inline: min(3vi, var(--yg-segment-option-inset-inline));
-    }
-  }
-
   /* Tabs: Default underline presentation */
   .yg-tabs[data-presentation="underline"] [role="tablist"] {
     display: flex;
@@ -2274,14 +2277,13 @@
 
   /* Progress comparison bar */
   /* Tree on @ui-sdk/react/tree */
-  .yg-tree {
+  .yg-tree,
+  .yg-tree-item,
+  .yg-tree-group {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--boa-space-2);
     min-inline-size: 0;
-  }
-  .yg-tree-item {
-    display: grid;
-    gap: var(--boa-space-2);
   }
   .yg-tree-row {
     display: flex;
@@ -2326,18 +2328,14 @@
   .yg-tree-label {
     flex: 1;
     min-inline-size: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: break-word;
   }
   .yg-tree-badge {
     margin-inline-start: auto;
     flex: none;
   }
   .yg-tree-group {
-    padding-inline-start: var(--boa-space-16);
-    display: grid;
-    gap: var(--boa-space-2);
+    padding-inline-start: min(6%, var(--boa-space-16));
   }
 
   /* TokenInput on @ui-sdk/react/token-input */

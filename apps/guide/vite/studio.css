@@ -1,10 +1,10 @@
 @layer yg.patterns {
   .studio-page {
     max-inline-size: 96rem;
-    padding-block: var(--boa-space-10) var(--boa-space-16);
+    padding-block: var(--yg-gap-stack) var(--yg-gap-panel);
   }
   .studio-page-heading {
-    margin-block-end: var(--boa-space-10);
+    margin-block-end: var(--yg-gap-stack);
   }
   .studio-page-heading > h1 { font: var(--yg-font-heading); }
   .studio-page-heading > a { margin-inline-start: auto; font: var(--yg-font-help); }
@@ -12,13 +12,13 @@
   /* Workspace frame */
   .studio-demo {
     background: var(--yg-canvas);
-    --studio-inset: clamp(var(--boa-space-16), 2vi, var(--boa-space-24));
+    --studio-inset: var(--yg-inset-sheet);
     border-radius: var(--yg-radius-sheet);
     border: 1px solid var(--yg-border-subtle);
     overflow: hidden;
   }
   .studio-demo > .yg-sidebar-layout {
-    block-size: max(42rem, calc(100dvh - 116px));
+    block-size: max(30rem, calc(100dvh - 92px));
     background: var(--yg-canvas);
     border-radius: inherit;
   }
@@ -44,8 +44,7 @@
   }
   .studio-demo > .yg-sidebar-layout > .yg-sidebar-panel > .yg-sidebar-header {
     padding: 0 14px;
-    min-block-size: 52px;
-    block-size: 52px;
+    min-block-size: var(--yg-control-regular);
     display: flex;
     align-items: center;
     flex: none;
@@ -59,7 +58,7 @@
     letter-spacing: -0.02em;
     color: var(--yg-text);
   }
-  .studio-search-row { margin: 0 var(--boa-space-10) var(--boa-space-12); }
+  .studio-search-row { margin: 0 var(--yg-inset-row) var(--yg-gap-stack); }
   .studio-kbd-trigger {
     inline-size: 100%;
     justify-content: start;
@@ -72,8 +71,8 @@
     flex: 1;
     min-block-size: 0;
     overflow-y: auto;
-    padding: 4px 10px 12px;
-    gap: 16px;
+    padding: var(--yg-inset-layer) var(--yg-inset-row) var(--yg-inset-panel);
+    gap: var(--yg-gap-section);
     scrollbar-width: thin;
   }
   .studio-demo > .yg-sidebar-layout > .yg-sidebar-panel .yg-sidebar-group {
@@ -130,8 +129,7 @@
     align-items: center;
     flex-wrap: nowrap;
     flex: none;
-    min-block-size: 52px;
-    block-size: 52px;
+    min-block-size: var(--yg-control-regular);
     padding: 0 var(--studio-inset);
     background: var(--yg-canvas);
     border-block-end: 0;
@@ -161,7 +159,7 @@
   }
   .studio-view {
     flex: 1;
-    padding: var(--boa-space-20) var(--studio-inset) var(--boa-space-32);
+    padding: var(--yg-gap-stack) var(--studio-inset) var(--yg-gap-section);
     min-inline-size: 0;
     min-block-size: 0;
     overflow: auto;
@@ -185,7 +183,7 @@
   .studio-workspace-note { display: block; padding: 6px var(--studio-inset); }
   .studio-overview {
     display: grid;
-    gap: var(--boa-space-20);
+    gap: var(--yg-gap-section);
     grid-template-columns: minmax(0, 1fr);
   }
   .studio-company {
@@ -202,16 +200,14 @@
   .studio-brief {
     min-inline-size: 0;
     background: var(--yg-z-raised);
-    padding: var(--boa-space-16);
+    padding: var(--yg-inset-panel);
     border-radius: var(--yg-radius-card);
   }
-  .studio-company-log { container: company-log / inline-size; padding-block: var(--boa-space-12); }
-  .studio-company-log { grid-column: 1 / -1; }
-  .studio-company-log .yg-operations-actions { flex: none; }
+  .studio-company-log { container: company-log / inline-size; grid-column: 1 / -1; }
   @container company-log (width < 30rem) {
     .studio-department { display: none; }
   }
-  .studio-brief { display: flex; flex-direction: column; gap: var(--boa-space-24); }
+  .studio-brief { display: flex; flex-direction: column; gap: var(--yg-gap-section); }
   .studio-brief .studio-gate-card { padding: 0; background: transparent; }
   .studio-brief-owner {
     display: flex;
@@ -223,8 +219,7 @@
   }
   .studio-register {
     display: grid;
-    gap: var(--boa-space-12);
-    margin-block-end: var(--boa-space-12);
+    gap: var(--yg-gap-stack);
   }
   .studio-register .yg-heading {
     font: var(--yg-font-value);
@@ -263,8 +258,8 @@
   .studio-gate-card {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--boa-space-10);
-    padding: var(--boa-space-12);
+    gap: var(--yg-gap-stack);
+    padding: var(--yg-inset-panel);
     background: var(--yg-z-raised);
     border-radius: var(--yg-radius-card);
   }
@@ -280,7 +275,7 @@
   /* The active object and its evidence share the same edges as the overview. */
   .studio-split-pane, .studio-settings {
     display: grid;
-    gap: var(--boa-space-20);
+    gap: var(--yg-gap-section);
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }
@@ -291,7 +286,7 @@
   .studio-panel {
     min-inline-size: 0;
     background: var(--yg-z-raised);
-    padding: var(--boa-space-16);
+    padding: var(--yg-inset-panel);
     border-radius: var(--yg-radius-card);
   }
   .studio-panel .yg-card { background: var(--yg-canvas); }
@@ -300,7 +295,7 @@
     margin: var(--boa-space-12) auto;
   }
   .studio-task-contributors .yg-pulse-node[data-muted="true"] > span:first-child { opacity: .72; }
-  .studio-job-summary { background: var(--yg-canvas); padding: var(--boa-space-12); border-radius: var(--yg-radius-card); }
+  .studio-job-summary { background: var(--yg-canvas); padding: var(--yg-inset-panel); border-radius: var(--yg-radius-card); }
   .studio-view .studio-heading {
     font: var(--yg-font-value);
     letter-spacing: -.035em;
@@ -416,7 +411,7 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--boa-space-10);
+    gap: var(--yg-gap-stack);
   }
   .studio-routine-row .yg-switch {
     font-variant-numeric: tabular-nums;
@@ -514,8 +509,8 @@
   @media (max-width: 54rem) {
     .studio-sidebar-toggle-slot { display: inline-flex; }
     .studio-demo > .yg-sidebar-layout { block-size: auto; }
-    .studio-toolbar { block-size: auto; min-block-size: 48px; padding: 8px var(--boa-space-12); }
-    .studio-view { padding-inline: var(--boa-space-12); }
+    .studio-demo { --studio-inset: var(--yg-inset-panel); }
+    .studio-toolbar { padding-block: var(--yg-inset-layer); }
     .studio-settings { grid-template-columns: minmax(0, 1fr); }
 
   }

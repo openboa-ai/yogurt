@@ -164,6 +164,7 @@ export function SegmentedControl({
     ) : (
       <SDKSegment
         className={cx("yg-segment", className)}
+        data-full={fullWidth || undefined}
         data-size={size}
         data-invalid={isInvalid || undefined}
         aria-label={label}
