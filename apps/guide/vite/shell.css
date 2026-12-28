@@ -36,12 +36,6 @@
   .guide-global-controls {
     flex: none;
   }
-  .guide-kbd-button {
-    font-family: var(--boa-font-mono);
-    font-size: 0.6875rem;
-    padding-inline: var(--boa-space-6);
-    color: var(--yg-muted);
-  }
   .guide-search-results {
     max-block-size: 20rem;
   }
@@ -75,35 +69,5 @@
   }
   @media (max-width: 48rem) {
     .guide-catalog-tools { display: block; padding: var(--boa-space-10) var(--guide-gutter) 0; }
-  }
-
-  .guide-chip-link.yg-link,
-  .catalog-guidance-links .yg-link,
-  .related-actions .yg-link,
-  .template-component-links .yg-link {
-    display: inline-flex;
-    align-items: center;
-    justify-self: start;
-    align-self: flex-start;
-    inline-size: fit-content;
-    gap: var(--boa-space-4);
-    min-block-size: var(--yg-control-regular);
-    padding: 0 var(--boa-space-10);
-    border-radius: var(--yg-radius-control);
-    border: 0;
-    background: var(--yg-state-hover);
-    color: var(--yg-text);
-    font: var(--yg-font-badge);
-    letter-spacing: var(--yg-tracking-badge);
-    text-decoration: none;
-    white-space: nowrap;
-    transition: background-color var(--yg-motion-press);
-  }
-  .guide-chip-link.yg-link:hover,
-  .catalog-guidance-links .yg-link:hover,
-  .related-actions .yg-link:hover,
-  .template-component-links .yg-link:hover {
-    background: var(--yg-state-active);
-    text-decoration: none;
   }
 }

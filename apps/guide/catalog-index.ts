@@ -1,5 +1,5 @@
-import blocks from "../../catalog/blocks.json";
-import catalog from "../../catalog/components.json";
+import blocks from "@openboa/yogurt/blocks";
+import catalog from "@openboa/yogurt/components";
 import specimenLayout from "../../catalog/specimens/layout.json";
 import { componentPreviews, previewExport } from "./component-previews";
 

@@ -30,11 +30,10 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import "../../../design/styles/brand.css";
-import "../../../design/styles/ui.css";
+import "@openboa/yogurt/styles.css";
 import "./shell.css";
-import blocks from "../../../catalog/blocks.json";
-import catalogComponents from "../../../catalog/components.json";
+import blocks from "@openboa/yogurt/blocks";
+import catalogComponents from "@openboa/yogurt/components";
 import {
   componentAliases,
   componentPreviews,
@@ -398,12 +397,7 @@ function Guide() {
           }
           action={
             <Inline wrap={false} className="guide-global-controls">
-              <Button
-                emphasis="soft"
-                className="guide-kbd-button"
-                aria-label="Search guide"
-                onClick={() => setSearchOpen(true)}
-              >
+              <Button emphasis="soft" aria-label="Search guide" onClick={() => setSearchOpen(true)}>
                 ⌘K
               </Button>
               <IconButton

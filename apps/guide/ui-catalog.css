@@ -91,28 +91,7 @@ body {
   letter-spacing: var(--yg-tracking-heading);
 }
 .catalog-guidance .yg-text { text-wrap: pretty; }
-.catalog-guidance-links { display: flex; flex-wrap: wrap; gap: var(--yg-gap-peer); }
 .related-actions p { margin-block: var(--boa-space-4) var(--boa-space-12); }
-.related-actions > div { display: flex; flex-wrap: wrap; gap: var(--yg-gap-peer); }
-.catalog-guidance-links .yg-link,
-.related-actions .yg-link {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--yg-control-regular);
-  padding: 0 var(--boa-space-10);
-  border-radius: var(--yg-radius-control);
-  border: 0;
-  background: var(--yg-state-hover);
-  color: var(--yg-text);
-  font: var(--yg-font-badge);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.catalog-guidance-links .yg-link:hover,
-.related-actions .yg-link:hover {
-  background: var(--yg-state-active);
-  text-decoration: none;
-}
 .catalog-body > main {
   width: 100%;
   min-width: 0;
@@ -245,9 +224,9 @@ body {
   gap: var(--yg-gap-peer);
   margin-block: 0 var(--boa-space-12);
 }
-.preview-variant-links .guide-chip-link[aria-current="page"] {
-  background: var(--yg-control-fill);
-  color: var(--yg-on-inverse);
+.preview-variant-links [aria-current="page"] {
+  background: var(--yg-state-active);
+  color: var(--yg-text);
 }
 .variant-body .specimen-inner:has(.specimen-matrix) { margin-inline-start: 0; }
 

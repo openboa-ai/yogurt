@@ -15,10 +15,10 @@ import {
   Yogurt,
 } from "@openboa/yogurt";
 import { StreamingReply, TaskList } from "@openboa/yogurt/agent-kit";
+import { CollectionBrowser } from "@openboa/yogurt/recipes/collection-browser";
+import { DecisionReview } from "@openboa/yogurt/recipes/decision-review";
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { CollectionBrowser } from "../../packages/recipes/collection-browser/web";
-import { DecisionReview } from "../../packages/recipes/decision-review/web";
 import { readLocationHash, sectionHref, subscribeLocation } from "./routing";
 
 const flows = [
