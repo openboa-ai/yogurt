@@ -1,9 +1,9 @@
 import { Button, CausalShutter, Inline, Stack, Status, Text } from "@openboa/yogurt";
+import { CollectionBrowser } from "@openboa/yogurt/recipes/collection-browser";
+import { DecisionReview } from "@openboa/yogurt/recipes/decision-review";
+import { type Preferences, ProjectSettings } from "@openboa/yogurt/recipes/project-settings";
+import { WorkDirection } from "@openboa/yogurt/recipes/work-direction";
 import { useState } from "react";
-import { CollectionBrowser } from "../../../packages/recipes/collection-browser/web";
-import { DecisionReview } from "../../../packages/recipes/decision-review/web";
-import { type Preferences, ProjectSettings } from "../../../packages/recipes/project-settings/web";
-import { WorkDirection } from "../../../packages/recipes/work-direction/web";
 import { scopedExamples } from "./scoped-examples";
 
 const initial: Preferences = { notify: true, digest: "weekly" };

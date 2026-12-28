@@ -11,16 +11,16 @@ import {
   Text,
   WorkEvent,
 } from "@openboa/yogurt";
-import { useState } from "react";
 import {
   AttentionInbox,
   type AttentionItem,
   type AttentionReceipt,
-} from "../../../packages/recipes/attention-inbox/web";
+} from "@openboa/yogurt/recipes/attention-inbox";
 import {
   type CapabilityRecord,
   OperationsLibrary,
-} from "../../../packages/recipes/operations-library/web";
+} from "@openboa/yogurt/recipes/operations-library";
+import { useState } from "react";
 
 const initialRoutines: RoutineRecord[] = [
   {

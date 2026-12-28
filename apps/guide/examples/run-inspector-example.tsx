@@ -1,6 +1,6 @@
 import { CausalShutter, Stack, Status, Text } from "@openboa/yogurt";
+import { RunInspector, type RunRecord } from "@openboa/yogurt/recipes/run-inspector";
 import { useState } from "react";
-import { RunInspector, type RunRecord } from "../../../packages/recipes/run-inspector/web";
 
 const initialRuns: RunRecord[] = [
   {

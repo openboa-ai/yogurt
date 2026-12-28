@@ -1,8 +1,8 @@
 "use client";
 
 import { Stack, Status } from "@openboa/yogurt";
+import { AgentProfile, type AgentProfileDraft } from "@openboa/yogurt/recipes/agent-profile";
 import { useState } from "react";
-import { AgentProfile, type AgentProfileDraft } from "../../../packages/recipes/agent-profile/web";
 
 const initialProfile: AgentProfileDraft = {
   name: "Kai",

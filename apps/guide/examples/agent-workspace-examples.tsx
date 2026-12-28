@@ -7,6 +7,7 @@ import {
   type AgentSummary,
   Button,
   CausalShutter,
+  Inline,
   RuntimePanel,
   type RuntimeState,
   Stack,
@@ -15,10 +16,10 @@ import {
   WorkEvent,
   type WorkEventRecord,
 } from "@openboa/yogurt";
+import { AgentWorkspace } from "@openboa/yogurt/recipes/agent-workspace";
+import { type DirectionDraft, WorkDirection } from "@openboa/yogurt/recipes/work-direction";
 import { useLayoutEffect, useRef, useState } from "react";
 import samples from "../../../catalog/specimens/components.json";
-import { AgentWorkspace } from "../../../packages/recipes/agent-workspace/web";
-import { type DirectionDraft, WorkDirection } from "../../../packages/recipes/work-direction/web";
 
 const releaseReview: WorkEventRecord = {
   id: "release-notes-review",
@@ -157,27 +158,27 @@ function noteFor(agent: AgentSummary) {
 }
 
 function RuntimePreview({ agent, value }: { agent: AgentSummary; value?: string }) {
-  if (agent.id === "sol") {
-    return (
-      <section aria-label="Sol workspace preview">
-        <Text variant="meta">November records</Text>
-        <Text>Two readings are missing.</Text>
-        {value && <Text>{value}</Text>}
-      </section>
-    );
-  }
+  const records = agent.id === "sol";
   return (
-    <section className="yg-runtime-sample" aria-label={`${agent.name} workspace preview`}>
-      <Text variant="meta">Release notebook</Text>
-      <div className="yg-runtime-sample-item">
-        <Text>Changelog</Text>
-        <Text variant="meta">Draft</Text>
-      </div>
-      <div className="yg-runtime-sample-item">
-        <Text>Release checklist</Text>
-        <Text variant="meta">2 open</Text>
-      </div>
-      {value && <Text>{value}</Text>}
+    <section aria-label={`${agent.name} workspace preview`}>
+      <Stack>
+        <Text variant="meta">{records ? "November records" : "Release notebook"}</Text>
+        {records ? (
+          <Text>Two readings are missing.</Text>
+        ) : (
+          <>
+            <Inline justify="between">
+              <Text>Changelog</Text>
+              <Text variant="meta">Draft</Text>
+            </Inline>
+            <Inline justify="between">
+              <Text>Release checklist</Text>
+              <Text variant="meta">2 open</Text>
+            </Inline>
+          </>
+        )}
+        {value && <Text>{value}</Text>}
+      </Stack>
     </section>
   );
 }

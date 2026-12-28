@@ -7,13 +7,10 @@ import {
   VoiceControl,
   type VoiceState,
 } from "@openboa/yogurt";
+import { ArtifactLibrary, type LibraryArtifact } from "@openboa/yogurt/recipes/artifact-library";
+import { ProjectAccess, type ProjectRole } from "@openboa/yogurt/recipes/project-access";
 import { useState } from "react";
 import samples from "../../../catalog/specimens/components.json";
-import {
-  ArtifactLibrary,
-  type LibraryArtifact,
-} from "../../../packages/recipes/artifact-library/web";
-import { ProjectAccess, type ProjectRole } from "../../../packages/recipes/project-access/web";
 
 const sources: LibraryArtifact[] = [
   {
@@ -97,7 +94,7 @@ export function WorkspaceExample({ id }: { id: string }) {
         <VoiceControl
           state={voice}
           duration={voice === "review" ? "0:12" : undefined}
-          preview={<span className="yg-help">Launch review memo</span>}
+          preview={<Text variant="help">Launch review memo</Text>}
           onStart={() => setVoice("recording")}
           onStop={() => setVoice("review")}
           onDiscard={() => setVoice("idle")}

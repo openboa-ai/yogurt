@@ -9,11 +9,8 @@ import {
   WorkEvent,
   type WorkspaceResource,
 } from "@openboa/yogurt";
+import { ProjectWorkspace, type WorkspaceProject } from "@openboa/yogurt/recipes/project-workspace";
 import { useRef, useState } from "react";
-import {
-  ProjectWorkspace,
-  type WorkspaceProject,
-} from "../../../packages/recipes/project-workspace/web";
 
 import { useWorkNotes } from "./agent-workspace-examples";
 

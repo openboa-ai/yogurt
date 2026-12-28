@@ -23,10 +23,10 @@ import {
   TextField,
   WorkEvent,
 } from "@openboa/yogurt";
+import { AgentSidebar } from "@openboa/yogurt/recipes/agent-sidebar";
+import { ProjectSidebar } from "@openboa/yogurt/recipes/project-sidebar";
 import { useState } from "react";
 import samples from "../../../catalog/specimens/components.json";
-import { AgentSidebar } from "../../../packages/recipes/agent-sidebar/web";
-import { ProjectSidebar } from "../../../packages/recipes/project-sidebar/web";
 
 const agents: AgentSummary[] = [
   {
