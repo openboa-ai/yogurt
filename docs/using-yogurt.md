@@ -129,7 +129,7 @@ import { ActivityIsland, DiffViewer } from "@openboa/yogurt/agent-kit";
 
 export function SaveView({ onSave }: { onSave: () => void }) {
   return (
-    <Yogurt appearance="auto" density="default" contrast="standard" marketConvention="western">
+    <Yogurt appearance="auto" contrast="standard" marketConvention="western">
       <Button onClick={onSave}>Save view</Button>
     </Yogurt>
   );
@@ -210,9 +210,9 @@ For individual imports, resolve `agent-mesh` and `execution-timeline` with the i
 
 Single-line actions and fields share one minimum height of 28 px and a 6 px corner. The visible box is the interactive box. The space between controls belongs to the parent and stays inactive. Enlarge the box naturally for larger text and wrapped labels. Use `emphasis` to show priority and keep the default rounded shape unless the task calls for a pill.
 
-Use `FormRow` to align inputs, selection triggers and actions. Let the parent wrap at narrow widths and use [shared spacing roles](screen-composition.md#type-density-and-surfaces) for sibling gaps. A change of pointer, density or appearance preserves the control height.
+Use `FormRow` to align inputs, selection triggers and actions. Let the parent wrap at narrow widths and use [shared spacing roles](screen-composition.md#type-spacing-and-surfaces) for sibling gaps. A change of pointer or appearance preserves the control height.
 
-**Updating an existing screen.** Drop `size` on actions and fields, `controlSize` on Select and `triggerSize` on menus. Remove explicit reduced density settings on cards, workspaces, agent networks, activity indicators and Markdown. Sidebar headers and footers use `rail` for alternate content and `drawerAt` for the drawer breakpoint. Keep numeric icon and avatar artwork dimensions where needed. Check the narrowest row and longest label after updating.
+**Updating an existing screen.** Drop `size` on actions and fields, `controlSize` on Select and `triggerSize` on menus. Remove `density` from `Yogurt`, `Surface` and `Card`. Drop the old `data-density` selector and any stored layout preference. Use `--yg-gap-peer` for siblings and `--yg-list-row-height` for list rows when migrating older CSS. Sidebar headers and footers use `rail` for alternate content and `drawerAt` for the drawer breakpoint. Keep numeric icon and avatar artwork dimensions where needed. Check the narrowest row and longest label after updating.
 
 Use a quiet surface for a highlighted option, pressed toggle, selected date or active tab. Keep the label in its normal ink. Reserve high-contrast fills for the primary action.
 
@@ -220,7 +220,7 @@ The default `Tabs` presentation uses a soft rectangular selection with a 6 px co
 
 Use the [selection index](component-composition.md) for the installable ID. The public entry may include several exports. For example, install `accordion` for either Accordion or DisclosureRow. The [motion catalog](../catalog/motion.json) describes behavior under the same ID.
 
-Card density controls the inset. Resolve the [card roles](design-system-rules.md#interface-geometry) for the active density and appearance. Keep the same card shape when its content becomes more compact.
+A card owns its 8 px inset and corner. Start with the built-in [layout gaps](screen-composition.md#type-spacing-and-surfaces). Let content wrap inside the card.
 
 An `AgentAvatar` uses the host’s `ready`, `thinking`, `working`, `waiting`, `blocked` or `done` state. Pass the state to `AgentWorkspace` through `AgentSummary`. Keep a readable status label next to active work and use `animated={false}` for archived portraits. AgentAvatar follows the system motion preference and uses a still version of the current expression when motion is reduced. [Motion and component behavior](motion.md)
 
@@ -261,7 +261,7 @@ The action policy controls requested changes; it does not filter snapshots or qu
 
 Follow the [design system rules](design-system-rules.md) for mandatory reuse, project composition and promotion of shared patterns.
 
-Commit a `yogurt.config.json` in the project and run `yogurt check` in its CI. A mixed host can declare `{"surfaces":{"site":{"target":"web","root":"apps/site/src"},"app":{"target":"web","root":"apps/app/src"}}}`. To check an exact release, set the optional `version` field to the reviewed SDK version in the project lockfile. The command reads only declared presentation directories, checks for the corresponding adapter, known imports and numbered colors, and reports direct vendor imports, literal color declarations and other typefaces with a source location. It leaves the source untouched. Open the actual target to review copy, hierarchy and density at normal and narrow sizes. Operate the primary action and one recovery path by keyboard and pointer where supported. Record the observed result, including focus return and motion that affects the task.
+Commit a `yogurt.config.json` in the project and run `yogurt check` in its CI. A mixed host can declare `{"surfaces":{"site":{"target":"web","root":"apps/site/src"},"app":{"target":"web","root":"apps/app/src"}}}`. To check an exact release, set the optional `version` field to the reviewed SDK version in the project lockfile. The command reads only declared presentation directories, checks for the corresponding adapter, known imports and numbered colors, and reports direct vendor imports, literal color declarations and other typefaces with a source location. It leaves the source untouched. Open the actual target to review copy, hierarchy and spacing at normal and narrow sizes. Operate the primary action and one recovery path by keyboard and pointer where supported. Record the observed result, including focus return and motion that affects the task.
 
 
 ## Editable blocks

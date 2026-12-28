@@ -12,7 +12,7 @@ Use a paper or ink plane, soft geometry, a strong reading edge and Rethink Sans 
 
 ## Contract
 
-Given a task, owning identity, its most important fact and available action, lay out the title, object, supporting evidence and action in reading order. Choose brand, operational or conversational density from the documented examples.
+Given a task, owning identity, its most important fact and available action, lay out the title, object, supporting evidence and action in reading order. Use the documented layouts to group related content and actions.
 
 **Predecessors.** [U01A](../U01A-place-company-signature/spec.md) · [U03A](../../foundations/U03A-resolve-palette-roles/spec.md) · [U04A](../../foundations/U04A-compose-responsive-type/spec.md)
 

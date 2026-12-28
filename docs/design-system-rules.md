@@ -134,7 +134,7 @@ A control combines two inputs. Tokens describe appearance. The headless primitiv
 
 | Owner | Decision | Example |
 | --- | --- | --- |
-| Token source | The shared scale and the relationship it describes | One `gap-peer` value per density spaces siblings in either direction. Deprecated names resolve to that value and cannot override it independently. |
+| Token source | The shared scale and the relationship it describes | One `gap-peer` value spaces siblings in either direction. Deprecated names resolve to that value and cannot override it independently. |
 | Headless behavior | Focus, navigation, form participation, disabled behavior and accessible state | Select owns its highlighted item and committed value. The trigger and popup share a controller. Keep its refs, event handlers and ARIA attributes on the actual interactive element. |
 | Yogurt component | The visible state, hit area, label, feedback and supported variants | Select renders a check for the saved value and highlights a different candidate. Button and custom press targets share the press path. A regular field and action have the same target and visible height. |
 | Layout and composition | Relationships, task data, ordering and available space | FormRow wraps the email field, role selector and invitation action. ProjectAccess owns the pending invitation and reports errors. The product supplies the operation. |
@@ -186,12 +186,12 @@ Design review checks the reuse decision and the screen. Run `yogurt check` again
 
 ## Interface geometry
 
-Apply *Flat Matte Atelier* through the [brand contract](../catalog/brand.json). The [palette and dimensions](../design/tokens/brand.json) define the available values. The [UI bindings](../design/tokens/ui.json) assign them to roles, including density and appearance overrides. Use those roles directly. Keep the [package and stylesheet choices](using-yogurt.md#multi-target-exports) separate from visual decisions.
+Apply *Flat Matte Atelier* through the [brand contract](../catalog/brand.json). The [palette and dimensions](../design/tokens/brand.json) define the available values. The [UI bindings](../design/tokens/ui.json) assign them to roles, including appearance overrides. Use those roles directly. Keep the [package and stylesheet choices](using-yogurt.md#multi-target-exports) separate from visual decisions.
 
 | Decision | Rule | Inspect in context |
 | --- | --- | --- |
 | Depth | Use `--yg-canvas` for the page. Inside controls, recessed parts read darker than the component ground. Raised controls read lighter. Use groove, recessed, ground, raised, thumb and overlay roles for their intended planes. | A thumb should remain distinct from its track in both appearances. Reserve shadows for floating layers. Keep static surfaces flat, without gradients, backdrop blur, pure white or pure black. |
-| Shape and density | Use the shared radius for the part. Reserve a fully rounded track for travel or a recognized pill role. Choose the control size for the task. Density changes the space around it. | Compare adjacent controls while a label changes. Check the usable area as well as the visible outline. [Control sizes](using-yogurt.md#control-sizes-and-action-shapes) |
+| Shape and spacing | Use the shared radius for the part. Reserve a fully rounded track for travel or a recognized pill role. Keep a shared control height and let the parent layout space the controls. | Compare adjacent controls while a label changes. Check the usable area as well as the visible outline. [Control sizes](using-yogurt.md#control-sizes-and-action-shapes) |
 | Attention | Follow the brand's 97/3 balance. Use neutral routine controls, focus rings and borders. Reserve Matte Orange for the brand or at most one focal commitment in a decision. | Keep semantic fills stable across Day and Night. Use the adaptive ink roles for text. Check the meaning of a signal with hue removed. |
 | Edges | Show state through a change of fill or a local mark. Keep a resting row, its last item and a selected card free of decorative rules. | Inspect borders, outlines and shadows at rest, on hover, after a pointer click and on keyboard focus. A focus indicator must remain visible in forced colors. |
 | State | Distinguish hover, press, selection, focus and disabled states. Use each control's disabled treatment. Avoid fading the entire control with an opacity override. | Check focus on top of selection and when contrast increases. A disabled item must remain legible without looking available. |
@@ -204,7 +204,7 @@ Measure WCAG AA contrast against the actual adjacent surface in each state, incl
 
 Set Latin interface text in Rethink Sans and Korean text in the metric-matched Yogurt CJK face. Keep Korean words together and allow long strings to wrap. Use JetBrains Mono for code, indices, identifiers and telemetry. Choose display and heading roles for titles, action for control labels, body for reading and help or metadata for supporting text. Use the assigned tracking and line heights and respect the 11 px type floor.
 
-Use `formatNumber`, `formatCurrencyParts` and `formatDelta` for numeric metrics. Use tabular figures and a typographic minus (`U+2212`). Keep values and units together at the [spacing and density](screen-composition.md#type-density-and-surfaces) the task requires.
+Use `formatNumber`, `formatCurrencyParts` and `formatDelta` for numeric metrics. Use tabular figures and a typographic minus (`U+2212`). Keep values and units together when the [surrounding group](screen-composition.md#type-spacing-and-surfaces) wraps.
 
 
 ## Engineering boundaries, proportionality, and exceptions

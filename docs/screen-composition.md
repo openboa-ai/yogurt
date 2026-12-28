@@ -24,26 +24,26 @@ A desktop shell can have three regions. The leading rail changes the current des
 - **Pane behavior.** Keep an independent scroll region only where a user benefits from keeping another pane visible. Keep headers and controls associated with their own scroll region. A resizable split needs meaningful minimum widths and keyboard operation. As width falls, reveal the inspector on demand, then move the directory into a drawer or preceding route when the task pane needs the space. Preserve selection, draft, scroll and focus where they belong.
 - **One reading edge per pane.** Align the label or title, detail, controls and content to the pane's content edge. Align icons and text by their appropriate centerline or baseline. Give repeated rows stable leading, content and trailing slots. Indent child destinations under their parent.
 
-## Type, density and surfaces
+## Type, spacing and surfaces
 
 Use Rethink Sans and one page title per active screen. Apply display to the page name, heading to sections, body to reading text, action to controls and help or meta to supporting information. A featured brand intro may enlarge the title and include a project mark. Use tabular figures for numeric comparisons. Allow text to wrap before shrinking its assigned role.
 
 Start with `Stack`, `Inline` or `Grid` and omit `gap`. Let one surface own the inset. Inside a card, align the title, fields and result to the same edge. Place an error directly below its field. Leave the largest break for the next task.
 
-| Relationship | Shared role | Default |
+| Relationship | Shared role | Value |
 | --- | --- | --- |
 | Title and supporting copy | `gap-tight` | 2 px |
 | Control and its label or error, when the control has no built-in clearance | `gap-control` | 4 px |
 | Peers in `Inline` or `Stack` | `gap-peer` | 6 px |
 | Panels in `Grid` | `gap-panel` | 8 px |
 | Peer sections | `gap-section` | 12 px |
-| Ordinary card content | `inset-panel` | 8 px |
+| Ordinary card content | `inset-regular` | 8 px |
 
 Use `Stack` for a vertical sequence. Use `Inline` or `ButtonGroup` for related actions, with wrapping at the available width. Use `FormRow` for a flexible field beside a fixed action. Use `Grid` for columns that must line up across rows. Let columns shrink with `minmax(0, 1fr)`. Allow long text to wrap before stacking independent groups. Choose a shared relationship before considering an override. Avoid child margins at group edges.
 
 The [UI bindings](../design/tokens/ui.json) supply the defaults. An explicit gap affects only its own layout. Use the layer inset for anchored menus and the sheet inset for dialogs. Keep [control sizes](using-yogurt.md#control-sizes-and-action-shapes) independent of surrounding space. Let rows grow for wrapped labels, validation and focus.
 
-Use a 4 px layout grid with 2 px steps for close relationships. Choose spacing by what belongs together. Give the parent the gap between peers and the surface its own padding. Keep local margins for one-sided offsets. A 6 px gap between buttons must leave exactly 6 px of visible, inactive space. Keep the field label and its control separated by `gap-control`. In default and comfortable layouts, peer gaps are 6 and 8 px. Panel gaps are 8 and 12 px. Changing layout density leaves the control size and corner roles intact.
+Use a 4 px layout grid with 2 px steps for close relationships. Choose spacing by what belongs together. Give the parent the gap between peers and the surface its own padding. Keep local margins for one-sided offsets. A 6 px gap between buttons must leave exactly 6 px of visible, inactive space. Keep the field label and its control separated by `gap-control`. When space runs out, wrap the group while keeping the same gaps and insets.
 
 | Shape | Radius | Where it belongs |
 | --- | --- | --- |

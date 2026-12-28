@@ -20,7 +20,7 @@ Segmented options use an 8 px minimum inline inset and a 2 px gap between option
 
 ## Button family
 
-The everyday action has filled, soft and quiet emphasis and neutral, brand and danger tones. Web controls follow the [shared control height](../../../using-yogurt.md#control-sizes-and-action-shapes) across pointers and density settings. A control-radius shape is the default for standard actions. A pill shape is available for the compact copy, quantity and prominent action language. Icon actions keep an accessible name and their own hit area. Pending state retains its accessible label and blocks repeated activation.
+The everyday action has filled, soft and quiet emphasis and neutral, brand and danger tones. Web controls follow the [shared control height](../../../using-yogurt.md#control-sizes-and-action-shapes) across pointer types. A control-radius shape is the default for standard actions. A pill shape is available for the compact copy, quantity and prominent action language. Icon actions keep an accessible name and their own hit area. Pending state retains its accessible label and blocks repeated activation.
 
 Use dedicated controls where the action has its own lifecycle: copying reports the clipboard result, a confirmation holds or slides before committing, quantity changes are controlled by the caller, and a save action exposes pending, success and error. These controls keep their own typed behavior instead of overloading a generic click. Keep the basic button page focused on button variants and sizes; link to the dedicated interactive examples by purpose, and make distribution and renderer coverage explicit.
 
@@ -30,7 +30,7 @@ Text fields, search fields and single-choice select controls use the same height
 
 Textarea may show an optional inline completion using the same presentation and motion as the completion specimen. A matching suffix is offered only at an unselected end-of-text caret; Tab or right arrow accepts it without interrupting IME composition, disabled or read-only inputs, or a caller-cancelled key event. Preserve controlled and uncontrolled input, native change and selection callbacks, maxLength, form submission, focus, error and help descriptions. Explain the available action accessibly, keep decorative text hidden from assistive technology, and settle immediately with reduced motion. The specimen and the public entry share the same implementation rather than maintaining separate behavior.
 
-Cards use the shared card corner and the inset of their current density. The ordinary card and the existing metric and profile cards consume these same roles. Cards remain fluid in their container and do not gain a perimeter outline.
+Cards use the shared card corner and inset. The ordinary card and the existing metric and profile cards consume these same roles. Cards remain fluid in their container and do not gain a perimeter outline.
 
 The single-value slider shares the motion specimen's track and thumb, with the same control height across pointers. Its filled section follows the controlled value and reading direction. The card presentation uses the same slider in the interactive example, including the floating formatted value. Preserve its native input, min, max, step, disabled state, keyboard behavior and accessible value text; forced colors retain platform control appearance.
 

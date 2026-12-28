@@ -32,7 +32,7 @@ Yogurt `2.0.0` (*Flat Matte Atelier*) succeeds the `1.0.0` visual material era u
 
 ### 3.1 Page canvas and component depth
 
-`--yg-canvas` binds to `canvas.0` (`#FCFCFC`) in light appearance and `canvas.950` (`#121212`) in dark appearance. A host can follow the system or pick either appearance. Density, contrast, market convention, agent state and old preferences leave the page color unchanged. Apply the role to the document, workspace, native window and unmarked drawing area. Check the first paint and both directions of an appearance change, including the page edge and any cached drawing.
+`--yg-canvas` binds to `canvas.0` (`#FCFCFC`) in light appearance and `canvas.950` (`#121212`) in dark appearance. A host can follow the system or pick either appearance. Contrast, market convention, agent state and old preferences leave the page color unchanged. Apply the role to the document, workspace, native window and unmarked drawing area. Check the first paint and both directions of an appearance change, including the page edge and any cached drawing.
 
 Use the numbered ink scale and the two canvas endpoints for local control depth. Keep large surfaces close to the page. Bound the distance from the page to any depth step to 6.7 L* in light appearance and 9 L* in dark appearance. Recessed controls remain darker than the local ground and selected parts remain lighter. The two lightest steps can share a fill because only a floating layer gets the overlay shadow.
 
@@ -71,9 +71,9 @@ Text inks enforce strict WCAG AA (`≥ 4.5:1`) across every Z-surface including 
 
 ### 3.4 Web controls and motion
 
-Buttons, icon buttons, fields and select triggers share a 28 px minimum height across pointers and densities. Use one box for interaction and paint. Keep the parent gap clear and inactive. Scale with the text line and let long labels wrap. Icon buttons stay square. Keep focus visible. Card density adjusts padding independently.
+Buttons, icon buttons, fields and select triggers share a 28 px minimum height across pointer types. Use one box for interaction and paint. Keep the parent gap clear and inactive. Scale with the text line and let long labels wrap. Icon buttons stay square. Keep focus visible. Cards use the shared 8 px inset.
 
-[Spacing roles](../../../screen-composition.md#type-density-and-surfaces) belong to the nearest layout. `Stack` and `Inline` use their respective gap roles and `Grid` uses the panel gap. An explicit gap stops at the next layout. Let one surface own the inset for related content. Keep supporting text closer to its owner than the next task. Check nested layouts, every density and long labels with focus visible.
+[Spacing roles](../../../screen-composition.md#type-spacing-and-surfaces) belong to the nearest layout. `Stack` and `Inline` share the peer gap and `Grid` uses the panel gap. An explicit gap stops at the next layout. Let one surface own the inset for related content. Keep supporting text closer to its owner than the next task. Check nested layouts, narrow widths and long labels with focus visible.
 
 The mark, optical sweep and Bayer wipe share a 440 ms reveal. Sample the mark and canvas on 20 elapsed-time steps. A slower display may skip a step without extending the sequence. The Yogurt cup keeps its sage and teal pigments. Its geometric face and moving operators use neutral ink, including inside a colored link. Check the [scope of a transition](../../../motion.md#scope-of-a-transition) in both directions.
 

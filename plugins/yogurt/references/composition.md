@@ -19,7 +19,7 @@ Open autonomous work on the current result or the object being changed. Selectin
 ## From outline to layout
 
 1. Use the first heading to orient the reader. Give each subsequent heading a job. Differentiate titles, body, metadata and actions through typography and placement. Place a timestamp beside the information it qualifies.
-2. Use shared reading edges and spacing to group related elements. Give items within a group less space than the gap to the next group. Use a surface when the group has a distinct role or needs interaction affordance. Check the rhythm at the density the task actually needs.
+2. Use shared reading edges and spacing to group related elements. Give items within a group less space than the gap to the next group. Use a surface when the group has a distinct role or needs interaction affordance. Start with the built-in gaps in `Stack`, `Inline` and `Grid`. Check the grouping after labels wrap.
 3. Write with real labels and realistic values. Check long names, empty and partial data, and competing states. Keep a genuinely unavailable action secondary to the available recovery. Repeat status or source information only where a second point of use needs it.
 4. When layouts compete, sketch both with the same content and work through the same task. Choose based on what someone can find, understand and do at the intended size. Carry the chosen reading and focus order into the narrow layout.
 

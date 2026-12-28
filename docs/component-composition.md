@@ -8,7 +8,7 @@ The first column gives the entry to look up. A named export can share that entry
 
 | IDs | How to combine them |
 | --- | --- |
-| `yogurt` | Scope appearance, material, density and contrast to the product surface. Let a control inherit them when its role stays the same. |
+| `yogurt` | Scope appearance, material and contrast to the product surface. Let a control inherit them when its role stays the same. |
 | `heading`, `text`, `icon` | Name the region, then state the fact or instruction. A supporting glyph can reinforce the label without making a screen reader say it twice. |
 | `stack`, `inline`, `grid` | Stack a sequence, wrap related controls on a line, or align peers across columns. Reflow in reading and keyboard order. |
 | `surface`, `card`, `divider` | Establish a plane, group an independent task or mark a boundary. Remove redundant framing if spacing alone keeps the group clear. |
