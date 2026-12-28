@@ -61,7 +61,7 @@ function PatternSample({ id }: { id: string }) {
   switch (id) {
     case "agent-workspace":
       return (
-        <Inline gap={8} align="center" wrap={false}>
+        <Inline gap={8} wrap={false}>
           <AgentAvatar agent="Sol" label="" size={52} animated={false} />
           <span className="pattern-handoff" />
           <AgentAvatar agent="Kai" label="" size={52} animated={false} />
@@ -69,7 +69,7 @@ function PatternSample({ id }: { id: string }) {
       );
     case "project-workspace":
       return (
-        <Inline gap={12} align="center" wrap={false}>
+        <Inline gap={12} wrap={false}>
           <ProjectMark project="sourdough" label="" size={44} />
           <Stack gap={4}>
             <strong>Sourdough</strong>
@@ -84,7 +84,7 @@ function PatternSample({ id }: { id: string }) {
     case "operations-library":
       return (
         <Stack gap={8}>
-          <Inline align="center" justify="between">
+          <Inline justify="between">
             <strong>Workspace digest</strong>
             <Text variant="meta" mono>
               09:30
@@ -100,10 +100,10 @@ function PatternSample({ id }: { id: string }) {
     case "run-inspector":
       return (
         <Stack gap={8}>
-          <Inline align="center" gap={6}>
+          <Inline>
             <Icon name="check-circle" /> Read instructions
           </Inline>
-          <Inline align="center" gap={6}>
+          <Inline>
             <Icon name="alert" /> <strong>Read notes</strong>
           </Inline>
         </Stack>
@@ -111,7 +111,7 @@ function PatternSample({ id }: { id: string }) {
     case "artifact-library":
       return (
         <div className="pattern-paper">
-          <Inline align="center" gap={6}>
+          <Inline>
             <Icon name="file" /> <strong>Launch brief</strong>
           </Inline>
           <span className="pattern-text-lines" />
@@ -122,11 +122,11 @@ function PatternSample({ id }: { id: string }) {
       );
     case "collection-browser":
       return (
-        <Stack gap={6}>
+        <Stack>
           <div className="pattern-sample-line">
             <Icon name="search" /> Release
           </div>
-          <Inline align="center" gap={6}>
+          <Inline>
             <ProjectMark project="sourdough" label="" size={20} />
             <strong>Release review</strong>
           </Inline>
@@ -135,12 +135,12 @@ function PatternSample({ id }: { id: string }) {
     case "attention-inbox":
       return (
         <Stack gap={4}>
-          <Inline align="center" gap={6} wrap={false}>
+          <Inline wrap={false}>
             <AgentAvatar agent="Kai" label="" size={24} animated={false} />
             <strong>Release draft</strong>
             <span className="pattern-wide">09:42</span>
           </Inline>
-          <Inline align="center" gap={6} wrap={false}>
+          <Inline wrap={false}>
             <AgentAvatar agent="Sol" label="" size={24} animated={false} />
             Handoff to Sol
           </Inline>
@@ -150,7 +150,7 @@ function PatternSample({ id }: { id: string }) {
       return (
         <Stack gap={8} align="center">
           <strong>Archive this review?</strong>
-          <Inline gap={8} align="center">
+          <Inline gap={8}>
             <span>Cancel</span>
             <span className="pattern-decision">Archive</span>
           </Inline>
@@ -158,21 +158,21 @@ function PatternSample({ id }: { id: string }) {
       );
     case "work-direction":
       return (
-        <Stack gap={6}>
-          <Inline align="center" gap={4}>
+        <Stack>
+          <Inline gap={4}>
             <Icon name="minus" /> <del>All readings</del>
           </Inline>
-          <Inline align="center" gap={4}>
+          <Inline gap={4}>
             <Icon name="plus" /> <strong>Verified only</strong>
           </Inline>
         </Stack>
       );
     case "agent-profile":
       return (
-        <Inline gap={8} align="center" wrap={false}>
+        <Inline gap={8} wrap={false}>
           <AgentAvatar agent="arch-sage" label="" size={56} animated={false} />
           <Stack gap={4}>
-            <Inline align="center" gap={6}>
+            <Inline>
               <strong>Kai</strong>
               <Icon name="edit" size={14} />
             </Inline>
@@ -182,7 +182,7 @@ function PatternSample({ id }: { id: string }) {
       );
     case "project-settings":
       return (
-        <Stack gap={6}>
+        <Stack>
           <Switch label="Send a digest" defaultChecked />
           <div className="pattern-sample-line">
             <span>Weekly</span>
@@ -193,12 +193,12 @@ function PatternSample({ id }: { id: string }) {
     case "project-access":
       return (
         <Stack gap={4}>
-          <Inline align="center" gap={6}>
+          <Inline>
             <Avatar label="Maya Chen" size={22} />
             <strong>Maya</strong>
             <span>Owner</span>
           </Inline>
-          <Inline align="center" gap={6}>
+          <Inline>
             <Avatar label="Jules Reed" size={22} />
             <strong>Jules</strong>
             <span>Can edit</span>
@@ -211,7 +211,7 @@ function PatternSample({ id }: { id: string }) {
       return (
         <div className="pattern-pane">
           <Stack gap={4}>
-            <Inline gap={4} align="center">
+            <Inline gap={4}>
               {people ? (
                 <AgentAvatar agent="Kai" label="" size={22} animated={false} />
               ) : (
@@ -219,7 +219,7 @@ function PatternSample({ id }: { id: string }) {
               )}
               <strong>{people ? "Kai" : "Delivery"}</strong>
             </Inline>
-            <Inline gap={4} align="center">
+            <Inline gap={4}>
               {people ? (
                 <AgentAvatar agent="Sol" label="" size={22} animated={false} />
               ) : (
@@ -282,7 +282,7 @@ export function PatternGallery() {
                       href={`/patterns/${id}`}
                       aria-label={`Open ${title}`}
                     >
-                      <Inline align="center" justify="between" gap={4} wrap={false}>
+                      <Inline justify="between" gap={4} wrap={false}>
                         <Heading level={3}>{title}</Heading>
                         <Icon name="arrow" />
                       </Inline>

@@ -128,7 +128,7 @@
   .studio-brief {
     min-inline-size: 0;
     background: var(--yg-z-raised);
-    padding: var(--yg-inset-panel);
+    padding: var(--yg-inset-regular);
     border-radius: var(--yg-radius-card);
   }
   .studio-company-log { container: company-log / inline-size; grid-column: 1 / -1; }
@@ -187,7 +187,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--yg-gap-peer);
-    padding: var(--yg-inset-panel);
+    padding: var(--yg-inset-regular);
     background: var(--yg-z-raised);
     border-radius: var(--yg-radius-card);
   }
@@ -214,7 +214,7 @@
   .studio-panel {
     min-inline-size: 0;
     background: var(--yg-z-raised);
-    padding: var(--yg-inset-panel);
+    padding: var(--yg-inset-regular);
     border-radius: var(--yg-radius-card);
   }
   .studio-task-contributors {
@@ -222,7 +222,7 @@
     margin: var(--boa-space-12) auto;
   }
   .studio-task-contributors .yg-pulse-node[data-muted="true"] > span:first-child { opacity: .72; }
-  .studio-job-summary { background: var(--yg-canvas); padding: var(--yg-inset-panel); border-radius: var(--yg-radius-card); }
+  .studio-job-summary { background: var(--yg-canvas); padding: var(--yg-inset-regular); border-radius: var(--yg-radius-card); }
   .studio-view .studio-heading {
     font: var(--yg-font-value);
     letter-spacing: -.035em;
@@ -246,7 +246,7 @@
     content: "+";
     position: absolute;
     inset-block-start: calc(-1 * var(--boa-space-12));
-    inset-inline-start: var(--yg-list-row-inset);
+    inset-inline-start: var(--yg-inset-regular);
     inline-size: var(--boa-space-24);
     font: var(--yg-font-mono-xs);
     line-height: var(--boa-space-12);
@@ -356,7 +356,7 @@
     background: transparent;
   }
   .studio-settings-nav .studio-settings-cap {
-    padding-inline-start: var(--yg-list-row-inset);
+    padding-inline-start: var(--yg-inset-regular);
   }
   .studio-settings-more { display: none; }
   .studio-settings-body { min-inline-size: 0; overflow-wrap: break-word; }
@@ -412,7 +412,7 @@
   @media (max-width: 54rem) {
     .studio-sidebar-toggle-slot { display: inline-flex; }
     .studio-demo > .yg-sidebar-layout { block-size: auto; }
-    .studio-demo { --studio-inset: var(--yg-inset-panel); }
+    .studio-demo { --studio-inset: var(--yg-inset-regular); }
     .studio-toolbar { padding-block: var(--yg-inset-layer); }
     .studio-settings { grid-template-columns: minmax(0, 1fr); }
 

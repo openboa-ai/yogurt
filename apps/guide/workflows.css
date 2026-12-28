@@ -41,7 +41,7 @@ body { margin: 0; }
 }
 .workflow-record-list, .workflow-evidence { min-inline-size: 0; border-radius: var(--yg-radius-card); background: var(--yg-surface); }
 .workflow-record-list { padding: var(--yg-inset-roomy); }
-.workflow-evidence { padding: var(--yg-inset-panel); }
+.workflow-evidence { padding: var(--yg-inset-regular); }
 .workflow-record-detail { min-inline-size: 0; padding: var(--yg-inset-roomy) 0; }
 .workflow-record-detail .yg-facts { max-inline-size: 34rem; }
 .workflow-record-detail .yg-facts dl { display: grid; gap: var(--yg-gap-control); margin-block: var(--yg-gap-panel); }
@@ -55,10 +55,10 @@ body { margin: 0; }
 .workflow-empty { align-self: center; padding-block: var(--yg-inset-roomy); text-align: center; }
 .workflow-empty h2, .workflow-decision h2 { margin: 0; font: var(--yg-font-section); letter-spacing: var(--boa-tracking-heading); }
 .workflow-empty p, .workflow-decision p { color: var(--yg-muted); margin: var(--boa-space-8) 0 var(--boa-space-16); }
-.workflow-request { justify-self: end; max-inline-size: min(38rem, 92%); padding: var(--yg-inset-regular) var(--yg-inset-regular); margin: 0; background: var(--yg-field); border-radius: var(--yg-radius-card); overflow-wrap: anywhere; white-space: pre-wrap; }
+.workflow-request { justify-self: end; max-inline-size: min(38rem, 92%); padding: var(--yg-inset-regular); margin: 0; background: var(--yg-field); border-radius: var(--yg-radius-card); overflow-wrap: anywhere; white-space: pre-wrap; }
 .workflow-recovery { display: flex; flex-wrap: wrap; gap: var(--yg-gap-peer); align-items: center; }
 .workflow-decision { grid-template-columns: minmax(0, 3fr) minmax(13rem, 2fr); }
-.workflow-decision-main { min-inline-size: 0; padding: var(--yg-inset-panel); }
+.workflow-decision-main { min-inline-size: 0; padding: var(--yg-inset-regular); }
 .workflow-kicker { display: block; color: var(--yg-muted); font: var(--yg-font-meta); margin-block-end: var(--boa-space-8); }
 .workflow-evidence h3 { margin-block: 0 var(--boa-space-8); font: var(--yg-font-action); }
 .workflow-evidence ol { margin: 0; padding-inline-start: var(--boa-space-16); }

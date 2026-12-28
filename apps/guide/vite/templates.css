@@ -28,7 +28,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--boa-space-4);
-    min-block-size: var(--yg-item-height);
+    min-block-size: var(--yg-control-regular);
     color: var(--yg-text);
     font: var(--yg-font-label);
     text-decoration: none;
@@ -140,7 +140,7 @@
     grid-template-columns: minmax(0, 1fr);
     place-items: center;
     min-block-size: 7rem;
-    padding: var(--yg-inset-panel);
+    padding: var(--yg-inset-regular);
     background: var(--yg-z-raised);
     border-radius: var(--yg-radius-inset);
     font: var(--yg-font-help);
@@ -180,7 +180,7 @@
     align-items: center;
     gap: var(--boa-space-8);
     background: var(--yg-z-thumb);
-    padding: var(--yg-inset-panel);
+    padding: var(--yg-inset-regular);
     border-radius: var(--yg-radius-inset);
   }
   .pattern-paper { inline-size: min(100%, 10rem); }
@@ -201,10 +201,10 @@
     padding: 0;
   }
   .pattern-pane > :first-child {
-    padding: var(--yg-inset-panel);
+    padding: var(--yg-inset-regular);
     background: var(--yg-z-recessed);
   }
-  .pattern-pane > :last-child { padding-inline-end: var(--yg-inset-panel); }
+  .pattern-pane > :last-child { padding-inline-end: var(--yg-inset-regular); }
   .pattern-sample-line {
     display: flex;
     align-items: center;

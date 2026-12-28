@@ -364,7 +364,7 @@ function SemanticRoles() {
         {(["light", "dark"] as const).map((mode) => (
           <Yogurt key={mode} appearance={mode} className="guide-tier-preview-card">
             <Stack gap={10}>
-              <Inline justify="between" align="center" gap={8}>
+              <Inline justify="between" gap={8}>
                 <Text className="guide-tier-preview-title">
                   {mode === "light" ? "Light" : "Dark"} ·{" "}
                   {resolveTokenColor(getRoleSpec(uiRoles, "canvas", mode === "light" ? 0 : 1))}
@@ -387,7 +387,7 @@ function SemanticRoles() {
                   </div>
                 ))}
               </div>
-              <Inline gap={6}>
+              <Inline>
                 <Badge tone="brand">Primary brand</Badge>
                 <Badge tone="accent">Mineral Coral</Badge>
                 <Badge tone="success">Verified</Badge>
@@ -524,7 +524,7 @@ function Palette() {
               rows: chromaticRows,
             },
           ].map((group) => (
-            <Stack key={group.id} className="guide-color-group" gap={6}>
+            <Stack key={group.id} className="guide-color-group">
               <Text className="guide-color-group-label" variant="meta">
                 {group.heading}
               </Text>
@@ -533,7 +533,7 @@ function Palette() {
                 gap={4}
                 style={cssVars({ "--guide-shades": group.shadeOrder.length })}
               >
-                <Grid className="guide-color-row guide-color-header" gap={8} aria-hidden="true">
+                <Grid className="guide-color-row guide-color-header" aria-hidden="true">
                   <Text className="guide-color-family" variant="meta">
                     Family
                   </Text>
@@ -546,7 +546,7 @@ function Palette() {
                   </Grid>
                 </Grid>
                 {group.rows.map((row) => (
-                  <Grid className="guide-color-row" gap={8} key={row.family}>
+                  <Grid className="guide-color-row" key={row.family}>
                     <Text className="guide-color-family" aria-hidden="true" variant="help">
                       {row.label}
                     </Text>

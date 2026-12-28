@@ -397,7 +397,7 @@ function Guide() {
             </Link>
           }
           action={
-            <Inline gap={6} wrap={false} align="center" className="guide-global-controls">
+            <Inline wrap={false} className="guide-global-controls">
               <Button
                 emphasis="soft"
                 className="guide-kbd-button"

@@ -2,7 +2,7 @@
 .utility-demo { display: grid; justify-items: start; gap: var(--yg-gap-peer); width: min(100%, 300px); }
 .utility-demo > span, .utility-demo small { color: var(--yg-muted); }
 .utility-demo small { font-size: .7rem; letter-spacing: .08em; }
-.utility-panel { box-sizing: border-box; padding: var(--yg-inset-panel); border-radius: var(--yg-radius-panel); background: var(--yg-field); }
+.utility-panel { box-sizing: border-box; padding: var(--yg-inset-regular); border-radius: var(--yg-radius-panel); background: var(--yg-field); }
 .utility-row { display: flex; align-items: center; gap: var(--yg-gap-peer); }
 .utility-player { grid-template-columns: auto 1fr; align-items: center; }
 .utility-player > div:not(.utility-row) { display: grid; gap: var(--yg-gap-tight); }
@@ -53,13 +53,13 @@
 .utility-greeting { margin: 0; font-size: var(--boa-size-title); line-height: var(--boa-line-height-title); }
 
 .utility-demo { width: min(100%, var(--boa-container-small)); gap: var(--boa-space-12); }
-.utility-panel { box-sizing: border-box; padding: var(--yg-inset-panel); border: 0; border-radius: var(--yg-radius-panel); background: var(--yg-group-surface); box-shadow: none; }
+.utility-panel { box-sizing: border-box; padding: var(--yg-inset-regular); border: 0; border-radius: var(--yg-radius-panel); background: var(--yg-group-surface); box-shadow: none; }
 .utility-panel > strong, .utility-player strong { font: var(--yg-font-action); }
 .utility-player { width: min(100%, var(--boa-container-small)); }
 .utility-player .utility-row { padding-block-start: var(--boa-space-8); }
 .utility-row { flex-wrap: wrap; }
 .utility-label { gap: var(--boa-space-8); font: var(--yg-font-action); }
-.utility-label input { min-block-size: var(--yg-item-height); padding: var(--boa-space-8) var(--boa-space-12); background: var(--yg-field); }
+.utility-label input { min-block-size: var(--yg-control-regular); padding: var(--boa-space-8) var(--boa-space-12); background: var(--yg-field); }
 .utility-demo input[type="range"] { width: 100%; min-block-size: var(--yg-control-regular); accent-color: var(--yg-inverse); }
 .utility-dots button { width: var(--yg-control-regular); height: var(--yg-control-regular); }
 .utility-dots button[aria-current] { width: var(--yg-control-regular); }

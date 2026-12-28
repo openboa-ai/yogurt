@@ -429,7 +429,7 @@ function BrandCulturesBand() {
         <span className="brand-band-code">
           03 / LIVING CULTURES · 12 FORMS × 8 PIGMENTS × 12 PROPS
         </span>
-        <Inline gap={8} align="center">
+        <Inline gap={8}>
           <Button emphasis="soft" onClick={triggerDoneFirework}>
             <KineticGlyph variant="asterisk" size={11} tone="brand" />
             Firework burst
@@ -469,7 +469,7 @@ function BrandCulturesBand() {
           fullWidth
         />
 
-        <Inline gap={6} align="center" className="brand-prop-picker">
+        <Inline className="brand-prop-picker">
           <Button
             emphasis={cultureProp === "auto" ? "filled" : "soft"}
             onClick={() => selectPropMood("auto")}
@@ -760,7 +760,7 @@ export function BrandPage() {
                   data-selected={selected || undefined}
                 >
                   <Stack gap={12}>
-                    <Inline justify="between" align="center" gap={8}>
+                    <Inline justify="between" gap={8}>
                       <ProjectMark
                         project={project}
                         face={markFace}
@@ -805,7 +805,7 @@ export function BrandPage() {
         <section id="atelier" className="brand-band" aria-labelledby="atelier-heading">
           <div className="brand-band-head">
             <span className="brand-band-code">04 / FLAT MATTE ATELIER</span>
-            <Inline gap={12} align="center">
+            <Inline gap={12}>
               <Link href="/components">111 components</Link>
               <Link href="/patterns">14 patterns</Link>
               <Link href="/examples">Sourdough Studio</Link>

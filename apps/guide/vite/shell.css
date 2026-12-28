@@ -87,7 +87,7 @@
     align-self: flex-start;
     inline-size: fit-content;
     gap: var(--boa-space-4);
-    min-block-size: var(--yg-item-height);
+    min-block-size: var(--yg-control-regular);
     padding: 0 var(--boa-space-10);
     border-radius: var(--yg-radius-control);
     border: 0;

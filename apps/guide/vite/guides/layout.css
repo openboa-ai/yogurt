@@ -23,7 +23,7 @@
 .guide-editorial .guide-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .guide-editorial img { display: block; max-inline-size: 100%; object-fit: contain; }
 .guide-editorial .guide-panel {
-  padding: var(--yg-inset-panel);
+  padding: var(--yg-inset-regular);
   border-radius: var(--yg-radius-panel);
   background: var(--yg-surface);
 }
