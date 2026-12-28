@@ -175,7 +175,6 @@
   .yg-sidebar-layout[data-panel="rail"] .yg-sidebar-item[data-contains-current="true"] {
     background: var(--yg-z-raised);
     color: var(--yg-text);
-    font-weight: 560;
   }
   @media (hover: hover) {
     .yg-sidebar-item:hover:not(:disabled, [aria-current="page"]) {

@@ -61,6 +61,8 @@ Check the component in a 240 px panel, a 320 px panel at 200% text size and the 
 
 ## Actions and overlays
 
+Give each state one persistent cue. Use a check for a committed menu choice and a faint fill for a different candidate. In a group or navigation list, use one surface for the current item. Keep that surface steady under the pointer. Motion should settle into the same cue. Preserve independent keyboard focus, disabled and error states, and high-contrast feedback.
+
 | Situation | Composition rule |
 | --- | --- |
 | One clear next step | Give at most one action in the active group filled emphasis. Put it beside the content or facts it affects. Use a verb and object when committing a change. |

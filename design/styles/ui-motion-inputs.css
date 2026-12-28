@@ -140,7 +140,5 @@
   @media (prefers-reduced-motion: no-preference) {
     .yg-mention-surface { transition: background-color var(--yg-motion-settle); }
     .yg-mention-layer { transition: block-size var(--yg-motion-expand), opacity var(--yg-motion-layer); }
-    .yg-mention-list button > span { transition: transform var(--yg-motion-press); }
-    .yg-mention-list button[aria-selected="true"] > span { transform: scale(1.08); }
   }
 }

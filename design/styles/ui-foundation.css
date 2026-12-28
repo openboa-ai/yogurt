@@ -21,6 +21,8 @@
     --yg-optical-cross: polygon(37.5% 0,62.5% 0,62.5% 37.5%,100% 37.5%,100% 62.5%,62.5% 62.5%,62.5% 100%,37.5% 100%,37.5% 62.5%,0 62.5%,0 37.5%,37.5% 37.5%);
     --yg-active-edge: var(--yg-border-strong);
     --yg-keyboard-focus: 0 0 0 1px var(--yg-z-ground), 0 0 0 2px var(--yg-border-strong);
+    /* A selected value stays on its surface. Reserve inverse fills for actions. */
+    --yg-selection-surface: color-mix(in srgb, var(--yg-text) 9%, transparent);
     /* Neutral command faces share one scale. Keep full ink for text and focus. */
     --yg-control-fill: light-dark(
       color-mix(in srgb, var(--yg-inverse) 85%, var(--yg-canvas)),

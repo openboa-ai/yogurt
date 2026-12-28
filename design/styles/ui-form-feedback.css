@@ -62,11 +62,11 @@
     .yg-tree-group:is([data-starting-style], [data-ending-style]) { height: 0; }
 
     @supports (mask-position: 0 0) {
-      :is(.yg-select-option, .yg-tree-row, .yg-token-chip) {
+      :is(.yg-tree-row, .yg-token-chip) {
         position: relative;
         isolation: isolate;
       }
-      :is(.yg-select-option, .yg-tree-row, .yg-token-chip)::after {
+      :is(.yg-tree-row, .yg-token-chip)::after {
         content: "";
         position: absolute;
         inset: 0;
@@ -76,11 +76,10 @@
         background: currentColor;
         opacity: .1;
       }
-      :is(.yg-select-option, .yg-tree-row, .yg-token-chip):dir(rtl)::after {
+      :is(.yg-tree-row, .yg-token-chip):dir(rtl)::after {
         transform: scaleX(-1);
       }
       /* Leaving a row resets its band immediately, even during fast key repeat. */
-      .yg-select-option[data-highlighted]:not([data-disabled], [aria-disabled="true"])::after,
       .yg-tree-item[data-selected]:not([data-disabled]) > .yg-tree-row::after {
         --yg-pass: 1;
         transition: --yg-pass var(--yg-motion-press);

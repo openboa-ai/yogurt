@@ -227,17 +227,13 @@
     }
   }
   .yg-tabs[data-presentation="pill"] [role="tab"][aria-selected="true"] {
-    background: var(--yg-control-fill);
-    color: var(--yg-on-inverse);
-  }
-  .yg-tabs[data-presentation="pill"] [role="tab"][aria-selected="true"] .yg-segment-count {
-    background: color-mix(in srgb, var(--yg-on-inverse) 18%, transparent);
-    color: var(--yg-on-inverse);
+    background: var(--yg-selection-surface);
+    color: var(--yg-text);
   }
   .yg-tabs[data-presentation="pill"] > [role="tablist"] > .yg-selection-marker {
     border: 0;
     border-radius: var(--yg-radius-control);
-    background: var(--yg-control-fill);
+    background: var(--yg-selection-surface);
   }
   @media (forced-colors: none) {
     /* Touch retains the same outer hit box as other actions. */
@@ -274,8 +270,7 @@
     .yg-tabs[data-presentation="pill"] [role="tablist"] > .yg-selection-marker[data-moving] ~ [role="tab"] {
       transition: none;
       background: transparent;
-      color: color-mix(in srgb, var(--boa-color-neutral-0) 86%, transparent);
-      mix-blend-mode: difference;
+      color: var(--yg-text);
     }
     .yg-tabs[data-presentation="pill"] .yg-selection-marker[data-moving] ~ [role="tab"] .yg-segment-count {
       background: transparent;

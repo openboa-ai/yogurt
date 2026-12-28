@@ -359,11 +359,11 @@
     background: var(--yg-surface);
     padding: 9px;
   }
-  .yg-mesh-node:hover .yg-mesh-halo:not([data-board="true"]) {
-    background: var(--yg-surface);
+  .yg-mesh-node:not([data-selected="true"]):hover .yg-mesh-halo:not([data-board="true"]) {
+    background: var(--yg-state-hover);
   }
   .yg-mesh-node[data-selected="true"] .yg-mesh-halo {
-    background: var(--yg-hover);
+    background: var(--yg-selection-surface);
   }
   .yg-mesh-whisper {
     position: absolute;
@@ -381,11 +381,6 @@
     font-weight: 420;
     white-space: nowrap;
     pointer-events: none;
-  }
-  .yg-mesh-node[data-selected="true"] .yg-mesh-whisper,
-  .yg-mesh-node:hover .yg-mesh-whisper {
-    background: var(--yg-hover);
-    color: var(--yg-text);
   }
   .yg-mesh-node-copy {
     display: flex;
@@ -422,10 +417,6 @@
     line-height: 14px;
     color: var(--yg-muted);
     white-space: nowrap;
-  }
-  .yg-mesh-node[data-selected="true"] .yg-mesh-node-model {
-    background: var(--yg-hover);
-    color: var(--yg-text);
   }
   .yg-mesh-peek {
     padding: var(--boa-space-12) var(--boa-space-16);
@@ -497,9 +488,11 @@
     color: var(--yg-text);
     cursor: pointer;
   }
-  .yg-trajectory-node:hover,
+  .yg-trajectory-node:not([data-selected="true"]):hover {
+    background: var(--yg-state-hover);
+  }
   .yg-trajectory-node[data-selected="true"] {
-    background: var(--yg-surface);
+    background: var(--yg-selection-surface);
   }
   .yg-trajectory-node[data-dimmed="true"] {
     opacity: 0.24;
@@ -560,10 +553,6 @@
     background: var(--yg-surface);
     padding: var(--boa-space-2) var(--boa-space-6);
     border-radius: var(--yg-radius-inset);
-  }
-  .yg-trajectory-node:hover .yg-trajectory-unblocks,
-  .yg-trajectory-node[data-selected="true"] .yg-trajectory-unblocks {
-    background: var(--yg-hover);
   }
   .yg-trajectory-open {
     border: 0;
@@ -758,8 +747,8 @@
     background: var(--yg-surface);
   }
   .yg-command-bar-mode[data-active="true"] {
-    background: var(--yg-control-fill);
-    color: var(--yg-on-inverse);
+    background: var(--yg-selection-surface);
+    color: var(--yg-text);
   }
   .yg-command-bar-mode[data-active="true"][data-danger="true"] {
     background: var(--yg-danger-fill);
@@ -875,7 +864,6 @@
     }
     @media (hover: hover) {
       .yg-ensemble-node:hover { transform: translateY(-2px); }
-      .yg-mesh-node:hover { transform: translate(-50%, calc(-50% - 2px)); }
     }
   }
   @media (prefers-reduced-motion: reduce), (forced-colors: active) {
@@ -961,14 +949,6 @@
   .yg-pulse-node:is(:hover, :focus-visible, [aria-pressed="true"]) > span:first-child {
     opacity: 1;
     transform: scale(1.09);
-  }
-  .yg-pulse-node[aria-pressed="true"]::after {
-    content: "+";
-    position: absolute;
-    right: 0;
-    top: 0;
-    color: var(--yg-text);
-    font: var(--yg-font-meta);
   }
   .yg-pulse-caption { min-block-size: 1lh; }
   .yg-pulse-caption,

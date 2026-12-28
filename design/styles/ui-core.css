@@ -278,6 +278,8 @@
   .yg-combobox-chevron {
     position: absolute;
     inset-inline-end: var(--yg-inset-regular);
+    display: inline-grid;
+    place-items: center;
     color: var(--yg-muted);
     pointer-events: none;
   }
@@ -396,6 +398,7 @@
     padding-inline-end: var(--boa-space-2);
   }
   .yg-input > .yg-icon,
+  .yg-combobox-chevron > .yg-icon,
   .yg-select > .yg-icon {
     inline-size: 13px;
     block-size: 13px;
@@ -448,31 +451,10 @@
   .yg-select-value[data-placeholder] {
     color: var(--yg-text-subtle);
   }
+  .yg-combobox-input[aria-expanded="true"] + .yg-combobox-chevron > .yg-icon,
   .yg-select-trigger:is([data-open], [aria-expanded="true"]) > .yg-icon {
     rotate: 180deg;
     color: var(--yg-text);
-  }
-  .yg-select-popup {
-    inline-size: max(var(--anchor-width, 10rem), 10rem);
-    min-inline-size: min(var(--anchor-width, 10rem), 85vw);
-    max-inline-size: min(22rem, var(--available-width, 90vw));
-    max-block-size: min(18rem, var(--available-height, 18rem));
-    overflow: auto;
-    overscroll-behavior: contain;
-      }
-  .yg-select-option {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--yg-gap-row);
-    min-block-size: var(--yg-menu-row);
-    padding: var(--boa-space-4) var(--yg-inset-compact);
-    border-radius: calc(var(--yg-radius-menu) - var(--yg-inset-layer));
-    background: transparent;
-    color: var(--yg-text);
-    font: var(--yg-font-body);
-    cursor: pointer;
-    user-select: none;
   }
   .yg-select-option-label {
     flex: 1;
@@ -483,23 +465,7 @@
     flex: none;
     display: inline-grid;
     place-items: center;
-    color: var(--yg-text);
-  }
-  .yg-select-option:is([data-selected], [aria-selected="true"]) {
-    font-weight: var(--boa-role-weight-ui);
-  }
-  .yg-select-option:is([data-highlighted], :focus-visible):not([data-disabled], [aria-disabled="true"]) {
-    background: var(--yg-field);
-    outline: none;
-  }
-  @media (hover: hover) {
-    .yg-select-option:hover:not([data-disabled], [aria-disabled="true"]) {
-      background: var(--yg-field);
-    }
-  }
-  .yg-select-option:is([data-disabled], [aria-disabled="true"]) {
-    color: var(--yg-state-disabled-fg);
-    cursor: default;
+    color: var(--yg-muted);
   }
 
   /* Choice Controls: Switch, Checkbox, RadioGroup */
@@ -732,17 +698,34 @@
     background: var(--yg-popover);
     color: var(--yg-text);
     box-shadow: var(--yg-float-shadow);
-        --yg-menu-shift: calc(-1 * var(--yg-layer-shift));
+    --yg-menu-shift: calc(-1 * var(--yg-layer-shift));
   }
   .yg-popup-menu[data-side="top"] {
     --yg-menu-shift: var(--yg-layer-shift);
   }
-  .yg-popup-menu.yg-combobox-popup {
-    inline-size: var(--anchor-width);
+  /* Anchor and option share a text edge, even in compact toolbars. */
+  .yg-popup-menu:is(.yg-select-popup, .yg-combobox-popup) {
+    inline-size: var(--anchor-width, var(--yg-anchored-menu-min-width));
     min-inline-size: 0;
-    max-inline-size: var(--available-width, 85vw);
-    max-block-size: min(15rem, var(--available-height, 15rem));
+    max-inline-size: var(--available-width, calc(100vi - 2 * var(--yg-inset-regular)));
+    max-block-size: min(18rem, var(--available-height, 18rem));
     overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: var(--yg-inset-layer);
+  }
+  @media (forced-colors: none) and (prefers-contrast: no-preference) {
+    .yg-popup-menu:is(.yg-select-popup, .yg-combobox-popup) {
+      scrollbar-color: var(--yg-border-strong) transparent;
+      scrollbar-width: thin;
+    }
+    .yg-root :is(input, textarea, [contenteditable="true"])::selection {
+      background-color: color-mix(in srgb, var(--yg-brand) 28%, var(--yg-canvas));
+      color: var(--yg-text);
+    }
+  }
+  .yg-combobox-popup .yg-help {
+    padding: var(--yg-inset-layer);
+    overflow-wrap: break-word;
   }
   .yg-menu-check-rail {
     display: inline-grid;
@@ -784,8 +767,8 @@
       scale var(--yg-motion-press);
   }
   .yg-toggle:is([aria-pressed="true"], [data-pressed]) {
-    background: var(--yg-control-fill);
-    color: var(--yg-on-inverse);
+    background: var(--yg-selection-surface);
+    color: var(--yg-text);
   }
   .yg-toggle:disabled {
     background: var(--yg-state-disabled-bg);
@@ -796,7 +779,7 @@
       background: var(--yg-state-active);
     }
     .yg-toggle:is([aria-pressed="true"], [data-pressed]):hover:not(:disabled) {
-      background: var(--yg-control-hover);
+      background: var(--yg-selection-surface);
     }
   }
   .yg-toggle-group {
@@ -831,8 +814,8 @@
     padding-inline: var(--yg-inset-compact);
   }
   .yg-toggle-item[data-state="on"] {
-    background: var(--yg-control-fill);
-    color: var(--yg-on-inverse);
+    background: var(--yg-selection-surface);
+    color: var(--yg-text);
   }
   @media (hover: hover) {
     .yg-toggle-item:not(:disabled, [data-state="on"]):hover {
@@ -855,7 +838,7 @@
     border: 0;
     border-radius: var(--yg-radius-popover);
     box-shadow: var(--yg-float-shadow);
-        --yg-menu-shift: calc(-1 * var(--yg-layer-shift));
+    --yg-menu-shift: calc(-1 * var(--yg-layer-shift));
   }
   .yg-popover[data-side="top"] {
     --yg-menu-shift: var(--yg-layer-shift);
@@ -948,15 +931,34 @@
     cursor: pointer;
   }
   .yg-popup-menu :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]):is(:focus, [data-highlighted]) {
-    background: var(--yg-hover);
+    background: var(--yg-state-active);
     color: var(--yg-text);
+  }
+  .yg-popup-menu .yg-select-option {
+    gap: var(--yg-gap-control);
+    padding-inline: calc(var(--yg-inset-regular) - var(--yg-inset-layer));
+    user-select: none;
+  }
+  /* The check owns the committed row. Highlight only a different candidate. */
+  @media (forced-colors: none) and (prefers-contrast: no-preference) {
+    :is(.yg-popup-menu, .yg-action-menu-rows) [aria-checked="true"]:has(.yg-menu-check-rail > .yg-icon):not(:focus-visible, [data-tone="danger"]) {
+      background: transparent;
+    }
+    .yg-popup-menu .yg-select-option:is(:focus, [data-highlighted]) {
+      background: transparent;
+      box-shadow: none;
+    }
+    .yg-popup-menu .yg-select-option[data-highlighted]:not([data-disabled], [aria-disabled="true"], [data-selected]) {
+      background: var(--yg-state-active);
+    }
+    .yg-select-option[data-highlighted] .yg-select-option-check {
+      color: var(--yg-text);
+    }
   }
   .yg-nav-list [aria-current] {
     background: var(--yg-z-raised);
     color: var(--yg-text);
     border: 0;
-    box-shadow: none;
-    font-weight: var(--boa-role-weight-ui);
   }
   .yg-popup-menu [aria-disabled="true"] {
     color: var(--yg-state-disabled-fg);
@@ -1833,7 +1835,7 @@
       background: var(--yg-button-quiet-hover);
     }
     .yg-popup-menu :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]):hover:not([aria-disabled="true"]) {
-      background: var(--yg-hover);
+      background: var(--yg-state-active);
     }
     a.yg-row:hover:not([aria-current]),
     button.yg-row:hover:not([aria-current]),
@@ -1997,6 +1999,7 @@
     .yg-select,
     .yg-select-trigger,
     .yg-select-trigger > .yg-icon,
+    .yg-combobox-chevron > .yg-icon,
     .yg-standalone,
     .yg-switch,
     .yg-switch [role="switch"],
@@ -2160,7 +2163,7 @@
   }
   .yg-toggle:is([aria-pressed="true"], [data-pressed]):active:enabled,
   .yg-toggle-item[data-state="on"]:active:enabled {
-    background: var(--yg-control-press);
+    background: var(--yg-state-active);
   }
   .yg-link:active {
     color: var(--yg-brand-press);

@@ -127,7 +127,7 @@ async function checkTabReversal(page) {
     JSON.stringify(samples),
   );
   assert(samples.pattern && samples.depth > 0 && samples.depth <= 16, JSON.stringify(samples));
-  assert.equal(samples.ink, "difference", "The moving pill must carry contrast across the label");
+  assert.equal(samples.ink, "normal", "A passing selection surface must preserve the label ink");
   assert.equal(samples.panelMotion, "none");
   await page.waitForFunction(
     (root) => {

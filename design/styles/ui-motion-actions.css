@@ -11,7 +11,7 @@
     :where(.yg-toggle, .yg-toggle-item, .yg-calendar-day, .yg-button[data-emphasis="filled"],
         .yg-copy-button, .yg-nav-list a, .yg-sidebar-item, .yg-row,
         .yg-pagination-value)::before,
-    :where(.yg-select-option, .yg-tree-row, .yg-token-chip)::after {
+    :where(.yg-tree-row, .yg-token-chip)::after {
       --yg-pitch: var(--yg-cell-detail);
       --yg-tile: calc(4 * var(--yg-pitch));
       --yg-trail: calc(12 * var(--yg-pitch));
@@ -333,7 +333,7 @@
   }
 
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    .yg-popup-menu :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]) {
+    .yg-popup-menu :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]) {
       transition: background-color var(--yg-motion-indicator), color var(--yg-motion-indicator);
     }
     .yg-command-list [role="option"] {
@@ -716,7 +716,7 @@
   .yg-action-menu-rows > button:first-child { margin-block-start: var(--yg-inset-layer); }
   .yg-action-menu-rows > button:last-of-type { margin-block-end: var(--yg-inset-layer); }
   .yg-action-menu-rows > button:not([aria-disabled="true"]):is(:hover, :focus-visible) {
-    background: var(--yg-hover);
+    background: var(--yg-state-active);
   }
   .yg-action-menu-rows > button[data-tone="danger"]:not([aria-disabled="true"]) {
     color: var(--yg-danger);

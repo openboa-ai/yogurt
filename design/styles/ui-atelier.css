@@ -334,9 +334,6 @@
   .yg-coordinate-rail-item[data-selected] {
     color: var(--yg-text);
   }
-  .yg-coordinate-rail-item[data-selected] {
-    font-weight: 500;
-  }
   .yg-coordinate-rail-item:disabled {
     color: var(--yg-state-disabled-fg);
     cursor: default;
@@ -347,9 +344,6 @@
     line-height: 16px;
     font-variant-numeric: tabular-nums;
     color: var(--yg-text-subtle);
-  }
-  .yg-coordinate-rail-item[data-selected] .yg-coordinate-rail-index {
-    color: var(--yg-muted);
   }
 
   /* 5. CalibratedVernier — unboxed direct-edit radio dial + single Matte Orange needle */

@@ -126,8 +126,8 @@
     color: var(--yg-text);
   }
   @media (hover: hover) {
-    .yg-fleet-run-item:hover {
-      background: var(--yg-hover);
+    .yg-fleet-run-item:hover:not([aria-current="true"]) {
+      background: var(--yg-state-hover);
     }
   }
   .yg-fleet-run-item:focus-visible {

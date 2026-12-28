@@ -38,7 +38,7 @@
   }
 
   @media (hover: hover) {
-    button.yg-workspace-row-body:hover { background: var(--yg-state-hover); }
+    button.yg-workspace-row-body:hover:not([aria-current="true"]) { background: var(--yg-state-hover); }
   }
   button.yg-workspace-row-body:active { background: var(--yg-state-active); }
 

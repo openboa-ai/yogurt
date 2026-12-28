@@ -20,8 +20,8 @@
   }
 
   @media (hover: hover) {
-    .yg-agent-row:hover {
-      background: var(--yg-hover);
+    .yg-agent-row:hover:not([aria-current="true"]) {
+      background: var(--yg-state-hover);
     }
   }
 

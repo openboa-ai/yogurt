@@ -217,9 +217,13 @@ Start with the default. Choose one height for the entire task row, including the
 
 `Button`, `IconButton`, action links, `TextField`, `SearchField`, `InputGroup` and `Combobox` share these two sizes. Set `controlSize` on `Select`. An appearance, density or pointer change keeps the same height. At default text size and contrast, single-line buttons, fields and selection triggers share a 28 px regular or 20 px compact fill and a 6 px corner. Use the same size for every control in the row. The row grows with larger text. Align controls by their centers and keep the full 44 or 32 px target clickable. Let long labels wrap. Use `emphasis` to show priority. Keep the default rounded shape unless the task calls for a pill.
 
+Use `Select` for a short, fixed set and `Combobox` when typing helps narrow it down. Keep the popup aligned to the trigger and let long options wrap. The saved value has one check. Only a different candidate gets a soft background on hover or keyboard navigation. Enter commits it and Escape closes without changing the value.
+
 **Updating an existing screen.** Remove `size="touch"`, `size="comfortable"`, `size="spacious"` and the former `InputGroup` value `size="featured"`. Remove the corresponding `controlSize` or `triggerSize` if present. Use `compact` only when the row calls for it. Leave `density` on cards and workspaces unchanged. Check the narrowest row and its longest label after updating the SDK.
 
-The default `Tabs` presentation uses a solid rectangular selection with a 6 px corner on an 8 px rail. The existing `presentation="pill"` value selects this same treatment. The underline and dock presentations keep their own navigation behavior.
+Use a quiet surface for a highlighted option, pressed toggle, selected date or active tab. Keep the label in its normal ink. Reserve high-contrast fills for the primary action.
+
+The default `Tabs` presentation uses a soft rectangular selection with a 6 px corner on an 8 px rail. The existing `presentation="pill"` value selects this same treatment. The underline and dock presentations keep their own navigation behavior.
 
 Use the [selection index](component-composition.md) for the installable ID. The public entry may include several exports. For example, install `accordion` for either Accordion or DisclosureRow. The [motion catalog](../catalog/motion.json) describes behavior under the same ID.
 
