@@ -43,14 +43,14 @@ const assert = require("node:assert/strict");
       );
       if (width >= 768) {
         const layout = page.locator(".workflow-body .yg-sidebar-layout");
-        const compact = (await layout.getAttribute("data-compact")) === "true";
+        const narrow = (await layout.getAttribute("data-narrow")) === "true";
         const panelLocator = layout.locator(":scope > .yg-sidebar-panel");
         assert.equal(
           await panelLocator.count(),
-          compact ? 0 : 1,
-          "sidebar panel follows its container's compact state",
+          narrow ? 0 : 1,
+          "sidebar panel follows its container's narrow state",
         );
-        const panel = compact ? null : await panelLocator.boundingBox();
+        const panel = narrow ? null : await panelLocator.boundingBox();
         const box = await detail.boundingBox();
         assert(box);
         if (panel) {

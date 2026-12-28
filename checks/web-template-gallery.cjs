@@ -123,8 +123,9 @@ async function checkGallery(browser, origin, width) {
     await stage.getByText("Sample access verified.").waitFor();
 
     await page.goto(`${origin}/patterns/compose`);
-    await chooseSelect(page, stage.getByRole("combobox", { name: "Density" }), "Compact");
-    await stage.locator('.yg-card[data-density="compact"]').waitFor();
+    await chooseSelect(page, stage.getByRole("combobox", { name: "Density" }), "Spacious");
+    await stage.locator('.yg-card[data-density="spacious"]').waitFor();
+    assert.equal(await stage.getByRole("combobox", { name: "Action size" }).count(), 0);
     assert.equal(await stage.getByRole("combobox", { name: "Surface" }).count(), 0);
     await chooseSelect(page, stage.getByRole("combobox", { name: "Appearance" }), "Dark");
     const canvas = stage.locator(".template-composition-canvas");
@@ -138,7 +139,7 @@ async function checkGallery(browser, origin, width) {
     const settingsCode = await snippet.innerText();
     assert.doesNotMatch(settingsCode, /material=/);
     assert.match(settingsCode, /appearance="dark"/);
-    assert.match(settingsCode, /density="compact"/);
+    assert.match(settingsCode, /density="spacious"/);
     assert.match(settingsCode, /onCheckedChange=\{props.onEnabledChange\}/);
     await chooseSelect(page, stage.getByRole("combobox", { name: "Task" }), "Register");
     const registerCode = await snippet.innerText();

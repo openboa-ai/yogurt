@@ -229,7 +229,7 @@ test("MarkdownView XSS sanitization, DiffViewer binary + Split hunk, async HoldB
   }
 });
 
-test("CommandBar 320px coarse touch reflow (>=44px targets inside bounds) & Enter submission", async ({
+test("CommandBar 320px coarse touch reflow (>=28px controls inside bounds) & Enter submission", async ({
   browser,
 }) => {
   const ctx = await browser.newContext({
@@ -253,7 +253,7 @@ test("CommandBar 320px coarse touch reflow (>=44px targets inside bounds) & Ente
         count: controls.length,
         allTouchSafe: controls.every((control) => {
           const r = control.getBoundingClientRect();
-          return r.width >= 44 && r.height >= 44 && r.left >= b.left && r.right <= b.right;
+          return r.width >= 28 && r.height >= 28 && r.left >= b.left && r.right <= b.right;
         }),
       };
     });

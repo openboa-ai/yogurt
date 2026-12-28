@@ -6,7 +6,7 @@ const assert = require("node:assert/strict");
 (async () => {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
-    const sizes = { Regular: 44, Compact: 32 };
+    const height = 28;
     for (const [width, hasTouch] of [
       [320, false],
       [320, true],
@@ -23,7 +23,8 @@ const assert = require("node:assert/strict");
           "#text-field",
       );
       const section = page.locator(".variation .specimen");
-      for (const [label, height] of Object.entries(sizes)) {
+      {
+        const label = "View name";
         const input = section.getByRole("textbox", { name: label, exact: true });
         await input.waitFor();
         const wrapper = input.locator("xpath=..");
@@ -36,7 +37,8 @@ const assert = require("node:assert/strict");
           "#search-field",
       );
       const searches = page.locator(".variation .specimen");
-      for (const [label, height] of Object.entries(sizes)) {
+      {
+        const label = "Find views";
         const input = searches.getByRole("searchbox", { name: label, exact: true });
         await input.waitFor();
         assert.equal(
@@ -54,7 +56,8 @@ const assert = require("node:assert/strict");
         `${pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href}#select`,
       );
       const selects = page.locator(".variation .specimen");
-      for (const [label, height] of Object.entries(sizes)) {
+      {
+        const label = "Destination";
         const trigger = selects.getByRole("combobox", { name: label, exact: true });
         await trigger.waitFor();
         assert.equal(Math.round((await trigger.boundingBox()).height), height, label);

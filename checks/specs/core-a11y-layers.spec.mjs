@@ -152,19 +152,19 @@ const layersFixture = bundleFixture(
             <ListRow
               title="Devon"
               onActivate={() => {}}
-              actions={<Button size="compact">Edit</Button>}
+              actions={<Button>Edit</Button>}
             />
           </List>
           <SidebarLayout
             label="Nav"
-            compactAt={200}
+            drawerAt={200}
             navigation={
               <SidebarContent label="Items">
                 <SidebarItem
                   label="Home"
                   href="#home"
                   active
-                  action={<IconButton size="compact" icon="more" label="More" />}
+                  action={<IconButton icon="more" label="More" />}
                 />
               </SidebarContent>
             }
@@ -459,7 +459,7 @@ test("TokenInput dedup/no-replay, Tree select, SelectionList mixed, DataTable ki
   }
 });
 
-test("Interactive controls meet >= 44px touch targets under pointer: coarse", async ({
+test("Single-line controls keep one height and list rows stay roomy under pointer: coarse", async ({
   browser,
 }) => {
   const ctx = await browser.newContext({
@@ -472,7 +472,8 @@ test("Interactive controls meet >= 44px touch targets under pointer: coarse", as
   try {
     for (const sel of [".yg-input", "#f-btn", ".yg-list .yg-row"]) {
       const box = await page.locator(sel).first().boundingBox();
-      expect(box.height, `${sel} coarse touch height`).toBeGreaterThanOrEqual(43.5);
+      if (sel.includes(".yg-row")) expect(box.height).toBeGreaterThanOrEqual(44);
+      else expect(box.height, sel).toBe(28);
     }
     expect(mounted.pageErrors).toEqual([]);
   } finally {

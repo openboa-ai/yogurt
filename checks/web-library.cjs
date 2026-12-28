@@ -49,17 +49,13 @@ const catalog = [...require("../catalog/components.json"), ...require("../catalo
               .evaluateAll((nodes) =>
                 nodes
                   .filter((node) => node.getClientRects().length > 0)
-                  .map((node) => [
-                    node.dataset.controlSize ?? "regular",
-                    node.offsetWidth,
-                    node.offsetHeight,
-                  ]),
+                  .map((node) => [node.dataset.controlSize, node.offsetWidth, node.offsetHeight]),
               );
             for (const [size, w, h] of controls) {
-              const target = size === "compact" ? 32 : 44;
+              const target = 28;
               assert(
-                ["regular", "compact"].includes(size) && w >= target && h >= target,
-                `${entry.id} ${size} button measured ${w}×${h}`,
+                size == null && w >= target && h >= target,
+                `${entry.id} button measured ${w}×${h}`,
               );
             }
             const group = {

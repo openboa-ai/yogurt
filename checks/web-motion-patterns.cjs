@@ -187,13 +187,12 @@ async function run(browser) {
           weight: style.fontWeight,
         };
       });
-    // The transparent 8px block inset leaves a 6px circular corner at the paint edge.
     assert.deepEqual(primarySize, {
-      height: "44px",
+      height: "28px",
       face: 28,
-      clip: "padding-box",
-      corner: "6px 14px",
-      inset: ["0px", "8px"],
+      clip: "border-box",
+      corner: "6px",
+      inset: ["0px", "0px"],
       font: "13px",
       weight: "500",
     });

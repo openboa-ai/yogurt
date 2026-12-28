@@ -12,7 +12,7 @@ const bundle = buildSync({
   import {createRoot} from 'react-dom/client';
   import {SidebarLayout,SidebarTrigger,SidebarContent,SidebarItem} from './packages/web/dist/index.js';
   createRoot(document.getElementById('hide-sidebar-fixture')).render(
-    <SidebarLayout label="Workspace" collapse="hide" compactAt={0}
+    <SidebarLayout label="Workspace" collapse="hide" drawerAt={0}
       navigation={<SidebarContent><SidebarItem label="Overview" onSelect={() => {}} /></SidebarContent>}>
       <SidebarTrigger /><p>Main content</p>
     </SidebarLayout>

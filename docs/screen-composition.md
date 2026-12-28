@@ -43,12 +43,12 @@ Use `Stack` for a vertical sequence. Use `Inline` or `ButtonGroup` for related a
 
 The [UI bindings](../design/tokens/ui.json) supply the defaults. An explicit gap affects only its own layout. Use the layer inset for anchored menus and the sheet inset for dialogs. Keep [control sizes](using-yogurt.md#control-sizes-and-action-shapes) independent of surrounding space. Let rows grow for wrapped labels, validation and focus.
 
-Use a 4 px layout grid with 2 px steps for close relationships. Choose spacing by what belongs together. Give the parent the gap between peers and the surface its own padding. Keep local margins for one-sided offsets. The transparent ends of single-line targets already give labels and feedback 8 px of clearance on regular fields and 6 px on compact fields. Add no extra row gap there. In compact, default and comfortable layouts, peer gaps are 4, 6 and 8 px. Panel gaps are 6, 8 and 12 px. Changing layout density leaves the control size and corner roles intact.
+Use a 4 px layout grid with 2 px steps for close relationships. Choose spacing by what belongs together. Give the parent the gap between peers and the surface its own padding. Keep local margins for one-sided offsets. A 6 px gap between buttons must leave exactly 6 px of visible, inactive space. Keep the field label and its control separated by `gap-control`. In default and comfortable layouts, peer gaps are 6 and 8 px. Panel gaps are 8 and 12 px. Changing layout density leaves the control size and corner roles intact.
 
 | Shape | Radius | Where it belongs |
 | --- | --- | --- |
 | `radius-small` | 4 px | Tags, badges and menu rows inset by 4 px |
-| `radius-control` | 6 px | Regular and compact actions, fields, tab selections and segment options |
+| `radius-control` | 6 px | Actions, fields, tab selections and segment options |
 | `radius-panel` | 8 px | Cards, menus, sheets and selection rails |
 
 For a nested selection, subtract its inset from the rail radius. A 2 px inset gives the moving selection a 6 px corner inside its 8 px rail. Keep the same curve at rest, during movement and on hover. Keep flush joins square. Reserve round shapes for identity, tracks and explicitly requested pills.

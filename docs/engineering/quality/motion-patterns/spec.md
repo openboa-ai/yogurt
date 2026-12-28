@@ -42,7 +42,7 @@ Expose the controlled Web pattern from the existing motion package. The catalog 
 
 ## Shared geometry and surfaces
 
-Use the corner roles in the current geometry tokens for interior controls, controls and panels. Keep the round role for circular controls and elements whose shape conveys their state. Generate panel and layer insets, inline and stack gaps, layer offsets and expansion timing from the shared Web and Native token source. Keep the existing color palette, type family and wordmark. Use the same compact, regular and touch metrics across the motion examples. The gallery aligns specimen titles on one inset and centers each preview within the available width. Wide specimens retain their readable content measure. At 320 CSS pixels the cart keeps the product and quantity on one row with 44 pixel targets. Show the same alignment before and after expanding Add.
+Use the corner roles in the current geometry tokens for interior controls, controls and panels. Keep the round role for circular controls and elements whose shape conveys their state. Generate panel and layer insets, inline and stack gaps, layer offsets and expansion timing from the shared Web and Native token source. Keep the existing color palette, type family and wordmark. Use the same control height across the motion examples. The gallery aligns specimen titles on one inset and centers each preview within the available width. Wide specimens retain their readable content measure. At 320 CSS pixels the cart keeps the product and quantity on one row with the shared control dimensions. Show the same alignment before and after expanding Add.
 
 ## Interface hierarchy
 
@@ -66,7 +66,7 @@ Use the geometry and type scales through the shared token generator and the nati
 
 ## Component proportions review
 
-Review the individual components in the pattern index and the SDK library. Use a compact desktop control rhythm with a 30 pixel small action, 36 pixel regular control and 44 pixel touch target. Use a 6 pixel inner corner, 8 pixel control corner, 12 pixel small panel corner and 16 pixel card and modal corners. Use 14/20 for interface body and actions, 13/18 for labels and compact actions, and 12/16 for short metadata. Use the 8 and 12 pixel insets for small and regular controls. Keep icon, text, and status baselines aligned with their own control group.
+Review the individual components in the pattern index and the SDK library. Keep single-line controls at a shared 28 px minimum with no invisible extension. Use a 6 pixel inner corner, 8 pixel control corner, 12 pixel small panel corner and 16 pixel card and modal corners. Use 14/20 for interface body and actions, 13/18 for labels and actions, and 12/16 for short metadata. Use the 8 and 12 pixel insets for small and regular controls. Keep icon, text, and status baselines aligned with their own control group.
 
 Apply the rhythm to inputs and choices, navigation and overlays, cards and progress, confirmations, lists, feedback, and gallery examples. Give state a local visual expression. Use one clear field boundary and keep progress, help and status within their respective components. Make the dimensions part of actual component styling and verify the original control behavior. Preserve the established palette, font family, public IDs and pattern inventory. Compare the full standalone catalog locally and capture representative desktop and mobile states in both appearances before updating the draft preview. Keep the draft open for visual review.
 
@@ -94,7 +94,7 @@ The owner selected a shared token revision followed by a review of every web com
 
 | Role | Design rule |
 | --- | --- |
-| Actions and fields | Keep a compact 30 px action, a 36 px everyday control, a 40 px emphasized field or action, and a 44 px touch target. Center the icon and label on the same line. Preserve a stable footprint during work. |
+| Actions and fields | Use the shared 28 px single-line control height for all emphasis and pointer types. Center the icon and label on the same line. Preserve a stable footprint during work. |
 | Shape | Use 4–8 px for inset parts and ordinary controls, 12–18 px for compact surfaces and floating menus, and 20–28 px for cards, sheets and featured input. Reserve full rounding for tracks, thumbs and traveling selection. |
 | Space | Use 4 or 6 px within a label group, 8 or 10 px between related controls, 12–18 px within a group, and 24 px between groups. Use a single start edge for the content and actions of a composition. |
 | Type | Use Rethink Sans at 14/20 for actions and interface copy, 15/22 for editors, and 16/24 for reading. Keep compact labels at 13/18 and metadata at 12/16. Give inline labels, headings, and numeric metrics distinct weights and tracking. |

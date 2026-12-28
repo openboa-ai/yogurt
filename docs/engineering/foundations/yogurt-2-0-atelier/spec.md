@@ -71,7 +71,7 @@ Text inks enforce strict WCAG AA (`≥ 4.5:1`) across every Z-surface including 
 
 ### 3.4 Web controls and motion
 
-Choose one control height per task row. Regular is 44 px for the main task. Compact is 32 px for repeated actions in tables and toolbars. Buttons, icon buttons, fields and select triggers share the same heights on every pointer and at every density. At standard contrast and text size, a single-line action, field or select paints 28 px within the regular target and 20 px within the compact target. Both sizes use the control corner. Scale the target with the line height when enlarged text needs more space. Icon buttons keep a square face. Let long labels grow. Keep the whole box operable and keep focus visible. Card density adjusts padding independently.
+Buttons, icon buttons, fields and select triggers share a 28 px minimum height across pointers and densities. Use one box for interaction and paint. Keep the parent gap clear and inactive. Scale with the text line and let long labels wrap. Icon buttons stay square. Keep focus visible. Card density adjusts padding independently.
 
 [Spacing roles](../../../screen-composition.md#type-density-and-surfaces) belong to the nearest layout. `Stack` and `Inline` use their respective gap roles and `Grid` uses the panel gap. An explicit gap stops at the next layout. Let one surface own the inset for related content. Keep supporting text closer to its owner than the next task. Check nested layouts, every density and long labels with focus visible.
 

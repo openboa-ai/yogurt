@@ -85,7 +85,7 @@ const bundle = buildSync({
                   pending={receiptPending}
                   onLookup={() => setLookupCount((n) => n + 1)}
                 />
-                <Button size="compact" data-test="toggle-receipt-pending" onClick={() => setReceiptPending((v) => !v)}>
+                <Button data-test="toggle-receipt-pending" onClick={() => setReceiptPending((v) => !v)}>
                   Toggle pending
                 </Button>
                 <output data-test="receipt-lookups">{lookupCount}</output>
@@ -108,10 +108,10 @@ const bundle = buildSync({
               </section>
 
               <section data-test="confirm-async">
-                <Button size="compact" data-test="open-confirm" onClick={() => setConfirmOpen(true)}>
+                <Button data-test="open-confirm" onClick={() => setConfirmOpen(true)}>
                   Open async confirm
                 </Button>
-                <Button size="compact" data-test="toggle-confirm-fail" onClick={() => setConfirmShouldFail(false)}>
+                <Button data-test="toggle-confirm-fail" onClick={() => setConfirmShouldFail(false)}>
                   Allow confirm
                 </Button>
                 <output data-test="confirm-success">{confirmSuccessCount}</output>
@@ -174,13 +174,13 @@ const bundle = buildSync({
                     })
                   }
                 />
-                <Button size="compact" data-test="bump-folio-rev" onClick={() => setFolioRev("r2")}>
+                <Button data-test="bump-folio-rev" onClick={() => setFolioRev("r2")}>
                   Bump folio rev
                 </Button>
-                <Button size="compact" data-test="back-folio-r1" onClick={() => setFolioRev("r1")}>
+                <Button data-test="back-folio-r1" onClick={() => setFolioRev("r1")}>
                   Back to r1
                 </Button>
-                <Button size="compact" data-test="resolve-r1" onClick={() => resolversRef.current.r1?.()}>
+                <Button data-test="resolve-r1" onClick={() => resolversRef.current.r1?.()}>
                   Resolve r1
                 </Button>
                 <output data-test="folio-log">{folioLog.join(",")}</output>
@@ -236,7 +236,7 @@ const bundle = buildSync({
                   ]}
                   onReview={() => Promise.reject(new Error("Feed gate busy"))}
                 />
-                <Button size="compact" data-test="bump-inbox-rev" onClick={() => setInboxRev("rev-2")}>
+                <Button data-test="bump-inbox-rev" onClick={() => setInboxRev("rev-2")}>
                   Bump inbox rev
                 </Button>
               </section>
@@ -254,10 +254,10 @@ const bundle = buildSync({
                   }
                   onRemove={() => {}}
                 />
-                <Button size="compact" data-test="bump-access-rev" onClick={() => setAccessRev("a2")}>
+                <Button data-test="bump-access-rev" onClick={() => setAccessRev("a2")}>
                   Bump access rev
                 </Button>
-                <Button size="compact" data-test="allow-invite" onClick={() => setInviteFail(false)}>
+                <Button data-test="allow-invite" onClick={() => setInviteFail(false)}>
                   Allow invite
                 </Button>
               </section>

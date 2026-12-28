@@ -14,7 +14,7 @@ The guide orders its primary destinations as Tokens, Components, Patterns and Ex
 
 ## Component calibration
 
-Keep the palette, font family, public component roles, and agent performances. Calibrate the published component styles and transition profiles against the approved interactive previews. Use shared role tokens for repeated geometry. A featured picker has its own 52 px height, 16 px corners, and 18 px inline inset. A regular form field keeps its compact geometry. Compare button size, emphasis, and shape independently. Keep dense list and card content legible at 320 px. Keep control and panel surfaces borderless in ordinary use and visible under keyboard focus and forced colors.
+Keep the palette, font family, public component roles, and agent performances. Calibrate the published component styles and transition profiles against the approved interactive previews. Use shared role tokens for repeated geometry. Single-line pickers, fields and actions use the shared control height. Compare emphasis and shape independently. Keep dense list and card content legible at 320 px. Keep control and panel surfaces borderless in ordinary use and visible under keyboard focus and forced colors.
 
 Direct input and pasted OTP text keep the first supported digits up to the configured length. Click and Tab highlight only the active slot background. After blur the highlight returns to rest. A desktop Sheet rounds only its free edge in either reading direction. A bottom Sheet rounds its top edge. Dismissal returns focus to the invoker. Reproduce both failures through the existing browser checks before evaluating the appearance changes.
 

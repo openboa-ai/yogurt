@@ -23,7 +23,7 @@ const assert = require("node:assert/strict");
         }),
         [20, 20],
       );
-      assert((await summary.boundingBox()).height >= 32);
+      assert.equal((await summary.boundingBox()).height, 28);
       await summary.focus();
       await page.keyboard.press("Enter");
       const bold = root.getByRole("button", { name: "Bold", exact: true });
@@ -59,13 +59,10 @@ const assert = require("node:assert/strict");
       .locator("#disclosure-toolbar")
       .getByText("Text formatting", { exact: true });
     await touchSummary.waitFor();
-    assert(
-      (await touchSummary.boundingBox()).height >= 44,
-      "coarse disclosure summary height >= 44px",
-    );
+    assert.equal((await touchSummary.boundingBox()).height, 28, "toolbar height across pointers");
     await touchPage.close();
     console.log(
-      "Disclosure toolbar icon sizes, alignment, coarse targets and interaction verified at 320 and 1440 px.",
+      "Disclosure toolbar icon sizes, alignment, touch layout and interaction verified at 320 and 1440 px.",
     );
   } finally {
     await browser.close();

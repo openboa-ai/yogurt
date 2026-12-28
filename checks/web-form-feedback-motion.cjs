@@ -25,7 +25,7 @@ const fixture = buildSync({
       const busy = query === 'notes';
       return <div style={{width:'min(280px,100%)'}}>
         <SearchField label="Search records" value={query} onValueChange={setQuery} busy={busy} />
-        <TextField label="Title" size="compact" busy={busy} error={error ? 'A title is required.' : undefined} />
+        <TextField label="Title" busy={busy} error={error ? 'A title is required.' : undefined} />
         <Textarea label="Draft" defaultValue="New" suggestion="New note" busy={busy} />
         <button type="button" onClick={() => setError(!error)}>Toggle error</button>
         <Checkbox label="Include records" checked={checked} onCheckedChange={setChecked} />

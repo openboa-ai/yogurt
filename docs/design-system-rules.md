@@ -115,7 +115,7 @@ This rule starts inside Yogurt. The guide, Studio, templates and examples are co
 | --- | --- |
 | A shared color, type, spacing, shape or motion value | Edit the palette and primitives in `design/tokens/brand.json` or the component roles in `design/tokens/ui.json`. Run `npm run tokens` to generate the CSS outputs. |
 | Shared page, typography, focus, layout and surface behavior | Start with `design/styles/ui-foundation.css`. Use `--yg-group-surface` for one object and `--yg-edit-surface` for editing on the page. A group resolves its local editing fill for the controls inside. |
-| Which size belongs in a row | `ControlSize` and the two `control` heights in `design/tokens/brand.json` define the choices. Use regular for forms and compact for repeated tools. Keep the same choice across pointers, density and appearance. |
+| How to align a row | Actions, input fields and selection triggers use `control.regular` from `design/tokens/brand.json`. The 28 px minimum includes the full interactive area. Do not extend a control into its parent gap. Wrap the row when space runs out. |
 | How a control looks, responds or moves in any state | Edit React in `packages/web/src` and its shared stylesheet in `design/styles`. Vite, Next.js and the desktop WebView use the same React export. The component ID and guidance live in `catalog/components.json`. |
 | Which words or marks carry a shared meaning | Use the vocabulary and artwork sources listed in `catalog/brand.json`. A product supplies its object names, actual outcomes and recovery actions. |
 | How shared controls work together | Edit the reusable composition in `packages/recipes` when it is shared. A screen supplies its own content, layout, state and callbacks. |

@@ -28,7 +28,7 @@ const assert = require("node:assert/strict");
         thumb: el.querySelector("[data-slot=slider-thumb]").getBoundingClientRect().width,
         fill: el.querySelector("[data-slot=slider-indicator]").getBoundingClientRect().width,
       }));
-      assert(geometry.height >= 32);
+      assert.equal(geometry.height, 28);
       assert.equal(geometry.track, 4);
       assert.equal(geometry.thumb, 16);
       await slider.focus();
@@ -71,7 +71,7 @@ const assert = require("node:assert/strict");
       const card = page.locator(".variation .specimen .yg-value-slider");
       const preview = card.getByRole("slider", { name: "Preview volume" });
       const control = card.locator("[data-slot=slider-control]");
-      assert((await control.boundingBox()).height >= 30);
+      assert.equal((await control.boundingBox()).height, 28);
       assert.equal(await preview.getAttribute("aria-valuetext"), "30%");
       await preview.focus();
       await page.keyboard.press("ArrowRight");
@@ -154,13 +154,10 @@ const assert = require("node:assert/strict");
       .locator('.specimen[data-component="slider"] .yg-value-slider [data-slot=slider-control]')
       .first();
     await touchControl.waitFor();
-    assert(
-      (await touchControl.boundingBox()).height >= 44,
-      "coarse slider control hit area >= 44px",
-    );
+    assert.equal((await touchControl.boundingBox()).height, 28, "slider height across pointers");
     await touchPage.close();
     console.log(
-      "Slider hit area, coarse touch target, value display, keyboard, pointer and reduced motion verified at 320 and 1440 px.",
+      "Slider geometry, touch layout, value display, keyboard, pointer and reduced motion verified at 320 and 1440 px.",
     );
   } finally {
     await browser.close();

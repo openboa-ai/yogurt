@@ -2,7 +2,7 @@
 
 Draft design r2 · parent [change which dates I see](intent.md) · [U08B](../../U08B-edit-labeled-values/spec.md). Proposed item `@yogurt/switch`. Public inputs are a stable label, boolean checked value, optional description, availability and change callback. Use it for an immediate binary preference.
 
-**Form.** A 32 × 19 px track leaves a 3 px inset around a 13 px thumb. Moving 13 px puts the thumb at the opposite inset. Keep the track the same size on touch and make the entire label row at least 44 px high. Give the row label the same type as the field label. Position and accessible checked state distinguish on from off. The right end of the track aligns with the group’s trailing edge.
+**Form.** A 32 × 19 px track leaves a 3 px inset around a 13 px thumb. Moving 13 px puts the thumb at the opposite inset. Keep the track the same size on touch and let the entire label activate the switch. Give the row label the same type as the field label. Position and accessible checked state distinguish on from off. The right end of the track aligns with the group’s trailing edge.
 
 **State and input.** Use a named switch with a boolean checked state. Space or label activation requests the opposite value once. The first paint shows the current value already at rest. The track reflects the applied value. The thumb reverses from its current position on a second input and settles within 160 ms of the last input. Reduced motion shows the endpoint immediately. The label stays “Record dates” in both states. A disabled switch ignores activation. If a remote host declines a change, restore the confirmed value and give a reason.
 

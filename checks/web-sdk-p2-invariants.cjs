@@ -445,7 +445,6 @@ const css = inlineCss(join(process.cwd(), "design/styles/ui.css"));
                   label="Row actions"
                   presentation="expanding"
                   triggerEmphasis="quiet"
-                  triggerSize="compact"
                   align="end"
                   items={[
                     { id: "pin", label: "Pin workspace", checked: true },
@@ -803,7 +802,7 @@ const css = inlineCss(join(process.cwd(), "design/styles/ui.css"));
     assert.equal(await exp.locator(".yg-action-menu-expanding").getAttribute("data-align"), "end");
     const expTrigger = exp.getByRole("button", { name: "Row actions" });
     assert.equal(await expTrigger.getAttribute("data-emphasis"), "quiet");
-    assert.equal(await expTrigger.getAttribute("data-control-size"), "compact");
+    assert.equal(await expTrigger.getAttribute("data-control-size"), null);
     await expTrigger.focus();
     await page.keyboard.press("ArrowDown");
     const checkedItem = exp.getByRole("menuitemcheckbox", { name: "Pin workspace" });

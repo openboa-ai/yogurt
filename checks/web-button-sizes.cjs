@@ -7,25 +7,25 @@ const { bundleFixture, mountFixture } = require("./lib/browser-harness.cjs");
 const taskRows = bundleFixture(`
   import { createRoot } from "react-dom/client";
   import { useState } from "react";
-  import { Yogurt, Button, TextField, InputGroup, SearchField, Select, Combobox } from "@openboa/yogurt";
+  import { Yogurt, Button, Stack, TextField, InputGroup, SearchField, Select, Combobox } from "@openboa/yogurt";
 
   const options = [{ id: "a", label: "Kai" }];
-  function Rows({ size }) {
+  function Rows() {
     const [query, setQuery] = useState("Kai");
-    return <section data-size={size}>
+    return <section data-fields>
       {[
-        <TextField label="Name" hiddenLabel size={size} defaultValue="지수" />,
-        <SearchField label="Find" hiddenLabel size={size} value={query} onValueChange={setQuery} />,
-        <InputGroup label="Account" leading="@" size={size} />,
-        <Select label="Role" hiddenLabel controlSize={size} options={options} />,
-        <Combobox label="Owner" hiddenLabel size={size} options={options} />
+        <TextField label="Name" hiddenLabel defaultValue="지수" />,
+        <SearchField label="Find" hiddenLabel value={query} onValueChange={setQuery} />,
+        <InputGroup label="Account" leading="@" />,
+        <Select label="Role" hiddenLabel options={options} />,
+        <Combobox label="Owner" hiddenLabel options={options} />
       ].map(field => <div data-row key={field.props.label}>
-        {field}<Button size={size}>저장</Button>
+        {field}<Button>저장</Button>
       </div>)}
     </section>;
   }
   createRoot(document.getElementById("root")).render(
-    <Yogurt><Rows size="regular"/><Rows size="compact"/></Yogurt>
+    <Yogurt><Stack className="pair"><Button>Save</Button><Button>Cancel</Button></Stack><Rows/></Yogurt>
   );
 `);
 
@@ -38,8 +38,25 @@ async function checkTaskRows(page) {
     await page.evaluate((percent) => {
       document.documentElement.style.fontSize = `${percent}%`;
     }, scale);
-    for (const size of ["regular", "compact"]) {
-      const section = page.locator(`section[data-size="${size}"]`);
+    const gap = await page.locator(".pair").evaluate((stack) => {
+      const [a, b] = stack.querySelectorAll("button");
+      const first = a.getBoundingClientRect();
+      const next = b.getBoundingClientRect();
+      const x = first.left + first.width / 2;
+      return [
+        next.top - first.bottom,
+        first.height - a.clientHeight,
+        next.height - b.clientHeight,
+        document.elementFromPoint(x, (first.bottom + next.top) / 2)?.closest("button") == null,
+      ];
+    });
+    assert.deepEqual(
+      gap,
+      [6, 0, 0, true],
+      "parent gap stays visible and cannot activate either action",
+    );
+    {
+      const section = page.locator("section[data-fields]");
       const rows = await section.locator("[data-row]").evaluateAll((nodes) =>
         nodes.map((row) => {
           const geometry = (node) => [
@@ -59,7 +76,7 @@ async function checkTaskRows(page) {
       );
       assert.equal(rows.length, 5);
       for (const { field, button, editor } of rows) {
-        assert.deepEqual(field, button, `${size} at ${scale}%`);
+        assert.deepEqual(field, button, `controls at ${scale}%`);
         if (editor) assert.equal(editor, button[2]);
       }
       const clear = section.getByRole("button", { name: "Clear find" });
@@ -90,13 +107,14 @@ async function checkTaskRows(page) {
       );
       const section = page.locator(".variation .specimen");
       await section.waitFor();
-      const sizes = { Regular: 44, Compact: 32 };
-      assert.equal(
-        await section.getByRole("group", { name: "Button sizes" }).getByRole("button").count(),
-        2,
-      );
-      for (const [label, height] of Object.entries(sizes)) {
-        const button = section.getByRole("button", { name: label, exact: true });
+      const group = section.getByRole("group", { name: "Button emphasis" });
+      assert.equal(await group.getByRole("button").count(), 3);
+      for (const [label, feedback] of [
+        ["Keep as draft", "Draft kept."],
+        ["Discard", "Changes discarded."],
+      ]) {
+        const height = 28;
+        const button = group.getByRole("button", { name: label, exact: true });
         await button.waitFor();
         await button.scrollIntoViewIfNeeded();
         const [target, face, clip, top, bottom] = await button.evaluate((node) => {
@@ -110,16 +128,13 @@ async function checkTaskRows(page) {
             hits(rect.bottom - 1),
           ];
         });
-        const faceHeight = label === "Regular" ? 28 : 20;
+        const faceHeight = 28;
         assert.equal(target, height, label);
         assert.equal(face, faceHeight, label);
-        assert.equal(clip, "padding-box");
-        assert(top && bottom, `${label} must accept a press above and below its face`);
+        assert.equal(clip, "border-box");
+        assert(top && bottom, `${label} must be operable at both visible edges`);
         await button.click();
-        await section
-          .getByRole("status")
-          .filter({ hasText: `${label} action selected.` })
-          .waitFor();
+        await section.getByRole("status").filter({ hasText: feedback }).waitFor();
       }
       const pill = section.getByRole("button", { name: "Keep draft" });
       assert(
@@ -130,10 +145,10 @@ async function checkTaskRows(page) {
           "#icon-button",
       );
       const iconSpecimen = page.locator(".variation .specimen");
-      for (const [name, height, glyphWidth] of [
-        ["Add a view (compact)", 32, 14],
-        ["Add a view (regular)", 44, 16],
-      ]) {
+      {
+        const name = "Add a view";
+        const height = 28;
+        const glyphWidth = 16;
         const button = iconSpecimen.getByRole("button", { name, exact: true });
         const geometry = await button.evaluate((node) => {
           const button = node.getBoundingClientRect();
@@ -148,14 +163,14 @@ async function checkTaskRows(page) {
         });
         const target = height;
         assert.deepEqual(geometry, [target, target, glyphWidth, 0, 0], name);
-        const side = height === 44 ? 28 : 20;
+        const side = 28;
         assert.deepEqual(
           await button.evaluate((node) => [node.clientHeight, node.clientWidth]),
           [side, side],
           name,
         );
       }
-      await iconSpecimen.getByRole("button", { name: "Add a view (compact)" }).press("Enter");
+      await iconSpecimen.getByRole("button", { name: "Add a view" }).press("Enter");
       await iconSpecimen.getByRole("status").filter({ hasText: "2 views" }).waitFor();
       await checkTaskRows(page);
       await page.close();

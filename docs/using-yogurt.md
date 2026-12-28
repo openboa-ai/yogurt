@@ -208,20 +208,11 @@ For individual imports, resolve `agent-mesh` and `execution-timeline` with the i
 
 ### Control sizes and action shapes
 
-Start with the default. Choose one height for the entire task row, including the field, its clear action, the selector and the submit button.
+Single-line actions and fields share one minimum height of 28 px and a 6 px corner. The visible box is the interactive box. The space between controls belongs to the parent and stays inactive. Enlarge the box naturally for larger text and wrapped labels. Use `emphasis` to show priority and keep the default rounded shape unless the task calls for a pill.
 
-| Context | Choice | Target | Visible height | Inline padding |
-| --- | --- | --- | --- | --- |
-| Form, dialog or main action | Omit `size` for `regular` | 44 px | 28 px | 8 px |
-| Table row or repeated toolbar | `size="compact"` | 32 px | 20 px | 8 px |
+Use `FormRow` to align inputs, selection triggers and actions. Let the parent wrap at narrow widths and use [shared spacing roles](screen-composition.md#type-density-and-surfaces) for sibling gaps. A change of pointer, density or appearance preserves the control height.
 
-These are minima for a single line. The visible height sits in the center of the target. Enlarged text and wrapped labels can increase both. Use the [shared spacing roles](screen-composition.md#type-density-and-surfaces) for the surrounding layout. The same `--yg-gap-peer` spaces adjacent fields, actions and rows. A compact control inside a regular layout keeps the parent spacing.
-
-`Button`, `IconButton`, action links, `TextField`, `SearchField`, `InputGroup` and `Combobox` share these two sizes. Set `controlSize` on `Select`. An appearance, density or pointer change keeps the same height. At default text size and contrast, single-line buttons, fields and selection triggers share a 28 px regular or 20 px compact fill and a 6 px corner. Use the same size for every control in the row. The row grows with larger text. Align controls by their centers and keep the full 44 or 32 px target clickable. Let long labels wrap. Use `emphasis` to show priority. Keep the default rounded shape unless the task calls for a pill.
-
-Use `Select` for a short, fixed set and `Combobox` when typing helps narrow it down. Keep the popup aligned to the trigger and let long options wrap. The saved value has one check. Only a different candidate gets a soft background on hover or keyboard navigation. Enter commits it and Escape closes without changing the value.
-
-**Updating an existing screen.** Remove `size="touch"`, `size="comfortable"`, `size="spacious"` and the former `InputGroup` value `size="featured"`. Remove the corresponding `controlSize` or `triggerSize` if present. Use `compact` only when the row calls for it. Leave `density` on cards and workspaces unchanged. Check the narrowest row and its longest label after updating the SDK.
+**Updating an existing screen.** Drop `size` on actions and fields, `controlSize` on Select and `triggerSize` on menus. Remove explicit reduced density settings on cards, workspaces, agent networks, activity indicators and Markdown. Sidebar headers and footers use `rail` for alternate content and `drawerAt` for the drawer breakpoint. Keep numeric icon and avatar artwork dimensions where needed. Check the narrowest row and longest label after updating.
 
 Use a quiet surface for a highlighted option, pressed toggle, selected date or active tab. Keep the label in its normal ink. Reserve high-contrast fills for the primary action.
 

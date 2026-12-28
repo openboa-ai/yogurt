@@ -102,7 +102,7 @@ async function checkActionLabels(page, host) {
       const host = page.locator("#calibration-fixture");
       await checkActionLabels(page, host);
       // Existing JavaScript callers with retired values fall back to the default.
-      const sizes = { compact: 32, regular: 44, comfortable: 44, spacious: 44, touch: 44 };
+      const sizes = { compact: 28, regular: 28, comfortable: 28, spacious: 28, touch: 28 };
       for (const [size, expected] of Object.entries(sizes)) {
         const button = host.getByRole("button", { name: `${size} icon` });
         const box = await button.boundingBox();

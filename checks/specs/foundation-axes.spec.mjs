@@ -66,10 +66,10 @@ const fixtureCode = bundleFixture(
             </Yogurt>
         ))}
 
-        {["compact", "default", "comfortable"].map((density) => (
+        {["default", "comfortable"].map((density) => (
           <Yogurt key={density} appearance="light" density={density} data-density-probe={density}>
             <Button>Action</Button>
-            <Button size="compact">Tool</Button>
+            <Button emphasis="quiet">Tool</Button>
             <Card>Local group</Card>
             <Stack gap={24} data-gap-probe>
               <Stack><TextField label="Title" /></Stack>
@@ -138,9 +138,6 @@ const fixtureCode = bundleFixture(
               </Button>
             </Stack>
           </div>
-          <Surface id="surf-compact" density="compact">
-            C
-          </Surface>
           <Surface id="surf-regular" density="regular">
             R
           </Surface>
@@ -386,7 +383,7 @@ test("Neutral fills stay close to each canvas and retain distinct hover, press a
   }
 });
 
-test("3-density axis + 11px floor, high contrast + prefers-contrast:more in both appearances, and market polarity", async ({
+test("Layout density + 11px floor, high contrast + prefers-contrast:more in both appearances, and market polarity", async ({
   page,
 }) => {
   const mounted = await mountFixture(page, fixtureCode, {
@@ -431,18 +428,16 @@ test("3-density axis + 11px floor, high contrast + prefers-contrast:more in both
         ]),
       ),
     );
-    for (const key of ["compact", "default", "comfortable"]) {
-      expect(densities[key].controls).toEqual([44, 32]);
-      expect(densities[key].labelClearance).toBeCloseTo(8, 1);
+    for (const key of ["default", "comfortable"]) {
+      expect(densities[key].controls).toEqual([28, 28]);
+      expect(densities[key].metaPx).toBeGreaterThanOrEqual(11);
+      expect(densities[key].labelClearance).toBeCloseTo(4, 1);
       expect(densities[key].widths).toEqual(densities.default.widths);
     }
     // Explicit spacing on a parent must not reach its nested layouts or field labels.
-    expect(densities.compact.gaps).toEqual([24, 4, 4, 6, 4, 10, 0]);
-    expect(densities.default.gaps).toEqual([24, 6, 6, 8, 6, 10, 0]);
-    expect(densities.comfortable.gaps).toEqual([24, 8, 8, 12, 8, 10, 0]);
-    expect(densities.compact.inset).toBeLessThan(densities.default.inset);
+    expect(densities.default.gaps).toEqual([24, 6, 6, 8, 6, 10, 4]);
+    expect(densities.comfortable.gaps).toEqual([24, 8, 8, 12, 8, 10, 4]);
     expect(densities.default.inset).toBeLessThan(densities.comfortable.inset);
-    expect(densities.compact.metaPx).toBeGreaterThanOrEqual(11);
 
     const contrast = await page.evaluate(() => ({
       std: getComputedStyle(document.querySelector('[data-contrast-probe="standard"] .yg-card'))
@@ -518,10 +513,10 @@ test("MetricValue U+2212/-0/tabular-nums, Tailwind @layer cascade, disabled hier
         disSoftBg: disSoft.backgroundColor,
         disSoftOp: disSoft.opacity,
         disQuietBg: getComputedStyle(document.querySelector("#btn-dis-quiet")).backgroundColor,
-        surfPads: ["compact", "regular", "spacious"].map((d) =>
+        surfPads: ["regular", "spacious"].map((d) =>
           Number.parseFloat(getComputedStyle(document.querySelector(`#surf-${d}`)).paddingTop),
         ),
-        surfBorder: getComputedStyle(document.querySelector("#surf-compact")).borderTopWidth,
+        surfBorder: getComputedStyle(document.querySelector("#surf-regular")).borderTopWidth,
         planeShadows: [".yg-card", ".yg-surface", ".yg-receipt", ".yg-execution-timeline"].map(
           (sel) => getComputedStyle(document.querySelector(`[data-core-probe] ${sel}`)).boxShadow,
         ),
@@ -542,7 +537,7 @@ test("MetricValue U+2212/-0/tabular-nums, Tailwind @layer cascade, disabled hier
     expect(styles.disQuietBg).toBe("rgba(0, 0, 0, 0)");
     expect(styles.disFilledOp).toBe("1");
     expect(styles.disSoftOp).toBe("1");
-    expect(styles.surfPads).toEqual([6, 8, 12]);
+    expect(styles.surfPads).toEqual([8, 12]);
     expect(styles.surfBorder).toBe("0px");
     expect(styles.planeShadows).toEqual(["none", "none", "none", "none"]);
     expect(styles.stackRatio).toBeLessThan(0.65);

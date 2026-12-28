@@ -181,7 +181,7 @@ async function exercise(browser, origin, width) {
     await page.goto(`${origin}/examples`);
     const app = page.locator(".studio-demo");
     await page.getByRole("heading", { name: "Sourdough Studio" }).waitFor();
-    const openNavIfCompact = async () => {
+    const openNavIfNarrow = async () => {
       if (width < 860) {
         const trigger = app.getByRole("button", { name: "Browse workspace" });
         await trigger.click();
@@ -190,7 +190,7 @@ async function exercise(browser, origin, width) {
       return app;
     };
     const go = async (name, targetName = name === "Agent work" ? "Kai" : name) => {
-      const container = await openNavIfCompact();
+      const container = await openNavIfNarrow();
       const nav = container.getByRole("navigation", { name: "Studio sections" });
       assert.equal(await nav.locator(".yg-agent-row").count(), 0);
       if (name === "Agent work") {
@@ -444,13 +444,13 @@ async function exercise(browser, origin, width) {
     );
     await go("Overview");
 
-    const agentMenu = await openNavIfCompact();
+    const agentMenu = await openNavIfNarrow();
     await agentMenu.getByRole("button", { name: "New agent", exact: true }).click();
     const create = page.getByRole("dialog", { name: "New agent", exact: true });
     await create.getByRole("textbox", { name: "Name" }).fill("Stale draft");
     await page.keyboard.press("Escape");
     await create.waitFor({ state: "hidden" });
-    const reopenMenu = await openNavIfCompact();
+    const reopenMenu = await openNavIfNarrow();
     await reopenMenu.getByRole("button", { name: "New agent", exact: true }).click();
     await create.waitFor();
     assert.equal(
@@ -624,7 +624,7 @@ async function exercise(browser, origin, width) {
     assert.equal(await files.getByRole("button", { name: "Remove from sample" }).count(), 0);
     await files.getByRole("radio", { name: "All files" }).click();
     await files.getByRole("button", { name: "Remove from sample" }).click();
-    const searchHost = await openNavIfCompact();
+    const searchHost = await openNavIfNarrow();
     await searchHost.getByRole("button", { name: "Search", exact: true }).click();
     const fileSearch = page.getByRole("dialog", { name: "Search workspace" });
     await assertNoChat(fileSearch);
@@ -712,7 +712,7 @@ async function exercise(browser, origin, width) {
     await settings.getByRole("textbox", { name: "Display name" }).fill("Sora Kim");
     await settings.getByRole("button", { name: "Save preferences" }).click();
     await settings.getByText("Preferences saved.").waitFor();
-    const profileHost = await openNavIfCompact();
+    const profileHost = await openNavIfNarrow();
     await profileHost.getByText("Sora Kim", { exact: true }).waitFor();
     if (width < 860) {
       await page.keyboard.press("Escape");
@@ -729,7 +729,7 @@ async function exercise(browser, origin, width) {
     await page.keyboard.press("Escape");
     await restartDialog.waitFor({ state: "hidden" });
 
-    const finalSearchHost = await openNavIfCompact();
+    const finalSearchHost = await openNavIfNarrow();
     await finalSearchHost.getByRole("button", { name: "Search", exact: true }).click();
     const search = page.getByRole("dialog", { name: "Search workspace" });
     await search.getByRole("searchbox").fill("Morning brief");
