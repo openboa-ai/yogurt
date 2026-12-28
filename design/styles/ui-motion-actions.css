@@ -11,7 +11,7 @@
     :where(.yg-toggle, .yg-toggle-item, .yg-calendar-day, .yg-button[data-emphasis="filled"],
         .yg-copy-button, .yg-nav-list a, .yg-sidebar-item, .yg-row,
         .yg-pagination-value)::before,
-    :where(.yg-select-option, .yg-tree-row, .yg-token-chip)::after {
+    :where(.yg-tree-row, .yg-token-chip)::after {
       --yg-pitch: var(--yg-cell-detail);
       --yg-tile: calc(4 * var(--yg-pitch));
       --yg-trail: calc(12 * var(--yg-pitch));
@@ -189,8 +189,8 @@
 
   .yg-progress progress {
     position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
+    inline-size: var(--boa-stroke-rule);
+    block-size: var(--boa-stroke-rule);
     clip-path: inset(50%);
   }
 
@@ -214,6 +214,15 @@
     background: var(--yg-progress-rest);
   }
 
+  .yg-progress[data-presentation="dots"] > .yg-progress-segments {
+    --yg-pitch: calc(2 * var(--yg-progress-cell));
+    block-size: calc(3 * var(--yg-pitch));
+    gap: var(--yg-pitch);
+    /* Two staggered passes of the same optical rank form an even dot grid. */
+    mask-image: var(--yg-detail-rank-0), var(--yg-detail-rank-0);
+    mask-size: calc(2 * var(--yg-pitch)) calc(2 * var(--yg-pitch));
+    mask-position: 0 0, var(--yg-pitch) 0;
+  }
   .yg-progress > :is(.yg-progress-track, .yg-progress-segments):dir(rtl) {
     direction: ltr;
     scale: -1 1;
@@ -300,7 +309,7 @@
     .yg-progress progress {
       position: static;
       inline-size: 100%;
-      block-size: 6px;
+      block-size: var(--boa-space-6);
       clip-path: none;
       appearance: auto;
     }
@@ -333,7 +342,7 @@
   }
 
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    .yg-popup-menu :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]) {
+    .yg-popup-menu :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]) {
       transition: background-color var(--yg-motion-indicator), color var(--yg-motion-indicator);
     }
     .yg-command-list [role="option"] {
@@ -609,28 +618,26 @@
   .yg-field:has(> .yg-otp) > .yg-label { font: var(--yg-font-help); }
   .yg-otp {
     --yg-otp-rest: light-dark(color-mix(in srgb, var(--yg-z-ground), var(--yg-field)), var(--yg-field));
-    --yg-otp-size: var(--yg-otp-slot-width);
-    --yg-otp-gap: var(--yg-otp-slot-gap);
     --yg-otp-confirm: 0;
     --yg-otp-joined: clamp(0, var(--yg-otp-confirm), 1);
-    inline-size: clamp(0px, calc(var(--yg-digits) * var(--yg-otp-size) + (var(--yg-digits) - 1) * var(--yg-otp-gap)), var(--yg-otp-control-max-width));
+    inline-size: clamp(0px, calc(var(--yg-digits) * var(--yg-otp-slot-width) + (var(--yg-digits) - 1) * var(--yg-otp-slot-gap)), var(--yg-otp-control-max-width));
     max-inline-size: 100%;
     position: relative;
   }
   .yg-otp input { cursor: text; }
   .yg-otp-slots {
-    grid-template-columns: repeat(var(--yg-digits), minmax(0, min(var(--yg-otp-size),
-      calc((100% - (var(--yg-digits) - 1) * var(--yg-otp-gap)) / var(--yg-digits)))));
-    gap: calc(var(--yg-otp-gap) * (1 - var(--yg-otp-joined)));
+    grid-template-columns: repeat(var(--yg-digits), minmax(0, min(var(--yg-otp-slot-width),
+      calc((100% - (var(--yg-digits) - 1) * var(--yg-otp-slot-gap)) / var(--yg-digits)))));
+    gap: calc(var(--yg-otp-slot-gap) * (1 - var(--yg-otp-joined)));
     justify-content: center;
   }
   .yg-otp-slots > span {
     position: relative;
     min-inline-size: 0;
-    --yg-otp-join: calc((1px + var(--yg-otp-gap)) * var(--yg-otp-joined));
-    min-block-size: var(--yg-otp-slot-height);
+    --yg-otp-join: calc((1px + var(--yg-otp-slot-gap)) * var(--yg-otp-joined));
+    min-block-size: var(--yg-control-regular);
     border: 0;
-    border-radius: calc(var(--yg-otp-slot-radius) * (1 - var(--yg-otp-joined)));
+    border-radius: calc(var(--yg-radius-control) * (1 - var(--yg-otp-joined)));
     background: transparent;
     font: var(--yg-font-heading);
     font-variant-numeric: tabular-nums;
@@ -645,8 +652,8 @@
     border-radius: inherit;
     background: color-mix(in srgb, var(--yg-signal-positive-soft) calc(var(--yg-otp-joined) * 100%), var(--yg-otp-rest));
   }
-  .yg-otp-slots > span:first-child { border-start-start-radius: var(--yg-otp-slot-radius); border-end-start-radius: var(--yg-otp-slot-radius); }
-  .yg-otp-slots > span:last-child { --yg-otp-join: 0px; border-start-end-radius: var(--yg-otp-slot-radius); border-end-end-radius: var(--yg-otp-slot-radius); }
+  .yg-otp-slots > span:first-child { border-start-start-radius: var(--yg-radius-control); border-end-start-radius: var(--yg-radius-control); }
+  .yg-otp-slots > span:last-child { --yg-otp-join: 0px; border-start-end-radius: var(--yg-radius-control); border-end-end-radius: var(--yg-radius-control); }
   .yg-otp[data-verified] { --yg-otp-confirm: 1; }
   .yg-otp input:focus-visible { outline: none; box-shadow: none; }
   .yg-otp:not([data-verified]) [data-active]::before { background: var(--yg-z-thumb); }
@@ -658,7 +665,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: var(--yg-gap-peer);
     color: var(--yg-signal-positive);
     font: var(--yg-font-action);
     opacity: clamp(0, calc(var(--yg-otp-joined) * 1.6 - .5), 1);
@@ -670,13 +677,13 @@
   .yg-otp[data-disabled] .yg-otp-ink { color: var(--yg-state-disabled-fg); }
 
   .yg-action-menu-expanding {
-    inline-size: min(150px, 100%);
+    inline-size: min(var(--yg-anchored-menu-min-width), 100%);
     border-radius: var(--yg-radius-menu);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     background: var(--yg-z-raised);
   }
   .yg-action-menu-expanding[data-open="true"] {
-    inline-size: min(300px, 100%);
+    inline-size: min(min(40ch, var(--yg-container-small)), 100%);
     border-radius: var(--yg-radius-menu);
   }
   .yg-action-menu-expanding[data-align="center"] {
@@ -689,7 +696,7 @@
     position: relative;
     justify-content: space-between;
     inline-size: 100%;
-    padding-inline: var(--yg-inset-regular) var(--yg-size-touch);
+    padding-inline: var(--yg-inset-regular) var(--yg-control-regular);
     border: 0;
     border-radius: inherit;
   }
@@ -700,11 +707,11 @@
   .yg-action-menu-rows > button {
     display: flex;
     align-items: center;
-    gap: var(--boa-space-6);
-    inline-size: calc(100% - 10px);
-    min-block-size: var(--yg-size-regular);
-    margin-inline: 5px;
-    padding-inline: 10px;
+    gap: var(--yg-gap-peer);
+    inline-size: calc(100% - 2 * var(--yg-inset-layer));
+    min-block-size: var(--yg-control-regular);
+    margin-inline: var(--yg-inset-layer);
+    padding-inline: var(--yg-inset-regular);
     border: 0;
     border-radius: var(--yg-radius-small);
     background: transparent;
@@ -713,10 +720,10 @@
     text-align: start;
     cursor: pointer;
   }
-  .yg-action-menu-rows > button:first-child { margin-block-start: 5px; }
-  .yg-action-menu-rows > button:last-of-type { margin-block-end: 5px; }
+  .yg-action-menu-rows > button:first-child { margin-block-start: var(--yg-inset-layer); }
+  .yg-action-menu-rows > button:last-of-type { margin-block-end: var(--yg-inset-layer); }
   .yg-action-menu-rows > button:not([aria-disabled="true"]):is(:hover, :focus-visible) {
-    background: var(--yg-hover);
+    background: var(--yg-state-active);
   }
   .yg-action-menu-rows > button[data-tone="danger"]:not([aria-disabled="true"]) {
     color: var(--yg-danger);
@@ -737,13 +744,13 @@
     flex: none;
     display: grid;
     place-items: center;
-    inline-size: 18px;
-    block-size: 18px;
+    inline-size: var(--yg-glyph-large);
+    block-size: var(--yg-glyph-large);
   }
   .yg-action-menu-glyph i {
     grid-area: 1 / 1;
-    inline-size: 14px;
-    block-size: 2px;
+    inline-size: var(--yg-glyph-small);
+    block-size: var(--boa-space-2);
     border-radius: var(--boa-radius-round);
     background: currentColor;
   }
@@ -753,7 +760,7 @@
   .yg-action-menu-expanding[data-open="true"] .yg-action-menu-glyph i:last-child { translate: 0 0; rotate: -45deg; }
   @media (pointer: coarse) {
     .yg-action-menu-expanding > .yg-button,
-    .yg-action-menu-rows > button { min-block-size: var(--yg-size-touch); }
+    .yg-action-menu-rows > button { min-block-size: var(--yg-row-roomy); }
   }
   @media (prefers-reduced-motion: no-preference) {
     .yg-action-menu-expanding { transition: inline-size var(--yg-motion-layer), border-radius var(--yg-motion-layer); }

@@ -1,8 +1,7 @@
+const { prepareFixture } = require("./lib/guide.cjs");
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
 const { buildSync } = require("esbuild");
-const { join } = require("node:path");
-const { pathToFileURL } = require("node:url");
 const bundle = buildSync({
   stdin: {
     resolveDir: process.cwd(),
@@ -12,7 +11,7 @@ const bundle = buildSync({
   import {createRoot} from 'react-dom/client';
   import {SidebarLayout,SidebarTrigger,SidebarContent,SidebarItem} from './packages/web/dist/index.js';
   createRoot(document.getElementById('hide-sidebar-fixture')).render(
-    <SidebarLayout label="Workspace" collapse="hide" compactAt={0}
+    <SidebarLayout label="Workspace" collapse="hide" drawerAt={0}
       navigation={<SidebarContent><SidebarItem label="Overview" onSelect={() => {}} /></SidebarContent>}>
       <SidebarTrigger /><p>Main content</p>
     </SidebarLayout>
@@ -32,9 +31,7 @@ const bundle = buildSync({
   try {
     for (const reducedMotion of ["no-preference", "reduce"]) {
       const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion });
-      await page.goto(
-        pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href,
-      );
+      await prepareFixture(page);
       await page.evaluate(() => {
         const host = document.createElement("div");
         host.id = "hide-sidebar-fixture";

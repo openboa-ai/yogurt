@@ -146,7 +146,7 @@ function AccessForm({
         </Badge>
       }
     >
-      <Stack gap={16}>
+      <Stack gap={12}>
         {onInvite && (
           <form
             aria-label="Invite to project"
@@ -252,12 +252,11 @@ function AccessForm({
               }
               actions={
                 item.role === "owner" ? undefined : (
-                  <Inline gap={6} wrap={false} className="yg-access-member-controls">
+                  <Inline wrap={false} className="yg-access-member-controls">
                     {onChangeRole && (
                       <Select
                         label={`Access for ${item.name}`}
                         hiddenLabel
-                        size="compact"
                         className="yg-access-role-select"
                         value={item.role}
                         options={roles}
@@ -271,7 +270,6 @@ function AccessForm({
                     <ActionMenu
                       label={`Actions for ${item.name}`}
                       triggerVariant="more"
-                      triggerSize="compact"
                       onSelect={(actionId) => {
                         if (actionId === "copy-id") void copyMemberId(item.id);
                         else if (actionId === "remove")

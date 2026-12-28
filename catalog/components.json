@@ -6,22 +6,22 @@
     "module": "foundation",
     "description": "A scoped appearance and surface for a product.",
     "guidance": {
-      "useWhen": "Scope shared appearance and material to a product surface.",
+      "useWhen": "Apply the shared light or dark canvas to a product surface.",
       "combineWith": [
         "surface",
         "stack"
       ],
       "avoid": "Set appearance from the host preference rather than duplicating theme values.",
+      "check": "Switch themes during an edit. Keep the draft, caret and scroll position.",
       "verify": [
         "light",
         "dark",
-        "material"
+        "auto"
       ]
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-ground",
-    "densitySupport": true
+    "zRole": "z-ground"
   },
   {
     "id": "text",
@@ -36,6 +36,7 @@
         "stack"
       ],
       "avoid": "Use a heading when text names a section.",
+      "check": "Increase text size. A long value should wrap without pushing its unit off screen.",
       "verify": [
         "reading hierarchy",
         "contrast",
@@ -44,8 +45,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "heading",
@@ -60,6 +60,7 @@
         "stack"
       ],
       "avoid": "Choose heading level by document structure rather than appearance alone.",
+      "check": "Read the heading list alone. It should describe the page in the same order as the work.",
       "verify": [
         "heading order",
         "wrapping",
@@ -68,8 +69,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "icon",
@@ -84,6 +84,7 @@
         "text"
       ],
       "avoid": "Give the action an accessible name independent of its icon.",
+      "check": "Hide the symbol. The action should still have an accessible name.",
       "verify": [
         "accessible name",
         "contrast",
@@ -92,8 +93,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "stack",
@@ -109,6 +109,7 @@
         "button"
       ],
       "avoid": "Use content hierarchy rather than a decorative separator for every group.",
+      "check": "Add an error below a field. Keep it closer to its field than to the next question.",
       "verify": [
         "spacing",
         "wrapping",
@@ -117,8 +118,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "inline",
@@ -133,6 +133,7 @@
         "icon"
       ],
       "avoid": "Allow content to wrap when its available width changes.",
+      "check": "Wrap the actions onto two lines and follow them with Tab. Reading order should hold.",
       "verify": [
         "alignment",
         "wrapping",
@@ -141,8 +142,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "grid",
@@ -157,6 +157,7 @@
         "list"
       ],
       "avoid": "Use a single reading column when comparison is not needed.",
+      "check": "Narrow the window. Reach the same items in the same order in one column.",
       "verify": [
         "column count",
         "reading order",
@@ -165,8 +166,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "surface",
@@ -182,6 +182,7 @@
         "button"
       ],
       "avoid": "Avoid wrapping every individual element in its own surface.",
+      "check": "Place an editor on the surface. Its resting and focused fills should both stand out.",
       "verify": [
         "grouping",
         "contrast",
@@ -190,8 +191,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "divider",
@@ -206,6 +206,7 @@
         "stack"
       ],
       "avoid": "Prefer space and headings when they already distinguish groups.",
+      "check": "Remove the rule. Keep it only if readers would group unrelated items together.",
       "verify": [
         "reading order",
         "contrast",
@@ -214,8 +215,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "scroll-area",
@@ -230,6 +230,7 @@
         "sidebar-layout"
       ],
       "avoid": "Avoid nesting scroll regions without a clear task.",
+      "check": "Reach the last item by keyboard and Tab out without losing the page position.",
       "verify": [
         "keyboard scrolling",
         "label",
@@ -238,23 +239,23 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "button",
     "name": "Button",
     "family": "Actions",
     "module": "actions",
-    "description": "Commit one named action.",
+    "description": "Run one named action.",
     "guidance": {
-      "useWhen": "Commit one clearly named action.",
+      "useWhen": "Commit one clearly named action. Keep the same target in forms, toolbars and rows. Let the parent wrap related actions.",
       "combineWith": [
         "icon-button",
         "progress",
         "dialog"
       ],
       "avoid": "Do not use a button to navigate to a URL.",
+      "check": "Activate twice while an edit is pending. Apply it once and keep the label in place.",
       "verify": [
         "disabled",
         "pending",
@@ -264,7 +265,6 @@
     "tier": "core",
     "status": "stable",
     "zRole": "z-raised",
-    "densitySupport": true,
     "exports": [
       "ButtonGroup"
     ]
@@ -282,6 +282,7 @@
         "tooltip"
       ],
       "avoid": "Do not rely on the icon as the only accessible name.",
+      "check": "Tab to the icon. Its name should say which object the action changes.",
       "verify": [
         "accessible name",
         "keyboard focus",
@@ -290,8 +291,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "field",
@@ -303,6 +303,7 @@
       "useWhen": "Associate a control with its label and optional help or error.",
       "combineWith": [],
       "avoid": "Do not rely on placeholder text as the only label. The component creates its own label and supporting text.",
+      "check": "Submit a bad value. The error should belong to that control and clear when corrected.",
       "verify": [
         "label association",
         "help and error association",
@@ -318,8 +319,7 @@
     ],
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "text-field",
@@ -333,6 +333,7 @@
         "field"
       ],
       "avoid": "Use a multiline field for longer written input.",
+      "check": "Edit a long name and correct an error. Keep the label, draft and caret in view.",
       "verify": [
         "draft",
         "invalid",
@@ -341,8 +342,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "search-field",
@@ -357,6 +357,7 @@
         "empty-result"
       ],
       "avoid": "Do not hide a way to clear the query.",
+      "check": "Search for a missing item, then clear the query. Restore the full list and focus.",
       "verify": [
         "results",
         "no matches",
@@ -365,8 +366,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "textarea",
@@ -380,6 +380,7 @@
         "field"
       ],
       "avoid": "Use a single-line field for a short value.",
+      "check": "Paste a long paragraph. A line break should preserve the draft without submitting it.",
       "verify": [
         "draft",
         "invalid",
@@ -388,8 +389,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "select",
@@ -403,6 +403,7 @@
         "field"
       ],
       "avoid": "Use a searchable choice when the person must find an item in a long set.",
+      "check": "Open the options, move the highlight and press Escape. Keep the committed value.",
       "verify": [
         "selected",
         "disabled option",
@@ -411,8 +412,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "combobox",
@@ -426,6 +426,7 @@
         "field"
       ],
       "avoid": "Use a simple select when all choices fit comfortably in a short list.",
+      "check": "Type two queries quickly. A late response to the first query should leave the second intact.",
       "verify": [
         "no matches",
         "keyboard selection",
@@ -434,8 +435,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "checkbox",
@@ -447,6 +447,7 @@
       "useWhen": "Select an independent option or membership in a set.",
       "combineWith": [],
       "avoid": "Use a radio group when exactly one choice is required. The control does not expose a description association.",
+      "check": "Toggle one child in a partially selected group. Update the parent and leave siblings alone.",
       "verify": [
         "checked",
         "unchecked",
@@ -455,8 +456,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "radio-group",
@@ -468,6 +468,7 @@
       "useWhen": "Choose one option from a small visible set.",
       "combineWith": [],
       "avoid": "Do not use a radio group for independent choices. The group does not expose a description association.",
+      "check": "Move with the arrow keys. Exactly one enabled option should remain selected.",
       "verify": [
         "selected",
         "disabled option",
@@ -476,8 +477,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "switch",
@@ -489,6 +489,7 @@
       "useWhen": "Change a setting that takes effect immediately.",
       "combineWith": [],
       "avoid": "Use a checkbox for a choice submitted as part of a form. Use the built-in help property for supporting text.",
+      "check": "Turn the setting on. If the host rejects it, restore the previous state and explain why.",
       "verify": [
         "on",
         "off",
@@ -498,7 +499,6 @@
     "tier": "core",
     "status": "stable",
     "zRole": "z-groove",
-    "densitySupport": true,
     "exports": [
       "BinaryGate"
     ]
@@ -516,6 +516,7 @@
         "navbar"
       ],
       "avoid": "Use a button for an action that does not navigate.",
+      "check": "Open the destination in a new tab. Keep the original view intact.",
       "verify": [
         "destination",
         "keyboard focus",
@@ -524,8 +525,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "breadcrumb",
@@ -540,6 +540,7 @@
         "top"
       ],
       "avoid": "Do not use a breadcrumb as the only way to navigate a flat collection.",
+      "check": "Follow a parent link from a long path. Keep the current location identifiable on a phone.",
       "verify": [
         "current page",
         "long hierarchy",
@@ -548,8 +549,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "tabs",
@@ -564,6 +564,7 @@
         "progress"
       ],
       "avoid": "Use navigation links when choices lead to distinct destinations.",
+      "check": "Change tabs during a transition. The tab and visible panel should agree on the last choice.",
       "verify": [
         "selected panel",
         "keyboard movement",
@@ -572,8 +573,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "segmented-control",
@@ -588,6 +588,7 @@
         "field"
       ],
       "avoid": "Use navigation for distinct destinations.",
+      "check": "Change the view twice in quick succession. The marker should land on the last option.",
       "verify": [
         "selected",
         "disabled option",
@@ -596,8 +597,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-groove",
-    "densitySupport": true,
+    "zRole": "z-recessed",
     "exports": [
       "CoordinateRail"
     ]
@@ -615,6 +615,7 @@
         "table"
       ],
       "avoid": "Do not present page navigation when the total number of pages is unknown.",
+      "check": "Go to the final page and shrink the result set. Show a valid range and current page.",
       "verify": [
         "first and last page",
         "empty collection",
@@ -623,8 +624,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "action-menu",
@@ -639,6 +639,7 @@
         "icon-button"
       ],
       "avoid": "Keep the main task action visible rather than placing it only in the menu.",
+      "check": "Dismiss with Escape. Restore focus to the trigger without running a command.",
       "verify": [
         "keyboard navigation",
         "dismissal",
@@ -647,8 +648,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-overlay",
-    "densitySupport": true
+    "zRole": "z-overlay"
   },
   {
     "id": "popover",
@@ -663,6 +663,7 @@
         "icon-button"
       ],
       "avoid": "Use a dialog when the task needs modal focus.",
+      "check": "Open supporting detail by keyboard, then return to the same trigger.",
       "verify": [
         "open",
         "dismissal",
@@ -671,8 +672,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-overlay",
-    "densitySupport": true
+    "zRole": "z-overlay"
   },
   {
     "id": "dialog",
@@ -687,6 +687,7 @@
         "field"
       ],
       "avoid": "Do not open a modal solely to show passive information.",
+      "check": "Tab through the dialog and cancel. Keep focus inside until dismissal, then restore it.",
       "verify": [
         "cancel",
         "focus return",
@@ -696,7 +697,6 @@
     "tier": "core",
     "status": "stable",
     "zRole": "z-overlay",
-    "densitySupport": true,
     "exports": [
       "Sheet"
     ]
@@ -713,6 +713,7 @@
         "icon-button"
       ],
       "avoid": "Do not place essential instructions only in a tooltip.",
+      "check": "Focus the trigger without a mouse. Escape should hide the hint and keep focus.",
       "verify": [
         "keyboard focus",
         "dismissal",
@@ -721,8 +722,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-overlay",
-    "densitySupport": true
+    "zRole": "z-overlay"
   },
   {
     "id": "list",
@@ -737,6 +737,7 @@
         "empty-result"
       ],
       "avoid": "Do not use a list where aligned columns are essential to compare records.",
+      "check": "Remove the final record. Explain why the list is empty and what to do next.",
       "verify": [
         "empty state",
         "list label",
@@ -746,7 +747,6 @@
     "tier": "core",
     "status": "stable",
     "zRole": "ambient",
-    "densitySupport": true,
     "exports": [
       "FilterBar",
       "ListHeader",
@@ -768,6 +768,7 @@
         "badge"
       ],
       "avoid": "Do not nest independent interactive controls inside a row action.",
+      "check": "Activate a trailing action. It should leave the row destination unopened.",
       "verify": [
         "navigation or activation",
         "current item",
@@ -777,7 +778,6 @@
     "tier": "core",
     "status": "stable",
     "zRole": "ambient",
-    "densitySupport": true,
     "exports": [
       "ResourceRow",
       "ThreadRow",
@@ -797,6 +797,7 @@
         "button"
       ],
       "avoid": "Distinguish no matches from an empty collection.",
+      "check": "Compare an empty collection with a search that found no matches. Offer a way back from each.",
       "verify": [
         "no data",
         "no matches",
@@ -805,8 +806,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "badge",
@@ -821,6 +821,7 @@
         "card"
       ],
       "avoid": "Use a status announcement when a change needs to be conveyed.",
+      "check": "Remove color. The label should still explain the condition in a single reading.",
       "verify": [
         "label",
         "contrast",
@@ -829,8 +830,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "status",
@@ -845,6 +845,7 @@
         "list-row"
       ],
       "avoid": "Avoid repeating an unchanged announcement.",
+      "check": "Repeat the same update twice. Announce the meaningful change once near its subject.",
       "verify": [
         "pending",
         "changed state",
@@ -853,8 +854,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "notice",
@@ -868,6 +868,7 @@
         "button"
       ],
       "avoid": "Reserve urgent alerts for messages that need immediate attention.",
+      "check": "Simulate a blocked task. The reason and recovery action should remain visible together.",
       "verify": [
         "normal",
         "urgent",
@@ -876,8 +877,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "skeleton",
@@ -892,6 +892,7 @@
         "list"
       ],
       "avoid": "Do not use loading placeholders to imply a successful result.",
+      "check": "Finish loading with reduced motion enabled. Keep the reading position stable.",
       "verify": [
         "loading label",
         "reduced motion",
@@ -900,8 +901,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-groove",
-    "densitySupport": true
+    "zRole": "z-groove"
   },
   {
     "id": "progress",
@@ -916,6 +916,7 @@
         "button"
       ],
       "avoid": "Do not imply completion before the host reports it.",
+      "check": "Start without a total. Show a percentage only after the host supplies a denominator.",
       "verify": [
         "known value",
         "unknown duration",
@@ -924,14 +925,13 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-groove",
-    "densitySupport": true
+    "zRole": "z-groove"
   },
   {
     "id": "toast",
     "name": "Toast",
     "family": "Feedback",
-    "module": "feedback",
+    "module": "toast",
     "description": "Acknowledge a completed action.",
     "guidance": {
       "useWhen": "Acknowledge an observed action result without interrupting the task.",
@@ -939,6 +939,7 @@
         "icon-button"
       ],
       "avoid": "Keep critical information available beyond a transient message. ToastStack creates its own notices from items.",
+      "check": "Dismiss the notification. A consequential result should still be available on the record.",
       "verify": [
         "announcement",
         "dismissal",
@@ -951,8 +952,7 @@
     ],
     "tier": "core",
     "status": "stable",
-    "zRole": "z-overlay",
-    "densitySupport": true
+    "zRole": "z-overlay"
   },
   {
     "id": "record-facts",
@@ -967,6 +967,7 @@
         "chart"
       ],
       "avoid": "Do not imply an unknown or stale fact is current.",
+      "check": "Replace an observed zero with a missing value. Keep the source and timestamp visible.",
       "verify": [
         "units",
         "source",
@@ -976,8 +977,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "table",
@@ -992,6 +992,7 @@
         "pagination"
       ],
       "avoid": "Do not use a data table solely to arrange page layout. Use semantic table elements for rows; TableRow is a description row.",
+      "check": "Sort by a numeric column. Move each row as a unit and announce the new order.",
       "verify": [
         "caption",
         "header association",
@@ -1001,7 +1002,6 @@
     "tier": "core",
     "status": "stable",
     "zRole": "z-raised",
-    "densitySupport": true,
     "exports": [
       "DataTable"
     ]
@@ -1018,6 +1018,7 @@
         "table"
       ],
       "avoid": "Do not connect gaps or turn missing readings into zero.",
+      "check": "Insert a missing observation between two values. Show the gap in both the chart and table.",
       "verify": [
         "missing readings",
         "negative values",
@@ -1027,8 +1028,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "confirm-dialog",
@@ -1043,6 +1043,7 @@
         "receipt"
       ],
       "avoid": "Do not send a decision after its revision has changed.",
+      "check": "Change the revision while the dialog is open. Require review of the latest version.",
       "verify": [
         "cancel",
         "changed revision",
@@ -1051,8 +1052,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-overlay",
-    "densitySupport": true
+    "zRole": "z-overlay"
   },
   {
     "id": "receipt",
@@ -1061,12 +1061,13 @@
     "module": "decisions",
     "description": "Look up the original request.",
     "guidance": {
-      "useWhen": "Present a request state and optionally check its original ID.",
+      "useWhen": "Recover the original request after a lost connection or an uncertain result.",
       "combineWith": [
         "confirm-dialog",
         "status"
       ],
       "avoid": "The component already renders the request ID, state heading and lookup action when provided.",
+      "check": "Lose the connection after submission. Check the original request ID before offering a retry.",
       "verify": [
         "pending",
         "unknown",
@@ -1075,8 +1076,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "project-mark",
@@ -1085,7 +1085,7 @@
       "OpenBoaMark"
     ],
     "family": "Identity & activity",
-    "module": "identity",
+    "module": "project-mark",
     "description": "Identify a project with its original artwork.",
     "guidance": {
       "useWhen": "Identify a project using its supplied original artwork.",
@@ -1094,6 +1094,7 @@
         "list-row"
       ],
       "avoid": "Do not use a project mark as the company signature.",
+      "check": "Check the smallest size against both backgrounds. Preserve the project silhouette and name.",
       "verify": [
         "correct project",
         "alternative text",
@@ -1102,8 +1103,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "agent-avatar",
@@ -1117,14 +1117,15 @@
     ],
     "family": "Identity & activity",
     "module": "identity",
-    "description": "Unnamed composable 12x8 organic living culture avatar with 120fps soft-body physics, permanent solid silhouette, and optical peripheral shutter props across six causal states.",
+    "description": "Recognize the same agent across tasks and changes in activity.",
     "guidance": {
-      "useWhen": "Represent an autonomous worker deterministically across 12 sculptural organic forms and 8 matte mineral pigments (96 identities) with live state choreography and optical peripheral cues.",
+      "useWhen": "Identify a named worker in a roster, handoff or run. Keep its identity stable as the work changes.",
       "combineWith": [
         "free-culture-tray",
         "agent-row"
       ],
       "avoid": "Do not hardcode legacy character names into host UI or rely on animation alone to communicate state.",
+      "check": "Change an agent from working to blocked. Keep the same face and add a readable state.",
       "verify": [
         "deterministic seed resolution",
         "all six causal states",
@@ -1135,15 +1136,14 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "message",
     "name": "Message",
     "family": "Identity & activity",
     "module": "legacy-chat",
-    "description": "Compatibility primitive for existing integrations. Use work-direction for edits and execution-timeline for activity.",
+    "description": "Read a message from an existing conversation.",
     "guidance": {
       "useWhen": "Maintain an existing integration that uses this primitive. For new work surfaces, open the affected object and edit it in place.",
       "combineWith": [
@@ -1151,6 +1151,7 @@
         "agent-avatar"
       ],
       "avoid": "Do not infer a speaker from color or position alone.",
+      "check": "Check an archived message against its author and time. Keep new activity on the work item.",
       "verify": [
         "speaker",
         "timestamp",
@@ -1163,21 +1164,21 @@
       "execution-timeline",
       "receipt"
     ],
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "transcript",
     "name": "Transcript",
     "family": "Identity & activity",
     "module": "legacy-chat",
-    "description": "Compatibility primitive for existing integrations. Use work-direction for edits and execution-timeline for activity.",
+    "description": "Browse the history of an existing conversation.",
     "guidance": {
       "useWhen": "Maintain an existing integration that uses this primitive. For new work surfaces, open the affected object and edit it in place.",
       "combineWith": [
         "message"
       ],
       "avoid": "Do not force scrolling to the newest content while the reader is reviewing older messages.",
+      "check": "Scroll up while a new entry arrives. Preserve the reading position until the reader returns.",
       "verify": [
         "new content",
         "reader scroll position",
@@ -1191,33 +1192,32 @@
       "execution-timeline",
       "agent-mesh"
     ],
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "card",
     "name": "Card",
     "family": "Foundations",
     "module": "editorial",
-    "description": "Group related content with a title and optional actions.",
+    "description": "Group one object with its details and actions.",
     "guidance": {
-      "useWhen": "Group one related item or task with its title and optional action.",
+      "useWhen": "Keep a decision, its evidence and the action it enables together.",
       "combineWith": [
         "heading",
         "button",
         "stack"
       ],
       "avoid": "Avoid a card around every independent text element.",
+      "check": "Tab into a field on the card. Both the active field and the group should remain visible.",
       "verify": [
         "content hierarchy",
-        "density",
+        "consistent padding",
         "narrow width"
       ]
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "top",
@@ -1232,6 +1232,7 @@
         "button"
       ],
       "avoid": "Do not use multiple page-level headings for peer sections.",
+      "check": "Narrow the page with a long title. Keep the action next to its subject in reading order.",
       "verify": [
         "heading hierarchy",
         "long title",
@@ -1240,8 +1241,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "spinner",
@@ -1256,6 +1256,7 @@
         "skeleton"
       ],
       "avoid": "Do not use an indefinite spinner as the only explanation for failure.",
+      "check": "Fail the request. Replace the waiting indicator with a reason and a way to recover.",
       "verify": [
         "accessible label",
         "reduced motion",
@@ -1264,8 +1265,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "avatar",
@@ -1279,6 +1279,7 @@
         "list-row"
       ],
       "avoid": "Do not use a person avatar as an agent identity.",
+      "check": "Break the image URL. Keep the name and fallback in the same space.",
       "verify": [
         "accessible name",
         "failed image",
@@ -1287,8 +1288,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "code-block",
@@ -1302,6 +1302,7 @@
         "button"
       ],
       "avoid": "Do not imply copying succeeded before it is confirmed.",
+      "check": "Copy a long line. Preserve whitespace and report a failed copy without changing the selection.",
       "verify": [
         "copy success",
         "copy failure",
@@ -1311,8 +1312,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "input-otp",
@@ -1326,6 +1326,7 @@
         "field"
       ],
       "avoid": "Do not treat a full code as verified without the host result.",
+      "check": "Paste a partial code, correct one digit and finish. Keep one labeled field for assistive technology.",
       "verify": [
         "paste",
         "partial value",
@@ -1334,8 +1335,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "slider",
@@ -1347,6 +1347,7 @@
       "useWhen": "Choose one value or adjust both ends of an interval.",
       "combineWith": [],
       "avoid": "Use a numeric stepper when precise discrete steps are more important. The control does not expose a description association.",
+      "check": "Adjust each end with the keyboard. Respect the limits and keep both values visible.",
       "verify": [
         "minimum",
         "maximum",
@@ -1355,8 +1356,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-groove",
-    "densitySupport": true
+    "zRole": "z-groove"
   },
   {
     "id": "toggle",
@@ -1370,6 +1370,7 @@
         "button"
       ],
       "avoid": "Do not use a toggle for a one-time command.",
+      "check": "Press twice. Restore the original state without changing the accessible name.",
       "verify": [
         "pressed",
         "disabled",
@@ -1379,7 +1380,6 @@
     "tier": "core",
     "status": "stable",
     "zRole": "ambient",
-    "densitySupport": true,
     "exports": [
       "ToggleGroup"
     ]
@@ -1388,7 +1388,7 @@
     "id": "accordion",
     "name": "Accordion",
     "family": "Layers",
-    "module": "advanced",
+    "module": "accordion",
     "description": "Open related sections in a single or multiple disclosure group.",
     "guidance": {
       "useWhen": "Reveal related sections in a labeled disclosure group.",
@@ -1396,6 +1396,7 @@
         "field"
       ],
       "avoid": "Do not hide information essential to completing a decision. Provide items to the group; do not nest DisclosureRow children.",
+      "check": "Collapse an open section. Hidden controls should leave the tab order.",
       "verify": [
         "single or multiple expansion",
         "disabled item",
@@ -1405,7 +1406,6 @@
     "tier": "core",
     "status": "stable",
     "zRole": "ambient",
-    "densitySupport": true,
     "exports": [
       "Disclosure",
       "DisclosureRow"
@@ -1415,7 +1415,7 @@
     "id": "context-menu",
     "name": "ContextMenu",
     "family": "Layers",
-    "module": "advanced",
+    "module": "command",
     "description": "Act on a specific item using its contextual commands.",
     "guidance": {
       "useWhen": "Offer commands scoped to a specific target.",
@@ -1424,6 +1424,7 @@
         "list-row"
       ],
       "avoid": "Do not make a context menu the only way to access an essential action.",
+      "check": "Open commands by keyboard on the second item. Each command should target that item.",
       "verify": [
         "keyboard invocation",
         "disabled item",
@@ -1432,14 +1433,13 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-overlay",
-    "densitySupport": true
+    "zRole": "z-overlay"
   },
   {
     "id": "navbar",
     "name": "Navbar",
     "family": "Navigation",
-    "module": "advanced",
+    "module": "navbar",
     "description": "Move back or act from a compact page header.",
     "guidance": {
       "useWhen": "Introduce a compact page with a back action and optional action.",
@@ -1448,6 +1448,7 @@
         "top"
       ],
       "avoid": "Do not show a back action with no valid host behavior.",
+      "check": "Use Back from a narrow screen. Return to the previous location and reading position.",
       "verify": [
         "back action",
         "long title",
@@ -1456,19 +1457,19 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "calendar",
     "name": "Calendar",
     "family": "Forms",
-    "module": "advanced",
+    "module": "calendar",
     "description": "Choose a civil date in a keyboard-accessible month grid.",
     "guidance": {
       "useWhen": "Choose a local civil date in a labeled month view.",
       "combineWith": [],
       "avoid": "Do not convert a civil date to a time-zone-dependent instant. DatePicker already contains a calendar.",
+      "check": "Cross a month boundary by keyboard. Keep unavailable dates out of the selection.",
       "verify": [
         "date limits",
         "keyboard navigation",
@@ -1477,8 +1478,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "agent-row",
@@ -1492,6 +1492,7 @@
         "agent-avatar"
       ],
       "avoid": "Do not communicate state or unread activity through animation or color alone. Wrap the button in a list item when placing it in a list.",
+      "check": "Change the active agent. Keep unread activity on the correct person.",
       "verify": [
         "current agent",
         "unread",
@@ -1501,8 +1502,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "runtime-panel",
@@ -1517,6 +1517,7 @@
         "button"
       ],
       "avoid": "Do not imply control or connection was granted before the host confirms it.",
+      "check": "Disconnect during a run. Keep the last observation visible and withhold unavailable actions.",
       "verify": [
         "offline",
         "connecting",
@@ -1527,15 +1528,14 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "composer",
     "name": "Composer",
     "family": "Workspaces",
     "module": "composer",
-    "description": "Compatibility primitive for existing integrations. Use work-direction for edits and execution-timeline for activity.",
+    "description": "Maintain a draft in an existing conversation.",
     "guidance": {
       "useWhen": "Maintain an existing integration that uses this primitive. For new work surfaces, open the affected object and edit it in place.",
       "combineWith": [
@@ -1543,6 +1543,7 @@
         "transcript"
       ],
       "avoid": "Do not enable sending while attachments are still uploading.",
+      "check": "Interrupt a legacy attachment upload. Preserve the unsent draft for recovery.",
       "verify": [
         "empty draft",
         "uploading attachment",
@@ -1557,8 +1558,7 @@
       "command-bar",
       "approval-folio"
     ],
-    "zRole": "z-raised",
-    "densitySupport": true,
+    "zRole": "z-recessed",
     "exports": [
       "MentionPicker",
       "VoiceControl"
@@ -1586,6 +1586,7 @@
         "icon-button"
       ],
       "avoid": "Keep project-specific destinations in the consuming product. SidebarLayout supplies its own navigation structure.",
+      "check": "Collapse and reopen the sidebar. Keep the current destination and keyboard focus.",
       "verify": [
         "current destination",
         "collapsed",
@@ -1594,22 +1595,22 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "agent-relay",
     "name": "AgentRelay",
     "family": "Agent orchestration",
     "module": "agent-relay",
-    "description": "Inline borderless daisy-chain handoff filaments linking collaborating agents and board sign-off.",
+    "description": "See who handed the work to whom.",
     "guidance": {
-      "useWhen": "Show who handed work to whom and what stage awaits approval inside a briefing, decision folio, or work header.",
+      "useWhen": "Show a confirmed transfer between people or agents in the order it happened.",
       "combineWith": [
         "card",
         "button"
       ],
       "avoid": "Do not invent synthetic steps; derive every link from authoritative ownership, review, or escalation records.",
+      "check": "Follow one handoff. Identify who passed the work, who received it and what moved.",
       "verify": [
         "active filament bead",
         "step focus",
@@ -1618,23 +1619,23 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "agent-mesh",
     "name": "AgentMesh",
     "family": "Agent orchestration",
     "module": "agent-mesh",
-    "description": "Follow individual agents and concurrent work across a network of observed relationships.",
+    "description": "Follow several agents working on the same outcome.",
     "guidance": {
-      "useWhen": "Use pulse for an activity overview, canvas for organizational structure or ensemble for a compact group. Pair with an attributed work log.",
+      "useWhen": "Explore parallel work when ownership and shared dependencies matter.",
       "combineWith": [
         "execution-timeline",
         "agent-row",
         "trajectory-graph"
       ],
       "avoid": "Do not infer a transfer from presence or hover. Keep the same identity across views and offer evidence without relying on motion.",
+      "check": "Open two agents in turn. Follow the selected work item and return with Escape.",
       "verify": [
         "ensemble variant",
         "canvas variant",
@@ -1646,22 +1647,22 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-ground"
   },
   {
     "id": "trajectory-graph",
     "name": "TrajectoryGraph",
     "family": "Agent orchestration",
     "module": "agent-orchestration",
-    "description": "Borderless unbounded causal dependency DAG and compact spine showing work lineage with live owner avatars.",
+    "description": "Trace which step unlocked a piece of work and what depends on it.",
     "guidance": {
-      "useWhen": "Inspect multi-stage work dependencies, blockers, and downstream unblock impact across an initiative.",
+      "useWhen": "Find out why work is waiting or what a change would unblock.",
       "combineWith": [
         "agent-mesh",
         "segmented-control"
       ],
       "avoid": "Do not cap topological depth arbitrarily or enclose nodes in static borders.",
+      "check": "Choose a branch. Trace its parent and dependent work in both graph and stacked layouts.",
       "verify": [
         "lineage highlight",
         "semantic edge styles",
@@ -1670,8 +1671,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-ground"
   },
   {
     "id": "command-bar",
@@ -1680,12 +1680,13 @@
     "module": "agent-orchestration",
     "description": "Apply a named operation to the selected work.",
     "guidance": {
-      "useWhen": "Offer a named operation on the selected object with its scope and consequence visible.",
+      "useWhen": "Send a new instruction to the agent working on the selected object.",
       "combineWith": [
         "dialog",
         "confirm-dialog"
       ],
       "avoid": "Do not float over scrollable reading copy; mount in an independent layout footer slot.",
+      "check": "Switch modes with a draft present. Confirm the destination and scope before sending.",
       "verify": [
         "mode switch",
         "submit state",
@@ -1694,8 +1695,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "copy-button",
@@ -1710,6 +1710,7 @@
         "button"
       ],
       "avoid": "Do not display copied state if clipboard permission fails.",
+      "check": "Deny clipboard access. Keep the source available and show that copying failed.",
       "verify": [
         "copied",
         "failure",
@@ -1718,8 +1719,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "file-drop",
@@ -1734,6 +1734,7 @@
         "progress"
       ],
       "avoid": "Do not claim a file is uploaded until the host confirms transfer.",
+      "check": "Drop one allowed file and one rejected file. Identify the failure beside the affected file.",
       "verify": [
         "dragging",
         "accepted",
@@ -1743,8 +1744,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "token-input",
@@ -1759,6 +1759,7 @@
         "badge"
       ],
       "avoid": "Use Select or RadioGroup when choices are fixed and mutually exclusive.",
+      "check": "Add several values and remove the middle one. Keep the insertion point near the edit.",
       "verify": [
         "add token",
         "remove token",
@@ -1768,8 +1769,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "meter",
@@ -1784,6 +1784,7 @@
         "metric-card"
       ],
       "avoid": "Use Progress for time-bounded tasks; do not show 0% when capacity is unavailable.",
+      "check": "Remove the capacity reading. Preserve the measured amounts without inventing headroom.",
       "verify": [
         "categories",
         "full",
@@ -1792,8 +1793,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-groove",
-    "densitySupport": true
+    "zRole": "z-groove"
   },
   {
     "id": "metric-card",
@@ -1812,6 +1812,7 @@
         "grid"
       ],
       "avoid": "Do not hardcode currency strings or ASCII hyphens for negative figures.",
+      "check": "Compare a gain, a loss and a flat value without color. Retain the unit and sign.",
       "verify": [
         "tabular numerals",
         "market convention",
@@ -1820,14 +1821,13 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "tree",
     "name": "Tree",
     "family": "Navigation",
-    "module": "advanced",
+    "module": "tree",
     "description": "Hierarchical explorer built on @ui-sdk/react with full roving keyboard navigation.",
     "guidance": {
       "useWhen": "Navigate nested workspaces, files, repositories or company organization trees.",
@@ -1836,6 +1836,7 @@
         "scroll-area"
       ],
       "avoid": "Use List or Tabs when items are flat without nested children.",
+      "check": "Collapse a branch containing the selection. Keep a reachable parent in the keyboard path.",
       "verify": [
         "expand",
         "collapse",
@@ -1845,14 +1846,13 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "command",
     "name": "Command",
     "family": "Layers",
-    "module": "advanced",
+    "module": "command",
     "description": "Filterable command palette in modal dialog or inline disclosure presentation.",
     "guidance": {
       "useWhen": "Provide keyboard-first search and dispatch across workspace commands.",
@@ -1861,6 +1861,7 @@
         "navbar"
       ],
       "avoid": "Do not list actions the current authority boundary forbids.",
+      "check": "Narrow a command search to zero results. Clear it and activate one result by keyboard.",
       "verify": [
         "filter",
         "keyboard",
@@ -1869,8 +1870,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-overlay",
-    "densitySupport": true
+    "zRole": "z-overlay"
   },
   {
     "id": "diff-viewer",
@@ -1889,6 +1889,7 @@
         "scroll-area"
       ],
       "avoid": "Do not render raw unescaped HTML when displaying source diff lines.",
+      "check": "Switch between split and unified views. Match changed lines to the same file and revision.",
       "verify": [
         "unified view",
         "split view",
@@ -1897,8 +1898,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "markdown-view",
@@ -1908,7 +1908,7 @@
     ],
     "family": "Workspaces",
     "module": "markdown-view",
-    "description": "Safe structured Markdown renderer with CJK keep-all typography, automatic heading TOC, and bounded 250,000-character / 5,000-line partial-preview disclosure.",
+    "description": "Read a formatted document with headings, tables and code.",
     "guidance": {
       "useWhen": "Render agent briefs, run reports, specifications or company notes safely.",
       "combineWith": [
@@ -1917,6 +1917,7 @@
         "code-block"
       ],
       "avoid": "Do not pass untrusted raw HTML (links are scheme-filtered to safe protocols), and do not rely on inline rendering alone for documents above 250,000 characters or 5,000 lines—both MarkdownView and extractMarkdownToc cap input at that prefix and show an HonestRealityTray notice, so the host must expose full-source access.",
+      "check": "Open a long code sample on a phone. Keep any horizontal scrolling inside the sample.",
       "verify": [
         "headings",
         "code blocks",
@@ -1927,8 +1928,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-ground",
-    "densitySupport": true
+    "zRole": "z-ground"
   },
   {
     "id": "activity-island",
@@ -1943,6 +1943,7 @@
         "task-list"
       ],
       "avoid": "Do not hide critical errors only inside the collapsed island.",
+      "check": "Expand the summary, inspect the running task and dismiss it without interrupting work.",
       "verify": [
         "expanded",
         "top layer",
@@ -1951,8 +1952,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-overlay",
-    "densitySupport": true
+    "zRole": "z-overlay"
   },
   {
     "id": "hold-button",
@@ -1967,6 +1967,7 @@
         "receipt"
       ],
       "avoid": "Do not report completion before the host promise resolves.",
+      "check": "Release before the hold completes. Nothing should commit and a second attempt should start fresh.",
       "verify": [
         "hold cancel",
         "pending",
@@ -1976,21 +1977,21 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "streaming-reply",
     "name": "StreamingReply",
     "family": "Identity & activity",
     "module": "motion-conversation",
-    "description": "Compatibility primitive for existing integrations. Use work-direction for edits and execution-timeline for activity.",
+    "description": "Read a reply still arriving in an existing conversation.",
     "guidance": {
       "useWhen": "Maintain an existing integration that uses this primitive. For new work surfaces, open the affected object and edit it in place.",
       "combineWith": [
         "message"
       ],
       "avoid": "Do not imply completion while the host still reports streaming active.",
+      "check": "Interrupt a legacy stream. Keep partial output distinguishable from a completed reply.",
       "verify": [
         "streaming",
         "interruption",
@@ -2003,8 +2004,7 @@
       "execution-timeline",
       "receipt"
     ],
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "task-list",
@@ -2019,6 +2019,7 @@
         "activity-island"
       ],
       "avoid": "Do not mark a step done before the host verifies its result.",
+      "check": "Fail one nested step. Keep completed siblings intact and expose the blocked next step.",
       "verify": [
         "nested steps",
         "active ruler",
@@ -2027,22 +2028,22 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "kinetic-glyph",
     "name": "KineticGlyph",
     "family": "Foundations",
     "module": "kinetic-glyph",
-    "description": "Vector 8-glyph causal instrument (. + \u2212 = \u00d7 * 1 0) with deterministic state morphs.",
+    "description": "Mark a change in state beside the text it affects.",
     "guidance": {
-      "useWhen": "Signal expansion (+ to \u2212), dismissal (+ to \u00d7), receipt verification (* to =), or datum focus lock using one geometric vector glyph.",
+      "useWhen": "Identify which value changed without moving the label.",
       "combineWith": [
         "button",
         "quantized-ledger"
       ],
       "avoid": "Do not tile decorative glyphs as background wallpaper or pair more than one glyph per UI slot.",
+      "check": "Interrupt a state change. With motion reduced, the final symbol should still match its label.",
       "verify": [
         "state morph",
         "reduced motion",
@@ -2051,22 +2052,22 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "causal-shutter",
     "name": "CausalShutter",
     "family": "Foundations",
     "module": "causal-shutter",
-    "description": "Directional optical glyph shutter and 4x4 Matte Mandarin Bayer commitment sweep with zero idle motion.",
+    "description": "Reveal a changed value at its original position.",
     "guidance": {
-      "useWhen": "Mark a deliberate view polarity switch with a brief directional glyph shutter or track physical hold commitment with a 4x4 Bayer sweep.",
+      "useWhen": "Reveal the replacement when an action changes the content in place.",
       "combineWith": [
         "segmented-control",
         "hold-button"
       ],
       "avoid": "Do not run idle looping sweeps when no transition or commitment is in progress.",
+      "check": "Trigger a second update mid-reveal. Show the latest value and leave it still.",
       "verify": [
         "zero idle motion",
         "trigger sweep",
@@ -2076,22 +2077,22 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-ground",
-    "densitySupport": true
+    "zRole": "z-ground"
   },
   {
     "id": "calibrated-vernier",
     "name": "CalibratedVernier",
     "family": "Forms",
     "module": "calibrated-vernier",
-    "description": "Direct-editable numeric readout fused with a monochrome tick ruler and single Matte Mandarin needle.",
+    "description": "Adjust a number by feel or type the exact value.",
     "guidance": {
-      "useWhen": "Tune a bounded threshold, ceiling, or allocation where both tactile sweeping and exact numeric entry matter.",
+      "useWhen": "Combine small adjustments and exact numeric entry in the same place.",
       "combineWith": [
         "guardband-tray",
         "free-culture-tray"
       ],
       "avoid": "Do not separate the numeric input and slider into redundant stacked fields.",
+      "check": "Set a value by keyboard and then type it directly. Apply the same bounds and precision.",
       "verify": [
         "pointer drag",
         "keyboard stepping",
@@ -2101,15 +2102,14 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "guardband-tray",
     "name": "GuardbandTray",
     "family": "Data",
     "module": "guardband-tray",
-    "description": "Borderless 16-dot threshold gauge with Oxide Crimson \u00d7 breach markers and honest headroom readout.",
+    "description": "Spot the first reading outside the allowed range.",
     "guidance": {
       "useWhen": "Compare an observed metric against an operational limit without colored alert borders.",
       "combineWith": [
@@ -2117,6 +2117,7 @@
         "honest-reality-tray"
       ],
       "avoid": "Do not add colored borders or fabricate a zero reading when data is unavailable.",
+      "check": "Move from exactly at the limit to just beyond it. Identify the breach without relying on hue.",
       "verify": [
         "within limit",
         "breached markers",
@@ -2125,22 +2126,22 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "free-culture-tray",
     "name": "FreeCultureTray",
     "family": "Agent orchestration",
     "module": "atelier-instruments",
-    "description": "Partition-free recessed matte stage hosting unnamed living cultures with roving keyboard selection.",
+    "description": "Pick an agent by identity and inspect its current state.",
     "guidance": {
-      "useWhen": "Present active autonomous workers side by side on one recessed matte surface without individual avatar boxes.",
+      "useWhen": "Choose one worker from a small, familiar group of agents.",
       "combineWith": [
         "agent-avatar",
         "calibrated-vernier"
       ],
       "avoid": "Do not draw card partitions between living cultures or omit plain operational state labels.",
+      "check": "Move through the agents by keyboard. The selected identity and detail should stay together.",
       "verify": [
         "keyboard listbox navigation",
         "selection status line",
@@ -2149,22 +2150,22 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "quantized-ledger",
     "name": "QuantizedLedger",
     "family": "Data",
     "module": "atelier-instruments",
-    "description": "Hairline-divided ledger with embedded 10-bead monochrome magnitude tracks and inline causal trace stems.",
+    "description": "Compare relative amounts and open the underlying entries.",
     "guidance": {
-      "useWhen": "Present observed items with relative magnitude and expandable provenance steps without heavy table chrome or pill badges.",
+      "useWhen": "Find the largest contributor before inspecting exact values.",
       "combineWith": [
         "kinetic-glyph",
         "guardband-tray"
       ],
       "avoid": "Do not wrap rows in nested cards or hide primary numbers inside collapsed traces.",
+      "check": "Expand a small entry. Check the precise amount behind the rounded display.",
       "verify": [
         "bead quantization",
         "inline trace expand and collapse",
@@ -2173,22 +2174,22 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-ground",
-    "densitySupport": true
+    "zRole": "z-ground"
   },
   {
     "id": "honest-reality-tray",
     "name": "HonestRealityTray",
     "family": "Feedback",
     "module": "atelier-instruments",
-    "description": "Borderless 5x5 \u00d7 unavailable or stale reality tray with elapsed age and immediate recovery action.",
+    "description": "Show what went stale, what is missing and how to try again.",
     "guidance": {
-      "useWhen": "Communicate unavailable, stale, or breached telemetry honestly alongside elapsed time and a direct Retry action.",
+      "useWhen": "Keep the last confirmed reading visible when the live connection fails.",
       "combineWith": [
         "guardband-tray",
         "quantized-ledger"
       ],
       "avoid": "Do not coerce missing telemetry into a reassuring zero or draw red alert borders.",
+      "check": "Disconnect the data source. Keep missing and stale observations distinct during retry.",
       "verify": [
         "unavailable and stale tones",
         "retry callback",
@@ -2197,22 +2198,22 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "fleet-strip",
     "name": "FleetStrip",
     "family": "Agent orchestration",
     "module": "agent-native",
-    "description": "Supervise an active fleet quietly and escalate only on waiting, blocked, or budget breaches.",
+    "description": "Find the run that needs attention without leaving the current task.",
     "guidance": {
-      "useWhen": "Surface peripheral fleet status without interrupting calm work unless human action is needed.",
+      "useWhen": "Monitor multiple runs and open the one that needs a decision.",
       "combineWith": [
         "free-culture-tray",
         "budget-guardband"
       ],
       "avoid": "Do not flash chromatic badges when all runs are healthy.",
+      "check": "Open a waiting run. Reach that run directly and return to the same agent.",
       "verify": [
         "healthy quiet state",
         "waiting escalation",
@@ -2221,8 +2222,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "execution-timeline",
@@ -2234,15 +2234,16 @@
       "Trace",
       "WorkEvent"
     ],
-    "description": "Inspect ordered tool calls, outputs, exit codes, artifacts, and stream disconnects honestly.",
+    "description": "Inspect a run one attempt at a time.",
     "guidance": {
-      "useWhen": "Show attributed changes with WorkEvent in the log variant. Open the observed steps, outputs, evidence and gaps of one run in ExecutionTimeline.",
+      "useWhen": "Trace an agent failure to the exact tool call, evidence and attempt.",
       "combineWith": [
         "provenance-badge",
         "honest-reality-tray",
         "diff-viewer"
       ],
       "avoid": "Never mask stream disconnects as spinning progress.",
+      "check": "Expand one failed step. Its output, tool and time must belong to the same attempt.",
       "verify": [
         "step disclosure",
         "exit code failure",
@@ -2253,15 +2254,14 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "provenance-badge",
     "name": "ProvenanceBadge",
     "family": "Feedback",
     "module": "agent-native",
-    "description": "Attach source, revision, timestamp, and verification state directly to any claim or output.",
+    "description": "See where a claim came from and when it was checked.",
     "guidance": {
       "useWhen": "Anchor generated facts, diffs, or receipts to their observed upstream source and age.",
       "combineWith": [
@@ -2270,6 +2270,7 @@
         "approval-folio"
       ],
       "avoid": "Never fabricate verified status when upstream provenance is stale or unavailable.",
+      "check": "Let evidence expire. Keep the source available and change the freshness label.",
       "verify": [
         "verified",
         "stale",
@@ -2278,22 +2279,22 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "context-scope-bar",
     "name": "ContextScopeBar",
     "family": "Workspaces",
     "module": "agent-native",
-    "description": "Show, inspect, and prune active files, branches, and memory scopes with token weights.",
+    "description": "Review the sources an agent will use before it acts.",
     "guidance": {
-      "useWhen": "Inspect and trim the source material in scope for the selected work.",
+      "useWhen": "Review which files and records will travel with an instruction.",
       "combineWith": [
         "execution-timeline",
         "budget-guardband"
       ],
       "avoid": "Do not hide stale or heavy context attachments from the operator.",
+      "check": "Remove one source. Recalculate the total and preserve the remaining sources.",
       "verify": [
         "token weight sum",
         "stale highlight",
@@ -2302,15 +2303,14 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "budget-guardband",
     "name": "BudgetGuardband",
     "family": "Agent orchestration",
     "module": "agent-native",
-    "description": "Monitor live quota usage, adjust hard ceilings, and arm or disarm autonomous continuation.",
+    "description": "Compare usage with a limit and inspect what would exceed it.",
     "guidance": {
       "useWhen": "Expose enforceable cost, token, or step guardbands beside autonomous agent execution.",
       "combineWith": [
@@ -2319,6 +2319,7 @@
         "switch"
       ],
       "avoid": "Do not allow silent runaway spend without a visible ceiling and pause gate.",
+      "check": "Reduce the limit below current usage. Keep usage visible and expose the overage.",
       "verify": [
         "within headroom",
         "breach marker",
@@ -2327,17 +2328,16 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "approval-folio",
     "name": "ApprovalFolio",
     "family": "Decisions",
     "module": "approval-folio",
-    "description": "Review reversibility, risk tier, and blast radius, then commit with calibrated physical friction.",
+    "description": "Review the exact change, who it affects and whether it can be undone.",
     "guidance": {
-      "useWhen": "Gate consequential or irreversible agent actions with revision-bound evidence and live receipts.",
+      "useWhen": "Review a proposed change before an irreversible action or a broad rollout.",
       "combineWith": [
         "diff-viewer",
         "hold-button",
@@ -2345,6 +2345,7 @@
         "provenance-badge"
       ],
       "avoid": "Never commit an irreversible action with a single accidental click or stale revision.",
+      "check": "Revise the proposal during review. Prevent commitment until the new scope has been reviewed.",
       "verify": [
         "irreversible hold commitment",
         "stale revision lock",
@@ -2353,7 +2354,6 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   }
 ]

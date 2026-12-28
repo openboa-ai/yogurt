@@ -3,6 +3,7 @@ import { type ReactNode, useMemo, useState } from "react";
 import { Button } from "../controls/actions.js";
 import { Badge } from "../controls/feedback.js";
 import { SegmentedControl } from "../controls/navigation.js";
+import { PressTarget } from "../controls/press-target.js";
 import { cx, Icon } from "../foundation/foundation.js";
 import { type DiffRiskTier, normalizeRiskTier, RISK_TIER_META } from "../foundation/risk-tier.js";
 import { HonestRealityTray } from "./atelier-instruments.js";
@@ -664,7 +665,6 @@ function DiffHunkHeaderBar({
         {onDecision && (
           <>
             <Button
-              size="compact"
               emphasis={decision === "accepted" ? "filled" : "quiet"}
               aria-pressed={decision === "accepted"}
               onClick={() => onDecision(hunkId, "accepted")}
@@ -672,7 +672,6 @@ function DiffHunkHeaderBar({
               Accept
             </Button>
             <Button
-              size="compact"
               emphasis={decision === "rejected" ? "filled" : "quiet"}
               tone={decision === "rejected" ? "danger" : "neutral"}
               aria-pressed={decision === "rejected"}
@@ -683,7 +682,7 @@ function DiffHunkHeaderBar({
           </>
         )}
         {onComment && (
-          <Button size="compact" emphasis="quiet" onClick={() => onComment(hunkId)}>
+          <Button emphasis="quiet" onClick={() => onComment(hunkId)}>
             Comment
           </Button>
         )}
@@ -789,7 +788,7 @@ function DiffFileSection({
   return (
     <section className="yg-diff-file">
       <header className="yg-diff-file-head">
-        <button
+        <PressTarget
           type="button"
           className="yg-diff-file-toggle"
           aria-expanded={!isCollapsed}
@@ -798,7 +797,7 @@ function DiffFileSection({
           <Icon name={isCollapsed ? "next" : "down"} size={14} />
           <Icon name="file-code" size={14} />
           <span className="yg-diff-file-path">{file.displayPath}</span>
-        </button>
+        </PressTarget>
         <span className="yg-diff-stats">
           {file.truncated && <Badge tone="warning">Partial</Badge>}
           {file.added > 0 && (
@@ -913,7 +912,6 @@ export function DiffViewer({
           </div>
           <SegmentedControl
             label="Diff layout"
-            size="compact"
             value={mode}
             onValueChange={(next) => {
               const parsedMode = parseDiffMode(next);

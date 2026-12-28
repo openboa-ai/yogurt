@@ -15,7 +15,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { type ControlSize, cssVars, cx, Icon, type Option } from "../foundation/foundation.js";
+import { cssVars, cx, Icon, type Option } from "../foundation/foundation.js";
 import { resolveRovingIndex } from "../foundation/roving.js";
 import { Field } from "./forms.js";
 
@@ -87,7 +87,6 @@ export function InputGroup({
   help,
   error,
   id,
-  size = "featured",
   motion: _motion,
   containerClassName,
   ...input
@@ -97,7 +96,6 @@ export function InputGroup({
   trailing?: ReactNode;
   help?: string;
   error?: string;
-  size?: ControlSize | "featured";
   /** @deprecated Focus motion is built into Yogurt input CSS tokens; this compatibility prop is a no-op. */
   motion?: "spring";
   containerClassName?: string;
@@ -109,9 +107,7 @@ export function InputGroup({
   return (
     <Field {...{ id, label, help, error }}>
       {(binding) => (
-        <SDKInputGroup
-          className={cx("yg-input yg-input-group", `yg-input-size-${size}`, containerClassName)}
-        >
+        <SDKInputGroup className={cx("yg-input yg-input-group", containerClassName)}>
           {leading}
           <InputGroupControl input={input} binding={binding} sharedInput={sharedInput} />
           {trailing}
@@ -262,7 +258,6 @@ export function Toggle({
   children,
   disabled,
   invalid,
-  size = "regular",
   className,
 }: {
   pressed?: boolean;
@@ -271,7 +266,6 @@ export function Toggle({
   children: ReactNode;
   disabled?: boolean;
   invalid?: boolean;
-  size?: ControlSize;
   className?: string;
 }) {
   const [internal, setInternal] = useState(Boolean(defaultPressed));
@@ -284,7 +278,6 @@ export function Toggle({
         onPressedChange?.(next);
       }}
       className={cx("yg-button yg-toggle", className)}
-      data-control-size={size}
       data-shape="rounded"
       data-pressed={active || undefined}
       aria-invalid={invalid || undefined}
@@ -305,7 +298,6 @@ export function ToggleGroup({
   value,
   onValueChange,
   multiple = false,
-  size = "regular",
   className,
 }: {
   label: string;
@@ -313,13 +305,11 @@ export function ToggleGroup({
   value: string[];
   onValueChange: (ids: string[]) => void;
   multiple?: boolean;
-  size?: ControlSize;
   className?: string;
 }) {
   return (
     <SDKToggleGroup
       className={cx("yg-toggle-group", className)}
-      data-control-size={size}
       aria-label={label}
       render={(props) => <div {...props} role={multiple ? "toolbar" : "radiogroup"} />}
       multiple={multiple}

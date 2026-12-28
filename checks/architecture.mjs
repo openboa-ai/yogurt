@@ -8,7 +8,7 @@ import ts from "typescript";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SDK_SRC = path.join(ROOT, "packages", "web", "src");
 const STANDARDS_DOC = "docs/engineering/standards.md";
-const GUIDE_ROUTER_FILE = "apps/guide/routing.ts";
+const GUIDE_ROUTER_FILE = "apps/guide/src/routing.ts";
 
 const GENERATED_SDK_FILES = new Set([
   "packages/web/src/index.ts",
@@ -365,6 +365,9 @@ export function auditSourceText(relFile, content, options = {}) {
   } = options;
   const problems = [];
   const sf = parseTsSource(relFile, content);
+  const composition =
+    /^(?:packages\/recipes|apps\/guide\/src|plugins\/yogurt\/references\/examples)\//.test(relFile);
+  const pattern = relFile.startsWith("packages/web/src/patterns/");
 
   const lines = content.split(/\r?\n/);
   for (let i = 0; i < lines.length; i += 1) {
@@ -386,6 +389,16 @@ export function auditSourceText(relFile, content, options = {}) {
       const resolvedPath = value.startsWith(".")
         ? toPosix(path.relative(ROOT, path.resolve(ROOT, path.dirname(relFile), value)))
         : normalized;
+      if (composition && normalized.startsWith("@ui-sdk/")) {
+        problems.push(
+          formatDiag(
+            `${relFile}:${lineOfNode(sf, node)}`,
+            1,
+            "A composition imports headless behavior directly.",
+            "Use the public Yogurt component. Extend its shared implementation if a behavior is missing.",
+          ),
+        );
+      }
       if (PRIVATE_SDK_IMPORT_RE.test(resolvedPath) || PRIVATE_SDK_IMPORT_RE.test(normalized)) {
         problems.push(
           formatDiag(
@@ -400,6 +413,22 @@ export function auditSourceText(relFile, content, options = {}) {
   }
 
   const visit = (node, insideFunction) => {
+    if (
+      (pattern || composition) &&
+      (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node))
+    ) {
+      const tag = node.tagName.getText(sf);
+      if (["button", "input", "select", "textarea"].includes(tag)) {
+        problems.push(
+          formatDiag(
+            `${relFile}:${lineOfNode(sf, node)}`,
+            1,
+            `Raw <${tag}> bypasses the control layer.`,
+            "Use the matching control. Put any new interaction in the shared control layer.",
+          ),
+        );
+      }
+    }
     if (checkInlineStyles && ts.isJsxAttribute(node) && ts.isIdentifier(node.name)) {
       const disallowedProps = findDisallowedInlineStyleProps(node);
       if (disallowedProps) {
@@ -597,7 +626,7 @@ test("Guide and plugin reference examples enforce public entries, zero casts, ze
     ...walkCodeFiles(
       path.join(ROOT, "apps", "guide"),
       new Set([".ts", ".tsx"]),
-      new Set(["generated", "tooling", "node_modules"]),
+      new Set(["tooling", "node_modules"]),
     ),
     ...walkCodeFiles(
       path.join(ROOT, "plugins", "yogurt", "references", "examples"),
@@ -617,7 +646,7 @@ test("Guide and plugin reference examples enforce public entries, zero casts, ze
         checkDirectFetch: true,
         checkAdHocRouting: true,
         forbidUseEffect:
-          rel.startsWith("apps/guide/vite/guides/") ||
+          rel.startsWith("apps/guide/src/guides/") ||
           rel.startsWith("plugins/yogurt/references/examples/"),
       }),
     );
@@ -715,4 +744,22 @@ test("architecture guard fails closed with HOW TO FIX diagnostics on synthetic v
     }),
     [],
   );
+});
+
+test("compositions use the public control and patterns share its behavior", () => {
+  const recipe = "packages/recipes/example/web.tsx";
+  const options = { checkConsumerImports: true };
+  const direct = 'import { Select } from "@ui-sdk/react/select";';
+  const shared = 'import { Select } from "@openboa/yogurt";';
+  for (const source of [
+    direct,
+    "<select />",
+    "<button>Save</button>",
+    "<input />",
+    "<textarea />",
+  ]) {
+    assert.equal(auditSourceText(recipe, source, options).length, 1, source);
+  }
+  assert.deepEqual(auditSourceText(recipe, `${shared}<Select />`, options), []);
+  assert.equal(auditSourceText("packages/web/src/patterns/demo.tsx", "<button />").length, 1);
 });

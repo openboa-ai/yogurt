@@ -4,6 +4,7 @@ import { type ReactNode, useId, useRef, useState } from "react";
 import { Button, IconButton } from "../controls/actions.js";
 import { KineticGlyph } from "../controls/kinetic-glyph.js";
 import { ActionMenu } from "../controls/layers.js";
+import { PressTarget } from "../controls/press-target.js";
 import { Icon } from "../foundation/foundation.js";
 import { MentionOptions, useMention } from "./mention-controller.js";
 
@@ -97,37 +98,32 @@ function ComposerRunControlBar({
       </span>
       <div className="yg-run-control-actions">
         {onSteer && (
-          <Button
-            emphasis="soft"
-            size="compact"
-            disabled={!draft.trim()}
-            onClick={() => onSteer(draft.trim())}
-          >
+          <Button emphasis="soft" disabled={!draft.trim()} onClick={() => onSteer(draft.trim())}>
             Steer
           </Button>
         )}
         {runState === "paused" && onResume && (
-          <Button emphasis="quiet" size="compact" onClick={onResume}>
+          <Button emphasis="quiet" onClick={onResume}>
             Resume
           </Button>
         )}
         {runState === "running" && onPause && (
-          <Button emphasis="quiet" size="compact" onClick={onPause}>
+          <Button emphasis="quiet" onClick={onPause}>
             Pause
           </Button>
         )}
         {onFork && (
-          <Button emphasis="quiet" size="compact" onClick={onFork}>
+          <Button emphasis="quiet" onClick={onFork}>
             Fork
           </Button>
         )}
         {onTakeover && (
-          <Button emphasis="quiet" size="compact" onClick={onTakeover}>
+          <Button emphasis="quiet" onClick={onTakeover}>
             Takeover
           </Button>
         )}
         {onStop && (
-          <Button emphasis="quiet" tone="danger" size="compact" onClick={onStop}>
+          <Button emphasis="quiet" tone="danger" onClick={onStop}>
             Abort
           </Button>
         )}
@@ -309,18 +305,12 @@ export function Composer({
               icon="plus"
               label="Attach"
               emphasis="soft"
-              size="compact"
               onClick={onAddAttachment}
               disabled={pending}
             />
           )}
           {!pending && onTool && tools.length > 0 && (
-            <ActionMenu
-              label={toolLabel}
-              triggerSize="compact"
-              items={[...tools]}
-              onSelect={onTool}
-            />
+            <ActionMenu label={toolLabel} items={[...tools]} onSelect={onTool} />
           )}
           {contextChips?.map((chip) => (
             <span
@@ -329,12 +319,16 @@ export function Composer({
               data-tone={chip.stale ? "warning" : (chip.tone ?? "neutral")}
             >
               {chip.onInspect ? (
-                <button type="button" className="yg-composer-chip-trigger" onClick={chip.onInspect}>
+                <PressTarget
+                  type="button"
+                  className="yg-composer-chip-trigger"
+                  onClick={chip.onInspect}
+                >
                   <span>{chip.label}</span>
                   {chip.tokens !== undefined && (
                     <span className="yg-meta">{formatContextTokens(chip.tokens)}</span>
                   )}
-                </button>
+                </PressTarget>
               ) : (
                 <>
                   <span>{chip.label}</span>
@@ -344,14 +338,14 @@ export function Composer({
                 </>
               )}
               {chip.onRemove && (
-                <button
+                <PressTarget
                   type="button"
                   className="yg-composer-chip-remove"
                   aria-label={`Remove ${chip.label}`}
                   onClick={chip.onRemove}
                 >
                   <Icon name="close" size={14} />
-                </button>
+                </PressTarget>
               )}
             </span>
           ))}
@@ -373,7 +367,6 @@ export function Composer({
                   ref={button}
                   className="yg-shared-action"
                   emphasis="soft"
-                  size="compact"
                   onClick={onStop}
                 >
                   Stop
@@ -382,11 +375,9 @@ export function Composer({
                 <Button
                   key="send"
                   ref={button}
-                  className="yg-shared-action yg-composer-send"
-                  data-icon-only=""
+                  className="yg-icon-button yg-shared-action yg-composer-send"
                   aria-label="Send"
                   tone={sendTone}
-                  size="compact"
                   type="submit"
                   disabled={!ready}
                   pending={pending}

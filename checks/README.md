@@ -1,6 +1,19 @@
 # Checks and review
 
-Run `npm run verify` for fast pre-flight static, AST, dead-code, token, CLI, plugin, and eval verification, `npm run test:e2e` for the `@playwright/test` domain suite (`checks/specs/*.spec.mjs`), `npm run check:web:ci` for the core Chromium regression suite, or `npm run verify:all` to rebuild offline galleries and execute the full browser matrix. Shared browser launch, static site server, and esbuild fixture helpers live in `checks/lib/browser-harness.cjs`. [Agent evaluations](evals/README.md) cover the plugin workflows with their own fixtures and grading rules.
+Start at the repository root after `npm ci`. Use `npm run verify:all` for the full sequence, including the SDK build, the web guide and its browser checks.
+
+| Question | Command |
+| --- | --- |
+| Are documentation links, generated sources, imports, types and package checks current? | `npm run verify` |
+| How much JS and CSS does the guide ship? | After the guide build, run `node checks/guide-size.mjs`. An optional directory selects a saved site build. |
+| Do the guide paths and preview owners resolve? | `node --test checks/guide-routes.mjs` |
+| Can I exercise a published example? | `npm run guide:build`, then `npm run check:web -- web-workflows` |
+| Do the task journeys work in the browser? | After the guide build, `npm run test:e2e` |
+| Do the core Chromium checks pass? | After the guide build, `npm run check:web:ci` |
+
+[Guide helpers](lib/guide.cjs) open real component and pattern routes. Use an isolated fixture only when a test needs a host condition such as an unusual container or a custom event listener. [Browser helpers](lib/browser-harness.cjs) own the server, browser and fixture bundle. The [web runner](../scripts/run-web-checks.mjs) discovers `web-*.cjs` checks. The guide shell, template and agent family checks have separate verification steps.
+
+[Agent evaluations](evals/README.md) cover plugin workflows with their own fixtures and grading rules.
 
 ## Installed consumer journeys
 

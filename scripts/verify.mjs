@@ -24,6 +24,11 @@ function buildSteps(runAll) {
       timeoutMs: 120_000,
     },
     {
+      name: "SDK package build",
+      command: [NPM_CMD, "run", "build"],
+      timeoutMs: 180_000,
+    },
+    {
       name: "Hardened TypeScript (SDK + recipes + guide)",
       command: [NPM_CMD, "run", "typecheck"],
       timeoutMs: 180_000,
@@ -42,11 +47,6 @@ function buildSteps(runAll) {
       name: "Design sources contract",
       command: [process.execPath, "--test", "checks/design-sources.mjs"],
       timeoutMs: 60_000,
-    },
-    {
-      name: "SDK package build",
-      command: [NPM_CMD, "run", "build"],
-      timeoutMs: 180_000,
     },
     {
       name: "CLI, plugin & eval contract tests",
@@ -93,8 +93,8 @@ function buildSteps(runAll) {
       timeoutMs: 300_000,
     },
     {
-      name: "Offline galleries build",
-      command: [NPM_CMD, "run", "gallery:all"],
+      name: "Guide route and example contract",
+      command: [process.execPath, "--test", "checks/guide-routes.mjs"],
       timeoutMs: 180_000,
     },
     {

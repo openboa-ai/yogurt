@@ -24,24 +24,46 @@ A desktop shell can have three regions. The leading rail changes the current des
 - **Pane behavior.** Keep an independent scroll region only where a user benefits from keeping another pane visible. Keep headers and controls associated with their own scroll region. A resizable split needs meaningful minimum widths and keyboard operation. As width falls, reveal the inspector on demand, then move the directory into a drawer or preceding route when the task pane needs the space. Preserve selection, draft, scroll and focus where they belong.
 - **One reading edge per pane.** Align the label or title, detail, controls and content to the pane's content edge. Align icons and text by their appropriate centerline or baseline. Give repeated rows stable leading, content and trailing slots. Indent child destinations under their parent.
 
-## Type, density and surfaces
+## Type, spacing and surfaces
 
 Use Rethink Sans and one page title per active screen. Apply display to the page name, heading to sections, body to reading text, action to controls and help or meta to supporting information. A featured brand intro may enlarge the title and include a project mark. Use tabular figures for numeric comparisons. Allow text to wrap before shrinking its assigned role.
 
-| Relationship | Shared role |
-| --- | --- |
-| Label and its supporting text | `gap-tight` |
-| Control and its label | `gap-control` |
-| Neighboring controls in one group | `gap-inline` |
-| Items in a stack | `gap-stack` |
-| Header details and a distinct action group | `gap-panel` |
-| Peer sections | `gap-section` |
-| Ordinary card content | `card-inset-regular` |
+Start with `Stack`, `Inline` or `Grid` and omit `gap`. Let one surface own the inset. Inside a card, align the title, fields and result to the same edge. Place an error directly below its field. Leave the largest break for the next task.
 
-Resolve the [UI bindings](../design/tokens/ui.json) at the chosen density. Use the layer inset for an anchored menu, panel inset for a card and sheet inset for a modal. Choose regular controls by default and compact controls for a dense desktop toolbar. Check [touch sizing](using-yogurt.md#control-sizes-and-action-shapes) before wrapping related controls in task order. Keep each group's alignment as the available space changes.
+| Relationship | Shared role | Value |
+| --- | --- | --- |
+| Title and supporting copy | `gap-tight` | 2 px |
+| Control and its label or error, when the control has no built-in clearance | `gap-control` | 4 px |
+| Peers in `Inline` or `Stack` | `gap-peer` | 6 px |
+| Panels in `Grid` | `gap-panel` | 8 px |
+| Peer sections | `gap-section` | 12 px |
+| Ordinary card content | `inset-regular` | 8 px |
 
+Use `Stack` for a vertical sequence. Use `Inline` or `ButtonGroup` for related actions, with wrapping at the available width. Use `FormRow` for a flexible field beside a fixed action. Use `Grid` for columns that must line up across rows. Let columns shrink with `minmax(0, 1fr)`. Allow long text to wrap before stacking independent groups. Choose a shared relationship before considering an override. Avoid child margins at group edges.
+
+The [UI bindings](../design/tokens/ui.json) supply the defaults. An explicit gap affects only its own layout. Use the layer inset for anchored menus and the sheet inset for dialogs. Keep [control sizes](using-yogurt.md#control-sizes-and-action-shapes) independent of surrounding space. Let rows grow for wrapped labels, validation and focus.
+
+Use a 4 px layout grid with 2 px steps for close relationships. Choose spacing by what belongs together. Give the parent the gap between peers and the surface its own padding. Keep local margins for one-sided offsets. A 6 px gap between buttons must leave exactly 6 px of visible, inactive space. Keep the field label and its control separated by `gap-control`. When space runs out, wrap the group while keeping the same gaps and insets.
+
+| Shape | Radius | Where it belongs |
+| --- | --- | --- |
+| `radius-small` | 4 px | Tags, badges and menu rows inset by 4 px |
+| `radius-control` | 6 px | Actions, fields, tab selections and segment options |
+| `radius-panel` | 8 px | Cards, menus, sheets and selection rails |
+
+For a nested selection, subtract its inset from the rail radius. A 2 px inset gives the moving selection a 6 px corner inside its 8 px rail. Keep the same curve at rest, during movement and on hover. Keep flush joins square. Reserve round shapes for identity, tracks and explicitly requested pills.
+
+Check the narrowest supported window with enlarged text. The change, its consequence and the action should be readable together. If they separate, remove duplicate padding before moving the action or hiding content.
+
+### Fit the space the component receives
+
+A narrow inspector can sit in a wide window. Wrap actions and metadata in reading order using the available inline size. Use a named container when the structure must change. Balance short sets of options across rows. Keep a handoff arrow and its label with the receiving agent. Measure the visible selection again after a resize. Keep the selected value, keyboard focus and unsaved input on the same item.
+
+Check the component in a 240 px panel, a 320 px panel at 200% text size and the full product. Inspect the long name, trailing action and recovery message. Only the content that needs two dimensions, such as a table or code sample, may scroll horizontally inside its own region. Keep the page and the surrounding actions in view.
 
 ## Actions and overlays
+
+Give each state one persistent cue. Use a check for a committed menu choice and a faint fill for a different candidate. In a group or navigation list, use one surface for the current item. Keep that surface steady under the pointer. Motion should settle into the same cue. Preserve independent keyboard focus, disabled and error states, and high-contrast feedback.
 
 | Situation | Composition rule |
 | --- | --- |
@@ -49,7 +71,7 @@ Resolve the [UI bindings](../design/tokens/ui.json) at the chosen density. Use t
 | Several alternatives | Use ButtonGroup for related actions and attach the group to the owning region. Use soft emphasis for a visible alternative and quiet emphasis for supporting actions. In an English confirm or edit group, put Cancel or Back before the filled commit. Preserve reading and focus order when the group wraps. Use initial safe focus for destructive confirmation. |
 | Navigation and field state | A Link changes destination, a Button invokes an action, and a toggle or selector represents a value. An icon-only action needs an accessible name. Offer visible access to functions that also have shortcuts or context-menu entries. |
 | Submission in a scrollable flow | Put commit actions after their inputs. Use BottomAction when the person would otherwise lose the action during scrolling. Check keyboard and focus behavior as well as the unobstructed final field. |
-| Small anchored choice or contextual action | Use a select or combobox to choose a value, ActionMenu for related commands and Popover for small associated content. Anchor to the trigger. Keep supplemental hover content available through focus and another path where needed. |
+| Small anchored choice or contextual action | Use a select or combobox to choose a value, ActionMenu for related commands and Popover for small associated content. Anchor to the trigger. When opening a command palette, focus its search field. Escape clears an active search first. Dismissing the palette returns focus to its trigger. Keep supplemental hover content available through focus and another path where needed. |
 | Blocking decision or substantial subtask | Use Dialog for a focused interruption and Sheet for temporary detail that needs more space. Restore focus on dismissal and preserve the parent task. Keep pending and observed results distinct and keep retry attached to its failure. |
 
 ## Desktop recipes
@@ -126,7 +148,7 @@ Apply these six placement criteria to every Yogurt `2.0` (*Flat Matte Atelier*) 
 
 Start with the [UI quality criteria](design-system-rules.md#ui-quality-criteria). Test what a person can follow through the change, then check the rendered surfaces below.
 
-Before shipping a screen or recipe, inspect live Light and Dark renders (at `1440px` desktop and `390px` narrow widths) across `neutral`, `paper`, and `mist` materials:
+Before shipping a screen or recipe, inspect live Light and Dark renders (at `1440px` desktop and `390px` narrow widths). Include one appearance change while work is visible.
 
 - Zero horizontal overflow or right-edge clipping (including wide data tables and token strips); verify wide `DataTable` columns scroll cleanly instead of crushing at `390px`.
 - Zero CSS gradients, zero colored borders, and zero static card drop shadows; tight shadows reserved for floating transient layers (`Popover`, `ActionMenu`, `Select` popup, `Dialog`, `Sheet`, `Toast`).

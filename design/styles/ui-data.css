@@ -1,15 +1,16 @@
 @layer components.yg-patterns {
   .yg-chart {
+    container: chart / inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     min-inline-size: 0;
-    gap: var(--yg-gap-stack);
+    gap: var(--yg-gap-peer);
   }
 
   .yg-chart-sparkline {
     gap: 0;
     inline-size: 100%;
-    block-size: 36px;
+    block-size: var(--boa-space-32);
   }
 
   .yg-chart-sparkline > svg {
@@ -23,7 +24,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--yg-gap-inline) var(--yg-gap-stack);
+    gap: var(--yg-gap-peer);
     min-inline-size: 0;
   }
 
@@ -31,7 +32,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--yg-gap-inline) var(--yg-gap-stack);
+    gap: var(--yg-gap-peer);
   }
 
   .yg-chart figcaption > * {
@@ -43,7 +44,7 @@
     --yg-plot-height: clamp(8rem, 22vi, 14rem);
     display: grid;
     grid-template-columns: fit-content(30%) minmax(0, 1fr);
-    column-gap: var(--yg-gap-inline);
+    column-gap: var(--yg-gap-peer);
     row-gap: var(--yg-gap-tight);
     min-inline-size: 0;
   }
@@ -154,20 +155,29 @@
   .yg-chart-range[data-dense="true"] > .yg-chart-tick:first-child { text-align: start; }
   .yg-chart-range[data-dense="true"] > .yg-chart-tick:last-child:not(:only-child) { text-align: end; }
   .yg-chart-range > span:last-child { text-align: end; }
+  @container chart (width < 28rem) {
+    .yg-chart-plot { --yg-plot-height: clamp(6rem, 32cqi, 8rem); }
+    .yg-chart-range[data-dense="true"] > .yg-chart-tick:not(:first-child, :last-child, .yg-chart-interior-tick) {
+      display: none;
+    }
+    /* Each end absorbs the hidden intervals on its side of the visible reading. */
+    .yg-chart-range[data-dense="true"] > .yg-chart-tick:first-child { flex-grow: var(--yg-chart-before, 1); }
+    .yg-chart-range[data-dense="true"] > .yg-chart-tick:last-child { flex-grow: var(--yg-chart-after, 1); }
+  }
   .yg-chart > .yg-meta { margin: 0; overflow-wrap: break-word; }
   .yg-chart details { margin: 0; }
   .yg-chart summary {
     display: inline-grid;
     grid-template-columns: var(--boa-space-10) auto;
     align-items: center;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
     list-style: none;
-    min-block-size: var(--yg-size-regular);
+    min-block-size: var(--yg-control-regular);
     padding-inline: var(--yg-gap-tight);
     border-radius: var(--yg-radius-control);
     background: transparent;
     color: var(--yg-muted);
-    font: var(--yg-font-compact);
+    font: var(--yg-font-label);
     cursor: pointer;
     transition: background-color var(--yg-motion-press), color var(--yg-motion-press);
   }
@@ -210,10 +220,10 @@
   .yg-metric-card {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--yg-gap-inline);
-    padding: var(--yg-card-inset-regular);
-    border-radius: var(--yg-card-corner);
-    background: var(--yg-z-raised);
+    gap: var(--yg-gap-peer);
+    padding: var(--yg-inset-regular);
+    border-radius: var(--yg-radius-card);
+    background: var(--yg-group-surface);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     min-inline-size: 0;
   }
@@ -221,7 +231,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
     min-inline-size: 0;
   }
   .yg-metric-label {
@@ -254,7 +264,7 @@
   .yg-metric-delta {
     display: inline-flex;
     align-items: center;
-    padding: 2px 8px;
+    padding: var(--boa-space-2) var(--boa-space-8);
     border-radius: var(--yg-radius-small);
     font: var(--yg-font-badge);
     font-variant-numeric: tabular-nums;
@@ -272,8 +282,8 @@
     background: var(--yg-z-recessed);
   }
   .yg-metric-spark {
-    inline-size: 96px;
-    block-size: 28px;
+    inline-size: 6rem;
+    block-size: var(--yg-control-regular);
     flex: none;
     stroke: var(--yg-chart-1);
   }
@@ -288,7 +298,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--boa-space-6);
+    gap: var(--yg-gap-peer);
     font: var(--yg-font-meta);
     font-variant-numeric: tabular-nums;
     color: var(--yg-muted);

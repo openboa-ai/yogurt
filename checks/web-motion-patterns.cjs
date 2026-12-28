@@ -1,10 +1,8 @@
 const assert = require("node:assert/strict");
 const { join } = require("node:path");
-const { pathToFileURL } = require("node:url");
 const { chromium } = require("playwright-core");
 
-const gallery = (name) =>
-  pathToFileURL(join(__dirname, "../apps/guide/generated", `${name}.html`)).href;
+const { openExample, openPreview, motionDestinations } = require("./lib/guide.cjs");
 const output = process.env.YOGURT_CAPTURE_DIR;
 
 async function run(browser) {
@@ -17,16 +15,19 @@ async function run(browser) {
     page.on("pageerror", (error) => errors.push(error.message));
     page.setDefaultTimeout(4500);
     for (const id of ["button", "select", "table", "project-workspace", "collection-browser"]) {
-      await page.goto(`${gallery("components")}#${id}`);
-      const specimen = page.locator(`.specimen[data-component="${id}"]`);
+      const specimen = await openExample(page, id);
       await specimen.waitFor();
       await page.evaluate(() => document.fonts.ready);
       const measure = await specimen.evaluate((node) => {
         const rect = node.getBoundingClientRect();
-        const example = node.querySelector(".specimen-inner").getBoundingClientRect();
-        const intro = document.querySelector(".catalog-intro").getBoundingClientRect();
-        const identity = document.querySelector(".catalog-identity").getBoundingClientRect();
-        const shell = document.querySelector(".catalog-body");
+        const example = node
+          .querySelector(".specimen-inner, .yg-causal-shutter-content")
+          .getBoundingClientRect();
+        const intro = document
+          .querySelector(".catalog-intro, .pattern-detail-header")
+          .getBoundingClientRect();
+        const identity = document.querySelector(".guide-identity").getBoundingClientRect();
+        const shell = document.querySelector(".catalog-body, .pattern-detail");
         const inset = parseFloat(getComputedStyle(shell).paddingInlineStart);
         return {
           overflow: document.documentElement.scrollWidth - innerWidth,
@@ -52,13 +53,12 @@ async function run(browser) {
       if (output && id === "project-workspace")
         await page.screenshot({ path: join(output, `yogurt-alignment-${width}.png`) });
     }
-    await page.goto(gallery("motion-patterns"));
-    await page.getByRole("heading", { name: "Task list", level: 1 }).waitFor();
-    if (output && width !== 768)
-      await page.screenshot({ path: join(output, `yogurt-motion-patterns-${width}.png`) });
-    const links = page.locator('[aria-label="Pattern index"] a');
-    const ids = await links.evaluateAll((nodes) => nodes.map((node) => node.hash.slice(1)));
-    assert.equal(ids.length, 58, "The retained Yogurt 2.0 motion patterns are indexed");
+    const ids = [...motionDestinations.keys()];
+    assert.equal(
+      ids.length,
+      28,
+      "Review the hosted preview inventory when adding or retiring an example.",
+    );
     assert.equal(ids.length, new Set(ids).size, "Gallery IDs are unique");
     for (const id of [
       "expressive",
@@ -73,20 +73,13 @@ async function run(browser) {
       "profile-card",
     ])
       assert(!ids.includes(id), `Retired entry remains: ${id}`);
-    const article = page.locator(".motion-pattern-article");
-    const demo = async (id) => {
-      await page.evaluate((id) => {
-        window.location.hash = id;
-      }, id);
-      const example = page.locator(`.motion-pattern-article#${id}`);
-      await example.waitFor();
-      return example;
-    };
+    const article = page.locator(".motion-pattern-sample");
+    const demo = (id) => openPreview(page, id);
     for (const id of ids) {
       const example = await demo(id);
       const check = await example.evaluate((node) => {
-        const heading = document.querySelector(".motion-pattern-intro h1").getBoundingClientRect();
-        const bounds = node.querySelector(".motion-pattern-stage").getBoundingClientRect();
+        const heading = document.querySelector(".catalog-intro h1").getBoundingClientRect();
+        const bounds = node.closest(".specimen").getBoundingClientRect();
         return {
           hasControl: !!node.querySelector("button, input, select, textarea, summary, [tabindex]"),
           overflow: document.documentElement.scrollWidth - innerWidth,
@@ -150,23 +143,23 @@ async function run(browser) {
         (boundary.clearance === null || boundary.clearance >= 0),
       JSON.stringify({ width, ...boundary }),
     );
-    await page.goto(`${gallery("motion-patterns")}#task-list`);
-    const indexToggle = page.getByRole("button", { name: "Browse patterns" });
+    await demo("task-list");
+    const indexToggle = page.getByRole("button", { name: "Browse components" });
     if (await indexToggle.isVisible()) await indexToggle.click();
-    const search = page.getByRole("searchbox", { name: "Find a pattern" });
+    const search = page.getByRole("searchbox", { name: "Find a component" });
     await search.fill("Expressive motion");
-    await page.getByText("No matching patterns.").waitFor();
+    await page.getByText("No matching components.").waitFor();
     await search.fill("Meter");
-    assert.equal(await links.count(), 1);
-    await search.press("Enter");
-    await page.locator(".motion-pattern-article#meter").waitFor();
+    const meterLink = page.locator("aside").getByRole("link", { name: "Meter", exact: true });
+    await meterLink.click();
+    await page.locator('.specimen[data-component="meter"]').waitFor();
     await page.waitForFunction(
-      () => document.activeElement === document.querySelector(".motion-pattern-intro h1"),
+      () => document.activeElement === document.querySelector(".catalog-intro h1"),
     );
     if (await indexToggle.isVisible())
       assert.equal(await indexToggle.getAttribute("aria-expanded"), "false");
     await page.goBack();
-    await page.locator(".motion-pattern-article#task-list").waitFor();
+    await page.locator("#task-list").waitFor();
     if (width !== 1440) {
       await page.close();
       continue;
@@ -187,13 +180,12 @@ async function run(browser) {
           weight: style.fontWeight,
         };
       });
-    // The transparent 2px block inset leaves a 3px circular corner at the paint edge.
     assert.deepEqual(primarySize, {
       height: "28px",
-      face: 24,
-      clip: "padding-box",
-      corner: "3px 5px",
-      inset: ["0px", "2px"],
+      face: 28,
+      clip: "border-box",
+      corner: "6px",
+      inset: ["0px", "0px"],
       font: "13px",
       weight: "500",
     });
@@ -351,30 +343,6 @@ async function run(browser) {
     await tasks.locator('[data-active][data-state="running"]').waitFor();
     if (output) await tasks.screenshot({ path: join(output, "yogurt-task-list-review.png") });
 
-    const pageTurn = await demo("page-flip");
-    const currentPage = pageTurn.locator(".extra-page-current");
-    await currentPage.getByText("PAGE 1", { exact: true }).waitFor();
-    const paper = await currentPage.boundingBox();
-    await page.mouse.move(paper.x + paper.width * 0.9, paper.y + paper.height * 0.72);
-    await page.mouse.down();
-    await page.mouse.move(paper.x + paper.width * 0.75, paper.y + paper.height * 0.72, {
-      steps: 4,
-    });
-    await page.mouse.up();
-    await currentPage.getByText("PAGE 1", { exact: true }).waitFor();
-    await currentPage.evaluate((node) =>
-      Promise.all(node.getAnimations().map((animation) => animation.finished)),
-    );
-    await page.mouse.move(paper.x + paper.width * 0.9, paper.y + paper.height * 0.72);
-    await page.mouse.down();
-    await page.mouse.move(paper.x + paper.width * 0.42, paper.y + paper.height * 0.72, {
-      steps: 8,
-    });
-    await page.mouse.up();
-    await currentPage.getByText("PAGE 2", { exact: true }).waitFor();
-    await pageTurn.getByRole("button", { name: "Back", exact: true }).press("Enter");
-    await currentPage.getByText("PAGE 1", { exact: true }).waitFor();
-
     await page.emulateMedia({ reducedMotion: "reduce" });
     await demo("task-list");
     assert.equal(
@@ -394,10 +362,7 @@ async function run(browser) {
 
 async function checkColorRoles(browser, colorScheme) {
   const page = await browser.newPage({ colorScheme, reducedMotion: "reduce" });
-  const show = async (id) => {
-    await page.goto(`${gallery("motion-patterns")}#${id}`);
-    return page.locator(`.motion-pattern-article#${id}`);
-  };
+  const show = (id) => openPreview(page, id);
   const neutral = async (locator, property = "backgroundColor") => {
     const value = await locator.evaluate((node, key) => getComputedStyle(node)[key], property);
     const channels = value.match(/[\d.]+/g)?.map(Number);
@@ -423,7 +388,7 @@ async function checkColorRoles(browser, colorScheme) {
   };
 
   try {
-    await page.goto(`${gallery("components")}#button`);
+    await openExample(page, "button");
     const button = page
       .locator('[data-component="button"] .specimen-inner .yg-button[data-emphasis="filled"]')
       .first();
@@ -438,9 +403,9 @@ async function checkColorRoles(browser, colorScheme) {
       "The default button has a neutral hover response",
     );
 
-    await page.goto(`${gallery("components")}#attention-inbox`);
+    await openExample(page, "attention-inbox");
     const unread = page
-      .locator('[data-component="attention-inbox"] .yg-signal-dot[aria-label="Unread"]')
+      .locator('[data-pattern-stage="attention-inbox"] .yg-signal-dot[aria-label="Unread"]')
       .first();
     await unread.waitFor({ state: "visible" });
     await expectRole(unread, "brand");

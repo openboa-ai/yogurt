@@ -86,21 +86,21 @@ const bundle = buildSync({
               })} />
 
               <KineticGlyph variant={glyph} size={16} label="State glyph" />
-              <Button size="compact" onClick={() => setGlyph(g => g === "plus" ? "minus" : "equals")}>
+              <Button onClick={() => setGlyph(g => g === "plus" ? "minus" : "equals")}>
                 Morph glyph
               </Button>
 
               <CausalShutter mode={shutterMode} triggerKey={shutterCount} progress={0}>
-                <Button size="compact" onClick={() => setShutterCount(c => c + 1)}>
+                <Button onClick={() => setShutterCount(c => c + 1)}>
                   Fire shutter
                 </Button>
-                <Button size="compact" onClick={() => setShutterMode(m => (m === "optical" ? "bayer" : "optical"))}>
+                <Button onClick={() => setShutterMode(m => (m === "optical" ? "bayer" : "optical"))}>
                   Switch shutter mode
                 </Button>
               </CausalShutter>
 
               <CausalShutter mode="bayer" progress={bayer}>
-                <Button size="compact" onClick={() => setBayer(b => (b === 0 ? 0.5 : 0))}>
+                <Button onClick={() => setBayer(b => (b === 0 ? 0.5 : 0))}>
                   Toggle bayer
                 </Button>
               </CausalShutter>
@@ -150,7 +150,7 @@ const bundle = buildSync({
                 onValueChange={setCeiling}
                 onGazeChange={setGaze}
               />
-              <Button size="compact" onMouseDown={(e) => { e.preventDefault(); setLockCeiling(v => !v); }}>
+              <Button onMouseDown={(e) => { e.preventDefault(); setLockCeiling(v => !v); }}>
                 Toggle ceiling lock
               </Button>
               <output data-ceiling-value>{ceiling}</output>
@@ -275,7 +275,7 @@ const bundle = buildSync({
               <output data-retry-count>{retries}</output>
 
               <CausalShutter mode="dither" triggerKey={ditherCount}>
-                <Button size="compact" onClick={() => setDitherCount(c => c + 1)}>
+                <Button onClick={() => setDitherCount(c => c + 1)}>
                   Fire dither wipe
                 </Button>
                 <p data-oversized-text>{"Oversized payload text. ".repeat(16)}</p>

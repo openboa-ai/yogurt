@@ -8,7 +8,6 @@ export interface ActivityIslandProps {
   label: string;
   summary: string;
   children: ReactNode;
-  compact?: boolean;
   tone?: Exclude<Tone, "accent">;
   pulse?: boolean;
   open?: boolean;
@@ -23,7 +22,6 @@ export function ActivityIsland({
   label,
   summary,
   children,
-  compact = false,
   tone = "neutral",
   pulse = false,
   open,
@@ -37,7 +35,6 @@ export function ActivityIsland({
     <SDKPopover open={open} defaultOpen={defaultOpen} onOpenChange={(next) => onOpenChange?.(next)}>
       <PopoverTrigger
         className={cx("yg-activity-island-trigger", className)}
-        data-compact={compact || undefined}
         data-tone={tone !== "neutral" ? tone : undefined}
         aria-label={`${label}: ${summary}`}
       >
@@ -60,7 +57,6 @@ export function ActivityIsland({
         sideOffset={8}
         collisionPadding={8}
         className="yg-popover yg-activity-island-panel"
-        data-compact={compact || undefined}
         aria-label={label}
         render={(props, state) => (
           <div

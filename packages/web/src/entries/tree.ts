@@ -1,1 +1,1 @@
-export { Tree } from "../controls/advanced.js";
+export { Tree } from "../controls/tree.js";

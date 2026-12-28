@@ -3,14 +3,8 @@ import type { ReactNode } from "react";
 import { Button } from "../controls/actions.js";
 import { Checkbox } from "../controls/choice-controls.js";
 import { SearchField } from "../controls/forms.js";
-import {
-  type ControlSize,
-  cssVars,
-  cx,
-  Heading,
-  type Option,
-  Stack,
-} from "../foundation/foundation.js";
+import { PressTarget } from "../controls/press-target.js";
+import { cssVars, cx, Heading, type Option, Stack } from "../foundation/foundation.js";
 import { words } from "../foundation/words.js";
 
 export { type RoutineRecord, RoutineRow } from "./operations.js";
@@ -28,7 +22,6 @@ export function FilterBar({
   placeholder,
   query,
   onQueryChange,
-  size = "regular",
   hiddenLabel = false,
   children,
 }: {
@@ -36,7 +29,6 @@ export function FilterBar({
   placeholder?: string;
   query: string;
   onQueryChange: (s: string) => void;
-  size?: ControlSize;
   hiddenLabel?: boolean;
   children?: ReactNode;
 }) {
@@ -46,7 +38,6 @@ export function FilterBar({
         label={label}
         placeholder={placeholder ?? (hiddenLabel ? label : undefined)}
         hiddenLabel={hiddenLabel}
-        size={size}
         value={query}
         onValueChange={onQueryChange}
       />
@@ -147,14 +138,14 @@ function ListRowTrigger({
     );
   }
   return (
-    <button
+    <PressTarget
       type="button"
       className={className}
       onClick={onActivate}
       aria-current={current || undefined}
     >
       {children}
-    </button>
+    </PressTarget>
   );
 }
 
@@ -386,7 +377,7 @@ export function EmptyResult({
     (query ? `No records match “${query}”.` : title ? undefined : "New records will appear here.");
 
   return (
-    <Stack className={cx("yg-result", className)} gap={8}>
+    <Stack className={cx("yg-result", className)}>
       <Heading level={3}>{heading}</Heading>
       {body !== undefined && <div className="yg-help">{body}</div>}
       {resolvedAction && <div>{resolvedAction}</div>}

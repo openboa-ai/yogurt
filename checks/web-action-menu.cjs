@@ -1,6 +1,5 @@
+const { openExample } = require("./lib/guide.cjs");
 const assert = require("node:assert/strict");
-const { join } = require("node:path");
-const { pathToFileURL } = require("node:url");
 const { chromium } = require("playwright-core");
 
 async function checkOpeningInk(menu, reducedMotion) {
@@ -67,10 +66,7 @@ async function assertMenuSettled(root) {
       const page = await browser.newPage({ viewport: { width: 390, height: 850 }, reducedMotion });
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
-      await page.goto(
-        pathToFileURL(join(__dirname, "../apps/guide/generated/motion-patterns.html")).href +
-          "#dynamic-menu",
-      );
+      await openExample(page, "action-menu", "dynamic-menu");
       const root = page.locator(".yg-action-menu-expanding");
       const trigger = root.getByRole("button", { name: "View actions" });
       await trigger.click();
@@ -130,7 +126,7 @@ async function assertMenuSettled(root) {
       await page.waitForFunction(
         () => document.querySelector(".yg-action-menu-expanding")?.dataset.open === "false",
       );
-      assert.match(await page.locator(".motion-pattern-article").textContent(), /Notes/);
+      assert.match(await page.locator(".motion-pattern-sample").textContent(), /Notes/);
       await assertMenuSettled(root);
       assert.equal(
         await trigger.evaluate((node) => node === document.activeElement),
@@ -146,10 +142,7 @@ async function assertMenuSettled(root) {
       hasTouch: true,
       reducedMotion: "reduce",
     });
-    await touchPage.goto(
-      pathToFileURL(join(__dirname, "../apps/guide/generated/motion-patterns.html")).href +
-        "#dynamic-menu",
-    );
+    await openExample(touchPage, "action-menu", "dynamic-menu");
     const touchRoot = touchPage.locator(".yg-action-menu-expanding");
     await touchRoot.getByRole("button", { name: "View actions" }).click();
     await touchPage.waitForFunction(

@@ -20,7 +20,7 @@ Work proceeds in five verified phases:
 Verified against installed `@ui-sdk/react@0.1.0-beta.13`:
 
 - Available headless behavior entries used by Yogurt core: `./button`, `./input`, `./textarea`, `./select`, `./combobox`, `./switch`, `./checkbox`, `./radio`, `./otp-input`, `./toggle`, `./tabs`, `./segmented-control`, `./menu`, `./popover`, `./dialog`, `./drawer`, `./slider`, `./progress`, `./accordion`, `./tooltip`, `./scroll-area`, `./field`, `./label`.
-- Maintained `Sourdough Studio` (`apps/guide/examples/studio/`) consumes 49 public Yogurt symbols; maintained recipes (`packages/recipes/`) consume 65 public Yogurt symbols. All symbols remain supported across the phased transition without breaking builds during Phase 1.
+- Maintained `Sourdough Studio` (`apps/guide/src/examples/studio/`) consumes 49 public Yogurt symbols; maintained recipes (`packages/recipes/`) consume 65 public Yogurt symbols. All symbols remain supported across the phased transition without breaking builds during Phase 1.
 
 ## 3. Token System Contract
 
@@ -191,7 +191,7 @@ The default `neutral` material uses a subtle warm neutral ramp with **no pure `#
 | --- | --- | --- |
 | **Token Integrity & Contrast** | `npm run tokens && npm run check:tokens && npm run check:ui` | Strict luminance monotonicity across `neutral`, `paper`, `mist`, `slate`, `coral`; all Light & Dark text pairs reach ≥ 4.5:1; `border-indicator`, `border-strong`, `focus-ring`, `off`, and `thumb` on `off` reach ≥ 3:1 non-text contrast; zero `@openai/apps-sdk-ui` imports. |
 | **Zero Gradients** | Static CSS check on `design/styles/*.css` | Zero `linear-gradient` or `radial-gradient` declarations in `design/styles/*.css`. |
-| **Build & Source Boundaries** | `npm run build && npm run gallery && npm run guide:build && node --test checks/design-sources.mjs` | Zero TypeScript/esbuild/Vite errors; all source boundary tests pass. |
+| **Build & Source Boundaries** | `npm run guide:build && node --test checks/design-sources.mjs` | Zero TypeScript/esbuild/Vite errors; all source boundary tests pass. |
 | **Cross-Engine Behavior** | `npm run check:web` (Chromium + WebKit) | 100% pass across all geometry, motion, accessibility, and hosted guide checks. |
 | **Reference Privacy** | `reference_guard.py staged` | Zero external reference names or provenance in repository files. |
 | **Phase 5 Visual Review** | 2× DPR 1440px Light & Dark captures | Visual verification of Studio 4-pane cockpit, Component Beauty Specimen Sheet, Core Recipes, and `/tokens` 4-tier hierarchy. |

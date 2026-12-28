@@ -17,7 +17,7 @@ Of the 125 component IDs, **58** have the additional, explicitly linked focused 
 | `button` | [web-button-sizes.cjs](../../../../checks/web-button-sizes.cjs) |
 | `text-field`, `input-group`, `search-field`, `select` | [web-field-sizes.cjs](../../../../checks/web-field-sizes.cjs) |
 | `combobox` | [web-combobox-form.cjs](../../../../checks/web-combobox-form.cjs) |
-| `card` | [web-card-density.cjs](../../../../checks/web-card-density.cjs) |
+| `card` | [web-card.cjs](../../../../checks/web-card.cjs) |
 | `slider` | [web-slider-foundation.cjs](../../../../checks/web-slider-foundation.cjs) |
 | `checkbox` | [web-checkbox-foundation.cjs](../../../../checks/web-checkbox-foundation.cjs) |
 | `rating` | `web-rating-foundation.cjs` (retired) |

@@ -7,7 +7,7 @@ The owner approved the component replacement plan and preservation of the curren
 ## Contract
 
 - Preserve the existing public checkbox props, label association, controlled and uncontrolled state, `true`, `false` and `indeterminate`, disabled, required, form name and value, focus and blur callbacks.
-- Use the unstyled behavior provider through the shared consumer runtime. Keep Yogurt's 24 px mark, 8 px corner, 44 px interaction area, check drawing, press motion and reduced-motion and forced-color behavior. The checklist continues to use the same checkbox.
+- Use the unstyled behavior provider through the shared consumer runtime. Keep Yogurt's 24 px mark, 8 px corner, associated clickable label, check drawing, press motion and reduced-motion and forced-color behavior. The checklist continues to use the same checkbox.
 - Preserve a native form input so submission and reset correspond to the actual state. A disabled control cannot update its state or call the host. An indeterminate activation becomes checked.
 - A consumer can explicitly connect a bridge sharing the same runtime. Rendering a checkbox never creates a bridge or grants authority. The host controls actions, data and effects.
 

@@ -721,6 +721,11 @@ const bundle = buildSync({
     assert.equal(await waves.first().evaluate((el) => getComputedStyle(el).animationName), "none");
     await buttons.first().press("Enter");
     assert.equal(await buttons.first().getAttribute("aria-pressed"), "true");
+    assert.equal(
+      await buttons.first().evaluate((node) => getComputedStyle(node, "::after").content),
+      "none",
+      "Selecting a node should not add a second glyph",
+    );
     await mesh.getByText("Inspect Agent 0", { exact: true }).waitFor();
     await mesh.getByText("Agent 0 → Agent 1 · peer review (active)", { exact: true }).waitFor();
     await mesh.getByText("Agent 3 → Agent 0 · blocker", { exact: true }).waitFor();

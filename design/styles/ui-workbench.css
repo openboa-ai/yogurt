@@ -3,7 +3,7 @@
   .yg-diff-viewer {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--yg-gap-stack);
+    gap: var(--yg-gap-peer);
     min-inline-size: 0;
   }
   .yg-diff-toolbar {
@@ -11,11 +11,11 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
   }
   .yg-diff-file {
     border-radius: var(--yg-radius-panel);
-    background: var(--yg-z-raised);
+    background: var(--yg-group-surface);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     overflow: hidden;
     min-inline-size: 0;
@@ -24,7 +24,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
     padding: var(--boa-space-4) var(--boa-space-8);
     background: var(--yg-z-recessed);
     border-block-end: 1px solid var(--yg-border-subtle);
@@ -32,7 +32,7 @@
   .yg-diff-file-toggle {
     display: inline-flex;
     align-items: center;
-    gap: var(--boa-space-6);
+    gap: var(--yg-gap-peer);
     border: 0;
     padding: var(--boa-space-2) var(--boa-space-4);
     border-radius: var(--yg-radius-small);
@@ -41,7 +41,7 @@
     font: var(--yg-font-mono-sm);
     cursor: pointer;
     min-inline-size: 0;
-    min-block-size: var(--yg-size-compact);
+    min-block-size: var(--yg-item-tight);
   }
   @media (hover: hover) {
     .yg-diff-file-toggle:hover { background: var(--yg-state-hover); }
@@ -63,7 +63,7 @@
   .yg-diff-stats {
     display: inline-flex;
     align-items: center;
-    gap: var(--boa-space-6);
+    gap: var(--yg-gap-peer);
     font: var(--yg-font-mono-xs);
     font-variant-numeric: tabular-nums;
     flex: none;
@@ -82,8 +82,8 @@
   .yg-diff-line {
     display: grid;
     grid-template-columns: 3rem 3rem 1.25rem minmax(0, 1fr);
-    padding: 1px var(--boa-space-8);
-    min-block-size: 20px;
+    padding: var(--boa-stroke-rule) var(--boa-space-8);
+    min-block-size: var(--yg-type-reading-line);
     align-items: start;
   }
   /* Size both gutters once per file so long line numbers never shift the code. */
@@ -117,7 +117,7 @@
     display: grid;
     grid-template-columns: 3rem 1.25rem minmax(0, 1fr);
     padding: var(--boa-space-4) var(--boa-space-8);
-    min-block-size: 24px;
+    min-block-size: var(--boa-space-24);
     align-items: center;
     background: var(--yg-z-recessed);
     border-block: 1px solid var(--yg-border-subtle);
@@ -129,8 +129,8 @@
   .yg-diff-split-cell {
     display: grid;
     grid-template-columns: 3rem 1.25rem minmax(0, 1fr);
-    padding: 1px var(--boa-space-8);
-    min-block-size: 20px;
+    padding: var(--boa-stroke-rule) var(--boa-space-8);
+    min-block-size: var(--yg-type-reading-line);
     min-inline-size: 0;
     align-items: start;
     border-inline-end: 1px solid var(--yg-border-subtle);
@@ -139,7 +139,7 @@
     border-inline-end: 0;
   }
   .yg-diff-empty-notice {
-    padding: var(--boa-space-10) var(--boa-space-12);
+    padding: var(--yg-gap-peer) var(--yg-inset-regular);
     color: var(--yg-muted);
     font: var(--yg-font-help);
   }
@@ -190,7 +190,7 @@
   .yg-markdown {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--yg-gap-stack);
+    gap: var(--yg-gap-peer);
     font: var(--yg-font-reading);
     color: var(--yg-text);
     word-break: keep-all;
@@ -200,16 +200,12 @@
   .yg-markdown > * {
     min-inline-size: 0;
   }
-  .yg-markdown[data-compact="true"] {
-    gap: var(--yg-gap-inline);
-    font: var(--yg-font-body);
-  }
   .yg-md-para {
     margin: 0;
   }
   .yg-md-inline-code {
     font: var(--yg-font-mono-sm);
-    padding: 1px var(--boa-space-4);
+    padding: var(--boa-stroke-rule) var(--boa-space-4);
     box-decoration-break: clone;
     border-radius: var(--yg-radius-inset);
     background: var(--yg-z-recessed);
@@ -227,7 +223,7 @@
     margin: 0;
     padding-inline-start: var(--boa-space-20);
     display: grid;
-    gap: var(--boa-space-4);
+    gap: var(--yg-gap-control);
   }
   .yg-md-task-item {
     list-style: none;
@@ -237,8 +233,8 @@
     gap: var(--boa-space-8);
   }
   .yg-md-checkbox {
-    inline-size: 16px;
-    block-size: 16px;
+    inline-size: var(--yg-checkbox-size);
+    block-size: var(--yg-checkbox-size);
     display: inline-grid;
     place-items: center;
     border-radius: var(--yg-radius-inset);

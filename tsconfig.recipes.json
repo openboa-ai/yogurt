@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "emitDeclarationOnly": false,
+    "rootDir": "packages/recipes",
+    "outDir": "packages/web/dist/recipes",
+    "noEmitOnError": true
+  },
+  "include": ["packages/recipes/*/web.tsx"]
+}

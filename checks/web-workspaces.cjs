@@ -1,9 +1,7 @@
+const { openExample } = require("./lib/guide.cjs");
 const { chromium } = require("playwright-core");
 const assert = require("node:assert/strict");
 const { resolve, join } = require("node:path");
-const { pathToFileURL } = require("node:url");
-
-const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/components.html")).href;
 
 // Render the previous copied recipe in a separate document before loading the current gallery.
 async function checkCopiedWorkspace(page, width) {
@@ -64,8 +62,7 @@ async function checkWorkspaces(browser, width, theme) {
   page.setDefaultTimeout(4000);
   const capture = process.env.YOGURT_CAPTURE_DIR;
   async function show(id) {
-    await page.goto(`${gallery}#${id}`);
-    const sample = page.locator(`.specimen[data-component="${id}"]`);
+    const sample = await openExample(page, id);
     await sample.waitFor();
     return sample;
   }

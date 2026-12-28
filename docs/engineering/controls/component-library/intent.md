@@ -2,9 +2,9 @@
 
 A product author can start with a familiar button, field or menu and build through to a decision or conversation without designing its spacing, states or palette from scratch. A person moving between Sourdough and Meatball should recognize the same controls and recovery behavior.
 
-Yogurt owns every visible role. The author picks an emphasis, density, surface and an available action. The product supplies its records, language, authority and effects.
+Yogurt owns every visible role. The author picks an emphasis, surface and an available action. The product supplies its records, language, authority and effects.
 
-Follow the [implementation specification](spec.md) and the [public inventory](../../../components.md).
+Follow the [implementation specification](spec.md) and the [public inventory](https://github.com/openboa-ai/yogurt/blob/main/docs/reference/components.md).
 
 ## Agent presence
 

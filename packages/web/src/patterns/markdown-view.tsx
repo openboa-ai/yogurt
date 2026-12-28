@@ -537,15 +537,7 @@ function parseMarkdownDocument(content: string): {
  * render a bounded prefix with an `HonestRealityTray` partial-preview notice; the host
  * must provide access to the full source document when truncation occurs.
  */
-export function MarkdownView({
-  content,
-  compact = false,
-  className,
-}: {
-  content: string;
-  compact?: boolean;
-  className?: string;
-}) {
+export function MarkdownView({ content, className }: { content: string; className?: string }) {
   const { blocks, totalChars, shownChars, omittedLines, omittedChars } = useMemo(
     () => parseMarkdownDocument(content),
     [content],
@@ -553,11 +545,7 @@ export function MarkdownView({
   const truncated = omittedLines > 0 || omittedChars > 0;
 
   return (
-    <div
-      className={cx("yg-markdown", className)}
-      data-compact={compact ? "true" : undefined}
-      data-truncated={truncated ? "true" : undefined}
-    >
+    <div className={cx("yg-markdown", className)} data-truncated={truncated ? "true" : undefined}>
       {truncated && (
         <HonestRealityTray
           title="Document truncated — partial preview"

@@ -19,7 +19,6 @@ __pycache__/
 /site/
 /.vite-guide/
 /.site-*/
-/apps/guide/generated/
 /playwright-report/
 /test-results/
 node_modules/

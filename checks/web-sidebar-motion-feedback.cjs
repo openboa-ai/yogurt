@@ -1,6 +1,5 @@
+const { openExample } = require("./lib/guide.cjs");
 const { chromium } = require("playwright-core");
-const { resolve } = require("node:path");
-const { pathToFileURL } = require("node:url");
 const assert = require("node:assert/strict");
 
 const settle = (node) =>
@@ -8,15 +7,13 @@ const settle = (node) =>
     Promise.allSettled(el.getAnimations().map((animation) => animation.finished)),
   );
 
-const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/components.html")).href;
-
 (async () => {
   const browser = await chromium.launch({
     channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome",
   });
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-    await page.goto(`${gallery}#sidebar-layout`);
+    await openExample(page, `sidebar-layout`);
     const root = page.locator('.specimen[data-component="sidebar-layout"]');
     const layout = root.locator(".yg-sidebar-layout");
     const panel = layout.locator(".yg-sidebar-panel");

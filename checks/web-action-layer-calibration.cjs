@@ -1,8 +1,7 @@
+const { prepareFixture } = require("./lib/guide.cjs");
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
 const { buildSync } = require("esbuild");
-const { join } = require("node:path");
-const { pathToFileURL } = require("node:url");
 
 const bundle = buildSync({
   stdin: {
@@ -19,8 +18,7 @@ const bundle = buildSync({
     const [status,setStatus] = useState('idle'); window.updateAction = status => flushSync(() => setStatus(status));
     const [dir,setDir] = useState('ltr'); window.setFixtureDirection = setDir;
     return <div dir={dir}>
-      {['compact','regular','comfortable','spacious','touch'].map(size => <IconButton key={size} size={size}
-        icon="close" label={size + ' icon'} onClick={() => window.iconActions.push(size)} />)}
+      <IconButton icon="close" label="Close preview" onClick={() => window.iconActions.push('close')} />
       <button onClick={() => setOpen(true)}>Open sheet</button>
       <Button status={status} pendingLabel="Saving" statusLabel={{success: 'Saved', error: 'Retry'}[status]}>Save</Button>
       <Sheet open={open} onOpenChange={setOpen} title="Settings">Sheet content</Sheet>
@@ -82,9 +80,7 @@ async function checkActionLabels(page, host) {
   try {
     for (const width of [320, 1440]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
-      await page.goto(
-        pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href,
-      );
+      await prepareFixture(page);
       await page.evaluate(() => {
         const host = document.createElement("div");
         host.id = "calibration-fixture";
@@ -101,15 +97,11 @@ async function checkActionLabels(page, host) {
       await page.addScriptTag({ content: bundle });
       const host = page.locator("#calibration-fixture");
       await checkActionLabels(page, host);
-      const sizes = { compact: 24, regular: 28, comfortable: 32, spacious: 44, touch: 44 };
-      for (const [size, expected] of Object.entries(sizes)) {
-        const button = host.getByRole("button", { name: `${size} icon` });
-        const box = await button.boundingBox();
-        assert.equal(Math.round(box.width), expected, `${size} width`);
-        assert.equal(Math.round(box.height), expected, `${size} height`);
-        await button.click();
-      }
-      assert.deepEqual(await page.evaluate(() => window.iconActions), Object.keys(sizes));
+      const close = host.getByRole("button", { name: "Close preview" });
+      const box = await close.boundingBox();
+      assert.deepEqual([box.width, box.height], [28, 28]);
+      await close.click();
+      assert.deepEqual(await page.evaluate(() => window.iconActions), ["close"]);
       for (const direction of ["ltr", "rtl"]) {
         await page.evaluate((value) => window.setFixtureDirection(value), direction);
         const trigger = host.getByRole("button", { name: "Open sheet" });

@@ -3,7 +3,7 @@
   "name": "honest-reality-tray",
   "type": "registry:ui",
   "title": "HonestRealityTray",
-  "description": "Borderless 5x5 × unavailable or stale reality tray with elapsed age and immediate recovery action.",
+  "description": "Show what went stale, what is missing and how to try again.",
   "files": [
     {
       "path": "ui/honest-reality-tray.tsx",

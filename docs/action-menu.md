@@ -24,4 +24,4 @@ The pressed trigger changes contrast. Opening focuses the first enabled item, or
 
 The menu uses a 140 ms entrance with a four-pixel travel and immediate dismissal. With reduced motion it opens immediately. The menu has a visible focus indicator and supports a 44 px item on coarse pointers. [React implementation](../packages/web/src/controls/layers.tsx) · [Core styles](../design/styles/ui-core.css) · [WAI-ARIA menu button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/)
 
-[Watch the recorded web interaction](../examples/project-use/menu-rehearsal.webm) · [Compare the motion frames](../examples/project-use/menu-frames.png)
+[Watch the recorded web interaction](engineering/controls/U09A-operate-an-action-menu/menu-rehearsal.webm) · [Compare the motion frames](engineering/controls/U09A-operate-an-action-menu/menu-frames.png)

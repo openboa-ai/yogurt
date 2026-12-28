@@ -1,7 +1,6 @@
+const { prepareFixture } = require("./lib/guide.cjs");
 const { chromium } = require("playwright-core");
 const { buildSync } = require("esbuild");
-const { pathToFileURL } = require("node:url");
-const { join } = require("node:path");
 const assert = require("node:assert/strict");
 
 const fixture = buildSync({
@@ -56,9 +55,7 @@ const fixture = buildSync({
         viewport: { width, height: 900 },
         reducedMotion: "reduce",
       });
-      await page.goto(
-        pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href,
-      );
+      await prepareFixture(page);
       await page.evaluate(() =>
         Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }),
       );

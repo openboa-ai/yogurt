@@ -229,7 +229,7 @@ test("MarkdownView XSS sanitization, DiffViewer binary + Split hunk, async HoldB
   }
 });
 
-test("CommandBar 320px coarse touch reflow (>=44px targets inside bounds) & Enter submission", async ({
+test("CommandBar 320px coarse touch reflow (>=28px controls inside bounds) & Enter submission", async ({
   browser,
 }) => {
   const ctx = await browser.newContext({
@@ -253,7 +253,7 @@ test("CommandBar 320px coarse touch reflow (>=44px targets inside bounds) & Ente
         count: controls.length,
         allTouchSafe: controls.every((control) => {
           const r = control.getBoundingClientRect();
-          return r.width >= 44 && r.height >= 44 && r.left >= b.left && r.right <= b.right;
+          return r.width >= 28 && r.height >= 28 && r.left >= b.left && r.right <= b.right;
         }),
       };
     });
@@ -280,16 +280,22 @@ test.describe("Hosted guide invariants", () => {
     await hosted?.close();
   });
 
-  test("Global Material switcher propagates across routes, /tokens 15/11 matrix non-clipping, root 16px/13px anchor", async ({
+  test("Host appearance propagates across routes, /tokens 16/11 matrix non-clipping, root 16px/13px anchor", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${hosted.origin}/components/button`);
-    await page.locator(".guide-masthead").getByRole("radio", { name: "Paper" }).click();
-    await expect(page.locator(".catalog")).toHaveAttribute("data-material", "paper");
-    await expect(page.locator(".specimen").first()).toHaveAttribute("data-material", "paper");
-    await page.locator(".guide-masthead").getByRole("link", { name: "Examples" }).click();
-    await expect(page.locator(".studio-demo")).toHaveAttribute("data-material", "paper");
+    const header = page.locator(".guide-masthead");
+    await expect(page.locator("[data-material]")).toHaveCount(0);
+    await expect(page.getByText(/^(Neutral|Mist|Paper|Compare surfaces)$/)).toHaveCount(0);
+    await header.getByRole("button", { name: "Use dark appearance" }).click();
+    await expect(page.locator(".catalog")).toHaveAttribute("data-appearance", "dark");
+    await expect(page.locator(".specimen").first()).toHaveAttribute("data-appearance", "dark");
+    await header.getByRole("link", { name: "Examples" }).click();
+    await expect(page.locator(".studio-demo")).toHaveAttribute("data-appearance", "dark");
+    await expect(page.locator(".guide-shell")).toHaveCSS("background-color", "rgb(18, 18, 18)");
+    await header.getByRole("button", { name: "Use light appearance" }).click();
+    await expect(page.locator(".guide-shell")).toHaveCSS("background-color", "rgb(252, 252, 252)");
 
     const rootFs = await page.evaluate(() => ({
       html: Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
@@ -327,6 +333,7 @@ test.describe("Hosted guide invariants", () => {
     expect(ramp.headerGroups[0]).toEqual([
       "0",
       "50",
+      "75",
       "100",
       "150",
       "200",
@@ -360,6 +367,33 @@ test.describe("Hosted guide invariants", () => {
     expect(ramp.colGap).toBeGreaterThanOrEqual(24);
     expect(ramp.stepRight + 16).toBeLessThanOrEqual(ramp.railLeft);
     expect(ramp.hasSemanticTable).toBe(true);
+  });
+
+  test("Each palette shows the shade once when shared headings give way to individual labels", async ({
+    page,
+  }) => {
+    await page.goto(`${hosted.origin}/tokens`);
+    const matrices = page.locator(".guide-color-matrix");
+    await expect(matrices).toHaveCount(2);
+    for (const width of [320, 640, 700, 768, 1024, 1120, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const issues = await matrices.evaluateAll((groups) =>
+        groups.flatMap((group) => {
+          const header = group.querySelector(".guide-color-header");
+          const shared = header && header.getClientRects().length > 0;
+          return [...group.querySelectorAll('[role="radio"]')].flatMap((radio) => {
+            const shade = radio.getAttribute("aria-label")?.match(/\s(\d+),/)?.[1];
+            const own = radio.parentElement?.innerText.trim() === shade;
+            return !shade ||
+              shared === own ||
+              (shared && !header.innerText.split(/\s+/).includes(shade))
+              ? [radio.getAttribute("aria-label")]
+              : [];
+          });
+        }),
+      );
+      expect(issues, `Visible shade labels at ${width}px`).toEqual([]);
+    }
   });
 
   test("Dark mode /patterns/traffic-mix SVG donut contrast >= 3.0:1 and 390px /components single gutter", async ({

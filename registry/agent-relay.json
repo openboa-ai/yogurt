@@ -3,7 +3,7 @@
   "name": "agent-relay",
   "type": "registry:ui",
   "title": "AgentRelay",
-  "description": "Inline borderless daisy-chain handoff filaments linking collaborating agents and board sign-off.",
+  "description": "See who handed the work to whom.",
   "files": [
     {
       "path": "ui/agent-relay.tsx",

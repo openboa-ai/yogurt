@@ -83,7 +83,14 @@
     "./art/*": "./design/assets/*",
     "./brand": "./catalog/brand.json",
     "./terms": "./design/content/terms.json",
-    "./blocks": "./catalog/blocks.json"
+    "./components": "./catalog/components.json",
+    "./patterns": "./catalog/patterns.json",
+    "./motion": "./catalog/motion.json",
+    "./blocks": "./catalog/blocks.json",
+    "./recipes/*": {
+      "types": "./packages/web/dist/recipes/*/web.d.ts",
+      "import": "./packages/web/dist/recipes/*/web.js"
+    }
   },
   "scripts": {
     "tokens": "node scripts/tokens/generate.mjs",
@@ -99,11 +106,8 @@
     "build": "node scripts/sdk/build-ui.mjs",
     "guide:dev": "npm run build && node apps/guide/tooling/build-site.mjs --static-only && vite --config apps/guide/vite.config.mjs",
     "guide:build": "npm run build && vite build --config apps/guide/vite.config.mjs && node apps/guide/tooling/build-site.mjs",
-    "guide:preview": "vite preview --config apps/guide/vite.config.mjs --outDir ../../../site",
-    "gallery": "node apps/guide/tooling/build-ui-gallery.mjs",
-    "gallery:agents": "node apps/guide/tooling/build-ui-gallery.mjs --agents",
-    "gallery:all": "node apps/guide/tooling/build-ui-gallery.mjs && node apps/guide/tooling/build-ui-gallery.mjs --agents && node apps/guide/tooling/build-ui-gallery.mjs --motion-comparison && node apps/guide/tooling/build-ui-gallery.mjs --motion-patterns && node apps/guide/tooling/build-ui-gallery.mjs --workflows",
-    "check:agents": "node apps/guide/tooling/build-ui-gallery.mjs --agents && node checks/agent-family.mjs && node checks/web-agent-family.cjs",
+    "guide:preview": "vite preview --config apps/guide/vite.config.mjs --outDir ../../site",
+    "check:agents": "node checks/agent-family.mjs && node checks/web-agent-family.cjs",
     "check:ui": "node scripts/sdk/check-ui.mjs",
     "test:e2e": "playwright test",
     "check:web": "node scripts/run-web-checks.mjs",

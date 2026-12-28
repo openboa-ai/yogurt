@@ -18,13 +18,33 @@ if (!kitArg || !version)
 const kit = resolve(kitArg);
 const lookup = "scripts/describe-pattern.mjs";
 const read = (path) => readFileSync(path, "utf8");
+const dist = join(kit, "packages/web/dist");
+for (const file of readdirSync(dist, { recursive: true })) {
+  if (!file.endsWith(".js")) continue;
+  const code = read(join(dist, file));
+  assert.match(code, /^"use client";(?!\s*"use client";)/, file);
+}
 const patternIds = [
   "pattern.find-records",
   "pattern.inspect-record",
   "pattern.review-decision",
   "pattern.track-request",
 ];
-assert.equal(JSON.parse(read(join(kit, "package.json"))).version, version);
+const manifest = JSON.parse(read(join(kit, "package.json")));
+assert.equal(manifest.version, version);
+
+// Resolve from the catalog so a missing packed file cannot skip its own check.
+const recipes = JSON.parse(read(join(kit, "catalog/blocks.json")));
+assert.ok(recipes.length > 0);
+const recipeExports = manifest.exports["./recipes/*"];
+assert.equal(recipeExports.import, "./packages/web/dist/recipes/*/web.js");
+assert.equal(recipeExports.types, "./packages/web/dist/recipes/*/web.d.ts");
+for (const { id } of recipes) {
+  for (const target of [recipeExports.import, recipeExports.types]) {
+    const file = target.replace("*", id);
+    assert.ok(read(join(kit, file)).trim(), file);
+  }
+}
 
 function call(root, entry, ...args) {
   const result = spawnSync(process.execPath, [join(root, entry), ...args], { encoding: "utf8" });
@@ -57,7 +77,9 @@ function assertLink(doc, href) {
   assert(anchors.includes(decodeURIComponent(anchor)), `${relative(kit, doc)} → ${href}`);
 }
 
-for (const file of [
+const requiredGuides = [
+  "README.md",
+  "packages/web/README.md",
   "DESIGN.md",
   "docs/design-system-rules.md",
   "docs/screen-composition.md",
@@ -65,7 +87,13 @@ for (const file of [
   "docs/motion.md",
   "docs/using-yogurt.md",
   "docs/native-stack.md",
-]) {
+  "docs/component-composition.md",
+  "docs/sidebar.md",
+];
+const publishedDocs = readdirSync(join(kit, "docs"), { recursive: true })
+  .filter((file) => file.endsWith(".md"))
+  .map((file) => join("docs", file));
+for (const file of new Set([...requiredGuides, ...publishedDocs])) {
   const doc = join(kit, file);
   for (const [, href] of read(doc).matchAll(/\]\(([^)\s]+)\)/g)) assertLink(doc, href);
 }

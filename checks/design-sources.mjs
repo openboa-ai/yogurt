@@ -1,27 +1,14 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import {
-  copyFileSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import "./design-exports.mjs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { buildSync } from "esbuild";
 import { checkProject } from "../bin/check-project.mjs";
-import { exportGeneralEmoji } from "../scripts/brand/build-general-emoji.mjs";
 import { assertNoPurgedCss } from "../scripts/sdk/dead-css-guard.mjs";
-import { dimension } from "../scripts/tokens/dimension.mjs";
-import { generateTokens } from "../scripts/tokens/generate.mjs";
-
-const kit = fileURLToPath(new URL("../", import.meta.url));
-const read = (path) => readFileSync(path, "utf8");
-const json = (path) => JSON.parse(read(join(kit, path)));
+import { json, kit, read, scratch } from "./lib/design-fixtures.mjs";
 
 test("the plugin recognizes the SDK and pattern format shipped together", () => {
   const manifest = json("package.json");
@@ -57,7 +44,7 @@ test("the selection index covers the component and block catalogs by entry ID", 
 test("the task patterns use the current component entries and match example scenarios", () => {
   const componentIds = new Set(json("catalog/components.json").map(({ id }) => id));
   const patternCatalog = json("catalog/patterns.json");
-  const examples = json("examples/project-use/scenarios.json");
+  const examples = json("apps/guide/src/guides/scenarios.json");
   const byId = (rows, label) => {
     const map = new Map(rows.map((row) => [row.id, row]));
     assert.equal(map.size, rows.length, `Duplicate ${label} ID`);
@@ -90,12 +77,6 @@ test("the task patterns use the current component entries and match example scen
   }
 });
 
-function scratch(t) {
-  const dir = mkdtempSync(join(tmpdir(), "yogurt-source-"));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  return dir;
-}
-
 test("living culture matrix covers 12x8 composable sculptural organic forms and mineral pigments", async () => {
   const { LIVING_CULTURE_FORMS, LIVING_CULTURE_PIGMENTS, resolveLivingCulture } = await import(
     "../packages/web/src/identity/living-culture-shapes.ts"
@@ -109,59 +90,62 @@ test("living culture matrix covers 12x8 composable sculptural organic forms and 
   assert.ok(LIVING_CULTURE_PIGMENTS.includes(first.pigment));
 });
 
-test("a token edit reaches the React stylesheet and checking never overwrites a stale output", async (t) => {
-  generateTokens({ check: true });
-  const root = scratch(t);
-  const sources = json("catalog/brand.json").sources;
-  for (const path of [
-    "catalog/brand.json",
-    sources.primitives,
-    sources.roles,
-    "design/styles/tokens.css",
-    "design/styles/ui-tokens.css",
-    "packages/web/src/foundation/motion-cells.ts",
-  ]) {
-    mkdirSync(dirname(join(root, path)), { recursive: true });
-    copyFileSync(join(kit, path), join(root, path));
+test("the hosted Vite guide composes Yogurt instead of embedding a separate UI", (t) => {
+  const vite = read(join(kit, "apps/guide/vite.config.mjs"));
+  assert.doesNotMatch(vite, /packages\/web\/(src|dist)/);
+  assert.equal(json("tsconfig.workspace.json").compilerOptions.paths, undefined);
+  // Follow lazy previews and re-exports too. The guide owns its editorial examples.
+  const { metafile } = buildSync({
+    absWorkingDir: kit,
+    entryPoints: ["apps/guide/src/main.tsx"],
+    bundle: true,
+    packages: "external",
+    format: "esm",
+    loader: { ".svg": "file" },
+    metafile: true,
+    outdir: "guide-audit",
+    write: false,
+  });
+  const root = "apps/guide/src";
+  for (const file of readdirSync(join(kit, root), { recursive: true })) {
+    if (!/\.(?:[cm]?[jt]sx?|css)$/.test(file) || file.endsWith(".d.ts")) continue;
+    const path = `${root}/${file.replaceAll("\\", "/")}`;
+    assert.ok(Object.hasOwn(metafile.inputs, path), `${path} is unreachable from the guide`);
   }
-  const ui = json(sources.roles);
-  const gap = dimension(json(sources.primitives), ui.geometry, "gap-stack") + 3;
-  ui.geometry["gap-stack"] = gap;
-  ui.motionCell.control += 1;
-  writeFileSync(join(root, sources.roles), JSON.stringify(ui));
-  const css = join(root, "design/styles/ui-tokens.css");
-  const before = read(css);
-  assert.throws(() => generateTokens({ root, check: true }), /Stale output: .*ui-tokens\.css/);
-  assert.equal(read(css), before);
-  generateTokens({ root });
-  assert(read(css).includes(`--yg-gap-stack: ${gap}px;`));
-  const cell = ui.motionCell.control;
-  assert(read(css).includes(`--yg-cell-control: ${cell}px;`));
-  const { motion } = JSON.parse(read(join(root, "design/tokens/tokens.dtcg.json")));
-  assert.deepEqual(motion.cell.control.$value, { value: cell, unit: "px" });
-  const generated = await import(
-    pathToFileURL(join(root, "packages/web/src/foundation/motion-cells.ts")).href
+  const editorial = new Set([
+    "catalog/specimens/components.json",
+    "catalog/specimens/layout.json",
+    "design/assets/emoji/catalog.json",
+  ]);
+  const consumer = scratch(t);
+  writeFileSync(
+    join(consumer, "yogurt.config.json"),
+    JSON.stringify({ surfaces: { guide: { target: "web", root: "apps/guide" } } }),
   );
-  assert.equal(generated.motionCell.control, cell);
-  assert.equal(generated.SWEEP_DURATION_MS, ui.motion.sweep);
-  generateTokens({ root, check: true });
-});
-
-test("the hosted Vite guide composes Yogurt instead of embedding a separate UI", () => {
-  const roots = ["apps/guide/vite", "apps/guide/examples"];
-  const offlineOnly = /^(?:motion-extra-(?:cards|controls|gestures|utilities)|spring-field)\.tsx$/;
-  const files = roots.flatMap((root) =>
-    readdirSync(join(kit, root), { recursive: true })
-      .filter((path) => typeof path === "string" && /\.tsx?$/.test(path) && !offlineOnly.test(path))
-      .map((path) => join(root, path)),
-  );
-  files.push(
-    "apps/guide/agent-family.tsx",
-    "apps/guide/ui-catalog.tsx",
-    "apps/guide/brand-tokens.tsx",
-  );
-  for (const path of files) {
+  for (const path of Object.keys(metafile.inputs)) {
+    if (editorial.has(path)) continue;
+    assert.ok(path.startsWith("apps/guide/"), `${path} bypasses the public SDK`);
+    if (!/\.(?:[cm]?[jt]sx?|css)$/.test(path)) continue;
     const source = read(join(kit, path));
+    const destination = join(consumer, path);
+    mkdirSync(dirname(destination), { recursive: true });
+    writeFileSync(destination, source);
+    assert.doesNotMatch(
+      source,
+      /\.yg-[\w-]+|\[data-yg-|\[class[*^$~|]?=["']yg-/,
+      `${path} targets SDK internals. Use a public component prop or a guide-owned wrapper.`,
+    );
+    assert.doesNotMatch(
+      source,
+      /--yg-[\w-]+["']?\s*:|\.setProperty\(\s*["']--yg-/,
+      `${path} overrides an SDK variable. Read the shared token or use a public component prop.`,
+    );
+    if (path.endsWith(".css")) continue;
+    assert.doesNotMatch(
+      source,
+      /className=["'](?:[^"']*\s)?yg-/,
+      `${path} must not impersonate an SDK component`,
+    );
     assert.doesNotMatch(
       source,
       /dangerouslySetInnerHTML|\.html\?raw|(?:from|import)\s+["'][^"']*\/runtime\//,
@@ -169,10 +153,11 @@ test("the hosted Vite guide composes Yogurt instead of embedding a separate UI",
     );
     assert.doesNotMatch(
       source,
-      /<(?:button|input|select|textarea|a|details|h[1-6]|p)(?=[\s>])/,
+      /<(?:button|input|select|textarea|a|details|table|h[1-6]|p)(?=[\s>])/,
       `${path} should use the matching public Yogurt component`,
     );
   }
+  assert.match(checkProject(consumer, kit), /1 declared surfaces/);
 });
 
 test("the React installer and project check use the public entries", (t) => {
@@ -185,66 +170,6 @@ test("the React installer and project check use the public entries", (t) => {
   config.surfaces.desktop.target = "native";
   writeFileSync(join(consumer, "yogurt.config.json"), JSON.stringify(config));
   assert.throws(() => checkProject(consumer, kit), /Invalid surface desktop/);
-});
-
-test("multi-target token generation covers tailwind, dtcg and macOS native headers", (t) => {
-  const root = scratch(t);
-  const sources = json("catalog/brand.json").sources;
-  for (const path of [
-    "catalog/brand.json",
-    sources.primitives,
-    sources.roles,
-    "design/styles/tokens.css",
-    "design/styles/ui-tokens.css",
-    "packages/web/src/foundation/motion-cells.ts",
-    "design/styles/tailwind-theme.css",
-    "design/tokens/tokens.dtcg.json",
-    "design/tokens/native/macos-surfaces.json",
-    "design/tokens/native/YogurtSurfaceTokens.h",
-    "design/assets/logo/openboa-mark-organic.svg",
-    "design/assets/logo/openboa-mark-geometric.svg",
-    "design/assets/logo/openboa-wordmark.svg",
-    "design/assets/logo/openboa-lockup.svg",
-  ]) {
-    mkdirSync(dirname(join(root, path)), { recursive: true });
-    copyFileSync(join(kit, path), join(root, path));
-  }
-  generateTokens({ root, check: true });
-  const headerPath = join(root, "design/tokens/native/YogurtSurfaceTokens.h");
-  writeFileSync(headerPath, `${read(headerPath)}\n// drift\n`);
-  assert.throws(
-    () => generateTokens({ root, check: true }),
-    /Stale output: .*YogurtSurfaceTokens\.h/,
-  );
-  generateTokens({ root });
-  generateTokens({ root, check: true });
-  const dtcgRaw = read(join(root, "design/tokens/tokens.dtcg.json"));
-  assert(
-    !dtcgRaw.includes("rgba("),
-    "DTCG 2025.10 export must use structured color objects, never CSS rgba() strings",
-  );
-  const dtcg = JSON.parse(dtcgRaw);
-  assert.equal(dtcg.color.orange["500"].$value.colorSpace, "srgb");
-  assert.equal(dtcg.color.orange["500"].$value.hex, "#e27d31");
-  assert.equal(dtcg.color.orange["700"].$value.hex, "#994a10");
-  assert.equal(dtcg.color.red["500"].$value.hex, "#c24740");
-  assert.equal(dtcg.color.neutral["0"].$value.hex, "#f7f7f5");
-  assert.equal(dtcg.color.neutral["100"].$value.hex, "#ecece9");
-  assert.equal(dtcg.color.neutral["850"].$value.hex, "#1a1a18");
-  assert(
-    read(join(root, "design/assets/logo/openboa-mark-organic.svg")).includes("#E27D31"),
-    "Organic mark SVG must stay SSOT-synced with orange.500",
-  );
-  assert(
-    dtcg.materials.paper && dtcg.materials.mist,
-    "DTCG export must include paper and mist materials",
-  );
-  assert.equal(typeof dtcg.semantic["state-hover"].$value.alpha, "number");
-  const header = read(headerPath);
-  for (const z of ["Z_GROOVE", "Z_RECESSED", "Z_GROUND", "Z_RAISED", "Z_THUMB", "Z_OVERLAY"]) {
-    assert(header.includes(`YOGURT_NEUTRAL_${z}_DARK_R`), `YogurtSurfaceTokens.h missing ${z}`);
-  }
-  assert(read(join(root, "design/styles/tailwind-theme.css")).includes("@theme inline"));
 });
 
 test("yogurt check catches consumer token fallbacks, font floor, off-scale radii, anywhere wrap and raw controls", (t) => {
@@ -474,103 +399,4 @@ test("shared browser harness enforces channel defaults, contrast math, and site-
     if (prevGuideUrl === undefined) delete process.env.YOGURT_GUIDE_URL;
     else process.env.YOGURT_GUIDE_URL = prevGuideUrl;
   }
-});
-
-test("general emoji catalog stays fresh from originals.svg with zero committed derived SVGs or PNGs", async (t) => {
-  const verified = await exportGeneralEmoji({ root: kit, check: true });
-  assert.equal(verified.total, 3831);
-  assert.equal(verified.peachCount, 104);
-
-  const outDir = scratch(t);
-  await exportGeneralEmoji({ root: kit, outDir, writeCatalog: true, writeSvgs: true });
-  const yellow = read(join(outDir, "svg", "1f60a.svg"));
-  const peach = read(join(outDir, "variants", "peach", "svg", "1f60a.svg"));
-  const peachHands = read(join(outDir, "variants", "peach", "svg", "1f917.svg"));
-  const rocket = read(join(outDir, "svg", "1f680.svg"));
-  const ampersandFlag = read(join(outDir, "svg", "1f1e6-1f1ec.svg"));
-  const peachHex = json("design/tokens/brand.json").color.orange["200"];
-
-  assert.match(yellow, /width="64" height="64"/);
-  assert.match(yellow, /<title>smiling face with smiling eyes<\/title>/);
-  assert.match(yellow, /data-fill="yellow\.250" fill="#FFDC63"/);
-  assert.match(peach, new RegExp(`data-fill="orange\\.200" fill="${peachHex}"`));
-  assert.ok(
-    !peachHands.includes("#FFD0AB") && peachHands.includes(`fill="${peachHex}"`),
-    "Peach hand-emoji must sync orange.200 hand fills with the peach face finish",
-  );
-  assert.match(rocket, /<title>rocket<\/title>/);
-  assert.match(ampersandFlag, /&amp;/, "XML entities in emoji titles must be escaped");
-  assert.equal(
-    read(join(outDir, "catalog.json")),
-    read(join(kit, "design/assets/emoji/catalog.json")),
-  );
-
-  // Stale SVGs in an existing output directory are pruned on re-export.
-  const straySvg = join(outDir, "svg", "stale-emoji.svg");
-  writeFileSync(straySvg, "<svg/>");
-  await exportGeneralEmoji({ root: kit, outDir, writeCatalog: false, writeSvgs: true });
-  assert.throws(() => read(straySvg), /ENOENT/);
-
-  // Fail-closed negative checks in an isolated scratch repository copy.
-  const sandbox = scratch(t);
-  for (const rel of [
-    "design/tokens/brand.json",
-    "design/assets/emoji/catalog.json",
-    "design/assets/emoji/source/originals.svg",
-    "design/assets/emoji/source/sequences.tsv",
-  ]) {
-    mkdirSync(dirname(join(sandbox, rel)), { recursive: true });
-    copyFileSync(join(kit, rel), join(sandbox, rel));
-  }
-
-  // Rejects nested outDir inside source directory BEFORE writing catalog.json.
-  const nestedOut = join(sandbox, "design/assets/emoji/nested");
-  await assert.rejects(
-    () =>
-      exportGeneralEmoji({
-        root: sandbox,
-        outDir: nestedOut,
-        writeCatalog: true,
-        writeSvgs: true,
-      }),
-    /Refusing to write derived SVGs inside source directory/,
-  );
-  assert.throws(() => read(join(nestedOut, "catalog.json")), /ENOENT/);
-
-  // Rejects stale catalog.json without overwriting it.
-  const sandboxCatalog = join(sandbox, "design/assets/emoji/catalog.json");
-  writeFileSync(sandboxCatalog, '{"stale":true}\n');
-  await assert.rejects(
-    () => exportGeneralEmoji({ root: sandbox, check: true }),
-    /Stale output: .*catalog\.json/,
-  );
-  assert.equal(read(sandboxCatalog), '{"stale":true}\n');
-
-  // Rejects missing catalog.json with an actionable error.
-  rmSync(sandboxCatalog);
-  await assert.rejects(
-    () => exportGeneralEmoji({ root: sandbox, check: true }),
-    /Missing output: .*catalog\.json/,
-  );
-  await exportGeneralEmoji({ root: sandbox, writeCatalog: true, writeSvgs: false });
-  await exportGeneralEmoji({ root: sandbox, check: true });
-
-  // Rejects stray committed derived artifacts.
-  mkdirSync(join(sandbox, "design/assets/emoji/png"), { recursive: true });
-  await assert.rejects(
-    () => exportGeneralEmoji({ root: sandbox, check: true }),
-    /Derived emoji artifact .*png.* must not be committed/,
-  );
-  rmSync(join(sandbox, "design/assets/emoji/png"), { recursive: true, force: true });
-
-  // Rejects unbound fill/stroke in originals.svg.
-  const originalsPath = join(sandbox, "design/assets/emoji/source/originals.svg");
-  writeFileSync(
-    originalsPath,
-    read(originalsPath).replace('data-fill="yellow.250" fill="#FFDC63"', 'fill="#FFDC63"'),
-  );
-  await assert.rejects(
-    () => exportGeneralEmoji({ root: sandbox, check: true }),
-    /Unbound fill in original symbol/,
-  );
 });

@@ -233,7 +233,7 @@ export function ConfirmDialog({
             {decision.consequence}
           </AlertDialogDescription>
         )}
-        <Stack gap={12}>
+        <Stack>
           {children}
           {changed && (
             <p className="yg-error" role="status">
@@ -311,7 +311,7 @@ export function Receipt({
   ].filter(Boolean);
 
   return (
-    <Stack className="yg-receipt" gap={8}>
+    <Stack className="yg-receipt">
       <div className="yg-receipt-head">
         <span className="yg-receipt-title-row">
           <KineticGlyph variant={meta.glyph} size={12} tone={meta.tone} />
@@ -319,13 +319,7 @@ export function Receipt({
         </span>
         <span className="yg-receipt-id-row">
           <span className="yg-meta">Request {record.id}</span>
-          <CopyButton
-            value={record.id}
-            size="compact"
-            presentation="quiet"
-            label="Copy ID"
-            copiedLabel="Copied"
-          />
+          <CopyButton value={record.id} presentation="quiet" label="Copy ID" copiedLabel="Copied" />
         </span>
       </div>
       {typeof record.description === "string" ? (

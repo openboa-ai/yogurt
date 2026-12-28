@@ -1,4 +1,5 @@
 "use client";
+import { Textarea as SDKTextarea } from "@ui-sdk/react/textarea";
 import { MentionOptions, useMention } from "./mention-controller.js";
 
 export function MentionPicker({
@@ -19,7 +20,7 @@ export function MentionPicker({
         {label}
       </label>
       <div className="yg-mention-surface">
-        <textarea
+        <SDKTextarea
           id={mention.id}
           ref={mention.input}
           value={value}

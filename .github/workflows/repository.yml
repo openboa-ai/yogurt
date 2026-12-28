@@ -59,11 +59,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Verify tokens and React guide composition
-        run: node --test checks/design-sources.mjs
+      - name: Install dependencies
+        run: npm ci
+      - name: Verify tokens, React guide composition and routes
+        run: node --test checks/design-sources.mjs checks/guide-routes.mjs
       - name: Build guide and run core Chromium verification matrix
         run: |
-          npm ci
           npm run guide:build
           node checks/web-guide-shell.cjs
           npm run test:e2e
@@ -79,8 +80,7 @@ jobs:
           persist-credentials: false
       - run: npm ci
       - run: npx --no-install playwright-core install webkit
-      - run: npm run build
-      - run: npm run gallery -- --motion-patterns
+      - run: npm run guide:build
       - run: node checks/web-otp-motion.cjs webkit
       - run: node checks/web-spring-dropdown-motion.cjs webkit
 

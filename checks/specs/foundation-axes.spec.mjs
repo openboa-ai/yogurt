@@ -10,6 +10,8 @@ const fixtureCode = bundleFixture(
   import {
     Yogurt,
     Stack,
+    Grid,
+    Inline,
     Button,
     Card,
     Surface,
@@ -28,14 +30,8 @@ const fixtureCode = bundleFixture(
     const [seg, setSeg] = useState("grid");
     return (
       <div>
-        {["light", "dark"].map((appearance) =>
-          ["neutral", "paper", "mist"].map((material) => (
-            <Yogurt
-              key={appearance + "-" + material}
-              appearance={appearance}
-              material={material}
-              data-matrix={appearance + "-" + material}
-            >
+        {["light", "dark", "auto"].map((appearance) => (
+            <Yogurt key={appearance} appearance={appearance} data-matrix={appearance}>
               {["z-groove", "z-recessed", "z-ground", "z-raised", "z-thumb", "z-overlay"].map(
                 (z) => (
                   <div
@@ -55,18 +51,32 @@ const fixtureCode = bundleFixture(
               >
                 Brand
               </div>
+              <Button emphasis="soft">Preview</Button>
+              <Button>Save draft</Button>
+              <Button emphasis="quiet">Cancel</Button>
+              <Button tone="brand">Publish</Button>
+              <TextField label="Title" defaultValue="Notes" />
+              <Card><TextField label="Draft name" /></Card>
+              <Card variant="subtle">Supporting details</Card>
+              <Surface variant="canvas" elevation="ground" data-local-group>
+                <Surface variant="canvas" data-page>
+                  <TextField label="Nested page" />
+                </Surface>
+              </Surface>
             </Yogurt>
-          )),
-        )}
-
-        {["compact", "default", "comfortable"].map((density) => (
-          <Yogurt key={density} appearance="light" density={density} data-density-probe={density}>
-            <Button>Action</Button>
-            <span className="yg-meta" data-meta>
-              Meta 11px floor
-            </span>
-          </Yogurt>
         ))}
+
+        <Yogurt data-layout-probe>
+          <Button>Action</Button>
+          <Button emphasis="quiet">Tool</Button>
+          <Card>Local group</Card>
+          <Stack gap={24} data-gap-probe>
+            <Stack><TextField label="Title" /></Stack>
+            <Inline><span>Apply</span><span>Undo</span></Inline>
+            <Grid><Stack /><Stack gap={10} /></Grid>
+          </Stack>
+          <span className="yg-meta" data-meta>Meta 11px floor</span>
+        </Yogurt>
 
         <Yogurt appearance="light" contrast="standard" data-contrast-probe="standard">
           <Card title="Standard">Standard card</Card>
@@ -124,15 +134,7 @@ const fixtureCode = bundleFixture(
               </Button>
             </Stack>
           </div>
-          <Surface id="surf-compact" density="compact">
-            C
-          </Surface>
-          <Surface id="surf-regular" density="regular">
-            R
-          </Surface>
-          <Surface id="surf-spacious" density="spacious">
-            S
-          </Surface>
+          <Surface id="surface">Group</Surface>
           <Receipt record={{ id: "r1", state: "confirmed", description: "Ok" }} />
           <ExecutionTimeline label="Run" steps={[{ id: "1", title: "Step", state: "done" }]} />
           <Select
@@ -175,7 +177,7 @@ const EXTRA_HEAD_CSS = `
 `;
 const EXTRA_TAIL_CSS = "@layer utilities { .tw-pad-override { padding-top: 24px; } }";
 
-test("3 materials x 2 appearances Z-axis monotonicity, distinct grounds, brand tokens & CJK typography", async ({
+test("Canvas by appearance, Z-axis monotonicity, brand tokens & CJK typography", async ({
   page,
 }) => {
   const mounted = await mountFixture(page, fixtureCode, {
@@ -183,6 +185,7 @@ test("3 materials x 2 appearances Z-axis monotonicity, distinct grounds, brand t
     tailCss: EXTRA_TAIL_CSS,
   });
   try {
+    await page.emulateMedia({ colorScheme: "light" });
     const matrix = await page.evaluate(() => {
       const luma = (rgb) => {
         const [, r, g, b] = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/).map(Number);
@@ -207,6 +210,7 @@ test("3 materials x 2 appearances Z-axis monotonicity, distinct grounds, brand t
         );
         out[root.dataset.matrix] = {
           z,
+          canvas: cs.backgroundColor,
           brand: b.backgroundColor,
           onBrand: b.borderTopColor,
           brandInk: b.color,
@@ -220,7 +224,8 @@ test("3 materials x 2 appearances Z-axis monotonicity, distinct grounds, brand t
     });
 
     for (const [key, d] of Object.entries(matrix)) {
-      const [mode] = key.split("-");
+      const mode = key === "auto" ? "light" : key;
+      expect(d.canvas).toBe(mode === "light" ? "rgb(252, 252, 252)" : "rgb(18, 18, 18)");
       expect(d.wordBreak).toBe("keep-all");
       expect(d.overflowWrap).toBe("break-word");
       expect(d.fontFamily).toContain("Rethink Sans");
@@ -237,13 +242,17 @@ test("3 materials x 2 appearances Z-axis monotonicity, distinct grounds, brand t
       else expect(d.z["z-thumb"].l).toBe(d.z["z-overlay"].l);
       expect(d.z["z-overlay"].rgb).not.toBe("rgba(0, 0, 0, 0)");
     }
-    for (const mode of ["light", "dark"]) {
-      const grounds = new Set([
-        matrix[`${mode}-neutral`].z["z-ground"].rgb,
-        matrix[`${mode}-paper`].z["z-ground"].rgb,
-        matrix[`${mode}-mist`].z["z-ground"].rgb,
-      ]);
-      expect(grounds.size).toBe(3);
+    expect(Object.keys(matrix)).toEqual(["light", "dark", "auto"]);
+    await expect(page.locator("[data-material]")).toHaveCount(0);
+    await page.emulateMedia({ colorScheme: "dark", contrast: "more" });
+    for (const mode of ["auto", "dark", "light"]) {
+      const root = page.locator(`[data-matrix="${mode}"]`);
+      const expected = mode === "light" ? "rgb(252, 252, 252)" : "rgb(18, 18, 18)";
+      await expect(root).toHaveCSS("background-color", expected);
+      for (const value of ["neutral", "mist", "paper"]) {
+        await root.evaluate((el, legacy) => el.setAttribute("data-material", legacy), value);
+        await expect(root).toHaveCSS("background-color", expected);
+      }
     }
     expect(mounted.pageErrors).toEqual([]);
   } finally {
@@ -251,7 +260,121 @@ test("3 materials x 2 appearances Z-axis monotonicity, distinct grounds, brand t
   }
 });
 
-test("3-density axis + 11px floor, high contrast + prefers-contrast:more on paper/mist, and market polarity", async ({
+test("Neutral fills stay close to each canvas and retain distinct hover, press and edit states", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const mounted = await mountFixture(page, fixtureCode);
+  try {
+    for (const mode of ["light", "dark"]) {
+      const root = page.locator(`[data-matrix="${mode}"]`);
+      const pageColor = await root.evaluate((el) => getComputedStyle(el).backgroundColor);
+      const paint = async (button) =>
+        button.evaluate(async (el, base) => {
+          await Promise.all(el.getAnimations().map((a) => a.finished));
+          const ctx = document.createElement("canvas").getContext("2d");
+          const sample = (color) => {
+            ctx.fillStyle = color;
+            ctx.fillRect(0, 0, 1, 1);
+            return Array.from(ctx.getImageData(0, 0, 1, 1).data).slice(0, 3);
+          };
+          const luminance = (rgb) => {
+            const [r, g, b] = rgb.map((v) =>
+              v <= 10 ? v / 3294.6 : ((v / 255 + 0.055) / 1.055) ** 2.4,
+            );
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          };
+          const style = getComputedStyle(el);
+          const canvas = sample(base);
+          const fill = sample(style.backgroundColor);
+          const fg = luminance(sample(style.color));
+          const bg = luminance(fill);
+          return {
+            distance: Math.max(...fill.map((c, i) => Math.abs(c - canvas[i]))),
+            contrast: (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05),
+          };
+        }, pageColor);
+      for (const name of ["Preview", "Save draft", "Cancel"]) {
+        const button = root.getByRole("button", { name });
+        await page.mouse.move(0, 0);
+        const rest = await paint(button);
+        await button.hover();
+        const hover = await paint(button);
+        await page.mouse.down();
+        const press = await paint(button);
+        await page.mouse.up();
+        for (const state of [rest, hover, press])
+          expect(state.contrast).toBeGreaterThanOrEqual(4.5);
+        if (name === "Save draft") {
+          expect(rest.distance).toBeLessThan(mode === "light" ? 200 : 215);
+          expect(rest.distance).toBeGreaterThan(hover.distance);
+          expect(hover.distance).toBeGreaterThan(press.distance);
+        } else {
+          if (name === "Cancel") expect(rest.distance).toBe(0);
+          else {
+            expect(rest.distance).toBeGreaterThanOrEqual(mode === "light" ? 6 : 8);
+            expect(rest.distance).toBeLessThanOrEqual(mode === "light" ? 7 : 11);
+          }
+          expect(rest.distance).toBeLessThan(hover.distance);
+          expect(hover.distance).toBeLessThan(press.distance);
+          expect(press.distance).toBeLessThanOrEqual(mode === "light" ? 19 : 24);
+        }
+      }
+      await expect(root.getByRole("button", { name: "Publish" })).toHaveCSS(
+        "background-color",
+        "rgb(226, 125, 49)",
+      );
+      const group = root.locator("[data-local-group]");
+      const nestedPage = group.locator("[data-page]");
+      await expect(group).toHaveCSS(
+        "background-color",
+        await root
+          .locator('[data-z="z-ground"]')
+          .evaluate((el) => getComputedStyle(el).backgroundColor),
+      );
+      await expect(nestedPage).toHaveCSS("background-color", pageColor);
+      await nestedPage.getByLabel("Nested page").focus();
+      await expect(nestedPage.locator(".yg-input")).toHaveCSS(
+        "background-color",
+        mode === "light" ? "rgb(242, 242, 242)" : "rgb(31, 31, 31)",
+      );
+      const field = root.locator(".yg-input").filter({ has: page.getByLabel("Title") });
+      const card = root.locator('.yg-card[data-variant="raised"]');
+      const nested = card.locator(".yg-input");
+      const recessed = mode === "light" ? "rgb(238, 238, 237)" : "rgb(13, 13, 13)";
+      await expect(card).toHaveCSS(
+        "background-color",
+        mode === "light" ? "rgb(242, 242, 242)" : "rgb(26, 26, 24)",
+      );
+      await expect(card).toHaveCSS("border-top-width", "0px");
+      await expect(card).toHaveCSS("outline-style", "none");
+      await expect(card).toHaveCSS("box-shadow", "none");
+      await expect(root.locator('.yg-card[data-variant="subtle"]')).toHaveCSS(
+        "background-color",
+        mode === "light" ? "rgb(247, 247, 245)" : "rgb(26, 26, 24)",
+      );
+      await expect(field).toHaveCSS("background-color", recessed);
+      await expect(nested).toHaveCSS("background-color", recessed);
+      await root.getByLabel("Title").focus();
+      await expect(field).toHaveCSS(
+        "background-color",
+        mode === "light" ? "rgb(242, 242, 242)" : "rgb(31, 31, 31)",
+      );
+      await card.getByLabel("Draft name").focus();
+      await expect(nested).toHaveCSS(
+        "background-color",
+        mode === "light" ? "rgb(252, 252, 252)" : "rgb(31, 31, 31)",
+      );
+      await root.getByLabel("Title").focus();
+      await expect(nested).toHaveCSS("background-color", recessed);
+    }
+    expect(mounted.pageErrors).toEqual([]);
+  } finally {
+    mounted.dispose();
+  }
+});
+
+test("Shared spacing + 11px floor, high contrast + prefers-contrast:more in both appearances, and market polarity", async ({
   page,
 }) => {
   const mounted = await mountFixture(page, fixtureCode, {
@@ -259,20 +382,45 @@ test("3-density axis + 11px floor, high contrast + prefers-contrast:more on pape
     tailCss: EXTRA_TAIL_CSS,
   });
   try {
-    const densities = await page.evaluate(() =>
-      Object.fromEntries(
-        [...document.querySelectorAll("[data-density-probe]")].map((r) => [
-          r.dataset.densityProbe,
-          {
-            h: r.querySelector("button").getBoundingClientRect().height,
-            metaPx: Number.parseFloat(getComputedStyle(r.querySelector("[data-meta]")).fontSize),
-          },
-        ]),
-      ),
-    );
-    expect(densities.compact.h).toBeLessThan(densities.default.h);
-    expect(densities.default.h).toBeLessThan(densities.comfortable.h);
-    expect(densities.compact.metaPx).toBeGreaterThanOrEqual(11);
+    const root = page.locator("[data-layout-probe]");
+    const measure = () =>
+      root.evaluate((node) => {
+        const style = (sel) => getComputedStyle(node.querySelector(sel));
+        const field = node.querySelector(".yg-field .yg-input");
+        const label = node.querySelector(".yg-field .yg-label");
+        return {
+          controls: Array.from(
+            node.querySelectorAll("button"),
+            (item) => item.getBoundingClientRect().height,
+          ),
+          inset: style(".yg-card").padding,
+          labelClearance: field.getBoundingClientRect().top - label.getBoundingClientRect().bottom,
+          gaps: [
+            "[data-gap-probe]",
+            "[data-gap-probe] > .yg-stack",
+            "[data-gap-probe] > .yg-inline",
+            "[data-gap-probe] > .yg-grid",
+            ".yg-grid > .yg-stack:first-child",
+            ".yg-grid > .yg-stack:last-child",
+            ".yg-field",
+          ].map((sel) => Number.parseFloat(style(sel).rowGap)),
+          metaPx: Number.parseFloat(style("[data-meta]").fontSize),
+        };
+      });
+    const layout = await measure();
+    expect(layout.controls).toEqual([28, 28]);
+    expect(layout.inset).toBe("8px");
+    expect(layout.metaPx).toBeGreaterThanOrEqual(11);
+    expect(layout.labelClearance).toBeCloseTo(4, 1);
+    // Explicit gaps stay local to the owning layout.
+    expect(layout.gaps).toEqual([24, 6, 6, 8, 6, 10, 4]);
+    expect(await page.locator("[data-density]").count()).toBe(0);
+    // Stale markup in a host must not change any nested component.
+    await root.evaluate((node) => {
+      node.setAttribute("data-density", "comfortable");
+      node.querySelector(".yg-card").setAttribute("data-density", "spacious");
+    });
+    expect(await measure()).toEqual(layout);
 
     const contrast = await page.evaluate(() => ({
       std: getComputedStyle(document.querySelector('[data-contrast-probe="standard"] .yg-card'))
@@ -283,9 +431,9 @@ test("3-density axis + 11px floor, high contrast + prefers-contrast:more on pape
     expect(contrast.std).not.toBe(contrast.hi);
 
     await page.emulateMedia({ contrast: "more" });
-    for (const mat of ["light-paper", "light-mist"]) {
+    for (const mode of ["light", "dark"]) {
       const chrome = await page
-        .locator(`[data-matrix="${mat}"]`)
+        .locator(`[data-matrix="${mode}"]`)
         .evaluate((el) => getComputedStyle(el).getPropertyValue("--yg-border-chrome").trim());
       expect(chrome).toContain("0.42");
     }
@@ -348,10 +496,8 @@ test("MetricValue U+2212/-0/tabular-nums, Tailwind @layer cascade, disabled hier
         disSoftBg: disSoft.backgroundColor,
         disSoftOp: disSoft.opacity,
         disQuietBg: getComputedStyle(document.querySelector("#btn-dis-quiet")).backgroundColor,
-        surfPads: ["compact", "regular", "spacious"].map((d) =>
-          Number.parseFloat(getComputedStyle(document.querySelector(`#surf-${d}`)).paddingTop),
-        ),
-        surfBorder: getComputedStyle(document.querySelector("#surf-compact")).borderTopWidth,
+        surfPad: getComputedStyle(document.querySelector("#surface")).padding,
+        surfBorder: getComputedStyle(document.querySelector("#surface")).borderTopWidth,
         planeShadows: [".yg-card", ".yg-surface", ".yg-receipt", ".yg-execution-timeline"].map(
           (sel) => getComputedStyle(document.querySelector(`[data-core-probe] ${sel}`)).boxShadow,
         ),
@@ -372,7 +518,7 @@ test("MetricValue U+2212/-0/tabular-nums, Tailwind @layer cascade, disabled hier
     expect(styles.disQuietBg).toBe("rgba(0, 0, 0, 0)");
     expect(styles.disFilledOp).toBe("1");
     expect(styles.disSoftOp).toBe("1");
-    expect(styles.surfPads).toEqual([10, 12, 16]);
+    expect(styles.surfPad).toBe("8px");
     expect(styles.surfBorder).toBe("0px");
     expect(styles.planeShadows).toEqual(["none", "none", "none", "none"]);
     expect(styles.stackRatio).toBeLessThan(0.65);

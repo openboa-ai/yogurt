@@ -1,6 +1,5 @@
+const { guideUrl } = require("./lib/guide.cjs");
 const { chromium } = require("playwright-core");
-const { pathToFileURL } = require("node:url");
-const { join } = require("node:path");
 const assert = require("node:assert/strict");
 
 (async () => {
@@ -10,9 +9,7 @@ const assert = require("node:assert/strict");
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
-      await page.goto(
-        `${pathToFileURL(join(process.cwd(), "apps/guide/generated/workflows.html")).href}#records`,
-      );
+      await page.goto(await guideUrl("/examples/records"));
       const list = page.getByRole("region", { name: "Record list" });
       const detail = page.getByRole("region", { name: "Record details" });
       await list.waitFor();
@@ -22,7 +19,7 @@ const assert = require("node:assert/strict");
       );
       const listGeometry = await list.evaluate((node) => {
         const outer = node.getBoundingClientRect();
-        const sort = node.querySelector(".workflow-sort").getBoundingClientRect();
+        const sort = node.querySelector('[role="combobox"]').getBoundingClientRect();
         const heading = node.querySelector(".yg-section-line").getBoundingClientRect();
         const search = node.querySelector(".yg-filter").getBoundingClientRect();
         return {
@@ -43,19 +40,19 @@ const assert = require("node:assert/strict");
       );
       if (width >= 768) {
         const layout = page.locator(".workflow-body .yg-sidebar-layout");
-        const compact = (await layout.getAttribute("data-compact")) === "true";
+        const narrow = (await layout.getAttribute("data-narrow")) === "true";
         const panelLocator = layout.locator(":scope > .yg-sidebar-panel");
         assert.equal(
           await panelLocator.count(),
-          compact ? 0 : 1,
-          "sidebar panel follows its container's compact state",
+          narrow ? 0 : 1,
+          "sidebar panel follows its container's narrow state",
         );
-        const panel = compact ? null : await panelLocator.boundingBox();
+        const panel = narrow ? null : await panelLocator.boundingBox();
         const box = await detail.boundingBox();
         assert(box);
         if (panel) {
           const inset = await page
-            .locator(".workflow-body .yg-sidebar-main")
+            .locator(".workflow-body .workflow-content")
             .evaluate((node) => parseFloat(getComputedStyle(node).paddingInlineStart));
           assert(inset >= 24, "the expanded sidebar needs a valid content inset");
           assert(

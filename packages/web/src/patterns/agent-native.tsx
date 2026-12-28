@@ -10,6 +10,7 @@ import {
   type KineticGlyphTone,
   type KineticGlyphVariant,
 } from "../controls/kinetic-glyph.js";
+import { PressTarget } from "../controls/press-target.js";
 import { formatNumber } from "../foundation/format.js";
 import { cx, Icon, Stack } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
@@ -72,14 +73,14 @@ export function ProvenanceBadge({
 
   if (onInspect) {
     return (
-      <button
+      <PressTarget
         type="button"
         className={cx("yg-provenance-badge yg-provenance-interactive", className)}
         data-status={status}
         onClick={onInspect}
       >
         {content}
-      </button>
+      </PressTarget>
     );
   }
 
@@ -108,6 +109,7 @@ export interface FleetRunSummary {
 }
 
 export interface FleetStripProps {
+  placement?: "standalone" | "toolbar";
   label?: string;
   runs: readonly FleetRunSummary[];
   budgetBreached?: boolean;
@@ -160,6 +162,7 @@ function summarizeFleet(runs: readonly FleetRunSummary[], budgetBreached: boolea
 }
 
 export function FleetStrip({
+  placement = "standalone",
   label = "Fleet",
   runs,
   budgetBreached = false,
@@ -191,6 +194,7 @@ export function FleetStrip({
     <SDKPopover open={open} defaultOpen={defaultOpen} onOpenChange={(next) => onOpenChange?.(next)}>
       <PopoverTrigger
         className={cx("yg-fleet-strip-trigger", className)}
+        data-placement={placement}
         data-tone={stats.tone !== "neutral" ? stats.tone : undefined}
         aria-label={`${label}: ${stats.headline}`}
       >
@@ -231,7 +235,7 @@ export function FleetStrip({
       >
         {({ open }) => (
           <InkArrival active={open}>
-            <Stack gap={12}>
+            <Stack>
               {cultures.length > 0 && (
                 <FreeCultureTray
                   label={`${label} living cultures`}
@@ -245,7 +249,7 @@ export function FleetStrip({
               <ul className="yg-fleet-run-list" aria-label={`${label} runs`}>
                 {visibleRuns.map((run) => (
                   <li key={run.id}>
-                    <button
+                    <PressTarget
                       type="button"
                       className="yg-fleet-run-item"
                       aria-current={run.id === selectedRunId ? "true" : undefined}
@@ -257,7 +261,7 @@ export function FleetStrip({
                         {run.elapsed && <span className="yg-meta">{run.elapsed}</span>}
                       </span>
                       <span className="yg-fleet-run-summary">{run.summary}</span>
-                    </button>
+                    </PressTarget>
                   </li>
                 ))}
               </ul>
@@ -297,9 +301,9 @@ function isTokenCount(tokens: number | undefined): tokens is number {
   return tokens !== undefined && Number.isSafeInteger(tokens) && tokens >= 0;
 }
 
-function formatTokenWeight(tokens: number, compact = true): string {
+function formatTokenWeight(tokens: number, abbreviate = true): string {
   if (!isTokenCount(tokens)) return "—";
-  if (compact && tokens >= 1000 && tokens % 100 === 0) return `${(tokens / 1000).toFixed(1)}k`;
+  if (abbreviate && tokens >= 1000 && tokens % 100 === 0) return `${(tokens / 1000).toFixed(1)}k`;
   return formatNumber(tokens, { locale: "en-US" });
 }
 
@@ -316,11 +320,11 @@ function summarizeScopeWeight(items: readonly ContextScopeItem[], maxTokens?: nu
   const partial = items.length > 0 && missingCount > 0;
   const hasLimit = isTokenCount(maxTokens);
   const overBudget = hasLimit && knownTokens > maxTokens;
-  const compact = !hasLimit || (knownTokens % 100 === 0 && maxTokens % 100 === 0);
-  const budgetTail = hasLimit ? ` / ${formatTokenWeight(maxTokens, compact)} tok` : " tok";
+  const abbreviate = !hasLimit || (knownTokens % 100 === 0 && maxTokens % 100 === 0);
+  const budgetTail = hasLimit ? ` / ${formatTokenWeight(maxTokens, abbreviate)} tok` : " tok";
   let text: string | null = null;
   if (knownCount > 0) {
-    const weight = formatTokenWeight(knownTokens, compact);
+    const weight = formatTokenWeight(knownTokens, abbreviate);
     text = partial ? `${weight}+${budgetTail} · partial` : `${weight}${budgetTail}`;
   } else if (items.length > 0 && hasLimit) {
     text = `Weight unavailable${budgetTail}`;
@@ -362,7 +366,7 @@ export function ContextScopeBar({
             data-kind={item.kind}
           >
             {onInspect ? (
-              <button
+              <PressTarget
                 type="button"
                 className="yg-context-scope-trigger"
                 onClick={() => onInspect(item.id)}
@@ -372,7 +376,7 @@ export function ContextScopeBar({
                   <span className="yg-context-scope-tok">{formatTokenWeight(item.tokens)}</span>
                 )}
                 {item.stale && <span className="yg-context-scope-stale">Stale</span>}
-              </button>
+              </PressTarget>
             ) : (
               <span className="yg-context-scope-static">
                 <span className="yg-context-scope-name">{item.label}</span>
@@ -385,7 +389,6 @@ export function ContextScopeBar({
             {onRemove && item.removable !== false && (
               <IconButton
                 icon="close"
-                size="compact"
                 emphasis="quiet"
                 label={`Remove ${item.label}`}
                 className="yg-context-scope-remove"
@@ -396,7 +399,7 @@ export function ContextScopeBar({
         ))}
         {onAdd && (
           <li>
-            <Button emphasis="quiet" size="compact" onClick={onAdd}>
+            <Button emphasis="quiet" onClick={onAdd}>
               <Icon name="plus" size={14} />
               Add scope
             </Button>

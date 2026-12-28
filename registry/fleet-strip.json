@@ -3,7 +3,7 @@
   "name": "fleet-strip",
   "type": "registry:ui",
   "title": "FleetStrip",
-  "description": "Supervise an active fleet quietly and escalate only on waiting, blocked, or budget breaches.",
+  "description": "Find the run that needs attention without leaving the current task.",
   "files": [
     {
       "path": "ui/fleet-strip.tsx",

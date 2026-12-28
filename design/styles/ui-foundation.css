@@ -1,0 +1,359 @@
+@font-face {
+  font-family: "Rethink Sans";
+  src: url("../assets/fonts/rethink-sans/rethink-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Rethink Sans";
+  src: url("../assets/fonts/rethink-sans/rethink-sans-italic.woff2")
+    format("woff2");
+  font-style: italic;
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+@layer components.yg-base {
+  /* Layouts and portalled controls reserve the same space, including enlarged text. */
+  :root, .yg-root {
+    --yg-control-height: max(var(--yg-control-regular),
+      calc(var(--yg-type-action-line) + 2 * var(--boa-space-4)));
+  }
+  .yg-root {
+    --yg-surface-edge: var(--yg-border-subtle);
+    --yg-optical-square: polygon(0 0,100% 0,100% 0,100% 0,100% 100%,100% 100%,100% 100%,0 100%,0 100%,0 100%,0 0,0 0);
+    --yg-optical-cross: polygon(37.5% 0,62.5% 0,62.5% 37.5%,100% 37.5%,100% 62.5%,62.5% 62.5%,62.5% 100%,37.5% 100%,37.5% 62.5%,0 62.5%,0 37.5%,37.5% 37.5%);
+    --yg-active-edge: var(--yg-border-strong);
+    --yg-keyboard-focus: 0 0 0 1px var(--yg-z-ground), 0 0 0 2px var(--yg-border-strong);
+    /* A selected value stays on its surface. Reserve inverse fills for actions. */
+    --yg-selection-surface: color-mix(in srgb, var(--yg-text) 9%, transparent);
+    /* Neutral command faces share one scale. Keep full ink for text and focus. */
+    --yg-control-fill: light-dark(
+      color-mix(in srgb, var(--yg-inverse) 85%, var(--yg-canvas)),
+      color-mix(in srgb, var(--yg-inverse) 90%, var(--yg-canvas))
+    );
+    --yg-control-hover: light-dark(
+      color-mix(in srgb, var(--yg-inverse-hover) 85%, var(--yg-canvas)),
+      color-mix(in srgb, var(--yg-inverse-hover) 90%, var(--yg-canvas))
+    );
+    --yg-control-press: light-dark(
+      color-mix(in srgb, var(--yg-inverse-press) 85%, var(--yg-canvas)),
+      color-mix(in srgb, var(--yg-inverse-press) 90%, var(--yg-canvas))
+    );
+    color-scheme: light dark;
+    color: var(--yg-text);
+    background: var(--yg-canvas);
+    font: var(--yg-font-body);
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: var(--yg-tracking-body);
+    text-align: start;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  /* Keep 1rem anchored to the browser root font size when .yg-root is placed on <html>. */
+  :root.yg-root {
+    font-size: 100%;
+  }
+  :root.yg-root > body {
+    font: var(--yg-font-body);
+    letter-spacing: var(--yg-tracking-body);
+  }
+  .yg-root[data-appearance="light"] {
+    color-scheme: light;
+  }
+  .yg-root[data-appearance="dark"] {
+    color-scheme: dark;
+  }
+  .yg-root,
+  .yg-root :where(*, ::before, ::after) {
+    box-sizing: border-box;
+  }
+  :where(.yg-root) :where(button, input, select, textarea) {
+    font: inherit;
+    color: inherit;
+  }
+  .yg-root :where(button, summary, select) {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .yg-root :where(:disabled, [aria-disabled="true"]) {
+    cursor: default;
+  }
+  .yg-root :where(:focus-visible) {
+    outline: none;
+    box-shadow: var(--yg-keyboard-focus);
+  }
+  @media (forced-colors: active) {
+    .yg-root :where(:focus-visible) {
+      outline: var(--boa-stroke-focus) solid CanvasText;
+      outline-offset: 2px;
+      box-shadow: none;
+    }
+  }
+  .yg-root [hidden] {
+    display: none !important;
+  }
+
+  .yg-heading {
+    margin: 0;
+    font: var(--yg-font-heading);
+    letter-spacing: var(--yg-tracking-heading);
+    text-wrap: balance;
+  }
+  h1.yg-heading,
+  .yg-heading[data-level="1"] {
+    font-size: 1.5rem;
+    line-height: 1.875rem;
+  }
+  h2.yg-heading,
+  .yg-heading[data-level="2"] {
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+  }
+  h3.yg-heading,
+  .yg-heading[data-level="3"] {
+    font-size: 1rem;
+    line-height: 1.375rem;
+  }
+  h4.yg-heading,
+  .yg-heading[data-level="4"] {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+  h5.yg-heading,
+  .yg-heading[data-level="5"] {
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+  h6.yg-heading,
+  .yg-heading[data-level="6"] {
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+  /* A heading keeps its document level when its typographic role changes. */
+  .yg-heading[data-type="display"] {
+    font-size: clamp(3rem, 5.8vi, 4.75rem);
+    font-weight: var(--boa-role-weight-heading);
+    line-height: .98;
+    letter-spacing: -.045em;
+  }
+  .yg-heading[data-type="value"] { font: var(--yg-font-value); letter-spacing: var(--yg-tracking-value); font-variant-numeric: tabular-nums; }
+  .yg-text[data-type="card"],
+  .yg-heading[data-type="card"] {
+    font: var(--yg-font-card-title);
+    letter-spacing: var(--yg-tracking-card-title);
+  }
+  .yg-heading[data-type="label"] { font: var(--yg-font-heading); letter-spacing: var(--yg-tracking-heading); }
+  .yg-text {
+    font: var(--yg-font-body);
+    letter-spacing: var(--yg-tracking-body);
+  }
+  .yg-help,
+  .yg-text[data-type="help"],
+  .yg-error {
+    display: block;
+    margin: 0;
+    font: var(--yg-font-help);
+    letter-spacing: var(--yg-tracking-help);
+    color: var(--yg-muted);
+  }
+  .yg-meta,
+  .yg-text[data-type="meta"] {
+    font: var(--yg-font-meta);
+    letter-spacing: var(--yg-tracking-meta);
+    color: var(--yg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .yg-cap,
+  .yg-text[data-type="cap"] {
+    font: var(--yg-font-cap);
+    letter-spacing: var(--yg-tracking-cap);
+    text-transform: uppercase;
+    color: var(--yg-muted);
+  }
+  .yg-error {
+    color: var(--yg-danger);
+  }
+  .yg-label {
+    display: block;
+    font: var(--yg-font-label);
+    letter-spacing: var(--yg-tracking-label);
+    color: var(--yg-muted);
+  }
+
+  /* A layout owns its gap. A caller override stops at the next layout. */
+  .yg-stack {
+    --yg-gap: var(--yg-gap-peer);
+    display: flex;
+    flex-direction: column;
+    gap: var(--yg-gap);
+    min-width: 0;
+  }
+  :where(.yg-stack, .yg-inline, .yg-grid) > * {
+    min-inline-size: 0;
+  }
+  /* Multiple controls can be placed directly on a surface. Keep ordinary
+     prose in flow and leave explicit layout classes in charge. */
+  :where(.yg-card-body, .yg-surface):where(:has(> :nth-child(2)):has(> :is(.yg-field, .yg-field-group, .yg-form-row, .yg-stack, .yg-grid, .yg-inline))) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--yg-gap-peer);
+  }
+  :where(.yg-card-body, .yg-surface):where(:has(> .yg-button + .yg-button):not(:has(> :not(.yg-button)))) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--yg-gap-peer);
+  }
+  .yg-stack > :is(.yg-button, .yg-badge, .yg-segment, .yg-status) {
+    align-self: flex-start;
+  }
+  .yg-stack[data-align="stretch"] {
+    align-items: stretch;
+  }
+  .yg-stack[data-align="stretch"] > * {
+    align-self: stretch;
+  }
+  .yg-stack[data-align="start"] {
+    align-items: flex-start;
+  }
+  .yg-stack[data-align="center"] {
+    align-items: center;
+  }
+  .yg-stack[data-align="end"] {
+    align-items: flex-end;
+  }
+
+  .yg-grid,
+  .yg-field {
+    display: grid;
+    min-width: 0;
+    align-content: start;
+  }
+  .yg-inline,
+  .yg-bottom-action,
+  .yg-modal-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    --yg-gap: var(--yg-gap-peer);
+    gap: var(--yg-gap);
+    min-width: 0;
+  }
+  .yg-inline[data-align="start"] { align-items: flex-start; }
+  .yg-inline[data-align="center"] { align-items: center; }
+  .yg-inline[data-align="end"] { align-items: flex-end; }
+  .yg-inline[data-align="baseline"] { align-items: baseline; }
+  .yg-inline[data-align="stretch"] { align-items: stretch; }
+  .yg-inline[data-justify="start"] { justify-content: flex-start; }
+  .yg-inline[data-justify="center"] { justify-content: center; }
+  .yg-inline[data-justify="end"] { justify-content: flex-end; }
+  .yg-inline[data-justify="between"] { justify-content: space-between; }
+  .yg-inline[data-wrap="false"] { flex-wrap: nowrap; }
+
+  .yg-grid {
+    --yg-gap: var(--yg-gap-panel);
+    gap: var(--yg-gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  }
+
+  /* A painted surface starts a fresh editing context. Transparent groups inherit it. */
+  .yg-root,
+  .yg-surface:not([data-variant="outlined"]),
+  .yg-card:is([data-variant="subtle"], [data-variant="outlined"]) {
+    --yg-local-edit: var(--yg-edit-surface);
+  }
+  .yg-surface {
+    padding: var(--yg-inset-regular);
+    border-radius: var(--yg-radius-card);
+    background: var(--yg-z-raised);
+    border: var(--yg-card-border-width) solid var(--yg-border-chrome);
+    box-shadow: none;
+    min-width: 0;
+  }
+  .yg-surface[data-variant="groove"] {
+    background: var(--yg-z-groove);
+    box-shadow: var(--yg-optical-recess);
+  }
+  .yg-surface[data-variant="recessed"] {
+    background: var(--yg-z-recessed);
+    box-shadow: var(--yg-optical-recess);
+  }
+  .yg-surface[data-variant="ground"] {
+    background: var(--yg-z-ground);
+    --yg-local-edit: var(--yg-z-thumb);
+  }
+  .yg-surface[data-variant="canvas"] {
+    background: var(--yg-canvas);
+  }
+  .yg-surface[data-variant="raised"],
+  .yg-surface[data-variant="surface"] {
+    background: var(--yg-z-raised);
+  }
+  .yg-surface[data-variant="thumb"] {
+    background: var(--yg-z-thumb);
+    box-shadow: var(--yg-optical-thumb);
+  }
+  .yg-surface[data-variant="outlined"] {
+    background: transparent;
+    border: 1px solid var(--yg-border-chrome);
+  }
+
+  .yg-divider {
+    border: 0;
+    height: var(--boa-stroke-rule);
+    width: 100%;
+    background: var(--yg-border-subtle);
+    margin: 0;
+    flex: none;
+  }
+  .yg-divider[data-orientation="vertical"] {
+    width: var(--boa-stroke-rule);
+    height: auto;
+    align-self: stretch;
+    min-block-size: var(--boa-space-16);
+  }
+
+  .yg-scroll {
+    overflow: auto;
+    overscroll-behavior: contain;
+    max-block-size: 15rem;
+    scrollbar-width: thin;
+  }
+  .yg-icon {
+    inline-size: var(--yg-glyph);
+    block-size: var(--yg-glyph);
+    flex: none;
+    vertical-align: middle;
+  }
+}
+
+@layer components.yg {
+  /* Semantic tone custom properties */
+  .yg-root [data-tone="brand"] {
+    --yg-tone-fg: var(--yg-brand-ink);
+    --yg-tone-bg: var(--yg-brand-soft);
+    --yg-tone-border: var(--yg-brand-border);
+  }
+  .yg-root [data-tone="success"] {
+    --yg-tone-fg: var(--yg-success);
+    --yg-tone-bg: var(--yg-success-soft);
+    --yg-tone-border: var(--yg-success-border);
+  }
+  .yg-root [data-tone="warning"] {
+    --yg-tone-fg: var(--yg-warning);
+    --yg-tone-bg: var(--yg-warning-soft);
+    --yg-tone-border: var(--yg-warning-border);
+  }
+  .yg-root [data-tone="danger"] {
+    --yg-tone-fg: var(--yg-danger);
+    --yg-tone-bg: var(--yg-danger-soft);
+    --yg-tone-border: var(--yg-danger-border);
+  }
+  .yg-root [data-tone="accent"] {
+    --yg-tone-fg: var(--yg-accent);
+    --yg-tone-bg: var(--yg-accent-soft);
+    --yg-tone-border: var(--yg-accent-border);
+  }
+}

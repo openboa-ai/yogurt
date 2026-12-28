@@ -73,7 +73,7 @@ function ProjectSourcesPanel({
     matches(search, row.title, resourceLabels[row.kind], row.detail),
   );
   return (
-    <Stack gap={12}>
+    <Stack>
       {project.sources.length > 0 && (
         <FilterBar
           label="Find a project source"
@@ -133,12 +133,12 @@ function ProjectView({
   const { visibleTab, pass, setTab } = useProjectPanel(project.id, renderWork ? "work" : "sources");
   const current = selection?.projectId === project.id ? selection : undefined;
   const addSource = onAddSource && (
-    <Button emphasis="soft" size="compact" onClick={() => onAddSource(project.id)}>
+    <Button emphasis="soft" onClick={() => onAddSource(project.id)}>
       Add source
     </Button>
   );
   const editInstructions = onEditInstructions && (
-    <Button emphasis="soft" size="compact" onClick={() => onEditInstructions(project.id)}>
+    <Button emphasis="soft" onClick={() => onEditInstructions(project.id)}>
       Edit instructions
     </Button>
   );
@@ -159,7 +159,7 @@ function ProjectView({
   );
 
   return (
-    <Stack gap={16} className="yg-project-view">
+    <Stack gap={12} className="yg-project-view">
       <header className="yg-project-header">
         <div className="yg-project-identity">
           {project.mark && <ProjectMark project={project.mark} label="" />}
@@ -177,7 +177,7 @@ function ProjectView({
           </div>
         </div>
         {onShare && (
-          <Button emphasis="quiet" size="compact" onClick={() => onShare(project.id)}>
+          <Button emphasis="quiet" onClick={() => onShare(project.id)}>
             Share
           </Button>
         )}
@@ -198,7 +198,7 @@ function ProjectView({
             id: "instructions",
             label: "Instructions",
             panel: project.instructions ? (
-              <Stack gap={12}>
+              <Stack>
                 <Text className="yg-project-instructions">{project.instructions}</Text>
                 {editInstructions && <div>{editInstructions}</div>}
               </Stack>
@@ -233,14 +233,13 @@ export function ProjectWorkspace({
         navigation={
           <>
             <SidebarHeader>
-              <Stack gap={8}>
+              <Stack>
                 <Heading level={4}>Projects</Heading>
                 {projects.length > 0 && (
                   <SearchField
                     label="Find a project"
                     placeholder="Find a project"
                     hiddenLabel
-                    size="compact"
                     value={query}
                     onValueChange={setQuery}
                   />
@@ -263,7 +262,7 @@ export function ProjectWorkspace({
             </SidebarContent>
             {onCreateProject && (
               <SidebarFooter>
-                <Button emphasis="quiet" size="compact" onClick={onCreateProject}>
+                <Button emphasis="quiet" onClick={onCreateProject}>
                   New project
                 </Button>
               </SidebarFooter>
@@ -271,7 +270,7 @@ export function ProjectWorkspace({
           </>
         }
       >
-        <Stack gap={12} className="yg-project-main">
+        <Stack className="yg-project-main">
           <div>
             <SidebarTrigger label="Projects" showLabel />
           </div>

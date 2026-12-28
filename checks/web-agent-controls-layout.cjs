@@ -1,6 +1,5 @@
+const { openExample } = require("./lib/guide.cjs");
 const { chromium } = require("playwright-core");
-const { pathToFileURL } = require("node:url");
-const { join } = require("node:path");
 const assert = require("node:assert/strict");
 
 (async () => {
@@ -9,12 +8,7 @@ const assert = require("node:assert/strict");
     for (const width of [320, 390, 768, 1440]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       for (const id of ["agent-avatar"]) {
-        await page.goto(
-          pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href +
-            "#" +
-            id,
-        );
-        const specimen = page.locator(`.specimen[data-component="${id}"]`);
+        const specimen = await openExample(page, id);
         const tools = specimen.locator(".agent-motion-tools");
         const select = tools.getByRole("combobox", { name: "Agent state" });
         const play = tools.getByRole("button", { name: "Play sequence", exact: true });
@@ -69,17 +63,12 @@ const assert = require("node:assert/strict");
         assert.match(await select.innerText(), /Ready/);
       }
       for (const id of ["agent-sidebar", "project-sidebar"]) {
-        await page.goto(
-          pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href +
-            "#" +
-            id,
-        );
-        const specimen = page.locator(`.specimen[data-component="${id}"]`);
+        const specimen = await openExample(page, id);
         await specimen.waitFor();
-        assert.equal(await specimen.getAttribute("data-layout"), "wide");
+        assert.equal(await specimen.getAttribute("data-layout"), "full");
         const widths = await specimen.evaluate((element) => ({
           specimen: element.clientWidth,
-          inner: element.querySelector(".specimen-inner").getBoundingClientRect().width,
+          inner: element.querySelector(".yg-causal-shutter-content").getBoundingClientRect().width,
           padding:
             parseFloat(getComputedStyle(element).paddingLeft) +
             parseFloat(getComputedStyle(element).paddingRight),

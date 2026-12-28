@@ -102,30 +102,27 @@ export function ArtifactLibrary({
   return (
     <Card
       title={title}
-      density="regular"
       className="yg-artifact-library"
       headerAction={
         onAdd && (
-          <Button size="compact" emphasis="filled" tone="brand" onClick={onAdd}>
+          <Button emphasis="filled" tone="brand" onClick={onAdd}>
             Add source
           </Button>
         )
       }
     >
-      <Stack gap={12}>
+      <Stack>
         <FormRow className="yg-artifact-filter" align="center">
           <SearchField
             label="Search library"
             placeholder="Search library"
             hiddenLabel
-            size="compact"
             value={query}
             onValueChange={setQuery}
           />
           <Select
             label="Type"
             hiddenLabel
-            size="compact"
             value={type}
             options={categories}
             onValueChange={setType}
@@ -137,12 +134,12 @@ export function ArtifactLibrary({
           ) : !artifacts.length ? (
             <EmptyResult empty="No artifacts yet" />
           ) : (
-            <Stack gap={8}>
+            <Stack>
               <Text variant="help" role="status">
                 No matching artifacts.
               </Text>
               <div>
-                <Button emphasis="soft" size="compact" onClick={reset}>
+                <Button emphasis="soft" onClick={reset}>
                   Show all types
                 </Button>
               </div>
@@ -163,7 +160,7 @@ export function ArtifactLibrary({
             </ul>
             {selected && (
               <section className="yg-artifact-preview" aria-label={`${selected.name} preview`}>
-                <Stack gap={10}>
+                <Stack>
                   <CausalShutter triggerKey={selected.id}>
                     <header className="yg-artifact-preview-head">
                       <Heading level={3}>{selected.name}</Heading>

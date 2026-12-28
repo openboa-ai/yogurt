@@ -2,6 +2,7 @@
 @layer theme.yg, components.ui-sdk, components.yg-base, components.yg, components.yg-patterns, utilities.yg;
 @import "./tokens.css";
 @import "./ui-tokens.css";
+@import "./ui-foundation.css";
 @import "./ui-core.css";
 @import "./ui-core-feedback.css";
 @import "./ui-catalog-parts.css";

@@ -2,7 +2,7 @@
 
 This directory owns the editable artwork and redistributable files used by products and the guide.
 
-- [Company signature](logo/openboa-lockup.svg) pairs the Upright 9 symbol with the outlined Rethink Sans 760 wordmark. See the [logo rules](https://yogurt.openboa.ai/#logo) and [weight study](../../examples/signature/index.html).
+- [Company signature](logo/openboa-lockup.svg) pairs the Upright 9 symbol with the outlined Rethink Sans 760 wordmark. See the [logo rules](https://yogurt.openboa.ai/#logo) and [signature proportions](https://yogurt.openboa.ai/#wordmark-study).
 - [Project marks](projects/emoji.json) take their colors from the same palette. Change the paths or token names in this file and run `node scripts/brand/export-emoji.mjs` to update the SVGs. Chat PNGs use a transparent 128 × 128 canvas.
 - [Animated project marks](projects/yogurt-sweep.svg) use the same faces and optical sweep as `ProjectMark`. Run `node scripts/brand/export-project-motion.mjs` to regenerate them or add `--check` to verify the exports. In a README, pair each `<name>-sweep.svg` with the static `<name>.svg` for reduced motion, as in the [Yogurt README](../../README.md).
 - [Agent artwork](agents/) includes silhouettes and motion source. The [asset library](https://yogurt.openboa.ai/library) displays the editable resources.

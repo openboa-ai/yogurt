@@ -5,10 +5,10 @@ Use [SidebarLayout](https://yogurt.openboa.ai/components/sidebar-layout) for the
 | Part | What the product supplies |
 | --- | --- |
 | Layout and trigger | A label, panel edge, width and optional controlled collapse. Set `collapse` to `rail`, `hide` or `none`. |
-| Header | A workspace mark, switcher, search field or primary action. Supply `compact` for the header shown in the icon rail. |
+| Header | A workspace mark, switcher, search field or primary action. Supply `rail` for the header shown in the icon rail. |
 | Content and groups | A scrollable navigation region, optional group titles and independent actions. |
 | Items and submenus | Links or selections, active state, icons, counts, any secondary action and nested destinations. |
-| Footer | Account controls, project context or settings. Supply its own compact presentation when needed. |
+| Footer | Account controls, project context or settings. Supply its own `rail` content when needed. |
 
 ```tsx
 import {

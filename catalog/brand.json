@@ -35,7 +35,7 @@
     {
       "id": "color",
       "title": "Hold the 97/3 matte signal line",
-      "body": "Bind every surface to glare-free matte grey-white (#ECECE9) and matte charcoal (#1A1A18) neutrals with zero pure #FFFFFF or #000000. Reserve unified Matte Orange (#E27D31) with Matte Charcoal ink (#1A1A18) for one commitment action per decision zone, keep all chromatic surface fills (including Matte Kiln Red #C24740 danger, Matte Botanical Sage #537957 success, and Matte Signal Ochre #C69A48 warning) identical across Day and Night, and keep focus rings and all borders strictly achromatic."
+      "body": "Use the canvas role for the page, window and drawing background. Keep depth steps local to controls. Reserve unified Matte Orange (#E27D31) with Matte Charcoal ink (#1A1A18) for one commitment action per decision zone, keep all chromatic surface fills (including Matte Kiln Red #C24740 danger, Matte Botanical Sage #537957 success, and Matte Signal Ochre #C69A48 warning) identical across Day and Night, and keep focus rings and all borders strictly achromatic."
     },
     {
       "id": "layout",

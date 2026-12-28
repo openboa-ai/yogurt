@@ -3,7 +3,7 @@
   "name": "causal-shutter",
   "type": "registry:ui",
   "title": "CausalShutter",
-  "description": "Directional optical glyph shutter and 4x4 Matte Mandarin Bayer commitment sweep with zero idle motion.",
+  "description": "Reveal a changed value at its original position.",
   "files": [
     {
       "path": "ui/causal-shutter.tsx",

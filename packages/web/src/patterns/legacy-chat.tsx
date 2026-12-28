@@ -1,5 +1,6 @@
 "use client";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { PressTarget } from "../controls/press-target.js";
 import { Inline } from "../foundation/foundation.js";
 import { words } from "../foundation/words.js";
 
@@ -26,7 +27,7 @@ export function Message({
 }) {
   return (
     <article className="yg-message" data-variant={variant}>
-      <Inline gap={8}>
+      <Inline>
         {avatar}
         <strong>{speaker}</strong>
         {time && (
@@ -55,9 +56,9 @@ export function ReadingAnchor({
   children?: ReactNode;
 }) {
   return (
-    <button type="button" className="yg-reading-anchor" onClick={onClick}>
+    <PressTarget type="button" className="yg-reading-anchor" onClick={onClick}>
       {children}
-    </button>
+    </PressTarget>
   );
 }
 

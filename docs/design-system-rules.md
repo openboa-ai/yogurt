@@ -80,7 +80,7 @@ Try the cases that exercise the task. Vary size, language and input method. Carr
 | Decision | What to keep | How to spot a failure or justify a difference |
 | --- | --- | --- |
 | Comparing rows | Align the trailing edges of comparable values. Reserve space for a selection mark. | Select a row, change 9 to 10 and extend its name. The value column and next target should stay put. Opening detail can change the layout. |
-| Using controls together | Align fields, selects, buttons and icon buttons in one task row at the same baseline and height. Match usable targets for the input method. | Check the visible surfaces and hit areas separately with pointer and touch. Wrap in task order before shrinking a target. |
+| Using controls together | Align fields, selects, buttons and icon buttons in one task row at the same baseline and height. Keep the same targets across input methods. | Check the visible surfaces and hit areas separately with pointer and touch. Wrap in task order before shrinking a target. |
 | Changing a mark | Preserve the solid colors and geometric silhouette. Sweep only the changing shape. Keep the name and description immediately readable, even when they change. | Reverse halfway and continue from the visible boundary. Reject a jump, an extra orange flash or overlapping panel and mark sweeps. Keep orange that belongs to the mark or a real signal. A group can move when the group itself changes. |
 | Saving | Respond to the press immediately. Claim success only for the confirmed operation, record and revision. | Delay, reject and reorder replies. Local draft confirmation covers only that draft. Preserve edits on failure. If the result is unknown, give a way to check before retrying. |
 | Continuing an edit | Keep the record, draft, caret or selection, focus and reading position together. | Narrow a panel into a sheet and widen it again. Resume typing in the same place. On dismissal return focus to the opener or a logical successor. Respect an explicit discard or record change. |
@@ -114,6 +114,8 @@ This rule starts inside Yogurt. The guide, Studio, templates and examples are co
 | What changes | Where to change it |
 | --- | --- |
 | A shared color, type, spacing, shape or motion value | Edit the palette and primitives in `design/tokens/brand.json` or the component roles in `design/tokens/ui.json`. Run `npm run tokens` to generate the CSS outputs. |
+| Shared page, typography, focus, layout and surface behavior | Start with `design/styles/ui-foundation.css`. Use `--yg-group-surface` for one object and `--yg-edit-surface` for editing on the page. A group resolves its local editing fill for the controls inside. |
+| How to align a row | Actions, input fields and selection triggers use `control.regular` from `design/tokens/brand.json`. The 28 px minimum includes the full interactive area. Do not extend a control into its parent gap. Wrap the row when space runs out. |
 | How a control looks, responds or moves in any state | Edit React in `packages/web/src` and its shared stylesheet in `design/styles`. Vite, Next.js and the desktop WebView use the same React export. The component ID and guidance live in `catalog/components.json`. |
 | Which words or marks carry a shared meaning | Use the vocabulary and artwork sources listed in `catalog/brand.json`. A product supplies its object names, actual outcomes and recovery actions. |
 | How shared controls work together | Edit the reusable composition in `packages/recipes` when it is shared. A screen supplies its own content, layout, state and callbacks. |
@@ -125,6 +127,25 @@ When two controls accept the same input and return the same result, give the int
 Verify a shared fix at its public entry in a consumer and exercise the same interaction in the affected example. Record which renderer and state were exercised. A guide-only check covers that guide.
 
 The Vite development guide watches the token sources. `npm run check:tokens` compares the generated styles with the source without writing files. `node --test checks/design-sources.mjs` changes a token in a disposable copy and checks the guide’s component imports. Keep a regression check with the layer that owns the decision.
+
+### How a value reaches a screen
+
+A control combines two inputs. Tokens describe appearance. The headless primitive owns interaction. A composition uses the result through the public API.
+
+| Owner | Decision | Example |
+| --- | --- | --- |
+| Token source | The shared scale and the relationship it describes | One `gap-peer` value spaces siblings in either direction. Deprecated names resolve to that value and cannot override it independently. |
+| Headless behavior | Focus, navigation, form participation, disabled behavior and accessible state | Select owns its highlighted item and committed value. The trigger and popup share a controller. Keep its refs, event handlers and ARIA attributes on the actual interactive element. |
+| Yogurt component | The visible state, hit area, label, feedback and supported variants | Select renders a check for the saved value and highlights a different candidate. Button and custom press targets share the press path. A regular field and action have the same target and visible height. |
+| Layout and composition | Relationships, task data, ordering and available space | FormRow wraps the email field, role selector and invitation action. ProjectAccess owns the pending invitation and reports errors. The product supplies the operation. |
+
+In [ProjectAccess](../packages/recipes/project-access/web.tsx), follow `FormRow` into [forms](https://github.com/openboa-ai/yogurt/blob/main/packages/web/src/controls/forms.tsx), [Select](https://github.com/openboa-ai/yogurt/blob/main/packages/web/src/controls/choice-controls.tsx) and [Button](https://github.com/openboa-ai/yogurt/blob/main/packages/web/src/controls/actions.tsx). Moving to an option must leave the saved role intact. Escape cancels navigation. Committing a new role updates the form. Only the submit action invites someone. Test each boundary separately, including a narrow host and a failed invitation.
+
+Use a public control directly for the same interaction. Inside the SDK, a graph node or a row may need a different shape while sharing button behavior. Use the internal press target in that case. A form action uses Button. Keep a single focusable element per action. A screen may constrain the available column or reorder independent groups. Leave control padding, state colors, focus and selection marks with the control.
+
+Choose the smallest owner that can fix every occurrence. Two adjacent fields need a parent gap. A control that clips enlarged text needs a change to its shared minimum size. Introduce a token only when existing roles cannot express the relationship and the new value needs to vary independently. Changing a component name or turning a row into a column should require no token changes.
+
+Check the [dependency rules](https://github.com/openboa-ai/yogurt/blob/main/checks/architecture.mjs) and [rendered layout](https://github.com/openboa-ai/yogurt/blob/main/checks/lib/component-reflow.cjs). The dependency checks cover direct JSX and imports. They cannot decide whether a custom gesture has the right meaning. Confirm that by exercising the public component inside the real composition.
 
 ## Required reuse
 
@@ -143,7 +164,7 @@ Use the [type roles](#typography) for copy, fields, labels, actions and values. 
 
 ## Choosing and combining controls
 
-The installed component catalog stores each reviewed control's `guidance` with its stable ID. It identifies an appropriate use, companion controls, an unsuitable use and states to check. The component guide presents the same guidance. Check IDs and public React imports against the project's pinned SDK. A [compatible Yogurt plugin](using-yogurt.md#set-up-an-agent) can look up both the guidance and the imports. The task pattern catalog describes complete workflows and their host-owned inputs.
+The installed component catalog stores each reviewed control's `guidance` with its stable ID. It records when to use it, companion controls, an unsuitable use, relevant states and one concrete `check` to repeat in a product. The component guide presents the same guidance. Check IDs and public React imports against the project's pinned SDK. A [compatible Yogurt plugin](using-yogurt.md#set-up-an-agent) can look up both the guidance and the imports. The task pattern catalog describes complete workflows and their host-owned inputs.
 
 Check the [selection index](component-composition.md) for choices that look alike. A missing entry or incomplete guidance is a gap to investigate. Verify renderer support on the actual target. The host decides what information and actions are available.
 
@@ -158,19 +179,19 @@ Design review checks the reuse decision and the screen. Run `yogurt check` again
 ## Lessons applied in Yogurt
 
 - **Keep the default entry aligned across gallery, installer and agent guidance.** When a control's canonical implementation changes (such as a multi-cell OTP input or a custom cross-engine Select), the catalog, installer and guide must point to that same public entry. Verify focus cues and keyboard behavior through the installed public control rather than a standalone demo. [Shared UI source verification](engineering/controls/component-library/verification.md#shared-ui-sources)
-- **Never copy literal token numbers or write hex/rgb fallbacks into templates or per-screen styles.** Inspect `design/styles/ui-tokens.css` and bind bare semantic roles (`var(--yg-...)` without hardcoded color fallbacks) so Light/Dark and `paper`/`mist` material updates propagate consistently across every browser and desktop WebView surface. In text-only consuming repositories, gitignore local `vendor/*.tgz` SDK archives and document `npm pack` instead of committing binary tarballs. [Shared UI source verification](engineering/controls/component-library/verification.md#shared-ui-sources)
+- **Never copy literal token numbers or write hex/rgb fallbacks into templates or per-screen styles.** Inspect `design/styles/ui-tokens.css` and bind bare semantic roles (`var(--yg-...)` without hardcoded color fallbacks) so light and dark appearance changes propagate consistently across every browser and desktop WebView surface. In text-only consuming repositories, gitignore local `vendor/*.tgz` SDK archives and document `npm pack` instead of committing binary tarballs. [Shared UI source verification](engineering/controls/component-library/verification.md#shared-ui-sources)
 - The sidebar examples share collapse, modal dismissal and focus behavior. The project chooses a directory, agent roster or another composition using the same shell. A fixed sidebar would require each app to work around its fields and menu structure. [Sidebar composition](sidebar.md)
 - A profile avatar and an agent silhouette convey different identities. The generic avatar's background covered the space around the agent's silhouette when they used the same style. Shared reuse must carry the same meaning as well as comparable geometry. [Workspace patterns](workspace-patterns.md)
 - Two projects can have a source with the same local ID. The common project view preserves project scope and leaves authorization and selection with the host. [Workspace verification](engineering/controls/component-library/verification.md)
 
 ## Interface geometry
 
-Apply *Flat Matte Atelier* through the [brand contract](../catalog/brand.json). The [palette and dimensions](../design/tokens/brand.json) define the available values. The [UI bindings](../design/tokens/ui.json) assign them to roles, including density and appearance overrides. Use those roles directly. Keep the [package and stylesheet choices](using-yogurt.md#multi-target-exports) separate from visual decisions.
+Apply *Flat Matte Atelier* through the [brand contract](../catalog/brand.json). The [palette and dimensions](../design/tokens/brand.json) define the available values. The [UI bindings](../design/tokens/ui.json) assign them to roles, including appearance overrides. Use those roles directly. Keep the [package and stylesheet choices](using-yogurt.md#multi-target-exports) separate from visual decisions.
 
 | Decision | Rule | Inspect in context |
 | --- | --- | --- |
-| Depth | Across neutral, paper and mist, recessed controls read darker than the ground. Raised controls read lighter. Use groove, recessed, ground, raised, thumb and overlay roles for their intended planes. | A thumb should remain distinct from its track in both appearances. Reserve shadows for floating layers. Keep static surfaces flat, without gradients, backdrop blur, pure white or pure black. |
-| Shape and density | Use the shared radius for the part. Reserve a fully rounded track for travel or a recognized pill role. Choose the control size for the task and input method independently of surrounding density. | Compare adjacent controls while a label changes. Check the usable area as well as the visible outline. [Control sizes](using-yogurt.md#control-sizes-and-action-shapes) |
+| Depth | Use `--yg-canvas` for the page. Inside controls, recessed parts read darker than the component ground. Raised controls read lighter. Use groove, recessed, ground, raised, thumb and overlay roles for their intended planes. | A thumb should remain distinct from its track in both appearances. Reserve shadows for floating layers. Keep static surfaces flat, without gradients, backdrop blur, pure white or pure black. |
+| Shape and spacing | Use the shared radius for the part. Reserve a fully rounded track for travel or a recognized pill role. Keep a shared control height and let the parent layout space the controls. | Compare adjacent controls while a label changes. Check the usable area as well as the visible outline. [Control sizes](using-yogurt.md#control-sizes-and-action-shapes) |
 | Attention | Follow the brand's 97/3 balance. Use neutral routine controls, focus rings and borders. Reserve Matte Orange for the brand or at most one focal commitment in a decision. | Keep semantic fills stable across Day and Night. Use the adaptive ink roles for text. Check the meaning of a signal with hue removed. |
 | Edges | Show state through a change of fill or a local mark. Keep a resting row, its last item and a selected card free of decorative rules. | Inspect borders, outlines and shadows at rest, on hover, after a pointer click and on keyboard focus. A focus indicator must remain visible in forced colors. |
 | State | Distinguish hover, press, selection, focus and disabled states. Use each control's disabled treatment. Avoid fading the entire control with an opacity override. | Check focus on top of selection and when contrast increases. A disabled item must remain legible without looking available. |
@@ -183,7 +204,7 @@ Measure WCAG AA contrast against the actual adjacent surface in each state, incl
 
 Set Latin interface text in Rethink Sans and Korean text in the metric-matched Yogurt CJK face. Keep Korean words together and allow long strings to wrap. Use JetBrains Mono for code, indices, identifiers and telemetry. Choose display and heading roles for titles, action for control labels, body for reading and help or metadata for supporting text. Use the assigned tracking and line heights and respect the 11 px type floor.
 
-Use `formatNumber`, `formatCurrencyParts` and `formatDelta` for numeric metrics. Use tabular figures and a typographic minus (`U+2212`). Keep values and units together at the [spacing and density](screen-composition.md#type-density-and-surfaces) the task requires.
+Use `formatNumber`, `formatCurrencyParts` and `formatDelta` for numeric metrics. Use tabular figures and a typographic minus (`U+2212`). Keep values and units together when the [surrounding group](screen-composition.md#type-spacing-and-surfaces) wraps.
 
 
 ## Engineering boundaries, proportionality, and exceptions

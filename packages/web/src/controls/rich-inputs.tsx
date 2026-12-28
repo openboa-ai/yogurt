@@ -19,6 +19,7 @@ import {
   FileInput as SDKFileInput,
 } from "@ui-sdk/react/file-input";
 import {
+  createTokenInputController,
   TokenInput as SDKTokenInput,
   type Token,
   TokenInputEditor,
@@ -26,7 +27,7 @@ import {
   TokenInputTokenRemove,
 } from "@ui-sdk/react/token-input";
 import { useId, useState } from "react";
-import { type ControlSize, cssVars, cx, Icon } from "../foundation/foundation.js";
+import { cssVars, cx, Icon } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
 import { words } from "../foundation/words.js";
 import type { Choices } from "./choice-controls.js";
@@ -47,12 +48,10 @@ export function Combobox({
   layout,
   hiddenLabel,
   placeholder,
-  size = "regular",
   className,
 }: Choices &
   Pick<FieldInfo, "id" | "help" | "error" | "layout" | "hiddenLabel"> & {
     placeholder?: string;
-    size?: ControlSize;
     className?: string;
   }) {
   const [controller] = useState(() => createComboboxController<string>());
@@ -77,7 +76,7 @@ export function Combobox({
             <ComboboxInput
               {...binding}
               aria-invalid={invalid || binding["aria-invalid"] || undefined}
-              className={cx("yg-standalone yg-combobox-input", `yg-input-size-${size}`, className)}
+              className={cx("yg-standalone yg-combobox-input", className)}
               placeholder={placeholder}
               autoComplete="off"
               onFocus={(event) => event.currentTarget.select()}
@@ -93,7 +92,7 @@ export function Combobox({
           </span>
           <ComboboxContent
             className="yg-popup-menu yg-combobox-popup"
-            sideOffset={6}
+            sideOffset={0}
             align="start"
             collisionPadding={8}
           >
@@ -226,11 +225,7 @@ export function FileDrop({
             </strong>
             <span id={`${id}-formats`}>{formats || "Choose a file from your device"}</span>
           </div>
-          <FileInputTrigger
-            className="yg-button yg-file-drop-trigger"
-            data-emphasis="soft"
-            data-control-size="compact"
-          >
+          <FileInputTrigger className="yg-button yg-file-drop-trigger" data-emphasis="soft">
             Browse
           </FileInputTrigger>
         </FileInputDropzone>
@@ -244,7 +239,6 @@ export function FileDrop({
                 <FileInputItemRemove
                   className="yg-button yg-icon-button"
                   data-emphasis="quiet"
-                  data-control-size="compact"
                   aria-label={`Remove ${file.name}`}
                 >
                   <Icon name="close" size={14} />
@@ -276,23 +270,25 @@ function collectUniqueTokens(pieces: string[], existing: readonly string[]) {
   return added;
 }
 
+type TokenDraft = { index: number; text: string };
+
 function parseTokenSegments(segments: (string | Token)[], values: readonly string[]) {
-  const nextTokens: string[] = [];
-  const textParts: string[] = [];
-  for (const seg of segments) {
-    if (typeof seg === "string") textParts.push(seg);
-    else nextTokens.push(seg.value);
+  const tokens: string[] = [];
+  const drafts: TokenDraft[] = [];
+  const completed: string[] = [];
+  for (const segment of segments) {
+    if (typeof segment !== "string") {
+      tokens.push(segment.value);
+      continue;
+    }
+    const pieces = segment.split(",");
+    const text = pieces.pop();
+    if (text) drafts.push({ index: tokens.length, text });
+    completed.push(...pieces);
   }
-  const joined = textParts.join("");
-  if (joined.includes(",")) {
-    const pieces = joined.split(",");
-    const trailing = pieces.pop() ?? "";
-    const added = collectUniqueTokens(pieces, nextTokens);
-    return { nextDraft: trailing, nextValues: [...nextTokens, ...added] };
-  }
-  const changed =
-    nextTokens.length !== values.length || nextTokens.some((v, idx) => v !== values[idx]);
-  return { nextDraft: joined, nextValues: changed ? nextTokens : undefined };
+  const next = [...tokens, ...collectUniqueTokens(completed, tokens)];
+  const changed = next.length !== values.length || next.some((v, idx) => v !== values[idx]);
+  return { drafts, nextValues: changed ? next : undefined };
 }
 
 export function TokenInput({
@@ -314,23 +310,28 @@ export function TokenInput({
   disabled?: boolean;
   className?: string;
 }) {
-  const [draft, setDraft] = useState("");
+  const [controller] = useState(() => createTokenInputController());
+  const [drafts, setDrafts] = useState<TokenDraft[]>([]);
 
-  function commitTokens(raw: string) {
-    const additions = collectUniqueTokens(raw.split(","), values);
-    if (additions.length) {
-      onValuesChange([...values, ...additions]);
-    }
-    setDraft("");
+  function commitTokens() {
+    if (!drafts.length) return;
+    const additions = collectUniqueTokens(
+      drafts.map((draft) => draft.text),
+      values,
+    );
+    if (additions.length) onValuesChange([...values, ...additions]);
+    setDrafts([]);
   }
 
-  const tokens: Token[] = values.map((v) => ({
+  const sdkValue: (string | Token)[] = values.map((v) => ({
     id: v,
     type: "tag",
     value: v,
     label: v,
   }));
-  const sdkValue: (string | Token)[] = draft ? [...tokens, draft] : tokens;
+  // The editor counts each chip as one position. Moving text past a chip on
+  // each keystroke would leave the caret behind the characters just typed.
+  for (const { index, text } of [...drafts].reverse()) sdkValue.splice(index, 0, text);
 
   return (
     <Field {...{ id, label, help, error, layout, hiddenLabel }}>
@@ -341,16 +342,15 @@ export function TokenInput({
           data-invalid={Boolean(error) || undefined}
         >
           <SDKTokenInput
+            controller={controller}
             disabled={disabled}
             value={sdkValue}
             onValueChange={(segments) => {
-              const { nextDraft, nextValues } = parseTokenSegments(segments, values);
-              setDraft(nextDraft);
-              if (nextValues) onValuesChange(nextValues);
+              const next = parseTokenSegments(segments, values);
+              setDrafts(next.drafts);
+              if (next.nextValues) onValuesChange(next.nextValues);
             }}
-            onSubmit={() => {
-              if (draft.trim()) commitTokens(draft);
-            }}
+            onSubmit={commitTokens}
             renderToken={(token) => (
               <TokenInputToken className="yg-token-chip">
                 <span>{token.label}</span>
@@ -371,9 +371,14 @@ export function TokenInput({
               aria-invalid={binding["aria-invalid"]}
               className="yg-token-editor"
               placeholder={values.length === 0 ? placeholder : ""}
-              onBlur={() => {
-                if (draft.trim()) commitTokens(draft);
+              onClick={(event) => {
+                // A click in empty space can leave the native caret inside a
+                // read-only chip until the next selectionchange.
+                if (disabled || drafts.length || event.target !== event.currentTarget) return;
+                if (event.currentTarget.ownerDocument.getSelection()?.isCollapsed)
+                  controller.focus({ at: "end" });
               }}
+              onBlur={commitTokens}
             />
           </SDKTokenInput>
         </div>

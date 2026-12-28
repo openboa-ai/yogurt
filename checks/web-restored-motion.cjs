@@ -1,31 +1,10 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const { resolve, join } = require("node:path");
-const { pathToFileURL } = require("node:url");
+const { join } = require("node:path");
 const { chromium } = require("playwright-core");
 
-const origin = process.env.YOGURT_GUIDE_URL;
+const { openExample } = require("./lib/guide.cjs");
 const capture = process.env.YOGURT_CAPTURE_DIR;
-
-async function openSpecimen(page, id) {
-  const standalone = pathToFileURL(resolve(__dirname, "../apps/guide/generated/components.html"));
-  await page.goto(origin ? new URL(`/components/${id}`, origin).href : `${standalone.href}#${id}`);
-  const root = page.locator(`.specimen[data-component="${id}"]`);
-  await root.waitFor({ state: "visible" });
-  return root;
-}
-
-async function openMotionSpecimen(page, id, example) {
-  if (origin) {
-    const url = new URL(`/components/${id}`, origin);
-    if (!id.startsWith("motion-")) url.searchParams.set("preview", example);
-    await page.goto(url.href);
-    return page.locator(`.specimen[data-component="${id}"]`);
-  }
-  const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/motion-patterns.html"));
-  await page.goto(`${gallery.href}#${example}`);
-  return page.locator(".motion-pattern-article");
-}
 
 async function sampleTween(locator, property) {
   return locator.evaluate(async (node, prop) => {
@@ -184,7 +163,7 @@ async function checkSwitchRest(toggle, reduced) {
         viewport: { width, height: 900 },
         reducedMotion: reduced ? "reduce" : "no-preference",
       });
-      let root = await openSpecimen(page, "switch");
+      let root = await openExample(page, "switch");
       const toggle = root.getByRole("switch", { name: "Record dates" });
       const startingValue = await toggle.getAttribute("aria-checked");
       await toggle.press("Space");
@@ -217,11 +196,11 @@ async function checkSwitchRest(toggle, reduced) {
       await checkSwitchRest(toggle, reduced);
       assert.equal(await toggle.getAttribute("aria-checked"), startingValue);
 
-      root = await openSpecimen(page, "checkbox");
+      root = await openExample(page, "checkbox");
       await root.getByRole("checkbox", { name: "Include archived views" }).press("Space");
       await verifyTween(root, ".yg-checkbox-check", "stroke-dashoffset", reduced, "checkbox");
 
-      root = await openSpecimen(page, "accordion");
+      root = await openExample(page, "accordion");
       const accordion = root.getByRole("button", { name: "Who can open this view?" });
       await accordion.press("Enter");
       assert.equal(await accordion.getAttribute("aria-expanded"), "true");
@@ -229,7 +208,7 @@ async function checkSwitchRest(toggle, reduced) {
       await accordion.press("Enter");
       assert.equal(await accordion.getAttribute("aria-expanded"), "false");
 
-      root = await openSpecimen(page, "accordion");
+      root = await openExample(page, "accordion");
       const disclosureTrigger = root.locator(".yg-disclosure-trigger").first();
       await disclosureTrigger.click();
       assert.equal(await disclosureTrigger.getAttribute("aria-expanded"), "true");
@@ -237,12 +216,12 @@ async function checkSwitchRest(toggle, reduced) {
       await disclosureTrigger.click();
       assert.equal(await disclosureTrigger.getAttribute("aria-expanded"), "false");
 
-      root = await openSpecimen(page, "progress");
+      root = await openExample(page, "progress");
       await root.getByRole("button", { name: "Review next record" }).click();
       await verifyTween(root, ".yg-progress-track", "--yg-progress-front", reduced, "progress");
 
       for (const id of ["dialog"]) {
-        root = await openSpecimen(page, id);
+        root = await openExample(page, id);
         const trigger = root.getByRole("button", { name: "Edit view" });
         await trigger.click();
         await verifyTween(root, "dialog", "translate", reduced, id);
@@ -258,7 +237,7 @@ async function checkSwitchRest(toggle, reduced) {
         await root.locator("dialog").waitFor({ state: "hidden" });
       }
 
-      root = await openSpecimen(page, "action-menu");
+      root = await openExample(page, "action-menu");
       const menu = root.getByRole("button", { name: "View actions" });
       await menu.press("Enter");
       await verifyTween(root, ".yg-popup-menu", "opacity", reduced, "action-menu");
@@ -266,7 +245,7 @@ async function checkSwitchRest(toggle, reduced) {
       assert.equal(await menu.getAttribute("aria-expanded"), "false");
       assert.equal(await menu.evaluate((node) => node === document.activeElement), true);
       assert.equal(await root.getByRole("menuitem").count(), 0);
-      root = await openSpecimen(page, "button");
+      root = await openExample(page, "button");
       const action = root.getByRole("button").first();
       await action.scrollIntoViewIfNeeded();
       const press = await action.boundingBox();
@@ -277,14 +256,16 @@ async function checkSwitchRest(toggle, reduced) {
       } finally {
         await page.mouse.up();
       }
-      await root.getByRole("status").filter({ hasText: "View saved." }).waitFor();
+      await root.getByRole("status").filter({ hasText: "Subject updated" }).waitFor();
+      assert.equal(await root.locator("del").count(), 0);
+      await root.getByRole("button", { name: "Undo edit" }).waitFor();
       assert.equal(
         await action.evaluate((node) => Number(getComputedStyle(node).scale) || 1),
         1,
         "a released action settles to its original scale",
       );
 
-      root = await openMotionSpecimen(page, "command", "command-palette");
+      root = await openExample(page, "command", "command-palette");
       const command = root.getByRole("button", { name: "Open command palette" });
       await command.click();
       const field = root.getByRole("combobox", { name: "Find a command" });
@@ -299,7 +280,7 @@ async function checkSwitchRest(toggle, reduced) {
       );
       await verifyTween(root, ".yg-inline-command", "block-size", reduced, "command-close");
 
-      root = await openMotionSpecimen(page, "meter", "meter");
+      root = await openExample(page, "meter", "meter");
       await root.getByRole("button", { name: "Add files" }).click();
       await verifyTween(root, ".yg-storage-bar > span", "inline-size", reduced, "storage-fill");
       const exportsButton = root.getByRole("button", { name: /Exports/ });

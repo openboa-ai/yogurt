@@ -44,7 +44,7 @@ import { cx, Icon, type Option } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
 import { resolveRovingIndex } from "../foundation/roving.js";
 import { words } from "../foundation/words.js";
-import { Button, type ButtonProps, type ButtonSize, IconButton } from "./actions.js";
+import { Button, type ButtonProps, IconButton } from "./actions.js";
 
 import { KineticGlyph } from "./kinetic-glyph.js";
 
@@ -113,7 +113,6 @@ type ActionMenuProps = {
   triggerText?: string;
   triggerVariant?: "button" | "more";
   triggerEmphasis?: ButtonProps["emphasis"];
-  triggerSize?: ButtonSize;
   selectionIndicator?: "leading" | "none";
   align?: "start" | "center" | "end";
   presentation?: "anchored" | "expanding";
@@ -128,7 +127,6 @@ export function ActionMenu({ presentation = "anchored", ...props }: ActionMenuPr
     triggerText = label,
     triggerVariant = "button",
     triggerEmphasis,
-    triggerSize = "regular",
     selectionIndicator,
     align,
   } = props;
@@ -189,16 +187,12 @@ export function ActionMenu({ presentation = "anchored", ...props }: ActionMenuPr
               icon="more"
               label={label}
               emphasis={triggerEmphasis ?? "quiet"}
-              size={triggerSize}
               className="yg-menu-more-trigger"
             />
           }
         />
       ) : (
-        <MenuTrigger
-          aria-label={label}
-          render={<Button emphasis={triggerEmphasis ?? "soft"} size={triggerSize} />}
-        >
+        <MenuTrigger aria-label={label} render={<Button emphasis={triggerEmphasis ?? "soft"} />}>
           {triggerText}
           <Icon name="down" size={14} />
         </MenuTrigger>
@@ -270,7 +264,6 @@ function ExpandingActionMenu({
   onSelect,
   triggerText = label,
   triggerEmphasis,
-  triggerSize,
   selectionIndicator,
   align,
 }: ActionMenuProps) {
@@ -364,7 +357,6 @@ function ExpandingActionMenu({
         <Button
           ref={trigger}
           emphasis={triggerEmphasis ?? "soft"}
-          size={triggerSize}
           aria-label={label}
           aria-haspopup="menu"
           aria-expanded={open}
@@ -476,6 +468,8 @@ export interface DialogProps {
   title: string;
   children: ReactNode;
   description?: string;
+  initialFocus?: () => HTMLElement | null;
+  finalFocus?: () => HTMLElement | null;
 }
 
 function Modal({
@@ -483,6 +477,8 @@ function Modal({
   onOpenChange,
   title,
   description,
+  initialFocus,
+  finalFocus,
   children,
   sheet,
   side,
@@ -507,6 +503,8 @@ function Modal({
   return (
     <SDKDialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        initialFocus={initialFocus}
+        finalFocus={finalFocus}
         keepMounted
         inline
         render={

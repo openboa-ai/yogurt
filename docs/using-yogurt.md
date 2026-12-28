@@ -10,6 +10,17 @@ Find the control by what the person wants to do. Its stable catalog ID identifie
 4. Choose a [task pattern](../DESIGN.md#find-the-task) and a [worked composition](screen-composition.md#worked-compositions). Resolve the public SDK entries for the pinned target and connect the app’s actual data and actions.
 5. Run the [consumer checks](#check-a-consuming-project). Open the app, complete the task, exercise its recovery case and check where focus returns.
 
+### Find a component by task
+
+In the [component guide](https://yogurt.openboa.ai/components) search by name or task. Open **Use in a project** for the public import and the stylesheet. Load the stylesheet once, mount inside `Yogurt`, then try the action under **Check in your product** with your own data.
+
+| The person needs to… | Start with | Check the outcome |
+| --- | --- | --- |
+| See who received work | `AgentMesh` | Only an observed handoff connects the actors. |
+| See which step stopped | `ExecutionTimeline` | A failed step leaves the earlier results intact. |
+| Decide whether to proceed | `ApprovalFolio` | Let go before confirmation and verify nothing was submitted. |
+| Recover after a lost connection | `Receipt` | Look up the original request before retrying. Keep the outcome uncertain until confirmed. |
+
 ## Document Yogurt in your project README
 
 Every app that adopts Yogurt must have a `UI development with Yogurt` section in its root `README.md`. Include the supported targets, the exact SDK and plugin pins, where the SDK comes from, and the commands a teammate runs from a fresh checkout. Link to the app's `yogurt.config.json` and include the command for checking its installed SDK. Update the README with changes to either pin or the installation path.
@@ -118,7 +129,7 @@ import { ActivityIsland, DiffViewer } from "@openboa/yogurt/agent-kit";
 
 export function SaveView({ onSave }: { onSave: () => void }) {
   return (
-    <Yogurt appearance="auto" material="neutral" density="default" contrast="standard" marketConvention="western">
+    <Yogurt appearance="auto" contrast="standard" marketConvention="western">
       <Button onClick={onSave}>Save view</Button>
     </Yogurt>
   );
@@ -197,13 +208,19 @@ For individual imports, resolve `agent-mesh` and `execution-timeline` with the i
 
 ### Control sizes and action shapes
 
-Web `Button`, `TextField` and `SearchField` accept the same size names: `compact`, `regular`, `comfortable`, `spacious` and `touch`, corresponding to 24, 28, 32, 44 and 44 px on a fine pointer at default density. Use `controlSize` for the same visual choices on `Select`; its native `size` attribute retains its HTML meaning. Regular is the default. Align the control boxes and measure their visible faces separately. In standard contrast, the five button faces measure 20, 24, 28, 36 and 36 px on a fine pointer. Touch targets stay at least 44 px tall with 28, 32, 36, 36 and 36 px faces. A wrapped label can grow the button. Keep focus and hit testing on the entire box. Buttons support `shape="rounded"` and `shape="pill"`; filled, soft and quiet describe emphasis rather than size. The component guide demonstrates each option.
+Single-line actions and fields share one minimum height of 28 px and a 6 px corner. The visible box is the interactive box. The space between controls belongs to the parent and stays inactive. Enlarge the box naturally for larger text and wrapped labels. Use `emphasis` to show priority and keep the default rounded shape unless the task calls for a pill.
 
-The default `Tabs` presentation uses a solid rectangular selection with a 2 px corner on a 4 px rail. The existing `presentation="pill"` value selects this same treatment. The underline and dock presentations keep their own navigation behavior.
+Use `FormRow` to align inputs, selection triggers and actions. Let the parent wrap at narrow widths and use [shared spacing roles](screen-composition.md#type-spacing-and-surfaces) for sibling gaps. A change of pointer or appearance preserves the control height.
+
+**Updating an existing screen.** Drop `size` on actions and fields, `controlSize` on Select and `triggerSize` on menus. Remove `density` from `Yogurt`, `Surface` and `Card`. Drop the old `data-density` selector and any stored layout preference. Use `--yg-gap-peer` for siblings and `--yg-list-row-height` for list rows when migrating older CSS. Sidebar headers and footers use `rail` for alternate content and `drawerAt` for the drawer breakpoint. Keep numeric icon and avatar artwork dimensions where needed. Check the narrowest row and longest label after updating.
+
+Use a quiet surface for a highlighted option, pressed toggle, selected date or active tab. Keep the label in its normal ink. Reserve high-contrast fills for the primary action.
+
+The default `Tabs` presentation uses a soft rectangular selection with a 6 px corner on an 8 px rail. The existing `presentation="pill"` value selects this same treatment. The underline and dock presentations keep their own navigation behavior.
 
 Use the [selection index](component-composition.md) for the installable ID. The public entry may include several exports. For example, install `accordion` for either Accordion or DisclosureRow. The [motion catalog](../catalog/motion.json) describes behavior under the same ID.
 
-Card density controls the inset. Resolve the [card roles](design-system-rules.md#interface-geometry) in the active density and material. Keep the same card shape when its content becomes more compact.
+A card owns its 8 px inset and corner. Start with the built-in [layout gaps](screen-composition.md#type-spacing-and-surfaces). Let content wrap inside the card.
 
 An `AgentAvatar` uses the host’s `ready`, `thinking`, `working`, `waiting`, `blocked` or `done` state. Pass the state to `AgentWorkspace` through `AgentSummary`. Keep a readable status label next to active work and use `animated={false}` for archived portraits. AgentAvatar follows the system motion preference and uses a still version of the current expression when motion is reduced. [Motion and component behavior](motion.md)
 
@@ -217,7 +234,11 @@ An `AgentAvatar` uses the host’s `ready`, `thinking`, `working`, `waiting`, `b
 | Paired light/dark surface and action roles, dimensions and motion | [UI bindings](../design/tokens/ui.json) | `@openboa/yogurt/tokens`, generated CSS |
 | Names, purpose and recipes | [Component inventory](../catalog/components.json) and [task patterns](../catalog/patterns.json) | Single-component import or local source installation |
 
-Keep all colors on the same numbered palette. Neutral is the approved default. Paper shifts the surroundings warmer and Mist cooler. All three preserve the primary action role and brand master. Shared dimensions are generated from the UI bindings; use the component's documented roles rather than local copies of measurements. A new role needs a real use and a legible light/dark pair. Add it here and regenerate both targets. [Shared token rules](design-system-rules.md#one-source-for-ui)
+Set `appearance` once at the root. Use `var(--yg-canvas)` for pages, workspaces and drawing backgrounds. The host resolves `auto` to light or dark. For an opaque drawing, set the canvas element's CSS background to that role and read its computed `backgroundColor` before painting. Repaint on an appearance change.
+
+When upgrading, remove the `material` prop, its type import, selectors and any saved preference for it. The numbered `neutral` scale still supplies component ink and depth. The native surface export now exposes `roles.canvas.light` and `roles.canvas.dark`. Header constants use the role and appearance directly, for example `YOGURT_CANVAS_DARK_R`.
+
+ Shared dimensions are generated from the UI bindings; use the component's documented roles rather than local copies of measurements. A new role needs a real use and a legible light/dark pair. Add it here and regenerate both targets. [Shared token rules](design-system-rules.md#one-source-for-ui)
 
 Web controls share the `@ui-sdk/react` behavior runtime and Yogurt presentation. Use [catalog entries](../catalog/components.json) to resolve their public imports. An application that explicitly connects an agent must resolve its bridge and these controls to the same installed UI SDK core. Yogurt does not start a bridge or grant actions by rendering a component. The host owns access and effects. The built package retains third-party notices.
 
@@ -240,7 +261,7 @@ The action policy controls requested changes; it does not filter snapshots or qu
 
 Follow the [design system rules](design-system-rules.md) for mandatory reuse, project composition and promotion of shared patterns.
 
-Commit a `yogurt.config.json` in the project and run `yogurt check` in its CI. A mixed host can declare `{"surfaces":{"site":{"target":"web","root":"apps/site/src"},"app":{"target":"web","root":"apps/app/src"}}}`. To check an exact release, set the optional `version` field to the reviewed SDK version in the project lockfile. The command reads only declared presentation directories, checks for the corresponding adapter, known imports and numbered colors, and reports direct vendor imports, literal color declarations and other typefaces with a source location. It leaves the source untouched. Open the actual target to review copy, hierarchy and density at normal and narrow sizes. Operate the primary action and one recovery path by keyboard and pointer where supported. Record the observed result, including focus return and motion that affects the task.
+Commit a `yogurt.config.json` in the project and run `yogurt check` in its CI. A mixed host can declare `{"surfaces":{"site":{"target":"web","root":"apps/site/src"},"app":{"target":"web","root":"apps/app/src"}}}`. To check an exact release, set the optional `version` field to the reviewed SDK version in the project lockfile. The command reads only declared presentation directories, checks for the corresponding adapter, known imports and numbered colors, and reports direct vendor imports, literal color declarations and other typefaces with a source location. It leaves the source untouched. Open the actual target to review copy, hierarchy and spacing at normal and narrow sizes. Operate the primary action and one recovery path by keyboard and pointer where supported. Record the observed result, including focus return and motion that affects the task.
 
 
 ## Editable blocks

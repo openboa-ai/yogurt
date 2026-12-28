@@ -56,19 +56,13 @@ export function WorkDirection({
   if (draft.objectId !== observed.objectId) {
     return (
       <Card className="yg-direction">
-        <Stack gap={12}>
+        <Stack>
           <FieldError role="alert">
             This edit belongs to another item. Return to that item or discard this draft to
             continue.
           </FieldError>
           <ButtonGroup label="Draft actions" justify="end">
-            <Button
-              type="button"
-              size="compact"
-              emphasis="quiet"
-              disabled={pending}
-              onClick={onDiscard}
-            >
+            <Button type="button" emphasis="quiet" disabled={pending} onClick={onDiscard}>
               Discard
             </Button>
           </ButtonGroup>
@@ -92,7 +86,7 @@ export function WorkDirection({
       }}
     >
       <Card className="yg-direction">
-        <Stack gap={12}>
+        <Stack>
           <div className="yg-direction-heading">
             <Text variant="label">{title}</Text>
             <CausalShutter triggerKey={revisionCopy}>
@@ -130,7 +124,7 @@ export function WorkDirection({
             </CausalShutter>
           </Stack>
           <div id={context}>
-            <Stack gap={6}>
+            <Stack>
               {stale ? (
                 <FieldError role="alert">
                   The original changed to revision {observed.revision}. Your draft is preserved.
@@ -154,18 +148,11 @@ export function WorkDirection({
             </Stack>
           </div>
           <ButtonGroup label="Draft actions" justify="end">
-            <Button
-              type="button"
-              size="compact"
-              emphasis="quiet"
-              disabled={pending}
-              onClick={onDiscard}
-            >
+            <Button type="button" emphasis="quiet" disabled={pending} onClick={onDiscard}>
               Discard
             </Button>
             <Button
               type="submit"
-              size="compact"
               tone="neutral"
               emphasis="filled"
               disabled={!ready}

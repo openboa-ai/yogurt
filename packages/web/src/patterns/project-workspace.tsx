@@ -2,6 +2,7 @@
 
 import { type ReactNode, useId } from "react";
 import { Button } from "../controls/actions.js";
+import { PressTarget } from "../controls/press-target.js";
 import { Icon, type IconName, Text } from "../foundation/foundation.js";
 
 export type ResourceKind = "file" | "page" | "image" | "media" | "link" | "app" | "output";
@@ -56,7 +57,7 @@ function RowBody({
 }) {
   if (!onOpen) return <div className="yg-workspace-row-body">{children}</div>;
   return (
-    <button
+    <PressTarget
       type="button"
       className="yg-workspace-row-body"
       aria-label={label}
@@ -65,7 +66,7 @@ function RowBody({
       onClick={onOpen}
     >
       {children}
-    </button>
+    </PressTarget>
   );
 }
 
@@ -103,7 +104,6 @@ export function ResourceRow({
       </RowBody>
       {onPinChange && (
         <Button
-          size="compact"
           emphasis="quiet"
           aria-label={`Pin ${resource.title}`}
           aria-pressed={Boolean(resource.pinned)}

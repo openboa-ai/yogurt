@@ -7,20 +7,9 @@ import {
   Meter as SDKMeter,
 } from "@ui-sdk/react/meter";
 import { Progress as SDKProgress } from "@ui-sdk/react/progress";
-import {
-  createToaster,
-  Toast as SDKToast,
-  ToastAction as SDKToastAction,
-  ToastClose as SDKToastClose,
-  ToastDescription as SDKToastDescription,
-  ToastRegion as SDKToastRegion,
-  ToastTitle as SDKToastTitle,
-  toast,
-} from "@ui-sdk/react/toast";
 import { type ComponentProps, type ReactNode, useId, useState } from "react";
 import { cssVars, cx, Icon, type Tone } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
-import { IconButton } from "./actions.js";
 
 const SKELETON_LINE_KEYS = [
   "skeleton-1",
@@ -44,8 +33,6 @@ function progressSegmentState(
   if (index < filled - 1 || filled === count) return "filled";
   return "active";
 }
-
-export { createToaster, toast };
 
 export function Badge({
   children,
@@ -192,7 +179,7 @@ export function Progress({
   label: string;
   value?: number;
   max?: number;
-  presentation?: "bar" | "segmented";
+  presentation?: "bar" | "segmented" | "dots";
   segments?: number;
   valueLabel?: string;
   className?: string;
@@ -230,7 +217,7 @@ export function Progress({
         max={limit}
         render={(props) => <progress {...props} id={progressId} value={current} max={limit} />}
       />
-      {presentation === "segmented" ? (
+      {presentation !== "bar" ? (
         <span
           key={trackKey}
           className="yg-progress-segments"
@@ -410,60 +397,5 @@ export function Meter({
         </>
       )}
     </section>
-  );
-}
-
-export function Toast({
-  message,
-  onDismiss,
-  tone = "neutral",
-}: {
-  message: string;
-  onDismiss: () => void;
-  tone?: "neutral" | "success" | "warning" | "danger";
-}) {
-  return (
-    <div className="yg-toast" data-tone={tone !== "neutral" ? tone : undefined}>
-      <span className="yg-toast-body" role="status">
-        {message}
-      </span>
-      <IconButton label="Dismiss notification" icon="close" size="compact" onClick={onDismiss} />
-    </div>
-  );
-}
-
-export function ToastViewport({
-  toaster,
-  label = "Notifications",
-  className,
-}: {
-  toaster?: ReturnType<typeof createToaster<ReactNode>>;
-  label?: string;
-  className?: string;
-}) {
-  return (
-    <SDKToastRegion
-      toaster={toaster}
-      aria-label={label}
-      className={cx("yg-toast-viewport", className)}
-    >
-      {() => (
-        <SDKToast className="yg-toast yg-sdk-toast">
-          <InkArrival active className="yg-toast-body">
-            <SDKToastTitle className="yg-toast-title" />
-            <SDKToastDescription className="yg-toast-desc" />
-          </InkArrival>
-          <SDKToastAction className="yg-button" data-emphasis="soft" data-control-size="compact" />
-          <SDKToastClose
-            className="yg-button yg-icon-button"
-            data-emphasis="quiet"
-            data-control-size="compact"
-            aria-label="Dismiss notification"
-          >
-            <Icon name="close" size={14} />
-          </SDKToastClose>
-        </SDKToast>
-      )}
-    </SDKToastRegion>
   );
 }

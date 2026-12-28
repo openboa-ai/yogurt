@@ -1,7 +1,6 @@
+const { openExample } = require("./lib/guide.cjs");
 const { chromium } = require("playwright-core");
 const { buildSync } = require("esbuild");
-const { pathToFileURL } = require("node:url");
-const { join } = require("node:path");
 const assert = require("node:assert/strict");
 
 const fixtureBundle = buildSync({
@@ -11,7 +10,7 @@ const fixtureBundle = buildSync({
     contents: `
     import React from 'react';
     import { createRoot } from 'react-dom/client';
-    import { Accordion, DisclosureRow } from './packages/web/src/controls/advanced.tsx';
+    import { Accordion, DisclosureRow } from './packages/web/src/controls/accordion.tsx';
     import { createYogurtAgent } from './packages/web/src/agent.ts';
     window.disclosureAgent = createYogurtAgent({ allow: step => step.label === 'Focus accordion' && step.action === 'setValue' });
     const link = <a href="#accordion">Review details 42</a>;
@@ -309,10 +308,7 @@ async function checkDisclosureInk(control) {
   try {
     for (const width of [320, 1440]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
-      const gallery = pathToFileURL(
-        join(process.cwd(), "apps/guide/generated/components.html"),
-      ).href;
-      await page.goto(`${gallery}#accordion`);
+      await openExample(page, `accordion`);
       const accordion = page.locator('.specimen[data-component="accordion"]');
       const button = accordion.getByRole("button", { name: "Who can open this view?" });
       await page.keyboard.press("Tab");
@@ -427,7 +423,7 @@ async function checkDisclosureInk(control) {
         "closing while focus is inside must restore focus to its trigger",
       );
 
-      await page.goto(`${gallery}#accordion`);
+      await openExample(page, `accordion`);
       const disclosure = page
         .locator('.specimen[data-component="accordion"] .yg-disclosure')
         .first();
@@ -438,7 +434,7 @@ async function checkDisclosureInk(control) {
       await disclosure.locator(".yg-disclosure-content").waitFor({ state: "visible" });
       await page.keyboard.press("Enter");
       assert.equal(await trigger.getAttribute("aria-expanded"), "false");
-      await page.goto(`${gallery}#skeleton`);
+      await openExample(page, `skeleton`);
       const skeleton = page
         .locator('.specimen[data-component="skeleton"] .yg-skeleton span')
         .first();
@@ -506,7 +502,7 @@ async function checkDisclosureInk(control) {
       await page.emulateMedia({ forcedColors: "active" });
       assert.deepEqual(await patterns(), [0, 0]);
       await page.emulateMedia({ forcedColors: "none" });
-      await page.goto(`${gallery}#spinner`);
+      await openExample(page, `spinner`);
       const busy = page.locator('.specimen .yg-loading[role="status"]').first();
       await busy.waitFor();
       assert.equal(await busy.getAttribute("aria-label"), "Loading reviews");

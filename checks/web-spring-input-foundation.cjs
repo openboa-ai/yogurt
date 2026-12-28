@@ -1,8 +1,7 @@
+const { openExample } = require("./lib/guide.cjs");
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
 const { buildSync } = require("esbuild");
-const { pathToFileURL } = require("node:url");
-const { join } = require("node:path");
 
 const fixture = buildSync({
   stdin: {
@@ -24,10 +23,8 @@ const fixture = buildSync({
         <InputGroup label="Uncontrolled spring" name="uncontrolled" defaultValue="Initial" motion="spring" />
         <TextField label="Secret" name="secret" type="password" motion="spring" defaultValue="secret" />
         <TextField label="Ordinary" name="ordinary" defaultValue="Normal" />
-        {['compact','regular','comfortable','spacious','touch'].map(size =>
-          <TextField key={'text-'+size} label={'Text '+size} size={size} defaultValue="Hello" motion="spring" />)}
-        {['compact','regular','comfortable','spacious','touch','featured'].map(size =>
-          <InputGroup key={'group-'+size} label={'Group '+size} size={size} defaultValue="Hello" motion="spring" />)}
+        <TextField label="Text" defaultValue="Hello" motion="spring" />
+        <InputGroup label="Group" defaultValue="Hello" motion="spring" />
         <button type="button" onClick={() => setValue("Updated")}>Update controlled</button>
         <output data-testid="spring-changes">{changes}</output>
         <output data-testid="spring-selects">{selects}</output>
@@ -50,10 +47,7 @@ const fixture = buildSync({
   try {
     for (const width of [320, 1440]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
-      await page.goto(
-        pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href +
-          "#text-field",
-      );
+      await openExample(page, "text-field");
       await page.locator('.specimen[data-component="text-field"]').waitFor();
       await page.addScriptTag({ content: fixture });
       const host = page.locator("#spring-input-fixture");
@@ -120,19 +114,7 @@ const fixture = buildSync({
         "rgba(0, 0, 0, 0)",
       );
       await page.emulateMedia({ reducedMotion: "no-preference", forcedColors: "none" });
-      for (const label of [
-        "Text compact",
-        "Text regular",
-        "Text comfortable",
-        "Text spacious",
-        "Text touch",
-        "Group compact",
-        "Group regular",
-        "Group comfortable",
-        "Group spacious",
-        "Group touch",
-        "Group featured",
-      ]) {
+      for (const label of ["Text", "Group"]) {
         const field = host.getByRole("textbox", { name: label, exact: true });
         await field.focus();
         assert.equal(await field.inputValue(), "Hello", `${label} exposes its value`);

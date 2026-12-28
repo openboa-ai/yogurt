@@ -1,8 +1,8 @@
 @layer components.yg-patterns {
   .yg-mention {
     display: grid;
-    gap: var(--yg-gap-inline);
-    inline-size: min(100%, 320px);
+    gap: var(--yg-gap-peer);
+    inline-size: min(100%, 40ch);
     min-inline-size: 0;
   }
   .yg-mention-surface {
@@ -16,7 +16,7 @@
     background: var(--yg-z-recessed);
   }
   .yg-mention-surface:focus-within {
-    background: var(--yg-z-thumb);
+    background: var(--yg-local-edit);
   }
   @media (forced-colors: active) {
     .yg-mention-surface:focus-within { outline: var(--boa-stroke-focus) solid Highlight; box-shadow: none; }
@@ -24,7 +24,7 @@
   .yg-mention textarea {
     inline-size: 100%;
     box-sizing: border-box;
-    min-block-size: 64px;
+    min-block-size: var(--boa-space-64);
     padding: 0;
     resize: none;
     border: 0;
@@ -35,7 +35,7 @@
   }
   .yg-mention textarea:focus-visible { outline: none; box-shadow: none; }
   .yg-mention-hint {
-    min-block-size: 24px;
+    min-block-size: var(--boa-space-24);
     display: flex;
     align-items: center;
     gap: var(--yg-gap-tight);
@@ -58,8 +58,8 @@
     z-index: var(--yg-layer-inline-overlay);
     inset-block-start: calc(100% + var(--yg-offset-layer));
     inset-inline-start: 0;
-    inline-size: min(212px, 100%);
-    --yg-mention-row: 40px;
+    inline-size: min(var(--yg-picker-measure), 100%);
+    --yg-mention-row: var(--boa-space-40);
     block-size: 0;
     overflow: clip;
     border-radius: var(--yg-radius-panel);
@@ -68,7 +68,7 @@
     pointer-events: none;
   }
   .yg-mention-layer[data-open="true"] {
-    block-size: min(14rem, calc(var(--yg-mention-count) * var(--yg-mention-row) + 8px));
+    block-size: min(14rem, calc(var(--yg-mention-count) * var(--yg-mention-row) + 2 * var(--yg-inset-layer)));
     box-shadow: var(--yg-float-shadow);
     opacity: 1;
     pointer-events: auto;
@@ -82,9 +82,9 @@
   }
   .yg-mention-marker {
     position: absolute;
-    inset: 0 4px auto;
+    inset: 0 var(--yg-inset-layer) auto;
     block-size: var(--yg-mention-height, var(--yg-mention-row));
-    translate: 0 var(--yg-mention-top, 4px);
+    translate: 0 var(--yg-mention-top, var(--yg-inset-layer));
     border-radius: var(--yg-radius-small);
     background: var(--yg-field);
     pointer-events: none;
@@ -94,11 +94,11 @@
     box-sizing: border-box;
     display: flex;
     align-items: center;
-    gap: var(--boa-space-10);
-    inline-size: calc(100% - 8px);
+    gap: var(--yg-gap-panel);
+    inline-size: calc(100% - 2 * var(--yg-inset-layer));
     block-size: var(--yg-mention-row);
-    margin-inline: 4px;
-    padding: 0 10px;
+    margin-inline: var(--yg-inset-layer);
+    padding: 0 var(--yg-inset-regular);
     border: 0;
     border-radius: var(--yg-radius-small);
     background: transparent;
@@ -107,8 +107,8 @@
     text-align: start;
     cursor: pointer;
   }
-  .yg-mention-list button:first-of-type { margin-block-start: 4px; }
-  .yg-mention-list button:last-of-type { margin-block-end: 4px; }
+  .yg-mention-list button:first-of-type { margin-block-start: var(--yg-inset-layer); }
+  .yg-mention-list button:last-of-type { margin-block-end: var(--yg-inset-layer); }
   .yg-mention-list button b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: inherit; }
   @media (forced-colors: active) {
     .yg-mention-list button[aria-selected="true"] { outline: 1px solid Highlight; outline-offset: -1px; }
@@ -127,20 +127,18 @@
   .yg-mention-list-heading {
     display: flex;
     justify-content: space-between;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
     padding: var(--yg-inset-layer) var(--boa-space-8);
     color: var(--yg-muted);
     font: var(--yg-font-meta);
   }
   .yg-mention-list-heading span { font-variant-numeric: tabular-nums; }
   @media (pointer: coarse) {
-    .yg-mention-layer { --yg-mention-row: var(--yg-size-touch); }
+    .yg-mention-layer { --yg-mention-row: var(--yg-control-regular); }
     .yg-mention textarea { font: var(--yg-font-touch); }
   }
   @media (prefers-reduced-motion: no-preference) {
     .yg-mention-surface { transition: background-color var(--yg-motion-settle); }
     .yg-mention-layer { transition: block-size var(--yg-motion-expand), opacity var(--yg-motion-layer); }
-    .yg-mention-list button > span { transition: transform var(--yg-motion-press); }
-    .yg-mention-list button[aria-selected="true"] > span { transform: scale(1.08); }
   }
 }

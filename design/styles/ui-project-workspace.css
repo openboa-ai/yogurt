@@ -2,7 +2,7 @@
   .yg-workspace-row {
     display: flex;
     align-items: center;
-    gap: var(--boa-space-4);
+    gap: var(--yg-gap-control);
     min-inline-size: 0;
     border-radius: var(--yg-radius-control);
   }
@@ -14,11 +14,11 @@
   .yg-workspace-row-body {
     display: flex;
     align-items: center;
-    gap: var(--yg-list-row-gap);
+    gap: var(--yg-gap-peer);
     flex: 1 1 auto;
     min-inline-size: 0;
     min-block-size: var(--yg-list-row-height);
-    padding: 5px var(--yg-list-row-inset);
+    padding: var(--boa-space-4) var(--yg-inset-regular);
     border: 0;
     border-radius: inherit;
     background: transparent;
@@ -38,7 +38,7 @@
   }
 
   @media (hover: hover) {
-    button.yg-workspace-row-body:hover { background: var(--yg-state-hover); }
+    button.yg-workspace-row-body:hover:not([aria-current="true"]) { background: var(--yg-state-hover); }
   }
   button.yg-workspace-row-body:active { background: var(--yg-state-active); }
 
@@ -69,7 +69,8 @@
   .yg-workspace-row-copy {
     flex: 1;
     display: grid;
-    gap: var(--boa-space-2);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--yg-gap-tight);
     min-inline-size: 0;
     overflow-wrap: break-word;
   }
@@ -81,7 +82,7 @@
   .yg-thread-meta {
     display: grid;
     justify-items: end;
-    gap: var(--boa-space-2);
+    gap: var(--yg-gap-tight);
     max-inline-size: 38%;
     overflow-wrap: break-word;
     color: var(--yg-muted);
@@ -104,7 +105,7 @@
   }
 
   .yg-project-main {
-    padding: var(--boa-space-12) var(--boa-space-16);
+    padding: var(--yg-inset-roomy);
     min-inline-size: 0;
     overflow-wrap: break-word;
   }
@@ -121,7 +122,7 @@
     display: flex;
     flex: 1 1 11rem;
     align-items: flex-start;
-    gap: var(--boa-space-12);
+    gap: var(--yg-gap-panel);
     min-inline-size: 0;
     overflow-wrap: break-word;
   }
@@ -152,7 +153,7 @@
   @media (pointer: coarse) {
     button.yg-workspace-row-body,
     .yg-resource-row > .yg-button {
-      min-block-size: var(--yg-size-touch);
+      min-block-size: var(--yg-control-regular);
     }
   }
 

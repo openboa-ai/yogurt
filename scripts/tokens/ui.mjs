@@ -222,22 +222,6 @@ function webTokens(ui, types, palette, brand) {
   }
   css.push("    }", "  }");
 
-  for (const [m, roles] of Object.entries(ui.materials ?? {})) {
-    css.push(
-      `  :root[data-material="${m}"], .yg-root[data-material="${m}"] {`,
-      ...roleRules(roles),
-      "  }",
-    );
-  }
-
-  for (const [density, overrides] of Object.entries(ui.densities ?? {})) {
-    const selector =
-      density === "comfortable"
-        ? ':root[data-density="comfortable"], .yg-root[data-density="comfortable"], :root[data-density="spacious"], .yg-root[data-density="spacious"]'
-        : `:root[data-density="${density}"], .yg-root[data-density="${density}"]`;
-    css.push(`  ${selector} {`, ...geometryRules(overrides), "  }");
-  }
-
   for (const [convention, roles] of Object.entries(ui.marketConventions ?? {})) {
     css.push(
       `  :root[data-market-convention="${convention}"],`,
@@ -249,31 +233,12 @@ function webTokens(ui, types, palette, brand) {
   }
 
   if (ui.contrast?.high) {
-    const remapContrast = (material) =>
-      Object.fromEntries(
-        Object.entries(ui.contrast.high).map(([k, pair]) => [
-          k,
-          pair.map((spec) =>
-            typeof spec === "object" && spec.token.startsWith("neutral.")
-              ? { ...spec, token: spec.token.replace(/^neutral\./, `${material}.`) }
-              : spec,
-          ),
-        ]),
-      );
     css.push(
       '  :root[data-contrast="high"], .yg-root[data-contrast="high"] {',
       ...roleRules(ui.contrast.high),
       "    --yg-card-border-width: 1px;",
       "  }",
     );
-    for (const m of Object.keys(ui.materials ?? {})) {
-      css.push(
-        `  :root[data-material="${m}"][data-contrast="high"], .yg-root[data-material="${m}"][data-contrast="high"] {`,
-        ...roleRules(remapContrast(m)),
-        "    --yg-card-border-width: 1px;",
-        "  }",
-      );
-    }
     css.push(
       "  @media (prefers-contrast: more) {",
       "    :root, .yg-root {",
@@ -281,14 +246,6 @@ function webTokens(ui, types, palette, brand) {
       "      --yg-card-border-width: 1px;",
       "    }",
     );
-    for (const m of Object.keys(ui.materials ?? {})) {
-      css.push(
-        `    :root[data-material="${m}"], .yg-root[data-material="${m}"] {`,
-        ...roleRules(remapContrast(m)).map((line) => `  ${line}`),
-        "      --yg-card-border-width: 1px;",
-        "    }",
-      );
-    }
     css.push("  }");
   }
 

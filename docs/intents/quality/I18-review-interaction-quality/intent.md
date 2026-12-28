@@ -16,4 +16,4 @@ A reviewer deciding whether a control belongs in yogurt needs to see the press, 
 
 The design owner judges visual craft. Accessibility and event correctness are independently observable. Each renderer earns its own support.
 
-[Component craft and motion](../../../component-quality.md) · [Current web menu](../../../action-menu.md) · [menu-rehearsal.webm](../../../../examples/project-use/menu-rehearsal.webm) · [menu-frames.png](../../../../examples/project-use/menu-frames.png)
+[Component craft and motion](../../../how-to/component-quality.md) · [Current web menu](../../../action-menu.md) · [menu-rehearsal.webm](../../../engineering/controls/U09A-operate-an-action-menu/menu-rehearsal.webm) · [menu-frames.png](../../../engineering/controls/U09A-operate-an-action-menu/menu-frames.png)

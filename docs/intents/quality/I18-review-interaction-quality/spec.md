@@ -24,4 +24,4 @@ Watch the settled scene first, replay the transition at normal speed, then inspe
 
 **End scene.** Operate the real control at normal speed, reverse it while in flight, change input mode and repeat with reduced motion. Use the film, intermediate frames, focus and callback record to judge the exact build.
 
-**Current sources and open decisions.** [Component craft and motion](../../../component-quality.md) · [Current web menu](../../../action-menu.md) · [menu-rehearsal.webm](../../../../examples/project-use/menu-rehearsal.webm) · [menu-frames.png](../../../../examples/project-use/menu-frames.png) · [Delivery status and owner decisions](../../../status.md)
+**Current sources and open decisions.** [Component craft and motion](../../../how-to/component-quality.md) · [Current web menu](../../../action-menu.md) · [menu-rehearsal.webm](../../../engineering/controls/U09A-operate-an-action-menu/menu-rehearsal.webm) · [menu-frames.png](../../../engineering/controls/U09A-operate-an-action-menu/menu-frames.png) · [Delivery status and owner decisions](../../../status.md)

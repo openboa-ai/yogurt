@@ -47,14 +47,13 @@ export function CollectionBrowser({
   const archivedLabel = hiddenArchivedCount === 1 ? itemLabel.singular : itemLabel.plural;
 
   return (
-    <Card className="yg-collection-browser" density="regular">
-      <Stack gap={10}>
+    <Card className="yg-collection-browser">
+      <Stack gap={8}>
         <ListHeader title={title} action={<Badge>{`${shown.length} ${countLabel}`}</Badge>} />
         <FilterBar
           label={`Find a ${itemLabel.singular}`}
           placeholder={`Find a ${itemLabel.singular}`}
           hiddenLabel
-          size="compact"
           query={query}
           onQueryChange={setQuery}
         >

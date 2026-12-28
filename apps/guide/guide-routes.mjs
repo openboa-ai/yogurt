@@ -21,7 +21,7 @@ export const guidePages = [
     path: "/examples",
     legacy: "examples.html",
     title: "Examples",
-    detail: ["sourdough"],
+    detail: ["sourdough", "records", "request", "decision"],
   },
   {
     id: "motion",

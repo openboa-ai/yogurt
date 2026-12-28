@@ -13,15 +13,18 @@
   }
 
   .yg-streaming-shell {
-    inline-size: min(90%, 324px);
+    inline-size: min(90%, 40ch);
     min-inline-size: 0;
   }
   .yg-streaming-reply {
     position: relative;
     box-sizing: border-box;
-    inline-size: var(--yg-reply-width, 100%);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    min-block-size: var(--yg-control-regular);
     max-inline-size: 100%;
-    block-size: var(--yg-reply-height, 40px);
+    padding: var(--yg-inset-regular) var(--yg-inset-roomy);
     overflow: clip;
     white-space: pre-wrap;
     overflow-wrap: break-word;
@@ -30,15 +33,9 @@
     color: var(--yg-text);
     font: var(--yg-font-body);
   }
-  .yg-streaming-body,
-  .yg-streaming-wait {
-    position: absolute;
-    inset-block-start: 9px;
-    inset-inline-start: 14px;
-  }
-  .yg-streaming-body {
-    inline-size: max(0px, calc(var(--yg-reply-available, 100%) - 28px));
-  }
+  .yg-streaming-reply:has(> .yg-streaming-body:empty) { inline-size: fit-content; }
+  .yg-streaming-body:empty,
+  .yg-streaming-wait:empty { display: none; }
   .yg-streaming-word {
     display: inline-block;
     max-inline-size: 100%;
@@ -47,11 +44,10 @@
   .yg-streaming-placeholder {
     display: inline-flex;
     align-items: center;
-    gap: var(--boa-space-6);
+    gap: var(--yg-gap-peer);
   }
   .yg-streaming-wait {
-    inset-block-start: 50%;
-    translate: 0 -50%;
+    flex-wrap: wrap;
     color: var(--yg-muted);
     font: var(--yg-font-help);
     white-space: nowrap;
@@ -62,7 +58,7 @@
 
   .yg-message[data-variant] {
     position: relative;
-    gap: var(--boa-space-6);
+    gap: var(--yg-gap-peer);
   }
   .yg-message[data-variant="sent"] {
     padding-inline-start: var(--boa-space-12);
@@ -72,7 +68,7 @@
     max-inline-size: 100%;
     border: 0;
     border-radius: var(--yg-radius-card);
-    padding: 10px 16px;
+    padding: var(--boa-space-8) var(--boa-space-16);
     background: var(--yg-z-raised);
   }
   .yg-message-actions {

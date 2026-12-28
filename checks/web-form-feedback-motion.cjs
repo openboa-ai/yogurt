@@ -1,8 +1,7 @@
+const { openExample } = require("./lib/guide.cjs");
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
 const { buildSync } = require("esbuild");
-const { pathToFileURL } = require("node:url");
-const { join } = require("node:path");
 
 const fixture = buildSync({
   stdin: {
@@ -25,7 +24,7 @@ const fixture = buildSync({
       const busy = query === 'notes';
       return <div style={{width:'min(280px,100%)'}}>
         <SearchField label="Search records" value={query} onValueChange={setQuery} busy={busy} />
-        <TextField label="Title" size="compact" busy={busy} error={error ? 'A title is required.' : undefined} />
+        <TextField label="Title" busy={busy} error={error ? 'A title is required.' : undefined} />
         <Textarea label="Draft" defaultValue="New" suggestion="New note" busy={busy} />
         <button type="button" onClick={() => setError(!error)}>Toggle error</button>
         <Checkbox label="Include records" checked={checked} onCheckedChange={setChecked} />
@@ -121,10 +120,7 @@ async function checkChoiceSweep(control, state, reducedMotion) {
     for (const width of [320, 1440])
       for (const reducedMotion of ["no-preference", "reduce"]) {
         const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion });
-        await page.goto(
-          pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href +
-            "#search-field",
-        );
+        await openExample(page, "search-field");
         await page.locator('.specimen[data-component="search-field"]').waitFor();
         await page.addScriptTag({ content: fixture });
         const host = page.locator("#form-feedback-fixture");

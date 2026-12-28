@@ -4,7 +4,7 @@ import { type ReactNode, useId, useState } from "react";
 import { CopyButton } from "../controls/actions.js";
 import { Badge } from "../controls/feedback.js";
 import { KineticGlyph } from "../controls/kinetic-glyph.js";
-import { cssVars, cx, type Density, Heading, Icon, type Tone } from "../foundation/foundation.js";
+import { cssVars, cx, Heading, Icon, type Tone } from "../foundation/foundation.js";
 import { DetailInk } from "./detail-ink.js";
 
 type Content = { children: ReactNode };
@@ -15,36 +15,23 @@ type NamedSection = Content & {
   action?: ReactNode;
 };
 
-function cardDensityAttr(density?: Density): "compact" | "regular" | "spacious" {
-  if (density === "compact") return "compact";
-  if (density === "comfortable" || density === "spacious") return "spacious";
-  return "regular";
-}
-
 export function Card({
   title,
   description,
   headerAction,
   children,
   action,
-  density = "default",
   variant = "raised",
   className,
   "data-state": dataState,
 }: NamedSection & {
-  density?: Density;
   variant?: "raised" | "outlined" | "subtle";
   className?: string;
   "data-state"?: string;
 }) {
   const hasHeader = Boolean(title || description || headerAction);
   return (
-    <section
-      className={cx("yg-card", className)}
-      data-density={cardDensityAttr(density)}
-      data-variant={variant}
-      data-state={dataState}
-    >
+    <section className={cx("yg-card", className)} data-variant={variant} data-state={dataState}>
       {hasHeader && (
         <header className="yg-card-header">
           <div className="yg-card-header-copy">
@@ -108,7 +95,7 @@ export function Spinner({ label = "Loading" }: { label?: string }) {
   );
 }
 
-const avatarSizes = { compact: 26, regular: 36, large: 44 } as const;
+const avatarSizes = { regular: 36, large: 44 } as const;
 
 export function Avatar({
   label,

@@ -1,4 +1,5 @@
 "use client";
+import { PressTarget } from "../controls/press-target.js";
 import type { AgentColor, AgentVariant, GazeState } from "../identity/identity.js";
 import { AgentNodeMark } from "./orchestration-shared.js";
 
@@ -43,11 +44,7 @@ export function AgentRelay({
         return (
           <div key={step.id} className="yg-relay-segment">
             {idx > 0 && (
-              <div
-                className="yg-relay-link"
-                data-active={step.edgeActive ? "true" : "false"}
-                aria-hidden="true"
-              >
+              <div className="yg-relay-link" data-active={step.edgeActive ? "true" : "false"}>
                 {step.edgeLabel && <span className="yg-relay-edge-cap">{step.edgeLabel}</span>}
                 <svg
                   className="yg-relay-svg"
@@ -67,7 +64,7 @@ export function AgentRelay({
             )}
 
             {clickable ? (
-              <button
+              <PressTarget
                 type="button"
                 className="yg-relay-node yg-relay-node-btn"
                 onClick={(e) => {
@@ -85,7 +82,7 @@ export function AgentRelay({
                   <span className="yg-relay-node-name">{step.name}</span>
                   {step.caption && <span className="yg-relay-node-cap">{step.caption}</span>}
                 </span>
-              </button>
+              </PressTarget>
             ) : (
               <div className="yg-relay-node" data-board={step.isBoard ? "true" : "false"}>
                 <AgentNodeMark

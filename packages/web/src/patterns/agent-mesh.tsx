@@ -1,5 +1,6 @@
 "use client";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { PressTarget } from "../controls/press-target.js";
 import { cssVars } from "../foundation/foundation.js";
 import {
   type AgentMeshEdge,
@@ -12,6 +13,7 @@ import {
   formatMeshNodeAriaLabel,
   formatMeshWhisper,
   resolveMeshGlyphSize,
+  SPACIOUS_MESH_METRICS,
 } from "./agent-mesh-layout.js";
 import { PulseMesh } from "./agent-mesh-pulse.js";
 import { AgentNodeMark, StackedLinks } from "./orchestration-shared.js";
@@ -39,7 +41,7 @@ function EnsembleNodeButton({
   onHover: (nodeId: string | null) => void;
 }) {
   return (
-    <button
+    <PressTarget
       type="button"
       className="yg-ensemble-node"
       data-focused={isFocused ? "true" : "false"}
@@ -64,7 +66,7 @@ function EnsembleNodeButton({
           <span>{node.statusLabel}</span>
         </span>
       )}
-    </button>
+    </PressTarget>
   );
 }
 
@@ -157,7 +159,7 @@ function MeshCanvasNodeButton({
   node,
   x,
   y,
-  isCompact,
+  isNarrow,
   isSelected,
   isFocused,
   isDimmed,
@@ -168,7 +170,7 @@ function MeshCanvasNodeButton({
   node: AgentMeshNode;
   x: number;
   y: number;
-  isCompact: boolean;
+  isNarrow: boolean;
   isSelected: boolean;
   isFocused: boolean;
   isDimmed: boolean;
@@ -176,11 +178,11 @@ function MeshCanvasNodeButton({
   onOpenNode?: (nodeId: string) => void;
   onHover: (nodeId: string | null) => void;
 }) {
-  const glyphSize = resolveMeshGlyphSize(node, isCompact);
+  const glyphSize = resolveMeshGlyphSize(node, isNarrow);
   const whisperText = formatMeshWhisper(node);
 
   return (
-    <button
+    <PressTarget
       type="button"
       className="yg-mesh-node"
       data-tier={node.tier}
@@ -230,14 +232,13 @@ function MeshCanvasNodeButton({
           <span className="yg-mesh-node-model">{node.modelLabel}</span>
         )}
       </span>
-    </button>
+    </PressTarget>
   );
 }
 
 function AgentMeshCanvas({
   nodes,
   edges,
-  density,
   label,
   className,
   selectedId,
@@ -250,7 +251,6 @@ function AgentMeshCanvas({
 }: {
   nodes: readonly AgentMeshNode[];
   edges: readonly AgentMeshEdge[];
-  density: "compact" | "spacious";
   label: string;
   className: string;
   selectedId: string | null;
@@ -261,8 +261,17 @@ function AgentMeshCanvas({
   onHover: (nodeId: string | null) => void;
   renderPeek?: (node: AgentMeshNode) => ReactNode;
 }) {
-  const isCompact = density === "compact";
   const canvasRef = useRef<HTMLDivElement>(null);
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setNarrow(entry.contentRect.width < SPACIOUS_MESH_METRICS.width);
+    });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, []);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
   useEffect(() => {
@@ -283,15 +292,15 @@ function AgentMeshCanvas({
     };
   }, []);
   const layout = useMemo(
-    () => computeMeshCanvasLayout(nodes, edges, isCompact),
-    [edges, isCompact, nodes],
+    () => computeMeshCanvasLayout(nodes, edges, narrow),
+    [edges, narrow, nodes],
   );
   const selectedNode = selectedId ? (nodes.find((n) => n.id === selectedId) ?? null) : null;
 
   return (
     <section
       className={`yg-agent-mesh ${className}`.trim()}
-      data-density={density}
+      data-narrow={narrow || undefined}
       aria-label={label}
     >
       <div ref={canvasRef} className="yg-mesh-canvas">
@@ -314,13 +323,13 @@ function AgentMeshCanvas({
               className="yg-mesh-field-ring"
               cx={layout.focalX}
               cy={layout.midY - 10}
-              r={isCompact ? 96 : 128}
+              r={narrow ? 96 : 128}
             />
             <circle
               className="yg-mesh-field-ring"
               cx={layout.focalX}
               cy={layout.midY - 10}
-              r={isCompact ? 204 : 268}
+              r={narrow ? 204 : 268}
             />
             <line
               className="yg-mesh-field-axis"
@@ -371,7 +380,7 @@ function AgentMeshCanvas({
               node={node}
               x={x}
               y={y}
-              isCompact={isCompact}
+              isNarrow={narrow}
               isSelected={selectedId === node.id}
               isFocused={focusId === node.id}
               isDimmed={focusId !== null && !connectedSet.has(node.id)}
@@ -400,7 +409,7 @@ export function AgentMesh({
   nodes,
   edges,
   variant,
-  density = "spacious",
+  paused,
   label = "Agent collaboration network",
   selectedId: controlledSelectedId,
   onSelectNode,
@@ -433,6 +442,7 @@ export function AgentMesh({
     return (
       <PulseMesh
         variant="pulse"
+        paused={paused}
         nodes={nodes}
         edges={edges}
         label={label}
@@ -467,7 +477,6 @@ export function AgentMesh({
     <AgentMeshCanvas
       nodes={nodes}
       edges={edges}
-      density={density}
       label={label}
       className={className}
       selectedId={selectedId}

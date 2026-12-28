@@ -1,16 +1,18 @@
 # Yogurt repository transition
 
+> This transition record describes the original pilot. For current source paths and build ownership see the [repository map](../../../repository.md) and [web guide contract](../../guidance/vite-guide/spec.md). Keep the installed guidance checks below when changing package contents.
+
 Use the stable intent and change IDs in the design portfolio to connect ownership, requirements and observed evidence. The product owns its task and release decision. Yogurt owns the common presentation contract and what its pinned distribution supplies. [Intent](intent.md) · [Specification](spec.md)
 
 ## Source and distribution map
 
 | Responsibility | Current source | Distribution and decision |
 | --- | --- | --- |
-| Brand, tokens and voice | `assets/`, `tokens/`, `content/terms.json`, `DESIGN.md` and the design rules | Keep assets and rules at their current public paths. The guide and installed kit read the same revision. Preserve original artwork and notices. |
+| Brand, tokens and voice | `design/assets/`, `design/tokens/`, `design/content/terms.json`, `DESIGN.md` and the design rules | Keep assets and rules at their current public paths. The guide and installed kit read the same revision. Preserve original artwork and notices. |
 | Pattern and component IDs | `catalog/patterns.json`, `catalog/components.json`, `catalog/blocks.json` and `scripts/describe-pattern.mjs` | Include the pattern catalog and lookup in the installed SDK. Keep authored pattern advice distinct from exported component support. A supported component is resolved from the installed component manifest and entry files. A guide or pattern contract records what is described. |
-| Renderer sources | `packages/web/`, `packages/native/`, `blocks/` and source styles | Preserve web imports and the Native copy/install layout. Next.js and Vite use the same React adapter. The Native host owns the Zig state and effects. |
-| Generated and packaged output | `dist/`, registry entries, generated galleries and the files in the SDK tarball | Keep build output at the public package paths. List generation inputs and build command beside the existing maintainer instructions. Verify output from the actual pack, then verify again through the pinned Git transport. |
-| Human guide and samples | `apps/guide/`, `docs/` and `examples/` | Keep published navigation stable. Mark evidence by revision and renderer. Package the guide entry and rule references needed by consumers. Keep original examples with the guide. |
+| Renderer sources | `packages/web/`, `packages/recipes/` and `design/styles/` | Preserve web imports and the Native copy/install layout. Next.js and Vite use the same React adapter. The Native host owns the Zig state and effects. |
+| Generated and packaged output | `packages/web/dist/`, registry entries, `site/` and the files in the SDK tarball | Keep build output at the public package paths. List generation inputs and build command beside the existing maintainer instructions. Verify output from the actual pack, then verify again through the pinned Git transport. |
+| Human guide and samples | `apps/guide/src/` and `docs/` | Keep published navigation stable. Mark evidence by revision and renderer. Package the guide entry and rule references needed by consumers. Keep original examples with the guide. |
 | Agent workflow | `plugins/yogurt/` and `.agents/plugins/` | Distribute the four consumer skills through an independently pinned plugin with a compatible installed SDK. |
 | Qualification and ownership | `checks/`, `checks/evals/`, `.agents/skills/yogurt-evaluate/` and the owning [case catalog](evalset.json) | Keep runner and fixture logic with the Yogurt maintainer workflow. Keep run artifacts private and record reviewable summaries by candidate. |
 
@@ -51,15 +53,15 @@ For a target-specific pattern lookup, preserve the existing design support text.
 
 ### Skill entry consolidation
 
-Make the plugin the maintained entry for UI design, implementation, review and feedback. The repository guide, guidance intent and generated handbook link to the plugin instructions. Keep a forward link from the previous source skill path for people following an earlier guide. The forward page should direct readers to install the plugin, without presenting a second discoverable skill body.
+Make the plugin the maintained entry for UI design, implementation, review and feedback. The repository guide, guidance intent and web guide link to the plugin instructions. Keep a forward link from the previous source skill path for people following an earlier guide. The forward page should direct readers to install the plugin, without presenting a second discoverable skill body.
 
 Freeze the prior skill as an evaluation input from its recorded revision before replacing the active copy. Baseline attempts still receive its original instructions, while consumers that pin an earlier commit keep that commit's original files. Keep the baseline outside the plugin inventory and SDK archive. An incomplete baseline fails fixture preparation and must not silently substitute the current skill.
 
-Verify source links and regenerate the handbook from its Markdown inputs. Compare the packed SDK inventory before and after the skill move and confirm that no installed guide, catalog ID or public import changed. Exercise plugin discovery and the baseline evaluation fixture from separate roots. The standalone plugin and SDK keep their own pins.
+Verify source links and rebuild the web guide. Compare the packed SDK inventory before and after the skill move and confirm that no installed guide, catalog ID or public import changed. Exercise plugin discovery and the baseline evaluation fixture from separate roots. The standalone plugin and SDK keep their own pins.
 
 ### Handbook build ownership
 
-Keep the handbook generator, template and pinned Markdown renderer together in `apps/guide/`. Generate `docs/index.html` from the same Markdown and portfolio inputs and preserve its existing anchors. The older source script forwards to the generator and retains the optional local renderer argument. Install the build dependency from the guide's own lock so a fresh source checkout can regenerate the handbook independently of the runtime SDK and the plugin. Verify both entry points produce identical output with the locked renderer. Verify that the source move keeps the verified SDK archive and plugin snapshot byte-identical.
+The [guide application](../../../../apps/guide/README.md) serves the adoption page for legacy `docs/index.html` links. The repository root lockfile covers its build tools. Verify direct navigation, aliases and task examples through the staged guide.
 
 Keep the common archive-install fixture under `checks/fixtures/`. The installed plugin check, model evaluation and decision replay use it for the same offline install and digest verification. Keep the model sandbox policy and probes under `checks/evals/`. Exercise the installed plugin and replay a retained decision after moving the fixture. A damaged archive fails before the fixture creates an npm lock.
 

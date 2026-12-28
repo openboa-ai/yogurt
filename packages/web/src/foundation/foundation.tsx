@@ -13,13 +13,9 @@ import { ICON_PATHS, type IconName } from "./icons.js";
 export type { IconName };
 
 export type Appearance = "auto" | "light" | "dark";
-export type Material = "neutral" | "paper" | "mist";
-export type Density = "compact" | "default" | "comfortable" | "regular" | "spacious";
 export type Contrast = "standard" | "high";
 export type MarketConvention = "western" | "kr";
 export type Tone = "neutral" | "brand" | "success" | "warning" | "danger" | "accent";
-export type Size = "compact" | "regular" | "touch";
-export type ControlSize = Size | "comfortable" | "spacious";
 export type SurfaceElevation = "groove" | "recessed" | "ground" | "raised" | "thumb" | "outlined";
 
 export interface Option {
@@ -58,25 +54,14 @@ export {
   springPreset,
 } from "./spring-motion.js";
 
-function normalizeDensity(density?: Density): "compact" | "default" | "comfortable" | undefined {
-  if (!density) return undefined;
-  if (density === "regular") return "default";
-  if (density === "spacious") return "comfortable";
-  return density;
-}
-
 export function Yogurt({
   appearance = "auto",
-  material = "neutral",
-  density = "default",
   contrast = "standard",
   marketConvention = "western",
   className,
   ...props
 }: Box & {
   appearance?: Appearance;
-  material?: Material;
-  density?: Density;
   contrast?: Contrast;
   marketConvention?: MarketConvention;
 }) {
@@ -85,8 +70,6 @@ export function Yogurt({
       {...props}
       className={cx("yg-root", className)}
       data-appearance={appearance}
-      data-material={material}
-      data-density={normalizeDensity(density)}
       data-contrast={contrast === "high" ? "high" : undefined}
       data-market-convention={marketConvention !== "western" ? marketConvention : undefined}
     />
@@ -96,9 +79,10 @@ export function Yogurt({
 type TextProps = (
   | (ComponentProps<"span"> & { as?: "span" })
   | (ComponentProps<"p"> & { as: "p" })
+  | (ComponentProps<"kbd"> & { as: "kbd" })
   | (ComponentProps<"code"> & { as: "code" })
 ) & {
-  variant?: "body" | "reading" | "help" | "meta" | "cap" | "label";
+  variant?: "body" | "card" | "reading" | "help" | "meta" | "cap" | "label";
   mono?: boolean;
   tabular?: boolean;
 };
@@ -122,12 +106,17 @@ export function Text({
 
 export function Heading({
   level = 2,
+  variant,
   className,
   ...props
-}: HTMLAttributes<HTMLHeadingElement> & { level?: 1 | 2 | 3 | 4 | 5 | 6 }): ReactElement {
+}: HTMLAttributes<HTMLHeadingElement> & {
+  level?: 1 | 2 | 3 | 4 | 5 | 6;
+  variant?: "display" | "value" | "card" | "label";
+}): ReactElement {
   return createElement(`h${level}`, {
     ...props,
     "data-level": level,
+    "data-type": variant,
     className: cx("yg-heading", className),
   });
 }
@@ -136,11 +125,12 @@ type GapStep = 2 | 4 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | 32 | 40 | 48 | 64;
 type Layout = Box & { gap?: GapStep };
 
 function layoutStyle(gap: Layout["gap"], style?: CSSProperties) {
+  if (gap === undefined) return style;
   return cssVars({ "--yg-gap": `var(--boa-space-${gap})` }, style);
 }
 
 export function Stack({
-  gap = 8,
+  gap,
   align,
   className,
   style,
@@ -157,7 +147,7 @@ export function Stack({
 }
 
 export function Inline({
-  gap = 8,
+  gap,
   align,
   justify,
   wrap = true,
@@ -181,30 +171,28 @@ export function Inline({
   );
 }
 
-export function Grid({ gap = 12, className, style, ...props }: Layout) {
+export function Grid({ gap, className, style, ...props }: Layout) {
   return <div {...props} className={cx("yg-grid", className)} style={layoutStyle(gap, style)} />;
 }
 
 export function Surface({
-  density = "default",
   variant,
   elevation,
+  gap,
+  style,
   className,
   ...props
-}: Box & {
-  density?: Density;
+}: Layout & {
   variant?: "surface" | "raised" | "canvas" | "outlined" | "recessed" | "groove";
   elevation?: SurfaceElevation;
 }) {
-  const resolvedVariant =
-    elevation ??
-    (variant === "canvas" ? "ground" : variant === "surface" ? "raised" : (variant ?? "raised"));
+  const resolvedVariant = elevation ?? (variant === "surface" ? "raised" : (variant ?? "raised"));
   return (
     <div
       {...props}
-      className={cx("yg-surface", className)}
-      data-density={normalizeDensity(density)}
+      className={cx("yg-surface", gap !== undefined && "yg-stack", className)}
       data-variant={resolvedVariant}
+      style={layoutStyle(gap, style)}
     />
   );
 }

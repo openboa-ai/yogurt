@@ -1,6 +1,8 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const { color: palette } = require("../design/tokens/brand.json");
+const {
+  color: { canvas, ...palette },
+} = require("../design/tokens/brand.json");
 const { launchBrowser, startSiteServer } = require("./lib/browser-harness.cjs");
 
 let base = process.env.YOGURT_GUIDE_URL ?? "";
@@ -120,6 +122,19 @@ async function checkGuide(browser, width) {
     await page.goto(base);
     await heading("Yogurt").waitFor();
     await checkCanvas(page, "light");
+    const trigger = page.getByRole("button", { name: "Search guide", exact: true });
+    await trigger.click();
+    const dialog = page.getByRole("dialog", { name: "Search Yogurt" });
+    const field = dialog.getByRole("searchbox");
+    await field.waitFor();
+    await page.waitForFunction(() => document.activeElement?.id === "guide-search");
+    await field.fill("IconButton");
+    await dialog.getByText("IconButton", { exact: true }).waitFor();
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    await page.waitForFunction(
+      () => document.activeElement?.getAttribute("aria-label") === "Search guide",
+    );
     assert.equal(
       await page.locator("link[rel=icon]").getAttribute("href"),
       "/assets/projects/yogurt.svg",
@@ -339,6 +354,9 @@ async function checkGuide(browser, width) {
     await page.goto(`${base}/system#color`);
     const matrix = page.getByRole("region", { name: "Color matrix", exact: true });
     await matrix.getByRole("radiogroup", { name: "slate shades" }).waitFor();
+    for (const hex of Object.values(canvas)) {
+      assert((await page.locator(".guide-tier-preview-grid").innerText()).includes(hex));
+    }
     assert.equal(await matrix.getByRole("radiogroup").count(), Object.keys(palette).length);
     assert.equal(
       await matrix.getByRole("radio").count(),
@@ -370,6 +388,16 @@ async function checkGuide(browser, width) {
     await page.getByText("2 agents", { exact: true }).waitFor();
 
     await page.goto(`${base}/library#emoji`);
+    const eye = page.locator(".yg-lc-eye-l").first();
+    await eye.waitFor({ state: "attached" });
+    assert.equal(
+      await eye.evaluate(
+        (group) =>
+          [...group.children].filter((shape) => getComputedStyle(shape).opacity !== "0").length,
+      ),
+      1,
+      "library avatars show one expression",
+    );
     await page.waitForFunction(
       () => {
         const imgs = Array.from(document.querySelectorAll('img[src*="/assets/emoji/svg/"]'));

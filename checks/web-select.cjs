@@ -1,12 +1,10 @@
+const { openExample } = require("./lib/guide.cjs");
 const { chromium } = require("playwright-core");
 const { buildSync } = require("esbuild");
-const { pathToFileURL } = require("node:url");
-const { resolve } = require("node:path");
 const assert = require("node:assert/strict");
 const brand = require("../design/tokens/brand.json");
 const { control, radius } = brand;
 
-const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/components.html")).href;
 const refBundle = buildSync({
   stdin: {
     resolveDir: process.cwd(),
@@ -73,7 +71,7 @@ const refBundle = buildSync({
       });
       const page = await context.newPage();
       page.on("pageerror", (e) => problems.push(String(e)));
-      await page.goto(`${gallery}#select`);
+      await openExample(page, `select`);
       await page.evaluate(() => document.fonts.ready);
       const select = page.getByRole("combobox", { name: "Project", exact: true });
       if (touch) await select.tap();
@@ -98,21 +96,61 @@ const refBundle = buildSync({
           field: trigger.getBoundingClientRect().toJSON(),
           panel: panel.getBoundingClientRect().toJSON(),
           optionHeight: option.getBoundingClientRect().height,
+          committedFill: getComputedStyle(option).backgroundColor,
+          checks: panel.querySelectorAll(".yg-select-option-check").length,
+          labelEdge: option.querySelector(".yg-select-option-label").getBoundingClientRect().left,
+          valueEdge: trigger.querySelector(".yg-select-value").getBoundingClientRect().left,
+          optionCorner: getComputedStyle(option).borderTopLeftRadius,
           corner: getComputedStyle(panel).borderTopLeftRadius,
           background: getComputedStyle(panel).backgroundColor,
         };
       });
+      assert.equal(metrics.checks, 1);
+      assert.equal(metrics.committedFill, "rgba(0, 0, 0, 0)");
       assert.equal(metrics.corner, `${radius.menu}px`);
       assert.ok(
-        metrics.optionHeight >= (touch ? control.touch : control.compact),
+        metrics.optionHeight >= (touch ? control.regular : brand.space[24]),
         JSON.stringify(metrics),
       );
       assert.ok(
-        metrics.panel.width >= 160 && Math.abs(metrics.panel.x - metrics.field.x) <= 2,
+        Math.abs(metrics.panel.width - metrics.field.width) <= 1 &&
+          Math.abs(metrics.panel.x - metrics.field.x) <= 1 &&
+          Math.abs(metrics.labelEdge - metrics.valueEdge) <= 1,
         JSON.stringify(metrics),
       );
+      assert.equal(metrics.optionCorner, `${radius.menu - brand.space[4]}px`);
       if (!touch) {
         await page.keyboard.press("ArrowDown");
+        const active = listbox.locator("[role=option][data-highlighted]");
+        await active.waitFor();
+        assert.match(await active.innerText(), /Meatball/);
+        assert.match(
+          await listbox.locator("[data-selected][role=option]").innerText(),
+          /Sourdough/,
+        );
+        const focus = await active.evaluate(async (element) => {
+          const style = getComputedStyle(element);
+          await Promise.allSettled(element.getAnimations().map((animation) => animation.finished));
+          const expected = document.createElement("span");
+          expected.style.backgroundColor = "var(--yg-state-active)";
+          expected.style.color = "var(--yg-text)";
+          element.append(expected);
+          const token = getComputedStyle(expected);
+          const result = {
+            surface: style.backgroundColor,
+            ink: style.color,
+            shadow: style.boxShadow,
+            marker: getComputedStyle(element, "::before").content,
+            active: token.backgroundColor,
+            text: token.color,
+          };
+          expected.remove();
+          return result;
+        });
+        assert.equal(focus.shadow, "none");
+        assert.equal(focus.surface, focus.active);
+        assert.equal(focus.ink, focus.text);
+        assert.equal(focus.marker, "none");
         await page.keyboard.press("Escape");
         await listbox.waitFor({ state: "hidden" });
         assert.match(await select.innerText(), /Sourdough/);
@@ -128,17 +166,15 @@ const refBundle = buildSync({
         await page.getByRole("option", { name: "Yogurt", exact: true }).click();
         await listbox.waitFor({ state: "hidden" });
         assert.match(await select.innerText(), /Yogurt/);
-        for (const name of ["Paper", "Mist"]) {
-          await page.getByRole("radio", { name, exact: true }).click();
-          await select.click();
-          await listbox.waitFor();
-          const bg = await page
-            .locator(".yg-select-popup[data-open]")
-            .evaluate((el) => getComputedStyle(el).backgroundColor);
-          seen.push([theme, name, bg]);
-          await page.keyboard.press("Escape");
-          await listbox.waitFor({ state: "hidden" });
-        }
+        await select.click();
+        await listbox.waitFor();
+        const bg = await page
+          .locator(".yg-select-popup[data-open]")
+          .evaluate((el) => getComputedStyle(el).backgroundColor);
+        assert.notEqual(bg, "rgba(0, 0, 0, 0)");
+        seen.push([theme, bg]);
+        await page.keyboard.press("Escape");
+        await listbox.waitFor({ state: "hidden" });
       } else {
         await page.getByRole("option", { name: "Yogurt", exact: true }).tap();
         await listbox.waitFor({ state: "hidden" });

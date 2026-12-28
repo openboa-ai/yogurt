@@ -133,7 +133,6 @@ export function WorkEvent(props: WorkEventProps) {
           {onOpen && log && (
             <IconButton
               icon="plus"
-              size="compact"
               label={`Open ${event.title}`}
               onClick={() => onOpen(event.id)}
             />
@@ -141,7 +140,6 @@ export function WorkEvent(props: WorkEventProps) {
           {onOpen && !log && (
             <Button
               emphasis="soft"
-              size="compact"
               aria-label={`Open ${event.title}`}
               onClick={() => onOpen(event.id)}
             >
@@ -210,7 +208,6 @@ export function RoutineRow({
           {onInspect && (
             <Button
               emphasis="quiet"
-              size="compact"
               aria-label={`Inspect ${routine.title}`}
               onClick={() => onInspect(routine.id)}
             >
@@ -220,7 +217,6 @@ export function RoutineRow({
           {onEdit && (
             <Button
               emphasis="quiet"
-              size="compact"
               aria-label={`Edit ${routine.title}`}
               onClick={() => onEdit(routine.id)}
             >
@@ -230,7 +226,6 @@ export function RoutineRow({
           {onRun && (
             <Button
               emphasis="soft"
-              size="compact"
               aria-label={`Run ${routine.title}`}
               disabled={routine.canRun === false || routine.state === "running"}
               onClick={() => onRun(routine.id)}

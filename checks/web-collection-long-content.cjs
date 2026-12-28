@@ -1,8 +1,7 @@
+const { openExample } = require("./lib/guide.cjs");
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
 const { buildSync } = require("esbuild");
-const { pathToFileURL } = require("node:url");
-const { join } = require("node:path");
 const { geometry } = require("../design/tokens/ui.json");
 
 const fixture = buildSync({
@@ -43,10 +42,7 @@ const fixture = buildSync({
   try {
     for (const width of [320, 1440]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
-      await page.goto(
-        pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href +
-          "#list-row",
-      );
+      await openExample(page, "list-row");
       await page.locator('.specimen[data-component="list-row"]').waitFor();
       await page.addScriptTag({ content: fixture });
       const host = page.locator("#collection-long-fixture");

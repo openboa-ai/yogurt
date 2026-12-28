@@ -41,7 +41,7 @@ export interface AgentMeshProps {
   nodes: readonly AgentMeshNode[];
   edges: readonly AgentMeshEdge[];
   variant?: "ensemble" | "canvas";
-  density?: "compact" | "spacious";
+  paused?: never;
   label?: string;
   selectedId?: string | null;
   onSelectNode?: (nodeId: string | null) => void;
@@ -54,8 +54,10 @@ export interface AgentMeshProps {
 export interface AgentPulseNode extends Omit<AgentMeshNode, "tier"> {
   tier?: AgentMeshNode["tier"];
 }
-export interface AgentPulseProps extends Omit<AgentMeshProps, "nodes" | "variant" | "renderPeek"> {
+export interface AgentPulseProps
+  extends Omit<AgentMeshProps, "nodes" | "variant" | "renderPeek" | "paused"> {
   variant: "pulse";
+  paused?: boolean;
   nodes: readonly AgentPulseNode[];
   renderPeek?: (node: AgentPulseNode) => ReactNode;
 }
@@ -82,10 +84,10 @@ export function formatMeshNodeAriaLabel(node: AgentMeshNode): string {
   return parts.join(", ");
 }
 
-export function resolveMeshGlyphSize(node: AgentMeshNode, isCompact: boolean): number {
-  if (node.isBoard) return isCompact ? 28 : 32;
-  if (node.tier === "executive") return isCompact ? 50 : 56;
-  return isCompact ? 42 : 48;
+export function resolveMeshGlyphSize(node: AgentMeshNode, isNarrow: boolean): number {
+  if (node.isBoard) return isNarrow ? 28 : 32;
+  if (node.tier === "executive") return isNarrow ? 50 : 56;
+  return isNarrow ? 42 : 48;
 }
 
 export function formatMeshWhisper(node: AgentMeshNode): string | null {
@@ -93,7 +95,7 @@ export function formatMeshWhisper(node: AgentMeshNode): string | null {
   return node.focusTitle.length > 26 ? `${node.focusTitle.slice(0, 25)}…` : node.focusTitle;
 }
 
-const COMPACT_MESH_METRICS = {
+const NARROW_MESH_METRICS = {
   width: 620,
   height: 344,
   boardX: 68,
@@ -115,7 +117,7 @@ const COMPACT_MESH_METRICS = {
   arcCx: 390,
 } as const;
 
-const SPACIOUS_MESH_METRICS = {
+export const SPACIOUS_MESH_METRICS = {
   width: 940,
   height: 436,
   boardX: 98,
@@ -137,7 +139,7 @@ const SPACIOUS_MESH_METRICS = {
   arcCx: 566,
 } as const;
 
-type MeshMetrics = typeof COMPACT_MESH_METRICS | typeof SPACIOUS_MESH_METRICS;
+type MeshMetrics = typeof NARROW_MESH_METRICS | typeof SPACIOUS_MESH_METRICS;
 
 function computeTriadPosition(
   idx: number,
@@ -198,14 +200,14 @@ function buildSkipTierEdgePath(
   a: PositionedMeshNode,
   b: PositionedMeshNode,
   aTier: "board" | "executive" | "specialist",
-  isCompact: boolean,
+  isNarrow: boolean,
   midY: number,
   height: number,
 ): string {
   const spec = aTier === "specialist" ? a : b;
   const board = aTier === "board" ? a : b;
   const goTop = spec.y <= midY;
-  const archY = goTop ? (isCompact ? 20 : 28) : height - (isCompact ? 20 : 28);
+  const archY = goTop ? (isNarrow ? 20 : 28) : height - (isNarrow ? 20 : 28);
   const sx = board.x + 12;
   const sy = board.y + (goTop ? -board.r - 4 : board.r + 4);
   const tx = spec.x - 16;
@@ -216,7 +218,7 @@ function buildSkipTierEdgePath(
 function buildDirectEdgePath(
   a: PositionedMeshNode,
   b: PositionedMeshNode,
-  isCompact: boolean,
+  isNarrow: boolean,
 ): string {
   const ay = a.y - 10;
   const by = b.y - 10;
@@ -235,14 +237,14 @@ function buildDirectEdgePath(
     const dir = tx >= sx ? 1 : -1;
     return `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${(sx + dir * pull).toFixed(1)} ${sy.toFixed(1)}, ${(tx - dir * pull).toFixed(1)} ${ty.toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}`;
   }
-  const bow = isCompact ? 34 : 44;
+  const bow = isNarrow ? 34 : 44;
   return `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${(sx + bow).toFixed(1)} ${(sy + (ty - sy) * 0.3).toFixed(1)}, ${(tx + bow).toFixed(1)} ${(ty - (ty - sy) * 0.3).toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}`;
 }
 
 function buildMeshEdgePath(
   a: PositionedMeshNode,
   b: PositionedMeshNode,
-  isCompact: boolean,
+  isNarrow: boolean,
   midY: number,
   height: number,
 ): string {
@@ -250,16 +252,16 @@ function buildMeshEdgePath(
   const bTier = b.node.isBoard ? "board" : b.node.tier;
   const isSkipTier =
     (aTier === "specialist" && bTier === "board") || (aTier === "board" && bTier === "specialist");
-  if (isSkipTier) return buildSkipTierEdgePath(a, b, aTier, isCompact, midY, height);
-  return buildDirectEdgePath(a, b, isCompact);
+  if (isSkipTier) return buildSkipTierEdgePath(a, b, aTier, isNarrow, midY, height);
+  return buildDirectEdgePath(a, b, isNarrow);
 }
 
 export function computeMeshCanvasLayout(
   nodes: readonly AgentMeshNode[],
   edges: readonly AgentMeshEdge[],
-  isCompact: boolean,
+  isNarrow: boolean,
 ) {
-  const metrics = isCompact ? COMPACT_MESH_METRICS : SPACIOUS_MESH_METRICS;
+  const metrics = isNarrow ? NARROW_MESH_METRICS : SPACIOUS_MESH_METRICS;
   const { width, height } = metrics;
   const midY = Math.round(height / 2) + 4;
   const boardNode = nodes.find((n) => n.tier === "board" || n.isBoard) ?? null;
@@ -287,7 +289,7 @@ export function computeMeshCanvasLayout(
     const a = pos.get(e.from);
     const b = pos.get(e.to);
     if (!a || !b) continue;
-    resolvedEdges.push({ ...e, d: buildMeshEdgePath(a, b, isCompact, midY, height) });
+    resolvedEdges.push({ ...e, d: buildMeshEdgePath(a, b, isNarrow, midY, height) });
   }
 
   const focalX = execNodes.length > 0 ? execX : Math.round(width / 2);

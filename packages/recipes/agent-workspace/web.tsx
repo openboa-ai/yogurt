@@ -54,12 +54,7 @@ function WorkspaceDetail({
       <div className="yg-agent-detail-grid" data-inspector={!!runtime}>
         <header className="yg-agent-detail-header">
           {agent && onShowOverview && (
-            <IconButton
-              label="Back to work overview"
-              icon="back"
-              size="compact"
-              onClick={onShowOverview}
-            />
+            <IconButton label="Back to work overview" icon="back" onClick={onShowOverview} />
           )}
           {avatar && (
             <span className="yg-agent-detail-art" aria-hidden="true">
@@ -84,7 +79,6 @@ function WorkspaceDetail({
             <Button
               ref={inspectorButton}
               emphasis="soft"
-              size="compact"
               aria-expanded={inspectorOpen}
               aria-controls={inspectorId}
               onClick={() => setInspectorOpen(!inspectorOpen)}
@@ -107,7 +101,6 @@ function WorkspaceDetail({
                   <IconButton
                     label="Close computer"
                     icon="close"
-                    size="compact"
                     onClick={() => {
                       setInspectorOpen(false);
                       inspectorButton.current?.focus();
@@ -193,17 +186,16 @@ export function AgentWorkspace({
 
   const choices = (
     <nav aria-label="Agent roster" className="yg-agent-roster">
-      <Stack gap={8}>
+      <Stack>
         <SearchField
           label="Find an agent"
           placeholder="Find an agent"
           hiddenLabel
-          size="compact"
           value={query}
           onValueChange={setQuery}
         />
         {sections.length === 0 && (
-          <Stack gap={8} className="yg-agent-empty">
+          <Stack className="yg-agent-empty">
             <Text variant="help">{term ? "No matching agents." : "No agents available."}</Text>
             {term && (
               <Button emphasis="soft" onClick={() => setQuery("")}>
@@ -261,9 +253,7 @@ export function AgentWorkspace({
                 setRosterOpen(open);
                 if (!open) setQuery("");
               }}
-              trigger={
-                <IconButton label="Browse agents" size="compact" icon="search" emphasis="quiet" />
-              }
+              trigger={<IconButton label="Browse agents" icon="search" emphasis="quiet" />}
             >
               {choices}
             </Popover>
@@ -274,7 +264,7 @@ export function AgentWorkspace({
           {current ? renderWork(current) : overview}
         </WorkspaceDetail>
       ) : (
-        <Stack gap={8} className="yg-agent-empty">
+        <Stack className="yg-agent-empty">
           <Heading level={4}>Agents</Heading>
           {choices}
         </Stack>

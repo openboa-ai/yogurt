@@ -1,8 +1,7 @@
+const { openExample } = require("./lib/guide.cjs");
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
 const { buildSync } = require("esbuild");
-const { pathToFileURL } = require("node:url");
-const { join } = require("node:path");
 
 const fixture = buildSync({
   stdin: {
@@ -42,10 +41,7 @@ const fixture = buildSync({
         viewport: { width, height: 900 },
         reducedMotion: "reduce",
       });
-      await page.goto(
-        pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href +
-          "#segmented-control",
-      );
+      await openExample(page, "segmented-control");
       await page.locator('.specimen[data-component="segmented-control"]').waitFor();
       await page.addScriptTag({ content: fixture });
       const host = page.locator("#navigation-long-fixture");

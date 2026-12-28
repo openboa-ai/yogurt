@@ -1,1 +1,1 @@
-export { Calendar } from "../controls/advanced.js";
+export { Calendar } from "../controls/calendar.js";

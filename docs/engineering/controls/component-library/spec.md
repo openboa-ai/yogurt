@@ -1,6 +1,6 @@
 # Component library · local implementation, revision 1
 
-The owner selected the first-four proportions and asked to carry the design through the entire [component inventory](../../../components.md), with OpenBoa's color and geometry tokens. This accepts the visual basis and authorizes a local SDK and gallery. New variants are locally implemented design choices available for inspection. Publication and adoption belong to the owner and consuming products.
+The owner selected the first-four proportions and asked to carry the design through the entire [component inventory](https://github.com/openboa-ai/yogurt/blob/main/docs/reference/components.md), with OpenBoa's color and geometry tokens. This accepts the visual basis and authorizes a local SDK and gallery. New variants are locally implemented design choices available for inspection. Publication and adoption belong to the owner and consuming products.
 
 | Accepted basis | Revision 2 SHA-256 |
 | --- | --- |
@@ -15,14 +15,14 @@ The `0.2.0` foundation rebuild standardizes web interactive controls on `@ui-sdk
 
 | Requirement | Implementation and observation |
 | --- | --- |
-| 1. One token source | Resolve component roles into existing numbered palette colors. Neutral is the default for control fills, hover, and ordinary selection. Reserve Ink blue for major actions that request the brand tone. Validate both appearances and the contrast of alternate surface treatments. Rethink Sans, 14/20 action labels, 36 px regular height, 8 px corners and 44 px touch are the center of the scale. |
+| 1. One token source | Resolve component roles into existing numbered palette colors. Neutral is the default for control fills, hover, and ordinary selection. Reserve Ink blue for major actions that request the brand tone. Validate both appearances and the contrast of alternate surface treatments. Use the shared action type, 28 px minimum control height and 6 px corner across pointers. |
 | 2. Basic components first | Implement the ten named families. Export typed components, controlled inputs and stable IDs. Baseline and practical variants share the same control. Instantiate every public catalog entry in the working gallery. |
-| 3. Variation by function | Move between compact, regular and touch sizes, filled, soft and quiet emphasis, and the existing Neutral, Paper and Mist surfaces. Preserve keyboard focus, accessible names, state and semantic color across changes. Check field errors, no matches, canceled decisions, interrupted requests and original receipt lookup. |
+| 3. Variation by function | Keep a single height across filled, soft and quiet emphasis and both appearances. Preserve keyboard focus, accessible names, state and semantic color across changes. Check field errors, no matches, canceled decisions, interrupted requests and original receipt lookup. |
 | 4. Reusable distribution | Package only component code, styles, relevant assets, notices and tokens. Supply a local read-only check of declared consumer surfaces, editable individual registry entries, the same import to Next.js and Vite and renderer-specific evidence. Keep third-party code and original brand masters identifiable. |
 | 5. Default native host | Bind shared token values and component states where Vercel Native SDK supports them. Record actual runtime, toolchain, target and gaps separately. Never infer native support from a React capture. |
 | 6. Direct review | Show real components with working keyboard, pointer, light/dark and touch behavior. Use minimal, English-only copy, task-sized group gaps and shared surfaces. Exercise production bundle, focus, reduced motion and narrow width. |
 
-Data comes from the consumer. Display and dismissal generate no external effects. An explicit command invokes only the supplied callback. A composition retains the host's original ID, current revision and response generation. Keep the saved-view study, stable catalog IDs and prior standalone kit working. Verification belongs in [the local evidence record](verification.md).
+Data comes from the consumer. Display and dismissal generate no external effects. An explicit command invokes only the supplied callback. A composition retains the host's original ID, current revision and response generation. Preserve the review recording and stable catalog IDs. Exercise saved-view editing in the guide’s Card example. Verification belongs in [the local evidence record](verification.md).
 
 ### Native code field focus and shared source checks
 
@@ -38,9 +38,9 @@ The packaged Native guide links to an immutable revision of the app-owned OTP SD
 
 ### Select when open
 
-The owner reported that the opened Select looks out of place. Apply requirements 1–3 and 6 to the option list in the web SDK, component gallery and brand guide. Align option text to the field value, match the field width, and leave a 4 px gap. Use an opaque material surface, a quiet active row and a trailing ink-blue check for the current value. Keep the field and rows at least 44 px tall on touch screens. The list can open above a field near the bottom of a viewport and scroll through longer choices.
+The owner reported that the opened Select looks out of place. Apply requirements 1–3 and 6 to the option list in the web SDK, component gallery and brand guide. Align option text to the field value, match the field width, and leave a 4 px gap. Use an opaque popover surface, a quiet active row and a trailing ink-blue check for the current value. Keep the field aligned to adjacent controls and let the list determine option height. The list can open above a field near the bottom of a viewport and scroll through longer choices.
 
-Keep the existing select element and its form contract. Opening, navigating and canceling preserve the committed value. Choosing an enabled option updates the consumer. Exercise pointer, keyboard, disabled options, form reset, light and dark materials, and mobile width in the built distribution.
+Keep the existing select element and its form contract. Opening, navigating and canceling preserve the committed value. Choosing an enabled option updates the consumer. Exercise pointer, keyboard, disabled options, form reset, light and dark appearances, and mobile width in the built distribution.
 
 ### Public component coverage
 
@@ -60,7 +60,7 @@ Give an edge drawer and a semantic table their own entries. A drawer opens from 
 
 The owner also requested ready-made combinations following the individual components. Supply four common tasks from the existing settings, collection, decision and conversation intents. A block installs editable composition source for the chosen platform. Its shared parts come from the same package pin. The website operates that source with local example data. A consuming host supplies saved values, authorization, submission, messages and results. Test dismissal, empty and pending states, the installed source, repeat installs and conflict preservation.
 
-[Yogurt 0.2.0 Foundations Spec](../../foundations/yogurt-0-2-rebuild/spec.md) · [Registry item schema](https://ui.shadcn.com/schema/registry-item.json)
+[Yogurt 0.2.0 Foundations Spec](https://github.com/openboa-ai/yogurt/blob/main/docs/engineering/foundations/yogurt-0-2-rebuild/spec.md) · [Registry item schema](https://ui.shadcn.com/schema/registry-item.json)
 
 ## Agent and project workspaces · local follow-up, revision 2
 

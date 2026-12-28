@@ -9,7 +9,7 @@ ships with live cultures
 
 Yogurt is the design system people and AI agents use to build OpenBoa interfaces. It brings React components, design tokens, artwork and interaction rules together for browsers and desktop WebViews.
 
-The cup above is a [project mark](design/assets/README.md). [Explore the design system](https://yogurt.openboa.ai/) or [install the SDK](#install-the-sdk).
+The cup above is a [project mark](https://github.com/openboa-ai/yogurt/blob/main/design/assets/README.md). [Explore the design system](https://yogurt.openboa.ai/) or [install the SDK](#install-the-sdk).
 
 ## Getting started
 
@@ -49,9 +49,9 @@ Ask `yogurt-build` to implement a screen by describing the task and target. Foll
 | [Design sources](https://github.com/openboa-ai/yogurt/blob/main/design/README.md) | Artwork, fonts, tokens and product language |
 | [Catalog](https://github.com/openboa-ai/yogurt/blob/main/catalog/README.md) | Shared component and pattern IDs, contracts and target bindings |
 | [Packages](https://github.com/openboa-ai/yogurt/blob/main/packages/README.md) | React and editable composition recipes |
-| [Web guide](https://github.com/openboa-ai/yogurt/blob/main/apps/guide/README.md) | Authored pages, interactive examples and generated galleries |
+| [Web guide](https://github.com/openboa-ai/yogurt/blob/main/apps/guide/README.md) | Component previews, patterns and interactive workflows |
 | [Plugins](https://github.com/openboa-ai/yogurt/blob/main/plugins/README.md) | Installable agent workflows |
-| [Examples](https://github.com/openboa-ai/yogurt/blob/main/examples/README.md) | Complete screens and integration cases |
+| [Examples](https://github.com/openboa-ai/yogurt/tree/main/apps/guide/src/examples) | Complete screens and integration cases |
 | [Checks](https://github.com/openboa-ai/yogurt/blob/main/checks/README.md) | Runtime verification and [agent evaluations](https://github.com/openboa-ai/yogurt/blob/main/checks/evals/README.md) |
 | [Maintainer scripts](https://github.com/openboa-ai/yogurt/blob/main/scripts/README.md) | Build, export and installed lookup entry points |
 
@@ -75,8 +75,8 @@ npm run guide:preview
 npm run check:ui
 ```
 
-Use the [verification guide](https://github.com/openboa-ai/yogurt/blob/main/checks/README.md) to test an installed SDK in an independent project. Standalone offline galleries can be generated on demand into `apps/guide/generated/` via `npm run gallery:all`.
+Use the [verification guide](https://github.com/openboa-ai/yogurt/blob/main/checks/README.md) to test an installed SDK in an independent project. For local development and production previews, follow the [guide commands](https://github.com/openboa-ai/yogurt/blob/main/apps/guide/README.md).
 
 ## Contributing
 
-Start with [TASTE.md](TASTE.md), [WHITEPAPER.md](WHITEPAPER.md), and [PRINCIPLES.md](PRINCIPLES.md) for OpenBoa's governing stack. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for the change and PR process, [AGENTS.md](AGENTS.md) for repository and TypeScript contract instructions, and [SECURITY.md](SECURITY.md) for security reporting.
+Start with [TASTE.md](https://github.com/openboa-ai/yogurt/blob/main/TASTE.md), [WHITEPAPER.md](https://github.com/openboa-ai/yogurt/blob/main/WHITEPAPER.md), and [PRINCIPLES.md](https://github.com/openboa-ai/yogurt/blob/main/PRINCIPLES.md) for OpenBoa's governing stack. Follow [CONTRIBUTING.md](https://github.com/openboa-ai/yogurt/blob/main/CONTRIBUTING.md) for the change and PR process, [AGENTS.md](https://github.com/openboa-ai/yogurt/blob/main/AGENTS.md) for repository and TypeScript contract instructions, and [SECURITY.md](https://github.com/openboa-ai/yogurt/blob/main/SECURITY.md) for security reporting.

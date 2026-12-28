@@ -3,8 +3,8 @@
     display: inline-flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--boa-space-4);
-    min-inline-size: min(168px, 100%);
+    gap: var(--yg-gap-control);
+    min-inline-size: min(var(--yg-anchored-menu-min-width), 100%);
     max-inline-size: 100%;
   }
   .yg-hold-wrap[data-full] {
@@ -22,13 +22,13 @@
     place-items: center;
     box-sizing: border-box;
     overflow: hidden;
-    min-inline-size: min(168px, 100%);
+    min-inline-size: min(var(--yg-anchored-menu-min-width), 100%);
     max-inline-size: 100%;
-    min-block-size: var(--yg-size-comfort);
+    min-block-size: var(--yg-control-regular);
     border: 0;
     border-radius: var(--yg-radius-control);
     padding: var(--boa-space-4) var(--yg-inset-roomy);
-    background: color-mix(in srgb, var(--yg-text) 7%, transparent);
+    background: var(--yg-state-hover);
     color: var(--yg-text);
     font: var(--yg-font-action);
     letter-spacing: var(--yg-tracking-action);
@@ -38,7 +38,7 @@
   }
   @media (hover: hover) {
     .yg-hold-confirm:not(:disabled, [data-tone], [data-done], [data-variant="bayer"]):hover {
-      background: color-mix(in srgb, var(--yg-text) 12%, transparent);
+      background: var(--yg-state-active);
     }
   }
   .yg-hold-confirm:not(:disabled, [data-tone], [data-done], [data-variant="bayer"]):active {
@@ -84,14 +84,14 @@
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
     text-align: center;
     overflow-wrap: break-word;
     pointer-events: none;
   }
 
   .yg-hold-confirm[data-done] {
-    background: var(--yg-inverse);
+    background: var(--yg-control-fill);
     color: var(--yg-on-inverse);
   }
 
@@ -113,7 +113,7 @@
   .yg-hold-confirm[data-variant="bayer"] {
     background: var(--yg-z-recessed);
     color: var(--yg-text);
-    padding: var(--boa-space-4) var(--yg-inset-row);
+    padding: var(--boa-space-4) var(--yg-inset-regular);
   }
   @media (hover: hover) {
     .yg-hold-confirm[data-variant="bayer"]:not(:disabled, [data-done]):hover {
@@ -151,7 +151,7 @@
     inset: 0;
     display: inline-flex;
     align-items: center;
-    padding: var(--boa-space-4) var(--yg-inset-row);
+    padding: var(--boa-space-4) var(--yg-inset-regular);
     color: var(--yg-on-brand);
     clip-path: inset(0 calc((1 - var(--yg-confirm-progress, 0)) * 100%) 0 0);
     pointer-events: none;
@@ -168,7 +168,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--boa-space-10);
+    gap: var(--yg-gap-panel);
   }
   .yg-hold-bayer-left {
     display: inline-flex;
@@ -234,6 +234,6 @@
     }
   }
   @media (pointer: coarse) {
-    .yg-hold-confirm { min-block-size: var(--yg-size-touch); }
+    .yg-hold-confirm { min-block-size: var(--yg-control-regular); }
   }
 }
