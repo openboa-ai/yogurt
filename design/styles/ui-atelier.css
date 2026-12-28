@@ -236,12 +236,12 @@
     border-radius: var(--yg-radius-inset);
     background: var(--yg-z-raised);
     box-shadow: inset 0 0 0 1px var(--yg-border-subtle);
-    transform: translateX(calc(var(--yg-gate-x, var(--yg-gate-target, 0)) * (var(--yg-control-face-height) + var(--yg-gap-tight))));
+    transform: translateX(calc(var(--yg-gate-x, var(--yg-gate-target, 0)) * (100% + var(--yg-gap-tight))));
     will-change: transform;
     pointer-events: none;
   }
   .yg-binary-gate:dir(rtl) .yg-binary-gate-carriage {
-    transform: translateX(calc(var(--yg-gate-x, var(--yg-gate-target, 0)) * (var(--yg-control-face-height) + var(--yg-gap-tight))));
+    transform: translateX(calc(var(--yg-gate-x, var(--yg-gate-target, 0)) * (-100% - var(--yg-gap-tight))));
   }
   .yg-binary-gate-slot {
     position: relative;

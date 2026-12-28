@@ -1,11 +1,11 @@
 @layer yg.patterns {
-.extra-gesture { display: grid; gap: var(--yg-gap-stack); width: min(100%, 320px); }
-.extra-gesture > label { display: flex; justify-content: space-between; gap: var(--yg-gap-stack); font-weight: 600; }
+.extra-gesture { display: grid; gap: var(--yg-gap-peer); width: min(100%, 320px); }
+.extra-gesture > label { display: flex; justify-content: space-between; gap: var(--yg-gap-peer); font-weight: 600; }
 .extra-gesture input[type="range"] { width: 100%; accent-color: var(--yg-inverse); }
 .extra-exposure-preview { height: 96px; border-radius: var(--yg-radius-panel); background: var(--yg-field); border: 1px solid var(--yg-border-subtle); transition: filter var(--yg-change) ease; }
 .extra-disclosure { border: 0; border-radius: var(--yg-radius-control); padding: var(--yg-inset-regular); }
 .extra-disclosure summary { cursor: pointer; font-weight: 600; }
-.extra-toolbar { display: flex; flex-wrap: wrap; gap: var(--yg-gap-inline); margin-top: 10px; }
+.extra-toolbar { display: flex; flex-wrap: wrap; gap: var(--yg-gap-peer); margin-top: var(--boa-space-10); }
 .extra-toolbar > button, .extra-counter button { border: 0; background: var(--yg-field); color: inherit; border-radius: var(--yg-radius-control); padding: var(--boa-space-8) var(--yg-inset-regular); cursor: pointer; }
 .extra-toolbar > button[aria-pressed="true"] { background: var(--yg-field); }
 .extra-counter { display: flex; align-items: center; gap: var(--boa-space-20); }
@@ -19,20 +19,20 @@
 .extra-card span { font-size: .8em; }
 @media (prefers-reduced-motion: reduce) { .extra-exposure-preview, .extra-zoom-frame > div { transition: none; } }
 
-.extra-gesture { font-size: 14px; line-height: 20px; }
-.extra-gesture { gap: var(--yg-gap-stack); }
+.extra-gesture { font-size: var(--boa-size-body); line-height: var(--boa-line-height-body); }
+.extra-gesture { gap: var(--yg-gap-peer); }
 .extra-gesture p { margin: 0; }
 .extra-gesture label output { font-variant-numeric: tabular-nums; }
 .extra-disclosure, .extra-gesture-page, .extra-zoom-frame, .extra-card { box-sizing: border-box; border-radius: var(--yg-radius-control); padding: var(--yg-inset-regular); }
-.extra-toolbar { gap: var(--yg-gap-inline); margin-top: 8px; }
-.extra-counter output { min-width: 20px; text-align: center; font-variant-numeric: tabular-nums; }
-.extra-gesture-page span, .extra-card small { font-size: 12px; line-height: 16px; }
-.extra-gesture-page p { margin-top: 8px; }
-.extra-card { gap: var(--yg-gap-stack); }
+.extra-toolbar { gap: var(--yg-gap-peer); margin-top: var(--boa-space-8); }
+.extra-counter output { min-width: var(--boa-space-20); text-align: center; font-variant-numeric: tabular-nums; }
+.extra-gesture-page span, .extra-card small { font-size: var(--boa-size-help); line-height: var(--boa-line-height-cap); }
+.extra-gesture-page p { margin-top: var(--boa-space-8); }
+.extra-card { gap: var(--yg-gap-peer); }
 .extra-card strong { overflow-wrap: anywhere; }
 .extra-gesture :is(button, input, summary):focus-visible { outline: var(--boa-stroke-focus) solid var(--yg-inverse); outline-offset: 3px; }
 
-.extra-gesture { width: min(100%, 360px); gap: var(--boa-space-12); }
+.extra-gesture { width: min(100%, var(--boa-container-compact)); gap: var(--boa-space-12); }
 .extra-gesture > label, .extra-gesture > span { font: var(--yg-font-action); }
 .extra-gesture input[type="range"] { min-block-size: var(--yg-control-regular); margin: 0; }
 .extra-date-choice { min-inline-size: 0; }
@@ -61,15 +61,15 @@
 .extra-exposure-ring svg circle:not(:first-child) { fill: none; stroke: var(--yg-action-ink); transform-origin: 50% 50%; transform: rotate(-90deg); }
 .extra-exposure-ring svg circle:last-child { transform: scaleX(-1) rotate(-90deg); }
 .extra-exposure-ticker {
-  position: relative; inline-size: 100%; block-size: 44px; padding: 0; overflow: clip;
+  position: relative; inline-size: 100%; block-size: var(--yg-control-regular); padding: 0; overflow: clip;
   border: 0; background: transparent; color: var(--yg-text); cursor: grab; touch-action: pan-y;
 }
 .extra-exposure-ticker:active { cursor: grabbing; }
 .extra-exposure-ticker > span {
   position: absolute; left: calc(50% - 20 * 13px - 1.5px); inset-block-start: 2px;
-  display: flex; align-items: end; inline-size: max-content; block-size: 40px; gap: 10px;
+  display: flex; align-items: end; inline-size: max-content; block-size: var(--boa-space-40); gap: var(--boa-space-10);
 }
-.extra-exposure-ticker > span > i { display: block; inline-size: 3px; block-size: 40px; border-radius: 2px; background: currentColor; }
+.extra-exposure-ticker > span > i { display: block; inline-size: 3px; block-size: var(--boa-space-40); border-radius: var(--yg-radius-small); background: currentColor; }
 .extra-exposure-ticker > span > [data-current] { background: var(--yg-action-ink); }
 .extra-exposure-ticker:focus-visible { outline-offset: -2px; }
 .extra-date-result, .extra-gesture-page, .extra-counter output, .extra-card strong { overflow: clip; }

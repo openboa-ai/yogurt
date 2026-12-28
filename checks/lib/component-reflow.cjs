@@ -1,4 +1,35 @@
 const assert = require("node:assert/strict");
+const { readFileSync, readdirSync } = require("node:fs");
+const path = require("node:path");
+
+// Let the browser parse nested rules, shorthands and media queries. Zero is
+// unitless in authored CSS but may be reported as 0px by the browser.
+function checkGeometry(sources) {
+  const violations = [];
+  function inspect(rules, file) {
+    for (const rule of rules) {
+      if (rule.cssRules) inspect(rule.cssRules, file);
+      if (!rule.style) continue;
+      for (const property of rule.style) {
+        if (
+          !/^(?:(?:row-|column-)?gap|(?:scroll-)?(?:margin|padding)(?:-.+)?|border-.*radius|(?:min-|max-)?(?:width|height|inline-size|block-size)|font-size|line-height)$/.test(
+            property,
+          )
+        )
+          continue;
+        const value = rule.style.getPropertyValue(property);
+        if (/(?:^|[^\w.])(?:[1-9]\d*(?:\.\d+)?|0?\.\d*[1-9]\d*)px\b/.test(value))
+          violations.push([file, rule.selectorText, property, value]);
+      }
+    }
+  }
+  for (const [file, css] of sources) {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    inspect(sheet.cssRules, file);
+  }
+  return violations;
+}
 
 // A wide browser can host a small inspector. Constrain only the host and leave the
 // rendered component, including any intentional local scrollers, in control of layout.
@@ -51,6 +82,14 @@ async function checkReflow(browser, url, catalog) {
     const failures = [];
     page.on("pageerror", (error) => failures.push(error.message));
     await page.goto(url);
+    const styles = path.resolve(__dirname, "../../design/styles");
+    const sources = readdirSync(styles)
+      .filter((name) => /^ui-.*\.css$/.test(name) && name !== "ui-tokens.css")
+      .map((name) => [name, readFileSync(path.join(styles, name), "utf8")]);
+    assert(sources.length > 0);
+    assert.deepEqual(await page.evaluate(checkGeometry, sources), []);
+    const probe = "@media (width > 0px) { .row { gap: 7px; padding: var(--yg-inset-regular); } }";
+    assert((await page.evaluate(checkGeometry, [["probe", probe]])).length > 0);
     await page.addStyleTag({
       content: `
       .specimen { inline-size: var(--panel); padding: 0; }

@@ -102,7 +102,7 @@
   .yg-composer .yg-composer-editor textarea {
     block-size: var(--yg-prompt-editor-height, calc(var(--boa-line-height-editor) + var(--boa-space-8)));
     min-block-size: calc(var(--boa-line-height-editor) + var(--boa-space-8));
-    max-block-size: var(--yg-10lh);
+    max-block-size: var(--yg-prompt-editor-height);
     resize: none;
     overflow-y: auto;
   }

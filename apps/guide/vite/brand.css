@@ -17,8 +17,8 @@
     padding-block: var(--boa-space-10);
     border-block-end: 1px solid var(--yg-border-subtle);
     font-family: var(--boa-font-mono);
-    font-size: 11px;
-    line-height: 16px;
+    font-size: var(--boa-size-cap);
+    line-height: var(--boa-line-height-cap);
     letter-spacing: 0.045em;
     color: var(--yg-text-subtle);
   }
@@ -53,8 +53,8 @@
   }
   .brand-eyebrow {
     font-family: var(--boa-font-mono);
-    font-size: 11px;
-    line-height: 16px;
+    font-size: var(--boa-size-cap);
+    line-height: var(--boa-line-height-cap);
     letter-spacing: 0.045em;
     text-transform: uppercase;
     color: var(--yg-text-subtle);
@@ -127,8 +127,8 @@
     justify-content: space-between;
     gap: var(--boa-space-8);
     font-family: var(--boa-font-mono);
-    font-size: 11px;
-    line-height: 16px;
+    font-size: var(--boa-size-cap);
+    line-height: var(--boa-line-height-cap);
     letter-spacing: 0.045em;
     color: var(--yg-text-subtle);
   }
@@ -140,19 +140,7 @@
     display: grid;
     place-items: center;
   }
-  .brand-hero-sweep-trigger.yg-button {
-    inline-size: 100%;
-    block-size: 100%;
-    min-block-size: 16.5rem;
-    padding: var(--boa-space-24);
-    border-radius: var(--yg-radius-control);
-    background: transparent;
-    display: grid;
-    place-items: center;
-  }
-  .brand-hero-sweep-trigger.yg-button:hover {
-    background: transparent;
-  }
+  .brand-hero-sweep-trigger { inline-size: 100%; block-size: 100%; }
   .brand-hero-sweep-trigger .yg-mark {
     inline-size: min(72%, 13.75rem);
     block-size: auto;
@@ -190,8 +178,8 @@
   }
   .brand-drafting-foot {
     font-family: var(--boa-font-mono);
-    font-size: 11px;
-    line-height: 16px;
+    font-size: var(--boa-size-cap);
+    line-height: var(--boa-line-height-cap);
     letter-spacing: 0.04em;
     color: var(--yg-text-subtle);
   }
@@ -201,7 +189,7 @@
     padding-block: var(--boa-space-12);
     border-block-end: 1px solid var(--yg-border-subtle);
     font-family: var(--boa-font-mono);
-    font-size: 11px;
+    font-size: var(--boa-size-cap);
     letter-spacing: 0.03em;
   }
 
@@ -210,7 +198,7 @@
     max-inline-size: none;
   }
   .guide-brand-body [id] {
-    scroll-margin-block-start: 4.5rem;
+    scroll-margin-block-start: calc(var(--boa-space-64) + var(--boa-space-8));
   }
   .brand-band {
     display: grid;
@@ -233,8 +221,8 @@
   .brand-band-code,
   .brand-band-meta {
     font-family: var(--boa-font-mono);
-    font-size: 11px;
-    line-height: 16px;
+    font-size: var(--boa-size-cap);
+    line-height: var(--boa-line-height-cap);
     letter-spacing: 0.045em;
     color: var(--yg-text-subtle);
   }
@@ -258,13 +246,7 @@
     border-inline-end: 1px solid var(--yg-border-subtle);
     justify-content: center;
   }
-  .brand-lockup-trigger.yg-button {
-    padding: var(--boa-space-16) var(--boa-space-20);
-    border-radius: var(--yg-radius-small);
-    background: var(--yg-z-recessed);
-    justify-self: start;
-    color: var(--yg-text);
-  }
+  .brand-lockup-trigger { justify-self: start; }
   .brand-lockup-trigger .yg-mark {
     display: block;
     color: var(--yg-text);
@@ -374,8 +356,8 @@
     justify-content: space-between;
     gap: var(--boa-space-12);
     font-family: var(--boa-font-mono);
-    font-size: 11px;
-    line-height: 16px;
+    font-size: var(--boa-size-cap);
+    line-height: var(--boa-line-height-cap);
     letter-spacing: 0.045em;
     color: var(--yg-text-subtle);
   }
@@ -461,9 +443,6 @@
   }
   .brand-file-col:last-child {
     border-inline-end: 0;
-  }
-  .guide-brand .yg-inline {
-    flex-wrap: wrap;
   }
 
   /* Responsive breakpoints */

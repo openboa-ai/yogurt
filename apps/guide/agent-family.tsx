@@ -138,7 +138,7 @@ export function AgentFamily() {
           <Heading>Roster</Heading>
           <Text variant="meta">24 px · {forms.length * pigments.length} living cultures</Text>
         </Inline>
-        <Grid className="family-roster" gap={8}>
+        <Grid className="family-roster">
           {forms.map((f) => (
             <Button
               key={f}
@@ -146,13 +146,21 @@ export function AgentFamily() {
               aria-pressed={f === form}
               onClick={() => setForm(f)}
             >
-              <Text>{titleCase(f)}</Text>
-              <span className="family-notch-row" key={replay}>
-                {pigments.map((p) => (
-                  <span key={`${f}-${p}`} data-roster-variant={`${f}-${p}`}>
-                    <AgentAvatar form={f} pigment={pigment ?? p} state={state} size={24} label="" />
-                  </span>
-                ))}
+              <span className="family-sample">
+                <Text>{titleCase(f)}</Text>
+                <span className="family-notch-row" key={replay}>
+                  {pigments.map((p) => (
+                    <span key={`${f}-${p}`} data-roster-variant={`${f}-${p}`}>
+                      <AgentAvatar
+                        form={f}
+                        pigment={pigment ?? p}
+                        state={state}
+                        size={24}
+                        label=""
+                      />
+                    </span>
+                  ))}
+                </span>
               </span>
             </Button>
           ))}

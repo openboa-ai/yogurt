@@ -443,7 +443,7 @@ function CatalogEntryDetail({
             action={replacedBy ? <Badge tone="warning">Deprecated</Badge> : undefined}
           />
           {replacedBy && <CatalogDeprecationNotice replacedBy={replacedBy} onGo={onGo} />}
-          <Inline className="preview-tools">
+          <Inline className="preview-tools" justify="between">
             <Heading level={2}>Preview</Heading>
             <Button emphasis="soft" size="compact" aria-expanded={showCode} onClick={onToggleCode}>
               Use in a project

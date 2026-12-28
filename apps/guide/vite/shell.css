@@ -15,7 +15,7 @@
   }
   .guide-masthead {
     inline-size: 100%;
-    min-block-size: 44px;
+    min-block-size: var(--yg-control-regular);
     box-sizing: border-box;
     padding-block: 0;
     padding-inline: max(var(--guide-gutter), calc((100% - var(--guide-width)) / 2 + var(--guide-gutter)));
@@ -39,7 +39,7 @@
   .guide-kbd-button {
     font-family: var(--boa-font-mono);
     font-size: 0.6875rem;
-    padding-inline: 7px;
+    padding-inline: var(--boa-space-6);
     color: var(--yg-muted);
   }
   .guide-search-results {
@@ -61,8 +61,8 @@
     padding-block-start: 0;
   }
   .guide-shell .catalog-body {
-    column-gap: 0px;
-    gap: 0px;
+    column-gap: 0;
+    gap: 0;
     padding-block: 0;
   }
   @media (min-width: 52.01rem) {

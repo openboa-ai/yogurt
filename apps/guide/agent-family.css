@@ -29,12 +29,11 @@
 .family-roster {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(236px, 1fr));
-  gap: 8px;
-  margin-block-start: 8px;
+  gap: var(--yg-gap-panel);
+  margin-block-start: var(--boa-space-8);
 }
-.family-roster .yg-button { justify-content: start; padding: var(--yg-inset-compact); }
-.family-roster .yg-button-content { display: grid; justify-items: start; gap: var(--yg-gap-tight); }
-.family-notch-row { display: flex; flex-wrap: nowrap; gap: 2px; }
+.family-sample { display: grid; justify-items: start; gap: var(--yg-gap-tight); }
+.family-notch-row { display: flex; flex-wrap: nowrap; gap: var(--yg-gap-tight); }
 @media (max-width: 400px) {
   .family-controls > * { min-inline-size: 0; }
   .family-roster { grid-template-columns: minmax(0, 1fr); }

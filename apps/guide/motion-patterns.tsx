@@ -419,6 +419,7 @@ function SegmentsExample() {
   return (
     <div className="motion-segmented">
       <SegmentedControl
+        fullWidth
         label="Reporting period"
         options={periods}
         value={period}
