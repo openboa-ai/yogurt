@@ -5,6 +5,7 @@ import { CopyButton } from "../controls/actions.js";
 import { Badge } from "../controls/feedback.js";
 import { KineticGlyph } from "../controls/kinetic-glyph.js";
 import { cssVars, cx, Heading, Icon, type Tone } from "../foundation/foundation.js";
+import { ChangedInk } from "../foundation/ink-arrival.js";
 import { DetailInk } from "./detail-ink.js";
 
 type Content = { children: ReactNode };
@@ -35,7 +36,11 @@ export function Card({
       {hasHeader && (
         <header className="yg-card-header">
           <div className="yg-card-header-copy">
-            {title && <Heading level={3}>{title}</Heading>}
+            {title && (
+              <Heading level={3}>
+                <ChangedInk>{title}</ChangedInk>
+              </Heading>
+            )}
             {description && <p className="yg-help">{description}</p>}
           </div>
           {headerAction && <div className="yg-card-header-action">{headerAction}</div>}
@@ -76,10 +81,14 @@ export function PageHeader({
         <div className="yg-page-header-title">
           {leading}
           <Heading level={1} tabIndex={-1}>
-            {title}
+            <ChangedInk>{title}</ChangedInk>
           </Heading>
         </div>
-        {subtitle && <p className="yg-page-header-subtitle">{subtitle}</p>}
+        {subtitle && (
+          <p className="yg-page-header-subtitle">
+            <ChangedInk>{subtitle}</ChangedInk>
+          </p>
+        )}
         {detail && <p className="yg-page-header-detail">{detail}</p>}
       </div>
       {action && <div className="yg-page-header-actions">{action}</div>}

@@ -1,6 +1,7 @@
 "use client";
 import { formatCurrencyParts, formatDelta, formatNumber } from "../foundation/format.js";
 import { cx } from "../foundation/foundation.js";
+import { ChangedInk } from "../foundation/ink-arrival.js";
 
 export function MetricValue({
   value,
@@ -33,12 +34,12 @@ export function MetricValue({
         <span>
           {parts.sign}
           {parts.currency}
-          {parts.integer}
+          <ChangedInk>{parts.integer}</ChangedInk>
         </span>
         {parts.fraction && (
           <span className={splitDecimals ? "yg-metric-fraction" : undefined}>
             {parts.decimal}
-            {parts.fraction}
+            <ChangedInk>{parts.fraction}</ChangedInk>
           </span>
         )}
         {parts.suffix && <span>{parts.suffix}</span>}
@@ -51,7 +52,7 @@ export function MetricValue({
       : value;
   return (
     <span className={cx("yg-metric-value", className)} data-tabular="true">
-      {formatted}
+      <ChangedInk>{formatted}</ChangedInk>
     </span>
   );
 }
@@ -194,7 +195,7 @@ export function MetricCard({
         <span className="yg-metric-label">{label}</span>
         {deltaInfo && (
           <span className="yg-metric-delta" data-direction={deltaInfo.direction}>
-            {deltaInfo.text}
+            <ChangedInk>{deltaInfo.text}</ChangedInk>
           </span>
         )}
       </header>

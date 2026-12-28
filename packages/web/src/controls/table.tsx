@@ -1,6 +1,7 @@
 "use client";
 import { type ReactNode, useState } from "react";
 import { cx, Heading, Icon } from "../foundation/foundation.js";
+import { ChangedInk } from "../foundation/ink-arrival.js";
 
 export interface Fact {
   id: string;
@@ -31,7 +32,7 @@ export function RecordFacts({
           <div key={f.id}>
             <dt>{f.label}</dt>
             <dd>
-              {f.value}
+              <ChangedInk>{f.value}</ChangedInk>
               {f.unit ? ` ${f.unit}` : ""}
             </dd>
           </div>
@@ -218,6 +219,7 @@ export function DataTable({
           <tr key={r.id}>
             {columns.map((c) => {
               const { isNumeric, align } = columnMeta(c);
+              const cell = r.cells[c.id] ?? emptyLabel;
               return (
                 <td
                   key={c.id}
@@ -225,7 +227,7 @@ export function DataTable({
                   data-align={align}
                   data-numeric={isNumeric || undefined}
                 >
-                  {r.cells[c.id] ?? emptyLabel}
+                  {isNumeric ? <ChangedInk>{cell}</ChangedInk> : cell}
                 </td>
               );
             })}

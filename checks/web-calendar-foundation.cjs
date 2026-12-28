@@ -72,6 +72,19 @@ const assert = require("node:assert/strict");
         standaloneSizes.length > 27 &&
           standaloneSizes.every((day) => day.width >= 44 && day.height >= 44),
       );
+      // A correct bounding box can still be clipped by a transition wrapper.
+      const clipped = await standaloneDays.evaluateAll((days) =>
+        days
+          .filter((day) => {
+            if (day.disabled) return false;
+            const { left, right, top, height } = day.getBoundingClientRect();
+            return [left + 1, right - 1].some(
+              (x) => !day.contains(document.elementFromPoint(x, top + height / 2)),
+            );
+          })
+          .map((day) => day.textContent),
+      );
+      assert.deepEqual(clipped, [], "both edges of every enabled day remain touchable");
       await touchDay.press("ArrowRight");
       const saturday = standaloneCalendar.locator(".yg-calendar-day:focus");
       await saturday.waitFor();

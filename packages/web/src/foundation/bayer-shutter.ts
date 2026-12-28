@@ -29,6 +29,7 @@ export type CanvasSweepKind = "optical" | "dither";
 interface Paint {
   readonly color: string;
   readonly image: string;
+  readonly words: ReadonlyMap<number, string>;
 }
 interface SurfaceChange {
   readonly element: Element;
@@ -40,6 +41,7 @@ export interface CanvasSweepOptions {
   readonly hostEl?: HTMLElement | null;
   readonly contentEl?: HTMLElement | null;
   readonly changedSurfaces?: readonly SurfaceChange[];
+  readonly previousText?: WeakMap<Node, string>;
   readonly decodeText?: boolean;
 }
 
@@ -236,24 +238,34 @@ function visiblePaint(element: Element, previous: Paint | undefined) {
 // Compare bounded, local paint samples at commits, never in the frame loop.
 export function sampleSurfaces(host: HTMLElement, previous: ReadonlyMap<string, Paint>) {
   const paints = new Map<string, Paint>();
+  const previousText = new WeakMap<Node, string>();
   const changed: SurfaceChange[] = [];
   const queue: Array<{ element: Element; key: string }> = [{ element: host, key: "root" }];
   for (const { element, key } of queue) {
     const style = getComputedStyle(element);
     if (style.display === "none" || element instanceof SVGElement) continue;
     const from = visiblePaint(element, previous.get(key));
-    const to = { color: style.backgroundColor, image: style.backgroundImage };
+    // Retained tabs can show different nodes at the same visual slot. Match
+    // direct text only, never a parent's concatenated label or a global string.
+    const words = new Map<number, string>();
+    element.childNodes.forEach((node, index) => {
+      if (node.nodeType !== Node.TEXT_NODE || !node.nodeValue?.trim()) return;
+      words.set(index, node.nodeValue);
+      const prior = from?.words.get(index);
+      if (prior !== undefined) previousText.set(node, prior);
+    });
+    const to = { color: style.backgroundColor, image: style.backgroundImage, words };
     paints.set(key, to);
     if (from && (from.color !== to.color || from.image !== to.image))
       changed.push({ element, from, to });
     for (let j = 0; j < element.children.length && queue.length < 256; j++) {
       const child = element.children[j];
       if (child && !child.matches(".yg-shutter-veil")) {
-        queue.push({ element: child, key: `${key}.${j}` });
+        queue.push({ element: child, key: `${key}.${j}:${child.localName}` });
       }
     }
   }
-  return { paints, changed };
+  return { paints, changed, previousText };
 }
 
 // Each sweep owns only its own ranges. The actual text, inline styles,
@@ -266,7 +278,9 @@ function slotColor(
   bounds: DOMRect,
   selection: Selection | null,
   ownedRegion: Element | null,
+  previousText?: WeakMap<Node, string>,
 ) {
+  if (previousText?.get(node) === node.nodeValue) return;
   const parent = node.parentElement;
   if (!parent || !node.nodeValue?.trim() || isSkippableTextParent(parent, ownedRegion)) return;
   if (
@@ -283,7 +297,10 @@ function slotColor(
   return getComputedStyle(parent).color;
 }
 
-function measureSlot(range: Range, bounds: DOMRect) {
+function measureSlot(node: Node, index: number, length: number, bounds: DOMRect) {
+  const range = document.createRange();
+  range.setStart(node, index);
+  range.setEnd(node, index + length);
   const rect = range.getBoundingClientRect();
   const x = rect.left + rect.width / 2 - bounds.left;
   const y = rect.top + rect.height / 2 - bounds.top;
@@ -292,28 +309,53 @@ function measureSlot(range: Range, bounds: DOMRect) {
   return { range, x, y, width: rect.width, height: rect.height };
 }
 
-function* visibleSlots(content: HTMLElement, bounds: DOMRect, ownedRegion: Element | null) {
+// A change of grouping or precision needs the whole new run.
+function comparableNumber(text: string, prior?: string) {
+  if (prior?.length !== text.length || !/\p{Nd}/u.test(text) || /\p{L}/u.test(text + prior)) return;
+  const shape = (value: string) => value.replace(/\p{Nd}/gu, "#");
+  return shape(text) === shape(prior) ? prior : undefined;
+}
+
+function* visibleSlots(
+  content: HTMLElement,
+  bounds: DOMRect,
+  ownedRegion: Element | null,
+  previousText?: WeakMap<Node, string>,
+) {
   graphemes ??= new Intl.Segmenter(undefined, { granularity: "grapheme" });
   const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
   const selection = document.getSelection();
   let budget = 320;
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    const color = slotColor(node, bounds, selection, ownedRegion);
+    const color = slotColor(node, bounds, selection, ownedRegion, previousText);
     if (!color) continue;
-    const text = node.nodeValue ?? "";
+    const text = String(node.nodeValue);
+    const prior = comparableNumber(text, previousText?.get(node));
     for (const { index, segment } of graphemes.segment(text)) {
       if (budget-- <= 0) return;
-      if (!segment.trim()) continue;
-      const range = document.createRange();
-      range.setStart(node, index);
-      range.setEnd(node, index + segment.length);
-      const slot = measureSlot(range, bounds);
+      if (!segment.trim() || prior?.startsWith(segment, index)) continue;
+      const slot = measureSlot(node, index, segment.length, bounds);
       if (slot) yield { ...slot, color };
     }
   }
 }
 
-function stageInk(content: HTMLElement, bounds: DOMRect, rtl: boolean) {
+// A sibling can clear the registry in a gap between this sweep's glyphs.
+// Join the live highlight on each beat so later ranges remain visible to CSS.
+function incomingInk() {
+  const current = CSS.highlights.get(INCOMING_INK);
+  if (current) return current;
+  const highlight = new Highlight();
+  CSS.highlights.set(INCOMING_INK, highlight);
+  return highlight;
+}
+
+function stageInk(
+  content: HTMLElement,
+  bounds: DOMRect,
+  rtl: boolean,
+  previousText?: WeakMap<Node, string>,
+) {
   if (typeof Highlight === "undefined" || !CSS.highlights || typeof Intl.Segmenter !== "function")
     return;
   // Only the component updating its own label can mask live text. Parent
@@ -323,46 +365,52 @@ function stageInk(content: HTMLElement, bounds: DOMRect, rtl: boolean) {
     content.parentElement?.hasAttribute(INK_OWNED_LIVE_ATTR)
       ? content.closest("[role=log], [role=status]")
       : null;
-  const slots = Array.from(visibleSlots(content, bounds, ownedRegion));
+  const slots = Array.from(visibleSlots(content, bounds, ownedRegion, previousText));
   if (!slots.length) return;
   const left = Math.min(...slots.map((s) => s.x));
   const span = Math.max(1, Math.max(...slots.map((s) => s.x)) - left);
-  const highlight = CSS.highlights.get(INCOMING_INK) ?? new Highlight();
   // Sample only at the start. A skipped frame jumps to the same slot phase.
   const keys = slots
-    .map((slot) => {
+    .map((slot, index) => {
       const x = (slot.x - left) / span;
-      const along = (rtl ? 1 - x : x) * 0.86 + (slot.y / bounds.height) * 0.14;
-      const lock = Math.round(QUANTIZE_STEPS * (0.22 + 0.6 * along + 0.14 * Math.random()));
-      const seed = Math.floor(Math.random() * 8);
-      const stride = 1 + 2 * Math.floor(Math.random() * 4);
-      highlight.add(slot.range);
-      return { ...slot, lock, seed, stride };
+      const row = Math.floor(slot.y / motionCell.optical);
+      const rank = bayerThreshold(row, index);
+      const along = (rtl ? 1 - x : x) * 0.8 + (slot.y / bounds.height) * 0.2;
+      const lock = Math.round(QUANTIZE_STEPS * (0.18 + 0.54 * along + 0.08 * rank));
+      const seed = (row + index * 3) % OPTICAL_SWEEP_GLYPHS.length;
+      return { ...slot, lock, seed };
     })
     .sort((a, b) => b.lock - a.lock);
-  CSS.highlights.set(INCOMING_INK, highlight);
+  // The front is a short band. Incoming words elsewhere remain readable.
+  const beats = 5;
+  const delay = Math.max(0, (keys.at(-1)?.lock ?? 0) - beats);
+  for (const key of keys) key.lock -= delay;
 
   function release(step: number) {
+    const highlight = CSS.highlights.get(INCOMING_INK);
     while (keys.length && (keys.at(-1)?.lock ?? 0) <= step) {
       const key = keys.pop();
-      if (key) highlight.delete(key.range);
+      if (key) highlight?.delete(key.range);
     }
-    if (!highlight.size && CSS.highlights.get(INCOMING_INK) === highlight)
-      CSS.highlights.delete(INCOMING_INK);
+    if (!keys.length && highlight?.size === 0) CSS.highlights.delete(INCOMING_INK);
   }
   function paint(ctx: CanvasRenderingContext2D, step: number) {
     release(step);
+    let highlight: Highlight | undefined;
     for (const key of keys) {
-      const remaining = key.lock - step;
-      const turns = Math.min(remaining, 7);
-      const index = (key.seed + key.stride * Math.ceil(turns / 2)) % OPTICAL_SWEEP_GLYPHS.length;
+      const turns = key.lock - step;
+      if (turns > beats) continue;
+      highlight ??= incomingInk();
+      if (!highlight.has(key.range)) highlight.add(key.range);
+      const index = (key.seed + Math.ceil(turns / 2)) % OPTICAL_SWEEP_GLYPHS.length;
       const scale = Math.min(key.width / 7.5, key.height / 11);
       ctx.fillStyle = key.color;
       ctx.strokeStyle = key.color;
-      ctx.globalAlpha = remaining > 7 ? 0.32 : 0.82;
+      ctx.globalAlpha = turns === beats ? 0.35 : 0.68;
       // Compress on the beat, then open the next face in the same advance.
       drawOperator(ctx, index, key.x, key.y, scale, turns % 2 === 0 ? 0.52 : 1);
     }
+
     ctx.globalAlpha = 1;
   }
   return { paint, clear: () => release(Infinity) };
@@ -455,8 +503,8 @@ function paintDitherCell(ctx: CanvasRenderingContext2D, row: number, col: number
 }
 
 const sweepStyles = {
-  optical: { cellSize: motionCell.optical, opacity: 0.38, draw: paintOperator },
-  dither: { cellSize: motionCell.surface, opacity: 0.46, draw: paintDitherCell },
+  optical: { cellSize: motionCell.optical, opacity: 0.24, draw: paintOperator },
+  dither: { cellSize: motionCell.surface, opacity: 0.3, draw: paintDitherCell },
 };
 
 function paintSweep(
@@ -559,7 +607,10 @@ function prepareSweep(
   canvas.style.blockSize = `${height}px`;
   const background = hasContent && surfaceMask(content, rect, options.changedSurfaces ?? []);
   const ink =
-    hasContent && !options.decodeText ? stageInk(content, rect, isNodeRtl(canvas)) : undefined;
+    hasContent && !options.decodeText
+      ? stageInk(content, rect, isNodeRtl(canvas), options.previousText)
+      : undefined;
+  if (hasContent && !ink && !background && !options.decodeText) return null;
   return { ...surface, ink, background, hasContent };
 }
 

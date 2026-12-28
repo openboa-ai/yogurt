@@ -5,6 +5,7 @@ import { Checkbox } from "../controls/choice-controls.js";
 import { SearchField } from "../controls/forms.js";
 import { PressTarget } from "../controls/press-target.js";
 import { cssVars, cx, Heading, type Option, Stack } from "../foundation/foundation.js";
+import { ChangedInk } from "../foundation/ink-arrival.js";
 import { words } from "../foundation/words.js";
 
 export { type RoutineRecord, RoutineRow } from "./operations.js";
@@ -109,7 +110,9 @@ export function ListHeader({
   return (
     <header className="yg-section-line">
       <div>
-        <Heading level={3}>{title}</Heading>
+        <Heading level={3}>
+          <ChangedInk>{title}</ChangedInk>
+        </Heading>
         {detail && <span className="yg-help">{detail}</span>}
       </div>
       {action}
@@ -171,7 +174,9 @@ function ListRowMain({
       {leading && <span className="yg-leading">{leading}</span>}
       <span className="yg-row-label">
         <span className="yg-row-title-line">
-          <span className="yg-row-title">{title}</span>
+          <span className="yg-row-title">
+            <ChangedInk>{title}</ChangedInk>
+          </span>
           {unread && <span className="yg-signal-dot" role="img" aria-label="Unread" />}
           {inlineMeta && <span className="yg-row-inline-meta">{inlineMeta}</span>}
         </span>
@@ -193,7 +198,11 @@ function ListRowEnd({
 }) {
   return (
     <span className="yg-row-end">
-      {value != null && <span className="yg-row-value">{value}</span>}
+      {value != null && (
+        <span className="yg-row-value">
+          <ChangedInk>{value}</ChangedInk>
+        </span>
+      )}
       {trailing && <span className="yg-trailing">{trailing}</span>}
       {actions && <span className="yg-row-actions">{actions}</span>}
     </span>

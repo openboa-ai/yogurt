@@ -156,7 +156,7 @@
   },
   {
     "id": "list-row",
-    "treatment": "Keep the row label and actions aligned. A row action provides its own feedback.",
+    "treatment": "Sweep the newly current row once and update changed scalar labels and values in place. Each action owns its feedback.",
     "role": "Selection"
   },
   {
@@ -166,8 +166,8 @@
   },
   {
     "id": "badge",
-    "treatment": "Hold the label and bounds steady while its related UI changes.",
-    "role": "Still"
+    "treatment": "Resolve a changed count or label in place. Keep a matching value still when the surrounding task changes.",
+    "role": "Outcome"
   },
   {
     "id": "status",
@@ -176,7 +176,7 @@
   },
   {
     "id": "notice",
-    "treatment": "Present the actual consequence beside its task. Keep the text available for reading and correction.",
+    "treatment": "Resolve an updated heading in place. Show urgent alerts immediately and keep the recovery action available.",
     "role": "Outcome"
   },
   {
@@ -196,12 +196,12 @@
   },
   {
     "id": "record-facts",
-    "treatment": "Keep facts, units and source readable without count-up or staged reveal.",
-    "role": "Still"
+    "treatment": "Resolve only the updated fact. Keep its label, unit, source and neighboring values readable.",
+    "role": "Outcome"
   },
   {
     "id": "table",
-    "treatment": "Keep headings and cells aligned and stable while the user traverses their semantic order.",
+    "treatment": "Resolve changed numbers within their keyed rows. Sorting preserves the values and keeps headings and actions readable.",
     "role": "Selection"
   },
   {
@@ -216,7 +216,7 @@
   },
   {
     "id": "receipt",
-    "treatment": "Keep the original request and outcome as stable evidence with an available return action.",
+    "treatment": "Resolve the changed fact in place. Keep the original request, evidence and return action readable.",
     "role": "Outcome"
   },
   {
@@ -241,13 +241,13 @@
   },
   {
     "id": "card",
-    "treatment": "Limit movement to an explicit disclosure and keep the resting card's reading and action areas stable.",
-    "role": "Still"
+    "treatment": "Resolve a new title in the existing header. Keep the surface, body and actions in place.",
+    "role": "Composition"
   },
   {
     "id": "top",
-    "treatment": "Keep the page title, detail and actions aligned as content loads or updates.",
-    "role": "Still"
+    "treatment": "Resolve the changed title or subtitle at the reading edge. Keep the action area steady.",
+    "role": "Composition"
   },
   {
     "id": "spinner",
@@ -301,7 +301,7 @@
   },
   {
     "id": "agent-row",
-    "treatment": "Keep row geometry steady and scope state animation to the displayed agent's eyes. Show unread and state in text.",
+    "treatment": "Sweep the newly current row once. Let the state label and the agent’s eyes reflect activity independently of selection.",
     "role": "Composition"
   },
   {
@@ -362,7 +362,7 @@
   {
     "id": "metric-card",
     "role": "Outcome",
-    "treatment": "Keep tabular numeric columns locked without horizontal layout shift on value updates."
+    "treatment": "Set the final number immediately. When precision and grouping match, resolve only the changed digits and hold the unit steady."
   },
   {
     "id": "tree",
@@ -451,8 +451,8 @@
   },
   {
     "id": "provenance-badge",
-    "role": "Still",
-    "treatment": "Hold source, revision, and timestamp steady with crisp glyph contrast across verification states."
+    "role": "Outcome",
+    "treatment": "Reveal a changed revision or status label in place. Leave the source and timestamp readable."
   },
   {
     "id": "context-scope-bar",
@@ -496,7 +496,7 @@
   },
   {
     "id": "project-workspace",
-    "treatment": "Retain project, work, sources and drafts across navigation. Limit movement to the changed view.",
+    "treatment": "Sweep only the newly selected source or thread. Preserve the project, other sources and drafts across view changes.",
     "role": "Composition"
   },
   {

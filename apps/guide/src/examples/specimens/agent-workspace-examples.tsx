@@ -183,7 +183,7 @@ function RuntimePreview({ agent, value }: { agent: AgentSummary; value?: string 
 
 export function AgentWorkspaceExample({ id }: { id: string }) {
   const [currentId, setCurrentId] = useState<string>();
-  const [selected, setSelected] = useState(false);
+  const [selected, setSelected] = useState(kai.id);
   const { renderNote, valueFor } = useWorkNotes();
   const [runtime, setRuntime] = useState<Record<string, RuntimeState>>({
     kai: "waiting",
@@ -229,11 +229,17 @@ export function AgentWorkspaceExample({ id }: { id: string }) {
   }
 
   const leadAgent = agents[0];
-  if (id === "agent-row" && leadAgent) {
+  if (id === "agent-row") {
     return (
       <Stack gap={8}>
-        <AgentRow agent={leadAgent} current={selected} onSelect={() => setSelected(true)} />
-        {selected && <Status>Kai selected</Status>}
+        {agents.map((agent) => (
+          <AgentRow
+            key={agent.id}
+            agent={agent}
+            current={selected === agent.id}
+            onSelect={setSelected}
+          />
+        ))}
       </Stack>
     );
   }

@@ -50,8 +50,6 @@ async function bundle(name, consumer) {
       body{margin:0}
       .yg-root{min-height:100vh}
       main{max-width:44rem;margin-inline:auto;padding:var(--boa-space-24)}
-      [data-composition="room"] h1{font-size:var(--boa-size-title);line-height:var(--boa-line-height-title)}
-      [data-composition="room"] h3{font-size:var(--boa-size-ui);line-height:var(--boa-line-height-ui)}
     </style></head><body><div id="app"></div><script src="./client.js"></script></body></html>`,
   );
   return { file, pin: installed.resolved, version: installed.version };
@@ -60,7 +58,7 @@ async function bundle(name, consumer) {
 async function decision(page, capture) {
   const button = (name) => page.getByRole("button", { name, exact: true });
   const log = () => page.evaluate(() => window.fixture.read());
-  const dialog = page.getByRole("dialog", { name: "Return this brief?" });
+  const dialog = page.getByRole("alertdialog", { name: "Return this brief?" });
   const trigger = button("Return for revision");
   const receipts = page.getByText("Request R-14", { exact: true });
 
@@ -113,7 +111,10 @@ async function record(page, capture, composition) {
   const table = page.getByRole("table", { name: "Room 4" });
   await chart.waitFor();
   assert.equal(await chart.locator("svg circle").count(), 2);
-  assert.equal((await chart.locator("svg path").getAttribute("d")).trim(), "M8 67 M232 7");
+  assert.equal(
+    (await chart.locator("svg path[data-series]").getAttribute("d")).trim(),
+    "M8 67 M232 7",
+  );
   assert.equal(await chart.locator("time").getAttribute("datetime"), "2026-01-12T13:00:00Z");
   await page.getByText(/Two of three readings/).waitFor();
   const sourceCount = await page.locator("main time").count();

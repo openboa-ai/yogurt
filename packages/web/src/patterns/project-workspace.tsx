@@ -4,6 +4,7 @@ import { type ReactNode, useId } from "react";
 import { Button } from "../controls/actions.js";
 import { PressTarget } from "../controls/press-target.js";
 import { Icon, type IconName, Text } from "../foundation/foundation.js";
+import { ChangedInk } from "../foundation/ink-arrival.js";
 
 export type ResourceKind = "file" | "page" | "image" | "media" | "link" | "app" | "output";
 
@@ -84,7 +85,7 @@ export function ResourceRow({
   const kind = resourceLabels[resource.kind];
   const detailId = useId();
   return (
-    <li className="yg-workspace-row yg-resource-row" data-selected={selected}>
+    <li className="yg-workspace-row yg-choice-row yg-resource-row" data-selected={selected}>
       <RowBody
         label={`Open ${resource.title}, ${kind}`}
         describedBy={resource.detail ? detailId : undefined}
@@ -95,7 +96,9 @@ export function ResourceRow({
           <Icon name={resourceIcons[resource.kind]} />
         </span>
         <span className="yg-workspace-row-copy">
-          <span className="yg-workspace-row-title">{resource.title}</span>
+          <span className="yg-workspace-row-title">
+            <ChangedInk>{resource.title}</ChangedInk>
+          </span>
           <Text variant="help">
             {kind}
             {resource.detail && <span id={detailId}> · {resource.detail}</span>}
@@ -132,7 +135,7 @@ export function ThreadRow({
     .filter(Boolean)
     .join(" ");
   return (
-    <li className="yg-workspace-row yg-thread-row" data-selected={selected}>
+    <li className="yg-workspace-row yg-choice-row yg-thread-row" data-selected={selected}>
       <RowBody
         label={`Open ${thread.title}${thread.unread ? ", unread" : ""}`}
         describedBy={describedBy || undefined}
@@ -141,7 +144,9 @@ export function ThreadRow({
       >
         <span className="yg-workspace-row-copy">
           <span className="yg-row-title-line">
-            <span className="yg-workspace-row-title">{thread.title}</span>
+            <span className="yg-workspace-row-title">
+              <ChangedInk>{thread.title}</ChangedInk>
+            </span>
             {thread.unread && <span className="yg-signal-dot" role="img" aria-label="Unread" />}
           </span>
           {thread.preview && (

@@ -91,6 +91,7 @@ const bundle = buildSync({
               </Button>
 
               <CausalShutter mode={shutterMode} triggerKey={shutterCount} progress={0}>
+                <span data-result="">{shutterCount % 2 ? "Published" : "Draft"}</span>
                 <Button onClick={() => setShutterCount(c => c + 1)}>
                   Fire shutter
                 </Button>
@@ -1063,11 +1064,18 @@ async function checkMarkContinuity(browser) {
         .evaluate((el) => ({
           contentText: el.querySelector(".yg-causal-shutter-content").textContent,
           masked: getComputedStyle(el.querySelector(".yg-causal-shutter-content")).clipPath,
-          pending: CSS.highlights.get("yg-incoming")?.size,
+          pending: [...(CSS.highlights.get("yg-incoming") ?? [])].map(
+            (r) => r.startContainer.parentElement.closest("[data-result]")?.textContent,
+          ),
         }));
-      assert.equal(sweepProbe.contentText, "Fire shutterSwitch shutter mode");
+      assert.equal(sweepProbe.contentText, "PublishedFire shutterSwitch shutter mode");
       assert.equal(sweepProbe.masked, "none", "Static surfaces must stay in place");
-      assert(sweepProbe.pending > 0, "Only words ahead of the front should be replaced by glyphs");
+      assert(sweepProbe.pending.length > 0, "Changed content should receive Optical ink");
+      assert.deepEqual(
+        [...new Set(sweepProbe.pending)],
+        ["Published"],
+        "Keep both triggers readable",
+      );
       await root.locator(".yg-shutter-veil").waitFor({ state: "detached" });
       assert.equal(await page.evaluate(() => CSS.highlights.has("yg-incoming")), false);
       assert.equal(

@@ -15,7 +15,7 @@ import {
   type KineticGlyphVariant,
 } from "../controls/kinetic-glyph.js";
 import { Heading, Stack } from "../foundation/foundation.js";
-import { InkArrival } from "../foundation/ink-arrival.js";
+import { ChangedInk, InkArrival } from "../foundation/ink-arrival.js";
 import { words } from "../foundation/words.js";
 import { HonestRealityTray } from "./atelier-instruments.js";
 import { HoldButton } from "./motion-confirm.js";
@@ -334,7 +334,9 @@ export function Receipt({
           {record.facts.map((fact) => (
             <div key={fact.id}>
               <dt>{fact.label}</dt>
-              <dd>{fact.value}</dd>
+              <dd>
+                <ChangedInk>{fact.value}</ChangedInk>
+              </dd>
             </div>
           ))}
         </dl>

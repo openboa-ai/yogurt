@@ -5,6 +5,7 @@ import { Button } from "../controls/actions.js";
 import { Status } from "../controls/feedback.js";
 import { PressTarget } from "../controls/press-target.js";
 import { Heading, Stack, Text } from "../foundation/foundation.js";
+import { ChangedInk } from "../foundation/ink-arrival.js";
 import { agentPresenceLabels } from "../identity/agent-motion-data.js";
 import type { GazeState } from "../identity/identity.js";
 import { AgentAvatar } from "../identity/identity.js";
@@ -44,7 +45,7 @@ export function AgentRow({
   return (
     <PressTarget
       type="button"
-      className="yg-agent-row"
+      className="yg-agent-row yg-choice-row"
       data-sidebar-dismiss=""
       aria-label={agent.name}
       aria-describedby={[context, timestamp].filter(Boolean).join(" ")}
@@ -68,7 +69,7 @@ export function AgentRow({
         <span id={context} className="yg-agent-row-context">
           <span className="yg-agent-row-signals">
             <span className="yg-agent-row-state" data-state={agent.state}>
-              {agentPresenceLabels[agent.state]}
+              <ChangedInk>{agentPresenceLabels[agent.state]}</ChangedInk>
             </span>
             {agent.unread && (
               <>

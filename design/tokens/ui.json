@@ -36,15 +36,15 @@
       { "token": "neutral.950", "alpha": 0.08 },
       { "token": "neutral.0", "alpha": 0.08 }
     ],
-    "text": ["neutral.850", "neutral.100"],
+    "text": ["neutral.850", "neutral.200"],
     "muted": ["neutral.600", "neutral.300"],
     "text-subtle": ["neutral.500", "neutral.400"],
     "text-decorative": ["neutral.500", "neutral.400"],
     "text-disabled": ["neutral.400", "neutral.500"],
-    "inverse": ["neutral.850", "neutral.100"],
+    "inverse": ["neutral.850", "neutral.200"],
     "on-inverse": ["neutral.0", "neutral.850"],
-    "inverse-hover": ["neutral.750", "neutral.200"],
-    "inverse-press": ["neutral.700", "neutral.300"],
+    "inverse-hover": ["neutral.750", "neutral.300"],
+    "inverse-press": ["neutral.700", "neutral.400"],
     "border-subtle": [
       { "token": "neutral.850", "alpha": 0.08 },
       { "token": "neutral.0", "alpha": 0.08 }

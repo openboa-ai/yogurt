@@ -9,7 +9,7 @@ import {
 import { Progress as SDKProgress } from "@ui-sdk/react/progress";
 import { type ComponentProps, type ReactNode, useId, useState } from "react";
 import { cssVars, cx, Icon, type Tone } from "../foundation/foundation.js";
-import { InkArrival } from "../foundation/ink-arrival.js";
+import { ChangedInk, InkArrival } from "../foundation/ink-arrival.js";
 
 const SKELETON_LINE_KEYS = [
   "skeleton-1",
@@ -61,7 +61,7 @@ export function Badge({
       data-numeric={isNumeric ? "true" : undefined}
     >
       {showDot && <span className="yg-badge-dot" aria-hidden="true" />}
-      {children}
+      <ChangedInk>{children}</ChangedInk>
     </span>
   );
 }
@@ -140,7 +140,7 @@ export function Notice({
         size={16}
       />
       <div className="yg-notice-body">
-        <strong>{title}</strong>
+        <strong>{urgent ? title : <ChangedInk>{title}</ChangedInk>}</strong>
         {children && <div>{children}</div>}
       </div>
       {action && <div className="yg-notice-action">{action}</div>}

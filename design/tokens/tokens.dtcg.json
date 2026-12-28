@@ -3397,7 +3397,7 @@
       "$extensions": {
         "ai.openboa.modes": {
           "light": "{color.neutral.850}",
-          "dark": "{color.neutral.100}"
+          "dark": "{color.neutral.200}"
         }
       }
     },
@@ -3442,7 +3442,7 @@
       "$extensions": {
         "ai.openboa.modes": {
           "light": "{color.neutral.850}",
-          "dark": "{color.neutral.100}"
+          "dark": "{color.neutral.200}"
         }
       }
     },
@@ -3460,7 +3460,7 @@
       "$extensions": {
         "ai.openboa.modes": {
           "light": "{color.neutral.750}",
-          "dark": "{color.neutral.200}"
+          "dark": "{color.neutral.300}"
         }
       }
     },
@@ -3469,7 +3469,7 @@
       "$extensions": {
         "ai.openboa.modes": {
           "light": "{color.neutral.700}",
-          "dark": "{color.neutral.300}"
+          "dark": "{color.neutral.400}"
         }
       }
     },

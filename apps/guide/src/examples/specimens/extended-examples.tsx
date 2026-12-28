@@ -19,6 +19,41 @@ const links = [
   { id: "select", label: "Select", href: sectionHref("components", "select") },
 ];
 
+function SettlementExample() {
+  const [period, setPeriod] = useState("open");
+  const closing = period === "close";
+  return (
+    <Y.Stack>
+      <Y.SegmentedControl
+        label="Settlement"
+        value={period}
+        onValueChange={setPeriod}
+        options={[
+          { id: "open", label: "Opening" },
+          { id: "close", label: "Closing" },
+        ]}
+      />
+      <Y.Grid>
+        <Y.MetricCard
+          label="Net balance"
+          value={closing ? 142870.5 : 142850.5}
+          currency="USD"
+          delta={closing ? 0.0483 : 0.0482}
+          detail="USD · Settled funds"
+        />
+        <Y.MetricCard
+          label="순잔고"
+          value={-2450000}
+          currency="KRW"
+          locale="ko-KR"
+          delta={-0.0135}
+          detail="KRW · 정산 완료"
+        />
+      </Y.Grid>
+    </Y.Stack>
+  );
+}
+
 function ComboboxExample() {
   const [choice, setChoice] = useState("sourdough");
   return (
@@ -360,25 +395,7 @@ function ControlExample({ id, variation }: { id: string; variation: boolean }) {
         />
       );
     case "metric-card":
-      return (
-        <Y.Grid>
-          <Y.MetricCard
-            label="Net balance"
-            value={142850.5}
-            currency="USD"
-            delta={0.0482}
-            detail="Settled today · Tabular figures"
-          />
-          <Y.MetricCard
-            label="일간 수익률"
-            value={-2450000}
-            currency="KRW"
-            locale="ko-KR"
-            delta={-0.0135}
-            detail="한국 시장 표기법 지원"
-          />
-        </Y.Grid>
-      );
+      return <SettlementExample />;
     case "tree":
       return (
         <Y.Stack>
