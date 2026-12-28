@@ -89,7 +89,7 @@
     align-items: center;
     gap: var(--yg-gap-peer);
     inline-size: 100%;
-    min-block-size: var(--yg-size-row);
+    min-block-size: var(--yg-list-row-height);
     padding: 0 var(--yg-inset-regular);
     border: 0;
     border-radius: var(--yg-radius-control);
@@ -112,7 +112,7 @@
   .yg-storage-category-detail {
     display: flex;
     flex-wrap: wrap;
-    min-block-size: var(--yg-size-row);
+    min-block-size: var(--yg-list-row-height);
     align-items: center;
     justify-content: space-between;
     gap: var(--yg-gap-peer);

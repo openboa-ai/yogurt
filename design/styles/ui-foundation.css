@@ -20,9 +20,6 @@
     --yg-control-height: max(var(--yg-control-regular),
       calc(var(--yg-type-action-line) + 2 * var(--boa-space-4)));
   }
-  :root[data-density="comfortable"], .yg-root[data-density="comfortable"] {
-    --yg-list-row-height: var(--yg-row-roomy);
-  }
   .yg-root {
     --yg-surface-edge: var(--yg-border-subtle);
     --yg-optical-square: polygon(0 0,100% 0,100% 0,100% 0,100% 100%,100% 100%,100% 100%,0 100%,0 100%,0 100%,0 0,0 0);
@@ -254,20 +251,12 @@
     --yg-local-edit: var(--yg-edit-surface);
   }
   .yg-surface {
-    padding: var(--yg-inset-panel);
+    padding: var(--yg-inset-regular);
     border-radius: var(--yg-radius-card);
     background: var(--yg-z-raised);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     box-shadow: none;
     min-width: 0;
-  }
-  .yg-surface[data-density="default"],
-  .yg-surface[data-density="regular"] {
-    padding: var(--yg-inset-panel);
-  }
-  .yg-surface[data-density="comfortable"],
-  .yg-surface[data-density="spacious"] {
-    padding: var(--yg-gap-section);
   }
   .yg-surface[data-variant="groove"] {
     background: var(--yg-z-groove);

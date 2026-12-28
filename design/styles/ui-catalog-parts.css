@@ -221,7 +221,7 @@
   }
   .yg-code header,
   .yg-code pre {
-    padding-inline: var(--yg-inset-panel);
+    padding-inline: var(--yg-inset-regular);
     margin: 0;
   }
   .yg-code header {
@@ -428,14 +428,14 @@
     display: grid;
     grid-template-columns: repeat(
       var(--yg-digits),
-      minmax(0, var(--yg-item-height))
+      minmax(0, var(--yg-control-regular))
     );
     gap: var(--yg-gap-control);
   }
   .yg-otp-slots > span {
     display: grid;
     place-items: center;
-    min-height: var(--yg-item-height);
+    min-height: var(--yg-control-regular);
     border-radius: var(--yg-radius-small);
     background: var(--yg-field);
     font: var(--yg-font-action);
@@ -453,7 +453,7 @@
     background: transparent;
     font: var(--yg-font-body);
     padding: var(--boa-space-4) var(--boa-space-8);
-    min-height: var(--yg-item-height);
+    min-height: var(--yg-control-regular);
   }
   .yg-command-list [aria-selected="true"] {
     background: var(--yg-state-active);
@@ -469,7 +469,7 @@
     justify-content: space-between;
     gap: var(--yg-gap-panel);
     width: 100%;
-    min-height: var(--yg-size-row);
+    min-height: var(--yg-list-row-height);
     border: 0;
     border-radius: var(--yg-radius-small);
     background: none;
@@ -614,7 +614,7 @@
     overflow-x: auto;
     overscroll-behavior-inline: contain;
     scroll-padding-inline: var(--boa-space-4);
-    padding: var(--yg-inset-panel);
+    padding: var(--yg-inset-regular);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-card);
     background: var(--yg-group-surface);
@@ -801,7 +801,7 @@
     --yg-inline-command-width: min(100%, 20rem);
     position: relative;
     inline-size: min(100%, var(--yg-anchored-menu-min-width));
-    block-size: var(--yg-item-height);
+    block-size: var(--yg-control-regular);
     overflow: clip;
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-panel);
@@ -809,7 +809,7 @@
   }
   .yg-inline-command[data-open="true"] {
     inline-size: var(--yg-inline-command-width);
-    block-size: min(75dvh, calc(var(--yg-control-regular) + 7 * var(--yg-size-row) + var(--yg-inset-layer)));
+    block-size: min(75dvh, calc(var(--yg-control-regular) + 7 * var(--yg-list-row-height) + var(--yg-inset-layer)));
     border-radius: var(--yg-radius-card);
   }
   .yg-inline-command-trigger {
@@ -817,7 +817,7 @@
     justify-content: space-between;
     align-items: center;
     inline-size: 100%;
-    block-size: var(--yg-item-height);
+    block-size: var(--yg-control-regular);
     gap: var(--yg-gap-peer);
     padding-inline: var(--yg-inset-regular);
     border: 0;
@@ -864,7 +864,7 @@
     background: transparent;
   }
   .yg-inline-command .yg-command-list [role="option"] {
-    min-block-size: var(--yg-size-row);
+    min-block-size: var(--yg-list-row-height);
     border-radius: var(--yg-radius-panel);
     padding-inline: var(--yg-inset-regular);
   }
@@ -874,8 +874,8 @@
     position: absolute;
     inset-block-start: 0;
     inset-inline: var(--yg-inset-layer);
-    block-size: var(--yg-size-row);
-    translate: 0 calc(var(--yg-size-row) * var(--yg-command-index, 0));
+    block-size: var(--yg-list-row-height);
+    translate: 0 calc(var(--yg-list-row-height) * var(--yg-command-index, 0));
     border-radius: var(--yg-radius-panel);
     background: var(--yg-field);
     pointer-events: none;

@@ -125,8 +125,8 @@
   .yg-detent-pair {
     display: inline-flex;
     align-items: center;
-    padding: var(--yg-segment-track-padding);
-    gap: var(--yg-segment-option-gap);
+    padding: var(--yg-track-inset);
+    gap: var(--yg-gap-tight);
     border-radius: var(--yg-radius-small);
     background: var(--yg-z-recessed);
     flex: none;
@@ -318,7 +318,7 @@
     align-items: center;
     justify-content: center;
     gap: var(--yg-gap-peer);
-    min-block-size: var(--yg-item-height);
+    min-block-size: var(--yg-control-regular);
     padding: 0 var(--yg-inset-regular);
     border: 0;
     border-radius: var(--yg-radius-inset);

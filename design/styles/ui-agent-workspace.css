@@ -5,7 +5,7 @@
     gap: var(--yg-gap-peer);
     width: 100%;
     min-block-size: var(--yg-list-row-height);
-    padding: var(--boa-space-4) var(--yg-list-row-inset);
+    padding: var(--boa-space-4) var(--yg-inset-regular);
     color: var(--yg-text);
     background: transparent;
     border: 0;
@@ -268,7 +268,7 @@
   }
 
   .yg-agent-inspector-body {
-    padding: var(--yg-inset-panel);
+    padding: var(--yg-inset-regular);
   }
 
   .yg-agent-inspector-close {
@@ -342,7 +342,7 @@
     display: block;
     max-block-size: none;
     overflow: visible;
-    padding: var(--yg-inset-panel);
+    padding: var(--yg-inset-regular);
     background: var(--yg-surface-list);
   }
   .yg-agent-workspace[data-roster-open] .yg-agent-roster-header {

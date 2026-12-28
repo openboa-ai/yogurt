@@ -23,7 +23,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--yg-gap-peer) var(--yg-gap-peer);
+    gap: var(--yg-gap-peer);
     min-inline-size: 0;
   }
 
@@ -31,7 +31,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--yg-gap-peer) var(--yg-gap-peer);
+    gap: var(--yg-gap-peer);
   }
 
   .yg-chart figcaption > * {
@@ -162,7 +162,7 @@
     align-items: center;
     gap: var(--yg-gap-peer);
     list-style: none;
-    min-block-size: var(--yg-item-height);
+    min-block-size: var(--yg-control-regular);
     padding-inline: var(--yg-gap-tight);
     border-radius: var(--yg-radius-control);
     background: transparent;
@@ -211,7 +211,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--yg-gap-peer);
-    padding: var(--yg-inset-panel);
+    padding: var(--yg-inset-regular);
     border-radius: var(--yg-radius-card);
     background: var(--yg-group-surface);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);

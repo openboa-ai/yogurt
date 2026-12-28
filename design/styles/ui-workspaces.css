@@ -7,7 +7,7 @@
     box-sizing: border-box;
     inline-size: min(100%, var(--yg-composer-measure));
     margin-inline: auto;
-    padding: var(--yg-inset-panel);
+    padding: var(--yg-inset-regular);
     border: 0;
     border-radius: var(--yg-radius-feature);
     background: var(--yg-input-surface);
@@ -279,7 +279,7 @@
     padding-block: var(--boa-space-8);
   }
   .yg-work-spread > :is(.yg-work-brief, [role="log"]) {
-    padding: var(--yg-inset-panel);
+    padding: var(--yg-inset-regular);
     background: var(--yg-group-surface);
     border-radius: var(--yg-radius-card);
   }

@@ -205,7 +205,7 @@
     align-items: center;
     gap: var(--yg-gap-panel);
     inline-size: 100%;
-    min-block-size: var(--yg-size-row);
+    min-block-size: var(--yg-list-row-height);
     padding: var(--yg-gap-peer) var(--yg-inset-layer);
     border: 0;
     background: transparent;
@@ -325,7 +325,7 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--yg-gap-panel);
-    padding: var(--yg-inset-panel);
+    padding: var(--yg-inset-regular);
     border: 0;
     border-radius: var(--yg-radius-small);
     background: var(--yg-z-recessed);

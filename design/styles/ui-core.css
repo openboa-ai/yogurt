@@ -18,9 +18,8 @@
     justify-content: center;
     vertical-align: middle;
     gap: var(--yg-gap-control);
-    --yg-action-height: var(--yg-control-regular);
-    min-block-size: var(--yg-action-height);
-    min-inline-size: var(--yg-action-height);
+    min-block-size: var(--yg-control-regular);
+    min-inline-size: var(--yg-control-regular);
     padding: var(--boa-space-2) var(--yg-inset-regular);
     border-radius: var(--yg-radius-control);
     background: var(--yg-button-fill);
@@ -118,9 +117,6 @@
   }
   .yg-button.yg-icon-button {
     flex: none;
-    inline-size: var(--yg-action-height);
-    block-size: var(--yg-action-height);
-    padding: 0;
     border-radius: var(--yg-radius-control);
   }
   .yg-button.yg-icon-button[data-shape="pill"] {
@@ -150,7 +146,7 @@
   .yg-field-label-col {
     display: flex;
     align-items: center;
-    min-block-size: var(--yg-item-height);
+    min-block-size: var(--yg-control-regular);
   }
   .yg-field-control-col {
     display: grid;
@@ -180,7 +176,7 @@
       align-items: start;
     }
     .yg-field[data-layout="responsive"] > .yg-field-label-col {
-      min-block-size: var(--yg-item-height);
+      min-block-size: var(--yg-control-regular);
     }
   }
   .yg-fieldset {
@@ -224,7 +220,7 @@
     gap: var(--yg-gap-control);
     width: 100%;
     min-width: 0;
-    min-height: var(--yg-item-height);
+    min-height: var(--yg-control-regular);
     background: var(--yg-input-surface);
     box-shadow: var(--yg-optical-recess);
     border: 0;
@@ -348,7 +344,7 @@
     flex: 1;
     min-width: 0;
     width: 100%;
-    min-height: calc(var(--yg-input-height, var(--yg-item-height)) - 2 * var(--boa-stroke-rule));
+    min-height: calc(var(--yg-control-regular) - 2 * var(--boa-stroke-rule));
     border: 0;
     outline: 0;
     background: transparent;
@@ -359,10 +355,6 @@
   .yg-input textarea:focus-visible {
     outline: none;
     box-shadow: none;
-  }
-  :is(.yg-input, .yg-select, .yg-standalone) {
-    --yg-input-height: var(--yg-control-regular);
-    min-height: var(--yg-input-height);
   }
   .yg-input:has(.yg-icon-button) {
     padding-inline-end: var(--boa-space-2);
@@ -441,7 +433,7 @@
     display: flex;
     align-items: center;
     gap: var(--yg-gap-peer);
-    min-height: var(--yg-item-height);
+    min-height: var(--yg-control-regular);
   }
   .yg-choice label,
   .yg-radio label {
@@ -490,7 +482,7 @@
     order: -1;
     flex: 1;
     align-content: center;
-    min-height: var(--yg-item-height);
+    min-height: var(--yg-control-regular);
     font: var(--yg-font-body);
   }
   .yg-switch [role="switch"] {
@@ -547,7 +539,7 @@
       transform var(--yg-motion-press);
   }
   .yg-checkbox [role="checkbox"] {
-    border-radius: var(--yg-checkbox-radius);
+    border-radius: var(--yg-radius-inset);
   }
   .yg-checkbox [role="checkbox"] > span {
     display: grid;
@@ -595,7 +587,7 @@
   .yg-swatch-choice [role="radio"] {
     display: block;
     inline-size: 100%;
-    min-block-size: var(--yg-size-row);
+    min-block-size: var(--yg-list-row-height);
     border: 0;
     border-radius: var(--yg-radius-control);
     background-color: var(--yg-swatch-color);
@@ -767,7 +759,7 @@
   }
 
   .yg-popover {
-    padding: var(--yg-inset-panel);
+    padding: var(--yg-inset-regular);
     min-inline-size: min(14rem, 85vw);
     max-inline-size: min(22rem, 90vw);
     background: var(--yg-popover);
@@ -940,7 +932,7 @@
     gap: var(--yg-gap-tight);
   }
   .yg-nav-list a {
-    min-block-size: var(--yg-item-height);
+    min-block-size: var(--yg-control-regular);
     padding: var(--boa-space-4) var(--boa-space-8);
     border: 1px solid transparent;
     text-decoration: none;
@@ -957,12 +949,11 @@
   }
   .yg-segment {
     isolation: isolate;
-    gap: var(--yg-segment-option-gap);
-    border-radius: var(--yg-segment-track-radius);
+    border-radius: var(--yg-radius-panel);
     background: var(--yg-z-recessed);
     box-shadow: var(--yg-optical-recess);
     border: 0;
-    padding: var(--yg-segment-track-padding);
+    padding: var(--yg-track-inset);
     position: relative;
   }
   .yg-segment[data-full] {
@@ -984,7 +975,7 @@
     border: 0;
     border-radius: var(--yg-radius-control);
     padding: var(--boa-space-4) var(--yg-inset-regular);
-    min-height: var(--yg-item-tight);
+    min-block-size: var(--yg-item-tight);
     background: transparent;
     color: var(--yg-muted);
     font: var(--yg-font-label);
@@ -993,9 +984,7 @@
       background-color var(--yg-motion-press);
   }
   .yg-segment > button {
-    min-block-size: var(--yg-segment-option-height);
-    padding-inline: clamp(var(--yg-inset-layer), 3vi, var(--yg-segment-option-inset-inline));
-    border-radius: var(--yg-segment-option-radius);
+    padding-inline: clamp(var(--yg-inset-layer), 3vi, var(--boa-space-10));
   }
   .yg-segment button:disabled {
     color: var(--yg-state-disabled-fg);
@@ -1021,7 +1010,7 @@
     border-block-end: 1px solid var(--yg-border-subtle);
   }
   .yg-tabs[data-presentation="underline"] [role="tab"] {
-    min-block-size: var(--yg-item-height);
+    min-block-size: var(--yg-control-regular);
     padding: var(--boa-space-6) var(--boa-space-2);
     border-radius: var(--yg-radius-small) var(--yg-radius-small) 0 0;
     background: transparent;
@@ -1172,7 +1161,7 @@
     grid-template-columns: minmax(0, 1fr);
     box-sizing: border-box;
     min-inline-size: 0;
-    padding: var(--yg-inset-panel);
+    padding: var(--yg-inset-regular);
     border-radius: var(--yg-radius-card);
     gap: var(--yg-gap-peer);
     align-content: start;
@@ -1192,16 +1181,12 @@
   .yg-card[data-variant="subtle"] {
     background: var(--yg-surface);
   }
-  .yg-card[data-density="spacious"] {
-    padding: var(--yg-gap-section);
-    gap: var(--yg-gap-panel);
-  }
   .yg-card-header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--yg-gap-peer) var(--yg-gap-peer);
+    gap: var(--yg-gap-peer);
     min-width: 0;
   }
   .yg-card-header-copy {
@@ -1278,7 +1263,7 @@
     border: 0;
     width: 100%;
     min-height: var(--yg-list-row-height);
-    padding: var(--boa-space-4) var(--yg-list-row-inset);
+    padding: var(--boa-space-4) var(--yg-inset-regular);
     border-radius: var(--yg-radius-control);
     text-align: start;
   }
@@ -1298,7 +1283,7 @@
     flex: 1;
     min-width: 0;
     min-height: var(--yg-list-row-height);
-    padding: var(--boa-space-4) var(--yg-list-row-inset);
+    padding: var(--boa-space-4) var(--yg-inset-regular);
     border: 0;
     border-radius: var(--yg-radius-control);
     background: transparent;
@@ -1449,7 +1434,7 @@
     align-items: center;
     flex-wrap: wrap;
     gap: var(--yg-gap-panel);
-    padding: var(--yg-inset-panel);
+    padding: var(--yg-inset-regular);
     border-radius: var(--yg-radius-card);
     background: var(--yg-tone-bg, var(--yg-raised));
     border: 0;
@@ -1589,7 +1574,7 @@
     overflow-wrap: break-word;
   }
   .yg-receipt {
-    padding: var(--yg-inset-panel);
+    padding: var(--yg-inset-regular);
     background: var(--yg-group-surface);
     --yg-local-edit: var(--yg-z-thumb);
     border: 0;
@@ -1600,7 +1585,7 @@
   /* Data, Table, Chart, Avatar & Message */
   .yg-facts {
     box-sizing: border-box;
-    padding: var(--yg-inset-panel);
+    padding: var(--yg-inset-regular);
     background: var(--yg-group-surface);
     border: 0;
     border-radius: var(--yg-radius-card);
@@ -1739,7 +1724,7 @@
     background: var(--yg-z-raised);
     border: 0;
     border-radius: var(--yg-radius-card);
-    padding: var(--yg-inset-panel) var(--yg-inset-roomy);
+    padding: var(--yg-inset-regular) var(--yg-inset-roomy);
   }
   .yg-transcript {
     max-block-size: none;
@@ -1832,7 +1817,6 @@
   @media (pointer: coarse) {
     .yg-root {
       --yg-list-row-height: var(--yg-row-roomy);
-      --yg-size-row: var(--yg-list-row-height);
       --yg-menu-row: var(--yg-list-row-height);
       --yg-otp-slot-width: var(--boa-space-40);
     }
@@ -2110,7 +2094,7 @@
     color: var(--yg-text);
     display: flex;
     gap: var(--yg-gap-panel);
-    min-height: var(--yg-size-row);
+    min-height: var(--yg-list-row-height);
     padding: var(--boa-space-4) var(--boa-space-8);
     border-radius: var(--yg-radius-small);
     align-items: center;
@@ -2268,7 +2252,7 @@
   .yg-token-input {
     display: flex;
     align-items: center;
-    min-block-size: var(--yg-item-height);
+    min-block-size: var(--yg-control-regular);
     padding: var(--boa-space-4) var(--boa-space-8);
     border-radius: var(--yg-radius-control);
     background: var(--yg-z-recessed);

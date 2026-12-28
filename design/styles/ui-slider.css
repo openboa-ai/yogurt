@@ -13,7 +13,7 @@
   .yg-value-slider[data-presentation="card"] {
     box-sizing: border-box;
     inline-size: 100%;
-    padding: var(--yg-inset-regular) var(--yg-inset-panel) var(--yg-inset-regular);
+    padding: var(--yg-inset-regular) var(--yg-inset-regular) var(--yg-inset-regular);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-card);
     background: var(--yg-group-surface);

@@ -165,7 +165,7 @@
   }
 
   .yg-operations-library .yg-tabs [role="tab"] {
-    min-block-size: var(--yg-item-height);
+    min-block-size: var(--yg-control-regular);
     padding-block: var(--boa-space-4);
   }
 

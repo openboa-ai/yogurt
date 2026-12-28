@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { dimension as readDimension } from "../tokens/dimension.mjs";
 import { generateTokens } from "../tokens/generate.mjs";
 import { assertNoPurgedCss } from "./dead-css-guard.mjs";
 
@@ -77,11 +78,7 @@ for (const monoKey of ["mono-xs", "mono-sm", "mono-md", "mono-lg"]) {
     `missing composite mono token --yg-font-${monoKey}`,
   );
 }
-for (const axis of [
-  '[data-density="comfortable"]',
-  '[data-contrast="high"]',
-  '[data-market-convention="kr"]',
-]) {
+for (const axis of ['[data-contrast="high"]', '[data-market-convention="kr"]']) {
   assert(webTokens.includes(axis), `ui-tokens.css missing axis selector ${axis}`);
 }
 for (const [name, profile] of Object.entries(ui.motionProfiles ?? {})) {
@@ -393,43 +390,20 @@ for (const [k, v] of Object.entries(base.radius)) {
   else assert([4, 6, 8].includes(v), `radius.${k} (${v}) must be on the corner scale [4, 6, 8]`);
 }
 // The painted selection and its track share a center, as do menu rows and their panel.
-const { radius, space } = base;
-const dimension = (key) => {
-  const [group, step] = ui.geometry[ui.geometryAliases[key] ?? key].split(".");
-  return base[group][step];
-};
-assert.equal(radius.panel - dimension("tab-pill-padding"), radius.control);
-assert.equal(radius.menu - dimension("inset-layer"), radius.small);
-assert.equal(
-  dimension("segment-track-radius") - dimension("segment-track-padding"),
-  dimension("segment-option-radius"),
+const dimension = (key) => readDimension(base, ui.geometry, key);
+assert.equal(dimension("radius-panel") - dimension("track-inset"), dimension("radius-control"));
+assert.equal(dimension("radius-menu") - dimension("inset-layer"), dimension("radius-small"));
+assert.equal(dimension("item-tight") + 2 * dimension("track-inset"), dimension("control-regular"));
+assert(!Object.hasOwn(ui, "densities"));
+assert(!Object.hasOwn(ui, "geometryAliases"));
+assert(!webTokens.includes("[data-density"));
+assert.deepEqual(
+  ["tight", "control", "peer", "panel", "section"].map((key) => dimension(`gap-${key}`)),
+  [2, 4, 6, 8, 12],
 );
-for (const role of ["button-radius", "field-featured-radius", "otp-slot-radius"]) {
-  assert.equal(dimension(role), radius.control, role);
-}
-for (const density of [{}, ...Object.values(ui.densities)]) {
-  const roles = { ...ui.geometry, ...density };
-  for (const [key, value] of Object.entries(density)) {
-    assert(!key.includes("radius") && !key.includes("corner"), key);
-    if (key.startsWith("gap-") || key.startsWith("inset-")) assert(value.startsWith("space."), key);
-  }
-  const gaps = ["tight", "control", "peer", "panel", "section"].map(
-    (key) => space[roles[`gap-${key}`].split(".")[1]],
-  );
-  const [tight, control, peer, panel, section] = gaps;
-  assert(
-    tight < control && control <= peer && peer < panel && panel < section,
-    `Spacing order: ${gaps}`,
-  );
-  for (const name of Object.keys(ui.geometryAliases)) assert(!Object.hasOwn(roles, name), name);
-  for (const name of ["gap-stack", "gap-inline", "gap-row", "list-row-gap"])
-    assert.equal(ui.geometryAliases[name], "gap-peer", name);
-}
+assert.equal(dimension("inset-regular"), 8);
 assert.deepEqual(base.control, { regular: 28, glyph: 16 });
 assert.equal(ui.geometry["control-regular"], "control.regular");
-for (const density of Object.values(ui.densities)) {
-  assert(!Object.hasOwn(density, "control-regular"));
-}
 for (const [k, v] of Object.entries(base.control)) {
   assert(Number.isSafeInteger(v) && v % 2 === 0, `control.${k} (${v}) must be an even integer`);
   if (k === "glyph") assert.equal(v, 16, "control.glyph must be 16");
@@ -1005,11 +979,7 @@ for (const entry of catalog) {
     );
   }
   assert(VALID_Z_ROLES.has(entry.zRole), `component ${entry.id} has invalid zRole=${entry.zRole}`);
-  assert.equal(
-    entry.densitySupport,
-    true,
-    `component ${entry.id} must declare densitySupport=true`,
-  );
+  assert(!Object.hasOwn(entry, "densitySupport"), `${entry.id} must use shared spacing`);
   const sdk = await import(new URL(`packages/web/dist/entries/${entry.id}.js`, root).href);
   assert(Object.hasOwn(sdk, entry.name), `${entry.id} must export ${entry.name}`);
   assert(entry.guidance, `${entry.id} needs product guidance`);

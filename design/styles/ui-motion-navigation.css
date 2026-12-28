@@ -98,7 +98,7 @@
     --yg-selection-height: var(--segmented-control-indicator-height, 0px);
     background: var(--yg-z-thumb);
     border: 0;
-    border-radius: var(--yg-segment-option-radius);
+    border-radius: var(--yg-radius-control);
   }
   :is(.yg-segment, .yg-coordinate-rail) > .yg-selection-marker[data-activation-direction="none"] {
     transition: none;
@@ -143,7 +143,7 @@
     }
   }
 
-  .yg-tabs [role="tab"] { min-block-size: var(--yg-item-height); }
+  .yg-tabs [role="tab"] { min-block-size: var(--yg-control-regular); }
   .yg-segment > button:focus-visible {
     position: relative;
     z-index: 1;
@@ -206,7 +206,7 @@
     overflow-x: auto;
     scrollbar-width: none;
     gap: 0;
-    padding: var(--yg-tab-pill-padding);
+    padding: var(--yg-track-inset);
     border-radius: var(--yg-radius-panel);
     background: var(--yg-surface);
     border: 0;
@@ -214,7 +214,7 @@
   .yg-tabs[data-presentation="pill"] [role="tablist"]::-webkit-scrollbar { display: none; }
   .yg-tabs[data-presentation="pill"] [role="tab"] {
     flex: none;
-    min-block-size: var(--yg-tab-pill-height);
+    min-block-size: var(--yg-item-tight);
     padding: var(--boa-space-2) var(--yg-inset-regular);
     border-radius: var(--yg-radius-control);
     white-space: nowrap;

@@ -21,8 +21,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-ground",
-    "densitySupport": true
+    "zRole": "z-ground"
   },
   {
     "id": "text",
@@ -46,8 +45,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "heading",
@@ -71,8 +69,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "icon",
@@ -96,8 +93,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "stack",
@@ -122,8 +118,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "inline",
@@ -147,8 +142,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "grid",
@@ -172,8 +166,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "surface",
@@ -198,8 +191,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "divider",
@@ -223,8 +215,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "scroll-area",
@@ -248,8 +239,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "button",
@@ -275,7 +265,6 @@
     "tier": "core",
     "status": "stable",
     "zRole": "z-raised",
-    "densitySupport": true,
     "exports": [
       "ButtonGroup"
     ]
@@ -302,8 +291,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "field",
@@ -331,8 +319,7 @@
     ],
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "text-field",
@@ -355,8 +342,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "search-field",
@@ -380,8 +366,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "textarea",
@@ -404,8 +389,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "select",
@@ -428,8 +412,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "combobox",
@@ -452,8 +435,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "checkbox",
@@ -474,8 +456,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "radio-group",
@@ -496,8 +477,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "switch",
@@ -519,7 +499,6 @@
     "tier": "core",
     "status": "stable",
     "zRole": "z-groove",
-    "densitySupport": true,
     "exports": [
       "BinaryGate"
     ]
@@ -546,8 +525,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "breadcrumb",
@@ -571,8 +549,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "tabs",
@@ -596,8 +573,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "segmented-control",
@@ -622,7 +598,6 @@
     "tier": "core",
     "status": "stable",
     "zRole": "z-recessed",
-    "densitySupport": true,
     "exports": [
       "CoordinateRail"
     ]
@@ -649,8 +624,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "action-menu",
@@ -674,8 +648,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-overlay",
-    "densitySupport": true
+    "zRole": "z-overlay"
   },
   {
     "id": "popover",
@@ -699,8 +672,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-overlay",
-    "densitySupport": true
+    "zRole": "z-overlay"
   },
   {
     "id": "dialog",
@@ -725,7 +697,6 @@
     "tier": "core",
     "status": "stable",
     "zRole": "z-overlay",
-    "densitySupport": true,
     "exports": [
       "Sheet"
     ]
@@ -751,8 +722,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-overlay",
-    "densitySupport": true
+    "zRole": "z-overlay"
   },
   {
     "id": "list",
@@ -777,7 +747,6 @@
     "tier": "core",
     "status": "stable",
     "zRole": "ambient",
-    "densitySupport": true,
     "exports": [
       "FilterBar",
       "ListHeader",
@@ -809,7 +778,6 @@
     "tier": "core",
     "status": "stable",
     "zRole": "ambient",
-    "densitySupport": true,
     "exports": [
       "ResourceRow",
       "ThreadRow",
@@ -838,8 +806,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "badge",
@@ -863,8 +830,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "status",
@@ -888,8 +854,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "notice",
@@ -912,8 +877,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "skeleton",
@@ -937,8 +901,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-groove",
-    "densitySupport": true
+    "zRole": "z-groove"
   },
   {
     "id": "progress",
@@ -962,8 +925,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-groove",
-    "densitySupport": true
+    "zRole": "z-groove"
   },
   {
     "id": "toast",
@@ -990,8 +952,7 @@
     ],
     "tier": "core",
     "status": "stable",
-    "zRole": "z-overlay",
-    "densitySupport": true
+    "zRole": "z-overlay"
   },
   {
     "id": "record-facts",
@@ -1016,8 +977,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "table",
@@ -1042,7 +1002,6 @@
     "tier": "core",
     "status": "stable",
     "zRole": "z-raised",
-    "densitySupport": true,
     "exports": [
       "DataTable"
     ]
@@ -1069,8 +1028,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "confirm-dialog",
@@ -1094,8 +1052,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-overlay",
-    "densitySupport": true
+    "zRole": "z-overlay"
   },
   {
     "id": "receipt",
@@ -1119,8 +1076,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "project-mark",
@@ -1147,8 +1103,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "agent-avatar",
@@ -1181,8 +1136,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "message",
@@ -1210,8 +1164,7 @@
       "execution-timeline",
       "receipt"
     ],
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "transcript",
@@ -1239,8 +1192,7 @@
       "execution-timeline",
       "agent-mesh"
     ],
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "card",
@@ -1259,14 +1211,13 @@
       "check": "Tab into a field on the card. Both the active field and the group should remain visible.",
       "verify": [
         "content hierarchy",
-        "density",
+        "consistent padding",
         "narrow width"
       ]
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "top",
@@ -1290,8 +1241,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "spinner",
@@ -1315,8 +1265,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "avatar",
@@ -1339,8 +1288,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "code-block",
@@ -1364,8 +1312,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "input-otp",
@@ -1388,8 +1335,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "slider",
@@ -1410,8 +1356,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-groove",
-    "densitySupport": true
+    "zRole": "z-groove"
   },
   {
     "id": "toggle",
@@ -1435,7 +1380,6 @@
     "tier": "core",
     "status": "stable",
     "zRole": "ambient",
-    "densitySupport": true,
     "exports": [
       "ToggleGroup"
     ]
@@ -1462,7 +1406,6 @@
     "tier": "core",
     "status": "stable",
     "zRole": "ambient",
-    "densitySupport": true,
     "exports": [
       "Disclosure",
       "DisclosureRow"
@@ -1490,8 +1433,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-overlay",
-    "densitySupport": true
+    "zRole": "z-overlay"
   },
   {
     "id": "navbar",
@@ -1515,8 +1457,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "calendar",
@@ -1537,8 +1478,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "agent-row",
@@ -1562,8 +1502,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "runtime-panel",
@@ -1589,8 +1528,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "composer",
@@ -1621,7 +1559,6 @@
       "approval-folio"
     ],
     "zRole": "z-recessed",
-    "densitySupport": true,
     "exports": [
       "MentionPicker",
       "VoiceControl"
@@ -1658,8 +1595,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "agent-relay",
@@ -1683,8 +1619,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "agent-mesh",
@@ -1712,8 +1647,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-ground",
-    "densitySupport": true
+    "zRole": "z-ground"
   },
   {
     "id": "trajectory-graph",
@@ -1737,8 +1671,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-ground",
-    "densitySupport": true
+    "zRole": "z-ground"
   },
   {
     "id": "command-bar",
@@ -1762,8 +1695,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "copy-button",
@@ -1787,8 +1719,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "file-drop",
@@ -1813,8 +1744,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "token-input",
@@ -1839,8 +1769,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "meter",
@@ -1864,8 +1793,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-groove",
-    "densitySupport": true
+    "zRole": "z-groove"
   },
   {
     "id": "metric-card",
@@ -1893,8 +1821,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "tree",
@@ -1919,8 +1846,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "command",
@@ -1944,8 +1870,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-overlay",
-    "densitySupport": true
+    "zRole": "z-overlay"
   },
   {
     "id": "diff-viewer",
@@ -1973,8 +1898,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "markdown-view",
@@ -2004,8 +1928,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-ground",
-    "densitySupport": true
+    "zRole": "z-ground"
   },
   {
     "id": "activity-island",
@@ -2029,8 +1952,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-overlay",
-    "densitySupport": true
+    "zRole": "z-overlay"
   },
   {
     "id": "hold-button",
@@ -2055,8 +1977,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "streaming-reply",
@@ -2083,8 +2004,7 @@
       "execution-timeline",
       "receipt"
     ],
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "task-list",
@@ -2108,8 +2028,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "kinetic-glyph",
@@ -2133,8 +2052,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "ambient",
-    "densitySupport": true
+    "zRole": "ambient"
   },
   {
     "id": "causal-shutter",
@@ -2159,8 +2077,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-ground",
-    "densitySupport": true
+    "zRole": "z-ground"
   },
   {
     "id": "calibrated-vernier",
@@ -2185,8 +2102,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "guardband-tray",
@@ -2210,8 +2126,7 @@
     },
     "tier": "core",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "free-culture-tray",
@@ -2235,8 +2150,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "quantized-ledger",
@@ -2260,8 +2174,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-ground",
-    "densitySupport": true
+    "zRole": "z-ground"
   },
   {
     "id": "honest-reality-tray",
@@ -2285,8 +2198,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "fleet-strip",
@@ -2310,8 +2222,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "execution-timeline",
@@ -2343,8 +2254,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "provenance-badge",
@@ -2369,8 +2279,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "context-scope-bar",
@@ -2394,8 +2303,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-recessed",
-    "densitySupport": true
+    "zRole": "z-recessed"
   },
   {
     "id": "budget-guardband",
@@ -2420,8 +2328,7 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   },
   {
     "id": "approval-folio",
@@ -2447,7 +2354,6 @@
     },
     "tier": "agent-kit",
     "status": "stable",
-    "zRole": "z-raised",
-    "densitySupport": true
+    "zRole": "z-raised"
   }
 ]

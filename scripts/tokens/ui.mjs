@@ -119,12 +119,6 @@ function webTokens(ui, types, palette, brand) {
     "  :root, .yg-root {",
     ...roleRules(ui.roles),
     ...geometryRules(ui.geometry),
-    // Published names stay readable, but cannot introduce another value or density scale.
-    ...Object.entries(ui.geometryAliases).map(([name, target]) => {
-      if (Object.hasOwn(ui.geometry, name) || !Object.hasOwn(ui.geometry, target))
-        throw Error(`Invalid geometry alias ${name} → ${target}`);
-      return `    --yg-${name}: var(--yg-${target});`;
-    }),
     `    --yg-bayer-band: ${bayerBand()};`,
     `    --yg-line-levels: ${lineLevels};`,
     `    --yg-bayer-line: ${skeletonLine()};`,
@@ -227,14 +221,6 @@ function webTokens(ui, types, palette, brand) {
     css.push(`      --yg-progress-${name}: linear(0, ${stops.join(", ")}, 1);`);
   }
   css.push("    }", "  }");
-
-  for (const [density, overrides] of Object.entries(ui.densities ?? {})) {
-    const selector =
-      density === "comfortable"
-        ? ':root[data-density="comfortable"], .yg-root[data-density="comfortable"], :root[data-density="spacious"], .yg-root[data-density="spacious"]'
-        : `:root[data-density="${density}"], .yg-root[data-density="${density}"]`;
-    css.push(`  ${selector} {`, ...geometryRules(overrides), "  }");
-  }
 
   for (const [convention, roles] of Object.entries(ui.marketConventions ?? {})) {
     css.push(

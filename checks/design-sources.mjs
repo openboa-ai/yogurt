@@ -135,8 +135,8 @@ test("a token edit reaches the React stylesheet and checking never overwrites a 
   assert.equal(read(css), before);
   generateTokens({ root });
   assert(read(css).includes(`--yg-gap-peer: ${gap}px;`));
-  for (const role of ["gap-stack", "gap-inline", "gap-row", "list-row-gap"])
-    assert(read(css).includes(`--yg-${role}: var(--yg-gap-peer);`));
+  assert.equal(read(css).match(/--yg-gap-peer:/g)?.length, 1);
+  assert.doesNotMatch(read(css), /--yg-(?:gap-stack|gap-inline|gap-row|list-row-gap):/);
   const cell = ui.motionCell.control;
   assert(read(css).includes(`--yg-cell-control: ${cell}px;`));
   const { motion } = JSON.parse(read(join(root, "design/tokens/tokens.dtcg.json")));
