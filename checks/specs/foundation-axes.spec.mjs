@@ -66,21 +66,17 @@ const fixtureCode = bundleFixture(
             </Yogurt>
         ))}
 
-        {["default", "comfortable"].map((density) => (
-          <Yogurt key={density} appearance="light" density={density} data-density-probe={density}>
-            <Button>Action</Button>
-            <Button emphasis="quiet">Tool</Button>
-            <Card>Local group</Card>
-            <Stack gap={24} data-gap-probe>
-              <Stack><TextField label="Title" /></Stack>
-              <Inline><span>Apply</span><span>Undo</span></Inline>
-              <Grid><Stack /><Stack gap={10} /></Grid>
-            </Stack>
-            <span className="yg-meta" data-meta>
-              Meta 11px floor
-            </span>
-          </Yogurt>
-        ))}
+        <Yogurt data-layout-probe>
+          <Button>Action</Button>
+          <Button emphasis="quiet">Tool</Button>
+          <Card>Local group</Card>
+          <Stack gap={24} data-gap-probe>
+            <Stack><TextField label="Title" /></Stack>
+            <Inline><span>Apply</span><span>Undo</span></Inline>
+            <Grid><Stack /><Stack gap={10} /></Grid>
+          </Stack>
+          <span className="yg-meta" data-meta>Meta 11px floor</span>
+        </Yogurt>
 
         <Yogurt appearance="light" contrast="standard" data-contrast-probe="standard">
           <Card title="Standard">Standard card</Card>
@@ -138,12 +134,7 @@ const fixtureCode = bundleFixture(
               </Button>
             </Stack>
           </div>
-          <Surface id="surf-regular" density="regular">
-            R
-          </Surface>
-          <Surface id="surf-spacious" density="spacious">
-            S
-          </Surface>
+          <Surface id="surface">Group</Surface>
           <Receipt record={{ id: "r1", state: "confirmed", description: "Ok" }} />
           <ExecutionTimeline label="Run" steps={[{ id: "1", title: "Step", state: "done" }]} />
           <Select
@@ -383,7 +374,7 @@ test("Neutral fills stay close to each canvas and retain distinct hover, press a
   }
 });
 
-test("Layout density + 11px floor, high contrast + prefers-contrast:more in both appearances, and market polarity", async ({
+test("Shared spacing + 11px floor, high contrast + prefers-contrast:more in both appearances, and market polarity", async ({
   page,
 }) => {
   const mounted = await mountFixture(page, fixtureCode, {
@@ -391,53 +382,45 @@ test("Layout density + 11px floor, high contrast + prefers-contrast:more in both
     tailCss: EXTRA_TAIL_CSS,
   });
   try {
-    const densities = await page.evaluate(() =>
-      Object.fromEntries(
-        [...document.querySelectorAll("[data-density-probe]")].map((r) => [
-          r.dataset.densityProbe,
-          {
-            controls: [...r.querySelectorAll("button")].map(
-              (node) => node.getBoundingClientRect().height,
-            ),
-            widths: [...r.querySelectorAll("button")].map(
-              (node) => node.getBoundingClientRect().width,
-            ),
-            inset: Number.parseFloat(getComputedStyle(r.querySelector(".yg-card")).paddingTop),
-            labelClearance: (() => {
-              const input = r.querySelector(".yg-field .yg-input");
-              const label = r.querySelector(".yg-field .yg-label");
-              return (
-                input.getBoundingClientRect().top +
-                input.clientTop -
-                label.getBoundingClientRect().bottom
-              );
-            })(),
-            gaps: [
-              "[data-gap-probe]",
-              "[data-gap-probe] > .yg-stack",
-              "[data-gap-probe] > .yg-inline",
-              "[data-gap-probe] > .yg-grid",
-              ".yg-grid > .yg-stack:first-child",
-              ".yg-grid > .yg-stack:last-child",
-              ".yg-field",
-            ].map((selector) =>
-              Number.parseFloat(getComputedStyle(r.querySelector(selector)).rowGap),
-            ),
-            metaPx: Number.parseFloat(getComputedStyle(r.querySelector("[data-meta]")).fontSize),
-          },
-        ]),
-      ),
-    );
-    for (const key of ["default", "comfortable"]) {
-      expect(densities[key].controls).toEqual([28, 28]);
-      expect(densities[key].metaPx).toBeGreaterThanOrEqual(11);
-      expect(densities[key].labelClearance).toBeCloseTo(4, 1);
-      expect(densities[key].widths).toEqual(densities.default.widths);
-    }
-    // Explicit spacing on a parent must not reach its nested layouts or field labels.
-    expect(densities.default.gaps).toEqual([24, 6, 6, 8, 6, 10, 4]);
-    expect(densities.comfortable.gaps).toEqual([24, 8, 8, 12, 8, 10, 4]);
-    expect(densities.default.inset).toBeLessThan(densities.comfortable.inset);
+    const root = page.locator("[data-layout-probe]");
+    const measure = () =>
+      root.evaluate((node) => {
+        const style = (sel) => getComputedStyle(node.querySelector(sel));
+        const field = node.querySelector(".yg-field .yg-input");
+        const label = node.querySelector(".yg-field .yg-label");
+        return {
+          controls: Array.from(
+            node.querySelectorAll("button"),
+            (item) => item.getBoundingClientRect().height,
+          ),
+          inset: style(".yg-card").padding,
+          labelClearance: field.getBoundingClientRect().top - label.getBoundingClientRect().bottom,
+          gaps: [
+            "[data-gap-probe]",
+            "[data-gap-probe] > .yg-stack",
+            "[data-gap-probe] > .yg-inline",
+            "[data-gap-probe] > .yg-grid",
+            ".yg-grid > .yg-stack:first-child",
+            ".yg-grid > .yg-stack:last-child",
+            ".yg-field",
+          ].map((sel) => Number.parseFloat(style(sel).rowGap)),
+          metaPx: Number.parseFloat(style("[data-meta]").fontSize),
+        };
+      });
+    const layout = await measure();
+    expect(layout.controls).toEqual([28, 28]);
+    expect(layout.inset).toBe("8px");
+    expect(layout.metaPx).toBeGreaterThanOrEqual(11);
+    expect(layout.labelClearance).toBeCloseTo(4, 1);
+    // Explicit gaps stay local to the owning layout.
+    expect(layout.gaps).toEqual([24, 6, 6, 8, 6, 10, 4]);
+    expect(await page.locator("[data-density]").count()).toBe(0);
+    // Stale markup in a host must not change any nested component.
+    await root.evaluate((node) => {
+      node.setAttribute("data-density", "comfortable");
+      node.querySelector(".yg-card").setAttribute("data-density", "spacious");
+    });
+    expect(await measure()).toEqual(layout);
 
     const contrast = await page.evaluate(() => ({
       std: getComputedStyle(document.querySelector('[data-contrast-probe="standard"] .yg-card'))
@@ -513,10 +496,8 @@ test("MetricValue U+2212/-0/tabular-nums, Tailwind @layer cascade, disabled hier
         disSoftBg: disSoft.backgroundColor,
         disSoftOp: disSoft.opacity,
         disQuietBg: getComputedStyle(document.querySelector("#btn-dis-quiet")).backgroundColor,
-        surfPads: ["regular", "spacious"].map((d) =>
-          Number.parseFloat(getComputedStyle(document.querySelector(`#surf-${d}`)).paddingTop),
-        ),
-        surfBorder: getComputedStyle(document.querySelector("#surf-regular")).borderTopWidth,
+        surfPad: getComputedStyle(document.querySelector("#surface")).padding,
+        surfBorder: getComputedStyle(document.querySelector("#surface")).borderTopWidth,
         planeShadows: [".yg-card", ".yg-surface", ".yg-receipt", ".yg-execution-timeline"].map(
           (sel) => getComputedStyle(document.querySelector(`[data-core-probe] ${sel}`)).boxShadow,
         ),
@@ -537,7 +518,7 @@ test("MetricValue U+2212/-0/tabular-nums, Tailwind @layer cascade, disabled hier
     expect(styles.disQuietBg).toBe("rgba(0, 0, 0, 0)");
     expect(styles.disFilledOp).toBe("1");
     expect(styles.disSoftOp).toBe("1");
-    expect(styles.surfPads).toEqual([8, 12]);
+    expect(styles.surfPad).toBe("8px");
     expect(styles.surfBorder).toBe("0px");
     expect(styles.planeShadows).toEqual(["none", "none", "none", "none"]);
     expect(styles.stackRatio).toBeLessThan(0.65);

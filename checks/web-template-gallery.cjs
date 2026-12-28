@@ -123,8 +123,10 @@ async function checkGallery(browser, origin, width) {
     await stage.getByText("Sample access verified.").waitFor();
 
     await page.goto(`${origin}/patterns/compose`);
-    await chooseSelect(page, stage.getByRole("combobox", { name: "Density" }), "Spacious");
-    await stage.locator('.yg-card[data-density="spacious"]').waitFor();
+    const card = stage.locator(".template-composition-canvas .yg-card");
+    await card.getByRole("heading", { name: "Review the release" }).waitFor();
+    assert.equal(await stage.getByRole("combobox", { name: "Density" }).count(), 0);
+    assert.equal(await card.evaluate((node) => getComputedStyle(node).padding), "8px");
     assert.equal(await stage.getByRole("combobox", { name: "Action size" }).count(), 0);
     assert.equal(await stage.getByRole("combobox", { name: "Surface" }).count(), 0);
     await chooseSelect(page, stage.getByRole("combobox", { name: "Appearance" }), "Dark");
@@ -139,19 +141,21 @@ async function checkGallery(browser, origin, width) {
     const settingsCode = await snippet.innerText();
     assert.doesNotMatch(settingsCode, /material=/);
     assert.match(settingsCode, /appearance="dark"/);
-    assert.match(settingsCode, /density="spacious"/);
+    assert.doesNotMatch(settingsCode, /density=/i);
     assert.match(settingsCode, /onCheckedChange=\{props.onEnabledChange\}/);
     await chooseSelect(page, stage.getByRole("combobox", { name: "Task" }), "Register");
     const registerCode = await snippet.innerText();
     assert.match(registerCode, /<RecordFacts/);
     assert.match(registerCode, /props.onCommit\(props.release.version\)/);
     await page.getByRole("button", { name: "Reset preview" }).click();
-    await stage.locator('.yg-card[data-density="regular"]').waitFor();
+    await card.getByRole("heading", { name: "Review the release" }).waitFor();
+    assert.equal(await card.evaluate((node) => getComputedStyle(node).padding), "8px");
 
     await page.goto(`${origin}/patterns/type`);
     await chooseSelect(page, stage.getByRole("combobox", { name: "Content" }), "Work log");
     await stage.getByRole("heading", { name: "Release activity", exact: true }).waitFor();
     await stage.getByText("Verified 18 of 20 observations", { exact: true }).waitFor();
+    assert.equal(await stage.getByRole("combobox", { name: "Rhythm" }).count(), 0);
 
     await page.goto(`${origin}/patterns/chart`);
     await stage.getByRole("radio", { name: "Missing readings", exact: true }).click();

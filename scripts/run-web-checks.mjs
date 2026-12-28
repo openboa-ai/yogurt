@@ -16,7 +16,7 @@ const checks = [
   "checks/web-mention-caret.cjs",
   "checks/web-composer-mentions.cjs",
   "checks/web-combobox-form.cjs",
-  "checks/web-card-density.cjs",
+  "checks/web-card.cjs",
   "checks/web-slider-foundation.cjs",
   "checks/web-checkbox-foundation.cjs",
   "checks/web-list-foundation.cjs",
