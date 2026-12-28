@@ -18,7 +18,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { type ControlSize, cssVars, cx, Icon, Inline, Stack } from "../foundation/foundation.js";
+import { cssVars, cx, Icon, Inline, Stack } from "../foundation/foundation.js";
 import { IconButton } from "./actions.js";
 import {
   describedBy,
@@ -177,7 +177,6 @@ export function FormRow({
 
 type InputProps = Omit<ComponentProps<"input">, "size"> &
   FieldInfo & {
-    size?: ControlSize;
     /** @deprecated Focus motion is built into Yogurt input CSS tokens; this compatibility prop is a no-op. */
     motion?: "spring";
     busy?: boolean;
@@ -210,7 +209,6 @@ export function TextField({
   defaultValue,
   motion: _motion,
   busy,
-  size = "regular",
   onSelect,
   ...props
 }: InputProps) {
@@ -222,12 +220,7 @@ export function TextField({
         const ariaInvalid = binding["aria-invalid"] ?? props["aria-invalid"];
         return (
           <SDKInputGroup
-            className={cx(
-              "yg-input",
-              `yg-input-size-${size}`,
-              busy !== undefined && "yg-input-async",
-              className,
-            )}
+            className={cx("yg-input", busy !== undefined && "yg-input-async", className)}
             data-busy={busy || undefined}
           >
             <SDKInput
@@ -265,7 +258,6 @@ export function SearchField({
   busy,
   name,
   onKeyDown,
-  size = "regular",
 }: FieldInfo & {
   value: string;
   onValueChange: (value: string) => void;
@@ -274,20 +266,16 @@ export function SearchField({
   busy?: boolean;
   name?: string;
   onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
-  size?: ControlSize;
 }) {
   const ref = useRef<HTMLInputElement>(null);
   return (
     <Field {...{ id, label, help, error, layout, hiddenLabel }}>
       {(binding) => (
-        <SDKInputGroup
-          className={cx("yg-input", `yg-input-size-${size}`)}
-          data-busy={busy || undefined}
-        >
+        <SDKInputGroup className={cx("yg-input")} data-busy={busy || undefined}>
           {busy ? (
             <KineticGlyph variant="asterisk" className="yg-icon yg-spinner" />
           ) : (
-            <Icon name="search" size={size === "compact" ? 14 : 16} />
+            <Icon name="search" size={16} />
           )}
           <SDKInput
             {...binding}
@@ -305,7 +293,6 @@ export function SearchField({
             <IconButton
               label={`Clear ${label.toLowerCase()}`}
               icon="close"
-              size={size === "compact" ? "compact" : "regular"}
               onClick={() => {
                 onValueChange("");
                 ref.current?.focus();

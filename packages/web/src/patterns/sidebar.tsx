@@ -12,7 +12,7 @@ import {
 } from "react";
 import { Button, IconButton } from "../controls/actions.js";
 import { PressTarget } from "../controls/press-target.js";
-import { type ControlSize, cssVars, cx, Icon } from "../foundation/foundation.js";
+import { cssVars, cx, Icon } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
 
 type SidebarState = {
@@ -38,7 +38,7 @@ export function SidebarLayout({
   defaultCollapsed = false,
   onCollapsedChange,
   width = "16rem",
-  compactAt = 620,
+  drawerAt = 620,
   className,
   style,
 }: {
@@ -52,7 +52,7 @@ export function SidebarLayout({
   defaultCollapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
   width?: string;
-  compactAt?: number;
+  drawerAt?: number;
   className?: string;
   style?: CSSProperties;
 }) {
@@ -61,13 +61,13 @@ export function SidebarLayout({
   const dialog = useRef<HTMLDialogElement>(null);
   const focusReturn = useRef<HTMLButtonElement | null>(null);
   const controls = useId();
-  const [compact, setCompact] = useState(false);
+  const [narrow, setNarrow] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [internalCollapsed, setInternalCollapsed] = useState(defaultCollapsed);
   const isCollapsed = collapse !== "none" && (collapsed ?? internalCollapsed);
-  const rail = !compact && isCollapsed && collapse === "rail";
-  const showOverlay = compact && drawer;
-  const panelHidden = !compact && isCollapsed && collapse === "hide";
+  const rail = !narrow && isCollapsed && collapse === "rail";
+  const showOverlay = narrow && drawer;
+  const panelHidden = !narrow && isCollapsed && collapse === "hide";
 
   useLayoutEffect(() => {
     const frame = root.current;
@@ -84,8 +84,8 @@ export function SidebarLayout({
     const frame = root.current;
     if (!frame) return;
     function update(size: number) {
-      const narrow = size < compactAt;
-      setCompact(narrow);
+      const narrow = size < drawerAt;
+      setNarrow(narrow);
       if (!narrow) setDrawer(false);
     }
     update(frame.getBoundingClientRect().width);
@@ -94,7 +94,7 @@ export function SidebarLayout({
     });
     observer.observe(frame);
     return () => observer.disconnect();
-  }, [compactAt]);
+  }, [drawerAt]);
 
   useLayoutEffect(() => {
     const layer = dialog.current;
@@ -116,11 +116,11 @@ export function SidebarLayout({
 
   const state: SidebarState = {
     controls,
-    expanded: compact ? showOverlay : !isCollapsed,
-    canToggle: compact || collapse !== "none",
+    expanded: narrow ? showOverlay : !isCollapsed,
+    canToggle: narrow || collapse !== "none",
     rail,
     toggle: (opener) => {
-      if (compact) {
+      if (narrow) {
         if (!showOverlay) focusReturn.current = opener;
         setDrawer(!showOverlay);
       } else updateCollapse(!isCollapsed);
@@ -136,13 +136,13 @@ export function SidebarLayout({
         className={cx("yg-sidebar-layout", className)}
         data-edge={edge}
         data-variant={variant}
-        data-compact={compact}
+        data-narrow={narrow}
         data-panel={
-          compact || (isCollapsed && collapse === "hide") ? "hidden" : rail ? "rail" : "full"
+          narrow || (isCollapsed && collapse === "hide") ? "hidden" : rail ? "rail" : "full"
         }
         style={cssVars({ "--yg-sidebar-width": width }, style)}
       >
-        {compact ? (
+        {narrow ? (
           <dialog
             ref={dialog}
             id={controls}
@@ -207,11 +207,9 @@ export function SidebarLayout({
 export function SidebarTrigger({
   label,
   showLabel = false,
-  size = "regular",
 }: {
   label?: string;
   showLabel?: boolean;
-  size?: ControlSize;
 }) {
   const state = useContext(SidebarContext);
   if (!state) throw Error("Use SidebarTrigger inside SidebarLayout.");
@@ -221,7 +219,6 @@ export function SidebarTrigger({
     return (
       <Button
         emphasis="quiet"
-        size={size}
         aria-controls={state.controls}
         aria-expanded={state.expanded}
         onClick={(event) => state.toggle(event.currentTarget)}
@@ -234,7 +231,6 @@ export function SidebarTrigger({
     <IconButton
       icon="menu"
       label={title}
-      size={size}
       aria-controls={state.controls}
       aria-expanded={state.expanded}
       onClick={(event) => state.toggle(event.currentTarget)}
@@ -242,9 +238,9 @@ export function SidebarTrigger({
   );
 }
 
-export function SidebarHeader({ children, compact }: { children: ReactNode; compact?: ReactNode }) {
+export function SidebarHeader({ children, rail }: { children: ReactNode; rail?: ReactNode }) {
   const state = useContext(SidebarContext);
-  return <header className="yg-sidebar-header">{state?.rail ? compact : children}</header>;
+  return <header className="yg-sidebar-header">{state?.rail ? rail : children}</header>;
 }
 
 export function SidebarContent({
@@ -261,9 +257,9 @@ export function SidebarContent({
   );
 }
 
-export function SidebarFooter({ children, compact }: { children: ReactNode; compact?: ReactNode }) {
+export function SidebarFooter({ children, rail }: { children: ReactNode; rail?: ReactNode }) {
   const state = useContext(SidebarContext);
-  return <footer className="yg-sidebar-footer">{state?.rail ? compact : children}</footer>;
+  return <footer className="yg-sidebar-footer">{state?.rail ? rail : children}</footer>;
 }
 
 function Label({ children, icon, rail }: { children: string; icon?: ReactNode; rail: boolean }) {

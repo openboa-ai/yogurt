@@ -11,7 +11,7 @@ import {
 } from "@ui-sdk/react/select";
 import { Switch as SDKSwitch, SwitchThumb } from "@ui-sdk/react/switch";
 import { type ComponentProps, useId, useState } from "react";
-import { type ControlSize, cssVars, cx, Icon, type Option } from "../foundation/foundation.js";
+import { cssVars, cx, Icon, type Option } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
 import { BinaryGate, type BinaryGateProps } from "./binary-gate.js";
 import { describedBy, type FieldInfo } from "./form-helpers.js";
@@ -23,8 +23,6 @@ type StandardSelectProps = FieldInfo &
   Omit<ComponentProps<"select">, "size" | "value" | "defaultValue" | "onChange" | "multiple"> & {
     options: Option[];
     placeholder?: string;
-    size?: ControlSize;
-    controlSize?: ControlSize;
     value?: string;
     defaultValue?: string;
     onValueChange?: (value: string) => void;
@@ -155,8 +153,6 @@ export function Select({
   hiddenLabel,
   options,
   placeholder,
-  size,
-  controlSize,
   value,
   defaultValue,
   onValueChange,
@@ -172,7 +168,6 @@ export function Select({
   ...restProps
 }: StandardSelectProps) {
   const triggerRest = pickSelectTriggerProps(restProps);
-  const resolvedSize = size ?? controlSize ?? "regular";
   const sdkItems = options.map((option) => ({
     value: option.id,
     label: option.label,
@@ -208,12 +203,7 @@ export function Select({
             id={binding.id}
             aria-describedby={describedBy(ariaDescribedBy, binding["aria-describedby"])}
             aria-invalid={binding["aria-invalid"] ?? ariaInvalid}
-            className={cx(
-              "yg-select",
-              "yg-select-trigger",
-              `yg-input-size-${resolvedSize}`,
-              className,
-            )}
+            className={cx("yg-select", "yg-select-trigger", className)}
           >
             <SelectValue placeholder={placeholder} className="yg-select-value" />
             <Icon name="down" size={14} />

@@ -544,7 +544,6 @@ export function Calendar({ label, value, min, max, onValueChange, className }: D
         <CalendarPrevious
           className="yg-button yg-icon-button yg-calendar-nav"
           data-emphasis="quiet"
-          data-control-size="compact"
           aria-label="Previous month"
         >
           <Icon name="back" size={14} />
@@ -553,7 +552,6 @@ export function Calendar({ label, value, min, max, onValueChange, className }: D
         <CalendarNext
           className="yg-button yg-icon-button yg-calendar-nav"
           data-emphasis="quiet"
-          data-control-size="compact"
           aria-label="Next month"
         >
           <Icon name="next" size={14} />

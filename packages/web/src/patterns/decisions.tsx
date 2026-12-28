@@ -319,13 +319,7 @@ export function Receipt({
         </span>
         <span className="yg-receipt-id-row">
           <span className="yg-meta">Request {record.id}</span>
-          <CopyButton
-            value={record.id}
-            size="compact"
-            presentation="quiet"
-            label="Copy ID"
-            copiedLabel="Copied"
-          />
+          <CopyButton value={record.id} presentation="quiet" label="Copy ID" copiedLabel="Copied" />
         </span>
       </div>
       {typeof record.description === "string" ? (

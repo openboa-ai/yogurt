@@ -9,25 +9,16 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  type ControlSize,
-  cssVars,
-  cx,
-  Icon,
-  type IconName,
-  Inline,
-} from "../foundation/foundation.js";
+import { cssVars, cx, Icon, type IconName, Inline } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
 import { KineticGlyph } from "./kinetic-glyph.js";
 import { PressTarget } from "./press-target.js";
 
-export type ButtonSize = ControlSize;
 export type ButtonStatus = "idle" | "pending" | "success" | "error";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   emphasis?: "filled" | "soft" | "quiet";
   tone?: "neutral" | "brand" | "danger";
-  size?: ButtonSize;
   shape?: "rounded" | "pill";
   pending?: boolean;
   pendingLabel?: string;
@@ -129,7 +120,6 @@ function ButtonLabel({
 export function Button({
   emphasis = "filled",
   tone = "neutral",
-  size = "regular",
   shape = "rounded",
   pending = false,
   pendingLabel,
@@ -156,7 +146,6 @@ export function Button({
       className={cx("yg-button", className)}
       data-emphasis={emphasis}
       data-tone={tone}
-      data-control-size={size}
       data-shape={shape}
       data-status={meta.effectiveStatus !== "idle" ? meta.effectiveStatus : undefined}
       aria-disabled={meta.blocked || props.disabled || undefined}
@@ -182,16 +171,14 @@ export function IconButton({
   icon,
   ...props
 }: Omit<ButtonProps, "children"> & { label: string; icon: IconName }) {
-  const iconSize = props.size === "compact" ? 14 : 16;
   return (
     <Button
       emphasis="quiet"
       {...props}
       aria-label={label}
-      data-icon-only=""
       className={cx("yg-icon-button", props.className)}
     >
-      <Icon name={icon} size={iconSize} />
+      <Icon name={icon} size={16} />
     </Button>
   );
 }
@@ -251,7 +238,6 @@ export function CopyButton({
   value,
   onCopy,
   presentation = "standard",
-  size = "compact",
   label = "Copy",
   copiedLabel = "Copied",
   errorLabel = "Try again",
@@ -260,7 +246,6 @@ export function CopyButton({
   value: string;
   onCopy?: (text: string) => Promise<void>;
   presentation?: "standard" | "quiet";
-  size?: ButtonSize;
   label?: string;
   copiedLabel?: string;
   errorLabel?: string;
@@ -345,7 +330,6 @@ export function CopyButton({
     <div className={cx("yg-copy-action", className)} data-presentation={presentation}>
       <Button
         emphasis={presentation === "quiet" ? "quiet" : "soft"}
-        size={size}
         className="yg-copy-button"
         style={cssVars({
           "--yg-copy-roll": Number(state === "success"),

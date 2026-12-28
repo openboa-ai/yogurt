@@ -68,7 +68,7 @@ function StreamingReplyFooter({
         {sourceTail && <span>{sourceTail}</span>}
       </span>
       {isIncomplete && onResume && (
-        <Button emphasis="soft" size="compact" onClick={onResume}>
+        <Button emphasis="soft" onClick={onResume}>
           Resume
         </Button>
       )}

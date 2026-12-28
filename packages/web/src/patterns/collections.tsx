@@ -4,14 +4,7 @@ import { Button } from "../controls/actions.js";
 import { Checkbox } from "../controls/choice-controls.js";
 import { SearchField } from "../controls/forms.js";
 import { PressTarget } from "../controls/press-target.js";
-import {
-  type ControlSize,
-  cssVars,
-  cx,
-  Heading,
-  type Option,
-  Stack,
-} from "../foundation/foundation.js";
+import { cssVars, cx, Heading, type Option, Stack } from "../foundation/foundation.js";
 import { words } from "../foundation/words.js";
 
 export { type RoutineRecord, RoutineRow } from "./operations.js";
@@ -29,7 +22,6 @@ export function FilterBar({
   placeholder,
   query,
   onQueryChange,
-  size = "regular",
   hiddenLabel = false,
   children,
 }: {
@@ -37,7 +29,6 @@ export function FilterBar({
   placeholder?: string;
   query: string;
   onQueryChange: (s: string) => void;
-  size?: ControlSize;
   hiddenLabel?: boolean;
   children?: ReactNode;
 }) {
@@ -47,7 +38,6 @@ export function FilterBar({
         label={label}
         placeholder={placeholder ?? (hiddenLabel ? label : undefined)}
         hiddenLabel={hiddenLabel}
-        size={size}
         value={query}
         onValueChange={onQueryChange}
       />

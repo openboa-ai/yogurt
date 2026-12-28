@@ -13,13 +13,10 @@ import { ICON_PATHS, type IconName } from "./icons.js";
 export type { IconName };
 
 export type Appearance = "auto" | "light" | "dark";
-export type Density = "compact" | "default" | "comfortable" | "regular" | "spacious";
+export type Density = "default" | "comfortable" | "regular" | "spacious";
 export type Contrast = "standard" | "high";
 export type MarketConvention = "western" | "kr";
 export type Tone = "neutral" | "brand" | "success" | "warning" | "danger" | "accent";
-/** Use regular for ordinary actions and compact in repeated controls. */
-export type ControlSize = "regular" | "compact";
-export type Size = ControlSize;
 export type SurfaceElevation = "groove" | "recessed" | "ground" | "raised" | "thumb" | "outlined";
 
 export interface Option {
@@ -58,7 +55,7 @@ export {
   springPreset,
 } from "./spring-motion.js";
 
-function normalizeDensity(density?: Density): "compact" | "default" | "comfortable" | undefined {
+function normalizeDensity(density?: Density): "default" | "comfortable" | undefined {
   if (!density) return undefined;
   if (density === "regular") return "default";
   if (density === "spacious") return "comfortable";

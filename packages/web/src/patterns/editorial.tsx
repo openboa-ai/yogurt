@@ -15,8 +15,7 @@ type NamedSection = Content & {
   action?: ReactNode;
 };
 
-function cardDensityAttr(density?: Density): "compact" | "regular" | "spacious" {
-  if (density === "compact") return "compact";
+function cardDensityAttr(density?: Density): "regular" | "spacious" {
   if (density === "comfortable" || density === "spacious") return "spacious";
   return "regular";
 }
@@ -108,7 +107,7 @@ export function Spinner({ label = "Loading" }: { label?: string }) {
   );
 }
 
-const avatarSizes = { compact: 26, regular: 36, large: 44 } as const;
+const avatarSizes = { regular: 36, large: 44 } as const;
 
 export function Avatar({
   label,

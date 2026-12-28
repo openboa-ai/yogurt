@@ -428,13 +428,7 @@ export function HonestRealityTray({
       </div>
       {onRetry && (
         <div className="yg-reality-action">
-          <Button
-            emphasis="soft"
-            size="compact"
-            pending={pending}
-            disabled={disabled}
-            onClick={onRetry}
-          >
+          <Button emphasis="soft" pending={pending} disabled={disabled} onClick={onRetry}>
             {retryLabel}
             <span aria-hidden="true"> {"\u2197"}</span>
           </Button>

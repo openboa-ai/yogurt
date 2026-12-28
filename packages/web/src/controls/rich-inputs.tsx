@@ -27,7 +27,7 @@ import {
   TokenInputTokenRemove,
 } from "@ui-sdk/react/token-input";
 import { useId, useState } from "react";
-import { type ControlSize, cssVars, cx, Icon } from "../foundation/foundation.js";
+import { cssVars, cx, Icon } from "../foundation/foundation.js";
 import { InkArrival } from "../foundation/ink-arrival.js";
 import { words } from "../foundation/words.js";
 import type { Choices } from "./choice-controls.js";
@@ -48,12 +48,10 @@ export function Combobox({
   layout,
   hiddenLabel,
   placeholder,
-  size = "regular",
   className,
 }: Choices &
   Pick<FieldInfo, "id" | "help" | "error" | "layout" | "hiddenLabel"> & {
     placeholder?: string;
-    size?: ControlSize;
     className?: string;
   }) {
   const [controller] = useState(() => createComboboxController<string>());
@@ -78,7 +76,7 @@ export function Combobox({
             <ComboboxInput
               {...binding}
               aria-invalid={invalid || binding["aria-invalid"] || undefined}
-              className={cx("yg-standalone yg-combobox-input", `yg-input-size-${size}`, className)}
+              className={cx("yg-standalone yg-combobox-input", className)}
               placeholder={placeholder}
               autoComplete="off"
               onFocus={(event) => event.currentTarget.select()}
@@ -227,11 +225,7 @@ export function FileDrop({
             </strong>
             <span id={`${id}-formats`}>{formats || "Choose a file from your device"}</span>
           </div>
-          <FileInputTrigger
-            className="yg-button yg-file-drop-trigger"
-            data-emphasis="soft"
-            data-control-size="compact"
-          >
+          <FileInputTrigger className="yg-button yg-file-drop-trigger" data-emphasis="soft">
             Browse
           </FileInputTrigger>
         </FileInputDropzone>
@@ -245,7 +239,6 @@ export function FileDrop({
                 <FileInputItemRemove
                   className="yg-button yg-icon-button"
                   data-emphasis="quiet"
-                  data-control-size="compact"
                   aria-label={`Remove ${file.name}`}
                 >
                   <Icon name="close" size={14} />

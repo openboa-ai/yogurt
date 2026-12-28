@@ -49,7 +49,6 @@ function resolveSafeRel(target: string | undefined, rel: string | undefined): st
 export function Link({
   emphasis,
   tone,
-  size = "regular",
   className,
   children,
   rel,
@@ -59,7 +58,6 @@ export function Link({
   href: string;
   emphasis?: ButtonProps["emphasis"];
   tone?: ButtonProps["tone"];
-  size?: ButtonProps["size"];
 }) {
   const safeRel = resolveSafeRel(target, rel);
   if (emphasis) {
@@ -71,7 +69,6 @@ export function Link({
         className={cx("yg-button", "yg-action-link", className)}
         data-emphasis={emphasis}
         data-tone={tone}
-        data-control-size={size}
       >
         <span className="yg-button-label">{children}</span>
       </a>
@@ -130,13 +127,11 @@ export function SegmentedControl({
   help,
   error,
   name,
-  size = "regular",
   variant = "default",
   fullWidth = false,
   className,
 }: Omit<Choices, "options"> & {
   options: SegmentedOption[];
-  size?: "compact" | "regular";
   variant?: "default" | "rail";
   fullWidth?: boolean;
   className?: string;
@@ -165,7 +160,6 @@ export function SegmentedControl({
       <SDKSegment
         className={cx("yg-segment", className)}
         data-full={fullWidth || undefined}
-        data-size={size}
         data-invalid={isInvalid || undefined}
         aria-label={label}
         aria-invalid={isInvalid || undefined}
@@ -381,7 +375,7 @@ export function Pagination({
       pageCount={pages}
       onPageChange={(next) => onPageChange(next)}
     >
-      <PaginationPrevious render={<Button emphasis="quiet" size="compact" disabled={page <= 1} />}>
+      <PaginationPrevious render={<Button emphasis="quiet" disabled={page <= 1} />}>
         Previous
       </PaginationPrevious>
       <span className="yg-meta" aria-live="polite">
@@ -390,7 +384,7 @@ export function Pagination({
         </span>{" "}
         of {pages}
       </span>
-      <PaginationNext render={<Button emphasis="quiet" size="compact" disabled={page >= pages} />}>
+      <PaginationNext render={<Button emphasis="quiet" disabled={page >= pages} />}>
         Next
       </PaginationNext>
     </SDKPagination>

@@ -427,7 +427,7 @@ export function Toast({
       <span className="yg-toast-body" role="status">
         {message}
       </span>
-      <IconButton label="Dismiss notification" icon="close" size="compact" onClick={onDismiss} />
+      <IconButton label="Dismiss notification" icon="close" onClick={onDismiss} />
     </div>
   );
 }
@@ -453,11 +453,10 @@ export function ToastViewport({
             <SDKToastTitle className="yg-toast-title" />
             <SDKToastDescription className="yg-toast-desc" />
           </InkArrival>
-          <SDKToastAction className="yg-button" data-emphasis="soft" data-control-size="compact" />
+          <SDKToastAction className="yg-button" data-emphasis="soft" />
           <SDKToastClose
             className="yg-button yg-icon-button"
             data-emphasis="quiet"
-            data-control-size="compact"
             aria-label="Dismiss notification"
           >
             <Icon name="close" size={14} />

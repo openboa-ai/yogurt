@@ -98,37 +98,32 @@ function ComposerRunControlBar({
       </span>
       <div className="yg-run-control-actions">
         {onSteer && (
-          <Button
-            emphasis="soft"
-            size="compact"
-            disabled={!draft.trim()}
-            onClick={() => onSteer(draft.trim())}
-          >
+          <Button emphasis="soft" disabled={!draft.trim()} onClick={() => onSteer(draft.trim())}>
             Steer
           </Button>
         )}
         {runState === "paused" && onResume && (
-          <Button emphasis="quiet" size="compact" onClick={onResume}>
+          <Button emphasis="quiet" onClick={onResume}>
             Resume
           </Button>
         )}
         {runState === "running" && onPause && (
-          <Button emphasis="quiet" size="compact" onClick={onPause}>
+          <Button emphasis="quiet" onClick={onPause}>
             Pause
           </Button>
         )}
         {onFork && (
-          <Button emphasis="quiet" size="compact" onClick={onFork}>
+          <Button emphasis="quiet" onClick={onFork}>
             Fork
           </Button>
         )}
         {onTakeover && (
-          <Button emphasis="quiet" size="compact" onClick={onTakeover}>
+          <Button emphasis="quiet" onClick={onTakeover}>
             Takeover
           </Button>
         )}
         {onStop && (
-          <Button emphasis="quiet" tone="danger" size="compact" onClick={onStop}>
+          <Button emphasis="quiet" tone="danger" onClick={onStop}>
             Abort
           </Button>
         )}
@@ -310,18 +305,12 @@ export function Composer({
               icon="plus"
               label="Attach"
               emphasis="soft"
-              size="compact"
               onClick={onAddAttachment}
               disabled={pending}
             />
           )}
           {!pending && onTool && tools.length > 0 && (
-            <ActionMenu
-              label={toolLabel}
-              triggerSize="compact"
-              items={[...tools]}
-              onSelect={onTool}
-            />
+            <ActionMenu label={toolLabel} items={[...tools]} onSelect={onTool} />
           )}
           {contextChips?.map((chip) => (
             <span
@@ -378,7 +367,6 @@ export function Composer({
                   ref={button}
                   className="yg-shared-action"
                   emphasis="soft"
-                  size="compact"
                   onClick={onStop}
                 >
                   Stop
@@ -387,11 +375,9 @@ export function Composer({
                 <Button
                   key="send"
                   ref={button}
-                  className="yg-shared-action yg-composer-send"
-                  data-icon-only=""
+                  className="yg-icon-button yg-shared-action yg-composer-send"
                   aria-label="Send"
                   tone={sendTone}
-                  size="compact"
                   type="submit"
                   disabled={!ready}
                   pending={pending}

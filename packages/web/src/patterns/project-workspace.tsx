@@ -104,7 +104,6 @@ export function ResourceRow({
       </RowBody>
       {onPinChange && (
         <Button
-          size="compact"
           emphasis="quiet"
           aria-label={`Pin ${resource.title}`}
           aria-pressed={Boolean(resource.pinned)}

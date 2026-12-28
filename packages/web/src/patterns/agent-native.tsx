@@ -298,9 +298,9 @@ function isTokenCount(tokens: number | undefined): tokens is number {
   return tokens !== undefined && Number.isSafeInteger(tokens) && tokens >= 0;
 }
 
-function formatTokenWeight(tokens: number, compact = true): string {
+function formatTokenWeight(tokens: number, abbreviate = true): string {
   if (!isTokenCount(tokens)) return "—";
-  if (compact && tokens >= 1000 && tokens % 100 === 0) return `${(tokens / 1000).toFixed(1)}k`;
+  if (abbreviate && tokens >= 1000 && tokens % 100 === 0) return `${(tokens / 1000).toFixed(1)}k`;
   return formatNumber(tokens, { locale: "en-US" });
 }
 
@@ -317,11 +317,11 @@ function summarizeScopeWeight(items: readonly ContextScopeItem[], maxTokens?: nu
   const partial = items.length > 0 && missingCount > 0;
   const hasLimit = isTokenCount(maxTokens);
   const overBudget = hasLimit && knownTokens > maxTokens;
-  const compact = !hasLimit || (knownTokens % 100 === 0 && maxTokens % 100 === 0);
-  const budgetTail = hasLimit ? ` / ${formatTokenWeight(maxTokens, compact)} tok` : " tok";
+  const abbreviate = !hasLimit || (knownTokens % 100 === 0 && maxTokens % 100 === 0);
+  const budgetTail = hasLimit ? ` / ${formatTokenWeight(maxTokens, abbreviate)} tok` : " tok";
   let text: string | null = null;
   if (knownCount > 0) {
-    const weight = formatTokenWeight(knownTokens, compact);
+    const weight = formatTokenWeight(knownTokens, abbreviate);
     text = partial ? `${weight}+${budgetTail} · partial` : `${weight}${budgetTail}`;
   } else if (items.length > 0 && hasLimit) {
     text = `Weight unavailable${budgetTail}`;
@@ -386,7 +386,6 @@ export function ContextScopeBar({
             {onRemove && item.removable !== false && (
               <IconButton
                 icon="close"
-                size="compact"
                 emphasis="quiet"
                 label={`Remove ${item.label}`}
                 className="yg-context-scope-remove"
@@ -397,7 +396,7 @@ export function ContextScopeBar({
         ))}
         {onAdd && (
           <li>
-            <Button emphasis="quiet" size="compact" onClick={onAdd}>
+            <Button emphasis="quiet" onClick={onAdd}>
               <Icon name="plus" size={14} />
               Add scope
             </Button>

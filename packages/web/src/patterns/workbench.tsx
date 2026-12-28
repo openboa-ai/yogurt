@@ -665,7 +665,6 @@ function DiffHunkHeaderBar({
         {onDecision && (
           <>
             <Button
-              size="compact"
               emphasis={decision === "accepted" ? "filled" : "quiet"}
               aria-pressed={decision === "accepted"}
               onClick={() => onDecision(hunkId, "accepted")}
@@ -673,7 +672,6 @@ function DiffHunkHeaderBar({
               Accept
             </Button>
             <Button
-              size="compact"
               emphasis={decision === "rejected" ? "filled" : "quiet"}
               tone={decision === "rejected" ? "danger" : "neutral"}
               aria-pressed={decision === "rejected"}
@@ -684,7 +682,7 @@ function DiffHunkHeaderBar({
           </>
         )}
         {onComment && (
-          <Button size="compact" emphasis="quiet" onClick={() => onComment(hunkId)}>
+          <Button emphasis="quiet" onClick={() => onComment(hunkId)}>
             Comment
           </Button>
         )}
@@ -914,7 +912,6 @@ export function DiffViewer({
           </div>
           <SegmentedControl
             label="Diff layout"
-            size="compact"
             value={mode}
             onValueChange={(next) => {
               const parsedMode = parseDiffMode(next);
