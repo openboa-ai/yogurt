@@ -359,7 +359,7 @@ function Guide() {
         />
       </div>
       <div id="guide-content" className="guide-content" tabIndex={-1}>
-        <CausalShutter mode="optical" triggerKey={url.pathname} decodeText={false}>
+        <CausalShutter mode="optical" triggerKey={id === "components" ? id : url.pathname}>
           <Suspense
             fallback={
               <Text className="guide-loading" role="status">

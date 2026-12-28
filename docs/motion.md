@@ -35,6 +35,20 @@ Read shared timing roles from the [UI tokens](../design/tokens/ui.json). For a c
 
 The web renderer uses a viewport wipe for appearance and material changes, an optical shutter for tabs and routes, and a silhouette-clipped sweep for dual-face marks. Check the combined result when more than one of these defaults applies.
 
+### Discrete changes
+
+Keep the component mounted and use the record ID as the row key. MetricCard, numeric table cells, RecordFacts, badges and receipt facts compare the displayed value. For example, switching from the opening to the closing balance changes $142,850.50 to $142,870.50. Only the tens digit gets Optical. A new grouping or precision resolves the affected number together. The DOM contains the final value throughout.
+
+Plain titles and row values follow the same rule. Rich children own their feedback. A containing reveal takes precedence so a nested value never needs a second shutter. Keep editable text, urgent alerts and continuous streams instantly readable.
+
+Give selection to the row that owns it. A newly current agent, source or thread gets one Bayer pass in reading order. Deselection clears the previous pass. Repeating the current selection leaves both rows still.
+
+### Navigation within a screen
+
+Keep the outside shutter keyed to the section while its navigation stays mounted. Put a second shutter inside the detail area and key it to the displayed record. For example, choosing IconButton from Button changes the title, example and guidance. The component index, Preview label and installation action stay readable. A different selection gets its own feedback on the row.
+
+Optical compares the text at each sampled position and the paint of each surface independently. Keep persistent elements in stable positions. Only the short band currently drawing operators replaces the visible letters. A click inside the panel releases that band so the control can respond immediately. Reserve the viewport wipe for a change to the whole application. A theme preview inside a workspace owns its own surface.
+
 ### Workspaces and activity
 
 Keep the shutter mounted across a change of view. Trigger it with the visible view or object identity. Preserve the draft, selection and scroll position of each retained panel. A hidden panel does no work. Only its incoming visible copy resolves on return.

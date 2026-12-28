@@ -1,7 +1,6 @@
 import "./studio.css";
 import * as Y from "@openboa/yogurt";
 import { useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 import {
   type AgentRecord,
   type BriefDecision,
@@ -116,7 +115,6 @@ function StudioWorkspaceSession({
   const [fileTarget, setFileTarget] = useState<{ id: string }>();
   const [search, setSearch] = useState(false);
   const [scheme, setScheme] = useState<"light" | "dark">();
-  const requestedScheme = useRef<typeof scheme>(undefined);
   const [server, setServer] = useState("Sourdough Studio");
   const [workspaces, setWorkspaces] = useState(["Sourdough Studio", "Local workspace"]);
   const [manage, setManage] = useState(false);
@@ -240,21 +238,11 @@ function StudioWorkspaceSession({
     else if (id.startsWith("workspace:")) setServer(id.slice("workspace:".length));
   }
 
+  // A local preview must not start a second viewport wipe when the host changes.
+  const [previewRevision, setPreviewRevision] = useState(0);
   function changeScheme(next: typeof scheme) {
-    requestedScheme.current = next;
-    const target = next ?? appearance;
-    if (target === (scheme ?? appearance)) {
-      setScheme(next);
-      return;
-    }
-    Y.runViewportShutter(
-      () => {
-        if (requestedScheme.current === next) flushSync(() => setScheme(next));
-      },
-      {
-        direction: target === "dark" ? "rtl" : "ltr",
-      },
-    );
+    if ((next ?? appearance) !== (scheme ?? appearance)) setPreviewRevision((n) => n + 1);
+    setScheme(next);
   }
 
   const activeAgent = view === "work" ? currentAgent : undefined;
@@ -289,149 +277,151 @@ function StudioWorkspaceSession({
 
   return (
     <Y.Yogurt appearance={scheme ?? appearance} className="studio-demo">
-      <Y.SidebarLayout
-        className="studio-layout"
-        label="Studio navigation"
-        width="12rem"
-        drawerAt={860}
-        variant="flat"
-        collapse="hide"
-        navigation={
-          <>
-            <Y.SidebarHeader>
-              <Y.Inline justify="between" className="studio-brand-bar">
-                <Y.Inline wrap={false}>
-                  <Y.ProjectMark project="sourdough" size={26} label="" />
-                  <Y.Text variant="card">
-                    <Y.CausalShutter triggerKey={server}>
-                      {server === "Sourdough Studio" ? "Sourdough" : server}
-                    </Y.CausalShutter>
-                  </Y.Text>
+      <Y.CausalShutter mode="dither" triggerKey={previewRevision}>
+        <Y.SidebarLayout
+          className="studio-layout"
+          label="Studio navigation"
+          width="12rem"
+          drawerAt={860}
+          variant="flat"
+          collapse="hide"
+          navigation={
+            <>
+              <Y.SidebarHeader>
+                <Y.Inline justify="between" className="studio-brand-bar">
+                  <Y.Inline wrap={false}>
+                    <Y.ProjectMark project="sourdough" size={26} label="" />
+                    <Y.Text variant="card">
+                      <Y.CausalShutter triggerKey={server}>
+                        {server === "Sourdough Studio" ? "Sourdough" : server}
+                      </Y.CausalShutter>
+                    </Y.Text>
+                  </Y.Inline>
+                  <span data-sidebar-dismiss="">
+                    <Y.IconButton
+                      emphasis="soft"
+                      icon="plus"
+                      label="New agent"
+                      onClick={() => setCreateOpen(true)}
+                    />
+                  </span>
                 </Y.Inline>
-                <span data-sidebar-dismiss="">
-                  <Y.IconButton
-                    emphasis="soft"
-                    icon="plus"
-                    label="New agent"
-                    onClick={() => setCreateOpen(true)}
-                  />
-                </span>
-              </Y.Inline>
-            </Y.SidebarHeader>
-            <div className="studio-search-row" data-sidebar-dismiss="">
-              <Y.Button
-                emphasis="quiet"
-                className="studio-kbd-trigger"
-                aria-label="Search"
-                onClick={() => setSearch(true)}
-              >
-                <Y.Icon name="search" /> Search <Y.Text as="kbd">⌘K</Y.Text>
-              </Y.Button>
-            </div>
-            <Y.SidebarContent label="Studio sections">
-              <Y.SidebarGroup label="Workspace">
-                {workspaceViews
-                  .filter((item) => primaryWorkspaceIds.includes(item.id))
-                  .map((item) => (
-                    <Y.SidebarItem
-                      key={item.id}
-                      label={item.label}
-                      icon={<Y.Icon name={item.icon} />}
-                      active={view === item.id}
-                      onSelect={() => navigate(item.id)}
-                    />
-                  ))}
-              </Y.SidebarGroup>
+              </Y.SidebarHeader>
+              <div className="studio-search-row" data-sidebar-dismiss="">
+                <Y.Button
+                  emphasis="quiet"
+                  className="studio-kbd-trigger"
+                  aria-label="Search"
+                  onClick={() => setSearch(true)}
+                >
+                  <Y.Icon name="search" /> Search <Y.Text as="kbd">⌘K</Y.Text>
+                </Y.Button>
+              </div>
+              <Y.SidebarContent label="Studio sections">
+                <Y.SidebarGroup label="Workspace">
+                  {workspaceViews
+                    .filter((item) => primaryWorkspaceIds.includes(item.id))
+                    .map((item) => (
+                      <Y.SidebarItem
+                        key={item.id}
+                        label={item.label}
+                        icon={<Y.Icon name={item.icon} />}
+                        active={view === item.id}
+                        onSelect={() => navigate(item.id)}
+                      />
+                    ))}
+                </Y.SidebarGroup>
 
-              <Y.SidebarGroup label="System">
-                {workspaceViews
-                  .filter((item) => systemViewIds.includes(item.id))
-                  .map((item) => (
-                    <Y.SidebarItem
-                      key={item.id}
-                      label={item.label}
-                      icon={<Y.Icon name={item.icon} />}
-                      active={view === item.id}
-                      onSelect={() => navigate(item.id)}
-                    />
-                  ))}
-              </Y.SidebarGroup>
-            </Y.SidebarContent>
-            <Y.SidebarFooter>
-              <Y.Inline justify="between" className="studio-rail-footer">
-                <Y.Text variant="label">{displayName}</Y.Text>
-                <Y.Text variant="meta">Sample</Y.Text>
-              </Y.Inline>
-            </Y.SidebarFooter>
-          </>
-        }
-      >
-        <div className="studio-main" ref={main} tabIndex={-1}>
-          <header className="studio-toolbar">
-            <Y.Inline className="studio-toolbar-lead">
-              <span className="studio-sidebar-toggle-slot">
-                <Y.SidebarTrigger label="Browse workspace" />
-              </span>
-              <StudioTitle
-                view={view}
-                activeAgent={activeAgent}
-                state={gazeFor(selected)}
-                pageKey={pageKey}
-              />
-              <Y.Inline className="studio-workspace-menu">
-                {view !== "overview" && (
-                  <>
-                    <Y.FleetStrip
-                      label="Fleet"
-                      runs={fleetRuns}
-                      selectedRunId={selected}
-                      open={fleetOpen}
-                      onOpenChange={setFleetOpen}
-                      onSelectRun={openWork}
-                      placement="toolbar"
-                    />
-                    <Y.Button
-                      aria-label="Back to overview"
-                      emphasis="quiet"
-                      onClick={() => navigate("overview")}
-                    >
-                      <Y.Icon name="back" size={14} />
-                      <span className="studio-back-label">Back to overview</span>
-                    </Y.Button>
-                  </>
-                )}
-                <Y.ActionMenu
-                  label="Workspace menu"
-                  triggerVariant="more"
-                  items={workspaceMenuItems}
-                  onSelect={handleWorkspaceMenu}
+                <Y.SidebarGroup label="System">
+                  {workspaceViews
+                    .filter((item) => systemViewIds.includes(item.id))
+                    .map((item) => (
+                      <Y.SidebarItem
+                        key={item.id}
+                        label={item.label}
+                        icon={<Y.Icon name={item.icon} />}
+                        active={view === item.id}
+                        onSelect={() => navigate(item.id)}
+                      />
+                    ))}
+                </Y.SidebarGroup>
+              </Y.SidebarContent>
+              <Y.SidebarFooter>
+                <Y.Inline justify="between" className="studio-rail-footer">
+                  <Y.Text variant="label">{displayName}</Y.Text>
+                  <Y.Text variant="meta">Sample</Y.Text>
+                </Y.Inline>
+              </Y.SidebarFooter>
+            </>
+          }
+        >
+          <div className="studio-main" ref={main} tabIndex={-1}>
+            <header className="studio-toolbar">
+              <Y.Inline className="studio-toolbar-lead">
+                <span className="studio-sidebar-toggle-slot">
+                  <Y.SidebarTrigger label="Browse workspace" />
+                </span>
+                <StudioTitle
+                  view={view}
+                  activeAgent={activeAgent}
+                  state={gazeFor(selected)}
+                  pageKey={pageKey}
                 />
+                <Y.Inline className="studio-workspace-menu">
+                  {view !== "overview" && (
+                    <>
+                      <Y.FleetStrip
+                        label="Fleet"
+                        runs={fleetRuns}
+                        selectedRunId={selected}
+                        open={fleetOpen}
+                        onOpenChange={setFleetOpen}
+                        onSelectRun={openWork}
+                        placement="toolbar"
+                      />
+                      <Y.Button
+                        aria-label="Back to overview"
+                        emphasis="quiet"
+                        onClick={() => navigate("overview")}
+                      >
+                        <Y.Icon name="back" size={14} />
+                        <span className="studio-back-label">Back to overview</span>
+                      </Y.Button>
+                    </>
+                  )}
+                  <Y.ActionMenu
+                    label="Workspace menu"
+                    triggerVariant="more"
+                    items={workspaceMenuItems}
+                    onSelect={handleWorkspaceMenu}
+                  />
+                </Y.Inline>
               </Y.Inline>
-            </Y.Inline>
-          </header>
-          {notice && (
-            <Y.Text className="studio-workspace-note" variant="help" role="status">
-              {notice}
-            </Y.Text>
-          )}
-          {workspaceViews.map((item) => (
-            <section
-              key={item.id}
-              hidden={item.id !== view}
-              aria-label={item.label}
-              className="studio-view"
-              data-view={item.id}
-            >
-              <Y.CausalShutter
-                className="studio-arrival"
-                triggerKey={item.id === view ? pageKey : ""}
+            </header>
+            {notice && (
+              <Y.Text className="studio-workspace-note" variant="help" role="status">
+                {notice}
+              </Y.Text>
+            )}
+            {workspaceViews.map((item) => (
+              <section
+                key={item.id}
+                hidden={item.id !== view}
+                aria-label={item.label}
+                className="studio-view"
+                data-view={item.id}
               >
-                {mountedViews.has(item.id) ? renderStudioPanel(item.id, panelContext) : null}
-              </Y.CausalShutter>
-            </section>
-          ))}
-        </div>
-      </Y.SidebarLayout>
+                <Y.CausalShutter
+                  className="studio-arrival"
+                  triggerKey={item.id === view ? pageKey : ""}
+                >
+                  {mountedViews.has(item.id) ? renderStudioPanel(item.id, panelContext) : null}
+                </Y.CausalShutter>
+              </section>
+            ))}
+          </div>
+        </Y.SidebarLayout>
+      </Y.CausalShutter>
 
       {search && (
         <StudioSearch

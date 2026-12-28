@@ -1,4 +1,4 @@
-import { Button, Icon, Link, PageHeader, Yogurt } from "@openboa/yogurt";
+import { Button, CausalShutter, Icon, Link, PageHeader, Yogurt } from "@openboa/yogurt";
 import catalog from "@openboa/yogurt/components";
 import { type ComponentType, useEffect, useId, useMemo, useRef, useState } from "react";
 import { CatalogEntryDetail } from "./catalog-detail";
@@ -114,25 +114,27 @@ export function Catalog({
           }
         />
         <main id="yg-inspect" tabIndex={-1}>
-          {!entry ? (
-            <PageHeader
-              title="Component not found"
-              className="catalog-intro"
-              detail="Choose a component from the index."
-              action={<Link href="/components">Browse components</Link>}
-            />
-          ) : (
-            <CatalogEntryDetail
-              id={id}
-              entry={entry}
-              appearance={appearance}
-              previewChoices={previewChoices}
-              activePreview={activePreview}
-              motionPreview={MotionPreview}
-              showCode={showCode}
-              onToggleCode={() => setShowCode(!showCode)}
-            />
-          )}
+          <CausalShutter triggerKey={id}>
+            {!entry ? (
+              <PageHeader
+                title="Component not found"
+                className="catalog-intro"
+                detail="Choose a component from the index."
+                action={<Link href="/components">Browse components</Link>}
+              />
+            ) : (
+              <CatalogEntryDetail
+                id={id}
+                entry={entry}
+                appearance={appearance}
+                previewChoices={previewChoices}
+                activePreview={activePreview}
+                motionPreview={MotionPreview}
+                showCode={showCode}
+                onToggleCode={() => setShowCode(!showCode)}
+              />
+            )}
+          </CausalShutter>
         </main>
       </div>
     </Yogurt>

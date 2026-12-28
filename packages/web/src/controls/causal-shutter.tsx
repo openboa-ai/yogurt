@@ -31,14 +31,14 @@ function CausalShutterSweepCanvas({
   mode,
   hostRef,
   contentRef,
-  changedSurfaces,
+  sample,
   decodeText,
   onComplete,
 }: {
   mode: "optical" | "dither";
   hostRef: { current: HTMLDivElement | null };
   contentRef: { current: HTMLDivElement | null };
-  changedSurfaces: ReturnType<typeof sampleSurfaces>["changed"];
+  sample: ReturnType<typeof sampleSurfaces> | null;
   decodeText: boolean;
   onComplete: () => void;
 }) {
@@ -54,7 +54,8 @@ function CausalShutterSweepCanvas({
     const cancel = runCanvasSweep(canvas, mode, done, {
       hostEl: hostRef.current,
       contentEl,
-      changedSurfaces,
+      changedSurfaces: sample?.changed,
+      previousText: sample?.previousText,
       decodeText,
     });
     const unsubscribe =
@@ -68,7 +69,7 @@ function CausalShutterSweepCanvas({
       unsubscribe?.();
       cancel();
     };
-  }, [mode, hostRef, contentRef, changedSurfaces, decodeText]);
+  }, [mode, hostRef, contentRef, sample, decodeText]);
 
   return <canvas ref={ref} className="yg-shutter-veil" />;
 }
@@ -87,18 +88,21 @@ export function CausalShutter({
   const hostRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const bayerCanvasRef = useRef<HTMLCanvasElement>(null);
-  const surfaces = useRef<ReturnType<typeof sampleSurfaces>>({ paints: new Map(), changed: [] });
+  const surfaces = useRef<ReturnType<typeof sampleSurfaces> | null>(null);
   const isSweepMode = mode === "optical" || mode === "dither";
 
   useLayoutEffect(() => {
     // Retained routes keep their state while hidden. Only the incoming route owns ink.
     if (hostRef.current?.closest("[hidden]")) {
+      surfaces.current = null;
       previousKey.current = triggerKey;
       setSweepRun((prev) => (prev.active ? { id: prev.id, active: false } : prev));
       return;
     }
-    if (mode === "optical" && hostRef.current && !prefersReducedMotion()) {
-      surfaces.current = sampleSurfaces(hostRef.current, surfaces.current.paints);
+    if (mode === "optical" && hostRef.current) {
+      surfaces.current = sampleSurfaces(hostRef.current, surfaces.current?.paints ?? new Map());
+    } else {
+      surfaces.current = null;
     }
     if (!isSweepMode) {
       previousKey.current = triggerKey;
@@ -155,7 +159,7 @@ export function CausalShutter({
           mode={mode}
           hostRef={hostRef}
           contentRef={contentRef}
-          changedSurfaces={surfaces.current.changed}
+          sample={surfaces.current}
           decodeText={decodeText}
           onComplete={handleSweepComplete}
         />

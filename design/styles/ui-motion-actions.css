@@ -10,7 +10,7 @@
        tiles, so the changing coverage never drags dots through the face. */
     :where(.yg-toggle, .yg-toggle-item, .yg-calendar-day, .yg-button[data-emphasis="filled"],
         .yg-copy-button, .yg-nav-list a, .yg-sidebar-item, .yg-row,
-        .yg-pagination-value)::before,
+        .yg-choice-row, .yg-pagination-value)::before,
     :where(.yg-tree-row, .yg-token-chip)::after {
       --yg-pitch: var(--yg-cell-detail);
       --yg-tile: calc(4 * var(--yg-pitch));
@@ -454,7 +454,8 @@
       .yg-skeleton span:nth-child(3n) { --yg-line-delay: var(--yg-travel); }
     }
 
-    :is(.yg-status, .yg-badge)[data-tone] {
+    :is(.yg-status, .yg-badge, .yg-notice:not([role="alert"]))[data-tone],
+    .yg-metric-delta {
       transition: color var(--yg-motion-press),
         background-color var(--yg-motion-press);
     }

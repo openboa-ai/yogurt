@@ -13,7 +13,7 @@ import {
 import { PressTarget } from "../controls/press-target.js";
 import { formatNumber } from "../foundation/format.js";
 import { cx, Icon, Stack } from "../foundation/foundation.js";
-import { InkArrival } from "../foundation/ink-arrival.js";
+import { ChangedInk, InkArrival } from "../foundation/ink-arrival.js";
 import type {
   LivingCultureForm,
   LivingCulturePigment,
@@ -61,13 +61,21 @@ export function ProvenanceBadge({
     <>
       <KineticGlyph variant={meta.glyph} size={10} tone={meta.tone} />
       <span className="yg-provenance-source">{source}</span>
-      {revision && <span className="yg-provenance-rev">· {revision}</span>}
+      {revision && (
+        <span className="yg-provenance-rev">
+          · <ChangedInk>{revision}</ChangedInk>
+        </span>
+      )}
       {asOf && (
         <time className="yg-provenance-time" dateTime={asOf}>
           · {timeLabel ?? asOf}
         </time>
       )}
-      {status !== "verified" && <span className="yg-provenance-state">· {meta.label}</span>}
+      {status !== "verified" && (
+        <span className="yg-provenance-state">
+          · <ChangedInk>{meta.label}</ChangedInk>
+        </span>
+      )}
     </>
   );
 
@@ -353,7 +361,7 @@ export function ContextScopeBar({
             data-over={weight.overBudget || undefined}
             data-partial={weight.partial || undefined}
           >
-            {weight.text}
+            <ChangedInk>{weight.text}</ChangedInk>
           </span>
         )}
       </div>
@@ -373,7 +381,9 @@ export function ContextScopeBar({
               >
                 <span className="yg-context-scope-name">{item.label}</span>
                 {item.tokens !== undefined && (
-                  <span className="yg-context-scope-tok">{formatTokenWeight(item.tokens)}</span>
+                  <span className="yg-context-scope-tok">
+                    <ChangedInk>{formatTokenWeight(item.tokens)}</ChangedInk>
+                  </span>
                 )}
                 {item.stale && <span className="yg-context-scope-stale">Stale</span>}
               </PressTarget>
@@ -381,7 +391,9 @@ export function ContextScopeBar({
               <span className="yg-context-scope-static">
                 <span className="yg-context-scope-name">{item.label}</span>
                 {item.tokens !== undefined && (
-                  <span className="yg-context-scope-tok">{formatTokenWeight(item.tokens)}</span>
+                  <span className="yg-context-scope-tok">
+                    <ChangedInk>{formatTokenWeight(item.tokens)}</ChangedInk>
+                  </span>
                 )}
                 {item.stale && <span className="yg-context-scope-stale">Stale</span>}
               </span>
