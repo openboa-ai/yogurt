@@ -163,7 +163,7 @@ export function Customers() {
         {tab === "Customers" && (
           <div className="studio-split-pane">
             <Y.Stack gap={8}>
-              <Y.Inline className="studio-split">
+              <Y.Inline justify="between">
                 <Y.SearchField
                   label="Filter customers"
                   hiddenLabel
@@ -193,7 +193,7 @@ export function Customers() {
               )}
             </Y.Stack>
             {current && (
-              <Y.Stack className="studio-panel" gap={12}>
+              <Y.Surface gap={12}>
                 <Y.Inline justify="between">
                   <Y.Status tone={current.status === "Trial" ? "neutral" : "success"}>
                     {current.status}
@@ -206,7 +206,7 @@ export function Customers() {
                 </Y.Inline>
                 <Y.CausalShutter triggerKey={current.id}>
                   <Y.Stack>
-                    <Y.Heading level={3} className="studio-heading">
+                    <Y.Heading level={3} variant="value">
                       {current.name}
                     </Y.Heading>
                     <Y.Inline justify="between">
@@ -216,23 +216,23 @@ export function Customers() {
                   </Y.Stack>
                 </Y.CausalShutter>
                 {current.id === "fieldwork" && invoice}
-              </Y.Stack>
+              </Y.Surface>
             )}
           </div>
         )}
         {tab === "Payments" && (
-          <Y.Stack className="studio-panel studio-customer-action" gap={12}>
-            <Y.Heading level={3} className="studio-heading">
+          <Y.Surface className="studio-customer-action" gap={12}>
+            <Y.Heading level={3} variant="value">
               Fieldwork Studio
             </Y.Heading>
             {invoice}
-          </Y.Stack>
+          </Y.Surface>
         )}
         {tab === "Suggestions" &&
           (suggestions && !dismissed ? (
-            <Y.Stack className="studio-panel studio-customer-action" gap={8}>
+            <Y.Surface className="studio-customer-action" gap={8}>
               <Y.Text variant="help">Listed in the release notes</Y.Text>
-              <Y.Heading level={3} className="studio-heading">
+              <Y.Heading level={3} variant="value">
                 Field Notes Co.
               </Y.Heading>
               <Y.Text>studio@example.test</Y.Text>
@@ -249,7 +249,7 @@ export function Customers() {
                   Add customer
                 </Y.Button>
               </Y.ButtonGroup>
-            </Y.Stack>
+            </Y.Surface>
           ) : (
             <Y.EmptyResult
               empty={suggestions ? "No suggestions." : "Suggestions are off in Connectors."}

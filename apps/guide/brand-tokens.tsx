@@ -42,7 +42,7 @@ export function BrandTokens() {
         detail={language.terms.find((term) => term.id === "repository.yogurt")?.description}
       />
       <Stack gap={24}>
-        <section>
+        <Stack gap={12}>
           <Heading>{brand.companyLine}</Heading>
           <Inline gap={16}>
             <ProjectMark project="openboa" size={42} />
@@ -52,12 +52,13 @@ export function BrandTokens() {
           </Inline>
           <Text>{brand.rules[0]?.body}</Text>
           <Text variant="help">{brand.rules[1]?.body}</Text>
-        </section>
-        <section>
+        </Stack>
+        <Stack gap={12}>
           <Heading>Palette roles</Heading>
           <div className="brand-mode">
             <Select
               label="Appearance"
+              layout="horizontal"
               options={[
                 { id: "light", label: "Light" },
                 { id: "dark", label: "Dark" },
@@ -101,8 +102,8 @@ export function BrandTokens() {
               );
             })}
           </div>
-        </section>
-        <section>
+        </Stack>
+        <Stack gap={12}>
           <Heading>Working rules</Heading>
           <dl>
             {brand.rules.slice(2).map((rule) => (
@@ -112,8 +113,8 @@ export function BrandTokens() {
               </div>
             ))}
           </dl>
-        </section>
-        <section>
+        </Stack>
+        <Stack gap={12}>
           <Heading>Product language</Heading>
           <dl>
             {language.terms
@@ -125,7 +126,7 @@ export function BrandTokens() {
                 </div>
               ))}
           </dl>
-        </section>
+        </Stack>
       </Stack>
     </div>
   );

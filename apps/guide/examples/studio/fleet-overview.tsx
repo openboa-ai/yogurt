@@ -167,14 +167,14 @@ export function WorkOverview({
   return (
     <div className="studio-overview">
       {visible && (
-        <div className="studio-brief">
+        <Y.Surface className="studio-brief" gap={12}>
           <KaiGateCard
             decision={decisions[0]}
             onDecision={onDecision}
             onInspectBrief={() => setInspect(brief.runId)}
             overview
           />
-          <div className="studio-brief-owner">
+          <Y.Inline className="studio-brief-owner" justify="between" gap={6}>
             <Y.Inline>
               <Y.AgentAvatar
                 agent="arch-sage"
@@ -187,8 +187,8 @@ export function WorkOverview({
             <Y.Button emphasis="quiet" onClick={() => openWork("kai")}>
               View Kai’s work <Y.Icon name="arrow" />
             </Y.Button>
-          </div>
-        </div>
+          </Y.Inline>
+        </Y.Surface>
       )}
       <CompanyActivity
         selection={selection}

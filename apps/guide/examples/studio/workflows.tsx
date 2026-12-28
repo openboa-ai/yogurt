@@ -88,7 +88,7 @@ export function Workflows() {
   }
   return (
     <Y.Stack gap={12}>
-      <Y.Inline className="studio-split">
+      <Y.Inline justify="between">
         <Y.Select
           label="Workflow"
           options={flows.map((item) => ({ id: item.id, label: item.name }))}
@@ -115,7 +115,7 @@ export function Workflows() {
       </Y.Inline>
       <div className="studio-split-pane">
         <Y.Stack gap={8}>
-          <Y.Inline className="studio-split">
+          <Y.Inline justify="between">
             <Y.Heading level={3}>Workflow steps</Y.Heading>
             <Y.Text variant="help">Sample only · No delivery</Y.Text>
           </Y.Inline>
@@ -142,9 +142,9 @@ export function Workflows() {
                     }
                     current={node.id === selected}
                     leading={
-                      <span className="studio-step-number" aria-hidden="true">
+                      <Y.Text variant="meta" mono className="studio-step-number" aria-hidden="true">
                         {String(index + 1).padStart(2, "0")}
-                      </span>
+                      </Y.Text>
                     }
                     onActivate={() => setSelected(node.id)}
                   />
@@ -158,10 +158,10 @@ export function Workflows() {
             <Y.ActionMenu label="Add step" items={options(...nodeTypes)} onSelect={add} />
           </Y.Inline>
         </Y.Stack>
-        <Y.Stack gap={12} className="studio-panel">
+        <Y.Surface gap={12}>
           <Y.CausalShutter triggerKey={[step?.type, stepIndex, flow.nodes.length].join(" ")}>
-            <Y.Inline className="studio-split">
-              <Y.Heading level={3} className="studio-heading">
+            <Y.Inline justify="between">
+              <Y.Heading level={3} variant="value">
                 {step?.type ?? "Workflow details"}
               </Y.Heading>
               {step && (
@@ -243,7 +243,7 @@ export function Workflows() {
               )}
             </Y.CausalShutter>
           </Y.Stack>
-        </Y.Stack>
+        </Y.Surface>
       </div>
       <Y.CausalShutter mode="dither" triggerKey={run}>
         {run === "review" && (

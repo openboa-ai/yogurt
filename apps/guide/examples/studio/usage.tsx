@@ -92,7 +92,7 @@ export function Usage() {
               <Y.Text variant="help">
                 {agent} · {period} ending Nov 21
               </Y.Text>
-              <Y.Heading level={3} className="studio-heading">
+              <Y.Heading level={3} variant="value">
                 {format(total)}
               </Y.Heading>
             </Y.Stack>
@@ -107,7 +107,7 @@ export function Usage() {
             />
           </Y.CausalShutter>
         </Y.Stack>
-        <Y.Stack gap={12} className="studio-panel">
+        <Y.Surface gap={12}>
           <Y.Stack>
             <Y.Heading level={4}>Breakdown</Y.Heading>
             <Y.SegmentedControl
@@ -138,14 +138,14 @@ export function Usage() {
             </Y.CausalShutter>
           </Y.Stack>
           <Y.Stack gap={8}>
-            <Y.Inline className="studio-split">
+            <Y.Inline justify="between">
               <Y.Heading level={4}>Workspace resources</Y.Heading>
               <Y.Text variant="help">Nov 21 · Sample</Y.Text>
             </Y.Inline>
             <Y.Progress label="CPU" value={27} presentation="segmented" segments={25} />
             <Y.Progress label="Memory" value={48} presentation="segmented" segments={25} />
           </Y.Stack>
-        </Y.Stack>
+        </Y.Surface>
       </div>
     </Y.Stack>
   );

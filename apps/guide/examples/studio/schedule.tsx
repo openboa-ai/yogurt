@@ -161,9 +161,9 @@ export function Schedule({
   return (
     <div className="studio-split-pane" ref={pane}>
       <Y.Stack gap={12}>
-        <Y.Inline className="studio-split">
+        <Y.Inline justify="between">
           <Y.CausalShutter triggerKey={date}>
-            <Y.Heading level={3} className="studio-heading">
+            <Y.Heading level={3} variant="value">
               {day}
             </Y.Heading>
           </Y.CausalShutter>
@@ -172,11 +172,11 @@ export function Schedule({
             Add routine
           </Y.Button>
         </Y.Inline>
-        <Y.Stack gap={12} className="studio-panel">
+        <Y.Surface gap={12}>
           <Y.Text variant="help">Next run on this date · Sample schedule</Y.Text>
           <Y.CausalShutter triggerKey={`${next?.time} ${next?.agent} ${next?.title}`}>
             <Y.Stack aria-live="polite" aria-atomic="true">
-              <Y.Heading level={3} className="studio-heading">
+              <Y.Heading level={3} variant="value">
                 {next ? `${next.time} UTC` : "No active routines"}
               </Y.Heading>
               {next && (
@@ -189,7 +189,7 @@ export function Schedule({
             </Y.Stack>
           </Y.CausalShutter>
           <DayScale events={scheduled} />
-        </Y.Stack>
+        </Y.Surface>
         {scheduled.length === 0 && <Y.Text variant="help">Nothing scheduled.</Y.Text>}
         {scheduled.map((item) => (
           <Y.CausalShutter key={item.id} triggerKey={Number(editing === item.id)}>
@@ -229,16 +229,16 @@ export function Schedule({
           </Y.CausalShutter>
         ))}
       </Y.Stack>
-      <Y.Stack className="studio-panel" gap={8}>
+      <Y.Stack className="studio-calendar" gap={8}>
         <Y.Heading level={4}>Calendar</Y.Heading>
-        <div inert={!!editing}>
+        <Y.Stack align="center" inert={!!editing}>
           <Y.Calendar
             key={date.slice(0, 7)}
             label="Schedule date"
             value={date}
             onValueChange={setDate}
           />
-        </div>
+        </Y.Stack>
         {editing && (
           <Y.Text variant="help">Save or cancel this edit before switching dates.</Y.Text>
         )}

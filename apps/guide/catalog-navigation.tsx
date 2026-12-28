@@ -37,20 +37,22 @@ export function CatalogStandaloneHeader({
       </div>
       <nav className="catalog-top" aria-label="Yogurt guide">
         <Button
-          emphasis="quiet"
+          emphasis={id !== "brand" ? "soft" : "quiet"}
           aria-current={id !== "brand" ? "page" : undefined}
           onClick={() => onGo("button")}
         >
           Components
         </Button>
         <Button
-          emphasis="quiet"
+          emphasis={id === "brand" ? "soft" : "quiet"}
           aria-current={id === "brand" ? "page" : undefined}
           onClick={() => onGo("brand")}
         >
           Brand &amp; tokens
         </Button>
-        <Link href={guideHref("workflows")}>Workflows</Link>
+        <Link emphasis="quiet" href={guideHref("workflows")}>
+          Workflows
+        </Link>
       </nav>
       <div className="header-actions">
         <IconButton
@@ -132,6 +134,7 @@ export function CatalogSidebar({
       <div className="catalog-search">
         <SearchField
           label="Find a component"
+          hiddenLabel
           placeholder="Name or task"
           value={search}
           onValueChange={onSearchChange}

@@ -1,4 +1,4 @@
-import { Heading, Inline, Link, PageHeader, Stack } from "@openboa/yogurt";
+import { Heading, Inline, Link, PageHeader, Stack, Surface } from "@openboa/yogurt";
 import { StudioWorkspace } from "../examples/studio/workspace";
 import { SourdoughPreview } from "../examples/templates/sourdough";
 import "./templates.css";
@@ -8,8 +8,10 @@ export function Examples({ id, appearance }: { id?: string; appearance: "light" 
   if (!id)
     return (
       <main className="guide-templates studio-page">
-        <Inline className="studio-page-heading" gap={12}>
-          <Heading level={1}>Sourdough Studio</Heading>
+        <Inline justify="between" className="studio-page-heading" gap={12}>
+          <Heading level={1} variant="label">
+            Sourdough Studio
+          </Heading>
           <Link href="/examples/sourdough">Research review</Link>
         </Inline>
         <StudioWorkspace appearance={appearance} />
@@ -32,9 +34,9 @@ export function Examples({ id, appearance }: { id?: string; appearance: "light" 
           title="Sourdough workspace"
           detail="Trace missing observations, edit the review question and inspect the source."
         />
-        <div className="template-stage" data-layout="full">
+        <Surface className="template-stage" data-layout="full">
           <SourdoughPreview />
-        </div>
+        </Surface>
         <Inline className="template-component-links">
           <Link emphasis="soft" href="/patterns">
             Browse recommended patterns

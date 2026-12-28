@@ -85,7 +85,7 @@ function extensionActionLabel(isEnabled: boolean, providers: boolean, tab: strin
 
 function AccessSummary({ items }: { items: CatalogItem[] }) {
   return (
-    <Y.Stack gap={8} className="studio-panel">
+    <Y.Surface gap={8}>
       <Y.Heading level={4}>Workspace access</Y.Heading>
       <Y.CausalShutter triggerKey={items.map((item) => item.id).join(" ")}>
         <Y.Stack aria-live="polite" aria-atomic="true">
@@ -99,7 +99,7 @@ function AccessSummary({ items }: { items: CatalogItem[] }) {
         </Y.Stack>
       </Y.CausalShutter>
       <Y.Text variant="help">Sample session only. No services are contacted.</Y.Text>
-    </Y.Stack>
+    </Y.Surface>
   );
 }
 
@@ -121,8 +121,8 @@ export function Connections({ providers = false }: { providers?: boolean }) {
   const find = providers ? "Find a provider" : "Find extensions";
   return (
     <Y.Stack gap={12}>
-      <Y.Inline className="studio-split">
-        <Y.Heading className="studio-heading" level={3}>
+      <Y.Inline justify="between">
+        <Y.Heading variant="value" level={3}>
           {providers ? "Model access" : "Workspace extensions"}
         </Y.Heading>
         <Y.Button
@@ -138,7 +138,7 @@ export function Connections({ providers = false }: { providers?: boolean }) {
       </Y.Inline>
       <div className="studio-split-pane">
         <Y.Stack gap={8}>
-          <Y.Inline className="studio-split">
+          <Y.Inline justify="between">
             {!providers && (
               <Y.SegmentedControl
                 label="Catalog type"

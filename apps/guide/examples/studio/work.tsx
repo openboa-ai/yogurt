@@ -70,16 +70,18 @@ ${confirmed.map(({ id, time }) => ` ${id}  ${brief.date}T${time}Z  verified`).jo
 
 function BriefRegister({ state }: { state: GateState }) {
   return (
-    <div className="studio-register">
+    <Y.Grid>
       <Y.Inline justify="between">
         <Y.Text variant="help">Research register</Y.Text>
         <Y.Text variant="meta" mono>
           24 Nov · 08:15Z · rev {brief.revision}
         </Y.Text>
       </Y.Inline>
-      <Y.Heading level={3}>Morning brief</Y.Heading>
+      <Y.Heading level={3} variant="value">
+        Morning brief
+      </Y.Heading>
       <StationReadings state={state} />
-    </div>
+    </Y.Grid>
   );
 }
 
@@ -88,7 +90,7 @@ function StationReadings({ state }: { state: GateState }) {
     <>
       <Y.Progress
         label="Verified readings"
-        presentation="segmented"
+        presentation="dots"
         value={confirmed.length}
         max={stationCount}
         segments={stationCount}
@@ -137,14 +139,17 @@ export function KaiGateCard({
     pending: "Three readings match. Approve the brief without REG-04 or wait for its timestamp.",
   }[gateState];
 
+  const Container = overview ? Y.Stack : Y.Surface;
   return (
-    <div className="studio-gate-card" data-state={gateState}>
+    <Container className="studio-gate-card" data-state={gateState} gap={8}>
       {overview ? (
         <BriefRegister state={gateState} />
       ) : (
-        <Y.Inline className="studio-split">
+        <Y.Inline justify="between">
           <Y.Inline>
-            <Y.Heading level={4}>Source verification gate</Y.Heading>
+            <Y.Heading level={4} variant="card">
+              Source verification gate
+            </Y.Heading>
             <Y.CausalShutter triggerKey={badgeLabel}>
               <Y.Badge tone={gateState === "approved" ? "success" : "warning"}>
                 {badgeLabel}
@@ -198,7 +203,7 @@ export function KaiGateCard({
       <Y.CausalShutter mode="dither" triggerKey={Number(gateState === "approved")}>
         {decision?.state === "approved" && <Y.Receipt record={decision.receipt} />}
       </Y.CausalShutter>
-    </div>
+    </Container>
   );
 }
 
@@ -252,7 +257,7 @@ function BriefEvidence({ decision, onDecision, files, onOpenFile }: WorkDetailPr
             />
           ) : (
             <Y.Stack>
-              <Y.Inline className="studio-split">
+              <Y.Inline justify="between">
                 <Y.Text variant="meta">diff · Morning brief.md</Y.Text>
                 <Y.CausalShutter triggerKey={Number(decision?.state === "approved")}>
                   <Y.Text variant="help">
@@ -294,9 +299,9 @@ function ObservationReview({
   const log = files.find((file) => file.id === "log");
   const gateState: GateState = decision?.state ?? "pending";
   return (
-    <Y.Stack className="studio-panel" gap={12}>
+    <Y.Surface gap={12}>
       <Y.Stack>
-        <Y.Inline className="studio-split">
+        <Y.Inline justify="between">
           <Y.CausalShutter mode="optical" triggerKey={review}>
             <Y.Heading level={4}>
               <span aria-live="polite" aria-atomic="true">
@@ -322,10 +327,10 @@ function ObservationReview({
       </Y.Stack>
       {log ? (
         <>
-          <div className="studio-register">
+          <Y.Grid>
             <StationReadings state={gateState} />
-          </div>
-          <Y.Inline className="studio-split">
+          </Y.Grid>
+          <Y.Inline justify="between">
             <Y.Button emphasis="quiet" onClick={() => onOpenFile(log.id)}>
               Open {log.name} <Y.Icon name="arrow" />
             </Y.Button>
@@ -335,7 +340,7 @@ function ObservationReview({
       ) : (
         <Y.Text variant="help">The observation log is no longer in Files.</Y.Text>
       )}
-    </Y.Stack>
+    </Y.Surface>
   );
 }
 
@@ -364,7 +369,7 @@ function ReleaseNotes({ item, draft, setDraft, savedDraft, setSavedDraft }: Work
         }}
       />
       {hasSavedChange && (
-        <Y.Inline className="studio-split">
+        <Y.Inline justify="between">
           <Y.Status tone="success">
             Saved locally in this sample. Noa’s original draft stays in the log.
           </Y.Status>
@@ -394,17 +399,17 @@ function WorkSource({ item, decision, files, onOpenFile }: WorkDetailProps) {
     approved: "The brief was approved without REG-04. Its timestamp is still missing.",
   }[state];
   return (
-    <Y.Stack className="studio-panel" gap={12}>
-      <Y.Inline className="studio-split">
+    <Y.Surface gap={12}>
+      <Y.Inline justify="between">
         <Y.Heading level={4}>{register ? "Research register" : "Morning brief"}</Y.Heading>
         <Y.Text variant="meta" mono>
           24 Nov · rev {brief.revision}
         </Y.Text>
       </Y.Inline>
       {register ? (
-        <div className="studio-register">
+        <Y.Grid>
           <StationReadings state={state} />
-        </div>
+        </Y.Grid>
       ) : (
         <Y.Stack gap={8}>
           {source && <Y.Text variant="reading">{source.detail}</Y.Text>}
@@ -415,7 +420,7 @@ function WorkSource({ item, decision, files, onOpenFile }: WorkDetailProps) {
           </Y.CausalShutter>
         </Y.Stack>
       )}
-      <Y.Inline className="studio-split">
+      <Y.Inline justify="between">
         {owner && (
           <Y.Inline>
             <Y.AgentAvatar agent={owner.art} size={24} label="" />
@@ -432,7 +437,7 @@ function WorkSource({ item, decision, files, onOpenFile }: WorkDetailProps) {
           </Y.Text>
         )}
       </Y.Inline>
-    </Y.Stack>
+    </Y.Surface>
   );
 }
 
@@ -441,8 +446,8 @@ export function WorkDetail(props: WorkDetailProps) {
   const { item } = props;
   return (
     <Y.Stack gap={12}>
-      <Y.Inline className="studio-split">
-        <Y.Heading level={3} className="studio-heading">
+      <Y.Inline justify="between">
+        <Y.Heading level={3} variant="value">
           {item.topic}
         </Y.Heading>
         <Y.Inline gap={8}>

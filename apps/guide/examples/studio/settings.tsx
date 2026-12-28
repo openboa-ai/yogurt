@@ -12,6 +12,10 @@ const settings = [
   { label: "Workspace", values: ["Workspace access"] },
 ];
 
+const sections = settings.flatMap((group) => group.values);
+const primarySections = sections.slice(0, 2);
+const otherSections = sections.slice(2);
+
 const fields: Record<
   string,
   { choices?: Record<string, string[]>; toggles?: string[]; detail?: string }
@@ -129,46 +133,57 @@ export function Settings({
   return (
     <div className="studio-settings">
       <nav aria-label="Preference sections" className="studio-settings-nav">
-        {settings.map((group) => (
-          <Y.Stack key={group.label} gap={4}>
-            <Y.Text variant="meta" className="studio-settings-cap">
-              {group.label}
-            </Y.Text>
-            <Y.List label={group.label}>
-              {group.values.map((title) => (
-                <Y.ListRow
-                  key={title}
-                  title={title}
-                  current={current === title}
-                  onActivate={() => selectSection(title)}
-                />
-              ))}
-            </Y.List>
-          </Y.Stack>
-        ))}
-        <div className="studio-settings-more">
+        <Y.Stack className="studio-settings-groups" gap={12}>
+          {settings.map((group) => (
+            <Y.Stack key={group.label} gap={4}>
+              <Y.Text variant="meta">{group.label}</Y.Text>
+              <Y.List label={group.label}>
+                {group.values.map((title) => (
+                  <Y.ListRow
+                    key={title}
+                    title={title}
+                    current={current === title}
+                    onActivate={() => selectSection(title)}
+                  />
+                ))}
+              </Y.List>
+            </Y.Stack>
+          ))}
+        </Y.Stack>
+        <Y.Inline className="studio-settings-quick" gap={4}>
+          {primarySections.map((title) => (
+            <Y.Button
+              key={title}
+              emphasis={title === current ? "soft" : "quiet"}
+              aria-current={title === current ? "page" : undefined}
+              onClick={() => selectSection(title)}
+            >
+              {title}
+            </Y.Button>
+          ))}
           <Y.ActionMenu
             label="Other preferences"
             triggerText="More"
             triggerEmphasis="quiet"
             align="end"
-            items={settings
-              .flatMap((group) => group.values)
-              .slice(2)
-              .map((title) => ({ id: title, label: title, checked: title === current }))}
+            items={otherSections.map((title) => ({
+              id: title,
+              label: title,
+              checked: title === current,
+            }))}
             onSelect={selectSection}
           />
-        </div>
+        </Y.Inline>
       </nav>
       <Y.Stack gap={8} className="studio-settings-body">
         <Y.CausalShutter triggerKey={current}>
-          <Y.Heading className="studio-heading" level={3}>
+          <Y.Heading variant="value" level={3}>
             {current}
           </Y.Heading>
         </Y.CausalShutter>
         <Y.Card
           action={
-            <Y.Inline className="studio-split">
+            <Y.Inline justify="between">
               <Y.CausalShutter triggerKey={feedback}>
                 <Y.Text variant="help" aria-live="polite" aria-atomic="true">
                   {feedback}
@@ -251,7 +266,7 @@ export function Settings({
           <Y.Stack className="studio-detail">
             <Y.Heading level={4}>Changes in this session</Y.Heading>
             {changed.map((change) => (
-              <Y.Inline key={change.key} className="studio-split">
+              <Y.Inline key={change.key} justify="between">
                 <Y.Text variant="help">{change.key}</Y.Text>
                 <Y.Text variant="help">
                   {change.from} → {change.to}

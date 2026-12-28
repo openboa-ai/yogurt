@@ -78,7 +78,7 @@ export function Tasks({
   const assigneeNames = [...new Set(agents.map((person) => person.name))];
   return (
     <Y.Stack gap={12}>
-      <Y.Inline className="studio-split">
+      <Y.Inline justify="between">
         <Y.SegmentedControl
           label="Task status"
           options={["All", "Needs you", "Working", "Waiting", "Done"].map((id) => ({
@@ -95,7 +95,7 @@ export function Tasks({
       </Y.Inline>
       <div className="studio-split-pane">
         <Y.Stack>
-          <Y.Inline className="studio-split">
+          <Y.Inline justify="between">
             <Y.Text variant="help">Sample workspace · {brief.date}</Y.Text>
             <Y.CausalShutter triggerKey={`${matches.length}/${tasks.length}`}>
               <Y.Text mono variant="meta">
@@ -127,9 +127,9 @@ export function Tasks({
           </Y.List>
         </Y.Stack>
         {task && (
-          <Y.Stack gap={12} className="studio-panel">
+          <Y.Surface gap={12} className="studio-task-detail">
             <Y.CausalShutter triggerKey={`${task.agent} ${task.source}`}>
-              <Y.Inline className="studio-split">
+              <Y.Inline justify="between">
                 <Y.Inline>
                   {face(task.agent, 24, agents, true)}
                   <Y.Text variant="label">{task.agent}</Y.Text>
@@ -141,14 +141,14 @@ export function Tasks({
             </Y.CausalShutter>
             <Y.CausalShutter triggerKey={task.id}>
               <Y.Stack>
-                <Y.Heading className="studio-heading" level={3}>
+                <Y.Heading variant="value" level={3}>
                   {task.title}
                 </Y.Heading>
                 <Y.Text>{task.note}</Y.Text>
               </Y.Stack>
             </Y.CausalShutter>
             {queued && <Y.Text variant="help">Completion changes this task only.</Y.Text>}
-            <Y.Inline className="studio-split">
+            <Y.Inline justify="between">
               {owner && (
                 <Y.Button emphasis="quiet" onClick={() => onOpenWork(owner.id)}>
                   View {owner.name}’s work <Y.Icon name="arrow" size={14} />
@@ -173,7 +173,7 @@ export function Tasks({
                   </Y.Button>
                 ))}
             </Y.Inline>
-          </Y.Stack>
+          </Y.Surface>
         )}
         {task && !queued && contributors}
       </div>

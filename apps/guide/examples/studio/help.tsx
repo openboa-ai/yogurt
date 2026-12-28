@@ -7,7 +7,7 @@ export function Help() {
   return (
     <div className="studio-split-pane">
       <Y.Stack gap={12}>
-        <Y.Heading level={3} className="studio-heading">
+        <Y.Heading level={3} variant="value">
           Working in Studio
         </Y.Heading>
         <Y.Accordion
@@ -42,22 +42,18 @@ export function Help() {
         <Y.Stack>
           <Y.Heading level={4}>Keyboard shortcuts</Y.Heading>
           <Y.List label="Keyboard shortcuts">
-            <Y.ListRow
-              title="Search workspace"
-              trailing={<kbd className="studio-kbd">⌘ K / Ctrl K</kbd>}
-            />
-            <Y.ListRow title="Close a dialog" trailing={<kbd className="studio-kbd">Esc</kbd>} />
+            <Y.ListRow title="Search workspace" trailing={<Y.Text as="kbd">⌘ K / Ctrl K</Y.Text>} />
+            <Y.ListRow title="Close a dialog" trailing={<Y.Text as="kbd">Esc</Y.Text>} />
           </Y.List>
         </Y.Stack>
       </Y.Stack>
       <form
-        className="studio-panel"
         onSubmit={(event) => {
           event.preventDefault();
           if (draft.trim()) setPreviewing(true);
         }}
       >
-        <Y.Stack gap={8}>
+        <Y.Surface gap={8}>
           <Y.Heading level={3}>Feedback preview</Y.Heading>
           <Y.Text variant="help">Private to this sample session.</Y.Text>
           <Y.CausalShutter mode="dither" triggerKey={Number(previewing)}>
@@ -93,7 +89,7 @@ export function Help() {
               </Y.Stack>
             )}
           </Y.CausalShutter>
-        </Y.Stack>
+        </Y.Surface>
       </form>
     </div>
   );

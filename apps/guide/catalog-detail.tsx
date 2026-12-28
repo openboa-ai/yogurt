@@ -104,12 +104,16 @@ function CatalogGuidanceSection({
   return (
     <section className="catalog-guidance" aria-label="Component guidance">
       <Stack gap={4}>
-        <Heading level={2}>When to use</Heading>
+        <Heading level={2} variant="label">
+          When to use
+        </Heading>
         <Text>{guidance.useWhen}</Text>
         <Text variant="help">{guidance.avoid}</Text>
       </Stack>
       <Stack gap={4}>
-        <Heading level={2}>Check in your product</Heading>
+        <Heading level={2} variant="label">
+          Check in your product
+        </Heading>
         <Text>{guidance.check}</Text>
         <Text variant="help">{guidance.verify.join(" · ")}</Text>
       </Stack>
@@ -158,8 +162,8 @@ const offlineButtonActions = [
 function RelatedButtonActions({ hosted }: { hosted: boolean }) {
   const actions = hosted ? hostedButtonActions : offlineButtonActions;
   return (
-    <section className="related-actions">
-      <Heading>Related actions</Heading>
+    <Stack className="related-actions" gap={8}>
+      <Heading variant="label">Related actions</Heading>
       <Text variant="help">Use a dedicated control when the action has its own state or menu.</Text>
       <Inline>
         {actions.map(([targetId, label]) => (
@@ -168,7 +172,7 @@ function RelatedButtonActions({ hosted }: { hosted: boolean }) {
           </Link>
         ))}
       </Inline>
-    </section>
+    </Stack>
   );
 }
 
@@ -258,7 +262,9 @@ export function CatalogEntryDetail({
           />
           {replacedBy && <CatalogDeprecationNotice replacedBy={replacedBy} onGo={onGo} />}
           <Inline className="preview-tools" justify="between">
-            <Heading level={2}>Preview</Heading>
+            <Heading level={2} variant="label">
+              Preview
+            </Heading>
             <Button emphasis="soft" aria-expanded={showCode} onClick={onToggleCode}>
               Use in a project
               <Icon name={showCode ? "down" : "next"} />
@@ -288,7 +294,7 @@ export function CatalogEntryDetail({
           {previewChoices && (
             <Inline className="preview-variant-links">
               <Link
-                emphasis="soft"
+                emphasis={activePreview ? "quiet" : "soft"}
                 href={sectionHref("components", id)}
                 aria-current={!activePreview ? "page" : undefined}
               >
@@ -297,7 +303,7 @@ export function CatalogEntryDetail({
               {previewChoices.map((key) => (
                 <Link
                   key={key}
-                  emphasis="soft"
+                  emphasis={activePreview === key ? "soft" : "quiet"}
                   href={`${sectionHref("components", id)}?preview=${key}`}
                   aria-current={activePreview === key ? "page" : undefined}
                 >
@@ -319,7 +325,7 @@ export function CatalogEntryDetail({
       </div>
       {variants.has(id) && (
         <section className="variation">
-          <Heading>Variations</Heading>
+          <Heading variant="label">Variations</Heading>
           <Yogurt
             appearance={appearance}
             className="specimen variant-body"

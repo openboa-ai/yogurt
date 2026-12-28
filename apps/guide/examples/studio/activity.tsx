@@ -50,7 +50,7 @@ function CompanyLog({
   }, [record]);
 
   return (
-    <section className="studio-company-log" aria-label="Company log">
+    <Y.Surface className="studio-company-log" role="region" aria-label="Company log">
       <Y.Inline justify="between" className="studio-playback">
         <Y.Heading level={4}>Company log</Y.Heading>
         {controls}
@@ -132,7 +132,7 @@ function CompanyLog({
           </Y.Stack>
         </Y.Dialog>
       )}
-    </section>
+    </Y.Surface>
   );
 }
 
@@ -254,7 +254,7 @@ export function CompanyActivity({
   const colleague = frame.colleagues.find((person) => person.id === focus);
   return (
     <>
-      <div className="studio-company" data-playing={playing}>
+      <Y.Stack gap={8}>
         <Y.Inline justify="between">
           <Y.Heading level={3}>{nodes.length} agents</Y.Heading>
           <Y.Inline gap={8}>
@@ -265,6 +265,7 @@ export function CompanyActivity({
         <Y.AgentMesh
           label="Company activity"
           variant="pulse"
+          paused={!playing}
           nodes={nodes}
           edges={edges}
           selectedId={focus}
@@ -283,7 +284,7 @@ export function CompanyActivity({
             )
           }
         />
-      </div>
+      </Y.Stack>
       {snapshot && <MemberWork snapshot={snapshot} close={() => setSnapshot(undefined)} />}
       <CompanyLog
         frame={frame}

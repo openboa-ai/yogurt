@@ -45,8 +45,8 @@ export function DraftEditExample() {
   }, [pending]);
 
   return (
-    <Y.Card>
-      <div className="draft-review">
+    <Y.Card className="draft-example">
+      <Y.Grid className="draft-review">
         <Y.AgentAvatar
           agent="arch-ochre"
           size={36}
@@ -63,13 +63,14 @@ export function DraftEditExample() {
           </Y.CausalShutter>
         </Y.Stack>
         <Y.Button
+          className="draft-action"
           pending={pending}
           emphasis={applied ? "soft" : "filled"}
           onClick={() => setPhase(applied ? "restored" : "pending")}
         >
           {applied ? "Undo edit" : "Apply edit"}
         </Y.Button>
-      </div>
+      </Y.Grid>
     </Y.Card>
   );
 }

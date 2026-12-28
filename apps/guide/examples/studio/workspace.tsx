@@ -41,7 +41,7 @@ function StudioTitle({
   pageKey: string;
 }) {
   return (
-    <Y.Heading level={2} className="studio-view-title">
+    <Y.Heading level={2} variant="card" className="studio-view-title">
       {activeAgent && (
         <Y.AgentAvatar
           agent={activeAgent.art}
@@ -289,6 +289,7 @@ function StudioWorkspaceSession({
   return (
     <Y.Yogurt appearance={scheme ?? appearance} className="studio-demo">
       <Y.SidebarLayout
+        className="studio-layout"
         label="Studio navigation"
         width="12rem"
         drawerAt={860}
@@ -300,7 +301,7 @@ function StudioWorkspaceSession({
               <Y.Inline justify="between" className="studio-brand-bar">
                 <Y.Inline wrap={false}>
                   <Y.ProjectMark project="sourdough" size={26} label="" />
-                  <Y.Text className="studio-brand-title">
+                  <Y.Text variant="card">
                     <Y.CausalShutter triggerKey={server}>
                       {server === "Sourdough Studio" ? "Sourdough" : server}
                     </Y.CausalShutter>
@@ -323,7 +324,7 @@ function StudioWorkspaceSession({
                 aria-label="Search"
                 onClick={() => setSearch(true)}
               >
-                <Y.Icon name="search" /> Search <kbd>⌘K</kbd>
+                <Y.Icon name="search" /> Search <Y.Text as="kbd">⌘K</Y.Text>
               </Y.Button>
             </div>
             <Y.SidebarContent label="Studio sections">
@@ -357,7 +358,7 @@ function StudioWorkspaceSession({
             </Y.SidebarContent>
             <Y.SidebarFooter>
               <Y.Inline justify="between" className="studio-rail-footer">
-                <Y.Text className="studio-rail-user">{displayName}</Y.Text>
+                <Y.Text variant="label">{displayName}</Y.Text>
                 <Y.Text variant="meta">Sample</Y.Text>
               </Y.Inline>
             </Y.SidebarFooter>
@@ -386,15 +387,14 @@ function StudioWorkspaceSession({
                       open={fleetOpen}
                       onOpenChange={setFleetOpen}
                       onSelectRun={openWork}
-                      className="studio-fleet-trigger"
+                      placement="toolbar"
                     />
                     <Y.Button
-                      className="studio-back"
                       aria-label="Back to overview"
                       emphasis="quiet"
                       onClick={() => navigate("overview")}
                     >
-                      <Y.Icon name="arrow" size={14} />
+                      <Y.Icon name="back" size={14} />
                       <span className="studio-back-label">Back to overview</span>
                     </Y.Button>
                   </>

@@ -15,7 +15,7 @@ function FileContext({
 }) {
   const owner = agents.find((agent) => agent.name === file.owner);
   return (
-    <Y.Stack className="studio-panel" gap={12}>
+    <Y.Surface gap={12}>
       <Y.CausalShutter triggerKey={`${file.kind} ${file.size}`}>
         <Y.Inline justify="between">
           <Y.Text variant="help">{file.kind}</Y.Text>
@@ -26,7 +26,7 @@ function FileContext({
       </Y.CausalShutter>
       <Y.CausalShutter triggerKey={file.id}>
         <Y.Stack gap={8}>
-          <Y.Heading level={3} className="studio-heading">
+          <Y.Heading level={3} variant="value">
             {file.name}
           </Y.Heading>
           <Y.Text as="p" className="studio-file-excerpt" mono={file.kind !== "Document"}>
@@ -45,7 +45,7 @@ function FileContext({
           Open file <Y.Icon name="arrow" size={14} />
         </Y.Button>
       </Y.Inline>
-    </Y.Stack>
+    </Y.Surface>
   );
 }
 
@@ -57,9 +57,9 @@ function RemovalContext({
   onRemove: () => void;
 }) {
   return (
-    <Y.Stack className="studio-panel" gap={8}>
+    <Y.Surface gap={8}>
       <Y.CausalShutter triggerKey={selection.length}>
-        <Y.Heading level={3} className="studio-heading">
+        <Y.Heading level={3} variant="value">
           {selection.length} selected
         </Y.Heading>
       </Y.CausalShutter>
@@ -73,7 +73,7 @@ function RemovalContext({
       ) : (
         <Y.Text variant="help">Select files to remove from this sample.</Y.Text>
       )}
-    </Y.Stack>
+    </Y.Surface>
   );
 }
 
@@ -120,7 +120,7 @@ export function Library({
   return (
     <div className="studio-split-pane">
       <Y.Stack gap={8}>
-        <Y.Inline className="studio-split">
+        <Y.Inline justify="between">
           <Y.Inline>
             <Y.SearchField
               label="Find files"
@@ -159,7 +159,7 @@ export function Library({
             </Y.Button>
           </Y.ButtonGroup>
         </Y.Inline>
-        <Y.Inline className="studio-split">
+        <Y.Inline justify="between">
           <Y.SegmentedControl
             label="File type"
             value={kind}

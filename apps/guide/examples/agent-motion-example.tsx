@@ -130,21 +130,23 @@ export function AgentMotionExample({ both = false, variation = false }) {
       <Text variant="help" className="agent-motion-status" role="status">
         {agentPresenceLabels[state]}
       </Text>
-      <div className="agent-motion-tools">
-        <Select
-          label="Agent state"
-          options={options}
-          value={state}
-          onValueChange={(next) => {
-            stop();
-            const matched = states.find((item) => item === next);
-            if (matched) setState(matched);
-          }}
-        />
+      <Inline align="end" gap={8} className="agent-motion-tools">
+        <Stack className="agent-motion-choice">
+          <Select
+            label="Agent state"
+            options={options}
+            value={state}
+            onValueChange={(next) => {
+              stop();
+              const matched = states.find((item) => item === next);
+              if (matched) setState(matched);
+            }}
+          />
+        </Stack>
         <Button emphasis="soft" onClick={play}>
           {playing ? "Stop sequence" : "Play sequence"}
         </Button>
-      </div>
+      </Inline>
     </Stack>
   );
 }
