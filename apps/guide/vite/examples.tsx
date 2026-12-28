@@ -36,13 +36,13 @@ export function Examples({ id, appearance }: { id?: string; appearance: "light" 
           <SourdoughPreview />
         </div>
         <Inline className="template-component-links">
-          <Link className="guide-chip-link" href="/patterns">
+          <Link emphasis="soft" href="/patterns">
             Browse recommended patterns
           </Link>
-          <Link className="guide-chip-link" href="/patterns/agent-workspace">
+          <Link emphasis="soft" href="/patterns/agent-workspace">
             Inspect AgentWorkspace
           </Link>
-          <Link className="guide-chip-link" href="/components/agent-mesh">
+          <Link emphasis="soft" href="/components/agent-mesh">
             Inspect AgentMesh
           </Link>
         </Inline>

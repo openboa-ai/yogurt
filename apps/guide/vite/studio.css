@@ -153,7 +153,7 @@
     font: var(--yg-font-value);
     letter-spacing: -.035em;
   }
-  :is(.studio-register, .yg-work-brief) .yg-progress-segments {
+  :is(.studio-register, .template-work-brief) .yg-progress-segments {
     --dot: var(--yg-cell-detail);
     --pitch: calc(2 * var(--dot));
     block-size: calc(3 * var(--pitch));
@@ -162,20 +162,11 @@
       repeating-linear-gradient(to bottom, currentColor 0 var(--dot), transparent var(--dot) var(--pitch));
     mask-composite: intersect;
   }
-  .studio-register table { border-collapse: collapse; font: var(--yg-font-mono-sm); }
-  .studio-register :is(th, td) { text-align: start; padding: var(--boa-space-6); font-weight: inherit; }
-  .studio-register td:last-child { text-align: end; font: var(--yg-font-help); }
-  .studio-register tr:last-child { background: var(--yg-canvas); }
-  .studio-register td:first-of-type { color: var(--yg-muted); }
   @container (min-width: 46rem) {
     .studio-overview { grid-template-columns: minmax(0, 1fr) minmax(21rem, 34%); }
     .studio-brief { grid-area: 1 / 2; }
   }
 
-  .studio-work-detail {
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-  }
   .studio-split { justify-content: space-between; }
   .studio-toolbar .studio-fleet-trigger {
     min-block-size: var(--yg-control-regular);
@@ -207,9 +198,10 @@
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }
-  .studio-split-pane > *, .studio-settings > * {
+  .studio-work-detail, .studio-split-pane > *, .studio-settings > * {
     min-inline-size: 0;
-    overflow-wrap: anywhere;
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
   .studio-panel {
     min-inline-size: 0;

@@ -1,6 +1,6 @@
 import * as Y from "@openboa/yogurt";
+import { WorkDirection } from "@openboa/yogurt/recipes/work-direction";
 import { useState } from "react";
-import { WorkDirection } from "../../../../packages/recipes/work-direction/web";
 import {
   type AgentRecord,
   type BriefDecision,
@@ -94,7 +94,7 @@ function StationReadings({ state }: { state: GateState }) {
         segments={stationCount}
         valueLabel={`${confirmed.length} of ${stationCount}`}
       />
-      <table aria-label="Reading times in UTC">
+      <Y.Table caption="Reading times in UTC">
         <tbody>
           {confirmed.map(({ id, time }) => (
             <tr key={id}>
@@ -113,7 +113,7 @@ function StationReadings({ state }: { state: GateState }) {
             </td>
           </tr>
         </tbody>
-      </table>
+      </Y.Table>
     </>
   );
 }
