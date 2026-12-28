@@ -1,1 +1,1 @@
-export { Navbar } from "../controls/advanced.js";
+export { Navbar } from "../controls/navbar.js";

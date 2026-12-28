@@ -148,6 +148,8 @@ const built = await build({
   target: "es2022",
   jsx: "automatic",
   treeShaking: true,
+  minifySyntax: true,
+  minifyWhitespace: true,
   external: [
     "react",
     "react/*",

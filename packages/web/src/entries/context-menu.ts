@@ -1,1 +1,1 @@
-export { ContextMenu } from "../controls/advanced.js";
+export { ContextMenu } from "../controls/command.js";

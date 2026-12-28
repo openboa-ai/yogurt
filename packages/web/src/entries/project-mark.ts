@@ -1,1 +1,1 @@
-export { ProjectMark, OpenBoaMark } from "../identity/identity.js";
+export { ProjectMark, OpenBoaMark } from "../identity/project-mark.js";

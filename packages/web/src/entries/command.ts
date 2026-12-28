@@ -1,1 +1,1 @@
-export { Command } from "../controls/advanced.js";
+export { Command } from "../controls/command.js";

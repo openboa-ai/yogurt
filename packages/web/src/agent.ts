@@ -1,5 +1,3 @@
-"use client";
-
 import { createAgent } from "@ui-sdk/react/agent";
 
 type ProviderOptions = NonNullable<Parameters<typeof createAgent>[0]>;
