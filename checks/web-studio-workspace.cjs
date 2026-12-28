@@ -330,14 +330,22 @@ async function exercise(browser, origin, width) {
       await assertNoChat(drawer);
       const close = drawer.getByRole("button", { name: "Close studio navigation" });
       const create = drawer.getByRole("button", { name: "New agent" });
-      const separation = await drawer.evaluate((node) => {
-        const a = node.querySelector('[aria-label="New agent"]').getBoundingClientRect();
-        const b = node
-          .querySelector('[aria-label="Close studio navigation"]')
-          .getBoundingClientRect();
-        return b.left - a.right;
-      });
-      assert(separation >= 4, "creation and dismissal must have separate targets");
+      const separation = () =>
+        drawer.evaluate((node) => {
+          const a = node.querySelector('[aria-label="New agent"]').getBoundingClientRect();
+          const b = node
+            .querySelector('[aria-label="Close studio navigation"]')
+            .getBoundingClientRect();
+          return b.left - a.right;
+        });
+      assert((await separation()) >= 4, "creation and dismissal must have separate targets");
+      const enlarged = await page.addStyleTag({ content: ":root { font-size: 200% }" });
+      try {
+        assert((await separation()) >= 4, "enlarged controls must still clear the close action");
+        await create.click({ trial: true });
+      } finally {
+        await enlarged.evaluate((node) => node.remove());
+      }
       await create.click({ trial: true });
       await close.click();
       assert(

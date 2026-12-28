@@ -15,6 +15,12 @@
 }
 
 @layer components.yg-base {
+  /* Layouts and portalled controls reserve the same space, including enlarged text. */
+  :root, .yg-root {
+    --yg-face-padding: var(--boa-space-4);
+    --yg-target-height: max(var(--yg-control-regular),
+      calc(var(--yg-type-action-line) + 2 * (var(--yg-control-face-inset) + var(--yg-face-padding))));
+  }
   .yg-root {
     --yg-surface-edge: var(--yg-border-subtle);
     --yg-optical-square: polygon(0 0,100% 0,100% 0,100% 0,100% 100%,100% 100%,100% 100%,0 100%,0 100%,0 100%,0 0,0 0);

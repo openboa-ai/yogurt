@@ -35,7 +35,7 @@
     inline-size: 100%;
     justify-content: start;
   }
-  .studio-kbd-trigger kbd { margin-inline-start: auto; font: var(--yg-font-mono-xs); }
+  .studio-kbd-trigger kbd { margin-inline-start: var(--yg-gap-control); font: var(--yg-font-mono-xs); }
 
   .studio-rail-footer { inline-size: 100%; }
   .studio-rail-user {

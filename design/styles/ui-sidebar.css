@@ -254,8 +254,12 @@
   .yg-sidebar-drawer {
     inset-block: 0;
     inset-inline: 0;
-    inline-size: min(var(--yg-sidebar-width), calc(100% - var(--yg-control-regular)));
-    max-inline-size: none;
+    /* A narrow desktop rail can open a wider drawer when its actions need it.
+       Leave one target of the backdrop reachable at the opposite edge. */
+    --yg-drawer-available: calc(100% - var(--yg-target-height));
+    inline-size: fit-content;
+    min-inline-size: min(var(--yg-sidebar-width), var(--yg-drawer-available));
+    max-inline-size: var(--yg-drawer-available);
     block-size: 100%;
     max-block-size: none;
     margin: 0 auto 0 0;
@@ -271,18 +275,18 @@
   }
   .yg-sidebar-close {
     position: absolute;
-    inset-block-start: var(--boa-space-8);
-    inset-inline-end: var(--boa-space-8);
+    inset-block-start: var(--yg-inset-regular);
+    inset-inline-end: var(--yg-inset-regular);
   }
   .yg-sidebar-drawer > .yg-sidebar-header:first-of-type {
     display: grid;
     align-items: center;
-    min-block-size: var(--yg-control-regular);
+    min-block-size: var(--yg-target-height);
     /* Reserve the close action outside the header's own content padding. */
-    margin-inline-end: calc(var(--yg-control-regular) + var(--boa-space-4));
+    margin-inline-end: calc(var(--yg-target-height) + var(--yg-gap-control));
   }
   .yg-sidebar-drawer:not(:has(> .yg-sidebar-header)) {
-    padding-block-start: calc(var(--yg-control-regular) + 2 * var(--boa-space-8));
+    padding-block-start: calc(var(--yg-target-height) + 2 * var(--yg-inset-regular));
   }
   @media (pointer: coarse) {
     .yg-sidebar-item { min-block-size: var(--yg-control-regular); }

@@ -1852,11 +1852,6 @@
     .yg-command-search {
       --yg-face-inset: var(--yg-control-face-inset);
       --yg-face-radius: var(--yg-radius-control);
-      --yg-target: var(--yg-control-regular);
-      --yg-face-padding: var(--boa-space-4);
-      --yg-face-line: var(--yg-type-action-line);
-      --yg-target-height: max(var(--yg-target),
-        calc(var(--yg-face-line) + 2 * (var(--yg-face-inset) + var(--yg-face-padding))));
       min-block-size: var(--yg-target-height);
       border-block: var(--yg-face-inset) solid transparent;
       border-inline-width: 0;
@@ -1867,9 +1862,9 @@
     .yg-toggle-group[data-control-size="compact"] > .yg-toggle-item,
     .yg-input-size-compact {
       --yg-face-inset: var(--yg-control-compact-face-inset);
-      --yg-target: var(--yg-control-compact);
       --yg-face-padding: var(--boa-space-2);
-      --yg-face-line: var(--yg-type-compact-line);
+      --yg-target-height: max(var(--yg-control-compact),
+        calc(var(--yg-type-compact-line) + 2 * (var(--yg-face-inset) + var(--yg-face-padding))));
     }
     .yg-button { padding-block: var(--yg-face-padding); }
 

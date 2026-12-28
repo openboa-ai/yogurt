@@ -867,7 +867,7 @@ function StudioWorkspaceSession({
         navigation={
           <>
             <Y.SidebarHeader>
-              <Y.Inline justify="between" align="center" wrap={false} className="studio-brand-bar">
+              <Y.Inline justify="between" align="center" className="studio-brand-bar">
                 <Y.Inline align="center" wrap={false}>
                   <Y.ProjectMark project="sourdough" size={26} label="" />
                   <Y.Text className="studio-brand-title">
