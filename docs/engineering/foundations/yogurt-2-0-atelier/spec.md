@@ -89,7 +89,7 @@ All changes MUST pass:
 
 1. `npm run tokens && npm run check:tokens` (zero drift across CSS, Tailwind, DTCG, macOS headers, logo SVGs, geometric service SVGs, and company opener).
 2. `npm run verify` (`docs-hygiene`, `check:tokens`, `Biome`, hardened `typecheck`, `check:arch`, `design-sources`, `check:ui` with `#E27D31`/`#C24740`/`#1A1A18`, zero `#FFFFFF`/`#000000`, neutral focus ring, CIE `ΔL*`, and `696` WCAG AA contrast assertions).
-3. `npm run build && npm run gallery && npm run gallery:agents && npm run guide:build`.
+3. `npm run guide:build`.
 4. `npm run check:agents && npm run check:web` (real Chromium browser verification in both appearances and system-following mode).
 5. Manual 2× Retina visual review in Day & Night modes with zero console errors.
 

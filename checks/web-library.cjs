@@ -1,10 +1,9 @@
 const { chromium } = require("playwright-core");
 const { checkReflow } = require("./lib/component-reflow.cjs");
 const assert = require("node:assert/strict"),
-  path = require("node:path"),
-  { pathToFileURL } = require("node:url");
-const catalog = [...require("../catalog/components.json"), ...require("../catalog/blocks.json")],
-  url = pathToFileURL(path.resolve(__dirname, "../apps/guide/generated/components.html")).href;
+  path = require("node:path");
+const { openExample } = require("./lib/guide.cjs");
+const catalog = [...require("../catalog/components.json"), ...require("../catalog/blocks.json")];
 (async () => {
   const browser = await chromium.launch({
       channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome",
@@ -21,6 +20,7 @@ const catalog = [...require("../catalog/components.json"), ...require("../catalo
     ]) {
       const ctx = await browser.newContext({
         colorScheme: scheme,
+        reducedMotion: "reduce",
         viewport: { width, height: 850 },
         hasTouch: width < 500,
         deviceScaleFactor: 1,
@@ -28,13 +28,13 @@ const catalog = [...require("../catalog/components.json"), ...require("../catalo
       const page = await ctx.newPage();
       page.setDefaultTimeout(3500);
       page.on("pageerror", (e) => failures.push(String(e)));
-      await page.goto(url);
-      await page.evaluate(() => document.fonts.ready);
       for (const entry of catalog) {
-        await page.evaluate((id) => {
-          location.hash = id;
-        }, entry.id);
-        const example = page.locator(`.specimen[data-component="${entry.id}"] .specimen-inner`);
+        const stage = await openExample(page, entry.id);
+        const example = stage.locator(
+          "tier" in entry
+            ? ".specimen-inner"
+            : ":scope > .yg-causal-shutter > .yg-causal-shutter-content",
+        );
         try {
           await example.waitFor({ state: "visible" });
           assert.ok((await example.locator("*").count()) > 0);
@@ -88,8 +88,10 @@ const catalog = [...require("../catalog/components.json"), ...require("../catalo
           if (overflow > 1) failures.push([scheme, width, entry.id, "overflow", overflow]);
           const misalignment = await example.evaluate((inner) => {
             const content = inner.getBoundingClientRect();
-            const stage = inner.parentElement.getBoundingClientRect();
-            const heading = document.querySelector(".catalog-intro").getBoundingClientRect();
+            const stage = inner.closest(".specimen,[data-pattern-stage]").getBoundingClientRect();
+            const heading = document
+              .querySelector(".catalog-intro, .pattern-detail-header")
+              .getBoundingClientRect();
             const midpoint =
               Math.abs(content.left + content.right - (stage.left + stage.right)) / 2;
             return Math.max(midpoint, Math.abs(stage.left - heading.left));
@@ -136,14 +138,8 @@ const catalog = [...require("../catalog/components.json"), ...require("../catalo
         }
       }
       if (scheme === "light" && width === 1120) {
-        const show = async (id) => {
-          await page.evaluate((id) => {
-            location.hash = id;
-          }, id);
-          const root = page.locator(`.specimen[data-component="${id}"]`);
-          await root.waitFor();
-          return root;
-        };
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+        const show = (id) => openExample(page, id);
         let root = await show("button");
         const mainAction = root.getByRole("button");
         await mainAction.focus();
@@ -327,7 +323,7 @@ const catalog = [...require("../catalog/components.json"), ...require("../catalo
       JSON.stringify({ browser: browser.version(), renders, failures, checks: ink }, null, 2),
     );
     assert.deepEqual(failures, []);
-    await checkReflow(browser, url, catalog);
+    await checkReflow(browser, catalog);
   } finally {
     await browser.close();
   }

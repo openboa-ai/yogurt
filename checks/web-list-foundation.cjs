@@ -1,6 +1,5 @@
+const { openExample } = require("./lib/guide.cjs");
 const { chromium } = require("playwright-core");
-const { pathToFileURL } = require("node:url");
-const { join } = require("node:path");
 const assert = require("node:assert/strict");
 
 (async () => {
@@ -11,10 +10,7 @@ const assert = require("node:assert/strict");
         viewport: { width, height: 900 },
         colorScheme: width === 320 ? "dark" : "light",
       });
-      await page.goto(
-        pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href +
-          "#list-row",
-      );
+      await openExample(page, "list-row");
       const root = page.locator('.specimen[data-component="list-row"]');
       const rows = root.locator(".yg-row");
       await rows.first().waitFor();
@@ -33,9 +29,7 @@ const assert = require("node:assert/strict");
       isMobile: true,
       hasTouch: true,
     });
-    await touchPage.goto(
-      `${pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href}#list-row`,
-    );
+    await openExample(touchPage, `list-row`);
     const touchRows = touchPage.locator('.specimen[data-component="list-row"] .yg-row');
     await touchRows.first().waitFor();
     for (const row of await touchRows.all()) {

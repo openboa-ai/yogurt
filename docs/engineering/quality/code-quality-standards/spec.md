@@ -16,7 +16,7 @@ This change owns:
 ## 2. Authority & Data Boundaries
 
 - **Authoritative Sources:** `docs/engineering/standards.md`, `biome.json`, `tsconfig.json`, `tsconfig.workspace.json`, `checks/architecture.mjs`, `checks/docs-hygiene.mjs`, `scripts/verify.mjs`, and `.github/workflows/repository.yml`.
-- **Generated Files:** Generated SDK files (`packages/web/src/index.ts`, `packages/web/src/entries/*.ts`, `packages/web/src/foundation/words.ts`, `packages/web/src/identity/{art-data,agent-family-data,agent-motion-data,avatar-pose-data}.ts`, `design/styles/{tokens,ui-tokens,tailwind-theme}.css`, `design/tokens/{tokens.dtcg.json,native/*}`, `registry/*.json`, `apps/guide/generated/*`) remain owned by their generator scripts and are excluded from Biome formatting overrides while remaining valid under hardened `tsc`.
+- **Generated Files:** Generated SDK files (`packages/web/src/index.ts`, `packages/web/src/entries/*.ts`, `packages/web/src/foundation/words.ts`, `packages/web/src/identity/{art-data,agent-family-data,agent-motion-data,avatar-pose-data}.ts`, `design/styles/{tokens,ui-tokens,tailwind-theme}.css`, `design/tokens/{tokens.dtcg.json,native/*}`, `registry/*.json`) remain owned by their generator scripts and are excluded from Biome formatting overrides while remaining valid under hardened `tsc`.
 - **Consumer Compatibility:** Zero breaking changes to `@openboa/yogurt` public exports, component IDs, CSS token names, or catalog schemas. Adding the internal/utility `cssVars` helper in `foundation` preserves full backward compatibility.
 
 ---
@@ -26,7 +26,7 @@ This change owns:
 ### Allowed
 - Narrowing runtime DOM targets via `instanceof HTMLElement` / `instanceof Element` and typed index checks for `noUncheckedIndexedAccess`.
 - Converting dynamic CSS custom-property inline styles (`style={{ "--yg-*": v } as CSSProperties}`) to a typed `cssVars()` helper in `packages/web/src/foundation/foundation.tsx`.
-- Converting guide lazy route pages under `apps/guide/vite/**` to named exports wrapped for `React.lazy` so all authored TSX components satisfy `noDefaultExport`.
+- Converting guide lazy route pages under `apps/guide/src/**` to named exports wrapped for `React.lazy` so all authored TSX components satisfy `noDefaultExport`.
 - Scoped Biome overrides strictly for tool configs requiring default exports (`apps/guide/vite.config.mjs`) and test/check harnesses under `checks/**` (`noExcessiveCognitiveComplexity`, `noNonNullAssertion`).
 
 ### Prohibited

@@ -1,6 +1,5 @@
+const { openExample } = require("./lib/guide.cjs");
 const { chromium } = require("playwright-core");
-const { pathToFileURL } = require("node:url");
-const { join } = require("node:path");
 const assert = require("node:assert/strict");
 
 (async () => {
@@ -8,10 +7,7 @@ const assert = require("node:assert/strict");
   try {
     for (const width of [320, 1440]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
-      await page.goto(
-        pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href +
-          "#tooltip",
-      );
+      await openExample(page, "tooltip");
       const root = page.locator('.specimen[data-component="tooltip"]');
       const trigger = root.getByRole("button", { name: "Add a view" });
       const tip = root.locator('[role="tooltip"]');

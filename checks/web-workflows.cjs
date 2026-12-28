@@ -1,6 +1,5 @@
+const { guideUrl } = require("./lib/guide.cjs");
 const assert = require("node:assert/strict");
-const { join } = require("node:path");
-const { pathToFileURL } = require("node:url");
 const { chromium } = require("playwright-core");
 
 async function verify() {
@@ -14,9 +13,7 @@ async function verify() {
       });
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
-      await page.goto(
-        pathToFileURL(join(__dirname, "../apps/guide/generated/workflows.html")).href,
-      );
+      await page.goto(await guideUrl("/examples/records"));
       await page.getByRole("combobox", { name: "Sort records" }).click();
       await page.getByRole("option", { name: "Title", exact: true }).click();
       assert.match(
@@ -31,7 +28,10 @@ async function verify() {
       const detail = page.getByRole("region", { name: "Record details" });
       await detail.getByText("Project intake", { exact: true }).waitFor();
       if (width === 320) await page.getByRole("button", { name: "Back to records" }).click();
-      await page.getByRole("searchbox").fill("nothing to match");
+      await page
+        .getByRole("region", { name: "Record list" })
+        .getByRole("searchbox")
+        .fill("nothing to match");
       await page
         .getByText(/No results|No matches/i)
         .first()
@@ -43,11 +43,15 @@ async function verify() {
       };
       await openWorkflow("Write a request");
       const prompt = page.getByRole("textbox", { name: "Message" });
-      await prompt.fill("Review the missing notes.");
-      await page.getByRole("button", { name: "Send" }).click();
+      await page.getByRole("button", { name: "Simulate missing notes" }).click();
       await page.getByText("Could not load the supporting notes.").waitFor();
       await page.getByRole("button", { name: "Retry" }).click();
       await page.getByText(/two items that need an owner before handoff/).waitFor();
+      await prompt.fill("Review the missing notes.");
+      await page.getByRole("button", { name: "Send" }).click();
+      await page.getByText("Review the missing notes.", { exact: true }).first().waitFor();
+      await page.getByText(/two items that need an owner before handoff/).waitFor();
+      assert.equal(await page.getByRole("button", { name: "Retry" }).count(), 0);
       await openWorkflow("Review a decision");
       const review = page.getByRole("button", { name: "Return for revision" });
       await review.click();

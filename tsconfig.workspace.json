@@ -36,7 +36,6 @@
     "plugins/yogurt/references/examples/**/*.tsx"
   ],
   "exclude": [
-    "apps/guide/generated/**",
     "apps/guide/tooling/**"
   ]
 }

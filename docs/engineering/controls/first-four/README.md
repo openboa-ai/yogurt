@@ -2,7 +2,7 @@
 
 The owner selected the 8 px shape and approved extending this review. The [component library record](../component-library/spec.md) pins the four reviewed source digests. The comparison below preserves the original trial.
 
-Design review · revision 2. Button proportions come first. Compare 6, 8 and 10 px corners at the same size, then use the chosen shape in the saved view. Eight is the starting proposal. A person opens a saved Sourdough view, edits its name and decides whether to show record dates. The on-screen list makes the difference between an unsaved edit and an immediate preference visible. Sourdough is an illustrative fixture here. The review opens with “Weekly notes” saved and “Weekly review” in the editor. [Open the working study](../../../../examples/basic-controls/index.html)
+Design review · revision 2. Button proportions come first. Compare 6, 8 and 10 px corners at the same size, then use the chosen shape in the saved view. Eight is the starting proposal. A person opens a saved Sourdough view, edits its name and decides whether to show record dates. The on-screen list makes the difference between an unsaved edit and an immediate preference visible. Sourdough is an illustrative fixture here. The review opens with “Weekly notes” saved and “Weekly review” in the editor. [Edit a saved view in the current Card](https://yogurt.openboa.ai/components/card)
 
 | Component | What the person can do | Design records |
 | --- | --- | --- |
@@ -49,12 +49,12 @@ For the eventual web acceptance, add just the field in clean Vite and Next.js fi
 
 1. Look at the idle screen at 390 px and on a desktop. Find the editable value, its action and the saved result without consulting a legend. Judge the curve at the end of the action, the clear icon’s weight, and how much air separates naming from the date preference.
 2. Clear the field, try to save it, enter a valid name and save twice quickly. The field recovers focus, the name appears once in the saved view, and the adjacent controls stay still. Type a second name during saving. The second draft must survive the first response.
-3. Toggle dates rapidly and watch the thumb reverse from its current position. Keep the record titles and current name together. Repeat with keyboard, reduced motion and the dark palette. Use the [failed-save fixture](../../../../examples/basic-controls/index.html?save=fails-once) to inspect retry in place.
+3. Toggle dates rapidly and watch the thumb reverse from its current position. Keep the record titles and current name together. Repeat with keyboard, reduced motion and the dark palette. In the [save example](https://yogurt.openboa.ai/components/button?preview=save-result), choose Failure and save. Change the simulated result to Success and retry in place.
 
-Reviewing these proportions is the next decision. An accepted revision will name the initial implementation slice and renderer. The full family inventory and later joins remain in the [component inventory](../../../components.md).
+Reviewing these proportions is the next decision. An accepted revision will name the initial implementation slice and renderer. The full family inventory and later joins remain in the [component inventory](../../../reference/components.md).
 
 ## Observed in the design study
 
-At 320, 390, 736 and 1280 CSS px the study retained its reading order, including a long view name and 200% text. The desktop action measured 36 px high with 14 px type at 500 and 12 px insets, and all three corners produced the same button width. The touch fixture measured 44 px. The primary label contrast was 7.99:1 on paper and 9.41:1 on ink. A double activation produced one simulated save. The draft survived rejection and an edit made during an earlier save. The switch reversed mid-transition and reached the latest value with or without motion. [Watch the rehearsal](../../../../examples/basic-controls/rehearsal.webm)
+At 320, 390, 736 and 1280 CSS px the study retained its reading order, including a long view name and 200% text. The desktop action measured 36 px high with 14 px type at 500 and 12 px insets, and all three corners produced the same button width. The touch fixture measured 44 px. The primary label contrast was 7.99:1 on paper and 9.41:1 on ink. A double activation produced one simulated save. The draft survived rejection and an edit made during an earlier save. The switch reversed mid-transition and reached the latest value with or without motion. [Watch the rehearsal](rehearsal.webm)
 
 The first visual decision remains the button corner. Consumer installation and Vercel Native SDK qualification follow acceptance of the relevant spec.

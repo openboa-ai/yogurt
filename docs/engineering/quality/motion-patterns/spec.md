@@ -1,5 +1,7 @@
 # Motion patterns and gallery alignment
 
+> Historical design record. For current installation, use the [public SDK entries](../../../using-yogurt.md#web). Find each working example on its owning component page. The [guide contract](../../guidance/vite-guide/spec.md) supersedes the separate gallery, distribution and discovery instructions below.
+
 [Issue #8](https://github.com/openboa-ai/yogurt/issues/8) records the request. The owner asked to repair gallery alignment and use a wider set of interactive patterns. The first review covers capacity, inline mentions, focus, plans, text limits, contextual tooltips, dropdowns, dropping files, commands and expandable activity.
 
 ## Gallery

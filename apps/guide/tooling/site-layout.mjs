@@ -9,10 +9,7 @@ export const siteLayout = [
   ["packages/README.md", "packages/README.md"],
   ["packages/web/README.md", "packages/web/README.md"],
   ["packages/web/src", "packages/web/src"],
-  ...["DESIGN.md", "README.md", "catalog", "docs", "examples", "registry"].map((path) => [
-    path,
-    path,
-  ]),
+  ...["DESIGN.md", "README.md", "catalog", "docs", "registry"].map((path) => [path, path]),
 ];
 
 export function sitePath(path) {

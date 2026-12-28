@@ -93,8 +93,8 @@ function buildSteps(runAll) {
       timeoutMs: 300_000,
     },
     {
-      name: "Offline galleries build",
-      command: [NPM_CMD, "run", "gallery:all"],
+      name: "Guide route and example contract",
+      command: [process.execPath, "--test", "checks/guide-routes.mjs"],
       timeoutMs: 180_000,
     },
     {

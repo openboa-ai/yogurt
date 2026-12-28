@@ -1,9 +1,8 @@
+const { openExample } = require("./lib/guide.cjs");
 const { chromium } = require("playwright-core");
 const assert = require("node:assert/strict");
-const { join, resolve } = require("node:path");
-const { pathToFileURL } = require("node:url");
+const { join } = require("node:path");
 
-const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/components.html")).href;
 const capture = process.env.YOGURT_CAPTURE_DIR;
 const states = require("../design/assets/agents/presence-motion.json");
 const promiseToSettle = (node) =>
@@ -21,8 +20,7 @@ const boundsMatch = (a, b) =>
     page.on("pageerror", (error) => errors.push(error.message));
     page.setDefaultTimeout(4500);
     const open = async (id) => {
-      await page.goto(`${gallery}#${id}`);
-      const root = page.locator(`.specimen[data-component="${id}"]`);
+      const root = await openExample(page, id);
       await root.waitFor();
       return root;
     };

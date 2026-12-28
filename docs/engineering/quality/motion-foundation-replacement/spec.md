@@ -1,5 +1,7 @@
 # Motion-led component foundation replacement
 
+> Historical design record. For current installation, use the [public SDK entries](../../../using-yogurt.md#web). Find each working example on its owning component page. The [guide contract](../../guidance/vite-guide/spec.md) supersedes the separate gallery, distribution and discovery instructions below.
+
 The owner selected the interactive motion gallery as the design baseline for the entire component library and asked to replace the existing foundation and guide. This work covers every catalog component, shared token, editable block and its published entry point. Palette values and the Rethink Sans family remain the approved brand inputs. Font sizes, weights, spacing, surfaces, shapes and motion may change to match the selected examples.
 
 A matching specimen supplies the resting geometry, interactive states and transitions for its component. A specimen with no exact counterpart supplies the related family's visual language and measured roles. Shared repeated values belong in the canonical token source and are generated to web CSS and Zig. Component-specific geometry stays with the component. Avoid visible box outlines in ordinary appearance. Maintain a recognizable keyboard focus and forced-color states.

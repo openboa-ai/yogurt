@@ -1,7 +1,6 @@
+const { openExample } = require("./lib/guide.cjs");
 const { chromium } = require("playwright-core");
 const { buildSync } = require("esbuild");
-const { pathToFileURL } = require("node:url");
-const { join } = require("node:path");
 const assert = require("node:assert/strict");
 
 // Mount the actual component so an image error exercises React's onError path.
@@ -40,9 +39,7 @@ const fixture = buildSync({
         viewport: { width, height: 900 },
         colorScheme: width === 320 ? "dark" : "light",
       });
-      await page.goto(
-        `${pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href}#avatar`,
-      );
+      await openExample(page, `avatar`);
       await page.locator('.specimen[data-component="avatar"]').waitFor();
       await page.addScriptTag({ content: fixture });
       const host = page.locator("#avatar-fixture");

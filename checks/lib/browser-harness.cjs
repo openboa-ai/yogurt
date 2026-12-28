@@ -1,7 +1,6 @@
 const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
-const { pathToFileURL } = require("node:url");
 
 const rootDir = path.resolve(__dirname, "../..");
 const defaultSiteDir = path.join(rootDir, "site");
@@ -225,8 +224,13 @@ async function mountFixture(page, bundleCode, { css, headCss = "", tailCss = "",
   };
 }
 
-function galleryUrl(name = "components.html") {
-  return pathToFileURL(path.join(rootDir, "apps/guide/generated", name)).href;
+let sharedGuide;
+async function guideUrl(pathname) {
+  sharedGuide ??= startSiteServer();
+  const { server, origin } = await sharedGuide;
+  // A check may open multiple pages. The process releases the listener on exit.
+  server?.unref();
+  return new URL(pathname, origin).href;
 }
 
 function parseRgb(rgb) {
@@ -261,7 +265,7 @@ function contrastRatio(fgRgb, bgRgb) {
 module.exports = {
   bundleFixture,
   contrastRatio,
-  galleryUrl,
+  guideUrl,
   inlineCss,
   launchBrowser,
   mimeTypes,

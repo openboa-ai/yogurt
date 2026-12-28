@@ -1,6 +1,5 @@
+const { openExample } = require("./lib/guide.cjs");
 const { chromium } = require(`${process.cwd()}/node_modules/playwright-core`);
-const { pathToFileURL } = require("node:url");
-const { join } = require("node:path");
 const assert = require("node:assert/strict");
 
 // Compare two measured positions on one rail without depending on frame timing.
@@ -168,8 +167,7 @@ async function checkTabReversal(page) {
         viewport: { width, height: 900 },
         colorScheme: width === 320 ? "dark" : "light",
       });
-      const guide = pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href;
-      await page.goto(`${guide}#segmented-control`);
+      await openExample(page, `segmented-control`);
       const root = page
         .locator('.specimen[data-component="segmented-control"] .yg-segment')
         .first();
@@ -223,7 +221,7 @@ async function checkTabReversal(page) {
           selection: await root.locator('button[data-state="on"]').innerText(),
         }),
       );
-      await page.goto(`${guide}#tabs`);
+      await openExample(page, `tabs`);
       const rail = page.getByRole("tablist", { name: "Workspace view" });
       await rail.locator(".yg-selection-marker[data-ready]").waitFor();
       const corners = await rail.evaluate((node) =>

@@ -1,6 +1,5 @@
+const { openExample } = require("./lib/guide.cjs");
 const { chromium } = require("playwright-core");
-const { pathToFileURL } = require("node:url");
-const { join } = require("node:path");
 const assert = require("node:assert/strict");
 
 (async () => {
@@ -11,10 +10,7 @@ const assert = require("node:assert/strict");
         viewport: { width, height: 900 },
         colorScheme: width === 320 ? "dark" : "light",
       });
-      await page.goto(
-        pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href +
-          "#pagination",
-      );
+      await openExample(page, "pagination");
       const root = page.locator('.specimen[data-component="pagination"]');
       const nav = root.getByRole("navigation", { name: "Pages" });
       const previous = nav.getByRole("button", { name: "Previous" });

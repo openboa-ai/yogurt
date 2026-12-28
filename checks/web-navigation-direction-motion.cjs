@@ -1,8 +1,7 @@
+const { prepareFixture } = require("./lib/guide.cjs");
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
 const { buildSync } = require("esbuild");
-const { join } = require("node:path");
-const { pathToFileURL } = require("node:url");
 const bundle = buildSync({
   stdin: {
     resolveDir: process.cwd(),
@@ -38,9 +37,7 @@ const bundle = buildSync({
       for (const direction of ["ltr", "rtl"])
         for (const reducedMotion of ["no-preference", "reduce"]) {
           const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion });
-          await page.goto(
-            pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href,
-          );
+          await prepareFixture(page);
           await page.evaluate((dir) => {
             const host = document.createElement("div");
             host.id = "navigation-fixture";

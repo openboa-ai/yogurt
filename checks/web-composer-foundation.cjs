@@ -1,7 +1,6 @@
+const { openExample } = require("./lib/guide.cjs");
 const { chromium } = require("playwright-core");
 const { buildSync } = require("esbuild");
-const { pathToFileURL } = require("node:url");
-const { join } = require("node:path");
 const assert = require("node:assert/strict");
 
 // Mount the public component with a controlled host so send and stop exercise
@@ -104,10 +103,7 @@ async function assertLayout(form, selectors) {
           colorScheme: width === 320 ? "dark" : "light",
           reducedMotion,
         });
-        await page.goto(
-          pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href +
-            "#composer",
-        );
+        await openExample(page, "composer");
         await page.locator('.specimen[data-component="composer"]').waitFor();
         await page.addScriptTag({ content: fixture });
         const host = page.locator("#composer-fixture");

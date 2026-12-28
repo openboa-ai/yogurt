@@ -10,12 +10,12 @@ The portfolio contains draft designs with individual revision numbers. The sourc
 | Assets | 96 Living Cultures (12 sculptural forms × 8 matte mineral pigments), 4 project marks (`yogurt`, `sourdough`, `meatball`, `coffee`), and a catalog of 3,831 general emoji with 104 optional peach face finishes. [Living cultures gallery](https://yogurt.openboa.ai/agents) | Inspect roster-size pairs and accessibility contrast across consuming products. [Source library](https://yogurt.openboa.ai/library) · [Emoji](../design/assets/emoji/README.md) |
 | Foundations | One numbered palette supplies a fixed canvas pair and separate component depth steps in light and dark. | Observe additional browser engines and consuming apps. [Brand contract](../catalog/brand.json) |
 | Patterns and component entries | 94 React component entries and 14 editable blocks. Workspace patterns cover individual contributions, parallel work, direct edits, evidence and decisions. | Test product-specific effects, authorization and receipts at adoption. [Gallery](https://yogurt.openboa.ai/components) · [Workspace patterns](workspace-patterns.md) |
-| Motion | An actual local web-menu recording, a six-frame strip and an alternate reduced-motion path. The sample uses an immediate dismissal. | Review remaining dark, interruption and target cases under the new standard. [Menu](action-menu.md) · [Quality benchmark](component-quality.md) |
+| Motion | An actual local web-menu recording, a six-frame strip and an alternate reduced-motion path. The sample uses an immediate dismissal. | Review remaining dark, interruption and target cases under the new standard. [Menu](action-menu.md) · [Quality benchmark](how-to/component-quality.md) |
 | Renderer and distribution | Individually importable React entries from one package. Browser and desktop WebView consumers use these entries. | Verify the packaged desktop shell, physical mobile input and each production consumer. [Verification](engineering/controls/component-library/verification.md) |
 
 ## First-four design record
 
-[Four basic controls](engineering/controls/first-four/README.md) each have a draft intent and spec. A [working browser study](../examples/basic-controls/index.html) lets the owner judge the four together. The local study uses an in-memory saved view and a simulated save. The SDK evidence record now covers the tested web hosts, registry and native fixture.
+[Four basic controls](engineering/controls/first-four/README.md) each have a draft intent and spec. The [review recording](engineering/controls/first-four/rehearsal.webm) preserves the original study. Use the [editable Card](https://yogurt.openboa.ai/components/card) for current behavior. The SDK evidence record now covers the tested web hosts, registry and native fixture.
 
 ## Moving a change forward
 

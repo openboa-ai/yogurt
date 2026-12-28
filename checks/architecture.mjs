@@ -8,7 +8,7 @@ import ts from "typescript";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SDK_SRC = path.join(ROOT, "packages", "web", "src");
 const STANDARDS_DOC = "docs/engineering/standards.md";
-const GUIDE_ROUTER_FILE = "apps/guide/routing.ts";
+const GUIDE_ROUTER_FILE = "apps/guide/src/routing.ts";
 
 const GENERATED_SDK_FILES = new Set([
   "packages/web/src/index.ts",
@@ -366,9 +366,7 @@ export function auditSourceText(relFile, content, options = {}) {
   const problems = [];
   const sf = parseTsSource(relFile, content);
   const composition =
-    /^(?:packages\/recipes|apps\/guide\/(?:examples\/(?:templates|studio)|vite)|plugins\/yogurt\/references\/examples)\//.test(
-      relFile,
-    );
+    /^(?:packages\/recipes|apps\/guide\/src|plugins\/yogurt\/references\/examples)\//.test(relFile);
   const pattern = relFile.startsWith("packages/web/src/patterns/");
 
   const lines = content.split(/\r?\n/);
@@ -628,7 +626,7 @@ test("Guide and plugin reference examples enforce public entries, zero casts, ze
     ...walkCodeFiles(
       path.join(ROOT, "apps", "guide"),
       new Set([".ts", ".tsx"]),
-      new Set(["generated", "tooling", "node_modules"]),
+      new Set(["tooling", "node_modules"]),
     ),
     ...walkCodeFiles(
       path.join(ROOT, "plugins", "yogurt", "references", "examples"),
@@ -648,7 +646,7 @@ test("Guide and plugin reference examples enforce public entries, zero casts, ze
         checkDirectFetch: true,
         checkAdHocRouting: true,
         forbidUseEffect:
-          rel.startsWith("apps/guide/vite/guides/") ||
+          rel.startsWith("apps/guide/src/guides/") ||
           rel.startsWith("plugins/yogurt/references/examples/"),
       }),
     );

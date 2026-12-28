@@ -1,7 +1,7 @@
+const { guideUrl } = require("./lib/guide.cjs");
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
 const { join } = require("node:path");
-const { pathToFileURL } = require("node:url");
 
 const expectedEyeMode = {
   ready: "round",
@@ -40,6 +40,9 @@ async function verifyCultureGroup(avatars, state, expectedWidth) {
         state: svg.getAttribute("data-state"),
         gaze: eyes ? eyes.getAttribute("data-gaze") : null,
         eyeMode: eyes ? eyes.getAttribute("data-eye-mode") : null,
+        visibleEyes: [...svg.querySelectorAll(".yg-lc-eye-l > *, .yg-lc-eye-r > *")]
+          .filter((shape) => getComputedStyle(shape).opacity !== "0")
+          .map((shape) => shape.getAttribute("class")),
         hasContour: d.length > 20,
       };
     }),
@@ -52,6 +55,9 @@ async function verifyCultureGroup(avatars, state, expectedWidth) {
         state,
         gaze: state,
         eyeMode: expectedEyeMode[state],
+        visibleEyes: Array(2).fill(
+          `yg-lc-${expectedEyeMode[state] === "round" ? "dot" : expectedEyeMode[state]}`,
+        ),
         hasContour: true,
       },
       `Living culture mismatch in state ${state}`,
@@ -65,10 +71,7 @@ async function verifyCultureGroup(avatars, state, expectedWidth) {
     channel: process.env.YOGURT_BROWSER_CHANNEL || "chrome",
   });
   try {
-    const filename =
-      process.env.YOGURT_FAMILY_HTML || join(__dirname, "../apps/guide/generated/agents.html");
     const capture = process.env.YOGURT_CAPTURE_DIR;
-    const wrapped = !!process.env.YOGURT_FAMILY_HTML;
     const summary = [];
 
     for (const [width, colorScheme] of [
@@ -82,10 +85,9 @@ async function verifyCultureGroup(avatars, state, expectedWidth) {
       });
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
-      await page.goto(pathToFileURL(filename).href);
+      await page.goto(await guideUrl("/agents"));
 
-      const scope = wrapped ? page.frameLocator("iframe") : page;
-      const root = scope.locator("#yogurt-agent-family");
+      const root = page.locator("[data-family]");
       const roster = root.getByRole("region", { name: "Roster preview" });
       const rosterAvatars = roster.locator(".yg-agent-avatar");
       const detail = root.getByRole("region", { name: "Detail preview" });
@@ -100,14 +102,14 @@ async function verifyCultureGroup(avatars, state, expectedWidth) {
 
       const chooseOption = async (combobox, optionName) => {
         await combobox.click();
-        const option = scope.getByRole("option", { name: optionName, exact: true });
+        const option = page.getByRole("option", { name: optionName, exact: true });
         await option.waitFor();
         await option.click();
         await option.waitFor({ state: "hidden" });
       };
 
       await palette.click();
-      const paletteOptions = scope.getByRole("option");
+      const paletteOptions = page.getByRole("option");
       await paletteOptions.first().waitFor();
       assert.equal(await paletteOptions.count(), 9);
       await page.keyboard.press("Escape");

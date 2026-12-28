@@ -1,3 +1,4 @@
+const { openExample } = require("./lib/guide.cjs");
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
 const { pathToFileURL } = require("node:url");
@@ -46,10 +47,7 @@ const { renderToStaticMarkup } = require("react-dom/server");
     for (const width of [320, 1440]) {
       for (const colorScheme of ["light", "dark"]) {
         const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme });
-        await page.goto(
-          pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href +
-            "#chart",
-        );
+        await openExample(page, "chart");
         const specimen = page.locator('.specimen[data-component="chart"]');
         await specimen.waitFor();
         await specimen.evaluate(

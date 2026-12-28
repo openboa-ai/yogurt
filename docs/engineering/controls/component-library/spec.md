@@ -1,6 +1,6 @@
 # Component library · local implementation, revision 1
 
-The owner selected the first-four proportions and asked to carry the design through the entire [component inventory](../../../components.md), with OpenBoa's color and geometry tokens. This accepts the visual basis and authorizes a local SDK and gallery. New variants are locally implemented design choices available for inspection. Publication and adoption belong to the owner and consuming products.
+The owner selected the first-four proportions and asked to carry the design through the entire [component inventory](https://github.com/openboa-ai/yogurt/blob/main/docs/reference/components.md), with OpenBoa's color and geometry tokens. This accepts the visual basis and authorizes a local SDK and gallery. New variants are locally implemented design choices available for inspection. Publication and adoption belong to the owner and consuming products.
 
 | Accepted basis | Revision 2 SHA-256 |
 | --- | --- |
@@ -22,7 +22,7 @@ The `0.2.0` foundation rebuild standardizes web interactive controls on `@ui-sdk
 | 5. Default native host | Bind shared token values and component states where Vercel Native SDK supports them. Record actual runtime, toolchain, target and gaps separately. Never infer native support from a React capture. |
 | 6. Direct review | Show real components with working keyboard, pointer, light/dark and touch behavior. Use minimal, English-only copy, task-sized group gaps and shared surfaces. Exercise production bundle, focus, reduced motion and narrow width. |
 
-Data comes from the consumer. Display and dismissal generate no external effects. An explicit command invokes only the supplied callback. A composition retains the host's original ID, current revision and response generation. Keep the saved-view study, stable catalog IDs and prior standalone kit working. Verification belongs in [the local evidence record](verification.md).
+Data comes from the consumer. Display and dismissal generate no external effects. An explicit command invokes only the supplied callback. A composition retains the host's original ID, current revision and response generation. Preserve the review recording and stable catalog IDs. Exercise saved-view editing in the guide’s Card example. Verification belongs in [the local evidence record](verification.md).
 
 ### Native code field focus and shared source checks
 
@@ -60,7 +60,7 @@ Give an edge drawer and a semantic table their own entries. A drawer opens from 
 
 The owner also requested ready-made combinations following the individual components. Supply four common tasks from the existing settings, collection, decision and conversation intents. A block installs editable composition source for the chosen platform. Its shared parts come from the same package pin. The website operates that source with local example data. A consuming host supplies saved values, authorization, submission, messages and results. Test dismissal, empty and pending states, the installed source, repeat installs and conflict preservation.
 
-[Yogurt 0.2.0 Foundations Spec](../../foundations/yogurt-0-2-rebuild/spec.md) · [Registry item schema](https://ui.shadcn.com/schema/registry-item.json)
+[Yogurt 0.2.0 Foundations Spec](https://github.com/openboa-ai/yogurt/blob/main/docs/engineering/foundations/yogurt-0-2-rebuild/spec.md) · [Registry item schema](https://ui.shadcn.com/schema/registry-item.json)
 
 ## Agent and project workspaces · local follow-up, revision 2
 

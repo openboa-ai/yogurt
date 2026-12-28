@@ -4,7 +4,7 @@ A product author can start with a familiar button, field or menu and build throu
 
 Yogurt owns every visible role. The author picks an emphasis, surface and an available action. The product supplies its records, language, authority and effects.
 
-Follow the [implementation specification](spec.md) and the [public inventory](../../../components.md).
+Follow the [implementation specification](spec.md) and the [public inventory](https://github.com/openboa-ai/yogurt/blob/main/docs/reference/components.md).
 
 ## Agent presence
 

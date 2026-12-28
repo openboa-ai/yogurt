@@ -18,6 +18,12 @@ if (!kitArg || !version)
 const kit = resolve(kitArg);
 const lookup = "scripts/describe-pattern.mjs";
 const read = (path) => readFileSync(path, "utf8");
+const dist = join(kit, "packages/web/dist");
+for (const file of readdirSync(dist, { recursive: true })) {
+  if (!file.endsWith(".js")) continue;
+  const code = read(join(dist, file));
+  assert.match(code, /^"use client";(?!\s*"use client";)/, file);
+}
 const patternIds = [
   "pattern.find-records",
   "pattern.inspect-record",
@@ -57,7 +63,9 @@ function assertLink(doc, href) {
   assert(anchors.includes(decodeURIComponent(anchor)), `${relative(kit, doc)} → ${href}`);
 }
 
-for (const file of [
+const requiredGuides = [
+  "README.md",
+  "packages/web/README.md",
   "DESIGN.md",
   "docs/design-system-rules.md",
   "docs/screen-composition.md",
@@ -65,7 +73,13 @@ for (const file of [
   "docs/motion.md",
   "docs/using-yogurt.md",
   "docs/native-stack.md",
-]) {
+  "docs/component-composition.md",
+  "docs/sidebar.md",
+];
+const publishedDocs = readdirSync(join(kit, "docs"), { recursive: true })
+  .filter((file) => file.endsWith(".md"))
+  .map((file) => join("docs", file));
+for (const file of new Set([...requiredGuides, ...publishedDocs])) {
   const doc = join(kit, file);
   for (const [, href] of read(doc).matchAll(/\]\(([^)\s]+)\)/g)) assertLink(doc, href);
 }

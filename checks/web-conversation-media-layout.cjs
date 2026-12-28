@@ -1,8 +1,7 @@
+const { prepareFixture } = require("./lib/guide.cjs");
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright-core");
 const { buildSync } = require("esbuild");
-const { join } = require("node:path");
-const { pathToFileURL } = require("node:url");
 
 const bundle = buildSync({
   stdin: {
@@ -36,9 +35,7 @@ const bundle = buildSync({
   });
   try {
     const page = await browser.newPage({ viewport: { width: 320, height: 900 } });
-    await page.goto(
-      pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href,
-    );
+    await prepareFixture(page);
     await page.evaluate(() => {
       const host = document.createElement("div");
       host.id = "conversation-media-fixture";

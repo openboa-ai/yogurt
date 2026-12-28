@@ -1,9 +1,7 @@
+const { openExample } = require("./lib/guide.cjs");
 const { chromium } = require("playwright-core");
 const assert = require("node:assert/strict");
-const { resolve, join } = require("node:path");
-const { pathToFileURL } = require("node:url");
-
-const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/components.html")).href;
+const { join } = require("node:path");
 
 (async () => {
   const browser = await chromium.launch({
@@ -15,8 +13,7 @@ const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/compon
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     const open = async (id) => {
-      await page.goto(`${gallery}#${id}`);
-      const view = page.locator(`.specimen[data-component="${id}"]`);
+      const view = await openExample(page, id);
       await view.waitFor();
       return view;
     };

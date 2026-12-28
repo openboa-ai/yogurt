@@ -1,11 +1,9 @@
+const { openExample } = require("./lib/guide.cjs");
 const { chromium } = require("playwright-core");
-const { pathToFileURL } = require("node:url");
-const { join } = require("node:path");
 const assert = require("node:assert/strict");
 
 (async () => {
   const browser = await chromium.launch({ channel: "chrome" });
-  const gallery = pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href;
   const touchMeasurements = [];
   try {
     for (const width of [320, 1440]) {
@@ -14,7 +12,7 @@ const assert = require("node:assert/strict");
         colorScheme: width === 320 ? "dark" : "light",
         reducedMotion: "reduce",
       });
-      await page.goto(`${gallery}#calendar`);
+      await openExample(page, `calendar`);
       const calendar = page.locator('.specimen[data-component="calendar"] .yg-calendar');
       await calendar.waitFor();
       const bounds = await calendar.boundingBox();
@@ -46,7 +44,7 @@ const assert = require("node:assert/strict");
         hasTouch: true,
         reducedMotion: "reduce",
       });
-      await touch.goto(`${gallery}#calendar`);
+      await openExample(touch, `calendar`);
       assert.equal(await touch.evaluate(() => matchMedia("(pointer: coarse)").matches), true);
       const touchDay = touch.locator(
         '.specimen[data-component="calendar"] .yg-calendar .yg-calendar-day[data-selected]',

@@ -1,46 +1,33 @@
-# Design guide
+# Yogurt web guide
 
-This directory owns the hosted Vite guide ([vite](vite/)), interactive examples ([examples](examples/)), and offline gallery generators ([tooling](tooling/)). Build the site before opening the guide locally.
+The guide is a consumer of the public SDK. Use the same page to learn an interaction, reproduce a defect and verify a fix.
 
-| Guide | Source and purpose |
-| --- | --- |
-| [Brand](https://yogurt.openboa.ai/), [system](https://yogurt.openboa.ai/system) and [artwork library](https://yogurt.openboa.ai/library) | Read the brand rules and interact with design resources in the Vite React guide. |
-| Offline galleries (`npm run gallery:all`) | Generate standalone HTML galleries in `generated/` (`components.html`, `agents.html`, etc.) on demand for local offline review and browser checks. |
-| [Product playbook](https://yogurt.openboa.ai/playbook) | Explore tasks and their states from the [pattern catalog](../../catalog/patterns.json) and [project scenarios](../../examples/project-use/scenarios.json). |
-| [Design records](../../docs/README.md) | Canonical Markdown design records and engineering specifications. |
+## Run locally
 
-From the repository root, install dependencies and build the SDK (`npm ci && npm run build`) before bundling the offline galleries.
+From the repository root, run `npm ci` and `npm run guide:dev`. Open the URL printed by Vite. To rehearse the shipped site, run `npm run guide:build` followed by `npm run guide:preview`. Both build commands prepare the SDK first.
 
-```sh
-npm run build
-npm run gallery
-npm run gallery:agents
-```
+## Where to change a page
 
-The guide runs against the package exports. Build the SDK before running standalone workspace type checks. The hosted guide and offline galleries use the same React entries, styles, tokens and compiled recipes as installed clients. Keep example data in the guide and compose screens with the exported components. The guide owns page layout. Component geometry and interaction belong in the SDK.
+| What someone needs | Route | Source |
+| --- | --- | --- |
+| Identify a mark or avatar | `/`, `/agents` | [Brand](src/brand/) and [agent family](src/agents/) |
+| Choose a token or find adoption guidance | `/tokens`, `/library`, `/emoji`, `/adoption`, `/playbook` | [Reference pages](src/guides/) |
+| Try one control in context | `/components/<id>` | [Catalog and previews](src/components/) |
+| Combine controls | `/patterns/<id>` | [Pattern pages](src/patterns/) |
+| Finish a task and recover from an error | `/examples` | [Workflows and Studio](src/examples/) |
 
-The hosted route graph is checked as a consumer project, including lazy previews. Keep guide selectors on the elements the guide owns. Read token values with `var()`. Avoid overriding SDK variables or selecting internal classes. Use a public prop for component behavior and a local class for page placement or artwork. Validate a shared behavior in the SDK fixture without loading guide styles.
+[Page definitions](guide-routes.mjs) describe paths and aliases. [The entry point](src/main.tsx) mounts the shell and loads each section. Keep a component's behavior in the [SDK](../../packages/web/README.md). The guide supplies sample data and page layout. [Specimens](src/examples/specimens/) demonstrate individual controls and recipes. [Templates](src/examples/templates/) show full layouts. [Workflows](src/examples/workflows/) and [Studio](src/examples/studio/) exercise complete tasks. See [how to publish a working example](../../docs/how-to/add-an-example.md).
+
+## Browser bundles
+
+Load core styles with the shell. Import agent-kit styles in the sections that display those controls. Keep search, Studio and unrelated examples behind their own imports. When changing a shared import, compare the files fetched on a cold visit to the home page, a control and a workflow. Run `node checks/guide-size.mjs` after the build to compare the complete JS and CSS output with cold visits in fresh browser contexts. Each route counts distinct local JS, CSS and JSON files. The report gives raw bytes and the sum of each file compressed with gzip level 9. Fonts, artwork and HTTP overhead are excluded.
+
+The guide groups shared dependencies by SDK exports and usage across routes. Keep the catalog overview independent from interactive studies. Action previews use the controls already on the page. Load additional previews only when selected.
+
+The [browser build](tooling/browser-build.mjs) handles client directives only for the guide. Installed SDK modules retain their client boundaries. The emoji page expands a compact index on demand. The [guide tests](../../checks/guide-routes.mjs) compare it with the complete downloadable catalog.
 
 ## Hosting
 
-Run `npm run guide:dev` from the repository root for the Vite development server. Run `npm run guide:build` followed by `npm run guide:preview` to build and serve the production site locally. The [Vercel configuration](../../vercel.json) builds the same output. The published guide uses extensionless paths such as `/components/button` and `/components/motion-checkbox-list`; previously shared HTML links remain available. The hosted routes share a single React shell and appearance preference. The published artwork, typography and story are available from Brand; original editable sources are available from Design sources. With the preview running on port 5273, run `node checks/web-guide-shell.cjs` to exercise the common navigation and direct links. Open `generated/components.html` and the other files in `generated/` directly for the offline galleries.
+[Build tooling](tooling/) stages the Vite application and shared assets under `site/`. Serve this directory over HTTP with the route rules in [the runtime specification](../../docs/engineering/guidance/vite-guide/spec.md). Treat `site/` and `.vite-guide/` as disposable outputs. No second HTML build is needed for tests.
 
-[U17A · Resolve a task to design guidance on the pinned version](../../docs/engineering/guidance/U17A-index-design-guidance/spec.md) · [Design portfolio](../../docs/README.md)
-
-## Component motion comparison
-
-Generate the offline comparison with `npm run build && node apps/guide/tooling/build-ui-gallery.mjs --motion-comparison`. Run `node checks/web-motion-comparison.cjs` from the repository root to exercise interrupted input, keyboard selection and touch drag. The review can follow the system appearance or switch between light and dark.
-
-## Motion pattern review
-
-Run `node apps/guide/tooling/build-ui-gallery.mjs --motion-patterns` after the SDK build to regenerate the offline gallery. Installable patterns with examples appear under Interactive patterns in the component catalog. Former motion URLs lead to the matching component or the component index.
-
-The reusable Web patterns are available from `@openboa/yogurt` (and per-component subpath entries) with `@openboa/yogurt/styles.css`. The additional studies are gallery examples. Run `node checks/web-motion-patterns.cjs` to exercise the gallery, alignment and representative interactions.
-
-The hosted workflow address leads to the product playbook. Build the three offline product workflows with `node apps/guide/tooling/build-ui-gallery.mjs --workflows` after the SDK build. The offline file is `generated/workflows.html`. Each workflow links to the actual component examples it uses.
-
-## Templates and examples
-
-Open `/templates` to build and reset a small composition with the installed UI. The directory also includes desktop navigation, account forms, a release dashboard and typography and chart studies. Open `/examples/sourdough` for a complete research workspace demonstration with sample data, independent agent threads and a source inspector. The previews exercise local interactions and introduce no product service. With the guide running, `node checks/web-template-gallery.cjs` checks the example routes and representative interactions.
-
-The hosted routes compose the public Yogurt package. Put guide-specific layout in the owning React route and use shared components for the controls, typography and navigation. Offline pages and their styles are separate exports. Shared UI sources checks this boundary in required CI.
+Run `npm run verify:all` from the repository root. See [checks and review](../../checks/README.md) for narrower checks.

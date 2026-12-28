@@ -1,5 +1,7 @@
 # Discover reusable motion components
 
+> Historical design record. For current installation, use the [public SDK entries](../../../using-yogurt.md#web). Find each working example on its owning component page. The [guide contract](../../guidance/vite-guide/spec.md) supersedes the separate gallery, distribution and discovery instructions below.
+
 Status: reviewed implementation scope under the owner-selected motion-led component foundation replacement. This adoption slice exposes existing Web components for discovery; it does not replace the component library, establish Native parity, approve visual quality or publish a release.
 
 ## Intent and ownership

@@ -11,7 +11,7 @@ A team can ask “How does someone review this decision?” and find a screen pa
 
 A decision flow can use `pattern.review-decision` followed by `pattern.track-request`. The host supplies the decision scope, exact revision, permitted alternatives and original receipt. Yogurt determines how the consequence, pending state and recovery read on screen. A record view can use `pattern.inspect-record` with its authorized projection, coverage and as-of time. When permission is withdrawn the screen clears cached values. When an authorized record is stale, its original timestamp stays visible. [Consumer journeys](engineering/adoption/U19D-guide-and-evaluate-skills/journeys.md)
 
-The [hosted guide](https://yogurt.openboa.ai/) and [canonical portfolio](README.md) connect these decisions to feature and engineering specifications. Read the [visual direction](design-direction.md) and [component foundation](component-foundation.md) before selecting a new runtime dependency.
+The [hosted guide](https://yogurt.openboa.ai/) and [canonical portfolio](README.md) connect these decisions to feature and engineering specifications. Read the [visual direction](design-direction.md) and [component foundation](explanation/component-foundation.md) before selecting a new runtime dependency.
 
 ## Keep one owner for each source
 
@@ -20,13 +20,13 @@ The [hosted guide](https://yogurt.openboa.ai/) and [canonical portfolio](README.
 | Brand and language | [Design sources](../design/README.md), [approved terms](../design/content/terms.json), [numbered palette](../design/tokens/brand.json) and [UI roles](../design/tokens/ui.json) | The guide, SDK, brand CSS and Native theme |
 | Design contracts | [Catalog](../catalog/README.md) and the [paired design records](README.md) | The SDK, pattern lookup, guide and plugin |
 | Public rendering | [React components](../packages/README.md), [composition recipes](../packages/recipes/README.md) and [styles](../design/styles/) | Product apps, the guide and examples |
-| Guide presentation | [Guide sources](../apps/guide/README.md) and the design records | Hosted Vite guide and on-demand offline galleries |
-| Product examples | [Examples](../examples/README.md) | The playbook, developers and design review |
+| Guide presentation | [Guide sources](../apps/guide/README.md) and the design records | One hosted guide with executable examples |
+| Product examples | [Working screens](../apps/guide/src/examples/) and [project scenarios](../apps/guide/src/guides/scenarios.json) | The playbook, developers and design review |
 | Installation and agent workflows | [Consumer CLI](../bin/yogurt.mjs), [agent plugin](../plugins/README.md), [installed design entry](../DESIGN.md) | Products and their agents |
 | Verification | [Checks](../checks/README.md), [evals](../checks/evals/README.md) and the maintainers’ [evaluation skill](../.agents/skills/yogurt-evaluate/SKILL.md) | CI and Yogurt maintainers |
 | Build and release | [Maintainer entry points](../scripts/README.md) and [release records](releases/README.md) | Maintainers and pinned SDK consumers |
 
-The SDK build writes gitignored compiled bundles under `packages/web/dist/` (packed into tagged GitHub Release tarballs by `.github/workflows/release.yml`) and tracked `registry/` metadata from the renderer sources and component catalog. Update the source and regenerate the output together. The hosted guide builds from the Vite React sources in `apps/guide/vite/` and keeps the existing routes. Standalone offline galleries are generated on demand into gitignored `apps/guide/generated/` via `npm run gallery:all` and are not packaged in the SDK. The SDK [install guide](using-yogurt.md) and [plugin instructions](../plugins/yogurt/README.md) describe the pins each product selects.
+The SDK build writes gitignored compiled bundles under `packages/web/dist/` (packed into tagged GitHub Release tarballs by `.github/workflows/release.yml`) and tracked `registry/` metadata from the renderer sources and component catalog. Update the source and regenerate the output together. The hosted guide builds from the Vite React sources in `apps/guide/src/` and keeps the existing routes. Browser checks exercise this build over HTTP. The guide stays outside the published SDK. The SDK [install guide](using-yogurt.md) and [plugin instructions](../plugins/yogurt/README.md) describe the pins each product selects.
 
 The [Web source layout](../packages/web/README.md#source-layout) separates foundations, controls, compositions and identity. Catalog IDs resolve to the implementation during the build. The [maintainer tools](../scripts/README.md) divide generation by output owner. The [hosted guide build](../apps/guide/README.md#hosting) stages the site from the Vite React app, generated pages and shared assets.
 

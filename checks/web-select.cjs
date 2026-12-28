@@ -1,12 +1,10 @@
+const { openExample } = require("./lib/guide.cjs");
 const { chromium } = require("playwright-core");
 const { buildSync } = require("esbuild");
-const { pathToFileURL } = require("node:url");
-const { resolve } = require("node:path");
 const assert = require("node:assert/strict");
 const brand = require("../design/tokens/brand.json");
 const { control, radius } = brand;
 
-const gallery = pathToFileURL(resolve(__dirname, "../apps/guide/generated/components.html")).href;
 const refBundle = buildSync({
   stdin: {
     resolveDir: process.cwd(),
@@ -73,7 +71,7 @@ const refBundle = buildSync({
       });
       const page = await context.newPage();
       page.on("pageerror", (e) => problems.push(String(e)));
-      await page.goto(`${gallery}#select`);
+      await openExample(page, `select`);
       await page.evaluate(() => document.fonts.ready);
       const select = page.getByRole("combobox", { name: "Project", exact: true });
       if (touch) await select.tap();

@@ -1,6 +1,5 @@
+const { openExample } = require("./lib/guide.cjs");
 const { chromium } = require("playwright-core");
-const { pathToFileURL } = require("node:url");
-const { join } = require("node:path");
 const assert = require("node:assert/strict");
 const { bundleFixture, mountFixture } = require("./lib/browser-harness.cjs");
 
@@ -102,9 +101,7 @@ async function checkTaskRows(page) {
         hasTouch,
         colorScheme: width === 320 ? "dark" : "light",
       });
-      await page.goto(
-        `${pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href}#button`,
-      );
+      await openExample(page, `button`);
       const section = page.locator(".variation .specimen");
       await section.waitFor();
       const group = section.getByRole("group", { name: "Button emphasis" });
@@ -140,10 +137,7 @@ async function checkTaskRows(page) {
       assert(
         (await pill.evaluate((node) => parseInt(getComputedStyle(node).borderRadius, 10))) > 50,
       );
-      await page.goto(
-        pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href +
-          "#icon-button",
-      );
+      await openExample(page, "icon-button");
       const iconSpecimen = page.locator(".variation .specimen");
       {
         const name = "Add a view";

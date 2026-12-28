@@ -44,7 +44,7 @@ test("the selection index covers the component and block catalogs by entry ID", 
 test("the task patterns use the current component entries and match example scenarios", () => {
   const componentIds = new Set(json("catalog/components.json").map(({ id }) => id));
   const patternCatalog = json("catalog/patterns.json");
-  const examples = json("examples/project-use/scenarios.json");
+  const examples = json("apps/guide/src/guides/scenarios.json");
   const byId = (rows, label) => {
     const map = new Map(rows.map((row) => [row.id, row]));
     assert.equal(map.size, rows.length, `Duplicate ${label} ID`);
@@ -97,7 +97,7 @@ test("the hosted Vite guide composes Yogurt instead of embedding a separate UI",
   // Follow lazy previews and re-exports too. The guide owns its editorial examples.
   const { metafile } = buildSync({
     absWorkingDir: kit,
-    entryPoints: ["apps/guide/vite/main.tsx"],
+    entryPoints: ["apps/guide/src/main.tsx"],
     bundle: true,
     packages: "external",
     format: "esm",
@@ -106,11 +106,16 @@ test("the hosted Vite guide composes Yogurt instead of embedding a separate UI",
     outdir: "guide-audit",
     write: false,
   });
+  const root = "apps/guide/src";
+  for (const file of readdirSync(join(kit, root), { recursive: true })) {
+    if (!/\.(?:[cm]?[jt]sx?|css)$/.test(file) || file.endsWith(".d.ts")) continue;
+    const path = `${root}/${file.replaceAll("\\", "/")}`;
+    assert.ok(Object.hasOwn(metafile.inputs, path), `${path} is unreachable from the guide`);
+  }
   const editorial = new Set([
     "catalog/specimens/components.json",
     "catalog/specimens/layout.json",
     "design/assets/emoji/catalog.json",
-    "examples/project-use/scenarios.json",
   ]);
   const consumer = scratch(t);
   writeFileSync(
@@ -120,11 +125,6 @@ test("the hosted Vite guide composes Yogurt instead of embedding a separate UI",
   for (const path of Object.keys(metafile.inputs)) {
     if (editorial.has(path)) continue;
     assert.ok(path.startsWith("apps/guide/"), `${path} bypasses the public SDK`);
-    assert.doesNotMatch(
-      path,
-      /\/motion-extra-|\/motion-pattern-gallery\.css|\/motion-patterns\.tsx/,
-      "offline gallery in the hosted guide",
-    );
     if (!/\.(?:[cm]?[jt]sx?|css)$/.test(path)) continue;
     const source = read(join(kit, path));
     const destination = join(consumer, path);

@@ -22,7 +22,7 @@ Blocked, disabled, pending, unmounted and failed interactions do not trigger add
 2. Browser-test both sizes on fine and coarse pointers, shapes, pointer and keyboard activation, focus, form submit, disabled, pending and `aria-disabled`, including rerender and blocked repetitions.
 3. Build and install an archive in separate Vite and Next.js consumers. Test hydration and the button's actual pointer, keyboard and form behaviors in a browser.
 4. In an isolated Vite and Next.js fixture, explicitly create an agent bridge from the same provider installation; confirm discovery and an allowed action on the installed Yogurt button, and a refused action that never invokes its callback. The fixture has no external effects.
-5. Rebuild the offline gallery and run the existing relevant checks. Share an interactive preview before updating the review branch. Native implementation and qualification are separate subsequent work.
+5. Rebuild the web guide and run the existing relevant checks. Share an interactive preview before updating the review branch. Native implementation and qualification are separate subsequent work.
 
 ## Review notes
 

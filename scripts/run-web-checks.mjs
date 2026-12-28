@@ -1,69 +1,21 @@
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-const checks = [
-  "checks/web-library.cjs",
-  "checks/web-button-sizes.cjs",
-  "checks/web-action-layer-calibration.cjs",
-  "checks/web-field-sizes.cjs",
-  "checks/web-field-aria.cjs",
-  "checks/web-form-feedback-motion.cjs",
-  "checks/web-mention-caret.cjs",
-  "checks/web-composer-mentions.cjs",
-  "checks/web-combobox-form.cjs",
-  "checks/web-card.cjs",
-  "checks/web-slider-foundation.cjs",
-  "checks/web-checkbox-foundation.cjs",
-  "checks/web-list-foundation.cjs",
-  "checks/web-collection-long-content.cjs",
-  "checks/web-avatar-foundation.cjs",
-  "checks/web-pagination-motion.cjs",
-  "checks/web-calendar-foundation.cjs",
-  "checks/web-tooltip-motion.cjs",
-  "checks/web-anchored-layers.cjs",
-  "checks/web-composer-foundation.cjs",
-  "checks/web-spring-input-foundation.cjs",
-  "checks/web-top-spacing.cjs",
-  "checks/web-disclosure-motion.cjs",
-  "checks/web-restored-motion.cjs",
-  "checks/web-sidebar-motion-feedback.cjs",
-  "checks/web-sidebar-hide-motion.cjs",
-  "checks/web-chart-foundation.cjs",
-  "checks/web-agent-controls-layout.cjs",
-  "checks/web-conversation-media-layout.cjs",
-  "checks/web-ghost-textarea.cjs",
-  "checks/web-records-layout.cjs",
-  "checks/web-disclosure-toolbar.cjs",
-  "checks/web-guide-composition.cjs",
-  "checks/web-navigation-feedback-layout.cjs",
-  "checks/web-navigation-long-content.cjs",
-  "checks/web-navigation-direction-motion.cjs",
-  "checks/web-data-long-content.cjs",
-  "checks/web-segmented.cjs",
-  "checks/web-select.cjs",
-  "checks/web-workspaces.cjs",
-  "checks/web-sidebars.cjs",
-  "checks/web-motion.cjs",
-  "checks/web-motion-comparison.cjs",
-  "checks/web-motion-patterns.cjs",
-  "checks/web-action-menu.cjs",
-  "checks/web-otp-motion.cjs",
-  "checks/web-spring-dropdown-motion.cjs",
-  "checks/web-copy-action.cjs",
-  "checks/web-motion-gallery-interactions.cjs",
-  "checks/web-workflows.cjs",
-  "checks/web-studio-workspace.cjs",
-  "checks/web-yogurt-2-atelier.cjs",
-  "checks/web-atelier-invariants.cjs",
-  "checks/web-agent-native.cjs",
-  "checks/web-honesty-fencing.cjs",
-  "checks/web-sdk-p2-invariants.cjs",
-];
+// Dedicated checks run once in their own verify steps.
+const standalone = new Set([
+  "web-guide-shell.cjs",
+  "web-template-gallery.cjs",
+  "web-agent-family.cjs",
+]);
+const checks = readdirSync(path.join(rootDir, "checks"))
+  .filter((name) => /^web-.*\.cjs$/.test(name) && !standalone.has(name))
+  .sort()
+  .map((name) => `checks/${name}`);
 
 const ciChecks = [
   "checks/web-yogurt-2-atelier.cjs",
@@ -96,22 +48,9 @@ if (missingDist.length > 0) {
   process.exit(1);
 }
 
-const ciCheckSet = new Set(ciChecks);
-const needsGalleries = selected.some((file) => !ciCheckSet.has(file));
-if (needsGalleries) {
-  const requiredGalleries = [
-    "apps/guide/generated/components.html",
-    "apps/guide/generated/motion-comparison.html",
-    "apps/guide/generated/motion-patterns.html",
-    "apps/guide/generated/workflows.html",
-  ];
-  const missing = requiredGalleries.filter((rel) => !existsSync(path.join(rootDir, rel)));
-  if (missing.length > 0) {
-    console.error(
-      `Missing offline galleries (${missing.join(", ")}). Run "npm run build && npm run gallery:all" before "npm run check:web" (or use "npm run check:web:ci").`,
-    );
-    process.exit(1);
-  }
+if (!existsSync(path.join(rootDir, "site/index.html")) && !process.env.YOGURT_GUIDE_URL) {
+  console.error("Run npm run guide:build before browser checks.");
+  process.exit(1);
 }
 
 const defaultConcurrency = Math.max(2, Math.min(4, os.cpus().length));

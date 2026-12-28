@@ -1,3 +1,4 @@
+const { openExample } = require("./guide.cjs");
 const assert = require("node:assert/strict");
 const { readFileSync, readdirSync } = require("node:fs");
 const path = require("node:path");
@@ -37,7 +38,9 @@ async function checkFit(stage) {
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   const errors = [];
   for (const root of [stage, ...document.querySelectorAll(".variant-body")]) {
-    const body = root.querySelector(".specimen-inner");
+    const body = root.querySelector(
+      ".specimen-inner, :scope > .yg-causal-shutter > .yg-causal-shutter-content",
+    );
     if (body.scrollWidth > body.clientWidth + 1) errors.push("content wider than panel");
     const calendar = body.querySelector(".yg-calendar");
     if (calendar) {
@@ -73,7 +76,7 @@ async function checkFit(stage) {
   return errors;
 }
 
-async function checkReflow(browser, url, catalog) {
+async function checkReflow(browser, catalog) {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
     reducedMotion: "reduce",
@@ -81,7 +84,7 @@ async function checkReflow(browser, url, catalog) {
   try {
     const failures = [];
     page.on("pageerror", (error) => failures.push(error.message));
-    await page.goto(url);
+    await openExample(page, "button");
     const styles = path.resolve(__dirname, "../../design/styles");
     const sources = readdirSync(styles)
       .filter((name) => /^ui-.*\.css$/.test(name) && name !== "ui-tokens.css")
@@ -92,7 +95,7 @@ async function checkReflow(browser, url, catalog) {
     assert((await page.evaluate(checkGeometry, [["probe", probe]])).length > 0);
     await page.addStyleTag({
       content: `
-      .specimen { inline-size: var(--panel); padding: 0; }
+      .specimen, [data-pattern-stage] { inline-size: var(--panel); padding: 0; }
       .specimen > .specimen-inner { inline-size: 100%; max-inline-size: 100%; }
     `,
     });
@@ -109,10 +112,7 @@ async function checkReflow(browser, url, catalog) {
         [width, scale],
       );
       for (const { id } of catalog) {
-        await page.evaluate((id) => {
-          location.hash = id;
-        }, id);
-        const stage = page.locator(`.specimen[data-component="${id}"]`);
+        const stage = await openExample(page, id);
         const errors = await stage.evaluate(checkFit);
         if (errors.length) failures.push({ id, width, scale, errors });
       }
@@ -121,17 +121,15 @@ async function checkReflow(browser, url, catalog) {
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "100%";
       document.documentElement.style.setProperty("--panel", "296px");
-      location.hash = "free-culture-tray";
     });
-    const rail = page.locator('.specimen[data-component="free-culture-tray"] .yg-coordinate-rail');
+    const tray = await openExample(page, "free-culture-tray");
+    const rail = tray.locator(".yg-coordinate-rail");
     await rail.waitFor();
     for (const selector of [".yg-coordinate-rail-item", ".yg-culture-slot"]) {
-      const rows = await page
-        .locator(`.specimen[data-component="free-culture-tray"] ${selector}`)
-        .evaluateAll((items) => {
-          const positions = items.map((item) => Math.round(item.getBoundingClientRect().top));
-          return [...new Set(positions)].map((y) => positions.filter((v) => v === y).length);
-        });
+      const rows = await tray.locator(selector).evaluateAll((items) => {
+        const positions = items.map((item) => Math.round(item.getBoundingClientRect().top));
+        return [...new Set(positions)].map((y) => positions.filter((v) => v === y).length);
+      });
       assert.deepEqual(rows, [3, 3], selector);
     }
     await page.evaluate(() => {

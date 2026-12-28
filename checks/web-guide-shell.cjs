@@ -122,6 +122,19 @@ async function checkGuide(browser, width) {
     await page.goto(base);
     await heading("Yogurt").waitFor();
     await checkCanvas(page, "light");
+    const trigger = page.getByRole("button", { name: "Search guide", exact: true });
+    await trigger.click();
+    const dialog = page.getByRole("dialog", { name: "Search Yogurt" });
+    const field = dialog.getByRole("searchbox");
+    await field.waitFor();
+    await page.waitForFunction(() => document.activeElement?.id === "guide-search");
+    await field.fill("IconButton");
+    await dialog.getByText("IconButton", { exact: true }).waitFor();
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    await page.waitForFunction(
+      () => document.activeElement?.getAttribute("aria-label") === "Search guide",
+    );
     assert.equal(
       await page.locator("link[rel=icon]").getAttribute("href"),
       "/assets/projects/yogurt.svg",
@@ -375,6 +388,16 @@ async function checkGuide(browser, width) {
     await page.getByText("2 agents", { exact: true }).waitFor();
 
     await page.goto(`${base}/library#emoji`);
+    const eye = page.locator(".yg-lc-eye-l").first();
+    await eye.waitFor({ state: "attached" });
+    assert.equal(
+      await eye.evaluate(
+        (group) =>
+          [...group.children].filter((shape) => getComputedStyle(shape).opacity !== "0").length,
+      ),
+      1,
+      "library avatars show one expression",
+    );
     await page.waitForFunction(
       () => {
         const imgs = Array.from(document.querySelectorAll('img[src*="/assets/emoji/svg/"]'));

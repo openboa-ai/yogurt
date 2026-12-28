@@ -1,6 +1,5 @@
+const { openExample } = require("./lib/guide.cjs");
 const assert = require("node:assert/strict");
-const { join } = require("node:path");
-const { pathToFileURL } = require("node:url");
 const { chromium, webkit } = require("playwright-core");
 
 (async () => {
@@ -13,10 +12,7 @@ const { chromium, webkit } = require("playwright-core");
       const page = await browser.newPage({ viewport: { width: 320, height: 850 }, reducedMotion });
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
-      await page.goto(
-        pathToFileURL(join(__dirname, "../apps/guide/generated/motion-patterns.html")).href +
-          "#otp",
-      );
+      await openExample(page, "input-otp", "otp");
       const input = page.getByRole("textbox", { name: "Verification code" });
       const otp = page.locator(".yg-otp");
       await otp.waitFor();

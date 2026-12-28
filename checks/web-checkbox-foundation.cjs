@@ -1,6 +1,5 @@
+const { openExample } = require("./lib/guide.cjs");
 const { chromium } = require("playwright-core");
-const { pathToFileURL } = require("node:url");
-const { join } = require("node:path");
 const assert = require("node:assert/strict");
 const checkboxSize = require("../design/tokens/ui.json").geometry["checkbox-size"];
 
@@ -12,10 +11,7 @@ const checkboxSize = require("../design/tokens/ui.json").geometry["checkbox-size
         viewport: { width, height: 900 },
         colorScheme: width === 320 ? "dark" : "light",
       });
-      const gallery = pathToFileURL(
-        join(process.cwd(), "apps/guide/generated/components.html"),
-      ).href;
-      await page.goto(`${gallery}#checkbox`);
+      await openExample(page, `checkbox`);
       const control = page
         .locator('.specimen[data-component="checkbox"]')
         .getByRole("checkbox", { name: "Include archived views" });
@@ -67,7 +63,7 @@ const checkboxSize = require("../design/tokens/ui.json").geometry["checkbox-size
         ["checkbox", "checkbox"],
         ["radio-group", "radio"],
       ]) {
-        await page.goto(`${gallery}#${id}`);
+        await openExample(page, `${id}`);
         const rest = page
           .locator(
             `.specimen[data-component="${id}"] [role="${role}"][aria-checked="false"]:not(:disabled)`,

@@ -1,6 +1,5 @@
+const { openExample } = require("./lib/guide.cjs");
 const { chromium } = require("playwright-core");
-const { pathToFileURL } = require("node:url");
-const { join } = require("node:path");
 const assert = require("node:assert/strict");
 
 (async () => {
@@ -11,9 +10,7 @@ const assert = require("node:assert/strict");
         viewport: { width, height: 950 },
         colorScheme: width === 320 ? "dark" : "light",
       });
-      await page.goto(
-        `${pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href}#card`,
-      );
+      await openExample(page, `card`);
       const specimen = page.locator('.specimen[data-component="card"]');
       const card = specimen.locator(".yg-card");
       await card.waitFor();
@@ -51,7 +48,15 @@ const assert = require("node:assert/strict");
       assert.deepEqual(await measure(), basis);
       await name.fill("Weekly notes");
       await card.getByRole("button", { name: "Save name" }).click();
+      await name.fill("Next review");
       await card.getByRole("heading", { name: "Weekly notes" }).waitFor();
+      assert.equal(
+        await name.inputValue(),
+        "Next review",
+        "A pending save must preserve a later draft",
+      );
+      await card.getByRole("button", { name: "Discard" }).click();
+      assert.equal(await name.inputValue(), "Weekly notes");
       assert.deepEqual(await measure(), basis);
       await page.close();
     }

@@ -3,9 +3,10 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import { generateTokens } from "../../scripts/tokens/generate.mjs";
 import { canonicalGuideUrl } from "./guide-routes.mjs";
+import { clientModules, emojiIndex, guideChunks } from "./tooling/browser-build.mjs";
 
 const repo = fileURLToPath(new URL("../..", import.meta.url));
-const root = resolve(repo, "apps/guide/vite");
+const root = resolve(repo, "apps/guide");
 
 function watchTokens() {
   const directory = resolve(repo, "design/tokens");
@@ -44,7 +45,7 @@ export default defineConfig({
   base: "/",
   publicDir: resolve(repo, "site"),
   appType: "mpa",
-  plugins: [guideRoutes(), watchTokens()],
+  plugins: [guideRoutes(), watchTokens(), clientModules(), emojiIndex()],
   optimizeDeps: {
     include: ["react", "react/jsx-runtime", "react-dom", "react-dom/client"],
   },
@@ -53,6 +54,12 @@ export default defineConfig({
   build: {
     outDir: resolve(repo, ".vite-guide"),
     emptyOutDir: true,
+    rolldownOptions: {
+      output: {
+        chunkFileNames: "assets/[hash].js",
+        codeSplitting: { groups: guideChunks },
+      },
+    },
     copyPublicDir: false,
   },
 });

@@ -1,6 +1,5 @@
+const { openExample } = require("./lib/guide.cjs");
 const { chromium, webkit } = require("playwright-core");
-const { pathToFileURL } = require("node:url");
-const { join } = require("node:path");
 const assert = require("node:assert/strict");
 
 (async () => {
@@ -15,9 +14,7 @@ const assert = require("node:assert/strict");
         colorScheme: width === 320 ? "dark" : "light",
         reducedMotion: width === 320 ? "reduce" : "no-preference",
       });
-      await page.goto(
-        `${pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href}#slider`,
-      );
+      await openExample(page, `slider`);
       const surface = page.locator('.specimen[data-component="slider"] .yg-value-slider').first();
       const slider = surface.getByRole("slider", { name: "Preview volume" });
       await slider.waitFor();
@@ -147,9 +144,7 @@ const assert = require("node:assert/strict");
       isMobile: true,
       hasTouch: true,
     });
-    await touchPage.goto(
-      `${pathToFileURL(join(process.cwd(), "apps/guide/generated/components.html")).href}#slider`,
-    );
+    await openExample(touchPage, `slider`);
     const touchControl = touchPage
       .locator('.specimen[data-component="slider"] .yg-value-slider [data-slot=slider-control]')
       .first();

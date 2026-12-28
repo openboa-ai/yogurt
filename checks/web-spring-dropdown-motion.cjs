@@ -1,6 +1,5 @@
+const { openExample } = require("./lib/guide.cjs");
 const assert = require("node:assert/strict");
-const { join } = require("node:path");
-const { pathToFileURL } = require("node:url");
 const { chromium, webkit } = require("playwright-core");
 
 (async () => {
@@ -11,10 +10,7 @@ const { chromium, webkit } = require("playwright-core");
       const page = await browser.newPage({ reducedMotion, viewport: { width: 1100, height: 850 } });
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
-      await page.goto(
-        pathToFileURL(join(__dirname, "../apps/guide/generated/motion-patterns.html")).href +
-          "#spring-dropdown",
-      );
+      await openExample(page, "select", "spring-dropdown");
       const trigger = page.getByRole("combobox", { name: "Work status" });
       const list = page.getByRole("listbox");
       await trigger.press("Space");

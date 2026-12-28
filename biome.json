@@ -16,7 +16,6 @@
       "!packages/web/src/foundation/words.ts",
       "!packages/web/src/identity/art-data.ts",
       "!packages/web/src/identity/agent-motion-data.ts",
-      "!apps/guide/generated",
       "!checks/fixtures",
       "!**/*.css",
       "!**/*.html",
