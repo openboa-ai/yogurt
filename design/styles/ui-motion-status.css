@@ -21,8 +21,8 @@
   }
   .yg-activity-island-trigger[data-compact] {
     min-block-size: var(--yg-item-tight);
-    padding: 0 var(--boa-space-10);
-    gap: var(--boa-space-6);
+    padding: 0 var(--yg-inset-row);
+    gap: var(--yg-gap-inline);
     font: var(--yg-font-compact);
   }
   @media (hover: hover) {

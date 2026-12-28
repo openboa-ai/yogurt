@@ -181,7 +181,7 @@
   }
   .yg-binary-gate-copy {
     display: grid;
-    gap: var(--boa-space-2);
+    gap: var(--yg-gap-tight);
     min-inline-size: 0;
   }
   .yg-binary-gate-label {
@@ -200,8 +200,8 @@
     align-items: center;
     flex: none;
     block-size: 24px;
-    padding: 2px;
-    gap: 2px;
+    padding: var(--boa-space-2);
+    gap: var(--yg-gap-tight);
     border: 0;
     border-radius: var(--yg-radius-small);
     background: var(--yg-z-recessed);
@@ -249,7 +249,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: var(--yg-gap-control);
     color: var(--yg-text-subtle);
     font-weight: 600;
   }
@@ -279,7 +279,7 @@
     flex-wrap: wrap;
     isolation: isolate;
     align-items: stretch;
-    padding: 2px;
+    padding: var(--boa-space-2);
     border: 0;
     border-radius: var(--yg-radius-small);
     background: var(--yg-z-recessed);
@@ -317,7 +317,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--boa-space-6);
+    gap: var(--yg-gap-inline);
     min-block-size: var(--yg-item-height);
     padding: 0 var(--yg-inset-regular);
     border: 0;
@@ -386,7 +386,7 @@
   }
   .yg-vernier-left {
     display: grid;
-    gap: var(--boa-space-2);
+    gap: var(--yg-gap-tight);
     min-inline-size: 0;
   }
   .yg-vernier-label {
@@ -407,7 +407,7 @@
   .yg-vernier-figure-row {
     display: inline-flex;
     align-items: baseline;
-    gap: var(--boa-space-4);
+    gap: var(--yg-gap-control);
   }
   .yg-vernier-readout,
   .yg-vernier-input {
@@ -422,7 +422,7 @@
     border: 0;
     border-block-end: 1px solid var(--yg-border-chrome);
     border-radius: 0;
-    padding: 0 2px 2px 0;
+    padding: 0 var(--boa-space-2) var(--boa-space-2) 0;
   }
   .yg-vernier-readout {
     cursor: text;
@@ -456,7 +456,7 @@
   .yg-vernier-right {
     display: grid;
     justify-items: end;
-    gap: var(--boa-space-6);
+    gap: var(--yg-gap-inline);
     flex: none;
   }
   .yg-vernier-band {
@@ -637,7 +637,7 @@
     align-items: center;
     justify-content: safe flex-end;
     flex-wrap: nowrap;
-    gap: 5px;
+    gap: var(--yg-gap-control);
     flex: 1 0 auto;
     max-inline-size: 100%;
     overflow-x: auto;

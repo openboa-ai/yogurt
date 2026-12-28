@@ -2,7 +2,7 @@
   .yg-workspace-row {
     display: flex;
     align-items: center;
-    gap: var(--boa-space-4);
+    gap: var(--yg-gap-control);
     min-inline-size: 0;
     border-radius: var(--yg-radius-control);
   }
@@ -18,7 +18,7 @@
     flex: 1 1 auto;
     min-inline-size: 0;
     min-block-size: var(--yg-list-row-height);
-    padding: 5px var(--yg-list-row-inset);
+    padding: var(--boa-space-4) var(--yg-list-row-inset);
     border: 0;
     border-radius: inherit;
     background: transparent;
@@ -82,7 +82,7 @@
   .yg-thread-meta {
     display: grid;
     justify-items: end;
-    gap: var(--boa-space-2);
+    gap: var(--yg-gap-tight);
     max-inline-size: 38%;
     overflow-wrap: break-word;
     color: var(--yg-muted);

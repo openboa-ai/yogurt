@@ -279,7 +279,7 @@
     height: var(--boa-stroke-rule);
     width: 100%;
     background: var(--yg-border-subtle);
-    margin: var(--boa-space-6) 0;
+    margin: var(--yg-gap-stack) 0;
     flex: none;
   }
   .yg-divider[data-orientation="vertical"] {

@@ -71,7 +71,7 @@
     border: 0;
   }
   .yg-sidebar-layout[data-panel="rail"] > .yg-sidebar-panel {
-    padding: var(--boa-space-10) var(--boa-space-8);
+    padding: var(--yg-inset-row) var(--boa-space-8);
     align-items: center;
   }
   .yg-sidebar-layout[data-panel="rail"] .yg-sidebar-content {
@@ -86,7 +86,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--boa-space-4);
+    gap: var(--yg-gap-control);
   }
   .yg-sidebar-header,
   .yg-sidebar-footer {
@@ -109,14 +109,14 @@
   }
   .yg-sidebar-group {
     display: grid;
-    gap: var(--boa-space-4);
+    gap: var(--yg-gap-control);
     min-inline-size: 0;
   }
   .yg-sidebar-group-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: var(--boa-space-4);
+    gap: var(--yg-gap-control);
     padding-inline: var(--boa-space-8);
   }
   .yg-sidebar-group-header h3 {
@@ -130,7 +130,7 @@
   .yg-sidebar-item-row {
     display: flex;
     align-items: center;
-    gap: var(--boa-space-2);
+    gap: var(--yg-gap-tight);
     min-inline-size: 0;
     border-radius: var(--yg-radius-control);
   }
@@ -309,7 +309,7 @@
     display: grid;
     min-inline-size: 0;
     flex: 1;
-    gap: var(--boa-space-2);
+    gap: var(--yg-gap-tight);
     padding-block: var(--boa-space-4);
   }
   .yg-sidebar-item-description {

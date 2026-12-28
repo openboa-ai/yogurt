@@ -22,7 +22,7 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--boa-space-6);
+    gap: var(--yg-gap-inline);
     padding-block-end: var(--boa-space-8);
     border-block-end: 1px solid var(--yg-border-subtle);
     min-inline-size: 0;
@@ -30,9 +30,9 @@
   .yg-composer-chip {
     display: inline-flex;
     align-items: center;
-    gap: var(--boa-space-4);
+    gap: var(--yg-gap-control);
     min-block-size: 26px;
-    padding: 2px 10px;
+    padding: var(--boa-space-2) var(--boa-space-8);
     border: 0;
     border-radius: var(--boa-radius-round);
     background: var(--yg-z-raised);
@@ -59,7 +59,7 @@
     color: var(--yg-text-subtle);
     font: var(--yg-font-meta);
     font-family: var(--boa-font-mono);
-    padding: 0 7px;
+    padding: 0 var(--boa-space-8);
     border-radius: var(--boa-radius-small);
     background: var(--yg-z-raised);
     border: 0;
@@ -110,7 +110,7 @@
   .yg-composer-sources {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--boa-space-6);
+    gap: var(--yg-gap-inline);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -124,8 +124,8 @@
     display: inline-flex;
     min-inline-size: 0;
     align-items: center;
-    gap: var(--boa-space-6);
-    padding: var(--boa-space-4) var(--boa-space-6) var(--boa-space-4) var(--boa-space-10);
+    gap: var(--yg-gap-inline);
+    padding: var(--boa-space-4) var(--boa-space-6) var(--boa-space-4) var(--yg-inset-row);
     border-radius: var(--yg-radius-panel);
     background: var(--yg-z-raised);
     border: 0;
@@ -134,7 +134,7 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0 var(--boa-space-6);
+    gap: 0 var(--yg-gap-inline);
     overflow-wrap: break-word;
     flex: initial;
   }
@@ -199,11 +199,11 @@
     min-inline-size: 0;
   }
   .yg-access-list .yg-row {
-    padding: 3px 0;
+    padding: var(--boa-space-2) 0;
     min-block-size: 36px;
   }
   .yg-access-list .yg-row-label {
-    gap: 1px;
+    gap: var(--yg-gap-tight);
   }
   .yg-access-list .yg-row-title-line {
     line-height: 18px;
@@ -212,7 +212,7 @@
     line-height: 15px;
   }
   .yg-access-list .yg-row-actions {
-    gap: var(--boa-space-6);
+    gap: var(--yg-gap-inline);
   }
   .yg-access-member-controls {
     align-items: center;
@@ -230,7 +230,7 @@
   .yg-artifact-filter > :first-child { flex: 1 1 12rem; }
   .yg-artifact-list {
     display: grid;
-    gap: var(--boa-space-4);
+    gap: var(--yg-gap-control);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -341,7 +341,7 @@
     display: grid;
     grid-template-columns: var(--boa-space-16) minmax(0, 1fr);
     align-items: baseline;
-    gap: var(--boa-space-4);
+    gap: var(--yg-gap-control);
     font: var(--yg-font-help);
     letter-spacing: var(--yg-tracking-help);
   }

@@ -32,7 +32,7 @@
   .yg-diff-file-toggle {
     display: inline-flex;
     align-items: center;
-    gap: var(--boa-space-6);
+    gap: var(--yg-gap-inline);
     border: 0;
     padding: var(--boa-space-2) var(--boa-space-4);
     border-radius: var(--yg-radius-small);
@@ -63,7 +63,7 @@
   .yg-diff-stats {
     display: inline-flex;
     align-items: center;
-    gap: var(--boa-space-6);
+    gap: var(--yg-gap-inline);
     font: var(--yg-font-mono-xs);
     font-variant-numeric: tabular-nums;
     flex: none;
@@ -227,7 +227,7 @@
     margin: 0;
     padding-inline-start: var(--boa-space-20);
     display: grid;
-    gap: var(--boa-space-4);
+    gap: var(--yg-gap-control);
   }
   .yg-md-task-item {
     list-style: none;

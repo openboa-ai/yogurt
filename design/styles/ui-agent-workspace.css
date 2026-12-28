@@ -63,7 +63,7 @@
   .yg-agent-row-context {
     display: flex;
     align-items: baseline;
-    gap: var(--boa-space-4);
+    gap: var(--yg-gap-control);
     min-inline-size: 0;
   }
 
@@ -71,10 +71,10 @@
   .yg-agent-row-signals {
     display: flex;
     align-items: baseline;
-    gap: 0 var(--boa-space-4);
+    gap: 0 var(--yg-gap-control);
   }
   .yg-agent-row-heading { justify-content: space-between; flex-wrap: wrap; }
-  .yg-agent-row-signals { flex-wrap: wrap; column-gap: var(--boa-space-4); overflow-wrap: break-word; }
+  .yg-agent-row-signals { flex-wrap: wrap; column-gap: var(--yg-gap-control); overflow-wrap: break-word; }
 
   .yg-agent-row-name {
     min-inline-size: 0;
@@ -211,14 +211,14 @@
 
   .yg-agent-detail-header {
     min-block-size: 42px;
-    padding: 3px var(--boa-space-12);
+    padding: var(--boa-space-2) var(--boa-space-12);
     flex-wrap: nowrap;
     background: var(--yg-canvas);
   }
 
   .yg-agent-group ul {
     display: grid;
-    gap: var(--boa-space-4);
+    gap: var(--yg-gap-control);
     padding: 0;
     margin: 0;
     list-style: none;
@@ -367,7 +367,7 @@
   @container yogurt-agent-detail (width < 21rem) {
     .yg-agent-detail-header {
       flex-wrap: wrap;
-      gap: var(--boa-space-4);
+      gap: var(--yg-gap-control);
     }
     .yg-agent-detail-identity {
       flex-basis: 7rem;
@@ -390,7 +390,7 @@
     position: relative;
     min-inline-size: 0;
     block-size: var(--yg-prompt-editor-height, var(--yg-type-editor-line));
-    margin-block-end: 5px;
+    margin-block-end: var(--yg-gap-control);
   }
   .yg-prompt-measure,
   .yg-prompt-editor textarea {

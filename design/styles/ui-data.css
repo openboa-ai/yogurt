@@ -254,7 +254,7 @@
   .yg-metric-delta {
     display: inline-flex;
     align-items: center;
-    padding: 2px 8px;
+    padding: var(--boa-space-2) var(--boa-space-8);
     border-radius: var(--yg-radius-small);
     font: var(--yg-font-badge);
     font-variant-numeric: tabular-nums;
@@ -288,7 +288,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--boa-space-6);
+    gap: var(--yg-gap-inline);
     font: var(--yg-font-meta);
     font-variant-numeric: tabular-nums;
     color: var(--yg-muted);

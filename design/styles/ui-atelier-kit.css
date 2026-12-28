@@ -99,7 +99,7 @@
     overflow-wrap: break-word;
     display: grid;
     justify-items: center;
-    gap: var(--boa-space-4);
+    gap: var(--yg-gap-control);
     padding: 0;
     min-block-size: var(--yg-control-regular);
     align-content: center;
@@ -130,7 +130,7 @@
   .yg-culture-caption {
     display: grid;
     justify-items: center;
-    gap: 1px;
+    gap: var(--yg-gap-tight);
   }
   .yg-culture-role {
     font: var(--yg-font-help);
@@ -245,7 +245,7 @@
   .yg-ledger-state {
     display: inline-flex;
     align-items: center;
-    gap: var(--boa-space-6);
+    gap: var(--yg-gap-inline);
     font: var(--yg-font-help);
     color: var(--yg-muted);
     white-space: nowrap;
@@ -253,7 +253,7 @@
   .yg-ledger-beads {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--yg-gap-control);
   }
   .yg-ledger-beads-unavailable {
     font-family: var(--boa-font-mono);
@@ -297,7 +297,7 @@
     margin-block-end: var(--boa-space-12);
     padding-inline: var(--boa-space-24) var(--boa-space-4);
     display: grid;
-    gap: var(--boa-space-6);
+    gap: var(--yg-gap-inline);
   }
   .yg-ledger-detail {
     font: var(--yg-font-help);
@@ -309,7 +309,7 @@
     padding: 0;
     list-style: none;
     display: grid;
-    gap: var(--boa-space-4);
+    gap: var(--yg-gap-control);
   }
   .yg-ledger-step {
     font-family: var(--boa-font-mono);
@@ -335,7 +335,7 @@
     display: grid;
     grid-template-columns: repeat(5, 5px);
     grid-template-rows: repeat(5, 5px);
-    gap: 3px;
+    gap: var(--yg-gap-control);
     flex: none;
   }
   .yg-reality-cell {
@@ -355,14 +355,14 @@
   .yg-reality-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--boa-space-2);
+    gap: var(--yg-gap-tight);
     min-inline-size: 0;
   }
   .yg-reality-head {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--boa-space-6);
+    gap: var(--yg-gap-inline);
   }
   .yg-reality-title {
     font: var(--yg-font-compact);
