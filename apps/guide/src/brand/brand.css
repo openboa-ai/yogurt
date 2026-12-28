@@ -163,13 +163,6 @@
     inset-block-end: 0;
     inset-inline-end: 0;
   }
-  .brand-drafting-controls {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--boa-space-8);
-  }
   .brand-drafting-foot {
     font-family: var(--boa-font-mono);
     font-size: var(--boa-size-cap);
