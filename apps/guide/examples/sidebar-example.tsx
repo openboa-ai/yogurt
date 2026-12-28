@@ -161,7 +161,7 @@ function SidebarNavigation({
     />
   ) : (
     <>
-      <SidebarHeader compact={<ProjectMark project="yogurt" size={24} label="" />}>
+      <SidebarHeader rail={<ProjectMark project="yogurt" size={24} label="" />}>
         <Inline>
           <ProjectMark project="yogurt" size={24} label="" />
           <Heading level={3}>Yogurt</Heading>

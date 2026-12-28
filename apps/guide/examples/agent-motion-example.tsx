@@ -97,7 +97,6 @@ export function AgentMotionExample({ both = false, variation = false }) {
             {LIVING_CULTURE_FORMS.map((f) => (
               <Button
                 key={f}
-                size="compact"
                 emphasis={form === f ? "filled" : "quiet"}
                 aria-pressed={form === f}
                 onClick={() => setForm(f)}
@@ -110,7 +109,6 @@ export function AgentMotionExample({ both = false, variation = false }) {
             {LIVING_CULTURE_PIGMENTS.map((p) => (
               <Button
                 key={p}
-                size="compact"
                 emphasis={pigment === p ? "filled" : "quiet"}
                 aria-pressed={pigment === p}
                 onClick={() => setPigment(p)}

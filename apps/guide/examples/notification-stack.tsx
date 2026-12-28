@@ -11,7 +11,7 @@ export function NotificationStackExample() {
   return (
     <div className="motion-sample-stack motion-notice-example">
       <div className="motion-notice-actions">
-        <Button size="compact" emphasis="soft" onClick={add}>
+        <Button emphasis="soft" onClick={add}>
           Add notification
         </Button>
       </div>

@@ -36,7 +36,7 @@ function EditViewCard() {
         title={name}
         description={samples.card.body}
         headerAction={
-          <Y.Button size="compact" emphasis="soft" onClick={() => setPinned(!pinned)}>
+          <Y.Button emphasis="soft" onClick={() => setPinned(!pinned)}>
             {pinned ? samples.card.unpin : samples.card.pin}
           </Y.Button>
         }
@@ -83,7 +83,7 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
       if (variation) {
         return (
           <Y.Stack gap={8}>
-            {(["compact", "regular", "spacious"] as const).map((density) => (
+            {(["regular", "spacious"] as const).map((density) => (
               <Y.Card
                 key={density}
                 density={density}
@@ -251,7 +251,7 @@ export function ExtendedExample({ id, variation = false }: { id: string; variati
           </MatrixRow>
           <MatrixRow label="Sizes & state">
             <Y.Toggle>Regular</Y.Toggle>
-            <Y.Toggle size="compact">Compact</Y.Toggle>
+            <Y.Toggle>Show totals</Y.Toggle>
             <Y.Toggle disabled>Disabled</Y.Toggle>
           </MatrixRow>
         </SpecimenMatrix>

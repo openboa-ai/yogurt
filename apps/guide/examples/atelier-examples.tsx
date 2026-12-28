@@ -129,7 +129,7 @@ function KineticGlyphExample() {
             {selected} · {locked ? "90° datum locked" : "resting geometry"}
           </Y.Text>
         </Y.Inline>
-        <Y.Button emphasis="soft" size="compact" onClick={() => setLocked((prev) => !prev)}>
+        <Y.Button emphasis="soft" onClick={() => setLocked((prev) => !prev)}>
           {locked ? "Unlock datum" : "Lock 90°"}
         </Y.Button>
       </Y.Inline>
@@ -137,7 +137,6 @@ function KineticGlyphExample() {
         {GLYPH_SPECIMENS.map((item) => (
           <Y.Button
             key={item.variant}
-            size="compact"
             emphasis={selected === item.variant ? "filled" : "soft"}
             aria-pressed={selected === item.variant}
             onClick={() => setSelected(item.variant)}
@@ -185,11 +184,7 @@ function CausalShutterExample() {
       <Y.CausalShutter mode="optical" triggerKey={opticalKey}>
         <Y.Inline justify="between" align="center" gap={8}>
           <Y.Text variant="help">A diagonal sweep reveals the next record.</Y.Text>
-          <Y.Button
-            size="compact"
-            emphasis="soft"
-            onClick={() => setOpticalKey((prev) => prev + 1)}
-          >
+          <Y.Button emphasis="soft" onClick={() => setOpticalKey((prev) => prev + 1)}>
             Optical sweep
           </Y.Button>
         </Y.Inline>
@@ -197,7 +192,7 @@ function CausalShutterExample() {
       <Y.CausalShutter mode="dither" triggerKey={ditherKey}>
         <Y.Inline justify="between" align="center" gap={8}>
           <Y.Text variant="help">A fine halftone reveals the next surface.</Y.Text>
-          <Y.Button size="compact" emphasis="soft" onClick={() => setDitherKey((prev) => prev + 1)}>
+          <Y.Button emphasis="soft" onClick={() => setDitherKey((prev) => prev + 1)}>
             Bayer wipe
           </Y.Button>
         </Y.Inline>

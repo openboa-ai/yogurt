@@ -274,7 +274,6 @@ export function CompanyActivity({
             selected.id !== "kai" && (
               <Y.Button
                 emphasis="quiet"
-                size="compact"
                 onClick={() =>
                   colleague ? setSnapshot({ frame, person: colleague }) : openWork(selected.id)
                 }
@@ -293,11 +292,7 @@ export function CompanyActivity({
           <Y.Inline align="center" gap={8}>
             <Y.Inline align="center" gap={6}>
               <Y.Text variant="help">Sample replay</Y.Text>
-              <Y.Button
-                emphasis="soft"
-                size="compact"
-                onClick={() => setPlaying((value) => !value)}
-              >
+              <Y.Button emphasis="soft" onClick={() => setPlaying((value) => !value)}>
                 {playing ? "Pause" : "Play"}
               </Y.Button>
             </Y.Inline>
@@ -305,7 +300,6 @@ export function CompanyActivity({
               label="Find agent"
               hiddenLabel
               placeholder="Find agent"
-              size="compact"
               options={nodes.map((node) => ({ id: node.id, label: node.name }))}
               value={focus ?? ""}
               onValueChange={(value) => setFocus(value || null)}

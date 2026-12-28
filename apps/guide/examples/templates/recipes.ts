@@ -305,7 +305,7 @@ export const recipeFamilies = [
     [
       "icons",
       "Icon actions",
-      "Give each compact icon action a name and clear feedback.",
+      "Give each icon action a name and clear feedback.",
       "icon-button",
       "status",
     ],

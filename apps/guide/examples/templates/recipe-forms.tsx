@@ -220,7 +220,7 @@ export function FormRecipe({ recipe }: { recipe: Recipe }) {
           />
           <Y.Select
             label="Density"
-            options={options("Compact", "Regular", "Spacious")}
+            options={options("Regular", "Spacious")}
             defaultValue="Regular"
           />
           <Y.Switch label="Show workspace hints" defaultChecked />

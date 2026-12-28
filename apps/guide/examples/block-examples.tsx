@@ -145,11 +145,7 @@ function DirectionExample() {
           <Text variant="meta">Current rule · Revision {source.revision}</Text>
           <Text>{source.value}</Text>
           <Inline>
-            <Button
-              emphasis="soft"
-              size="compact"
-              onClick={() => setDraft({ ...source, value: draft.value })}
-            >
+            <Button emphasis="soft" onClick={() => setDraft({ ...source, value: draft.value })}>
               Keep my edit as a draft
             </Button>
           </Inline>
@@ -159,7 +155,6 @@ function DirectionExample() {
           <CausalShutter triggerKey={status}>{status && <Status>{status}</Status>}</CausalShutter>
           <Button
             emphasis="quiet"
-            size="compact"
             onClick={() => {
               const next = {
                 ...source,

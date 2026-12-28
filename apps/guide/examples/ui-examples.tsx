@@ -23,13 +23,11 @@ const observation = {
 const points = samples.readings.points;
 const records = samples.records;
 const titles = Array.from({ length: 8 }, (_, i) => `Review ${i + 1}`);
-const controlSizes = ["regular", "compact"] as const satisfies readonly Y.ControlSize[];
 const facts = [
   { id: "views", label: "Saved views", value: 12 },
   { id: "coverage", label: "Coverage", value: 5, unit: "days" },
 ];
 
-const capitalize = (word: string) => (word[0]?.toUpperCase() ?? "") + word.slice(1);
 const mark = (project: Y.Project = "sourdough") => <Y.ProjectMark project={project} size={32} />;
 
 const menuFeedback: Record<string, string> = {
@@ -183,23 +181,6 @@ function ButtonVariants() {
           </Y.Button>
         </Y.ButtonGroup>
       </MatrixRow>
-      <MatrixRow label="Size">
-        <Y.ButtonGroup label="Button sizes">
-          {controlSizes.map((size) => {
-            const label = capitalize(size);
-            return (
-              <Y.Button
-                key={size}
-                size={size}
-                emphasis="soft"
-                onClick={() => setNote(`${label} action selected.`)}
-              >
-                {label}
-              </Y.Button>
-            );
-          })}
-        </Y.ButtonGroup>
-      </MatrixRow>
       <MatrixRow label="Shape">
         <Y.ButtonGroup label="Button shapes">
           <Y.Button emphasis="soft" onClick={() => setNote("Draft opened.")}>
@@ -278,18 +259,12 @@ function IconButtonExample({ variation }: { variation: boolean }) {
     <Y.Stack gap={8}>
       {variation ? (
         <Y.Inline gap={12}>
-          {controlSizes.map((size) => (
-            <Y.Stack key={size} gap={6} align="center">
-              <Y.Text variant="help">{capitalize(size)}</Y.Text>
-              <Y.IconButton
-                label={`Add a view (${size})`}
-                icon="plus"
-                size={size}
-                emphasis="soft"
-                onClick={() => setCount((n) => n + 1)}
-              />
-            </Y.Stack>
-          ))}
+          <Y.IconButton
+            label="Add a view"
+            icon="plus"
+            emphasis="soft"
+            onClick={() => setCount((n) => n + 1)}
+          />
         </Y.Inline>
       ) : (
         <SpecimenMatrix>
@@ -351,14 +326,7 @@ function TextFieldExample({ id, variation }: { id: string; variation: boolean })
   if (id === "text-field" && variation) {
     return (
       <Y.Stack gap={8}>
-        {controlSizes.map((size) => (
-          <Y.TextField
-            key={size}
-            label={capitalize(size)}
-            size={size}
-            placeholder="Name your view"
-          />
-        ))}
+        <Y.TextField label="View name" placeholder="Name your view" />
       </Y.Stack>
     );
   }
@@ -413,16 +381,12 @@ function SearchFilterExample({ id, variation }: { id: string; variation: boolean
   if (id === "search-field" && variation) {
     return (
       <Y.Stack gap={8}>
-        {controlSizes.map((size) => (
-          <Y.SearchField
-            key={size}
-            label={capitalize(size)}
-            size={size}
-            value={query}
-            onValueChange={setQuery}
-            placeholder="Find a view"
-          />
-        ))}
+        <Y.SearchField
+          label="Find views"
+          value={query}
+          onValueChange={setQuery}
+          placeholder="Find a view"
+        />
       </Y.Stack>
     );
   }
@@ -454,16 +418,7 @@ function SelectExample({ variation }: { variation: boolean }) {
   if (variation) {
     return (
       <Y.Stack gap={8}>
-        {controlSizes.map((size) => (
-          <Y.Select
-            key={size}
-            label={capitalize(size)}
-            controlSize={size}
-            options={projects}
-            value={choice}
-            onValueChange={setChoice}
-          />
-        ))}
+        <Y.Select label="Destination" options={projects} value={choice} onValueChange={setChoice} />
       </Y.Stack>
     );
   }
@@ -738,7 +693,6 @@ function DataTableExample() {
                     <Y.ActionMenu
                       label="Actions for Jules Reed"
                       triggerVariant="more"
-                      triggerSize="compact"
                       items={[
                         { id: "copy", label: "Copy member ID" },
                         {
@@ -905,11 +859,7 @@ function ProgressExample() {
     <SpecimenMatrix>
       <MatrixRow label="Interactive" stack>
         <Y.Progress label={samples.progress.label} value={count} max={5} />
-        <Y.Button
-          emphasis="soft"
-          size="compact"
-          onClick={() => setCount((n) => (n >= 5 ? 0 : n + 1))}
-        >
+        <Y.Button emphasis="soft" onClick={() => setCount((n) => (n >= 5 ? 0 : n + 1))}>
           {count >= 5 ? samples.progress.reset : samples.progress.next}
         </Y.Button>
       </MatrixRow>
@@ -1316,7 +1266,7 @@ function NavigationOverlayExample({ id, variation }: { id: string; variation: bo
               value="regular"
               onValueChange={() => undefined}
               options={[
-                { id: "compact", label: "Compact" },
+                { id: "recent", label: "Recent" },
                 { id: "regular", label: "Regular" },
                 { id: "archived", label: "Archived", disabled: true },
               ]}

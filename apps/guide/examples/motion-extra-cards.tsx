@@ -212,10 +212,10 @@ function Deck() {
         })}
       </section>
       <div className="extra-actions">
-        <Button size="compact" emphasis="soft" aria-disabled={!!flight} onClick={() => advance(-1)}>
+        <Button emphasis="soft" aria-disabled={!!flight} onClick={() => advance(-1)}>
           Previous
         </Button>
-        <Button size="compact" emphasis="soft" aria-disabled={!!flight} onClick={() => advance(1)}>
+        <Button emphasis="soft" aria-disabled={!!flight} onClick={() => advance(1)}>
           Next
         </Button>
       </div>
@@ -335,7 +335,7 @@ function BoardingPass() {
           <small>Saturday</small>
         </span>
       </div>
-      <Button size="compact" emphasis="soft" onClick={() => setChanged(!changed)}>
+      <Button emphasis="soft" onClick={() => setChanged(!changed)}>
         {changed ? "Reset gate" : "Simulate gate change"}
       </Button>
     </div>
@@ -355,7 +355,7 @@ function Marker() {
         <span className="extra-ink extra-ink-box">single place</span> with your team. Leave{" "}
         <span className="extra-ink extra-ink-strike">scattered updates</span> behind.
       </p>
-      <Button size="compact" emphasis="quiet" onClick={() => setRound(round + 1)}>
+      <Button emphasis="quiet" onClick={() => setRound(round + 1)}>
         ↻ &nbsp;Replay
       </Button>
     </div>
@@ -485,16 +485,10 @@ function ReadAlong() {
         ))}
       </p>
       <div className="extra-actions">
-        <Button
-          size="compact"
-          emphasis="soft"
-          disabled={word === 0}
-          onClick={() => setWord(word - 1)}
-        >
+        <Button emphasis="soft" disabled={word === 0} onClick={() => setWord(word - 1)}>
           Previous word
         </Button>
         <Button
-          size="compact"
           emphasis="soft"
           disabled={word === words.length - 1}
           onClick={() => setWord(word + 1)}
@@ -626,10 +620,10 @@ function Pages() {
         )}
       </div>
       <div className="extra-actions">
-        <Button size="compact" emphasis="soft" disabled={page === 0} onClick={() => turn(-1)}>
+        <Button emphasis="soft" disabled={page === 0} onClick={() => turn(-1)}>
           Back
         </Button>
-        <Button size="compact" emphasis="soft" disabled={last} onClick={() => turn(1)}>
+        <Button emphasis="soft" disabled={last} onClick={() => turn(1)}>
           Turn page
         </Button>
       </div>
@@ -649,7 +643,6 @@ function RevealNote() {
         </div>
       </div>
       <Button
-        size="compact"
         emphasis="soft"
         aria-expanded={open}
         aria-controls="extra-note-result"
@@ -672,7 +665,7 @@ function WordChoice() {
         </strong>
         .
       </p>
-      <Button size="compact" emphasis="soft" onClick={() => setIndex((index + 1) % words.length)}>
+      <Button emphasis="soft" onClick={() => setIndex((index + 1) % words.length)}>
         Next status
       </Button>
     </div>

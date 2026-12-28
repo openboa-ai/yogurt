@@ -122,7 +122,7 @@ function Exposure() {
         style={cssVars({ "--exposure-light": 2 ** (value / 2) })}
         aria-hidden="true"
       />
-      <Button size="compact" emphasis="quiet" onClick={() => set(0)}>
+      <Button emphasis="quiet" onClick={() => set(0)}>
         Reset
       </Button>
     </div>
@@ -180,7 +180,7 @@ function Rating() {
         onValueChange={setValue}
         options={[1, 2, 3, 4, 5].map((n) => ({ id: String(n), label: `${n} of 5` }))}
       />
-      <Button size="compact" emphasis="quiet" onClick={() => setValue("")}>
+      <Button emphasis="quiet" onClick={() => setValue("")}>
         Clear
       </Button>
     </div>
@@ -236,20 +236,10 @@ function Pages() {
         </div>
       </div>
       <div className="extra-toolbar">
-        <Button
-          size="compact"
-          emphasis="soft"
-          disabled={page === 1}
-          onClick={() => setPage(page - 1)}
-        >
+        <Button emphasis="soft" disabled={page === 1} onClick={() => setPage(page - 1)}>
           Previous
         </Button>
-        <Button
-          size="compact"
-          emphasis="soft"
-          disabled={page === 3}
-          onClick={() => setPage(page + 1)}
-        >
+        <Button emphasis="soft" disabled={page === 3} onClick={() => setPage(page + 1)}>
           Next
         </Button>
       </div>
@@ -275,7 +265,7 @@ function Zoom() {
         value={zoom}
         onChange={(e) => setZoom(Number(e.target.value))}
       />
-      <Button size="compact" emphasis="quiet" onClick={() => setZoom(100)}>
+      <Button emphasis="quiet" onClick={() => setZoom(100)}>
         Reset
       </Button>
     </div>
@@ -293,12 +283,7 @@ function MaskedField() {
         </strong>
         <span>Valid through 12 / 30</span>
       </div>
-      <Button
-        size="compact"
-        emphasis="soft"
-        aria-pressed={visible}
-        onClick={() => setVisible(!visible)}
-      >
+      <Button emphasis="soft" aria-pressed={visible} onClick={() => setVisible(!visible)}>
         {visible ? "Hide number" : "Show number"}
       </Button>
     </div>
@@ -327,7 +312,7 @@ function Schedule() {
       <p role="status" className="extra-date-result">
         <span key={date}>{date ? `Selected: ${date}` : "No date selected"}</span>
       </p>
-      <Button size="compact" emphasis="quiet" onClick={() => setDate("")}>
+      <Button emphasis="quiet" onClick={() => setDate("")}>
         Clear
       </Button>
     </div>

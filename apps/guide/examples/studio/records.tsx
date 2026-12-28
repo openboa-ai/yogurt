@@ -334,7 +334,6 @@ function CustomerList({
           name: (
             <Y.Button
               emphasis="quiet"
-              size="compact"
               aria-pressed={item.id === current?.id}
               onClick={() => onSelect(item.id)}
             >
@@ -494,7 +493,6 @@ export function Customers() {
                   <Y.IconButton
                     icon="close"
                     label="Close customer details"
-                    size="compact"
                     onClick={() => setSelected("")}
                   />
                 </Y.Inline>

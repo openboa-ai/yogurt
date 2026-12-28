@@ -124,7 +124,6 @@ export function Connections({ providers = false }: { providers?: boolean }) {
           {providers ? "Model access" : "Workspace extensions"}
         </Y.Heading>
         <Y.Button
-          size="compact"
           emphasis="soft"
           onClick={() => {
             setError("");
@@ -141,7 +140,6 @@ export function Connections({ providers = false }: { providers?: boolean }) {
             {!providers && (
               <Y.SegmentedControl
                 label="Catalog type"
-                size="compact"
                 options={options("Tools", "Agents", "Skills")}
                 value={tab}
                 onValueChange={(id) => {
@@ -151,7 +149,6 @@ export function Connections({ providers = false }: { providers?: boolean }) {
               />
             )}
             <Y.SearchField
-              size="compact"
               hiddenLabel
               label={find}
               placeholder={find}
@@ -175,7 +172,7 @@ export function Connections({ providers = false }: { providers?: boolean }) {
                         </Y.Status>
                       }
                       actions={
-                        <Y.Button emphasis="soft" size="compact" onClick={() => setSelected(item)}>
+                        <Y.Button emphasis="soft" onClick={() => setSelected(item)}>
                           {extensionActionLabel(connected, providers, tab)}
                         </Y.Button>
                       }
@@ -210,7 +207,6 @@ export function Connections({ providers = false }: { providers?: boolean }) {
                 Cancel
               </Y.Button>
               <Y.Button
-                size="compact"
                 tone="neutral"
                 onClick={() => {
                   setEnabled((current) =>
@@ -457,7 +453,6 @@ export function Settings({
               </Y.CausalShutter>
               <Y.ButtonGroup label="Preference actions" justify="end">
                 <Y.Button
-                  size="compact"
                   emphasis="quiet"
                   disabled={!dirty}
                   onClick={() => {
@@ -469,7 +464,6 @@ export function Settings({
                   Discard
                 </Y.Button>
                 <Y.Button
-                  size="compact"
                   emphasis="filled"
                   tone="neutral"
                   disabled={!dirty || nameInvalid}
@@ -507,7 +501,6 @@ export function Settings({
                 <Y.Select
                   key={label}
                   label={label}
-                  size="compact"
                   layout="responsive"
                   options={options(...choices)}
                   value={draft.values[label]}
@@ -621,12 +614,7 @@ export function Help() {
                   Preview only. Nothing was sent.
                 </Y.Text>
                 <Y.Inline>
-                  <Y.Button
-                    type="button"
-                    size="compact"
-                    emphasis="soft"
-                    onClick={() => setPreviewing(false)}
-                  >
+                  <Y.Button type="button" emphasis="soft" onClick={() => setPreviewing(false)}>
                     Edit feedback
                   </Y.Button>
                 </Y.Inline>
@@ -642,7 +630,7 @@ export function Help() {
                   required
                 />
                 <Y.Inline>
-                  <Y.Button type="submit" size="compact" disabled={!draft.trim()}>
+                  <Y.Button type="submit" disabled={!draft.trim()}>
                     Preview feedback
                   </Y.Button>
                 </Y.Inline>

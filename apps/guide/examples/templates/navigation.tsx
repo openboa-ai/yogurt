@@ -428,7 +428,7 @@ function NavigationMainPane({
         <SidebarLayout
           label="Project documents"
           width="11rem"
-          compactAt={490}
+          drawerAt={490}
           variant="flat"
           collapse="hide"
           navigation={
@@ -512,7 +512,7 @@ export function NavigationPreview({ id }: { id: string }) {
   );
   const nav = (
     <>
-      <SidebarHeader compact={<ProjectMark project="yogurt" label="Fieldwork" size={26} />}>
+      <SidebarHeader rail={<ProjectMark project="yogurt" label="Fieldwork" size={26} />}>
         {identity}
       </SidebarHeader>
       <SidebarContent label="Workspace destinations">
@@ -531,7 +531,7 @@ export function NavigationPreview({ id }: { id: string }) {
       </SidebarContent>
       {id === "secondary" && (
         <SidebarFooter
-          compact={
+          rail={
             <DestinationRows items={destinations.slice(4)} current={current} onChoose={choose} />
           }
         >
@@ -577,7 +577,7 @@ export function NavigationPreview({ id }: { id: string }) {
         navigation={nav}
         edge={id === "trailing" ? "end" : "start"}
         width={id === "calendar" ? "18rem" : "13rem"}
-        compactAt={630}
+        drawerAt={630}
         variant={id === "floating" || id === "secondary" ? "inset" : "flat"}
         collapse={id === "icon-rail" ? "rail" : "hide"}
       >

@@ -108,7 +108,7 @@ export function Tasks({
           value={filter}
           onValueChange={setFilter}
         />
-        <Y.Button size="compact" emphasis="soft" onClick={() => setCreate(true)}>
+        <Y.Button emphasis="soft" onClick={() => setCreate(true)}>
           <Y.Icon name="plus" size={14} />
           New task
         </Y.Button>
@@ -170,7 +170,7 @@ export function Tasks({
             {queued && <Y.Text variant="help">Completion changes this task only.</Y.Text>}
             <Y.Inline className="studio-split">
               {owner && (
-                <Y.Button size="compact" emphasis="quiet" onClick={() => onOpenWork(owner.id)}>
+                <Y.Button emphasis="quiet" onClick={() => onOpenWork(owner.id)}>
                   View {owner.name}’s work <Y.Icon name="arrow" size={14} />
                 </Y.Button>
               )}
@@ -179,7 +179,6 @@ export function Tasks({
                   <Y.Status>Review recorded</Y.Status>
                 ) : (
                   <Y.Button
-                    size="compact"
                     onClick={() => {
                       setQueue((current) =>
                         current.map((item) =>
@@ -389,12 +388,7 @@ export function Workflows() {
             )}
           </Y.CausalShutter>
           <Y.Inline>
-            <Y.ActionMenu
-              label="Add step"
-              triggerSize="compact"
-              items={options(...nodeTypes)}
-              onSelect={add}
-            />
+            <Y.ActionMenu label="Add step" items={options(...nodeTypes)} onSelect={add} />
           </Y.Inline>
         </Y.Stack>
         <Y.Stack gap={12} className="studio-panel">
@@ -626,10 +620,10 @@ function RoutineForm({
           <Y.Text variant="help">Only this routine changes in the sample. Times are in UTC.</Y.Text>
         </Y.Stack>
         <Y.ButtonGroup label="Routine actions" justify="end">
-          <Y.Button size="compact" emphasis="quiet" onClick={discard}>
+          <Y.Button emphasis="quiet" onClick={discard}>
             Cancel
           </Y.Button>
-          <Y.Button size="compact" type="submit" disabled={!ready}>
+          <Y.Button type="submit" disabled={!ready}>
             {event ? "Save changes" : "Save routine"}
           </Y.Button>
         </Y.ButtonGroup>
@@ -688,12 +682,7 @@ export function Schedule({
               {day}
             </Y.Heading>
           </Y.CausalShutter>
-          <Y.Button
-            size="compact"
-            emphasis="soft"
-            onClick={() => setOpen(true)}
-            disabled={!!editing}
-          >
+          <Y.Button emphasis="soft" onClick={() => setOpen(true)} disabled={!!editing}>
             <Y.Icon name="plus" size={14} />
             Add routine
           </Y.Button>
@@ -746,7 +735,6 @@ export function Schedule({
                   data-routine={item.id}
                   label={`Edit ${item.title}`}
                   icon="edit"
-                  size="compact"
                   emphasis="quiet"
                   disabled={!!editing}
                   onClick={() => setEditing(item.id)}

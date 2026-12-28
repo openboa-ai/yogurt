@@ -180,7 +180,7 @@ function TagInput() {
           placeholder="Add a tag"
         />
       </div>
-      <Y.Button type="submit" size="compact" emphasis="quiet">
+      <Y.Button type="submit" emphasis="quiet">
         Add tag
       </Y.Button>
     </form>

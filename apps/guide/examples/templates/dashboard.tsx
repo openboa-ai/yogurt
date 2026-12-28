@@ -106,11 +106,11 @@ export function DashboardPreview() {
       <SidebarLayout
         label="Release dashboard"
         variant="flat"
-        compactAt={690}
+        drawerAt={690}
         width="12rem"
         navigation={
           <>
-            <SidebarHeader compact={<ProjectMark project="yogurt" label="Fieldwork" size={26} />}>
+            <SidebarHeader rail={<ProjectMark project="yogurt" label="Fieldwork" size={26} />}>
               <Inline>
                 <ProjectMark project="yogurt" label="" size={26} />
                 <Text>Fieldwork</Text>

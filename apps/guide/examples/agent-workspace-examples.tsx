@@ -126,11 +126,7 @@ function WorkNote({
             <Text>{observed.value}</Text>
           </CausalShutter>
           <div>
-            <Button
-              size="compact"
-              emphasis="soft"
-              onClick={() => onChange({ ...edit, draft: observed })}
-            >
+            <Button emphasis="soft" onClick={() => onChange({ ...edit, draft: observed })}>
               Edit {field.toLowerCase()}
             </Button>
           </div>

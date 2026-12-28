@@ -177,29 +177,19 @@ export function KaiGateCard({
         </Y.Stack>
       </Y.CausalShutter>
       <Y.Inline justify="between" align="center" className="studio-gate-actions">
-        <Y.Button
-          emphasis="quiet"
-          size="compact"
-          onClick={(event) => onInspectBrief(event.currentTarget)}
-        >
+        <Y.Button emphasis="quiet" onClick={(event) => onInspectBrief(event.currentTarget)}>
           Inspect brief <Y.Icon name="arrow" />
         </Y.Button>
         {gateState !== "approved" && (
           <Y.Inline>
             <Y.Button
               emphasis="soft"
-              size="compact"
               disabled={gateState !== "pending"}
               onClick={() => onDecision("held")}
             >
               Hold REG-04
             </Y.Button>
-            <Y.Button
-              emphasis="filled"
-              tone="brand"
-              size="compact"
-              onClick={() => onDecision("approved")}
-            >
+            <Y.Button emphasis="filled" tone="brand" onClick={() => onDecision("approved")}>
               Approve brief
             </Y.Button>
           </Y.Inline>
@@ -317,18 +307,12 @@ function ObservationReview({
           {review !== "stopped" && (
             <Y.Inline>
               <Y.Button
-                size="compact"
                 emphasis="soft"
                 onClick={() => setReview(review === "running" ? "paused" : "running")}
               >
                 {review === "running" ? "Pause" : "Resume"}
               </Y.Button>
-              <Y.Button
-                size="compact"
-                emphasis="quiet"
-                tone="danger"
-                onClick={() => setReview("stopped")}
-              >
+              <Y.Button emphasis="quiet" tone="danger" onClick={() => setReview("stopped")}>
                 Abort
               </Y.Button>
             </Y.Inline>
@@ -342,7 +326,7 @@ function ObservationReview({
             <StationReadings state={gateState} />
           </div>
           <Y.Inline className="studio-split" align="center">
-            <Y.Button size="compact" emphasis="quiet" onClick={() => onOpenFile(log.id)}>
+            <Y.Button emphasis="quiet" onClick={() => onOpenFile(log.id)}>
               Open {log.name} <Y.Icon name="arrow" />
             </Y.Button>
             <Y.CopyButton value={log.detail} presentation="quiet" errorLabel="Copy failed" />
@@ -386,7 +370,6 @@ function ReleaseNotes({ item, draft, setDraft, savedDraft, setSavedDraft }: Work
           </Y.Status>
           <Y.Button
             emphasis="quiet"
-            size="compact"
             onClick={() => {
               setSavedDraft(undefined);
               setDraft(undefined);
@@ -440,7 +423,7 @@ function WorkSource({ item, decision, files, onOpenFile }: WorkDetailProps) {
           </Y.Inline>
         )}
         {source ? (
-          <Y.Button size="compact" emphasis="quiet" onClick={() => onOpenFile(source.id)}>
+          <Y.Button emphasis="quiet" onClick={() => onOpenFile(source.id)}>
             Open {source.name} <Y.Icon name="arrow" />
           </Y.Button>
         ) : (

@@ -19,22 +19,14 @@ function Player() {
       </div>
       <div className="utility-row">
         <Button
-          size="compact"
           emphasis="quiet"
           aria-label="Previous track"
           onClick={() => setTrack((track + 2) % 3)}
         >
           ◀◀
         </Button>
-        <Button size="compact" onClick={() => setPlaying(!playing)}>
-          {playing ? "Pause" : "Play"}
-        </Button>
-        <Button
-          size="compact"
-          emphasis="quiet"
-          aria-label="Next track"
-          onClick={() => setTrack((track + 1) % 3)}
-        >
+        <Button onClick={() => setPlaying(!playing)}>{playing ? "Pause" : "Play"}</Button>
+        <Button emphasis="quiet" aria-label="Next track" onClick={() => setTrack((track + 1) % 3)}>
           ▶▶
         </Button>
       </div>
@@ -50,19 +42,17 @@ function Approval() {
       <span>Allow this preview to use the selected notes?</span>
       {state === "pending" ? (
         <div className="utility-row">
-          <Button size="compact" emphasis="soft" onClick={() => setState("declined")}>
+          <Button emphasis="soft" onClick={() => setState("declined")}>
             Decline
           </Button>
-          <Button size="compact" onClick={() => setState("approved")}>
-            Allow once
-          </Button>
+          <Button onClick={() => setState("approved")}>Allow once</Button>
         </div>
       ) : (
         <>
           <span className="utility-decision" role="status" data-state={state}>
             {state === "approved" ? "Allowed in preview" : "Declined in preview"}
           </span>
-          <Button size="compact" emphasis="quiet" onClick={() => setState("pending")}>
+          <Button emphasis="quiet" onClick={() => setState("pending")}>
             Reset
           </Button>
         </>
@@ -148,7 +138,7 @@ function Connection() {
         <strong>{connected ? "Connected" : "Disconnected"}</strong>
       </div>
       <span>Simulated workspace connection</span>
-      <Button size="compact" emphasis="soft" onClick={() => setConnected(!connected)}>
+      <Button emphasis="soft" onClick={() => setConnected(!connected)}>
         {connected ? "Simulate disconnect" : "Simulate connect"}
       </Button>
     </div>
@@ -196,7 +186,6 @@ function Unlock() {
       </strong>
       <span>No account or system setting changes.</span>
       <Button
-        size="compact"
         emphasis="soft"
         onClick={() =>
           setPhase((current) => {
@@ -274,7 +263,7 @@ function Volume() {
           setMuted(false);
         }}
       />
-      <Button size="compact" emphasis="soft" aria-pressed={muted} onClick={() => setMuted(!muted)}>
+      <Button emphasis="soft" aria-pressed={muted} onClick={() => setMuted(!muted)}>
         {muted ? "Unmute" : "Mute"}
       </Button>
     </div>

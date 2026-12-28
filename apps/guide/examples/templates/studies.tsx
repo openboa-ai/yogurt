@@ -34,13 +34,8 @@ const composeAppearanceOptions = [
   { id: "dark", label: "Dark" },
 ] as const;
 const composeDensityOptions = [
-  { id: "compact", label: "Compact" },
   { id: "regular", label: "Regular" },
   { id: "spacious", label: "Spacious" },
-] as const;
-const composeSizeOptions = [
-  { id: "compact", label: "Compact" },
-  { id: "regular", label: "Regular" },
 ] as const;
 const composeShapeOptions = [
   { id: "rounded", label: "Rounded" },
@@ -131,7 +126,7 @@ export function TypeStudy() {
         />
         <Select
           label="Rhythm"
-          options={choices(["Compact", "Regular", "Spacious"])}
+          options={choices(["Regular", "Spacious"])}
           value={density}
           onValueChange={setDensity}
         />
@@ -144,7 +139,7 @@ export function TypeStudy() {
       </Inline>
       <CausalShutter triggerKey={view} mode="dither">
         <div className="yg-post template-prose" data-measure={measure}>
-          <Stack gap={density === "compact" ? 8 : density === "spacious" ? 24 : 16}>
+          <Stack gap={density === "spacious" ? 24 : 16}>
             {view === "work-log" ? (
               <>
                 <Heading>Release activity</Heading>
@@ -203,8 +198,7 @@ export function TypeStudy() {
 export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "dark" }) {
   const [task, setTask] = useState<(typeof composeTaskOptions)[number]["id"]>("review");
   const [appearance, setAppearance] = useState<Appearance>(guideAppearance);
-  const [density, setDensity] = useState<"compact" | "regular" | "spacious">("regular");
-  const [size, setSize] = useState<(typeof composeSizeOptions)[number]["id"]>("regular");
+  const [density, setDensity] = useState<"regular" | "spacious">("regular");
   const [shape, setShape] = useState<"rounded" | "pill">("rounded");
   const [tone, setTone] = useState<"neutral" | "brand">("neutral");
   const [savedEnabled, setSavedEnabled] = useState(true);
@@ -260,7 +254,7 @@ export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "
     },
   } as const;
   const current = items[task];
-  const buttonProps = `size="${size}" shape="${shape}"`;
+  const buttonProps = `shape="${shape}"`;
   const code = [
     'import "@openboa/yogurt/styles.css";',
     `import { Button, ButtonGroup, Card, CausalShutter, ${current.imports}Stack, Status, Yogurt } from "@openboa/yogurt";`,
@@ -327,15 +321,6 @@ export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "
           }}
         />
         <Select
-          label="Action size"
-          options={[...composeSizeOptions]}
-          value={size}
-          onValueChange={(next) => {
-            const matched = pickOptionId(composeSizeOptions, next);
-            if (matched) setSize(matched);
-          }}
-        />
-        <Select
           label="Action shape"
           options={[...composeShapeOptions]}
           value={shape}
@@ -383,7 +368,6 @@ export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "
             <ButtonGroup label="Actions">
               <Button
                 emphasis="soft"
-                size={size}
                 shape={shape}
                 onClick={() => {
                   setEnabled(savedEnabled);
@@ -393,7 +377,6 @@ export function ComposeStudy({ guideAppearance }: { guideAppearance: "light" | "
                 Dismiss
               </Button>
               <Button
-                size={size}
                 shape={shape}
                 tone={tone}
                 onClick={() => {

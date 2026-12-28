@@ -207,7 +207,7 @@ function WorkOverview({
               />
               <Y.Text variant="help">Kai · Research lead</Y.Text>
             </Y.Inline>
-            <Y.Button emphasis="quiet" size="compact" onClick={() => openWork("kai")}>
+            <Y.Button emphasis="quiet" onClick={() => openWork("kai")}>
               View Kai’s work <Y.Icon name="arrow" />
             </Y.Button>
           </div>
@@ -861,7 +861,7 @@ function StudioWorkspaceSession({
       <Y.SidebarLayout
         label="Studio navigation"
         width="12rem"
-        compactAt={860}
+        drawerAt={860}
         variant="flat"
         collapse="hide"
         navigation={
@@ -878,7 +878,6 @@ function StudioWorkspaceSession({
                 </Y.Inline>
                 <span data-sidebar-dismiss="">
                   <Y.IconButton
-                    size="compact"
                     emphasis="soft"
                     icon="plus"
                     label="New agent"
@@ -890,7 +889,6 @@ function StudioWorkspaceSession({
             <div className="studio-search-row" data-sidebar-dismiss="">
               <Y.Button
                 emphasis="quiet"
-                size="compact"
                 className="studio-kbd-trigger"
                 aria-label="Search"
                 onClick={() => setSearch(true)}
@@ -940,7 +938,7 @@ function StudioWorkspaceSession({
           <header className="studio-toolbar">
             <Y.Inline className="studio-toolbar-lead" gap={6}>
               <span className="studio-sidebar-toggle-slot">
-                <Y.SidebarTrigger size="compact" label="Browse workspace" />
+                <Y.SidebarTrigger label="Browse workspace" />
               </span>
               <StudioTitle
                 view={view}
@@ -964,7 +962,6 @@ function StudioWorkspaceSession({
                       className="studio-back"
                       aria-label="Back to overview"
                       emphasis="quiet"
-                      size="compact"
                       onClick={() => navigate("overview")}
                     >
                       <Y.Icon name="arrow" size={14} />
@@ -975,7 +972,6 @@ function StudioWorkspaceSession({
                 <Y.ActionMenu
                   label="Workspace menu"
                   triggerVariant="more"
-                  triggerSize="compact"
                   items={workspaceMenuItems}
                   onSelect={handleWorkspaceMenu}
                 />
