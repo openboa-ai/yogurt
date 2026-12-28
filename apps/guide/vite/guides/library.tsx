@@ -16,8 +16,8 @@ import {
   Table,
   Text,
 } from "@openboa/yogurt";
+import food from "@openboa/yogurt/art/projects/emoji.json";
 import { useState } from "react";
-import food from "../../../../design/assets/projects/emoji.json";
 import { GuideGrid, GuidePage, GuideSection } from "./layout";
 
 const chapters = [

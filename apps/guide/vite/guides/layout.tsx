@@ -30,12 +30,14 @@ export function GuidePage({
           <aside className="guide-editorial-rail">
             <Stack gap={8}>
               <Heading level={2}>On this page</Heading>
-              <nav aria-label={`${title} sections`} className="yg-nav-list">
-                {chapters.map(([chapterId, label]) => (
-                  <Link key={chapterId} href={`#${chapterId}`}>
-                    {label}
-                  </Link>
-                ))}
+              <nav aria-label={`${title} sections`}>
+                <Stack className="guide-chapters">
+                  {chapters.map(([chapterId, label]) => (
+                    <Link emphasis="quiet" key={chapterId} href={`#${chapterId}`}>
+                      {label}
+                    </Link>
+                  ))}
+                </Stack>
               </nav>
             </Stack>
           </aside>

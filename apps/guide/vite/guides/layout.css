@@ -198,8 +198,7 @@
     grid-template-areas: "intro" "chapters" "content";
   }
   .guide-editorial-rail { position: static; }
-  .guide-editorial-rail .yg-nav-list { display: flex; flex-wrap: wrap; }
-  .guide-editorial-rail .yg-nav-list a { inline-size: auto; min-block-size: var(--yg-item-tight); }
+  .guide-editorial-rail .guide-chapters { flex-direction: row; flex-wrap: wrap; }
 }
 @media (max-width: 44rem) {
   .guide-editorial :is(.guide-pairs, .guide-emoji-layout, .guide-palette-heading, .guide-split) { grid-template-columns: minmax(0, 1fr); }

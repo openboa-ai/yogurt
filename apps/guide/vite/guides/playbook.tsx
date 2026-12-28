@@ -13,8 +13,8 @@ import {
   Table,
   Text,
 } from "@openboa/yogurt";
+import catalog from "@openboa/yogurt/patterns";
 import { useState } from "react";
-import catalog from "../../../../catalog/patterns.json";
 import examples from "../../../../examples/project-use/scenarios.json";
 import { readLocationHash, readLocationSearch } from "../../routing";
 import { GuideGrid, GuidePage, GuideSection } from "./layout";
