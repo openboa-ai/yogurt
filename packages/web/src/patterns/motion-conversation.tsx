@@ -133,9 +133,6 @@ export function StreamingReply({
   onResume,
   className,
 }: StreamingReplyProps) {
-  const surface = useRef<HTMLDivElement>(null);
-  const reply = useRef<HTMLDivElement>(null);
-  const wait = useRef<HTMLSpanElement>(null);
   const wasActive = useRef(active);
   const streaming = active || wasActive.current;
   const resolvedStatus: StreamingReplyStatus = status ?? (active ? "streaming" : "complete");
@@ -143,29 +140,8 @@ export function StreamingReply({
     format === "markdown" || fullWidth || Boolean(steps || provenance || status !== undefined);
 
   useLayoutEffect(() => {
-    if (structured) return;
-    const box = surface.current;
-    const words = reply.current;
-    const thinking = wait.current;
-    if (!box || !words || !thinking) return;
-    const resize = () => {
-      const max = box.clientWidth;
-      box.style.setProperty("--yg-reply-available", `${max}px`);
-      const inline = value ? max : Math.min(max, thinking.offsetWidth + 28);
-      const block = Math.max(40, words.offsetHeight + 18);
-      box.style.setProperty("--yg-reply-width", `${inline}px`);
-      box.style.setProperty("--yg-reply-height", `${block}px`);
-    };
-    if (active) wasActive.current = true;
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(words);
-    observer.observe(thinking);
-    observer.observe(box);
-    return () => {
-      observer.disconnect();
-    };
-  }, [structured, active, value]);
+    if (!structured && active) wasActive.current = true;
+  }, [structured, active]);
 
   if (structured) {
     return (
@@ -182,13 +158,13 @@ export function StreamingReply({
   }
 
   return (
-    <div ref={surface} className={cx("yg-streaming-shell", className)}>
+    <div className={cx("yg-streaming-shell", className)}>
       <div
         className="yg-streaming-reply"
         aria-busy={active || undefined}
         data-streaming={streaming || undefined}
       >
-        <span ref={wait} className="yg-streaming-wait">
+        <span className="yg-streaming-wait">
           {active && !value && (
             <>
               <KineticGlyph variant="asterisk" className="yg-spinner" />
@@ -196,7 +172,7 @@ export function StreamingReply({
             </>
           )}
         </span>
-        <div ref={reply} className="yg-streaming-body">
+        <div className="yg-streaming-body">
           {tokenizeStreamingText(value).map((token) =>
             token.whitespace ? (
               token.text

@@ -7,15 +7,15 @@
 @layer components.yg {
   .yg-value-slider {
     display: grid;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
     min-inline-size: 0;
   }
   .yg-value-slider[data-presentation="card"] {
     box-sizing: border-box;
     inline-size: 100%;
-    padding: var(--yg-inset-row) var(--yg-inset-panel) var(--yg-inset-regular);
+    padding: var(--yg-inset-regular) var(--yg-inset-panel) var(--yg-inset-regular);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
-    border-radius: var(--yg-card-corner);
+    border-radius: var(--yg-radius-card);
     background: var(--yg-group-surface);
   }
   .yg-value-slider-heading {
@@ -23,7 +23,7 @@
     justify-content: space-between;
     align-items: baseline;
     flex-wrap: wrap;
-    column-gap: var(--yg-gap-inline);
+    column-gap: var(--yg-gap-peer);
     row-gap: var(--yg-gap-tight);
     font: var(--yg-font-label);
   }

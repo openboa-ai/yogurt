@@ -78,7 +78,7 @@
     justify-content: space-evenly;
     align-items: center;
     gap: var(--yg-gap-tight);
-    padding: var(--yg-inset-compact);
+    padding: var(--yg-inset-regular);
     border: 0;
     border-radius: var(--yg-radius-control);
     background: var(--yg-z-recessed);
@@ -138,8 +138,8 @@
   }
   .yg-culture-state {
     font-family: var(--boa-font-mono);
-    font-size: 11px;
-    line-height: 16px;
+    font-size: var(--yg-type-meta-size);
+    line-height: var(--yg-type-meta-line);
     color: var(--yg-text-subtle);
   }
   .yg-culture-state[data-state="blocked"] { color: var(--yg-danger); }
@@ -155,8 +155,8 @@
     color: var(--yg-muted);
   }
   .yg-culture-foot-dot {
-    inline-size: 5px;
-    block-size: 5px;
+    inline-size: var(--yg-cell-control);
+    block-size: var(--yg-cell-control);
     border-radius: 50%;
     background: var(--yg-text-subtle);
     flex: none;
@@ -167,8 +167,8 @@
   .yg-culture-foot-dot[data-state="blocked"] { background: var(--yg-danger-fill); }
   .yg-culture-foot-role {
     font-family: var(--boa-font-mono);
-    font-size: 11px;
-    line-height: 16px;
+    font-size: var(--yg-type-meta-size);
+    line-height: var(--yg-type-meta-line);
     color: var(--yg-text);
     text-transform: uppercase;
     letter-spacing: var(--yg-tracking-cap);
@@ -177,7 +177,7 @@
   /* QuantizedLedger */
   .yg-ledger {
     container: ledger / inline-size;
-    --yg-ledger-columns: minmax(0, 1.35fr) minmax(0, 0.9fr) 80px minmax(56px, auto);
+    --yg-ledger-columns: minmax(0, 1.35fr) minmax(0, 0.9fr) 10ch minmax(7ch, auto);
     min-inline-size: 0;
   }
   .yg-ledger-cols {
@@ -186,8 +186,8 @@
     gap: var(--yg-gap-panel);
     padding: 0 var(--boa-space-4) var(--boa-space-8);
     font-family: var(--boa-font-mono);
-    font-size: 11px;
-    line-height: 16px;
+    font-size: var(--yg-type-meta-size);
+    line-height: var(--yg-type-meta-line);
     letter-spacing: 0.04em;
     color: var(--yg-text-subtle);
   }
@@ -206,7 +206,7 @@
     gap: var(--yg-gap-panel);
     inline-size: 100%;
     min-block-size: var(--yg-size-row);
-    padding: var(--yg-gap-row) var(--yg-inset-layer);
+    padding: var(--yg-gap-peer) var(--yg-inset-layer);
     border: 0;
     background: transparent;
     color: var(--yg-text);
@@ -228,7 +228,7 @@
   .yg-ledger-pm {
     display: inline-grid;
     place-items: center;
-    inline-size: 12px;
+    inline-size: var(--boa-space-12);
     color: var(--yg-text-subtle);
     flex: none;
   }
@@ -245,7 +245,7 @@
   .yg-ledger-state {
     display: inline-flex;
     align-items: center;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
     font: var(--yg-font-help);
     color: var(--yg-muted);
     white-space: nowrap;
@@ -257,13 +257,13 @@
   }
   .yg-ledger-beads-unavailable {
     font-family: var(--boa-font-mono);
-    font-size: 12px;
-    line-height: 16px;
+    font-size: var(--yg-type-compact-size);
+    line-height: var(--yg-type-meta-line);
     color: var(--yg-muted);
   }
   .yg-ledger-bead {
-    inline-size: 4px;
-    block-size: 4px;
+    inline-size: var(--yg-cell-control);
+    block-size: var(--yg-cell-control);
     border-radius: 50%;
     background: var(--yg-border-chrome);
   }
@@ -271,14 +271,14 @@
     background: var(--yg-text-subtle);
   }
   .yg-ledger-bead[data-anchor] {
-    inline-size: 6px;
-    block-size: 6px;
+    inline-size: var(--boa-space-6);
+    block-size: var(--boa-space-6);
     background: var(--yg-text);
   }
   .yg-ledger-value {
     font-family: var(--boa-font-mono);
-    font-size: 12px;
-    line-height: 16px;
+    font-size: var(--yg-type-compact-size);
+    line-height: var(--yg-type-meta-line);
     font-variant-numeric: tabular-nums;
     color: var(--yg-text);
     text-align: end;
@@ -297,7 +297,7 @@
     margin-block-end: var(--boa-space-12);
     padding-inline: var(--boa-space-24) var(--boa-space-4);
     display: grid;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
   }
   .yg-ledger-detail {
     font: var(--yg-font-help);
@@ -313,8 +313,8 @@
   }
   .yg-ledger-step {
     font-family: var(--boa-font-mono);
-    font-size: 11px;
-    line-height: 16px;
+    font-size: var(--yg-type-meta-size);
+    line-height: var(--yg-type-meta-line);
     color: var(--yg-text-subtle);
   }
 
@@ -333,14 +333,14 @@
   }
   .yg-reality-matrix {
     display: grid;
-    grid-template-columns: repeat(5, 5px);
-    grid-template-rows: repeat(5, 5px);
+    grid-template-columns: repeat(5, var(--yg-cell-control));
+    grid-template-rows: repeat(5, var(--yg-cell-control));
     gap: var(--yg-gap-control);
     flex: none;
   }
   .yg-reality-cell {
-    inline-size: 5px;
-    block-size: 5px;
+    inline-size: var(--yg-cell-control);
+    block-size: var(--yg-cell-control);
     border-radius: 50%;
     background: var(--yg-border-control);
     transform: scale(0.45);
@@ -362,7 +362,7 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
   }
   .yg-reality-title {
     font: var(--yg-font-compact);
@@ -371,8 +371,8 @@
   }
   .yg-reality-elapsed {
     font-family: var(--boa-font-mono);
-    font-size: 11px;
-    line-height: 16px;
+    font-size: var(--yg-type-meta-size);
+    line-height: var(--yg-type-meta-line);
     font-variant-numeric: tabular-nums;
     color: var(--yg-text);
   }
@@ -389,7 +389,7 @@
     .yg-ledger-cols,
     .yg-ledger-trigger {
       grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, auto);
-      gap: var(--yg-gap-inline);
+      gap: var(--yg-gap-peer);
     }
     .yg-ledger-beads,
     .yg-ledger-cols > :nth-child(3) {

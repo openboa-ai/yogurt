@@ -21,8 +21,8 @@
   }
   .yg-activity-island-trigger[data-compact] {
     min-block-size: var(--yg-item-tight);
-    padding: 0 var(--yg-inset-row);
-    gap: var(--yg-gap-inline);
+    padding: 0 var(--yg-inset-regular);
+    gap: var(--yg-gap-peer);
     font: var(--yg-font-compact);
   }
   @media (hover: hover) {
@@ -64,7 +64,7 @@
   .yg-activity-island-panel[data-compact] {
     min-inline-size: min(17rem, 88vw);
     border-radius: var(--yg-radius-panel);
-    padding: var(--yg-inset-compact);
+    padding: var(--yg-inset-regular);
   }
   .yg-activity-island-panel .yg-island-content {
     padding: 0;
@@ -85,7 +85,7 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
     font: var(--yg-font-action);
   }
   .yg-task-list > header [role="status"],
@@ -107,7 +107,7 @@
     display: grid;
     grid-template-columns: var(--yg-task-size) minmax(0, 1fr) fit-content(42%);
     align-items: start;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
     padding: var(--boa-space-4) 0;
   }
   summary.yg-task-line {
@@ -176,7 +176,7 @@
   .yg-task-list [data-state="done"] > details > .yg-task-line > .yg-task-copy { color: var(--yg-muted); }
   .yg-task-meta { text-align: end; overflow-wrap: break-word; }
   .yg-task-state { color: var(--yg-task-mark); }
-  .yg-task-list .yg-task-children { padding-inline-start: calc(var(--yg-task-size) + var(--yg-gap-inline)); }
+  .yg-task-list .yg-task-children { padding-inline-start: calc(var(--yg-task-size) + var(--yg-gap-peer)); }
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     summary.yg-task-line { transition: background-color var(--yg-motion-press); }
     summary.yg-task-line::after { transition: transform var(--yg-motion-expand); }

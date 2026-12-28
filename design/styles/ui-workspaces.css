@@ -9,7 +9,7 @@
     margin-inline: auto;
     padding: var(--yg-inset-panel);
     border: 0;
-    border-radius: var(--yg-composer-corner);
+    border-radius: var(--yg-radius-feature);
     background: var(--yg-input-surface);
     box-shadow: none;
     transition: background-color var(--yg-motion-settle);
@@ -22,7 +22,7 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
     padding-block-end: var(--boa-space-8);
     border-block-end: 1px solid var(--yg-border-subtle);
     min-inline-size: 0;
@@ -31,7 +31,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--yg-gap-control);
-    min-block-size: 26px;
+    min-block-size: var(--yg-item-tight);
     padding: var(--boa-space-2) var(--boa-space-8);
     border: 0;
     border-radius: var(--boa-radius-round);
@@ -55,7 +55,7 @@
   .yg-composer-hint {
     display: inline-flex;
     align-items: center;
-    min-block-size: 22px;
+    min-block-size: var(--yg-item-tight);
     color: var(--yg-text-subtle);
     font: var(--yg-font-meta);
     font-family: var(--boa-font-mono);
@@ -102,7 +102,7 @@
   .yg-composer .yg-composer-editor textarea {
     block-size: var(--yg-prompt-editor-height, calc(var(--boa-line-height-editor) + var(--boa-space-8)));
     min-block-size: calc(var(--boa-line-height-editor) + var(--boa-space-8));
-    max-block-size: 176px;
+    max-block-size: var(--yg-10lh);
     resize: none;
     overflow-y: auto;
   }
@@ -110,7 +110,7 @@
   .yg-composer-sources {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -124,8 +124,8 @@
     display: inline-flex;
     min-inline-size: 0;
     align-items: center;
-    gap: var(--yg-gap-inline);
-    padding: var(--boa-space-4) var(--boa-space-6) var(--boa-space-4) var(--yg-inset-row);
+    gap: var(--yg-gap-peer);
+    padding: var(--boa-space-4) var(--boa-space-6) var(--boa-space-4) var(--yg-inset-regular);
     border-radius: var(--yg-radius-panel);
     background: var(--yg-z-raised);
     border: 0;
@@ -134,7 +134,7 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0 var(--yg-gap-inline);
+    gap: 0 var(--yg-gap-peer);
     overflow-wrap: break-word;
     flex: initial;
   }
@@ -200,19 +200,19 @@
   }
   .yg-access-list .yg-row {
     padding: var(--boa-space-2) 0;
-    min-block-size: 36px;
+    min-block-size: var(--yg-list-row-height);
   }
   .yg-access-list .yg-row-label {
     gap: var(--yg-gap-tight);
   }
   .yg-access-list .yg-row-title-line {
-    line-height: 18px;
+    line-height: var(--yg-type-body-line);
   }
   .yg-access-list .yg-help {
-    line-height: 15px;
+    line-height: var(--yg-type-help-line);
   }
   .yg-access-list .yg-row-actions {
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
   }
   .yg-access-member-controls {
     align-items: center;

@@ -1,8 +1,8 @@
 @layer components.yg-patterns {
   .yg-mention {
     display: grid;
-    gap: var(--yg-gap-inline);
-    inline-size: min(100%, 320px);
+    gap: var(--yg-gap-peer);
+    inline-size: min(100%, 40ch);
     min-inline-size: 0;
   }
   .yg-mention-surface {
@@ -24,7 +24,7 @@
   .yg-mention textarea {
     inline-size: 100%;
     box-sizing: border-box;
-    min-block-size: 64px;
+    min-block-size: var(--boa-space-64);
     padding: 0;
     resize: none;
     border: 0;
@@ -35,7 +35,7 @@
   }
   .yg-mention textarea:focus-visible { outline: none; box-shadow: none; }
   .yg-mention-hint {
-    min-block-size: 24px;
+    min-block-size: var(--boa-space-24);
     display: flex;
     align-items: center;
     gap: var(--yg-gap-tight);
@@ -58,8 +58,8 @@
     z-index: var(--yg-layer-inline-overlay);
     inset-block-start: calc(100% + var(--yg-offset-layer));
     inset-inline-start: 0;
-    inline-size: min(212px, 100%);
-    --yg-mention-row: 40px;
+    inline-size: min(var(--yg-picker-measure), 100%);
+    --yg-mention-row: var(--boa-space-40);
     block-size: 0;
     overflow: clip;
     border-radius: var(--yg-radius-panel);
@@ -98,7 +98,7 @@
     inline-size: calc(100% - 2 * var(--yg-inset-layer));
     block-size: var(--yg-mention-row);
     margin-inline: var(--yg-inset-layer);
-    padding: 0 var(--yg-inset-row);
+    padding: 0 var(--yg-inset-regular);
     border: 0;
     border-radius: var(--yg-radius-small);
     background: transparent;
@@ -127,7 +127,7 @@
   .yg-mention-list-heading {
     display: flex;
     justify-content: space-between;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
     padding: var(--yg-inset-layer) var(--boa-space-8);
     color: var(--yg-muted);
     font: var(--yg-font-meta);

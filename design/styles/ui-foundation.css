@@ -165,11 +165,27 @@
 
   /* A layout owns its gap. A caller override stops at the next layout. */
   .yg-stack {
-    --yg-gap: var(--yg-gap-stack);
+    --yg-gap: var(--yg-gap-peer);
     display: flex;
     flex-direction: column;
     gap: var(--yg-gap);
     min-width: 0;
+  }
+  :where(.yg-stack, .yg-inline, .yg-grid) > * {
+    min-inline-size: 0;
+  }
+  /* Multiple controls can be placed directly on a surface. Keep ordinary
+     prose in flow and leave explicit layout classes in charge. */
+  :where(.yg-card-body, .yg-surface):where(:has(> :nth-child(2)):has(> :is(.yg-field, .yg-field-group, .yg-form-row, .yg-stack, .yg-grid, .yg-inline))) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--yg-gap-peer);
+  }
+  :where(.yg-card-body, .yg-surface):where(:has(> .yg-button + .yg-button):not(:has(> :not(.yg-button)))) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--yg-gap-peer);
   }
   .yg-stack > :is(.yg-button, .yg-badge, .yg-segment, .yg-status) {
     align-self: flex-start;
@@ -202,7 +218,7 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    --yg-gap: var(--yg-gap-inline);
+    --yg-gap: var(--yg-gap-peer);
     gap: var(--yg-gap);
     min-width: 0;
   }
@@ -230,7 +246,7 @@
     --yg-local-edit: var(--yg-edit-surface);
   }
   .yg-surface {
-    padding: var(--yg-card-inset-regular);
+    padding: var(--yg-inset-panel);
     border-radius: var(--yg-radius-card);
     background: var(--yg-z-raised);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
@@ -238,15 +254,15 @@
     min-width: 0;
   }
   .yg-surface[data-density="compact"] {
-    padding: var(--yg-card-inset-compact);
+    padding: var(--yg-gap-peer);
   }
   .yg-surface[data-density="default"],
   .yg-surface[data-density="regular"] {
-    padding: var(--yg-card-inset-regular);
+    padding: var(--yg-inset-panel);
   }
   .yg-surface[data-density="comfortable"],
   .yg-surface[data-density="spacious"] {
-    padding: var(--yg-card-inset-spacious);
+    padding: var(--yg-gap-section);
   }
   .yg-surface[data-variant="groove"] {
     background: var(--yg-z-groove);
@@ -281,7 +297,7 @@
     height: var(--boa-stroke-rule);
     width: 100%;
     background: var(--yg-border-subtle);
-    margin: var(--yg-gap-stack) 0;
+    margin: 0;
     flex: none;
   }
   .yg-divider[data-orientation="vertical"] {
@@ -289,7 +305,6 @@
     height: auto;
     align-self: stretch;
     min-block-size: var(--boa-space-16);
-    margin: 0 var(--boa-space-4);
   }
 
   .yg-scroll {

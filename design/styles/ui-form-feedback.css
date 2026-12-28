@@ -2,7 +2,7 @@
   .yg-ghost-head {
     display: flex;
     align-items: baseline;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
     inline-size: 100%;
   }
   .yg-ghost-head > :is(.yg-ghost-key, .yg-textarea-count) {
@@ -17,7 +17,7 @@
   .yg-ghost-mirror {
     position: absolute;
     inset: 0 var(--yg-inset-regular);
-    padding-block: var(--yg-gap-inline);
+    padding-block: var(--yg-gap-peer);
     font: var(--yg-font-editor);
     letter-spacing: var(--yg-tracking-body);
     white-space: pre-wrap;

@@ -45,7 +45,7 @@
   }
   .yg-post > * + *,
   .yg-post > * + p {
-    margin-block-start: var(--yg-gap-stack);
+    margin-block-start: var(--yg-gap-peer);
   }
   .yg-grid-list,
   .yg-trace ol {
@@ -55,7 +55,7 @@
   }
   .yg-grid-list {
     display: grid;
-    gap: var(--yg-gap-row);
+    gap: var(--yg-gap-peer);
     grid-template-columns: repeat(
       auto-fit,
       minmax(min(100%, var(--yg-cell)), 1fr)
@@ -64,7 +64,7 @@
   .yg-grid-list > li {
     min-inline-size: 0;
     overflow-wrap: break-word;
-    padding: var(--yg-gap-row) var(--yg-inset-row);
+    padding: var(--yg-gap-peer) var(--yg-inset-regular);
     background: var(--yg-group-surface);
     --yg-local-edit: var(--yg-z-thumb);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
@@ -110,12 +110,12 @@
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
     justify-content: start;
-    gap: var(--yg-gap-stack);
+    gap: var(--yg-gap-peer);
   }
   .yg-page-header .yg-page-header-title {
     display: flex;
     align-items: center;
-    gap: var(--yg-gap-stack);
+    gap: var(--yg-gap-peer);
     min-inline-size: 0;
   }
   .yg-page-header .yg-page-header-title .yg-heading {
@@ -159,7 +159,7 @@
   }
   .yg-attachment {
     justify-content: start;
-    padding: var(--yg-gap-row) var(--yg-inset-row);
+    padding: var(--yg-gap-peer) var(--yg-inset-regular);
     flex-wrap: wrap;
   }
   .yg-file-name {
@@ -236,15 +236,15 @@
   }
   .yg-copy-action[data-presentation="quiet"] [role="status"] {
     position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
+    inline-size: var(--boa-stroke-rule);
+    block-size: var(--boa-stroke-rule);
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
   }
   .yg-code pre {
     max-inline-size: 100%;
-    padding-block: var(--yg-gap-row);
+    padding-block: var(--yg-gap-peer);
     background: var(--yg-z-recessed);
     font: var(--yg-font-mono-md);
     white-space: pre-wrap;
@@ -274,7 +274,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--boa-space-8);
-    padding: var(--yg-gap-row) var(--yg-inset-row);
+    padding: var(--yg-gap-peer) var(--yg-inset-regular);
     border-block-end: 1px solid var(--yg-border-subtle);
     background: var(--yg-group-surface);
   }
@@ -300,9 +300,9 @@
   .yg-trace summary {
     display: flex;
     align-items: center;
-    gap: var(--yg-gap-inline);
-    min-block-size: 38px;
-    padding: var(--yg-gap-row) var(--yg-inset-row);
+    gap: var(--yg-gap-peer);
+    min-block-size: var(--yg-control-compact);
+    padding: var(--yg-gap-peer) var(--yg-inset-regular);
     border-radius: 0;
     color: var(--yg-text);
     font: var(--yg-font-compact);
@@ -315,7 +315,7 @@
   }
   .yg-trace-index {
     flex: none;
-    min-inline-size: 1.5rem;
+    min-inline-size: 3ch;
     color: var(--yg-text-subtle);
     font: var(--yg-font-meta);
     font-family: var(--boa-font-mono);
@@ -334,8 +334,8 @@
   }
   .yg-trace summary > .yg-icon {
     flex: none;
-    inline-size: 13px;
-    block-size: 13px;
+    inline-size: var(--yg-glyph-small);
+    block-size: var(--yg-glyph-small);
     color: var(--yg-text-subtle);
   }
   .yg-trace details[open] > summary > .yg-icon {
@@ -351,7 +351,7 @@
   .yg-trace details > div {
     color: var(--yg-muted);
     font: var(--yg-font-help);
-    padding: var(--yg-gap-control) var(--yg-inset-row) var(--yg-gap-panel) calc(var(--yg-inset-row) + 1.5rem + var(--yg-gap-inline));
+    padding: var(--yg-gap-control) var(--yg-inset-regular) var(--yg-gap-panel) calc(var(--yg-inset-regular) + 3ch + var(--yg-gap-peer));
     overflow-wrap: break-word;
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -363,13 +363,13 @@
     gap: var(--boa-space-8);
   }
   .yg-input-group.yg-input-size-regular {
-    gap: var(--yg-field-featured-gap);
-    border-radius: var(--yg-field-featured-radius);
-    padding-block: var(--yg-field-featured-inset-block);
-    padding-inline: var(--yg-field-featured-inset-start) var(--yg-field-featured-inset-end);
+    gap: var(--yg-gap-control);
+    border-radius: var(--yg-radius-control);
+    padding-block: var(--yg-inset-layer);
+    padding-inline: var(--yg-inset-regular);
   }
   .yg-input-group.yg-input-size-regular input {
-    min-height: calc(var(--yg-control-regular) - 2 * var(--yg-field-featured-inset-block));
+    min-height: calc(var(--yg-control-regular) - 2 * var(--yg-inset-layer));
   }
   @media (prefers-reduced-motion: no-preference) {
     .yg-input-group.yg-input-size-regular {
@@ -491,7 +491,7 @@
     color: var(--yg-muted);
   }
   .yg-context-target {
-    padding: var(--yg-inset-sheet);
+    padding: var(--yg-inset-roomy);
   }
   .yg-command-list {
     padding: var(--yg-inset-layer);
@@ -520,13 +520,13 @@
   }
   .yg-dialog:has(.yg-command-search) {
     width: min(28rem, calc(100% - var(--boa-space-32)));
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
     padding: var(--yg-inset-roomy);
   }
   .yg-command-search {
     display: flex;
     align-items: center;
-    gap: var(--yg-gap-row);
+    gap: var(--yg-gap-peer);
     min-block-size: var(--yg-control-regular);
     padding-inline: var(--yg-inset-regular);
     border: 0;
@@ -558,16 +558,16 @@
     .yg-command-search input { font: var(--yg-font-touch); }
   }
   .yg-command-list [role="option"] {
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
     justify-content: space-between;
-    padding: var(--yg-gap-tight) var(--yg-inset-compact);
+    padding: var(--yg-gap-tight) var(--yg-inset-regular);
   }
   .yg-command-list [role="option"] > svg { color: var(--yg-muted); }
   .yg-command-copy { flex: 1; min-inline-size: 0; }
   .yg-command-copy > span:first-child { font: var(--yg-font-action); }
   .yg-navbar {
     min-height: var(--yg-control-regular);
-    padding: var(--yg-gap-row) var(--yg-inset-row);
+    padding: var(--yg-gap-peer) var(--yg-inset-regular);
     background: var(--yg-z-raised);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-card);
@@ -806,9 +806,9 @@
   }
 
   .yg-inline-command {
-    --yg-inline-command-width: min(100%, 320px);
+    --yg-inline-command-width: min(100%, 20rem);
     position: relative;
-    inline-size: min(100%, 170px);
+    inline-size: min(100%, var(--yg-anchored-menu-min-width));
     block-size: var(--yg-item-height);
     overflow: clip;
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
@@ -817,7 +817,7 @@
   }
   .yg-inline-command[data-open="true"] {
     inline-size: var(--yg-inline-command-width);
-    block-size: 286px;
+    block-size: min(75dvh, calc(var(--yg-control-regular) + 7 * var(--yg-size-row) + var(--yg-inset-layer)));
     border-radius: var(--yg-radius-card);
   }
   .yg-inline-command-trigger {
@@ -826,8 +826,8 @@
     align-items: center;
     inline-size: 100%;
     block-size: var(--yg-item-height);
-    gap: var(--yg-gap-inline);
-    padding-inline: var(--yg-inset-row) var(--yg-inset-compact);
+    gap: var(--yg-gap-peer);
+    padding-inline: var(--yg-inset-regular);
     border: 0;
     border-radius: inherit;
     background: transparent;
@@ -851,7 +851,9 @@
   .yg-inline-command[data-open="true"] > button { opacity: 0; }
   .yg-inline-command-panel {
     position: absolute;
-    inset: 0 0 auto;
+    inset: 0;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
     opacity: 0;
   }
   .yg-inline-command[data-open="true"] .yg-inline-command-panel { opacity: 1; }
@@ -864,7 +866,8 @@
   .yg-inline-command .yg-command-list {
     position: relative;
     isolation: isolate;
-    max-block-size: 234px;
+    min-block-size: 0;
+    max-block-size: none;
     padding: 0 var(--yg-inset-layer) var(--yg-inset-layer);
     background: transparent;
   }
@@ -885,7 +888,7 @@
     background: var(--yg-field);
     pointer-events: none;
   }
-  .yg-inline-command .yg-inline-command-panel > .yg-help { padding: var(--yg-inset-compact) var(--yg-inset-roomy); }
+  .yg-inline-command .yg-inline-command-panel > .yg-help { padding: var(--yg-inset-regular) var(--yg-inset-roomy); }
   @media (prefers-reduced-motion: no-preference) {
     .yg-inline-command {
       transition: inline-size var(--yg-motion-expand),

@@ -46,7 +46,7 @@
   .yg-sidebar-drawer[open] {
     display: flex;
     flex-direction: column;
-    gap: var(--yg-gap-stack);
+    gap: var(--yg-gap-peer);
     min-inline-size: 0;
     min-block-size: 0;
     padding: var(--yg-inset-regular);
@@ -71,7 +71,7 @@
     border: 0;
   }
   .yg-sidebar-layout[data-panel="rail"] > .yg-sidebar-panel {
-    padding: var(--yg-inset-row) var(--boa-space-8);
+    padding: var(--yg-inset-regular) var(--boa-space-8);
     align-items: center;
   }
   .yg-sidebar-layout[data-panel="rail"] .yg-sidebar-content {
@@ -100,7 +100,7 @@
   .yg-sidebar-content {
     display: grid;
     align-content: start;
-    gap: var(--yg-gap-stack);
+    gap: var(--yg-gap-peer);
     flex: 1 1 auto;
     min-block-size: 0;
     min-inline-size: 0;
@@ -153,11 +153,11 @@
     flex: 1 1 auto;
     display: flex;
     align-items: center;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
     min-inline-size: 0;
     inline-size: 100%;
-    min-block-size: 32px;
-    padding: var(--yg-inset-layer) var(--yg-inset-row);
+    min-block-size: var(--yg-control-compact);
+    padding: var(--yg-inset-layer) var(--yg-inset-regular);
     border: 0;
     border-radius: var(--yg-radius-control);
     background: transparent;
@@ -184,10 +184,10 @@
   }
   .yg-sidebar-rail-dot {
     position: absolute;
-    inset-block-start: 6px;
-    inset-inline-end: 6px;
-    inline-size: 5px;
-    block-size: 5px;
+    inset-block-start: var(--boa-space-6);
+    inset-inline-end: var(--boa-space-6);
+    inline-size: var(--yg-cell-control);
+    block-size: var(--yg-cell-control);
     border-radius: var(--boa-radius-round);
     background: var(--yg-inverse);
     pointer-events: none;
@@ -217,7 +217,7 @@
   }
   /* Align child labels with the parent text while keeping the row hit area wide. */
   .yg-sidebar-item:has(> .yg-sidebar-icon) + .yg-sidebar-submenu-content > div > .yg-causal-shutter-content > .yg-sidebar-item-row > .yg-sidebar-item {
-    padding-inline-start: calc(var(--boa-space-10) + var(--boa-space-4) + var(--yg-gap-inline));
+    padding-inline-start: calc(var(--boa-space-10) + var(--boa-space-4) + var(--yg-gap-peer));
   }
   .yg-sidebar-submenu-content[data-expanded="true"] { grid-template-rows: 1fr; opacity: 1; }
   .yg-sidebar-submenu-content > div { min-block-size: 0; overflow: hidden; }
@@ -230,9 +230,9 @@
   .yg-sidebar-links { display: grid; min-block-size: 0; overflow: hidden; }
   .yg-sidebar-layout[data-panel="rail"] .yg-sidebar-item {
     justify-content: center;
-    inline-size: 36px;
-    block-size: 36px;
-    min-block-size: 36px;
+    inline-size: var(--yg-control-compact);
+    block-size: var(--yg-control-compact);
+    min-block-size: var(--yg-control-compact);
     padding: 0;
     border-radius: var(--yg-radius-control);
   }

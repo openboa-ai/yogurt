@@ -18,7 +18,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { type ControlSize, cssVars, cx, Icon } from "../foundation/foundation.js";
+import { type ControlSize, cssVars, cx, Icon, Inline, Stack } from "../foundation/foundation.js";
 import { IconButton } from "./actions.js";
 import {
   describedBy,
@@ -155,7 +155,7 @@ export function FieldGroup({
     <SDKFieldSet {...props} className={cx("yg-fieldset yg-field-group", className)}>
       {legend && <SDKFieldLegend className="yg-field-group-legend">{legend}</SDKFieldLegend>}
       {description && <p className="yg-help yg-field-group-description">{description}</p>}
-      <div className="yg-field-group-fields">{children}</div>
+      <Stack className="yg-field-group-fields">{children}</Stack>
     </SDKFieldSet>
   );
 }
@@ -169,9 +169,9 @@ export function FormRow({
   align?: "start" | "center" | "end" | "stretch";
 }) {
   return (
-    <div {...props} className={cx("yg-form-row", className)} data-align={align}>
+    <Inline {...props} className={cx("yg-form-row", className)} align={align}>
       {children}
-    </div>
+    </Inline>
   );
 }
 

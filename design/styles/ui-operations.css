@@ -4,10 +4,10 @@
     display: flex;
     flex-wrap: wrap;
     align-items: start;
-    column-gap: var(--yg-gap-stack);
-    row-gap: var(--yg-gap-inline);
+    column-gap: var(--yg-gap-peer);
+    row-gap: var(--yg-gap-peer);
     min-width: 0;
-    padding: var(--yg-gap-row) var(--yg-inset-row);
+    padding: var(--yg-gap-peer) var(--yg-inset-regular);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-panel);
     background: var(--yg-group-surface);
@@ -45,7 +45,7 @@
     display: inline-flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
     min-width: 0;
   }
 
@@ -66,7 +66,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
     flex-wrap: wrap;
     min-inline-size: 0;
   }
@@ -74,7 +74,7 @@
   .yg-operations-toolbar > .yg-section-line {
     flex: 0 1 auto;
     max-inline-size: 100%;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
   }
 
   .yg-operations-toolbar > .yg-filter {
@@ -124,12 +124,12 @@
   }
 
   .yg-operations-list:has(> .yg-attention-card) {
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
   }
 
   .yg-attention-card {
     display: grid;
-    gap: var(--yg-gap-row);
+    gap: var(--yg-gap-peer);
     padding: var(--yg-inset-regular);
     border-radius: var(--yg-radius-card);
     background: var(--yg-group-surface);
@@ -145,7 +145,7 @@
 
   .yg-attention-item {
     display: grid;
-    gap: var(--yg-gap-row);
+    gap: var(--yg-gap-peer);
   }
 
   .yg-operations-library.yg-card {
@@ -181,7 +181,7 @@
     border: 0;
     border-radius: 0;
     background: transparent;
-    padding: var(--yg-gap-inline) 0;
+    padding: var(--yg-gap-peer) 0;
   }
 
   .yg-work-actor {

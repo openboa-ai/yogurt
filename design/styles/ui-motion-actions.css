@@ -189,8 +189,8 @@
 
   .yg-progress progress {
     position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
+    inline-size: var(--boa-stroke-rule);
+    block-size: var(--boa-stroke-rule);
     clip-path: inset(50%);
   }
 
@@ -300,7 +300,7 @@
     .yg-progress progress {
       position: static;
       inline-size: 100%;
-      block-size: 6px;
+      block-size: var(--boa-space-6);
       clip-path: none;
       appearance: auto;
     }
@@ -658,7 +658,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
     color: var(--yg-signal-positive);
     font: var(--yg-font-action);
     opacity: clamp(0, calc(var(--yg-otp-joined) * 1.6 - .5), 1);
@@ -670,13 +670,13 @@
   .yg-otp[data-disabled] .yg-otp-ink { color: var(--yg-state-disabled-fg); }
 
   .yg-action-menu-expanding {
-    inline-size: min(150px, 100%);
+    inline-size: min(var(--yg-anchored-menu-min-width), 100%);
     border-radius: var(--yg-radius-menu);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     background: var(--yg-z-raised);
   }
   .yg-action-menu-expanding[data-open="true"] {
-    inline-size: min(300px, 100%);
+    inline-size: min(min(40ch, var(--yg-container-compact)), 100%);
     border-radius: var(--yg-radius-menu);
   }
   .yg-action-menu-expanding[data-align="center"] {
@@ -700,11 +700,11 @@
   .yg-action-menu-rows > button {
     display: flex;
     align-items: center;
-    gap: var(--yg-gap-inline);
+    gap: var(--yg-gap-peer);
     inline-size: calc(100% - 2 * var(--yg-inset-layer));
     min-block-size: var(--yg-item-height);
     margin-inline: var(--yg-inset-layer);
-    padding-inline: var(--yg-inset-row);
+    padding-inline: var(--yg-inset-regular);
     border: 0;
     border-radius: var(--yg-radius-small);
     background: transparent;
@@ -737,13 +737,13 @@
     flex: none;
     display: grid;
     place-items: center;
-    inline-size: 18px;
-    block-size: 18px;
+    inline-size: var(--yg-glyph-large);
+    block-size: var(--yg-glyph-large);
   }
   .yg-action-menu-glyph i {
     grid-area: 1 / 1;
-    inline-size: 14px;
-    block-size: 2px;
+    inline-size: var(--yg-glyph-small);
+    block-size: var(--boa-space-2);
     border-radius: var(--boa-radius-round);
     background: currentColor;
   }
