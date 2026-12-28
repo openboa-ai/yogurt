@@ -180,7 +180,7 @@ export function RuntimePanel({
   const tone = state === "waiting" || state === "offline" ? "warning" : "neutral";
   return (
     <section aria-labelledby={heading} className="yg-runtime-panel">
-      <Stack gap={12}>
+      <Stack>
         <div className="yg-runtime-heading">
           <Heading id={heading} level={3}>
             {title}

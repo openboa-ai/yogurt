@@ -35,7 +35,7 @@
     opacity: 0;
   }
   .yg-sidebar-layout[data-variant="inset"]:is([data-panel="full"], [data-panel="rail"]) {
-    gap: var(--boa-space-16);
+    gap: var(--yg-gap-section);
   }
   .yg-sidebar-main {
     grid-area: main;
@@ -100,7 +100,7 @@
   .yg-sidebar-content {
     display: grid;
     align-content: start;
-    gap: var(--boa-space-10);
+    gap: var(--yg-gap-stack);
     flex: 1 1 auto;
     min-block-size: 0;
     min-inline-size: 0;
@@ -157,7 +157,7 @@
     min-inline-size: 0;
     inline-size: 100%;
     min-block-size: 32px;
-    padding: var(--boa-space-4) var(--boa-space-10);
+    padding: var(--yg-inset-layer) var(--yg-inset-row);
     border: 0;
     border-radius: var(--yg-radius-control);
     background: transparent;

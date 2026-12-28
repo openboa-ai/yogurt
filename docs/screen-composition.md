@@ -28,18 +28,20 @@ A desktop shell can have three regions. The leading rail changes the current des
 
 Use Rethink Sans and one page title per active screen. Apply display to the page name, heading to sections, body to reading text, action to controls and help or meta to supporting information. A featured brand intro may enlarge the title and include a project mark. Use tabular figures for numeric comparisons. Allow text to wrap before shrinking its assigned role.
 
-| Relationship | Shared role |
-| --- | --- |
-| Label and its supporting text | `gap-tight` |
-| Control and its label | `gap-control` |
-| Neighboring controls in one group | `gap-inline` |
-| Items in a stack | `gap-stack` |
-| Header details and a distinct action group | `gap-panel` |
-| Peer sections | `gap-section` |
-| Ordinary card content | `card-inset-regular` |
+Start with `Stack`, `Inline` or `Grid` and omit `gap`. Let one surface own the inset. Inside a card, align the title, fields and result to the same edge. Place an error directly below its field. Leave the largest break for the next task.
 
-Resolve the [UI bindings](../design/tokens/ui.json) at the chosen density. Use the layer inset for an anchored menu, panel inset for a card and sheet inset for a modal. Choose [regular controls](using-yogurt.md#control-sizes-and-action-shapes) by default and compact controls for a repeated toolbar. Wrap related controls in task order. Keep each group's alignment as the available space changes.
+| Relationship | Shared role | Default |
+| --- | --- | --- |
+| Title and supporting copy | `gap-tight` | 2 px |
+| Control and its label or error | `gap-control` | 4 px |
+| Peers in `Inline` or `Stack` | `gap-inline` or `gap-stack` | 6 px |
+| Panels in `Grid` | `gap-panel` | 8 px |
+| Peer sections | `gap-section` | 12 px |
+| Ordinary card content | `card-inset-regular` | 8 px |
 
+The [UI bindings](../design/tokens/ui.json) supply the defaults. An explicit gap affects only its own layout. Use the layer inset for anchored menus and the sheet inset for dialogs. Keep [control sizes](using-yogurt.md#control-sizes-and-action-shapes) independent of surrounding space. Let rows grow for wrapped labels, validation and focus.
+
+Check the narrowest supported window with enlarged text. The change, its consequence and the action should be readable together. If they separate, remove duplicate padding before moving the action or hiding content.
 
 ## Actions and overlays
 

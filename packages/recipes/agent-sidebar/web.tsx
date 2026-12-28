@@ -57,8 +57,8 @@ export function AgentSidebar({
   return (
     <>
       <SidebarHeader compact={<ProjectMark project="openboa" size={24} label="" />}>
-        <Stack gap={8}>
-          <Inline gap={8}>
+        <Stack>
+          <Inline>
             <ProjectMark project="openboa" size={20} label="" />
             <Heading level={4}>Agents</Heading>
           </Inline>

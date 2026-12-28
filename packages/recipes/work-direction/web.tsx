@@ -56,7 +56,7 @@ export function WorkDirection({
   if (draft.objectId !== observed.objectId) {
     return (
       <Card className="yg-direction">
-        <Stack gap={12}>
+        <Stack>
           <FieldError role="alert">
             This edit belongs to another item. Return to that item or discard this draft to
             continue.
@@ -92,7 +92,7 @@ export function WorkDirection({
       }}
     >
       <Card className="yg-direction">
-        <Stack gap={12}>
+        <Stack>
           <div className="yg-direction-heading">
             <Text variant="label">{title}</Text>
             <CausalShutter triggerKey={revisionCopy}>

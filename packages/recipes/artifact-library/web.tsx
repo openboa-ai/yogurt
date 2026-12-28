@@ -112,7 +112,7 @@ export function ArtifactLibrary({
         )
       }
     >
-      <Stack gap={12}>
+      <Stack>
         <FormRow className="yg-artifact-filter" align="center">
           <SearchField
             label="Search library"
@@ -137,7 +137,7 @@ export function ArtifactLibrary({
           ) : !artifacts.length ? (
             <EmptyResult empty="No artifacts yet" />
           ) : (
-            <Stack gap={8}>
+            <Stack>
               <Text variant="help" role="status">
                 No matching artifacts.
               </Text>
@@ -163,7 +163,7 @@ export function ArtifactLibrary({
             </ul>
             {selected && (
               <section className="yg-artifact-preview" aria-label={`${selected.name} preview`}>
-                <Stack gap={10}>
+                <Stack>
                   <CausalShutter triggerKey={selected.id}>
                     <header className="yg-artifact-preview-head">
                       <Heading level={3}>{selected.name}</Heading>

@@ -10,6 +10,8 @@ const fixtureCode = bundleFixture(
   import {
     Yogurt,
     Stack,
+    Grid,
+    Inline,
     Button,
     Card,
     Surface,
@@ -69,6 +71,11 @@ const fixtureCode = bundleFixture(
             <Button>Action</Button>
             <Button size="compact">Tool</Button>
             <Card>Local group</Card>
+            <Stack gap={24} data-gap-probe>
+              <Stack><TextField label="Title" /></Stack>
+              <Inline><span>Apply</span><span>Undo</span></Inline>
+              <Grid><Stack /><Stack gap={10} /></Grid>
+            </Stack>
             <span className="yg-meta" data-meta>
               Meta 11px floor
             </span>
@@ -399,6 +406,17 @@ test("3-density axis + 11px floor, high contrast + prefers-contrast:more in both
               (node) => node.getBoundingClientRect().width,
             ),
             inset: Number.parseFloat(getComputedStyle(r.querySelector(".yg-card")).paddingTop),
+            gaps: [
+              "[data-gap-probe]",
+              "[data-gap-probe] > .yg-stack",
+              "[data-gap-probe] > .yg-inline",
+              "[data-gap-probe] > .yg-grid",
+              ".yg-grid > .yg-stack:first-child",
+              ".yg-grid > .yg-stack:last-child",
+              ".yg-field",
+            ].map((selector) =>
+              Number.parseFloat(getComputedStyle(r.querySelector(selector)).rowGap),
+            ),
             metaPx: Number.parseFloat(getComputedStyle(r.querySelector("[data-meta]")).fontSize),
           },
         ]),
@@ -408,6 +426,10 @@ test("3-density axis + 11px floor, high contrast + prefers-contrast:more in both
       expect(densities[key].controls).toEqual([44, 32]);
       expect(densities[key].widths).toEqual(densities.default.widths);
     }
+    // Explicit spacing on a parent must not reach its nested layouts or field labels.
+    expect(densities.compact.gaps).toEqual([24, 4, 4, 6, 4, 10, 4]);
+    expect(densities.default.gaps).toEqual([24, 6, 6, 8, 6, 10, 4]);
+    expect(densities.comfortable.gaps).toEqual([24, 8, 8, 12, 8, 10, 4]);
     expect(densities.compact.inset).toBeLessThan(densities.default.inset);
     expect(densities.default.inset).toBeLessThan(densities.comfortable.inset);
     expect(densities.compact.metaPx).toBeGreaterThanOrEqual(11);
@@ -510,7 +532,7 @@ test("MetricValue U+2212/-0/tabular-nums, Tailwind @layer cascade, disabled hier
     expect(styles.disQuietBg).toBe("rgba(0, 0, 0, 0)");
     expect(styles.disFilledOp).toBe("1");
     expect(styles.disSoftOp).toBe("1");
-    expect(styles.surfPads).toEqual([10, 12, 16]);
+    expect(styles.surfPads).toEqual([6, 8, 12]);
     expect(styles.surfBorder).toBe("0px");
     expect(styles.planeShadows).toEqual(["none", "none", "none", "none"]);
     expect(styles.stackRatio).toBeLessThan(0.65);

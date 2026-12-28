@@ -176,7 +176,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--boa-space-12);
+    gap: var(--yg-gap-panel);
     min-inline-size: 0;
   }
   .yg-binary-gate-copy {

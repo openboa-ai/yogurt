@@ -7,7 +7,7 @@
     box-sizing: border-box;
     inline-size: min(100%, var(--yg-composer-measure));
     margin-inline: auto;
-    padding: var(--boa-space-12) var(--boa-space-16);
+    padding: var(--yg-inset-panel);
     border: 0;
     border-radius: var(--yg-composer-corner);
     background: var(--yg-input-surface);
@@ -264,11 +264,11 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    gap: var(--boa-space-20);
+    gap: var(--yg-gap-section);
     padding-block: var(--boa-space-8);
   }
   .yg-work-spread > :is(.yg-work-brief, [role="log"]) {
-    padding: var(--boa-space-16);
+    padding: var(--yg-inset-panel);
     background: var(--yg-group-surface);
     border-radius: var(--yg-radius-card);
   }
@@ -292,7 +292,7 @@
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: baseline;
-    gap: var(--boa-space-4) var(--boa-space-12);
+    gap: var(--yg-gap-control) var(--yg-gap-panel);
   }
   .yg-direction .yg-direction-read,
   .yg-direction-line textarea {
@@ -319,7 +319,7 @@
   .yg-direction-read .yg-button-content {
     inline-size: 100%;
     justify-content: space-between;
-    gap: var(--boa-space-12);
+    gap: var(--yg-gap-panel);
   }
   .yg-direction-read .yg-button-content > span {
     min-inline-size: 0;

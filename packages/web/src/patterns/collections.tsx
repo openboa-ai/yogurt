@@ -386,7 +386,7 @@ export function EmptyResult({
     (query ? `No records match “${query}”.` : title ? undefined : "New records will appear here.");
 
   return (
-    <Stack className={cx("yg-result", className)} gap={8}>
+    <Stack className={cx("yg-result", className)}>
       <Heading level={3}>{heading}</Heading>
       {body !== undefined && <div className="yg-help">{body}</div>}
       {resolvedAction && <div>{resolvedAction}</div>}

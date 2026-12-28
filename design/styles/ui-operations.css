@@ -7,7 +7,7 @@
     column-gap: var(--yg-gap-stack);
     row-gap: var(--yg-gap-inline);
     min-width: 0;
-    padding: var(--boa-space-10) var(--boa-space-12);
+    padding: var(--yg-gap-row) var(--yg-inset-row);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-panel);
     background: var(--yg-group-surface);
@@ -65,7 +65,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--boa-space-10);
+    gap: var(--yg-gap-inline);
     flex-wrap: wrap;
     min-inline-size: 0;
   }
@@ -88,7 +88,7 @@
 
   .yg-run-inspector-layout {
     display: grid;
-    gap: var(--boa-space-12);
+    gap: var(--yg-gap-panel);
     align-items: start;
     min-inline-size: 0;
   }

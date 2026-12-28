@@ -143,7 +143,7 @@
   .yg-ensemble-row {
     display: grid;
     grid-template-columns: repeat(var(--yg-ensemble-cols, 1), minmax(0, 1fr));
-    gap: var(--boa-space-12);
+    gap: var(--yg-gap-panel);
     align-items: start;
     inline-size: 100%;
   }
@@ -152,7 +152,7 @@
     flex-direction: column;
     align-items: center;
     gap: var(--boa-space-4);
-    padding: var(--boa-space-12) var(--boa-space-8);
+    padding: var(--yg-inset-panel);
     border: 0;
     border-radius: var(--yg-radius-card);
     background: transparent;
@@ -458,8 +458,8 @@
     min-block-size: var(--yg-node-min-height);
     display: flex;
     align-items: flex-start;
-    gap: var(--boa-space-12);
-    padding: var(--boa-space-12) var(--boa-space-12);
+    gap: var(--yg-gap-panel);
+    padding: var(--yg-inset-panel);
     border: 0;
     border-radius: var(--yg-radius-panel);
     background: transparent;
@@ -623,7 +623,7 @@
   .yg-trajectory-spine {
     display: flex;
     flex-direction: column;
-    gap: var(--boa-space-20);
+    gap: var(--yg-gap-section);
   }
   .yg-spine-stage {
     display: flex;
@@ -644,7 +644,7 @@
   .yg-trajectory-node-spine {
     position: static;
     align-items: center;
-    padding: var(--boa-space-10) var(--boa-space-12);
+    padding: var(--yg-gap-row) var(--yg-inset-row);
     border-radius: var(--yg-radius-panel);
   }
 

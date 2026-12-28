@@ -68,7 +68,7 @@
   /* FreeCultureTray — uncaged borderless recessed matte tray (ZERO cell boxes) */
   .yg-culture-tray {
     display: grid;
-    gap: var(--boa-space-10);
+    gap: var(--yg-gap-panel);
     min-inline-size: 0;
   }
   .yg-culture-tray-stage {
@@ -173,7 +173,7 @@
   .yg-ledger-cols {
     display: grid;
     grid-template-columns: var(--yg-ledger-columns);
-    gap: var(--boa-space-12);
+    gap: var(--yg-gap-panel);
     padding: 0 var(--boa-space-4) var(--boa-space-8);
     font-family: var(--boa-font-mono);
     font-size: 11px;
@@ -193,10 +193,10 @@
     display: grid;
     grid-template-columns: var(--yg-ledger-columns);
     align-items: center;
-    gap: var(--boa-space-12);
+    gap: var(--yg-gap-panel);
     inline-size: 100%;
     min-block-size: var(--yg-size-row);
-    padding: var(--boa-space-10) var(--boa-space-4);
+    padding: var(--yg-gap-row) var(--yg-inset-layer);
     border: 0;
     background: transparent;
     color: var(--yg-text);
@@ -313,8 +313,8 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--boa-space-12);
-    padding: var(--boa-space-12) var(--boa-space-16);
+    gap: var(--yg-gap-panel);
+    padding: var(--yg-inset-panel);
     border: 0;
     border-radius: var(--yg-radius-small);
     background: var(--yg-z-recessed);

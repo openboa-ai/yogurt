@@ -139,7 +139,7 @@
     border-inline-end: 0;
   }
   .yg-diff-empty-notice {
-    padding: var(--boa-space-10) var(--boa-space-12);
+    padding: var(--yg-gap-row) var(--yg-inset-row);
     color: var(--yg-muted);
     font: var(--yg-font-help);
   }

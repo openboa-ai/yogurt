@@ -10,7 +10,7 @@ Follow the [design hierarchy](docs/design-system-rules.md#from-philosophy-to-ui-
 2. Compose the screen from those parts. Use public slots for content and shared roles for spacing and type. An editable preset can supply a familiar arrangement. Keep the product's routing, permissions and effects in the host. [Sidebar composition](docs/sidebar.md) · [Editable blocks](catalog/blocks.json)
 3. Exercise the result in context. For a card with an action menu, use the real label, open the menu by keyboard, dismiss it and check where focus returns. If the control fails, report its ID, pin, target, input and observed result to Yogurt. If the menu works and the wrong record opens, fix the host's callback. [Ownership and reuse](docs/design-system-rules.md#one-source-for-ui)
 
-Use alignment and matte contrast to group controls. Start with the regular [control sizes](docs/using-yogurt.md) and keep the touch target intact. When state changes, follow the [motion rules](docs/motion.md#scope-of-a-transition) to decide which pixels belong to the change. Check the [cell spacing](docs/motion.md#motion-cell-spacing) at actual size halfway through the transition.
+Let one surface own the inset. Start with the [default gaps](docs/screen-composition.md#type-density-and-surfaces) in `Stack`, `Inline` and `Grid`. Use alignment and matte contrast to group controls. Start with the regular [control sizes](docs/using-yogurt.md) and keep the touch target intact. When state changes, follow the [motion rules](docs/motion.md#scope-of-a-transition) to decide which pixels belong to the change. Check the [cell spacing](docs/motion.md#motion-cell-spacing) at actual size halfway through the transition.
 
 ## Autonomous work
 

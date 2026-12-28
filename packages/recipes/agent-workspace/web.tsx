@@ -193,7 +193,7 @@ export function AgentWorkspace({
 
   const choices = (
     <nav aria-label="Agent roster" className="yg-agent-roster">
-      <Stack gap={8}>
+      <Stack>
         <SearchField
           label="Find an agent"
           placeholder="Find an agent"
@@ -203,7 +203,7 @@ export function AgentWorkspace({
           onValueChange={setQuery}
         />
         {sections.length === 0 && (
-          <Stack gap={8} className="yg-agent-empty">
+          <Stack className="yg-agent-empty">
             <Text variant="help">{term ? "No matching agents." : "No agents available."}</Text>
             {term && (
               <Button emphasis="soft" onClick={() => setQuery("")}>
@@ -274,7 +274,7 @@ export function AgentWorkspace({
           {current ? renderWork(current) : overview}
         </WorkspaceDetail>
       ) : (
-        <Stack gap={8} className="yg-agent-empty">
+        <Stack className="yg-agent-empty">
           <Heading level={4}>Agents</Heading>
           {choices}
         </Stack>

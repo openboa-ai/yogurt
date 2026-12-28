@@ -231,7 +231,7 @@ export function FleetStrip({
       >
         {({ open }) => (
           <InkArrival active={open}>
-            <Stack gap={12}>
+            <Stack>
               {cultures.length > 0 && (
                 <FreeCultureTray
                   label={`${label} living cultures`}

@@ -26,7 +26,7 @@ export function Message({
 }) {
   return (
     <article className="yg-message" data-variant={variant}>
-      <Inline gap={8}>
+      <Inline>
         {avatar}
         <strong>{speaker}</strong>
         {time && (

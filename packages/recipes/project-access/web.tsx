@@ -146,7 +146,7 @@ function AccessForm({
         </Badge>
       }
     >
-      <Stack gap={16}>
+      <Stack gap={12}>
         {onInvite && (
           <form
             aria-label="Invite to project"

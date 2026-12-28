@@ -154,10 +154,10 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--boa-space-10);
+    gap: var(--yg-gap-stack);
     inline-size: 100%;
     min-block-size: 196px;
-    padding: var(--boa-space-24);
+    padding: var(--yg-inset-sheet);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-panel);
     background: var(--yg-z-recessed);

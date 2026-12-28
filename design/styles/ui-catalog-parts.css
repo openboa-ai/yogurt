@@ -62,7 +62,7 @@
   .yg-grid-list > li {
     min-inline-size: 0;
     overflow-wrap: break-word;
-    padding: var(--boa-space-10) var(--boa-space-12);
+    padding: var(--yg-gap-row) var(--yg-inset-row);
     background: var(--yg-group-surface);
     --yg-local-edit: var(--yg-z-thumb);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
@@ -83,7 +83,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--boa-space-12);
+    gap: var(--yg-gap-panel);
     min-width: 0;
   }
   .yg-section-line {
@@ -157,7 +157,7 @@
   }
   .yg-attachment {
     justify-content: start;
-    padding: var(--boa-space-8) var(--boa-space-12);
+    padding: var(--yg-gap-row) var(--yg-inset-row);
     flex-wrap: wrap;
   }
   .yg-file-name {
@@ -272,7 +272,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--boa-space-8);
-    padding: 9px var(--boa-space-16);
+    padding: var(--yg-gap-row) var(--yg-inset-row);
     border-block-end: 1px solid var(--yg-border-subtle);
     background: var(--yg-group-surface);
   }
@@ -298,9 +298,9 @@
   .yg-trace summary {
     display: flex;
     align-items: center;
-    gap: var(--boa-space-10);
+    gap: var(--yg-gap-inline);
     min-block-size: 38px;
-    padding: 8px var(--boa-space-16);
+    padding: var(--yg-gap-row) var(--yg-inset-row);
     border-radius: 0;
     color: var(--yg-text);
     font: var(--yg-font-compact);
@@ -349,7 +349,7 @@
   .yg-trace details > div {
     color: var(--yg-muted);
     font: var(--yg-font-help);
-    padding: var(--boa-space-4) var(--boa-space-16) var(--boa-space-12) calc(var(--boa-space-16) + 1.5rem + var(--boa-space-10));
+    padding: var(--yg-gap-control) var(--yg-inset-row) var(--yg-gap-panel) calc(var(--yg-inset-row) + 1.5rem + var(--yg-gap-inline));
     overflow-wrap: break-word;
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -468,7 +468,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--boa-space-12);
+    gap: var(--yg-gap-panel);
     width: 100%;
     min-height: var(--yg-size-row);
     border: 0;
@@ -489,7 +489,7 @@
     color: var(--yg-muted);
   }
   .yg-context-target {
-    padding: var(--boa-space-16);
+    padding: var(--yg-inset-sheet);
   }
   .yg-command-list {
     padding: var(--yg-inset-layer);
@@ -567,7 +567,7 @@
   .yg-command-copy > span:first-child { font: var(--yg-font-action); }
   .yg-navbar {
     min-height: var(--yg-control-regular);
-    padding: var(--boa-space-6) var(--boa-space-12);
+    padding: var(--yg-gap-row) var(--yg-inset-row);
     background: var(--yg-z-raised);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-card);
@@ -617,7 +617,7 @@
     overflow-x: auto;
     overscroll-behavior-inline: contain;
     scroll-padding-inline: var(--boa-space-4);
-    padding: var(--boa-space-12);
+    padding: var(--yg-inset-panel);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-card);
     background: var(--yg-group-surface);

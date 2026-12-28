@@ -161,10 +161,12 @@
     color: var(--yg-muted);
   }
 
+  /* A layout owns its gap. A caller override stops at the next layout. */
   .yg-stack {
+    --yg-gap: var(--yg-gap-stack);
     display: flex;
     flex-direction: column;
-    gap: var(--yg-gap, var(--yg-gap-inline));
+    gap: var(--yg-gap);
     min-width: 0;
   }
   .yg-stack > :is(.yg-button, .yg-badge, .yg-segment, .yg-status) {
@@ -189,7 +191,6 @@
   .yg-grid,
   .yg-field {
     display: grid;
-    gap: var(--yg-gap, var(--yg-gap-inline));
     min-width: 0;
     align-content: start;
   }
@@ -199,7 +200,8 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--yg-gap, var(--yg-gap-inline));
+    --yg-gap: var(--yg-gap-inline);
+    gap: var(--yg-gap);
     min-width: 0;
   }
   .yg-inline[data-align="start"] { align-items: flex-start; }
@@ -214,6 +216,8 @@
   .yg-inline[data-wrap="false"] { flex-wrap: nowrap; }
 
   .yg-grid {
+    --yg-gap: var(--yg-gap-panel);
+    gap: var(--yg-gap);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   }
 

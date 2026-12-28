@@ -73,6 +73,8 @@ Text inks enforce strict WCAG AA (`≥ 4.5:1`) across every Z-surface including 
 
 Choose one control height per task row. Regular is 44 px for the main task. Compact is 32 px for repeated actions in tables and toolbars. Buttons, icon buttons, fields and select triggers share the same heights on every pointer and at every density. Let long labels grow. Keep the whole box operable and keep focus visible. Card density adjusts padding independently.
 
+[Spacing roles](../../../screen-composition.md#type-density-and-surfaces) belong to the nearest layout. `Stack` and `Inline` use their respective gap roles and `Grid` uses the panel gap. An explicit gap stops at the next layout. Let one surface own the inset for related content. Keep supporting text closer to its owner than the next task. Check nested layouts, every density and long labels with focus visible.
+
 The mark, optical sweep and Bayer wipe share a 440 ms reveal. Sample the mark and canvas on 20 elapsed-time steps. A slower display may skip a step without extending the sequence. The Yogurt cup keeps its sage and teal pigments. Its geometric face and moving operators use neutral ink, including inside a colored link. Check the [scope of a transition](../../../motion.md#scope-of-a-transition) in both directions.
 
 Apply the [motion defaults](../../../motion.md#motion-defaults) in the consuming screen. A loading skeleton reserves the final geometry. Vary the density of fixed Bayer cells over the host surface. Check a full cycle, a static reduced-motion frame and the transition to real content.

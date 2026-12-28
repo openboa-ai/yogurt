@@ -216,7 +216,7 @@ function RunDetailCard({
       headerAction={<Status tone={status.tone}>{status.label}</Status>}
       action={actions}
     >
-      <Stack role="region" aria-labelledby={detailId} gap={12}>
+      <Stack role="region" aria-labelledby={detailId}>
         <span id={detailId} className="yg-sr-only">
           {run.title}
         </span>

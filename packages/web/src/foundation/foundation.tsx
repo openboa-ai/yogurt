@@ -133,11 +133,12 @@ type GapStep = 2 | 4 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | 32 | 40 | 48 | 64;
 type Layout = Box & { gap?: GapStep };
 
 function layoutStyle(gap: Layout["gap"], style?: CSSProperties) {
+  if (gap === undefined) return style;
   return cssVars({ "--yg-gap": `var(--boa-space-${gap})` }, style);
 }
 
 export function Stack({
-  gap = 8,
+  gap,
   align,
   className,
   style,
@@ -154,7 +155,7 @@ export function Stack({
 }
 
 export function Inline({
-  gap = 8,
+  gap,
   align,
   justify,
   wrap = true,
@@ -178,7 +179,7 @@ export function Inline({
   );
 }
 
-export function Grid({ gap = 12, className, style, ...props }: Layout) {
+export function Grid({ gap, className, style, ...props }: Layout) {
   return <div {...props} className={cx("yg-grid", className)} style={layoutStyle(gap, style)} />;
 }
 

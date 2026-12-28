@@ -188,7 +188,7 @@ export function AttentionInbox({
   }
   return (
     <Card className="yg-attention-inbox">
-      <Stack gap={12}>
+      <Stack>
         <ListHeader
           title="Attention"
           action={

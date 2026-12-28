@@ -73,7 +73,7 @@ function ProjectSourcesPanel({
     matches(search, row.title, resourceLabels[row.kind], row.detail),
   );
   return (
-    <Stack gap={12}>
+    <Stack>
       {project.sources.length > 0 && (
         <FilterBar
           label="Find a project source"
@@ -159,7 +159,7 @@ function ProjectView({
   );
 
   return (
-    <Stack gap={16} className="yg-project-view">
+    <Stack gap={12} className="yg-project-view">
       <header className="yg-project-header">
         <div className="yg-project-identity">
           {project.mark && <ProjectMark project={project.mark} label="" />}
@@ -198,7 +198,7 @@ function ProjectView({
             id: "instructions",
             label: "Instructions",
             panel: project.instructions ? (
-              <Stack gap={12}>
+              <Stack>
                 <Text className="yg-project-instructions">{project.instructions}</Text>
                 {editInstructions && <div>{editInstructions}</div>}
               </Stack>
@@ -233,7 +233,7 @@ export function ProjectWorkspace({
         navigation={
           <>
             <SidebarHeader>
-              <Stack gap={8}>
+              <Stack>
                 <Heading level={4}>Projects</Heading>
                 {projects.length > 0 && (
                   <SearchField
@@ -271,7 +271,7 @@ export function ProjectWorkspace({
           </>
         }
       >
-        <Stack gap={12} className="yg-project-main">
+        <Stack className="yg-project-main">
           <div>
             <SidebarTrigger label="Projects" showLabel />
           </div>

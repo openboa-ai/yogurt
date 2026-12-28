@@ -48,7 +48,7 @@ export function CollectionBrowser({
 
   return (
     <Card className="yg-collection-browser" density="regular">
-      <Stack gap={10}>
+      <Stack gap={8}>
         <ListHeader title={title} action={<Badge>{`${shown.length} ${countLabel}`}</Badge>} />
         <FilterBar
           label={`Find a ${itemLabel.singular}`}
