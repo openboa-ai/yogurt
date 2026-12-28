@@ -2,6 +2,75 @@ const { chromium } = require("playwright-core");
 const { pathToFileURL } = require("node:url");
 const { join } = require("node:path");
 const assert = require("node:assert/strict");
+const { bundleFixture, mountFixture } = require("./lib/browser-harness.cjs");
+
+const taskRows = bundleFixture(`
+  import { createRoot } from "react-dom/client";
+  import { useState } from "react";
+  import { Yogurt, Button, TextField, InputGroup, SearchField, Select, Combobox } from "@openboa/yogurt";
+
+  const options = [{ id: "a", label: "Kai" }];
+  function Rows({ size }) {
+    const [query, setQuery] = useState("Kai");
+    return <section data-size={size}>
+      {[
+        <TextField label="Name" hiddenLabel size={size} defaultValue="지수" />,
+        <SearchField label="Find" hiddenLabel size={size} value={query} onValueChange={setQuery} />,
+        <InputGroup label="Account" leading="@" size={size} />,
+        <Select label="Role" hiddenLabel controlSize={size} options={options} />,
+        <Combobox label="Owner" hiddenLabel size={size} options={options} />
+      ].map(field => <div data-row key={field.props.label}>
+        {field}<Button size={size}>저장</Button>
+      </div>)}
+    </section>;
+  }
+  createRoot(document.getElementById("root")).render(
+    <Yogurt><Rows size="regular"/><Rows size="compact"/></Yogurt>
+  );
+`);
+
+async function checkTaskRows(page) {
+  await mountFixture(page, taskRows, {
+    tailCss:
+      "[data-row]{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:4px}",
+  });
+  for (const scale of [100, 200]) {
+    await page.evaluate((percent) => {
+      document.documentElement.style.fontSize = `${percent}%`;
+    }, scale);
+    for (const size of ["regular", "compact"]) {
+      const section = page.locator(`section[data-size="${size}"]`);
+      const rows = await section.locator("[data-row]").evaluateAll((nodes) =>
+        nodes.map((row) => {
+          const geometry = (node) => [
+            node.getBoundingClientRect().top + node.clientTop,
+            node.clientHeight,
+            node.offsetHeight,
+            getComputedStyle(node).backgroundClip,
+            getComputedStyle(node).borderTopLeftRadius,
+          ];
+          const field = row.querySelector(".yg-input, .yg-select-trigger, .yg-standalone");
+          return {
+            field: geometry(field),
+            button: geometry(row.lastElementChild),
+            editor: field.querySelector("input")?.offsetHeight,
+          };
+        }),
+      );
+      assert.equal(rows.length, 5);
+      for (const { field, button, editor } of rows) {
+        assert.deepEqual(field, button, `${size} at ${scale}%`);
+        if (editor) assert.equal(editor, button[2]);
+      }
+      const clear = section.getByRole("button", { name: "Clear find" });
+      if (scale === 100) {
+        await clear.click();
+        assert.equal(await section.getByRole("searchbox").inputValue(), "");
+      }
+    }
+  }
+}
+
 (async () => {
   const b = await chromium.launch({ channel: "chrome" });
   try {
@@ -88,10 +157,11 @@ const assert = require("node:assert/strict");
       }
       await iconSpecimen.getByRole("button", { name: "Add a view (compact)" }).press("Enter");
       await iconSpecimen.getByRole("status").filter({ hasText: "2 views" }).waitFor();
+      await checkTaskRows(page);
       await page.close();
     }
     console.log(
-      "Both button sizes, pill shape and actions verified across pointers at 320 and 1440 px.",
+      "Action and field alignment, text scaling and interaction verified across pointers at 320 and 1440 px.",
     );
   } finally {
     await b.close();

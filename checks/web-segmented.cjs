@@ -231,7 +231,7 @@ async function checkTabReversal(page) {
           (item) => getComputedStyle(item).borderRadius,
         ),
       );
-      assert.deepEqual(corners, ["4px", "2px", "2px"]);
+      assert.deepEqual(corners, ["8px", "6px", "6px"]);
       if (width === 1440) {
         await checkTabCells(page, rail);
         await checkTabReversal(page);

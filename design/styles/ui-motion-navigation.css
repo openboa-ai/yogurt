@@ -216,7 +216,7 @@
     flex: none;
     min-block-size: var(--yg-tab-pill-height);
     padding: var(--boa-space-2) var(--yg-inset-regular);
-    border-radius: var(--yg-radius-small);
+    border-radius: var(--yg-radius-control);
     white-space: nowrap;
     font: var(--yg-font-label);
   }
@@ -236,7 +236,7 @@
   }
   .yg-tabs[data-presentation="pill"] > [role="tablist"] > .yg-selection-marker {
     border: 0;
-    border-radius: var(--yg-radius-small);
+    border-radius: var(--yg-radius-control);
     background: var(--yg-control-fill);
   }
   @media (forced-colors: none) {
@@ -257,7 +257,7 @@
       .yg-tabs[data-presentation="pill"] [role="tablist"] > :is([role="tab"], .yg-selection-marker) {
         --yg-tab-inset: var(--yg-selection-face-inset);
         border-block: var(--yg-selection-face-inset) solid transparent;
-        border-radius: var(--yg-radius-small) / calc(var(--yg-radius-small) + var(--yg-selection-face-inset));
+        border-radius: var(--yg-radius-control) / calc(var(--yg-radius-control) + var(--yg-selection-face-inset));
         background-clip: padding-box;
       }
     }
@@ -265,7 +265,7 @@
        in WebKit can switch isolated cells back on after an edge passes. */
     .yg-tabs[data-presentation="pill"] .yg-selection-marker[data-moving] {
       border-radius: 0;
-      clip-path: inset(var(--yg-tab-inset, 0px) 0 round var(--yg-radius-small));
+      clip-path: inset(var(--yg-tab-inset, 0px) 0 round var(--yg-radius-control));
     }
     /* One moving fill. Keep every letter readable as it passes. */
     .yg-tabs[data-presentation="pill"] [role="tablist"] > .yg-selection-marker[data-ready] ~ [role="tab"] {

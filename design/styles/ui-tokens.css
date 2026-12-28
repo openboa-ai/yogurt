@@ -174,9 +174,9 @@
     --yg-checkbox-radius: var(--boa-radius-inset);
     --yg-otp-control-max-width: 320px;
     --yg-otp-slot-width: 36px;
-    --yg-otp-slot-height: 40px;
+    --yg-otp-slot-height: var(--boa-control-regular);
     --yg-otp-slot-gap: 8px;
-    --yg-otp-slot-radius: var(--boa-radius-panel);
+    --yg-otp-slot-radius: var(--boa-radius-control);
     --yg-tab-pill-padding: var(--boa-space-2);
     --yg-tab-pill-height: var(--boa-space-24);
     --yg-segment-track-padding: var(--boa-space-2);
@@ -203,18 +203,18 @@
     --yg-action-glyph-regular: var(--boa-control-glyph);
     --yg-button-radius: var(--boa-radius-control);
     --yg-button-pill-radius: var(--boa-radius-round);
-    --yg-button-compact-radius: var(--boa-radius-small);
-    --yg-button-inline-inset: var(--boa-space-10);
+    --yg-button-compact-radius: var(--boa-radius-control);
+    --yg-button-inline-inset: var(--boa-space-8);
     --yg-button-compact-inset: var(--boa-space-8);
-    --yg-button-face-inset: var(--boa-space-8);
-    --yg-button-compact-face-inset: var(--boa-space-6);
+    --yg-control-face-inset: var(--boa-space-8);
+    --yg-control-compact-face-inset: var(--boa-space-6);
     --yg-selection-face-inset: var(--boa-space-6);
     --yg-control-compact: var(--boa-control-compact);
     --yg-control-regular: var(--boa-control-regular);
     --yg-field-featured-radius: var(--boa-radius-control);
-    --yg-field-featured-gap: var(--boa-space-8);
-    --yg-field-featured-inset-start: var(--boa-space-12);
-    --yg-field-featured-inset-end: var(--boa-space-10);
+    --yg-field-featured-gap: var(--boa-space-4);
+    --yg-field-featured-inset-start: var(--boa-space-8);
+    --yg-field-featured-inset-end: var(--boa-space-8);
     --yg-field-featured-inset-block: var(--boa-space-4);
     --yg-task-measure: 260px;
     --yg-storage-measure: 300px;
@@ -384,16 +384,12 @@
   }
   :root[data-density="compact"], .yg-root[data-density="compact"] {
     --yg-item-height: var(--boa-space-24);
-    --yg-radius-control: var(--boa-radius-small);
-    --yg-radius-panel: var(--boa-radius-control);
-    --yg-radius-card: var(--boa-radius-control);
-    --yg-card-corner: var(--boa-radius-control);
     --yg-card-inset-compact: var(--boa-space-4);
     --yg-card-inset-regular: var(--boa-space-6);
     --yg-card-inset-spacious: var(--boa-space-8);
-    --yg-inset-regular: var(--boa-space-6);
     --yg-inset-panel: var(--boa-space-6);
     --yg-gap-inline: var(--boa-space-4);
+    --yg-list-row-gap: var(--boa-space-4);
     --yg-gap-row: var(--boa-space-4);
     --yg-gap-stack: var(--boa-space-4);
     --yg-gap-panel: var(--boa-space-6);
@@ -411,6 +407,8 @@
     --yg-card-inset-spacious: var(--boa-space-16);
     --yg-inset-panel: var(--boa-space-12);
     --yg-gap-inline: var(--boa-space-8);
+    --yg-gap-row: var(--boa-space-8);
+    --yg-list-row-gap: var(--boa-space-8);
     --yg-gap-stack: var(--boa-space-8);
     --yg-gap-panel: var(--boa-space-12);
     --yg-gap-section: var(--boa-space-16);

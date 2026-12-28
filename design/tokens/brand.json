@@ -331,16 +331,16 @@
     "64": 64
   },
   "radius": {
-    "inset": 2,
-    "small": 2,
-    "control": 3,
-    "menu": 4,
-    "panel": 4,
-    "surface": 4,
-    "card": 4,
-    "popover": 6,
-    "sheet": 6,
-    "feature": 6,
+    "inset": 4,
+    "small": 4,
+    "control": 6,
+    "menu": 8,
+    "panel": 8,
+    "surface": 8,
+    "card": 8,
+    "popover": 8,
+    "sheet": 8,
+    "feature": 8,
     "round": 999
   },
   "stroke": {

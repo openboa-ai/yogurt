@@ -406,6 +406,15 @@ test("3-density axis + 11px floor, high contrast + prefers-contrast:more in both
               (node) => node.getBoundingClientRect().width,
             ),
             inset: Number.parseFloat(getComputedStyle(r.querySelector(".yg-card")).paddingTop),
+            labelClearance: (() => {
+              const input = r.querySelector(".yg-field .yg-input");
+              const label = r.querySelector(".yg-field .yg-label");
+              return (
+                input.getBoundingClientRect().top +
+                input.clientTop -
+                label.getBoundingClientRect().bottom
+              );
+            })(),
             gaps: [
               "[data-gap-probe]",
               "[data-gap-probe] > .yg-stack",
@@ -424,12 +433,13 @@ test("3-density axis + 11px floor, high contrast + prefers-contrast:more in both
     );
     for (const key of ["compact", "default", "comfortable"]) {
       expect(densities[key].controls).toEqual([44, 32]);
+      expect(densities[key].labelClearance).toBeCloseTo(8, 1);
       expect(densities[key].widths).toEqual(densities.default.widths);
     }
     // Explicit spacing on a parent must not reach its nested layouts or field labels.
-    expect(densities.compact.gaps).toEqual([24, 4, 4, 6, 4, 10, 4]);
-    expect(densities.default.gaps).toEqual([24, 6, 6, 8, 6, 10, 4]);
-    expect(densities.comfortable.gaps).toEqual([24, 8, 8, 12, 8, 10, 4]);
+    expect(densities.compact.gaps).toEqual([24, 4, 4, 6, 4, 10, 0]);
+    expect(densities.default.gaps).toEqual([24, 6, 6, 8, 6, 10, 0]);
+    expect(densities.comfortable.gaps).toEqual([24, 8, 8, 12, 8, 10, 0]);
     expect(densities.compact.inset).toBeLessThan(densities.default.inset);
     expect(densities.default.inset).toBeLessThan(densities.comfortable.inset);
     expect(densities.compact.metaPx).toBeGreaterThanOrEqual(11);

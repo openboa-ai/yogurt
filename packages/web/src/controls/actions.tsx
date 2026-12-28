@@ -236,7 +236,7 @@ export function ButtonGroup({
     );
   }
   return (
-    <Inline role="group" aria-label={label} justify={justify} gap={6} className={className}>
+    <Inline role="group" aria-label={label} justify={justify} className={className}>
       {children}
     </Inline>
   );

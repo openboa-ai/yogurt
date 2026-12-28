@@ -220,7 +220,7 @@ export function Select({
           </SelectTrigger>
           <SelectContent
             className="yg-popup-menu yg-select-popup"
-            sideOffset={6}
+            sideOffset={0}
             align="start"
             collisionPadding={8}
           >

@@ -658,7 +658,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: var(--yg-gap-inline);
     color: var(--yg-signal-positive);
     font: var(--yg-font-action);
     opacity: clamp(0, calc(var(--yg-otp-joined) * 1.6 - .5), 1);
@@ -700,11 +700,11 @@
   .yg-action-menu-rows > button {
     display: flex;
     align-items: center;
-    gap: var(--boa-space-6);
-    inline-size: calc(100% - 10px);
+    gap: var(--yg-gap-inline);
+    inline-size: calc(100% - 2 * var(--yg-inset-layer));
     min-block-size: var(--yg-item-height);
-    margin-inline: 5px;
-    padding-inline: 10px;
+    margin-inline: var(--yg-inset-layer);
+    padding-inline: var(--yg-inset-row);
     border: 0;
     border-radius: var(--yg-radius-small);
     background: transparent;
@@ -713,8 +713,8 @@
     text-align: start;
     cursor: pointer;
   }
-  .yg-action-menu-rows > button:first-child { margin-block-start: 5px; }
-  .yg-action-menu-rows > button:last-of-type { margin-block-end: 5px; }
+  .yg-action-menu-rows > button:first-child { margin-block-start: var(--yg-inset-layer); }
+  .yg-action-menu-rows > button:last-of-type { margin-block-end: var(--yg-inset-layer); }
   .yg-action-menu-rows > button:not([aria-disabled="true"]):is(:hover, :focus-visible) {
     background: var(--yg-hover);
   }

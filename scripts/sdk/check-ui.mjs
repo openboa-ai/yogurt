@@ -391,11 +391,44 @@ for (const [k, v] of Object.entries(base.space)) {
 for (const [k, v] of Object.entries(base.radius)) {
   assert(Number.isSafeInteger(v), `radius.${k} must be an integer`);
   if (k === "round") assert.equal(v, 999, "radius.round must be 999");
-  else
-    assert(
-      [2, 3, 4, 6, 8].includes(v),
-      `radius.${k} (${v}) must be on the Flat Matte Atelier grid [2, 3, 4, 6, 8]`,
-    );
+  else assert([4, 6, 8].includes(v), `radius.${k} (${v}) must be on the corner scale [4, 6, 8]`);
+}
+// The painted selection and its track share a center, as do menu rows and their panel.
+const { radius, space } = base;
+const dimension = (key) => {
+  const [group, step] = ui.geometry[key].split(".");
+  return base[group][step];
+};
+assert.equal(radius.panel - dimension("tab-pill-padding"), radius.control);
+assert.equal(radius.menu - dimension("inset-layer"), radius.small);
+assert.equal(
+  dimension("segment-track-radius") - dimension("segment-track-padding"),
+  dimension("segment-option-radius"),
+);
+for (const role of [
+  "button-radius",
+  "button-compact-radius",
+  "field-featured-radius",
+  "otp-slot-radius",
+]) {
+  assert.equal(dimension(role), radius.control, role);
+}
+for (const density of [{}, ...Object.values(ui.densities)]) {
+  const roles = { ...ui.geometry, ...density };
+  for (const [key, value] of Object.entries(density)) {
+    assert(!key.includes("radius") && !key.includes("corner"), key);
+    if (key.startsWith("gap-") || key.startsWith("inset-")) assert(value.startsWith("space."), key);
+  }
+  const gaps = ["tight", "control", "inline", "panel", "section"].map(
+    (key) => space[roles[`gap-${key}`].split(".")[1]],
+  );
+  const [tight, control, peer, panel, section] = gaps;
+  assert(
+    tight < control && control <= peer && peer < panel && panel < section,
+    `Spacing order: ${gaps}`,
+  );
+  for (const key of ["gap-stack", "gap-row", "list-row-gap"])
+    assert.equal(roles[key], roles["gap-inline"], key);
 }
 assert.deepEqual(base.control, { compact: 32, regular: 44, glyph: 16 });
 for (const size of ["compact", "regular"]) {

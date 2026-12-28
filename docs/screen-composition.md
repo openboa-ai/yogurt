@@ -33,13 +33,23 @@ Start with `Stack`, `Inline` or `Grid` and omit `gap`. Let one surface own the i
 | Relationship | Shared role | Default |
 | --- | --- | --- |
 | Title and supporting copy | `gap-tight` | 2 px |
-| Control and its label or error | `gap-control` | 4 px |
+| Control and its label or error, when the control has no built-in clearance | `gap-control` | 4 px |
 | Peers in `Inline` or `Stack` | `gap-inline` or `gap-stack` | 6 px |
 | Panels in `Grid` | `gap-panel` | 8 px |
 | Peer sections | `gap-section` | 12 px |
 | Ordinary card content | `card-inset-regular` | 8 px |
 
 The [UI bindings](../design/tokens/ui.json) supply the defaults. An explicit gap affects only its own layout. Use the layer inset for anchored menus and the sheet inset for dialogs. Keep [control sizes](using-yogurt.md#control-sizes-and-action-shapes) independent of surrounding space. Let rows grow for wrapped labels, validation and focus.
+
+Use a 4 px layout grid with 2 px steps for close relationships. Choose spacing by what belongs together. Give the parent the gap between peers and the surface its own padding. Keep local margins for one-sided offsets. The transparent ends of single-line targets already give labels and feedback 8 px of clearance on regular fields and 6 px on compact fields. Add no extra row gap there. In compact, default and comfortable layouts, peer gaps are 4, 6 and 8 px. Panel gaps are 6, 8 and 12 px. Changing layout density leaves the control size and corner roles intact.
+
+| Shape | Radius | Where it belongs |
+| --- | --- | --- |
+| `radius-small` | 4 px | Tags, badges and menu rows inset by 4 px |
+| `radius-control` | 6 px | Regular and compact actions, fields, tab selections and segment options |
+| `radius-panel` | 8 px | Cards, menus, sheets and selection rails |
+
+For a nested selection, subtract its inset from the rail radius. A 2 px inset gives the moving selection a 6 px corner inside its 8 px rail. Keep the same curve at rest, during movement and on hover. Keep flush joins square. Reserve round shapes for identity, tracks and explicitly requested pills.
 
 Check the narrowest supported window with enlarged text. The change, its consequence and the action should be readable together. If they separate, remove duplicate padding before moving the action or hiding content.
 

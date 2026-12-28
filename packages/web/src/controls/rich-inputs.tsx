@@ -94,7 +94,7 @@ export function Combobox({
           </span>
           <ComboboxContent
             className="yg-popup-menu yg-combobox-popup"
-            sideOffset={6}
+            sideOffset={0}
             align="start"
             collisionPadding={8}
           >
