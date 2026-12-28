@@ -236,32 +236,11 @@
     background: var(--yg-selection-surface);
   }
   @media (forced-colors: none) {
-    /* Touch retains the same outer hit box as other actions. */
-    @media (pointer: coarse) {
-      .yg-tabs[data-presentation="pill"] [role="tablist"] {
-        background: transparent;
-      }
-      .yg-tabs[data-presentation="pill"] [role="tablist"]::before {
-        content: "";
-        position: absolute;
-        z-index: -2;
-        inset: var(--yg-selection-face-inset) 0;
-        border-radius: inherit;
-        background: var(--yg-surface);
-        pointer-events: none;
-      }
-      .yg-tabs[data-presentation="pill"] [role="tablist"] > :is([role="tab"], .yg-selection-marker) {
-        --yg-tab-inset: var(--yg-selection-face-inset);
-        border-block: var(--yg-selection-face-inset) solid transparent;
-        border-radius: var(--yg-radius-control) / calc(var(--yg-radius-control) + var(--yg-selection-face-inset));
-        background-clip: padding-box;
-      }
-    }
     /* Clip the corners once. Applying the radius to each composited mask
        in WebKit can switch isolated cells back on after an edge passes. */
     .yg-tabs[data-presentation="pill"] .yg-selection-marker[data-moving] {
       border-radius: 0;
-      clip-path: inset(var(--yg-tab-inset, 0px) 0 round var(--yg-radius-control));
+      clip-path: inset(0 0 round var(--yg-radius-control));
     }
     /* One moving fill. Keep every letter readable as it passes. */
     .yg-tabs[data-presentation="pill"] [role="tablist"] > .yg-selection-marker[data-ready] ~ [role="tab"] {

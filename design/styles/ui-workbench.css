@@ -200,10 +200,6 @@
   .yg-markdown > * {
     min-inline-size: 0;
   }
-  .yg-markdown[data-compact="true"] {
-    gap: var(--yg-gap-peer);
-    font: var(--yg-font-body);
-  }
   .yg-md-para {
     margin: 0;
   }

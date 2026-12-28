@@ -78,7 +78,6 @@ for (const monoKey of ["mono-xs", "mono-sm", "mono-md", "mono-lg"]) {
   );
 }
 for (const axis of [
-  '[data-density="compact"]',
   '[data-density="comfortable"]',
   '[data-contrast="high"]',
   '[data-market-convention="kr"]',
@@ -405,12 +404,7 @@ assert.equal(
   dimension("segment-track-radius") - dimension("segment-track-padding"),
   dimension("segment-option-radius"),
 );
-for (const role of [
-  "button-radius",
-  "button-compact-radius",
-  "field-featured-radius",
-  "otp-slot-radius",
-]) {
+for (const role of ["button-radius", "field-featured-radius", "otp-slot-radius"]) {
   assert.equal(dimension(role), radius.control, role);
 }
 for (const density of [{}, ...Object.values(ui.densities)]) {
@@ -431,17 +425,10 @@ for (const density of [{}, ...Object.values(ui.densities)]) {
   for (const name of ["gap-stack", "gap-inline", "gap-row", "list-row-gap"])
     assert.equal(ui.geometryAliases[name], "gap-peer", name);
 }
-assert.deepEqual(base.control, { compact: 32, regular: 44, glyph: 16 });
-for (const size of ["compact", "regular"]) {
-  const key = `control-${size}`;
-  assert.equal(ui.geometry[key], `control.${size}`);
-  const faceKey = size === "compact" ? "control-compact-face-height" : "control-face-height";
-  const face = typeof ui.geometry[faceKey] === "number" ? ui.geometry[faceKey] : dimension(faceKey);
-  const inset = (base.control[size] - face) / 2;
-  assert(inset > 0 && inset % 2 === 0, `${size} face must center on the spacing grid`);
-  assert.equal(face, size === "compact" ? 20 : 28);
-  for (const density of Object.values(ui.densities)) assert(!Object.hasOwn(density, faceKey));
-  for (const density of Object.values(ui.densities)) assert(!Object.hasOwn(density, key));
+assert.deepEqual(base.control, { regular: 28, glyph: 16 });
+assert.equal(ui.geometry["control-regular"], "control.regular");
+for (const density of Object.values(ui.densities)) {
+  assert(!Object.hasOwn(density, "control-regular"));
 }
 for (const [k, v] of Object.entries(base.control)) {
   assert(Number.isSafeInteger(v) && v % 2 === 0, `control.${k} (${v}) must be an even integer`);
@@ -800,7 +787,7 @@ for (const file of readdirSync("apps/guide", { recursive: true }).filter((name) 
 )) {
   const css = readFileSync(path.join("apps/guide", file), "utf8");
   for (const [, role] of css.matchAll(
-    /var\((--yg-(?:motion-[\w-]+|[\w-]+-surface|control-(?:regular|compact)|size-[\w-]+))\)/g,
+    /var\((--yg-(?:motion-[\w-]+|[\w-]+-surface|control-regular|size-[\w-]+))\)/g,
   )) {
     assert(guideRoles.has(role), `apps/guide/${file} references undefined ${role}`);
   }

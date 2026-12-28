@@ -11,7 +11,7 @@
     --yg-button-quiet-hover: var(--yg-state-hover);
     --yg-button-text: var(--yg-text);
     box-sizing: border-box;
-    border: 1px solid transparent;
+    border: 0;
     appearance: none;
     display: inline-flex;
     align-items: center;
@@ -46,14 +46,6 @@
       transition: background-color var(--yg-motion-press),
         scale var(--yg-motion-press);
     }
-  }
-  .yg-button[data-control-size="compact"] {
-    --yg-action-height: var(--yg-control-compact);
-    --yg-glyph: var(--yg-glyph-small);
-    padding-block: var(--boa-space-2);
-    border-radius: var(--yg-radius-control);
-    font: var(--yg-font-compact);
-    letter-spacing: var(--yg-tracking-compact);
   }
   .yg-button[data-shape="pill"] {
     border-radius: var(--yg-radius-pill);
@@ -124,14 +116,14 @@
     border-color: transparent;
     box-shadow: none;
   }
-  .yg-button[data-icon-only] {
+  .yg-button.yg-icon-button {
     flex: none;
     inline-size: var(--yg-action-height);
     block-size: var(--yg-action-height);
     padding: 0;
     border-radius: var(--yg-radius-control);
   }
-  .yg-button[data-icon-only][data-shape="pill"] {
+  .yg-button.yg-icon-button[data-shape="pill"] {
     border-radius: var(--boa-radius-round);
   }
   .yg-bottom-action {
@@ -368,13 +360,9 @@
     outline: none;
     box-shadow: none;
   }
-  :is(.yg-input, .yg-select, .yg-standalone)[class*="yg-input-size-"] {
+  :is(.yg-input, .yg-select, .yg-standalone) {
     --yg-input-height: var(--yg-control-regular);
     min-height: var(--yg-input-height);
-  }
-  :is(.yg-input, .yg-select, .yg-standalone).yg-input-size-compact {
-    --yg-input-height: var(--yg-control-compact);
-    font: var(--yg-font-compact);
   }
   .yg-input:has(.yg-icon-button) {
     padding-inline-end: var(--boa-space-2);
@@ -419,9 +407,6 @@
     letter-spacing: var(--yg-tracking-body);
     cursor: pointer;
     appearance: none;
-  }
-  :is(.yg-input, .yg-select-trigger).yg-input-size-compact {
-    padding-inline: var(--yg-inset-regular);
   }
   .yg-select-value {
     flex: 1;
@@ -474,8 +459,6 @@
       color-mix(in srgb, var(--yg-off) 65%, var(--yg-thumb))
     );
     --yg-switch-off: var(--yg-switch-rest);
-    /* Reserve the full hit area inside the row, including its trailing edge. */
-    padding-inline-end: calc((var(--yg-control-regular) - var(--yg-switch-width)) / 2);
     justify-content: space-between;
     border-radius: var(--yg-radius-control);
     transition: background-color var(--yg-motion-settle);
@@ -522,12 +505,6 @@
     box-shadow: var(--yg-optical-recess);
     isolation: isolate;
   }
-  .yg-switch [role="switch"]::before {
-    content: "";
-    position: absolute;
-    inset-block: calc((var(--yg-switch-height) - var(--yg-control-regular)) / 2);
-    inset-inline: calc((var(--yg-switch-width) - var(--yg-control-regular)) / 2);
-  }
   .yg-switch [role="switch"] > span {
     display: block;
     position: absolute;
@@ -571,24 +548,6 @@
   }
   .yg-checkbox [role="checkbox"] {
     border-radius: var(--yg-checkbox-radius);
-  }
-  .yg-checkbox [role="checkbox"]::before {
-    content: "";
-    position: absolute;
-    inset: calc((var(--yg-checkbox-size) - var(--yg-control-regular)) / 2);
-  }
-  .yg-radio [role="radio"] {
-    border-radius: 50%;
-  }
-  @media (hover: hover) {
-    .yg-checkbox:not([data-disabled]):hover [role="checkbox"]:not([data-checked], [data-indeterminate]),
-    .yg-radio label:not([data-disabled]):hover [role="radio"]:not([data-checked]) {
-      --yg-choice-rest: var(--yg-border-strong);
-    }
-  }
-  .yg-checkbox [role="checkbox"]:is([data-state="checked"], [data-state="indeterminate"], [data-checked], [data-indeterminate]),
-  .yg-radio [role="radio"]:is([data-state="checked"], [data-checked]) {
-    background: var(--yg-choice-selected);
   }
   .yg-checkbox [role="checkbox"] > span {
     display: grid;
@@ -790,10 +749,6 @@
     letter-spacing: var(--yg-tracking-label);
     cursor: pointer;
     transition: background-color var(--yg-motion-settle), color var(--yg-motion-settle);
-  }
-  .yg-toggle-group[data-control-size="compact"] .yg-toggle-item {
-    min-block-size: calc(var(--yg-control-compact) - 2 * var(--yg-inset-layer));
-    padding-inline: var(--yg-inset-regular);
   }
   .yg-toggle-item[data-state="on"] {
     background: var(--yg-selection-surface);
@@ -1237,10 +1192,6 @@
   .yg-card[data-variant="subtle"] {
     background: var(--yg-surface);
   }
-  .yg-card[data-density="compact"] {
-    padding: var(--yg-gap-peer);
-    gap: var(--yg-gap-peer);
-  }
   .yg-card[data-density="spacious"] {
     padding: var(--yg-gap-section);
     gap: var(--yg-gap-panel);
@@ -1538,8 +1489,8 @@
     gap: var(--yg-gap-peer);
     max-inline-size: 100%;
     min-inline-size: 0;
-    font: var(--yg-font-compact);
-    letter-spacing: var(--yg-tracking-compact);
+    font: var(--yg-font-label);
+    letter-spacing: var(--yg-tracking-label);
     color: var(--yg-tone-fg, var(--yg-muted));
   }
   .yg-status-label {
@@ -1620,7 +1571,7 @@
     justify-content: space-between;
     width: fit-content;
     max-width: 100%;
-    min-block-size: var(--yg-control-compact);
+    min-block-size: var(--yg-control-regular);
     background: var(--yg-inverse);
     color: var(--yg-on-inverse);
     border: 0;
@@ -1802,7 +1753,7 @@
     border-radius: var(--boa-radius-round);
     background: var(--yg-z-raised);
     color: var(--yg-text);
-    font: var(--yg-font-compact);
+    font: var(--yg-font-label);
   }
 
   /* Hover states */
@@ -1841,119 +1792,51 @@
     border: 0;
   }
 
-  /* Keep the hit box on the row grid. Clip only the paint, including on hover. */
+  /* A control and its background occupy the same box. Parents own the gaps. */
+  .yg-button,
+  .yg-toggle-group > .yg-toggle-item,
+  .yg-input:where(:not(.yg-textarea)),
+  .yg-select-trigger,
+  .yg-standalone,
+  .yg-token-input,
+  .yg-command-search,
+  :is(.yg-input, .yg-command-search) > input,
+  .yg-token-editor {
+    min-block-size: var(--yg-control-height);
+  }
+  .yg-button,
+  .yg-toggle-group > .yg-toggle-item {
+    padding-block: var(--boa-space-4);
+  }
+  .yg-input:where(:not(.yg-textarea)),
+  .yg-select-trigger,
+  .yg-standalone,
+  .yg-command-search,
+  .yg-token-input {
+    padding-block: 0;
+  }
+  .yg-token-editor { align-content: center; }
+  .yg-button.yg-icon-button {
+    inline-size: var(--yg-control-height);
+    block-size: var(--yg-control-height);
+    padding: 0;
+  }
   @media (forced-colors: none) and (prefers-contrast: no-preference) {
-    .yg-button,
-    .yg-toggle-group > .yg-toggle-item,
-    .yg-input:where(:not(.yg-textarea)),
-    .yg-select-trigger,
-    .yg-standalone,
-    .yg-token-input,
-    .yg-command-search {
-      --yg-face-inset: var(--yg-control-face-inset);
-      --yg-face-radius: var(--yg-radius-control);
-      min-block-size: var(--yg-target-height);
-      border-block: var(--yg-face-inset) solid transparent;
-      border-inline-width: 0;
-      background-clip: padding-box;
-      border-radius: var(--yg-face-radius) / calc(var(--yg-face-radius) + var(--yg-face-inset));
-    }
-    .yg-button[data-control-size="compact"],
-    .yg-toggle-group[data-control-size="compact"] > .yg-toggle-item,
-    .yg-input-size-compact {
-      --yg-face-inset: var(--yg-control-compact-face-inset);
-      --yg-face-padding: var(--boa-space-2);
-      --yg-target-height: max(var(--yg-control-compact),
-        calc(var(--yg-type-compact-line) + 2 * (var(--yg-face-inset) + var(--yg-face-padding))));
-    }
-    .yg-button { padding-block: var(--yg-face-padding); }
-
-    /* The target inset already separates a one-line editor from its label and help. */
-    :is(.yg-field, .yg-field-control-col):has(:is(.yg-input:not(.yg-textarea), .yg-select-trigger, .yg-combobox-wrap, .yg-otp, .yg-token-input)) {
-      row-gap: 0;
-    }
-    :is(.yg-field, .yg-field-control-col) > .yg-help + .yg-error {
-      margin-block-start: var(--yg-gap-tight);
-    }
-
-    /* Full-height editors and clear buttons extend into the transparent inset.
-       Keep the text line inside the painted area even when fonts grow. */
-    .yg-input:where(:not(.yg-textarea)),
-    .yg-select-trigger,
-    .yg-standalone,
-    .yg-command-search,
-    .yg-token-input {
-      --yg-field-bleed: calc(-1 * var(--yg-face-inset));
-      padding-block: 0;
-    }
-    :is(.yg-input, .yg-command-search) > :is(input, .yg-button),
-    .yg-token-editor {
-      margin-block: var(--yg-field-bleed);
-    }
-    :is(.yg-input, .yg-command-search) > input,
-    .yg-token-editor {
-      min-block-size: var(--yg-target-height);
-    }
-    .yg-token-editor {
-      padding-block: var(--yg-face-inset);
-      align-content: center;
-    }
-    .yg-input-size-compact > input { font: var(--yg-font-compact); }
-    .yg-input-size-compact > input,
-    .yg-input-size-compact { letter-spacing: var(--yg-tracking-compact); }
-    .yg-otp-slots > span {
-      border-block: var(--yg-control-face-inset) solid transparent;
-      background-clip: padding-box;
-    }
-    .yg-button[data-icon-only] {
-      inline-size: var(--yg-target-height);
-      padding: 0;
-      border-inline-width: var(--yg-face-inset);
-      border-radius: calc(var(--yg-face-radius) + var(--yg-face-inset));
-    }
-    .yg-button[data-shape="pill"] { border-radius: var(--yg-radius-pill); }
-    .yg-toggle {
-      border-block-style: solid;
-      border-block-color: transparent;
-    }
     .yg-toggle-group {
       padding-block: 0;
       background: transparent;
       box-shadow: none;
     }
-    .yg-toggle-group > .yg-toggle-item { padding-block: var(--yg-face-padding); }
-    .yg-toggle-group[data-control-size="compact"] > .yg-toggle-item {
-      font: var(--yg-font-compact);
-    }
     .yg-toggle-item:not([data-state="on"]):not(:hover) { background-color: var(--yg-state-hover); }
-    @media (pointer: coarse) {
-      .yg-calendar-day {
-        border: var(--yg-selection-face-inset) solid transparent;
-        background-clip: padding-box;
-        border-radius: calc(var(--yg-radius-control) + var(--yg-selection-face-inset));
-      }
-    }
   }
-
   @media (pointer: coarse) {
     .yg-root {
-      --yg-item-height: var(--yg-control-regular);
-      --yg-item-tight: var(--yg-control-regular);
-      --yg-size-row: var(--yg-control-regular);
-      --yg-menu-row: var(--yg-control-regular);
-      --yg-list-row-height: var(--yg-control-regular);
-      --yg-segment-option-height: var(--yg-control-regular);
-      --yg-tab-pill-height: var(--yg-control-regular);
-      --yg-slider-hit-height: var(--yg-control-regular);
+      --yg-list-row-height: var(--yg-row-roomy);
+      --yg-size-row: var(--yg-list-row-height);
+      --yg-menu-row: var(--yg-list-row-height);
       --yg-otp-slot-width: var(--boa-space-40);
     }
-    .yg-tabs [role="tab"],
-    .yg-segment > button {
-      min-inline-size: var(--yg-control-regular);
-    }
-    .yg-input textarea {
-      font: var(--yg-font-touch);
-    }
+    .yg-input textarea { font: var(--yg-font-touch); }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -2205,10 +2088,6 @@
   }
 
   /* SegmentedControl & Tabs count badge */
-  .yg-segment[data-size="compact"] > button {
-    min-block-size: var(--yg-item-tight);
-    padding-inline: var(--boa-space-8);
-  }
   .yg-segment-count {
     display: inline-flex;
     align-items: center;
@@ -2415,7 +2294,7 @@
     border-radius: var(--yg-radius-small);
     background: var(--yg-z-raised);
     color: var(--yg-text);
-    font: var(--yg-font-compact);
+    font: var(--yg-font-label);
   }
   .yg-token-chip-remove {
     display: inline-grid;

@@ -236,7 +236,7 @@
     color: var(--yg-text);
   }
   .yg-ledger-title {
-    font: var(--yg-font-compact);
+    font: var(--yg-font-label);
     font-weight: 500;
     color: var(--yg-text);
     min-inline-size: 0;
@@ -257,7 +257,7 @@
   }
   .yg-ledger-beads-unavailable {
     font-family: var(--boa-font-mono);
-    font-size: var(--yg-type-compact-size);
+    font-size: var(--yg-type-label-size);
     line-height: var(--yg-type-meta-line);
     color: var(--yg-muted);
   }
@@ -277,7 +277,7 @@
   }
   .yg-ledger-value {
     font-family: var(--boa-font-mono);
-    font-size: var(--yg-type-compact-size);
+    font-size: var(--yg-type-label-size);
     line-height: var(--yg-type-meta-line);
     font-variant-numeric: tabular-nums;
     color: var(--yg-text);
@@ -365,7 +365,7 @@
     gap: var(--yg-gap-peer);
   }
   .yg-reality-title {
-    font: var(--yg-font-compact);
+    font: var(--yg-font-label);
     font-weight: 600;
     color: var(--yg-text);
   }

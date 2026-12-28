@@ -19,12 +19,6 @@
     box-shadow: var(--yg-optical-thumb);
     transition: background-color var(--yg-motion-press);
   }
-  .yg-activity-island-trigger[data-compact] {
-    min-block-size: var(--yg-item-tight);
-    padding: 0 var(--yg-inset-regular);
-    gap: var(--yg-gap-peer);
-    font: var(--yg-font-compact);
-  }
   @media (hover: hover) {
     .yg-activity-island-trigger:hover {
       background: var(--yg-z-thumb);
@@ -59,11 +53,6 @@
     min-inline-size: min(20rem, 88vw);
     max-inline-size: min(24rem, 92vw);
     border-radius: var(--yg-radius-card);
-    padding: var(--yg-inset-regular);
-  }
-  .yg-activity-island-panel[data-compact] {
-    min-inline-size: min(17rem, 88vw);
-    border-radius: var(--yg-radius-panel);
     padding: var(--yg-inset-regular);
   }
   .yg-activity-island-panel .yg-island-content {
@@ -235,6 +224,6 @@
     }
   }
   @media (pointer: coarse) {
-    summary.yg-task-line { min-block-size: var(--yg-control-regular); align-items: center; }
+    summary.yg-task-line { min-block-size: var(--yg-row-roomy); align-items: center; }
   }
 }

@@ -348,12 +348,11 @@
     "focus": 2
   },
   "control": {
-    "compact": 32,
-    "regular": 44,
+    "regular": 28,
     "glyph": 16
   },
   "container": {
-    "compact": 360,
+    "small": 360,
     "narrow": 480,
     "medium": 720,
     "wide": 1024

@@ -9,7 +9,7 @@
   .yg-chart-sparkline {
     gap: 0;
     inline-size: 100%;
-    block-size: var(--yg-control-compact);
+    block-size: var(--boa-space-32);
   }
 
   .yg-chart-sparkline > svg {
@@ -167,7 +167,7 @@
     border-radius: var(--yg-radius-control);
     background: transparent;
     color: var(--yg-muted);
-    font: var(--yg-font-compact);
+    font: var(--yg-font-label);
     cursor: pointer;
     transition: background-color var(--yg-motion-press), color var(--yg-motion-press);
   }
@@ -273,7 +273,7 @@
   }
   .yg-metric-spark {
     inline-size: 6rem;
-    block-size: var(--yg-control-face-height);
+    block-size: var(--yg-control-regular);
     flex: none;
     stroke: var(--yg-chart-1);
   }

@@ -2591,15 +2591,9 @@
   },
   "control": {
     "$type": "dimension",
-    "compact": {
-      "$value": {
-        "value": 32,
-        "unit": "px"
-      }
-    },
     "regular": {
       "$value": {
-        "value": 44,
+        "value": 28,
         "unit": "px"
       }
     },
@@ -2612,7 +2606,7 @@
   },
   "container": {
     "$type": "dimension",
-    "compact": {
+    "small": {
       "$value": {
         "value": 360,
         "unit": "px"

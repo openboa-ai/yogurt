@@ -139,7 +139,7 @@
     flex: initial;
   }
   .yg-composer-sources .yg-file-name strong {
-    font: var(--yg-font-compact);
+    font: var(--yg-font-label);
     font-weight: 520;
   }
   .yg-composer-sources .yg-file-name small {

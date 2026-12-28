@@ -17,9 +17,11 @@
 @layer components.yg-base {
   /* Layouts and portalled controls reserve the same space, including enlarged text. */
   :root, .yg-root {
-    --yg-face-padding: var(--boa-space-4);
-    --yg-target-height: max(var(--yg-control-regular),
-      calc(var(--yg-type-action-line) + 2 * (var(--yg-control-face-inset) + var(--yg-face-padding))));
+    --yg-control-height: max(var(--yg-control-regular),
+      calc(var(--yg-type-action-line) + 2 * var(--boa-space-4)));
+  }
+  :root[data-density="comfortable"], .yg-root[data-density="comfortable"] {
+    --yg-list-row-height: var(--yg-row-roomy);
   }
   .yg-root {
     --yg-surface-edge: var(--yg-border-subtle);
@@ -258,9 +260,6 @@
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     box-shadow: none;
     min-width: 0;
-  }
-  .yg-surface[data-density="compact"] {
-    padding: var(--yg-gap-peer);
   }
   .yg-surface[data-density="default"],
   .yg-surface[data-density="regular"] {

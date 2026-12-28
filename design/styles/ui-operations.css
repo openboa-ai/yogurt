@@ -189,7 +189,7 @@
     align-items: center;
     gap: var(--yg-gap-control);
     min-inline-size: 0;
-    font: var(--yg-font-compact);
+    font: var(--yg-font-label);
   }
   .yg-work-actor > span,
   .yg-work-actor > span > * {

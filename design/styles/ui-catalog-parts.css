@@ -301,12 +301,12 @@
     display: flex;
     align-items: center;
     gap: var(--yg-gap-peer);
-    min-block-size: var(--yg-control-compact);
+    min-block-size: var(--yg-control-regular);
     padding: var(--yg-gap-peer) var(--yg-inset-regular);
     border-radius: 0;
     color: var(--yg-text);
-    font: var(--yg-font-compact);
-    letter-spacing: var(--yg-tracking-compact);
+    font: var(--yg-font-label);
+    letter-spacing: var(--yg-tracking-label);
     list-style: none;
     overflow-wrap: break-word;
   }
@@ -359,20 +359,17 @@
     .yg-trace summary > .yg-icon { transition: rotate var(--yg-motion-layer); }
     .yg-trace details[open] > div { animation: yg-reveal var(--yg-layer) var(--yg-settle); }
   }
-  .yg-input-group {
-    gap: var(--boa-space-8);
-  }
-  .yg-input-group.yg-input-size-regular {
+  .yg-input.yg-input-group {
     gap: var(--yg-gap-control);
     border-radius: var(--yg-radius-control);
     padding-block: var(--yg-inset-layer);
     padding-inline: var(--yg-inset-regular);
   }
-  .yg-input-group.yg-input-size-regular input {
+  .yg-input.yg-input-group input {
     min-height: calc(var(--yg-control-regular) - 2 * var(--yg-inset-layer));
   }
   @media (prefers-reduced-motion: no-preference) {
-    .yg-input-group.yg-input-size-regular {
+    .yg-input.yg-input-group {
       transition: background-color var(--yg-motion-settle);
     }
   }
@@ -621,7 +618,7 @@
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-card);
     background: var(--yg-group-surface);
-    --yg-date-size: max(1.75rem, var(--yg-control-compact));
+    --yg-date-size: max(1.75rem, var(--yg-list-row-height));
   }
   .yg-calendar-header {
     position: sticky;
@@ -645,11 +642,6 @@
     margin: 0;
     font: var(--yg-font-action);
     color: var(--yg-text);
-  }
-  .yg-calendar-nav {
-    min-width: var(--yg-date-size);
-    min-height: var(--yg-date-size);
-    padding: 0;
   }
   .yg-calendar table,
   .yg-calendar-grid {
@@ -720,7 +712,7 @@
   }
   @media (pointer: coarse) {
     .yg-calendar {
-      --yg-date-size: max(1.75rem, var(--yg-control-regular));
+      --yg-date-size: max(1.75rem, var(--yg-list-row-height));
     }
     .yg-calendar button:focus-visible { outline-offset: calc(-1 * var(--boa-stroke-focus)); }
     .yg-calendar button {

@@ -24,7 +24,7 @@
     overflow: hidden;
     min-inline-size: min(var(--yg-anchored-menu-min-width), 100%);
     max-inline-size: 100%;
-    min-block-size: var(--yg-control-compact);
+    min-block-size: var(--yg-control-regular);
     border: 0;
     border-radius: var(--yg-radius-control);
     padding: var(--boa-space-4) var(--yg-inset-roomy);

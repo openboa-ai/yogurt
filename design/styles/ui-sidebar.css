@@ -14,21 +14,21 @@
   .yg-sidebar-layout[data-panel="rail"] {
     --yg-sidebar-track: minmax(0, 52px);
   }
-  .yg-sidebar-layout[data-compact="false"][data-panel="hidden"] {
+  .yg-sidebar-layout[data-narrow="false"][data-panel="hidden"] {
     --yg-sidebar-track: minmax(0, 0px);
   }
   .yg-sidebar-layout[data-panel="full"],
   .yg-sidebar-layout[data-panel="rail"],
-  .yg-sidebar-layout[data-compact="false"][data-panel="hidden"] {
+  .yg-sidebar-layout[data-narrow="false"][data-panel="hidden"] {
     grid-template-areas: "panel main";
     grid-template-columns: var(--yg-sidebar-track) minmax(0, 1fr);
   }
   .yg-sidebar-layout[data-edge="end"]:is([data-panel="full"], [data-panel="rail"]),
-  .yg-sidebar-layout[data-edge="end"][data-compact="false"][data-panel="hidden"] {
+  .yg-sidebar-layout[data-edge="end"][data-narrow="false"][data-panel="hidden"] {
     grid-template-areas: "main panel";
     grid-template-columns: minmax(0, 1fr) var(--yg-sidebar-track);
   }
-  .yg-sidebar-layout[data-compact="false"][data-panel="hidden"] > .yg-sidebar-panel {
+  .yg-sidebar-layout[data-narrow="false"][data-panel="hidden"] > .yg-sidebar-panel {
     overflow: clip;
     padding-inline: 0;
     border-width: 0;
@@ -156,7 +156,7 @@
     gap: var(--yg-gap-peer);
     min-inline-size: 0;
     inline-size: 100%;
-    min-block-size: var(--yg-control-compact);
+    min-block-size: var(--yg-control-regular);
     padding: var(--yg-inset-layer) var(--yg-inset-regular);
     border: 0;
     border-radius: var(--yg-radius-control);
@@ -230,9 +230,9 @@
   .yg-sidebar-links { display: grid; min-block-size: 0; overflow: hidden; }
   .yg-sidebar-layout[data-panel="rail"] .yg-sidebar-item {
     justify-content: center;
-    inline-size: var(--yg-control-compact);
-    block-size: var(--yg-control-compact);
-    min-block-size: var(--yg-control-compact);
+    inline-size: var(--yg-control-regular);
+    block-size: var(--yg-control-regular);
+    min-block-size: var(--yg-control-regular);
     padding: 0;
     border-radius: var(--yg-radius-control);
   }
@@ -256,7 +256,7 @@
     inset-inline: 0;
     /* A narrow desktop rail can open a wider drawer when its actions need it.
        Leave one target of the backdrop reachable at the opposite edge. */
-    --yg-drawer-available: calc(100% - var(--yg-target-height));
+    --yg-drawer-available: calc(100% - var(--yg-control-height));
     inline-size: fit-content;
     min-inline-size: min(var(--yg-sidebar-width), var(--yg-drawer-available));
     max-inline-size: var(--yg-drawer-available);
@@ -281,12 +281,12 @@
   .yg-sidebar-drawer > .yg-sidebar-header:first-of-type {
     display: grid;
     align-items: center;
-    min-block-size: var(--yg-target-height);
+    min-block-size: var(--yg-control-height);
     /* Reserve the close action outside the header's own content padding. */
-    margin-inline-end: calc(var(--yg-target-height) + var(--yg-gap-control));
+    margin-inline-end: calc(var(--yg-control-height) + var(--yg-gap-control));
   }
   .yg-sidebar-drawer:not(:has(> .yg-sidebar-header)) {
-    padding-block-start: calc(var(--yg-target-height) + 2 * var(--yg-inset-regular));
+    padding-block-start: calc(var(--yg-control-height) + 2 * var(--yg-inset-regular));
   }
   @media (pointer: coarse) {
     .yg-sidebar-item { min-block-size: var(--yg-control-regular); }
@@ -336,10 +336,10 @@
     .yg-sidebar-chevron {
       transition: rotate var(--yg-motion-expand);
     }
-    .yg-sidebar-layout[data-compact="false"][data-edge] {
+    .yg-sidebar-layout[data-narrow="false"][data-edge] {
       transition: grid-template-columns var(--yg-motion-expand), gap var(--yg-motion-expand);
     }
-    .yg-sidebar-layout[data-compact="false"] > .yg-sidebar-panel {
+    .yg-sidebar-layout[data-narrow="false"] > .yg-sidebar-panel {
       overflow: clip;
       transition: opacity var(--yg-motion-settle), padding var(--yg-motion-expand);
     }

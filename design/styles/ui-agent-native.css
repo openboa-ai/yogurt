@@ -229,7 +229,7 @@
     overflow-wrap: break-word;
   }
   .yg-tool-step-title {
-    font: var(--yg-font-compact);
+    font: var(--yg-font-label);
     font-weight: 560;
     overflow-wrap: break-word;
   }
@@ -307,7 +307,7 @@
     border-radius: var(--yg-radius-control);
     background: var(--yg-z-recessed);
     color: var(--yg-text);
-    font: var(--yg-font-compact);
+    font: var(--yg-font-label);
     cursor: pointer;
   }
   @media (hover: hover) {
@@ -385,7 +385,7 @@
     border-radius: var(--yg-radius-panel);
     background: var(--yg-z-raised);
     color: var(--yg-text);
-    font: var(--yg-font-compact);
+    font: var(--yg-font-label);
   }
   .yg-context-scope-chip[data-stale="true"] {
     background: var(--yg-warning-soft);
