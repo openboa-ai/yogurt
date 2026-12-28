@@ -1,4 +1,5 @@
 const assert = require("node:assert/strict");
+const { buildSync } = require("esbuild");
 const { launchBrowser, startSiteServer } = require("./lib/browser-harness.cjs");
 
 // Record the visible glyphs, including any mistakenly swept siblings. Start
@@ -75,6 +76,56 @@ async function selectRow(row, reduced) {
   assert.deepEqual(sample, { before: false, current: true, moved: !reduced, elsewhere: false });
 }
 
+// The short readout finishes in the gap between the two distant glyphs.
+// A later frame must still mask the second glyph, then release the registry.
+async function concurrentInk(browser) {
+  const page = await browser.newPage();
+  try {
+    const { outputFiles } = buildSync({
+      entryPoints: ["packages/web/src/foundation/bayer-shutter.ts"],
+      bundle: true,
+      format: "iife",
+      globalName: "shutter",
+      write: false,
+    });
+    await page.setContent(`<style>div {position:relative;font:20px monospace} canvas{position:absolute;inset:0;width:100%;height:100%}</style>
+      <div>1 &nbsp;&nbsp;&nbsp;&nbsp; 2<canvas></canvas></div><div>3<canvas></canvas></div>`);
+    await page.addScriptTag({ content: outputFiles[0].text });
+    await page.clock.install({ time: 0 });
+    await page.clock.pauseAt(1000);
+    await page.evaluate(() => {
+      const frames = [];
+      window.observedInk = frames;
+      for (const contentEl of document.querySelectorAll("div")) {
+        window.shutter.runCanvasSweep(
+          contentEl.querySelector("canvas"),
+          "optical",
+          () => undefined,
+          {
+            contentEl,
+          },
+        );
+      }
+      requestAnimationFrame(function sample() {
+        frames.push(
+          [...(CSS.highlights.get("yg-incoming") ?? [])]
+            .map((r) => r.toString())
+            .sort()
+            .join(""),
+        );
+        if (frames.length < 40) requestAnimationFrame(sample);
+      });
+    });
+    await page.clock.runFor(700);
+    const frames = await page.evaluate(() => window.observedInk);
+    assert(frames.includes("13"), "both sweeps start together");
+    assert(frames.includes("2"), "the second glyph is masked after its sibling sweep ends");
+    assert.equal(await page.evaluate(() => CSS.highlights.has("yg-incoming")), false);
+  } finally {
+    await page.close();
+  }
+}
+
 async function exercise(browser, origin, reduced) {
   const page = await browser.newPage({
     viewport: { width: reduced ? 390 : 1280, height: 860 },
@@ -102,6 +153,7 @@ async function exercise(browser, origin, reduced) {
   const site = await startSiteServer();
   const browser = await launchBrowser({ engine: process.argv[2] });
   try {
+    await concurrentInk(browser);
     for (const reduced of [false, true]) await exercise(browser, site.origin, reduced);
     console.log(
       "Metric positions and only the selected agent or project source respond to updates.",

@@ -114,7 +114,7 @@ export function Catalog({
           }
         />
         <main id="yg-inspect" tabIndex={-1}>
-          <CausalShutter triggerKey={id}>
+          <CausalShutter className="catalog-detail-shutter" triggerKey={id}>
             {!entry ? (
               <PageHeader
                 title="Component not found"

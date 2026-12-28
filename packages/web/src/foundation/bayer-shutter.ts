@@ -340,6 +340,16 @@ function* visibleSlots(
   }
 }
 
+// A sibling can clear the registry in a gap between this sweep's glyphs.
+// Join the live highlight on each beat so later ranges remain visible to CSS.
+function incomingInk() {
+  const current = CSS.highlights.get(INCOMING_INK);
+  if (current) return current;
+  const highlight = new Highlight();
+  CSS.highlights.set(INCOMING_INK, highlight);
+  return highlight;
+}
+
 function stageInk(
   content: HTMLElement,
   bounds: DOMRect,
@@ -359,8 +369,6 @@ function stageInk(
   if (!slots.length) return;
   const left = Math.min(...slots.map((s) => s.x));
   const span = Math.max(1, Math.max(...slots.map((s) => s.x)) - left);
-  const highlight = CSS.highlights.get(INCOMING_INK) ?? new Highlight();
-  CSS.highlights.set(INCOMING_INK, highlight);
   // Sample only at the start. A skipped frame jumps to the same slot phase.
   const keys = slots
     .map((slot, index) => {
@@ -379,18 +387,20 @@ function stageInk(
   for (const key of keys) key.lock -= delay;
 
   function release(step: number) {
+    const highlight = CSS.highlights.get(INCOMING_INK);
     while (keys.length && (keys.at(-1)?.lock ?? 0) <= step) {
       const key = keys.pop();
-      if (key) highlight.delete(key.range);
+      if (key) highlight?.delete(key.range);
     }
-    if (!keys.length && !highlight.size && CSS.highlights.get(INCOMING_INK) === highlight)
-      CSS.highlights.delete(INCOMING_INK);
+    if (!keys.length && highlight?.size === 0) CSS.highlights.delete(INCOMING_INK);
   }
   function paint(ctx: CanvasRenderingContext2D, step: number) {
     release(step);
+    let highlight: Highlight | undefined;
     for (const key of keys) {
       const turns = key.lock - step;
       if (turns > beats) continue;
+      highlight ??= incomingInk();
       if (!highlight.has(key.range)) highlight.add(key.range);
       const index = (key.seed + Math.ceil(turns / 2)) % OPTICAL_SWEEP_GLYPHS.length;
       const scale = Math.min(key.width / 7.5, key.height / 11);
