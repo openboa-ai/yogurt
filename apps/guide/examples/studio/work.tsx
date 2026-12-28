@@ -71,7 +71,7 @@ ${confirmed.map(({ id, time }) => ` ${id}  ${brief.date}T${time}Z  verified`).jo
 function BriefRegister({ state }: { state: GateState }) {
   return (
     <div className="studio-register">
-      <Y.Inline align="center" justify="between" gap={6}>
+      <Y.Inline justify="between">
         <Y.Text variant="help">Research register</Y.Text>
         <Y.Text variant="meta" mono>
           24 Nov · 08:15Z · rev {brief.revision}
@@ -142,8 +142,8 @@ export function KaiGateCard({
       {overview ? (
         <BriefRegister state={gateState} />
       ) : (
-        <Y.Inline className="studio-split" align="center">
-          <Y.Inline align="center">
+        <Y.Inline className="studio-split">
+          <Y.Inline>
             <Y.Heading level={4}>Source verification gate</Y.Heading>
             <Y.CausalShutter triggerKey={badgeLabel}>
               <Y.Badge tone={gateState === "approved" ? "success" : "warning"}>
@@ -176,7 +176,7 @@ export function KaiGateCard({
           </Y.Text>
         </Y.Stack>
       </Y.CausalShutter>
-      <Y.Inline justify="between" align="center" className="studio-gate-actions">
+      <Y.Inline justify="between" className="studio-gate-actions">
         <Y.Button emphasis="quiet" onClick={(event) => onInspectBrief(event.currentTarget)}>
           Inspect brief <Y.Icon name="arrow" />
         </Y.Button>
@@ -233,7 +233,7 @@ function BriefEvidence({ decision, onDecision, files, onOpenFile }: WorkDetailPr
         onInspectBrief={() => setInspect(true)}
       />
       <Y.Stack>
-        <Y.Inline align="center" justify="between">
+        <Y.Inline justify="between">
           <Y.Heading level={4}>Brief evidence</Y.Heading>
           <Y.SegmentedControl
             label="Brief evidence"
@@ -295,8 +295,8 @@ function ObservationReview({
   const gateState: GateState = decision?.state ?? "pending";
   return (
     <Y.Stack className="studio-panel" gap={12}>
-      <Y.Stack gap={6}>
-        <Y.Inline className="studio-split" align="center">
+      <Y.Stack>
+        <Y.Inline className="studio-split">
           <Y.CausalShutter mode="optical" triggerKey={review}>
             <Y.Heading level={4}>
               <span aria-live="polite" aria-atomic="true">
@@ -325,7 +325,7 @@ function ObservationReview({
           <div className="studio-register">
             <StationReadings state={gateState} />
           </div>
-          <Y.Inline className="studio-split" align="center">
+          <Y.Inline className="studio-split">
             <Y.Button emphasis="quiet" onClick={() => onOpenFile(log.id)}>
               Open {log.name} <Y.Icon name="arrow" />
             </Y.Button>
@@ -364,7 +364,7 @@ function ReleaseNotes({ item, draft, setDraft, savedDraft, setSavedDraft }: Work
         }}
       />
       {hasSavedChange && (
-        <Y.Inline className="studio-split" align="center">
+        <Y.Inline className="studio-split">
           <Y.Status tone="success">
             Saved locally in this sample. Noa’s original draft stays in the log.
           </Y.Status>
@@ -395,7 +395,7 @@ function WorkSource({ item, decision, files, onOpenFile }: WorkDetailProps) {
   }[state];
   return (
     <Y.Stack className="studio-panel" gap={12}>
-      <Y.Inline className="studio-split" align="center">
+      <Y.Inline className="studio-split">
         <Y.Heading level={4}>{register ? "Research register" : "Morning brief"}</Y.Heading>
         <Y.Text variant="meta" mono>
           24 Nov · rev {brief.revision}
@@ -415,9 +415,9 @@ function WorkSource({ item, decision, files, onOpenFile }: WorkDetailProps) {
           </Y.CausalShutter>
         </Y.Stack>
       )}
-      <Y.Inline className="studio-split" align="center">
+      <Y.Inline className="studio-split">
         {owner && (
-          <Y.Inline align="center" gap={6}>
+          <Y.Inline>
             <Y.AgentAvatar agent={owner.art} size={24} label="" />
             <Y.Text variant="help">{owner.name}</Y.Text>
           </Y.Inline>
@@ -441,11 +441,11 @@ export function WorkDetail(props: WorkDetailProps) {
   const { item } = props;
   return (
     <Y.Stack gap={12}>
-      <Y.Inline className="studio-split" align="center">
+      <Y.Inline className="studio-split">
         <Y.Heading level={3} className="studio-heading">
           {item.topic}
         </Y.Heading>
-        <Y.Inline gap={8} align="center">
+        <Y.Inline gap={8}>
           <Y.Text variant="help">{item.role}</Y.Text>
           {item.run && (
             <Y.Text variant="meta" mono>

@@ -57,7 +57,7 @@ function Delivery() {
   const points = period === "week" ? week : month;
   return (
     <Stack gap={8} className="template-delivery">
-      <Inline align="center" justify="between">
+      <Inline justify="between">
         <CausalShutter triggerKey={period}>
           <Heading level={3}>
             {points.reduce((sum, point) => sum + point.value, 0)} tasks completed

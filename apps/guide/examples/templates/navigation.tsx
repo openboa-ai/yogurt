@@ -290,7 +290,7 @@ function ReleaseDocument({ detail }: { detail: Destination }) {
           )}
         </CausalShutter>
       </div>
-      <Stack gap={6}>
+      <Stack>
         <Heading level={4}>Review history</Heading>
         <WorkEvent
           variant="log"

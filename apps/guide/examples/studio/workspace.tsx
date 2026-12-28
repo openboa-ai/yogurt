@@ -198,7 +198,7 @@ function WorkOverview({
             overview
           />
           <div className="studio-brief-owner">
-            <Y.Inline align="center" gap={6}>
+            <Y.Inline>
               <Y.AgentAvatar
                 agent="arch-sage"
                 size={26}
@@ -867,8 +867,8 @@ function StudioWorkspaceSession({
         navigation={
           <>
             <Y.SidebarHeader>
-              <Y.Inline justify="between" align="center" className="studio-brand-bar">
-                <Y.Inline align="center" wrap={false}>
+              <Y.Inline justify="between" className="studio-brand-bar">
+                <Y.Inline wrap={false}>
                   <Y.ProjectMark project="sourdough" size={26} label="" />
                   <Y.Text className="studio-brand-title">
                     <Y.CausalShutter triggerKey={server}>
@@ -926,7 +926,7 @@ function StudioWorkspaceSession({
               </Y.SidebarGroup>
             </Y.SidebarContent>
             <Y.SidebarFooter>
-              <Y.Inline justify="between" align="center" className="studio-rail-footer">
+              <Y.Inline justify="between" className="studio-rail-footer">
                 <Y.Text className="studio-rail-user">{displayName}</Y.Text>
                 <Y.Text variant="meta">Sample</Y.Text>
               </Y.Inline>
@@ -936,7 +936,7 @@ function StudioWorkspaceSession({
       >
         <div className="studio-main" ref={main} tabIndex={-1}>
           <header className="studio-toolbar">
-            <Y.Inline className="studio-toolbar-lead" gap={6}>
+            <Y.Inline className="studio-toolbar-lead">
               <span className="studio-sidebar-toggle-slot">
                 <Y.SidebarTrigger label="Browse workspace" />
               </span>
@@ -946,7 +946,7 @@ function StudioWorkspaceSession({
                 state={gazeFor(selected)}
                 pageKey={pageKey}
               />
-              <Y.Inline className="studio-workspace-menu" gap={6}>
+              <Y.Inline className="studio-workspace-menu">
                 {view !== "overview" && (
                   <>
                     <Y.FleetStrip

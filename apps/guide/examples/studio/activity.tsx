@@ -51,7 +51,7 @@ function CompanyLog({
 
   return (
     <section className="studio-company-log" aria-label="Company log">
-      <Y.Inline justify="between" align="center" className="studio-playback">
+      <Y.Inline justify="between" className="studio-playback">
         <Y.Heading level={4}>Company log</Y.Heading>
         {controls}
       </Y.Inline>
@@ -119,7 +119,7 @@ function CompanyLog({
           }}
         >
           <Y.Stack gap={8}>
-            <Y.Inline align="center">
+            <Y.Inline>
               <Y.AgentAvatar seed={record.actor.id} size={36} label="" />
               <Y.Text>
                 {record.actor.name} · {record.actor.role}
@@ -158,7 +158,7 @@ function MemberWork({
       }}
     >
       <Y.Stack gap={12}>
-        <Y.Inline align="center" gap={8}>
+        <Y.Inline gap={8}>
           <Y.AgentAvatar
             seed={person.id}
             prop={person.prop}
@@ -255,9 +255,9 @@ export function CompanyActivity({
   return (
     <>
       <div className="studio-company" data-playing={playing}>
-        <Y.Inline justify="between" align="center">
+        <Y.Inline justify="between">
           <Y.Heading level={3}>{nodes.length} agents</Y.Heading>
-          <Y.Inline gap={8} align="center">
+          <Y.Inline gap={8}>
             <Y.Text variant="help">{active} working</Y.Text>
             <Y.Text variant="help">{edges.filter((edge) => edge.active).length} transfers</Y.Text>
           </Y.Inline>
@@ -289,8 +289,8 @@ export function CompanyActivity({
         frame={frame}
         assignments={assignments}
         controls={
-          <Y.Inline align="center" gap={8}>
-            <Y.Inline align="center" gap={6}>
+          <Y.Inline gap={8}>
+            <Y.Inline>
               <Y.Text variant="help">Sample replay</Y.Text>
               <Y.Button emphasis="soft" onClick={() => setPlaying((value) => !value)}>
                 {playing ? "Pause" : "Play"}

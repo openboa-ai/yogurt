@@ -116,8 +116,8 @@ function KineticGlyphExample() {
   const [locked, setLocked] = useState(false);
   return (
     <Y.Stack gap={12}>
-      <Y.Inline justify="between" align="center" gap={8}>
-        <Y.Inline align="center">
+      <Y.Inline justify="between" gap={8}>
+        <Y.Inline>
           <Y.KineticGlyph
             variant={selected}
             active={locked}
@@ -160,7 +160,7 @@ function CausalShutterExample() {
   const [commits, setCommits] = useState(0);
   return (
     <Y.Stack gap={8}>
-      <Y.Stack gap={6}>
+      <Y.Stack>
         <HoldButton
           variant="bayer"
           tone="brand"
@@ -173,7 +173,7 @@ function CausalShutterExample() {
             setCommits((prev) => prev + 1);
           }}
         />
-        <Y.Inline justify="between" align="center">
+        <Y.Inline justify="between">
           <Y.Text variant="meta">causal 4×4 bayer fill on press · * folds to = on receipt</Y.Text>
           <Y.CausalShutter mode="optical" triggerKey={commits}>
             <Y.Text variant="meta">REV #{48 + commits}</Y.Text>
@@ -182,7 +182,7 @@ function CausalShutterExample() {
       </Y.Stack>
       <Y.Divider />
       <Y.CausalShutter mode="optical" triggerKey={opticalKey}>
-        <Y.Inline justify="between" align="center" gap={8}>
+        <Y.Inline justify="between" gap={8}>
           <Y.Text variant="help">A diagonal sweep reveals the next record.</Y.Text>
           <Y.Button emphasis="soft" onClick={() => setOpticalKey((prev) => prev + 1)}>
             Optical sweep
@@ -190,7 +190,7 @@ function CausalShutterExample() {
         </Y.Inline>
       </Y.CausalShutter>
       <Y.CausalShutter mode="dither" triggerKey={ditherKey}>
-        <Y.Inline justify="between" align="center" gap={8}>
+        <Y.Inline justify="between" gap={8}>
           <Y.Text variant="help">A fine halftone reveals the next surface.</Y.Text>
           <Y.Button emphasis="soft" onClick={() => setDitherKey((prev) => prev + 1)}>
             Bayer wipe
@@ -205,7 +205,7 @@ function BinaryGateExample() {
   const [guard, setGuard] = useState(true);
   const [verify, setVerify] = useState(false);
   return (
-    <Y.Inline gap={12} align="center">
+    <Y.Inline gap={12}>
       <Y.BinaryGate label="Guard" checked={guard} onCheckedChange={setGuard} />
       <Y.BinaryGate label="Verify" checked={verify} onCheckedChange={setVerify} />
       <Y.BinaryGate label="Locked" checked={false} onCheckedChange={() => undefined} disabled />
@@ -410,7 +410,7 @@ export function AtelierSheetShowcase() {
           <span>ONE PRIMARY {BRAND_ORANGE}</span>
         </header>
         <Y.Stack gap={12}>
-          <Y.Inline align="center">
+          <Y.Inline>
             <Y.Button emphasis="filled" tone="brand">
               Commit ceiling
             </Y.Button>
@@ -433,7 +433,7 @@ export function AtelierSheetShowcase() {
           <span>[ 0 | 1 ] · 4PX SIGNAL</span>
         </header>
         <Y.Stack gap={12}>
-          <Y.Inline gap={12} align="center">
+          <Y.Inline gap={12}>
             <Y.BinaryGate label="Guard" checked={guard} onCheckedChange={setGuard} />
             <Y.BinaryGate label="Verify" checked={verify} onCheckedChange={setVerify} />
             <Y.BinaryGate

@@ -17,7 +17,7 @@ function FileContext({
   return (
     <Y.Stack className="studio-panel" gap={12}>
       <Y.CausalShutter triggerKey={`${file.kind} ${file.size}`}>
-        <Y.Inline justify="between" align="center">
+        <Y.Inline justify="between">
           <Y.Text variant="help">{file.kind}</Y.Text>
           <Y.Text variant="meta" mono>
             {file.size}
@@ -34,8 +34,8 @@ function FileContext({
           </Y.Text>
         </Y.Stack>
       </Y.CausalShutter>
-      <Y.Inline justify="between" align="center">
-        <Y.Inline gap={6} align="center">
+      <Y.Inline justify="between">
+        <Y.Inline>
           {owner && <Y.AgentAvatar agent={owner.art} color={owner.color} size={24} label="" />}
           <Y.CausalShutter triggerKey={file.owner}>
             <Y.Text>{file.owner}</Y.Text>
@@ -120,8 +120,8 @@ export function Library({
   return (
     <div className="studio-split-pane">
       <Y.Stack gap={8}>
-        <Y.Inline className="studio-split" align="center">
-          <Y.Inline align="center">
+        <Y.Inline className="studio-split">
+          <Y.Inline>
             <Y.SearchField
               label="Find files"
               placeholder="Find files"
@@ -159,7 +159,7 @@ export function Library({
             </Y.Button>
           </Y.ButtonGroup>
         </Y.Inline>
-        <Y.Inline className="studio-split" align="center">
+        <Y.Inline className="studio-split">
           <Y.SegmentedControl
             label="File type"
             value={kind}
@@ -174,7 +174,7 @@ export function Library({
           />
         </Y.Inline>
         {folders.map((name) => (
-          <Y.Inline key={name} align="center">
+          <Y.Inline key={name}>
             <Y.Icon name="folder" />
             <Y.Text>{name}</Y.Text>
             <Y.Text variant="help">Empty</Y.Text>
@@ -355,13 +355,13 @@ function CustomerList({
 function Invoice({ paid, onPay }: { paid: boolean; onPay: () => void }) {
   return (
     <Y.Stack>
-      <Y.Inline align="center" justify="between">
+      <Y.Inline justify="between">
         <Y.Text variant="label">November invoice</Y.Text>
         <Y.Text mono tabular>
           $240.00
         </Y.Text>
       </Y.Inline>
-      <Y.Inline align="center" justify="between">
+      <Y.Inline justify="between">
         <Y.CausalShutter mode="dither" triggerKey={Number(paid)}>
           {paid ? (
             <Y.Status tone="success">Marked paid in this sample.</Y.Status>
@@ -440,7 +440,7 @@ export function Customers() {
   }
   return (
     <Y.Stack gap={12}>
-      <Y.Inline justify="between" align="center">
+      <Y.Inline justify="between">
         <Y.SegmentedControl
           label="Customer register views"
           options={options("Customers", "Payments", "Suggestions", "Connectors")}
@@ -455,7 +455,7 @@ export function Customers() {
         {tab === "Customers" && (
           <div className="studio-split-pane">
             <Y.Stack gap={8}>
-              <Y.Inline className="studio-split" align="center">
+              <Y.Inline className="studio-split">
                 <Y.SearchField
                   label="Filter customers"
                   hiddenLabel
@@ -486,7 +486,7 @@ export function Customers() {
             </Y.Stack>
             {current && (
               <Y.Stack className="studio-panel" gap={12}>
-                <Y.Inline justify="between" align="center">
+                <Y.Inline justify="between">
                   <Y.Status tone={current.status === "Trial" ? "neutral" : "success"}>
                     {current.status}
                   </Y.Status>
@@ -501,7 +501,7 @@ export function Customers() {
                     <Y.Heading level={3} className="studio-heading">
                       {current.name}
                     </Y.Heading>
-                    <Y.Inline align="center" justify="between">
+                    <Y.Inline justify="between">
                       <Y.Text>{current.email}</Y.Text>
                       <Y.CopyButton presentation="quiet" label="Copy email" value={current.email} />
                     </Y.Inline>

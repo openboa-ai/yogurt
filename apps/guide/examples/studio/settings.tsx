@@ -88,7 +88,7 @@ function AccessSummary({ items }: { items: CatalogItem[] }) {
       <Y.CausalShutter triggerKey={items.map((item) => item.id).join(" ")}>
         <Y.Stack aria-live="polite" aria-atomic="true">
           {items.map((item) => (
-            <Y.Inline key={item.id} gap={6} align="center" wrap={false}>
+            <Y.Inline key={item.id} wrap={false}>
               <Y.KineticGlyph variant="plus" size={12} />
               <Y.Text>{item.title}</Y.Text>
             </Y.Inline>
@@ -119,7 +119,7 @@ export function Connections({ providers = false }: { providers?: boolean }) {
   const find = providers ? "Find a provider" : "Find extensions";
   return (
     <Y.Stack gap={12}>
-      <Y.Inline align="center" className="studio-split">
+      <Y.Inline className="studio-split">
         <Y.Heading className="studio-heading" level={3}>
           {providers ? "Model access" : "Workspace extensions"}
         </Y.Heading>
@@ -136,7 +136,7 @@ export function Connections({ providers = false }: { providers?: boolean }) {
       </Y.Inline>
       <div className="studio-split-pane">
         <Y.Stack gap={8}>
-          <Y.Inline align="center" className="studio-split">
+          <Y.Inline className="studio-split">
             {!providers && (
               <Y.SegmentedControl
                 label="Catalog type"
@@ -445,7 +445,7 @@ export function Settings({
         </Y.CausalShutter>
         <Y.Card
           action={
-            <Y.Inline className="studio-split" align="center">
+            <Y.Inline className="studio-split">
               <Y.CausalShutter triggerKey={feedback}>
                 <Y.Text variant="help" aria-live="polite" aria-atomic="true">
                   {feedback}
@@ -525,10 +525,10 @@ export function Settings({
           </Y.CausalShutter>
         </Y.Card>
         {dirty && (
-          <Y.Stack gap={6} className="studio-detail">
+          <Y.Stack className="studio-detail">
             <Y.Heading level={4}>Changes in this session</Y.Heading>
             {changed.map((change) => (
-              <Y.Inline key={change.key} className="studio-split" align="center">
+              <Y.Inline key={change.key} className="studio-split">
                 <Y.Text variant="help">{change.key}</Y.Text>
                 <Y.Text variant="help">
                   {change.from} → {change.to}
@@ -583,7 +583,7 @@ export function Help() {
             },
           ]}
         />
-        <Y.Stack gap={6}>
+        <Y.Stack>
           <Y.Heading level={4}>Keyboard shortcuts</Y.Heading>
           <Y.List label="Keyboard shortcuts">
             <Y.ListRow

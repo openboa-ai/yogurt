@@ -141,7 +141,7 @@ function DirectionExample() {
         }}
       />
       {stale ? (
-        <Stack gap={6}>
+        <Stack>
           <Text variant="meta">Current rule · Revision {source.revision}</Text>
           <Text>{source.value}</Text>
           <Inline>
@@ -151,7 +151,7 @@ function DirectionExample() {
           </Inline>
         </Stack>
       ) : (
-        <Inline gap={8} align="center" justify="between">
+        <Inline gap={8} justify="between">
           <CausalShutter triggerKey={status}>{status && <Status>{status}</Status>}</CausalShutter>
           <Button
             emphasis="quiet"

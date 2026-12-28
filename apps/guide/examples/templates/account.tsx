@@ -123,7 +123,7 @@ function SampleRelease() {
   return (
     <Surface className="template-account-art">
       <Stack gap={8} className="template-account-release">
-        <Inline align="center" justify="between">
+        <Inline justify="between">
           <Text variant="label">Workspace 2.4</Text>
           <Text variant="meta" mono>
             Sample · rev 1

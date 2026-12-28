@@ -150,7 +150,7 @@ export function Tasks({
           <Y.Stack gap={12} className="studio-panel">
             <Y.CausalShutter triggerKey={`${task.agent} ${task.source}`}>
               <Y.Inline className="studio-split">
-                <Y.Inline gap={6}>
+                <Y.Inline>
                   {face(task.agent, 24, agents, true)}
                   <Y.Text variant="label">{task.agent}</Y.Text>
                 </Y.Inline>
@@ -695,7 +695,7 @@ export function Schedule({
                 {next ? `${next.time} UTC` : "No active routines"}
               </Y.Heading>
               {next && (
-                <Y.Inline gap={6}>
+                <Y.Inline>
                   {face(next.agent, 24, agents, true)}
                   <Y.Text variant="label">{next.agent}</Y.Text>
                   <Y.Text>{next.title}</Y.Text>

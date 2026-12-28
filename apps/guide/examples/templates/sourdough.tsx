@@ -341,7 +341,7 @@ export function SourdoughPreview() {
           }}
         >
           <Stack gap={12}>
-            <Inline align="center">
+            <Inline>
               <AgentAvatar
                 agent={observation.art}
                 size={28}
