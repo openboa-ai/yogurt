@@ -125,8 +125,8 @@ test("a token edit reaches the React stylesheet and checking never overwrites a 
     copyFileSync(join(kit, path), join(root, path));
   }
   const ui = json(sources.roles);
-  const gap = dimension(json(sources.primitives), ui.geometry, "gap-stack") + 3;
-  ui.geometry["gap-stack"] = gap;
+  const gap = dimension(json(sources.primitives), ui.geometry, "gap-peer") + 3;
+  ui.geometry["gap-peer"] = gap;
   ui.motionCell.control += 1;
   writeFileSync(join(root, sources.roles), JSON.stringify(ui));
   const css = join(root, "design/styles/ui-tokens.css");
@@ -134,7 +134,9 @@ test("a token edit reaches the React stylesheet and checking never overwrites a 
   assert.throws(() => generateTokens({ root, check: true }), /Stale output: .*ui-tokens\.css/);
   assert.equal(read(css), before);
   generateTokens({ root });
-  assert(read(css).includes(`--yg-gap-stack: ${gap}px;`));
+  assert(read(css).includes(`--yg-gap-peer: ${gap}px;`));
+  for (const role of ["gap-stack", "gap-inline", "gap-row", "list-row-gap"])
+    assert(read(css).includes(`--yg-${role}: var(--yg-gap-peer);`));
   const cell = ui.motionCell.control;
   assert(read(css).includes(`--yg-cell-control: ${cell}px;`));
   const { motion } = JSON.parse(read(join(root, "design/tokens/tokens.dtcg.json")));

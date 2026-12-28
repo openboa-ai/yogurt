@@ -396,7 +396,7 @@ for (const [k, v] of Object.entries(base.radius)) {
 // The painted selection and its track share a center, as do menu rows and their panel.
 const { radius, space } = base;
 const dimension = (key) => {
-  const [group, step] = ui.geometry[key].split(".");
+  const [group, step] = ui.geometry[ui.geometryAliases[key] ?? key].split(".");
   return base[group][step];
 };
 assert.equal(radius.panel - dimension("tab-pill-padding"), radius.control);
@@ -419,7 +419,7 @@ for (const density of [{}, ...Object.values(ui.densities)]) {
     assert(!key.includes("radius") && !key.includes("corner"), key);
     if (key.startsWith("gap-") || key.startsWith("inset-")) assert(value.startsWith("space."), key);
   }
-  const gaps = ["tight", "control", "inline", "panel", "section"].map(
+  const gaps = ["tight", "control", "peer", "panel", "section"].map(
     (key) => space[roles[`gap-${key}`].split(".")[1]],
   );
   const [tight, control, peer, panel, section] = gaps;
@@ -427,13 +427,20 @@ for (const density of [{}, ...Object.values(ui.densities)]) {
     tight < control && control <= peer && peer < panel && panel < section,
     `Spacing order: ${gaps}`,
   );
-  for (const key of ["gap-stack", "gap-row", "list-row-gap"])
-    assert.equal(roles[key], roles["gap-inline"], key);
+  for (const name of Object.keys(ui.geometryAliases)) assert(!Object.hasOwn(roles, name), name);
+  for (const name of ["gap-stack", "gap-inline", "gap-row", "list-row-gap"])
+    assert.equal(ui.geometryAliases[name], "gap-peer", name);
 }
 assert.deepEqual(base.control, { compact: 32, regular: 44, glyph: 16 });
 for (const size of ["compact", "regular"]) {
   const key = `control-${size}`;
   assert.equal(ui.geometry[key], `control.${size}`);
+  const faceKey = size === "compact" ? "control-compact-face-height" : "control-face-height";
+  const face = typeof ui.geometry[faceKey] === "number" ? ui.geometry[faceKey] : dimension(faceKey);
+  const inset = (base.control[size] - face) / 2;
+  assert(inset > 0 && inset % 2 === 0, `${size} face must center on the spacing grid`);
+  assert.equal(face, size === "compact" ? 20 : 28);
+  for (const density of Object.values(ui.densities)) assert(!Object.hasOwn(density, faceKey));
   for (const density of Object.values(ui.densities)) assert(!Object.hasOwn(density, key));
 }
 for (const [k, v] of Object.entries(base.control)) {

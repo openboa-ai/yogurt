@@ -119,6 +119,14 @@ function webTokens(ui, types, palette, brand) {
     "  :root, .yg-root {",
     ...roleRules(ui.roles),
     ...geometryRules(ui.geometry),
+    // Published names stay readable, but cannot introduce another value or density scale.
+    ...Object.entries(ui.geometryAliases).map(([name, target]) => {
+      if (Object.hasOwn(ui.geometry, name) || !Object.hasOwn(ui.geometry, target))
+        throw Error(`Invalid geometry alias ${name} → ${target}`);
+      return `    --yg-${name}: var(--yg-${target});`;
+    }),
+    "    --yg-control-face-inset: calc((var(--yg-control-regular) - var(--yg-control-face-height)) / 2);",
+    "    --yg-control-compact-face-inset: calc((var(--yg-control-compact) - var(--yg-control-compact-face-height)) / 2);",
     `    --yg-bayer-band: ${bayerBand()};`,
     `    --yg-line-levels: ${lineLevels};`,
     `    --yg-bayer-line: ${skeletonLine()};`,

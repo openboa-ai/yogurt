@@ -34,10 +34,12 @@ Start with `Stack`, `Inline` or `Grid` and omit `gap`. Let one surface own the i
 | --- | --- | --- |
 | Title and supporting copy | `gap-tight` | 2 px |
 | Control and its label or error, when the control has no built-in clearance | `gap-control` | 4 px |
-| Peers in `Inline` or `Stack` | `gap-inline` or `gap-stack` | 6 px |
+| Peers in `Inline` or `Stack` | `gap-peer` | 6 px |
 | Panels in `Grid` | `gap-panel` | 8 px |
 | Peer sections | `gap-section` | 12 px |
-| Ordinary card content | `card-inset-regular` | 8 px |
+| Ordinary card content | `inset-panel` | 8 px |
+
+Use `Stack` for a vertical sequence. Use `Inline` or `ButtonGroup` for related actions, with wrapping at the available width. Use `FormRow` for a flexible field beside a fixed action. Use `Grid` for columns that must line up across rows. Let columns shrink with `minmax(0, 1fr)`. Allow long text to wrap before stacking independent groups. Choose a shared relationship before considering an override. Avoid child margins at group edges.
 
 The [UI bindings](../design/tokens/ui.json) supply the defaults. An explicit gap affects only its own layout. Use the layer inset for anchored menus and the sheet inset for dialogs. Keep [control sizes](using-yogurt.md#control-sizes-and-action-shapes) independent of surrounding space. Let rows grow for wrapped labels, validation and focus.
 

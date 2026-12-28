@@ -210,10 +210,12 @@ For individual imports, resolve `agent-mesh` and `execution-timeline` with the i
 
 Start with the default. Choose one height for the entire task row, including the field, its clear action, the selector and the submit button.
 
-| Context | Choice | Single-line target |
-| --- | --- | --- |
-| Form, dialog or main action | Omit `size` for `regular` | 44 px |
-| Table row or repeated toolbar | `size="compact"` | 32 px |
+| Context | Choice | Target | Visible height | Inline padding |
+| --- | --- | --- | --- | --- |
+| Form, dialog or main action | Omit `size` for `regular` | 44 px | 28 px | 8 px |
+| Table row or repeated toolbar | `size="compact"` | 32 px | 20 px | 8 px |
+
+These are minima for a single line. The visible height sits in the center of the target. Enlarged text and wrapped labels can increase both. Use the [shared spacing roles](screen-composition.md#type-density-and-surfaces) for the surrounding layout. The same `--yg-gap-peer` spaces adjacent fields, actions and rows. A compact control inside a regular layout keeps the parent spacing.
 
 `Button`, `IconButton`, action links, `TextField`, `SearchField`, `InputGroup` and `Combobox` share these two sizes. Set `controlSize` on `Select`. An appearance, density or pointer change keeps the same height. At default text size and contrast, single-line buttons, fields and selection triggers share a 28 px regular or 20 px compact fill and a 6 px corner. Use the same size for every control in the row. The row grows with larger text. Align controls by their centers and keep the full 44 or 32 px target clickable. Let long labels wrap. Use `emphasis` to show priority. Keep the default rounded shape unless the task calls for a pill.
 
