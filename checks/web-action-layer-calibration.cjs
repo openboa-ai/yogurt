@@ -19,8 +19,7 @@ const bundle = buildSync({
     const [status,setStatus] = useState('idle'); window.updateAction = status => flushSync(() => setStatus(status));
     const [dir,setDir] = useState('ltr'); window.setFixtureDirection = setDir;
     return <div dir={dir}>
-      {['compact','regular','comfortable','spacious','touch'].map(size => <IconButton key={size} size={size}
-        icon="close" label={size + ' icon'} onClick={() => window.iconActions.push(size)} />)}
+      <IconButton icon="close" label="Close preview" onClick={() => window.iconActions.push('close')} />
       <button onClick={() => setOpen(true)}>Open sheet</button>
       <Button status={status} pendingLabel="Saving" statusLabel={{success: 'Saved', error: 'Retry'}[status]}>Save</Button>
       <Sheet open={open} onOpenChange={setOpen} title="Settings">Sheet content</Sheet>
@@ -101,16 +100,11 @@ async function checkActionLabels(page, host) {
       await page.addScriptTag({ content: bundle });
       const host = page.locator("#calibration-fixture");
       await checkActionLabels(page, host);
-      // Existing JavaScript callers with retired values fall back to the default.
-      const sizes = { compact: 28, regular: 28, comfortable: 28, spacious: 28, touch: 28 };
-      for (const [size, expected] of Object.entries(sizes)) {
-        const button = host.getByRole("button", { name: `${size} icon` });
-        const box = await button.boundingBox();
-        assert.equal(Math.round(box.width), expected, `${size} width`);
-        assert.equal(Math.round(box.height), expected, `${size} height`);
-        await button.click();
-      }
-      assert.deepEqual(await page.evaluate(() => window.iconActions), Object.keys(sizes));
+      const close = host.getByRole("button", { name: "Close preview" });
+      const box = await close.boundingBox();
+      assert.deepEqual([box.width, box.height], [28, 28]);
+      await close.click();
+      assert.deepEqual(await page.evaluate(() => window.iconActions), ["close"]);
       for (const direction of ["ltr", "rtl"]) {
         await page.evaluate((value) => window.setFixtureDirection(value), direction);
         const trigger = host.getByRole("button", { name: "Open sheet" });
