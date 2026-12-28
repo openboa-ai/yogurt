@@ -56,7 +56,7 @@ export function ProjectSidebar({
 
   return (
     <>
-      <SidebarHeader compact={<ProjectMark project={mark} label="" size={24} />}>
+      <SidebarHeader rail={<ProjectMark project={mark} label="" size={24} />}>
         <Stack>
           <Inline>
             <ProjectMark project={mark} label="" size={20} />
@@ -66,7 +66,6 @@ export function ProjectSidebar({
             label="Find a view"
             placeholder="Find a view"
             hiddenLabel
-            size="compact"
             value={query}
             onValueChange={setQuery}
           />
@@ -75,11 +74,7 @@ export function ProjectSidebar({
       <SidebarContent label={`${title} views`}>
         <SidebarGroup
           label="Workspace"
-          action={
-            onAdd && (
-              <IconButton icon="plus" size="compact" label="Add project view" onClick={onAdd} />
-            )
-          }
+          action={onAdd && <IconButton icon="plus" label="Add project view" onClick={onAdd} />}
         >
           {visible.map((section) => (
             <SidebarSubmenu

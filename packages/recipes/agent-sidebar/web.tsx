@@ -56,7 +56,7 @@ export function AgentSidebar({
 
   return (
     <>
-      <SidebarHeader compact={<ProjectMark project="openboa" size={24} label="" />}>
+      <SidebarHeader rail={<ProjectMark project="openboa" size={24} label="" />}>
         <Stack>
           <Inline>
             <ProjectMark project="openboa" size={20} label="" />
@@ -66,7 +66,6 @@ export function AgentSidebar({
             label="Find an agent"
             placeholder="Find an agent"
             hiddenLabel
-            size="compact"
             value={query}
             onValueChange={setQuery}
           />

@@ -133,12 +133,12 @@ function ProjectView({
   const { visibleTab, pass, setTab } = useProjectPanel(project.id, renderWork ? "work" : "sources");
   const current = selection?.projectId === project.id ? selection : undefined;
   const addSource = onAddSource && (
-    <Button emphasis="soft" size="compact" onClick={() => onAddSource(project.id)}>
+    <Button emphasis="soft" onClick={() => onAddSource(project.id)}>
       Add source
     </Button>
   );
   const editInstructions = onEditInstructions && (
-    <Button emphasis="soft" size="compact" onClick={() => onEditInstructions(project.id)}>
+    <Button emphasis="soft" onClick={() => onEditInstructions(project.id)}>
       Edit instructions
     </Button>
   );
@@ -177,7 +177,7 @@ function ProjectView({
           </div>
         </div>
         {onShare && (
-          <Button emphasis="quiet" size="compact" onClick={() => onShare(project.id)}>
+          <Button emphasis="quiet" onClick={() => onShare(project.id)}>
             Share
           </Button>
         )}
@@ -240,7 +240,6 @@ export function ProjectWorkspace({
                     label="Find a project"
                     placeholder="Find a project"
                     hiddenLabel
-                    size="compact"
                     value={query}
                     onValueChange={setQuery}
                   />
@@ -263,7 +262,7 @@ export function ProjectWorkspace({
             </SidebarContent>
             {onCreateProject && (
               <SidebarFooter>
-                <Button emphasis="quiet" size="compact" onClick={onCreateProject}>
+                <Button emphasis="quiet" onClick={onCreateProject}>
                   New project
                 </Button>
               </SidebarFooter>

@@ -54,12 +54,7 @@ function WorkspaceDetail({
       <div className="yg-agent-detail-grid" data-inspector={!!runtime}>
         <header className="yg-agent-detail-header">
           {agent && onShowOverview && (
-            <IconButton
-              label="Back to work overview"
-              icon="back"
-              size="compact"
-              onClick={onShowOverview}
-            />
+            <IconButton label="Back to work overview" icon="back" onClick={onShowOverview} />
           )}
           {avatar && (
             <span className="yg-agent-detail-art" aria-hidden="true">
@@ -84,7 +79,6 @@ function WorkspaceDetail({
             <Button
               ref={inspectorButton}
               emphasis="soft"
-              size="compact"
               aria-expanded={inspectorOpen}
               aria-controls={inspectorId}
               onClick={() => setInspectorOpen(!inspectorOpen)}
@@ -107,7 +101,6 @@ function WorkspaceDetail({
                   <IconButton
                     label="Close computer"
                     icon="close"
-                    size="compact"
                     onClick={() => {
                       setInspectorOpen(false);
                       inspectorButton.current?.focus();
@@ -198,7 +191,6 @@ export function AgentWorkspace({
           label="Find an agent"
           placeholder="Find an agent"
           hiddenLabel
-          size="compact"
           value={query}
           onValueChange={setQuery}
         />
@@ -261,9 +253,7 @@ export function AgentWorkspace({
                 setRosterOpen(open);
                 if (!open) setQuery("");
               }}
-              trigger={
-                <IconButton label="Browse agents" size="compact" icon="search" emphasis="quiet" />
-              }
+              trigger={<IconButton label="Browse agents" icon="search" emphasis="quiet" />}
             >
               {choices}
             </Popover>

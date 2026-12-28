@@ -143,7 +143,6 @@ export function AttentionInbox({
                 {item.unread && onMarkRead && (
                   <Button
                     emphasis="quiet"
-                    size="compact"
                     aria-label={`Mark ${item.title} as read`}
                     onClick={() => onMarkRead(item.id)}
                   >
@@ -153,7 +152,6 @@ export function AttentionInbox({
                 {canReview && item.review && (
                   <Button
                     emphasis="soft"
-                    size="compact"
                     aria-label={`Review ${item.title}`}
                     onClick={() => {
                       if (item.review) {

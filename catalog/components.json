@@ -258,7 +258,7 @@
     "module": "actions",
     "description": "Run one named action.",
     "guidance": {
-      "useWhen": "Commit one clearly named action. Use regular for the main task and compact in toolbars or table rows.",
+      "useWhen": "Commit one clearly named action. Keep the same target in forms, toolbars and rows. Let the parent wrap related actions.",
       "combineWith": [
         "icon-button",
         "progress",

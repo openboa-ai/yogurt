@@ -54,7 +54,6 @@ export function CollectionBrowser({
           label={`Find a ${itemLabel.singular}`}
           placeholder={`Find a ${itemLabel.singular}`}
           hiddenLabel
-          size="compact"
           query={query}
           onQueryChange={setQuery}
         >

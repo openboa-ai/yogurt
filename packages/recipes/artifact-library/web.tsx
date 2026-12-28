@@ -106,7 +106,7 @@ export function ArtifactLibrary({
       className="yg-artifact-library"
       headerAction={
         onAdd && (
-          <Button size="compact" emphasis="filled" tone="brand" onClick={onAdd}>
+          <Button emphasis="filled" tone="brand" onClick={onAdd}>
             Add source
           </Button>
         )
@@ -118,14 +118,12 @@ export function ArtifactLibrary({
             label="Search library"
             placeholder="Search library"
             hiddenLabel
-            size="compact"
             value={query}
             onValueChange={setQuery}
           />
           <Select
             label="Type"
             hiddenLabel
-            size="compact"
             value={type}
             options={categories}
             onValueChange={setType}
@@ -142,7 +140,7 @@ export function ArtifactLibrary({
                 No matching artifacts.
               </Text>
               <div>
-                <Button emphasis="soft" size="compact" onClick={reset}>
+                <Button emphasis="soft" onClick={reset}>
                   Show all types
                 </Button>
               </div>

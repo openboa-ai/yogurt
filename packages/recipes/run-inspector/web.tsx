@@ -82,7 +82,7 @@ function RunHistoryCard({
   loading?: boolean;
 }) {
   return (
-    <Card title="Run history" density="compact">
+    <Card title="Run history">
       {loading ? (
         <Skeleton label="Loading runs" />
       ) : runs.length === 0 ? (
@@ -167,12 +167,7 @@ function RunDetailActions({
   return (
     <ButtonGroup label="Run actions" justify="end">
       {showCancel && onCancel && (
-        <Button
-          emphasis="quiet"
-          size="compact"
-          pending={run.pending}
-          onClick={() => onCancel(run.id)}
-        >
+        <Button emphasis="quiet" pending={run.pending} onClick={() => onCancel(run.id)}>
           Cancel run
         </Button>
       )}
@@ -285,7 +280,7 @@ export function RunInspector({
               renderResult={renderResult}
             />
           ) : (
-            <Card density="compact">
+            <Card>
               <EmptyResult title="Select a run to see its details" />
             </Card>
           ))}

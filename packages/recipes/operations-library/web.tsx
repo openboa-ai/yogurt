@@ -64,7 +64,6 @@ function CapabilityRows({
               onInspect ? (
                 <Button
                   emphasis="quiet"
-                  size="compact"
                   aria-label={`Inspect ${item.title}`}
                   onClick={() => onInspect(group, item.id)}
                 >
@@ -129,7 +128,7 @@ export function OperationsLibrary({
     );
   }
   return (
-    <Card className="yg-operations-library" density="compact">
+    <Card className="yg-operations-library">
       <Stack gap={6}>
         <div className="yg-operations-toolbar">
           <ListHeader
@@ -146,7 +145,6 @@ export function OperationsLibrary({
             label="Search operations"
             placeholder="Search operations"
             hiddenLabel
-            size="compact"
             query={query}
             onQueryChange={setQuery}
           />

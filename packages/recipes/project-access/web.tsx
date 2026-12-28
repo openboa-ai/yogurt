@@ -257,7 +257,6 @@ function AccessForm({
                       <Select
                         label={`Access for ${item.name}`}
                         hiddenLabel
-                        size="compact"
                         className="yg-access-role-select"
                         value={item.role}
                         options={roles}
@@ -271,7 +270,6 @@ function AccessForm({
                     <ActionMenu
                       label={`Actions for ${item.name}`}
                       triggerVariant="more"
-                      triggerSize="compact"
                       onSelect={(actionId) => {
                         if (actionId === "copy-id") void copyMemberId(item.id);
                         else if (actionId === "remove")

@@ -62,13 +62,7 @@ export function WorkDirection({
             continue.
           </FieldError>
           <ButtonGroup label="Draft actions" justify="end">
-            <Button
-              type="button"
-              size="compact"
-              emphasis="quiet"
-              disabled={pending}
-              onClick={onDiscard}
-            >
+            <Button type="button" emphasis="quiet" disabled={pending} onClick={onDiscard}>
               Discard
             </Button>
           </ButtonGroup>
@@ -154,18 +148,11 @@ export function WorkDirection({
             </Stack>
           </div>
           <ButtonGroup label="Draft actions" justify="end">
-            <Button
-              type="button"
-              size="compact"
-              emphasis="quiet"
-              disabled={pending}
-              onClick={onDiscard}
-            >
+            <Button type="button" emphasis="quiet" disabled={pending} onClick={onDiscard}>
               Discard
             </Button>
             <Button
               type="submit"
-              size="compact"
               tone="neutral"
               emphasis="filled"
               disabled={!ready}
