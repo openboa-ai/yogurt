@@ -46,6 +46,7 @@ function createInstalledFixture(t) {
     "DESIGN.md",
     "bin",
     "catalog",
+    "registry",
     "docs",
     "scripts/describe-pattern.mjs",
     "packages/web/dist",
@@ -101,11 +102,28 @@ test("plugin marketplace, manifest, compatibility catalog, and skills stay in pa
     `plugins/yogurt/compatibility.json must include current SDK version ${pkg.version}`,
   );
 
-  for (const skill of ["yogurt-ui", "yogurt-build", "yogurt-review", "yogurt-feedback"]) {
+  for (const skill of [
+    "yogurt-ui",
+    "yogurt-build-react-apps-and-ui",
+    "yogurt-review",
+    "yogurt-feedback",
+  ]) {
     const skillPath = join(PLUGIN_ROOT, manifest.skills, skill, "SKILL.md");
     assert.ok(existsSync(skillPath), `missing plugin skill ${skill}`);
+    const body = readFileSync(skillPath, "utf8");
+    assert.equal(body.match(/^name: (.+)$/m)?.[1], skill);
+    if (skill === "yogurt-build-react-apps-and-ui") {
+      const suffix = `/skills/${skill}/SKILL.md`;
+      assert.ok(body.includes(suffix));
+      assert.equal(skillPath.replace(suffix, "/bin/resolve-sdk.mjs"), RESOLVER);
+      const guide = join(PLUGIN_ROOT, "references", "visual-direction.md");
+      assert.ok(body.includes("../../references/visual-direction.md"));
+      assert.match(readFileSync(guide, "utf8"), /^# Visual direction for product work\n/);
+    }
+    if (skill !== "yogurt-feedback") {
+      assert.ok(body.includes("../../references/finishing-a-screen.md"));
+    }
     if (skill === "yogurt-ui" || skill === "yogurt-review") {
-      const body = readFileSync(skillPath, "utf8");
       assert.ok(
         body.includes("](../../references/composition.md)"),
         `${skill} must link ../../references/composition.md`,
@@ -132,6 +150,7 @@ test("resolve-sdk resolves pinned local SDK, emits declarations within 4 KB budg
   assert.equal(guide.status, 0, guide.stderr);
   assert.match(guide.stdout, /node_modules\/@openboa\/yogurt\/DESIGN\.md/);
   assert.match(guide.stdout, /work-direction/);
+  assert.match(guide.stdout, /ordinary UI work.*running screen/);
   assert.ok(!guide.stdout.includes(project), "agent guide must not leak host absolute paths");
 
   const lookup = runResolver(
@@ -208,4 +227,127 @@ test("resolve-sdk resolves pinned local SDK, emits declarations within 4 KB budg
   rmSync(join(project, "node_modules", ".package-lock.json"));
   assert.equal(runResolver(project, "web").status, 1);
   assert.equal(runResolver(project, "web", "--inspect").status, 1);
+});
+
+test("an installed task, editable block and control share one set of verified imports and treatments", (t) => {
+  const { project } = createInstalledFixture(t);
+  const kit = join(project, "node_modules/@openboa/yogurt");
+  const catalog = (name) => JSON.parse(readFileSync(join(kit, "catalog", `${name}.json`), "utf8"));
+  const components = catalog("components");
+  const blocks = catalog("blocks");
+  const patterns = catalog("patterns").patterns;
+  const treatments = catalog("motion");
+  const ids = (items) => items.map((item) => item.id);
+
+  const mixed = runResolver(
+    project,
+    "web",
+    "--lookup",
+    "agent-workspace",
+    "pattern.review-decision",
+    "agent-row",
+    "agent-workspace",
+  );
+  assert.equal(mixed.status, 0, mixed.stderr);
+  const selected = JSON.parse(mixed.stdout);
+  assert.deepEqual(ids(selected.blocks), ["agent-workspace"]);
+  assert.deepEqual(ids(selected.patterns), ["pattern.review-decision"]);
+  const dependencies = [
+    ...selected.blocks[0].components,
+    ...patterns.find((p) => p.id === "pattern.review-decision").components,
+  ];
+  assert.deepEqual(ids(selected.components).sort(), [...new Set(dependencies)].sort());
+  assert.equal(
+    selected.components.find((c) => c.id === "agent-row").entry,
+    "@openboa/yogurt/agent-row",
+  );
+  assert(!existsSync(join(project, "src")), "lookup must leave installation to the consumer");
+
+  const all = runResolver(project, "web", "--lookup", ...ids(components), ...ids(blocks));
+  assert.equal(all.status, 0, all.stderr);
+  const result = JSON.parse(all.stdout);
+  assert.deepEqual(ids(result.blocks), ids(blocks));
+  assert.deepEqual(ids(result.components), ids(components));
+  for (const item of [...result.components, ...result.blocks]) {
+    const { role, treatment } = treatments.find((m) => m.id === item.id);
+    assert.deepEqual(item.motion, { role, treatment }, item.id);
+  }
+  for (const block of result.blocks) {
+    assert.equal(block.registry, join(kit, "registry", `${block.id}.json`));
+    assert.equal(block.importStatement, undefined);
+  }
+  assert(
+    Object.values(result.declarations).reduce((n, body) => n + Buffer.byteLength(body ?? ""), 0) <=
+      4096,
+  );
+});
+
+test("lookup respects the installed copy and distinguishes unavailable guidance from invalid data", (t) => {
+  const { project } = createInstalledFixture(t);
+  const kit = join(project, "node_modules/@openboa/yogurt");
+  const motion = join(kit, "catalog/motion.json");
+  const lookup = () => runResolver(project, "web", "--lookup", "metric-card");
+  const rule = { id: "metric-card", role: "Outcome", treatment: "Keep the unit fixed." };
+  writeFileSync(motion, JSON.stringify([rule]));
+  assert.equal(JSON.parse(lookup().stdout).components[0].motion.treatment, rule.treatment);
+  for (const invalid of [[rule, rule], [{ ...rule, treatment: " " }], {}]) {
+    writeFileSync(motion, JSON.stringify(invalid));
+    const bad = lookup();
+    assert.equal(bad.status, 1);
+    assert.match(bad.stderr, /motion/);
+  }
+  rmSync(motion);
+  assert.equal(JSON.parse(lookup().stdout).components[0].motion, null);
+  const registry = join(kit, "registry/project-workspace.json");
+  writeFileSync(registry, readFileSync(join(kit, "registry/agent-workspace.json")));
+  const broken = runResolver(project, "web", "--lookup", "project-workspace");
+  assert.equal(broken.status, 1);
+  assert.match(broken.stderr, /registry block for project-workspace/);
+  assert.equal(lookup().status, 0);
+});
+
+test("web starter checks the pin, scopes new files and preserves edits", (t) => {
+  const { project } = createInstalledFixture(t);
+  const source = join(project, "src");
+  mkdirSync(source);
+  const local = "skills/yogurt-build-react-apps-and-ui/bin/start-web.mjs";
+  const start = (path, entry = "bin/start-web.mjs") =>
+    spawnSync(process.execPath, [join(PLUGIN_ROOT, entry), path], {
+      cwd: project,
+      encoding: "utf8",
+      timeout: 15000,
+    });
+  for (const path of ["..", "node_modules", "missing"]) {
+    assert.notEqual(start(path).status, 0);
+  }
+  const config = join(project, "yogurt.config.json");
+  const valid = readFileSync(config);
+  writeFileSync(config, JSON.stringify({ version: "unmatched" }));
+  assert.notEqual(start("src").status, 0);
+  const target = join(source, "yogurt");
+  assert.ok(!existsSync(target));
+  writeFileSync(config, valid);
+  const result = start("src");
+  assert.equal(result.status, 0, result.stderr);
+  for (const file of ["Spread.jsx", "spread.css"]) {
+    assert.deepEqual(
+      readFileSync(join(target, file)),
+      readFileSync(join(PLUGIN_ROOT, "references/examples", file)),
+    );
+  }
+  mkdirSync(join(project, "other"));
+  const alternate = start("other", local);
+  assert.equal(alternate.status, 0, alternate.stderr);
+  assert.equal(alternate.stdout, result.stdout.replace("src/yogurt", "other/yogurt"));
+  assert.deepEqual(
+    readFileSync(join(project, "other/yogurt/Spread.jsx")),
+    readFileSync(join(target, "Spread.jsx")),
+  );
+  const edited = join(target, "Spread.jsx");
+  writeFileSync(edited, "local composition");
+  rmSync(join(target, "spread.css"));
+  assert.notEqual(start("src").status, 0);
+  assert.notEqual(start("src", local).status, 0);
+  assert.equal(readFileSync(edited, "utf8"), "local composition");
+  assert.ok(!existsSync(join(target, "spread.css")));
 });

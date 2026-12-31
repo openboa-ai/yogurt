@@ -40,7 +40,7 @@ codex plugin marketplace add openboa-ai/yogurt --ref "<reviewed-plugin-commit>"
 codex plugin add yogurt@openboa-yogurt
 ```
 
-Ask `yogurt-build` to implement a screen by describing the task and target. Follow the [first-screen guide](docs/using-yogurt.md#first-screen) to configure and verify the app.
+Ask `yogurt-build-react-apps-and-ui` to implement a screen by describing the task and target. Follow the [first-screen guide](docs/using-yogurt.md#first-screen) to configure and verify the app.
 
 ## Repository structure
 

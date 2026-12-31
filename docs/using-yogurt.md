@@ -50,7 +50,7 @@ codex plugin marketplace add openboa-ai/yogurt --ref "<reviewed-plugin-commit>"
 codex plugin add yogurt@openboa-yogurt
 ```
 
-Ask `yogurt-build` to implement a screen by stating what someone needs to do and which app surface it belongs to.
+Ask `yogurt-build-react-apps-and-ui` to implement a screen by stating what someone needs to do and which app surface it belongs to.
 ````
 
 For a Web SDK backed by a local archive, include how to obtain that exact archive before running the app's dependency install.
@@ -99,7 +99,15 @@ codex plugin add yogurt@openboa-yogurt
 
 Use a commit that contains the marketplace and plugin. For an unreleased local candidate, use the candidate checkout path in place of the repository name and omit `--ref`. Run the installed plugin’s `bin/resolve-sdk.mjs` from the consumer root, passing `.` and `web`. Its `--inspect` option validates the declared SDK pin and reports missing files. Use the path of the plugin Codex installed, which is separate from the SDK package.
 
-On a compatible install, `--agent-guide` prints a short section you can add to the consumer’s `AGENTS.md`. Regenerate it when the pin changes. A screen request can start directly with `yogurt-build`. Ask for `yogurt-ui` to make a design decision, `yogurt-review` to verify an existing screen, or `yogurt-feedback` to route a reproduced issue.
+On a compatible install, `--agent-guide` prints a short section you can add to the consumer’s `AGENTS.md`. Regenerate it when the pin changes. A screen request can start directly with `yogurt-build-react-apps-and-ui`. Ask for `yogurt-ui` to make a design decision, `yogurt-review` to verify an existing screen, or `yogurt-feedback` to route a reproduced issue.
+
+### Check automatic selection
+
+Start a fresh session in the consumer root. Ask for the screen in the user's own words. Check whether the build skill opens, the resolver reports the project's locked package, and the task controls and their styles appear in the running app. Each step can fail independently.
+
+Some CLI configurations expose only names and paths when selecting skills. If `codex features list` shows `omit_skill_descriptions` enabled, try one session with `codex --disable omit_skill_descriptions`. This makes descriptions available for all enabled skills in that session. It leaves the project and global configuration unchanged. A visible description still leaves selection to the model.
+
+Version 0.3.0 replaces the explicit name `yogurt-build` with `yogurt-build-react-apps-and-ui`. Refresh generated project guidance when upgrading.
 
 ### Verify the handoff to another project
 

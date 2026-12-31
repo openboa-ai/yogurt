@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createInterface } from "node:readline";
@@ -77,7 +77,11 @@ try {
     assert.equal(plugin.summary.localVersion, manifest.version);
     skills = plugin.skills;
   }
-  const expected = ["yogurt-build", "yogurt-feedback", "yogurt-review", "yogurt-ui"];
+  // Upgrade and rollback checks also inspect the independently installed older plugin.
+  const buildSkill = /^0\.[12]\./.test(manifest.version)
+    ? "yogurt-build"
+    : "yogurt-build-react-apps-and-ui";
+  const expected = [buildSkill, "yogurt-feedback", "yogurt-review", "yogurt-ui"];
   assert.deepEqual(
     skills.map((skill) => skill.name).sort(),
     expected.map((name) => `yogurt:${name}`),
@@ -93,6 +97,19 @@ try {
         /^# Composing a screen\n/,
       );
     }
+  }
+  if (installedArg && process.argv.includes("--routing")) {
+    // Project context can contain private text. Expose only the discovery result.
+    const input = execFileSync("codex", ["debug", "prompt-input"], {
+      cwd: root,
+      encoding: "utf8",
+      timeout: 15000,
+      maxBuffer: 8 * 1024 * 1024,
+    });
+    for (const item of skills) assert.ok(input.includes(`yogurt:${item.name.split(":").at(-1)}:`));
+    const build = skills.find((item) => item.name === `yogurt:${buildSkill}`);
+    const described = Boolean(build?.description && input.includes(build.description));
+    console.log(`Build skill in prompt input: ${buildSkill}. Description visible: ${described}.`);
   }
   console.log(
     `Codex recognized ${skills.length} Yogurt skills from ${installedArg ? "the installed cache" : "the marketplace snapshot"} at version ${manifest.version}.`,

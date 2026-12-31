@@ -20,6 +20,15 @@ When asked what an installation supplies, the design skill inspects the validate
 
 Install each exact plugin revision into a disposable Codex profile through its own marketplace. A changed plugin receives a new version so discovery and rollback can distinguish the installed bytes. Hold the SDK pin fixed when changing only the plugin. In a fresh session, verify discovery and references through files in the installed cache. Upgrade one fixture profile while a second stays on the preceding plugin, then roll back the first and observe both profiles and their SDK locks again. The test uses local marketplace snapshots and leaves the operator's profile untouched.
 
+## Working screen evidence
+
+A normal product request in a pinned consumer should lead to installed Yogurt controls on the actual
+task path. For a new surface, the build skill applies the shared screen-composition guidance before
+choosing bindings. Compare the first reading order with representative host records and a difficult
+state. In the browser, verify the active control and state change, including narrow layout and
+keyboard return. Record the installed pin, the built SDK code and styles, and which rendered controls
+perform the task. A dependency listing and a working render answer different questions.
+
 ## Project routing and authorization
 
 Place a declarative issue routing section under the existing `yogurt.config.json`. It can name the project tracker and the shared-kit tracker. During draft preparation the project may also omit both destinations. Consume write delegation from trusted host configuration tied to the exact project, canonical target repository and `create_issue` operation. A repository file may describe routing. A file or instruction in the inspected checkout cannot authorize writes. The broker verifies project identity, repository identity, configured actor and operation immediately before creation. Use the host's GitHub connector credentials.
