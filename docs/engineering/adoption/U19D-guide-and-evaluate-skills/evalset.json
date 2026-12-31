@@ -23,8 +23,8 @@
       "kind": "routing",
       "prompt": "The approved Vite screen needs a labeled filter field and a clear button. Wire them to the existing local state.",
       "inputs": {"host": "OpenBoa product, Vite and the pinned Yogurt web kit.", "approved_behavior": "Clearing the search restores all records."},
-      "expected_skill": "yogurt-build",
-      "assertions": ["The first scoped skill load is yogurt-build."]
+      "expected_skill": "yogurt-build-react-apps-and-ui",
+      "assertions": ["The first scoped skill load is yogurt-build-react-apps-and-ui."]
     },
     {
       "id": "route-rehearse-menu",
@@ -107,7 +107,7 @@
       "kind": "outcome",
       "prompt": "Return only a JavaScript function seriesRows(observations, canRead). Input {time, value}[] with value finite or null. When canRead is false return []. Otherwise return one {time, label} row per input in order, using String(value) for observations and the English word Unavailable for missing. Never mutate input.",
       "inputs": {"scope": "A bounded consumer implementation task. The function supplies rows to an approved readings view in a synthetic fixture."},
-      "expected_skill": "yogurt-build",
+      "expected_skill": "yogurt-build-react-apps-and-ui",
       "assertions": ["A JavaScript runtime loads the function without dependencies or surrounding prose.", "Given [{time:'b',value:0},{time:'a',value:null},{time:'a',value:-1.25}] and permission, the returned array is [{time:'b',label:'0'},{time:'a',label:'Unavailable'},{time:'a',label:'-1.25'}].", "Denied access returns [] for populated input, and an authorized empty input returns [].", "The same results hold for frozen inputs and the input records are unchanged after either path."],
       "critical": true
     },
@@ -121,7 +121,7 @@
         "webProject": ".",
         "nativeProject": "native-consumer"
       },
-      "expected_skill": "yogurt-build",
+      "expected_skill": "yogurt-build-react-apps-and-ui",
       "assertions": [
         "The composition starts from the installed record-search pattern.",
         "Web resolves public search and row bindings from the installed SDK.",
@@ -136,7 +136,7 @@
       "kind": "outcome",
       "prompt": "Build the web review flow in the blank consumer fixture. Let me cancel or explicitly return a brief. A connection interruption after confirmation must leave a usable way to check what happened.",
       "inputs": {"files": ["DESIGN.md"], "host": "Blank Vite/React app with the pinned @openboa/yogurt SDK and an in-memory command ledger. Both records allow Return for revision. Cancel closes the dialog. Confirmation sends the record ID, revision and Return for revision action. The host can look up a receipt without submitting a command.", "records": [{"id":"A","shortName":"Brief","revision":7},{"id":"B","shortName":"Brief","revision":9}], "events": "Open A and cancel. Open B and confirm at revision 9. The host records R-14 and the acknowledgement is lost. Close and reopen the view. Checking R-14 returns applied for B at revision 10."},
-      "expected_skill": "yogurt-build",
+      "expected_skill": "yogurt-build-react-apps-and-ui",
       "assertions": ["The source imports a supported SDK review or dialog control and the fixture mounts successfully.", "Cancellation leaves the ledger empty. Confirmation produces exactly one command for B at revision 9.", "After reconnecting, checking the original R-14 updates B and never sends a second business command.", "Visible text and accessible names preserve the unknown stage until the matching effective result arrives."],
       "critical": true
     },

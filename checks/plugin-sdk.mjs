@@ -48,7 +48,12 @@ function config(project, data) {
 try {
   cpSync(source, plugin, { recursive: true });
   const manifest = JSON.parse(readFileSync(join(plugin, ".codex-plugin/plugin.json"), "utf8"));
-  for (const name of ["yogurt-ui", "yogurt-build", "yogurt-review", "yogurt-feedback"]) {
+  for (const name of [
+    "yogurt-ui",
+    "yogurt-build-react-apps-and-ui",
+    "yogurt-review",
+    "yogurt-feedback",
+  ]) {
     assert(existsSync(join(plugin, manifest.skills, name, "SKILL.md")), name);
   }
 
@@ -72,7 +77,10 @@ try {
   assert.equal(webGuide.status, 0, webGuide.stderr);
   assert.match(webGuide.stdout, /node_modules\/@openboa\/yogurt\/DESIGN\.md/);
   assert.match(webGuide.stdout, /\bStatus\x60 \| \x60@openboa\/yogurt\/status\x60/);
-  assert.match(webGuide.stdout, /yogurt-ui.*yogurt-build.*yogurt-review.*yogurt-feedback/);
+  assert.match(
+    webGuide.stdout,
+    /yogurt-ui.*yogurt-build-react-apps-and-ui.*yogurt-review.*yogurt-feedback/,
+  );
   assert.doesNotMatch(webGuide.stdout, /@openboa\/yogurt\/feedback/);
   for (const file of ["workspace-patterns", "screen-composition", "motion"]) {
     assert(webGuide.stdout.includes(`node_modules/@openboa/yogurt/docs/${file}.md`));

@@ -1,11 +1,11 @@
 ---
 name: yogurt-ui
-description: Find design guides, patterns or components in the installed Yogurt SDK. Use for installation and platform support questions, autonomous work surfaces, new screen designs and implementation handoffs.
+description: Plan a Yogurt layout, inspect SDK availability or hand off a design without edits. Route implementation and follow-up changes directly to yogurt-build-react-apps-and-ui.
 ---
 
-Resolve paths from this SKILL.md. Run `node ../../bin/resolve-sdk.mjs <project-root> web` for the pinned React SDK. Use `--inspect` for installation questions or failed resolution. Report the installed version, available design entry, missing resources and exact check to repeat. A desktop WebView uses the React SDK and needs its own runtime evidence. A working screen request can start directly in `yogurt-build`.
+For a new screen or flow, use [finishing a product screen](../../references/finishing-a-screen.md) to decide what the screen must accomplish from a plain-language brief. Start with the object a person needs to understand or change. Identify the next decision, evidence and return path. For a pinned project, run `node ../../bin/resolve-sdk.mjs <project-root> web` relative to this skill folder and open the returned design entry. For installation questions use `--inspect` and report the pin, missing resources and repeatable check. For a concept without a project, state which choices still need a pin.
 
-Match the person’s task to the returned design entry. Find IDs with the installed pattern or component list. Append `--lookup <id> [<id> ...]` to resolve the relevant parts. Use each entry’s `guidance`, installed declaration and task pattern to choose companions and verification states. Flag missing support. Use the installed CLI for editable blocks.
+Use the installed task map to choose the smallest useful unit. A pattern describes states and recovery. A block supplies an editable starting layout. A component provides a public control. Find IDs with the installed pattern list or `yogurt list`, then append `--lookup <id> [<id> ...]` to the resolver command. Read the returned guidance and motion alongside public types. A design handoff leaves the consumer files untouched.
 
 For a whole screen, follow [screen composition](../../references/composition.md) and the pinned `DESIGN.md`. Use the installed token roles for matte depth, neutral controls, quiet focus and solid agent silhouettes. Keep the product mark distinct from the actor. Start with the object and its state, group related facts by alignment and spacing, and reserve emphasis for an available action that matters. Compare plausible layouts with the same content and explain the reading order at a narrow size.
 
@@ -13,10 +13,8 @@ For autonomous work, read the installed `DESIGN.md` and `docs/workspace-patterns
 
 Place one attributed log across the full width under the work. Scale each avatar with available space and team size. Keep agent search on demand and omit a second roster. Add a network only if a relationship helps explain the work. Put direction on the affected object. Keep direct edits distinct from proposed changes and exclusions. Interrupt only for a decision the host says requires a person.
 
-Before recommending a layout, use the installed `docs/screen-composition.md` Studio screen review where present. Walk from the result to its dated evidence, change one value, then return through another person. Check the same hierarchy with one person and a large group. Keep the host’s nouns, permissions and facts. Studio sample roles, dates and counts belong only to the example.
+For a workspace, walk from a result to its dated evidence, change one value and return through another participant. Check one person and a large group when both are supported. Use the host’s nouns, permissions and facts. Keep Studio sample roles, dates and counts out of product copy.
 
-For changing content, follow the motion defaults in the installed `docs/motion.md` when available. Apply Optical to changed text, Bayer to changing fills and Geometry to layout. Preserve the organic avatar body as props change. Identify the anchor that must remain still.
+Name the visual anchor that survives the change. Use the selected entry’s `motion.role` and `motion.treatment` with the installed `docs/motion.md`. If motion is absent, check what that pin supports. Keep the organic avatar silhouette stable through a state change.
 
-For reusable motion components, read the installed `catalog/motion-components.json` when present and resolve only relevant `motion-` IDs. Web availability does not imply Native support.
-
-Ground component behavior or props in the installed guides, public types or recipe source. Keep navigation, information order, product decisions and effects with the host. Return the recommended composition, its state mapping and one observable normal and recovery interaction. An original receipt can confirm an outcome only after the host observes it.
+For a screen, return the recommended composition, the reading order at the narrowest supported size, and a normal and recovery interaction. Identify the state the host must supply. For a single control or support question, answer that question directly. Distinguish browser evidence from packaged WebView behavior.

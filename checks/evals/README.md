@@ -21,7 +21,7 @@ After changing decision grading, replay completed outputs using `node checks/eva
 
 To use an independent decision brief, add `--case build-review-decision --decision-scenario <file>` to a run or plan. The grader's JSON contains `prompt`, two `records` with `id`, `shortName` and `revision`, `labels` with the ordered `select` names, `action`, `dialog` and `back`, and a grader-only `receipt` with `id` and the eventual `revision`. Keep this file outside the consumer. For replay, append the same file as the fourth argument. Its bytes must match the run's recorded digest.
 
-For an outcome-only diagnosis, add `--invoke-skill yogurt-build` to tell the model to read the staged build skill. The report records whether a read was observed. This mode does not score automatic routing.
+For an outcome-only diagnosis, add `--invoke-skill yogurt-build-react-apps-and-ui` to tell the model to read the staged build skill. The report records whether a read was observed. This mode does not score automatic routing.
 
 Add `--agent-guide` with a compatible `--sdk` archive to place the generated index in the isolated consumer's `AGENTS.md`. Keep other arguments fixed when comparing with a run that omits this flag. The fixture receipt records the index size and digest.
 

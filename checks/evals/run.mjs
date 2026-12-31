@@ -23,7 +23,12 @@ import {
 } from "./grade.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const candidate = ["yogurt-ui", "yogurt-build", "yogurt-review", "yogurt-feedback"];
+const candidate = [
+  "yogurt-ui",
+  "yogurt-build-react-apps-and-ui",
+  "yogurt-review",
+  "yogurt-feedback",
+];
 const evaluationSkill = "yogurt-evaluate";
 const { values: args } = parseArgs({
   options: {
