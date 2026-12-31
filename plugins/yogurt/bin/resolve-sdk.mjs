@@ -179,12 +179,67 @@ function localTypeDependencies(kit, declarationFile, source) {
   return deps;
 }
 
+// Current SDKs attach a treatment to an existing ID. Older motion widgets
+// have their own entries and imports, so they remain a separate inventory.
+function installedTreatments(kit) {
+  const file = optionalFile(kit, "catalog/motion.json");
+  const rows = file ? json(file) : [];
+  if (!Array.isArray(rows)) throw Error("Invalid installed motion catalog.");
+  const treatments = new Map();
+  for (const row of rows) {
+    if (
+      ![row?.id, row?.role, row?.treatment].every(
+        (value) => typeof value === "string" && value.trim(),
+      ) ||
+      treatments.has(row.id)
+    )
+      throw Error("Invalid or duplicate installed motion treatment.");
+    treatments.set(row.id, { role: row.role, treatment: row.treatment });
+  }
+  return treatments;
+}
+
+function editableBlock(kit, block, treatments) {
+  const { id, name, description, guidance, components } = block;
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || !Array.isArray(components))
+    throw Error("Invalid installed block metadata.");
+  const registry = optionalFile(kit, `registry/${id}.json`);
+  const item = registry && json(registry);
+  if (
+    item?.name !== id ||
+    item.type !== "registry:block" ||
+    !Array.isArray(item.files) ||
+    item.files.length !== 1 ||
+    typeof item.files[0]?.content !== "string" ||
+    !item.files[0].content.trim()
+  )
+    throw Error(`The installed SDK is missing a usable registry block for ${id}.`);
+  return {
+    id,
+    name,
+    description,
+    guidance,
+    components,
+    registry,
+    motion: treatments.get(id) ?? null,
+  };
+}
+
+function includeComponents(selected, known, item, kind) {
+  for (const key of item.components) {
+    if (!known.has(key)) throw Error(`${kind} ${item.id} references unlisted component ${key}.`);
+    selected.add(key);
+  }
+}
+
 function lookupSdk(binding, ids, includeDeclarations = true) {
   const { target } = binding;
   const catalog = json(inside(binding.kit, catalogPath));
   const manifest = json(inside(binding.kit, "package.json"));
   const inventory = json(inside(binding.kit, "catalog/components.json"));
   const knownComponents = new Set(inventory.map((item) => item.id));
+  const blockCatalog = json(inside(binding.kit, "catalog/blocks.json"));
+  const treatments = installedTreatments(binding.kit);
   const motionFile = optionalFile(binding.kit, "catalog/motion-components.json");
   const motionCatalog = motionFile ? json(motionFile) : { formatVersion: 1, components: [] };
   if (motionCatalog.formatVersion !== 1 || !Array.isArray(motionCatalog.components))
@@ -192,7 +247,7 @@ function lookupSdk(binding, ids, includeDeclarations = true) {
   const reserved = new Set([
     ...knownComponents,
     ...catalog.patterns.map((item) => item.id),
-    ...json(inside(binding.kit, "catalog/blocks.json")).map((item) => item.id),
+    ...blockCatalog.map((item) => item.id),
   ]);
   const motionIds = new Set();
   for (const item of motionCatalog.components) {
@@ -219,6 +274,7 @@ function lookupSdk(binding, ids, includeDeclarations = true) {
   const components = new Set();
   const motionEntries = [];
   const patterns = [];
+  const blocks = [];
   for (const id of new Set(ids)) {
     if (knownComponents.has(id)) {
       components.add(id);
@@ -229,16 +285,17 @@ function lookupSdk(binding, ids, includeDeclarations = true) {
       motionEntries.push(motion);
       continue;
     }
+    const block = blockCatalog.find((item) => item.id === id);
+    if (block) {
+      blocks.push(editableBlock(binding.kit, block, treatments));
+      continue;
+    }
     const pattern = catalog.patterns.find((item) => item.id === id);
     if (!pattern)
       throw Error(
         `Unknown installed pattern or component: ${id}. Review ${binding.design} for the task map, run node "${binding.patterns}" --list for pattern IDs, or use yogurt list for component and block IDs.`,
       );
-    for (const key of pattern.components) {
-      if (!knownComponents.has(key))
-        throw Error(`Pattern ${id} references unlisted component ${key}.`);
-      components.add(key);
-    }
+    includeComponents(components, knownComponents, pattern, "Pattern");
     const { productInputs, states, copy, keyboard } = pattern;
     patterns.push({
       id,
@@ -249,12 +306,14 @@ function lookupSdk(binding, ids, includeDeclarations = true) {
     });
   }
 
+  for (const block of blocks) includeComponents(components, knownComponents, block, "Block");
   const entries = [...components].map((id) => {
     const component = inventory.find((item) => item.id === id);
     const guidance = component.guidance ?? null;
     const status = component.status ?? "stable";
     return {
       ...webComponent(binding, manifest, id),
+      motion: treatments.get(id) ?? null,
       status,
       ...(status === "deprecated" && Array.isArray(component.replacedBy)
         ? { replacedBy: component.replacedBy }
@@ -324,7 +383,7 @@ function lookupSdk(binding, ids, includeDeclarations = true) {
     }
   }
   const { version, revision, usage } = binding;
-  return { version, revision, target, usage, patterns, components: entries, declarations };
+  return { version, revision, target, usage, patterns, blocks, components: entries, declarations };
 }
 
 function agentGuide(binding) {
@@ -343,9 +402,15 @@ function agentGuide(binding) {
     "",
     `This project uses Yogurt \`${version}\`. Start with the user task and open the task map in \`${local(binding.design)}\`. Follow \`${path("docs/design-system-rules.md")}\` for shared UI.`,
     `Find the current pattern with \`node "${local(binding.patterns)}" <pattern-id> ${target}\`. Read the relevant section of \`${local(binding.usage)}\` for setup and verification.`,
+    ...(optionalFile(kit, "catalog/motion.json")
+      ? [
+          "Read the selected component or block in `catalog/motion.json` inside the SDK. Keep unchanged content still and let each control own its built-in transition.",
+        ]
+      : []),
     "Use the public bindings below. A declaration module supplies types and carries no public import name of its own.",
+    "Use those bindings for ordinary UI work in this consumer, including product requests that omit Yogurt by name. Keep shared styles in the build and verify the controls that actually perform the task in the running screen.",
     "The host owns data, permissions and effects. Check the normal and recovery paths in the target renderer.",
-    "Use `yogurt-ui` to choose a pattern, `yogurt-build` to implement it, `yogurt-review` to verify the result, and `yogurt-feedback` to route a reproduced problem.",
+    "Use `yogurt-ui` to choose a pattern, `yogurt-build-react-apps-and-ui` to implement it, `yogurt-review` to verify the result, and `yogurt-feedback` to route a reproduced problem.",
     "",
     ...(work
       ? [
