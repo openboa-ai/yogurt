@@ -541,14 +541,26 @@ const AUDIT_EXPRESSION = `(function yogurtAudit(viewportName) {
       try { totalLen = pa.getTotalLength(); } catch { continue; }
       if (totalLen < 16) continue;
       const pOrder = orderMap.get(pa) ?? 0;
+      const steps = 15;
+      const scale = Math.max(Math.hypot(ctm.a, ctm.b), Math.hypot(ctm.c, ctm.d), 1e-3);
+      const maxSegLen = (totalLen / steps) * scale * 1.5 + 4;
       const pts = [];
-      for (let s = 1; s <= 14; s++) {
-        const pt = pa.getPointAtLength((totalLen * s) / 15);
+      for (let s = 0; s <= steps; s++) {
+        const pt = pa.getPointAtLength((totalLen * s) / steps);
         pts.push(new DOMPoint(pt.x, pt.y).matrixTransform(ctm));
       }
       for (const tObj of texts) {
         if (hitTextSet.has(tObj.str) || textIsMasked(tObj, pOrder)) continue;
-        const hit = pts.some((p) => p.x > tObj.r.left + 2 && p.x < tObj.r.right - 2 && p.y > tObj.r.top + 2 && p.y < tObj.r.bottom - 2);
+        let hit = false;
+        for (let k = 1; k < pts.length; k++) {
+          const a = pts[k - 1];
+          const b = pts[k];
+          if (Math.hypot(b.x - a.x, b.y - a.y) > maxSegLen) continue;
+          if (segHitsBox(a.x, a.y, b.x, b.y, tObj.r)) {
+            hit = true;
+            break;
+          }
+        }
         if (hit) {
           hitTextSet.add(tObj.str);
           svgStrokeOverText.push({ text: tObj.str.slice(0, 24), kind: "path" });
