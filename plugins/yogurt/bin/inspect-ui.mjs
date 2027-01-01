@@ -247,6 +247,117 @@ const AUDIT_EXPRESSION = `(function yogurtAudit(viewportName) {
     }
   }
 
+  const mobileOrphanGrids = [];
+  if (isMobile) {
+    for (const el of document.querySelectorAll("body *")) {
+      if (!isVisible(el)) continue;
+      const tag = el.tagName.toLowerCase();
+      if (tag === "dl" || (typeof el.className === "string" && el.className.includes("work-variants"))) continue;
+      const cs = getComputedStyle(el);
+      if (cs.display !== "grid") continue;
+      const tracks = cs.gridTemplateColumns.trim().split(/\\s+/).map((v) => parseFloat(v)).filter((n) => Number.isFinite(n) && n > 10);
+      if (tracks.length !== 2) continue;
+      if (Math.max(tracks[0], tracks[1]) / Math.min(tracks[0], tracks[1]) > 1.35) continue;
+      const kids = Array.from(el.children).filter(isVisible);
+      if (kids.length < 3 || kids.length % 2 === 0) continue;
+      const er = el.getBoundingClientRect();
+      const lastR = kids[kids.length - 1].getBoundingClientRect();
+      const prevR = kids[kids.length - 2].getBoundingClientRect();
+      const isCardLike = lastR.height >= 48 && kids[kids.length - 1].tagName.toLowerCase() !== "button";
+      if (isCardLike && lastR.width < er.width * 0.62 && Math.abs(lastR.top - prevR.top) > 12) {
+        if (mobileOrphanGrids.length < 3) {
+          mobileOrphanGrids.push({
+            el: describeEl(el),
+            items: kids.length,
+            lastW: Math.round(lastR.width),
+            gridW: Math.round(er.width),
+          });
+        }
+      }
+    }
+  }
+
+  const mobileSegmentedOverflow = [];
+  const mobileTextOverlaps = [];
+  if (isMobile) {
+    const segContainers = document.querySelectorAll(".yg-segment, [role='radiogroup'], [role='tablist']");
+    for (const seg of segContainers) {
+      if (!isVisible(seg)) continue;
+      const sr = seg.getBoundingClientRect();
+      const opts = Array.from(seg.querySelectorAll("button, [role='radio'], [role='tab']")).filter(isVisible);
+      const clippedOpt = opts.some((o) => {
+        const r = o.getBoundingClientRect();
+        return r.right > vw + 1 || r.right > sr.right + 3 || o.scrollWidth > o.clientWidth + 4;
+      });
+      const wrappedSeg = opts.length >= 2 && Math.abs(opts[opts.length - 1].getBoundingClientRect().top - opts[0].getBoundingClientRect().top) > 12;
+      if ((seg.scrollWidth > seg.clientWidth + 4 || sr.right > vw + 1 || clippedOpt || wrappedSeg) && mobileSegmentedOverflow.length < 3) {
+        mobileSegmentedOverflow.push({
+          el: describeEl(seg),
+          scrollW: Math.round(Math.max(seg.scrollWidth, sr.right)),
+          clientW: Math.round(Math.min(seg.clientWidth, vw)),
+          wrapped: wrappedSeg,
+        });
+      }
+    }
+
+    function textBox(el) {
+      const range = document.createRange();
+      const boxes = [];
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = w.nextNode())) {
+        if (!(n.nodeValue || "").trim()) continue;
+        range.selectNodeContents(n);
+        for (const r of range.getClientRects()) {
+          if (r.width > 1 && r.height > 1) boxes.push(r);
+        }
+      }
+      return boxes;
+    }
+
+    for (const res of document.querySelectorAll(".work-result, dl")) {
+      if (!isVisible(res) || mobileTextOverlaps.length >= 4) continue;
+      const kids = Array.from(res.children).filter(isVisible).slice(0, 10);
+      const kidBoxes = kids.map((k) => ({ txt: (k.innerText || "").trim().slice(0, 24), boxes: textBox(k) }));
+      for (let i = 0; i < kidBoxes.length && mobileTextOverlaps.length < 4; i++) {
+        for (let j = i + 1; j < kidBoxes.length && mobileTextOverlaps.length < 4; j++) {
+          let hit = false;
+          for (const a of kidBoxes[i].boxes) {
+            for (const b of kidBoxes[j].boxes) {
+              if (Math.min(a.right, b.right) - Math.max(a.left, b.left) >= 5 &&
+                  Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) >= 5) {
+                hit = true;
+                break;
+              }
+            }
+            if (hit) break;
+          }
+          if (hit) {
+            mobileTextOverlaps.push({ a: kidBoxes[i].txt, b: kidBoxes[j].txt });
+          }
+        }
+      }
+    }
+  }
+
+  const cardOverflows = [];
+  for (const el of document.querySelectorAll(".work-value, .work-result output, .yg-metric-value, h1, h2, h3")) {
+    if (!isVisible(el) || cardOverflows.length >= 4) continue;
+    const card = el.closest(".work-card, .yg-card, .work-subject, article, section");
+    if (!card || !isVisible(card)) continue;
+    const ccs = getComputedStyle(card);
+    if (ccs.overflowX === "auto" || ccs.overflowX === "scroll") continue;
+    const cr = card.getBoundingClientRect();
+    const er = el.getBoundingClientRect();
+    if (cr.width >= 120 && er.right > cr.right + 4) {
+      cardOverflows.push({
+        el: describeEl(el),
+        overflowPx: Math.round(er.right - cr.right),
+        cardW: Math.round(cr.width),
+      });
+    }
+  }
+
   const rawNativeControls = [];
   if (ygNodes > 0) {
     for (const el of document.querySelectorAll("button, select")) {
@@ -266,9 +377,50 @@ const AUDIT_EXPRESSION = `(function yogurtAudit(viewportName) {
   const svgClipped = [];
   const svgTooSmall = [];
   const svgLongText = [];
+  const svgStrokeOverText = [];
   const collapsedSvgs = [];
   let figureAreaAboveFold = 0;
   let figureCount = 0;
+
+  function segHitsBox(x1, y1, x2, y2, r) {
+    const minX = r.left + 2;
+    const maxX = r.right - 2;
+    const minY = r.top + 2;
+    const maxY = r.bottom - 2;
+    if (maxX <= minX || maxY <= minY) return false;
+    let t0 = 0;
+    let t1 = 1;
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const checks = [[-dx, x1 - minX], [dx, maxX - x1], [-dy, y1 - minY], [dy, maxY - y1]];
+    for (const [p, q] of checks) {
+      if (Math.abs(p) < 1e-6) {
+        if (q < 0) return false;
+      } else {
+        const t = q / p;
+        if (p < 0) {
+          if (t > t1) return false;
+          if (t > t0) t0 = t;
+        } else {
+          if (t < t0) return false;
+          if (t < t1) t1 = t;
+        }
+      }
+    }
+    return t0 <= t1;
+  }
+
+  function isFaintHairline(cs) {
+    const op = parseFloat(cs.strokeOpacity || "1") * parseFloat(cs.opacity || "1");
+    if (op < 0.35) return true;
+    const m = (cs.stroke || "").match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?\\)/);
+    if (!m) return false;
+    const alpha = m[4] !== undefined ? parseFloat(m[4]) : 1;
+    if (op * alpha < 0.35) return true;
+    const lum = (0.299 * Number(m[1]) + 0.587 * Number(m[2]) + 0.114 * Number(m[3])) / 255;
+    const sw = parseFloat(cs.strokeWidth || "1");
+    return lum > 0.84 && sw <= 1.25;
+  }
 
   for (const svg of document.querySelectorAll("svg")) {
     const sr = svg.getBoundingClientRect();
@@ -290,6 +442,23 @@ const AUDIT_EXPRESSION = `(function yogurtAudit(viewportName) {
       collapsedSvgs.push(describeEl(svg) + " h=" + Math.round(sr.height));
     }
 
+    const orderMap = new Map();
+    const allSvgEls = svg.querySelectorAll("*");
+    for (let k = 0; k < allSvgEls.length; k++) orderMap.set(allSvgEls[k], k);
+
+    const backdrops = [];
+    const svgArea = Math.max(1, sr.width * sr.height);
+    for (const sh of svg.querySelectorAll("rect, circle, ellipse, polygon")) {
+      if (!isVisible(sh)) continue;
+      const scs = getComputedStyle(sh);
+      if (scs.fill === "none" || scs.fill === "transparent") continue;
+      const fop = parseFloat(scs.fillOpacity || "1") * parseFloat(scs.opacity || "1");
+      if (fop < 0.7) continue;
+      const br = sh.getBoundingClientRect();
+      if (br.width < 14 || br.height < 10 || br.width * br.height > svgArea * 0.55) continue;
+      backdrops.push({ r: br, order: orderMap.get(sh) ?? -1 });
+    }
+
     const texts = [];
     for (const t of svg.querySelectorAll("text")) {
       if (!isVisible(t)) continue;
@@ -297,7 +466,9 @@ const AUDIT_EXPRESSION = `(function yogurtAudit(viewportName) {
       if (!str) continue;
       const tr = t.getBoundingClientRect();
       if (tr.width < 1 || tr.height < 1) continue;
-      texts.push({ str, r: tr });
+      const tcs = getComputedStyle(t);
+      const hasStrokeHalo = (tcs.paintOrder || "").includes("stroke") && parseFloat(tcs.strokeWidth || "0") >= 2;
+      texts.push({ str, r: tr, order: orderMap.get(t) ?? 0, hasStrokeHalo });
 
       if (tr.left < sr.left - 3 || tr.right > sr.right + 3 || tr.top < sr.top - 3 || tr.bottom > sr.bottom + 3) {
         if (svgClipped.length < 6) {
@@ -309,12 +480,70 @@ const AUDIT_EXPRESSION = `(function yogurtAudit(viewportName) {
           }});
         }
       }
-      const minH = isMobile ? 6.5 : 9;
+      const minH = isMobile ? 7.5 : 9;
       if (tr.height < minH && svgTooSmall.length < 5) {
         svgTooSmall.push({ text: str.slice(0, 24), heightPx: Number(tr.height.toFixed(1)) });
       }
       if (str.length > 30 && svgLongText.length < 5) {
         svgLongText.push(str.slice(0, 42));
+      }
+    }
+
+    function textIsMasked(tObj, strokeOrder) {
+      if (tObj.hasStrokeHalo && tObj.order > strokeOrder) return true;
+      for (const b of backdrops) {
+        if (b.order > strokeOrder && b.order < tObj.order) {
+          if (b.r.left <= tObj.r.left + 2 && b.r.right >= tObj.r.right - 2 && b.r.top <= tObj.r.top + 2 && b.r.bottom >= tObj.r.bottom - 2) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    const hitTextSet = new Set();
+    for (const ln of svg.querySelectorAll("line")) {
+      if (svgStrokeOverText.length >= 5 || !isVisible(ln)) continue;
+      const lcs = getComputedStyle(ln);
+      if (lcs.stroke === "none" || isFaintHairline(lcs)) continue;
+      const ctm = ln.getScreenCTM && ln.getScreenCTM();
+      if (!ctm) continue;
+      const p1 = new DOMPoint(ln.x1.baseVal.value, ln.y1.baseVal.value).matrixTransform(ctm);
+      const p2 = new DOMPoint(ln.x2.baseVal.value, ln.y2.baseVal.value).matrixTransform(ctm);
+      const lOrder = orderMap.get(ln) ?? 0;
+      for (const tObj of texts) {
+        if (hitTextSet.has(tObj.str) || textIsMasked(tObj, lOrder)) continue;
+        if (segHitsBox(p1.x, p1.y, p2.x, p2.y, tObj.r)) {
+          hitTextSet.add(tObj.str);
+          svgStrokeOverText.push({ text: tObj.str.slice(0, 24), kind: "line" });
+          if (svgStrokeOverText.length >= 5) break;
+        }
+      }
+    }
+
+    for (const pa of svg.querySelectorAll("path")) {
+      if (svgStrokeOverText.length >= 5 || !isVisible(pa)) continue;
+      const pcs = getComputedStyle(pa);
+      if (pcs.stroke === "none" || pcs.fill !== "none" || isFaintHairline(pcs)) continue;
+      const ctm = pa.getScreenCTM && pa.getScreenCTM();
+      if (!ctm || !pa.getTotalLength) continue;
+      let totalLen = 0;
+      try { totalLen = pa.getTotalLength(); } catch { continue; }
+      if (totalLen < 16) continue;
+      const pOrder = orderMap.get(pa) ?? 0;
+      const pts = [];
+      for (let s = 1; s <= 14; s++) {
+        const pt = pa.getPointAtLength((totalLen * s) / 15);
+        pts.push(new DOMPoint(pt.x, pt.y).matrixTransform(ctm));
+      }
+      for (const tObj of texts) {
+        if (hitTextSet.has(tObj.str) || textIsMasked(tObj, pOrder)) continue;
+        const hit = pts.some((p) => p.x > tObj.r.left + 2 && p.x < tObj.r.right - 2 && p.y > tObj.r.top + 2 && p.y < tObj.r.bottom - 2);
+        if (hit) {
+          hitTextSet.add(tObj.str);
+          svgStrokeOverText.push({ text: tObj.str.slice(0, 24), kind: "path" });
+          if (svgStrokeOverText.length >= 5) break;
+        }
       }
     }
 
@@ -401,6 +630,23 @@ const AUDIT_EXPRESSION = `(function yogurtAudit(viewportName) {
     const r = c.getBoundingClientRect();
     return r.top >= 0 && r.bottom <= vh;
   }).length;
+  const utilityBtnRe = /^(pause|resume|reset|restart|export|download|print|clear)\\b/i;
+  const actionControls = controls.filter((c) => {
+    const t = c.tagName.toLowerCase();
+    return t === "button" || c.getAttribute("role") === "tab" || c.getAttribute("role") === "radio";
+  });
+  const isPrimaryAction = (c) => {
+    if (c.disabled || c.getAttribute("aria-disabled") === "true") return false;
+    const lbl = ((c.innerText || "") + " " + (c.getAttribute("aria-label") || "")).trim();
+    return Boolean(lbl) && !utilityBtnRe.test(lbl);
+  };
+  const primaryActionsTotal = actionControls.filter(isPrimaryAction).length;
+  const primaryActionsAboveFold = actionControls.filter((c) => {
+    if (!isPrimaryAction(c)) return false;
+    const r = c.getBoundingClientRect();
+    return r.top >= 0 && r.bottom <= vh;
+  }).length;
+  const utilityOnlyAboveFold = !isMobile && controlsAboveFold > 0 && primaryActionsAboveFold === 0 && primaryActionsTotal > 0;
   const scrollHeightRatio = Number((Math.max(docEl.scrollHeight, body.scrollHeight) / vh).toFixed(2));
   const figureAreaPct = Number(((figureAreaAboveFold / (vw * vh)) * 100).toFixed(1));
 
@@ -414,17 +660,23 @@ const AUDIT_EXPRESSION = `(function yogurtAudit(viewportName) {
     horizontalOverflowPx: overflowPx,
     overflowingEls,
     mobileClippedContainers,
+    mobileOrphanGrids,
+    mobileSegmentedOverflow,
+    mobileTextOverlaps,
+    cardOverflows,
     rawNativeControls,
     figureCount,
     figureAreaAboveFoldPct: figureAreaPct,
     h1AboveFold: Boolean(h1r && h1r.top < vh * 0.5),
     controlsTotal: controls.length,
     controlsAboveFold,
+    utilityOnlyAboveFold,
     scrollHeightRatio,
     svgCollisions,
     svgClipped,
     svgTooSmall,
     svgLongText,
+    svgStrokeOverText,
     collapsedSvgs,
     clippedElements,
     wrappedNumbers,
@@ -469,6 +721,63 @@ const INTERACTION_SMOKE_EXPRESSION = `(async function yogurtInteractionSmoke() {
     if (snapshot() !== before) changed = true;
   }
   return { candidatesFound: candidates.length, clicked, domChanged: changed };
+})()`;
+
+const MOBILE_TAB_CHECK_EXPRESSION = `(async function yogurtMobileTabCheck() {
+  const skipRe = /confirm|submit|send|delete|remove|cancel|reset|export|download|print|apply|place|order|hold|book|stage|approve|reject|stop|clear|discard/i;
+  const vw = window.innerWidth;
+  function isVisible(el) {
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 4 && r.height > 4;
+  }
+  const tabs = Array.from(
+    document.querySelectorAll(".yg-segment button[data-state='off'], .yg-segment button[aria-pressed='false'], [role='tab'], [role='radio']")
+  ).filter((el) => {
+    if (el.disabled || el.getAttribute("aria-disabled") === "true" || !isVisible(el)) return false;
+    if (el.getAttribute("aria-selected") === "true" || el.getAttribute("aria-checked") === "true") return false;
+    const lbl = ((el.innerText || "") + " " + (el.getAttribute("aria-label") || "")).trim();
+    return Boolean(lbl) && !skipRe.test(lbl);
+  });
+  function findBadSegs() {
+    const out = [];
+    for (const seg of document.querySelectorAll(".yg-segment, [role='radiogroup'], [role='tablist']")) {
+      if (!isVisible(seg)) continue;
+      const sr = seg.getBoundingClientRect();
+      const opts = Array.from(seg.querySelectorAll("button, [role='radio'], [role='tab']")).filter(isVisible);
+      const clipped = opts.some((o) => {
+        const r = o.getBoundingClientRect();
+        return r.right > vw + 1 || r.right > sr.right + 3 || o.scrollWidth > o.clientWidth + 4;
+      });
+      const wrappedSeg = opts.length >= 2 && Math.abs(opts[opts.length - 1].getBoundingClientRect().top - opts[0].getBoundingClientRect().top) > 12;
+      if (seg.scrollWidth > seg.clientWidth + 4 || sr.right > vw + 1 || clipped || wrappedSeg) {
+        const txt = (seg.innerText || "").trim().replace(/\\s+/g, " ").slice(0, 36);
+        const detail = wrappedSeg ? txt + " (wraps onto 2+ rows)" : txt + " (" + Math.round(Math.max(seg.scrollWidth, sr.right)) + "px>" + Math.round(Math.min(seg.clientWidth, vw)) + "px)";
+        out.push({ txt, detail });
+      }
+    }
+    return out;
+  }
+  const seenSegs = new Set(findBadSegs().map((x) => x.txt));
+  const findings = [];
+  for (const tab of tabs.slice(0, 4)) {
+    const tabLabel = (tab.innerText || tab.getAttribute("aria-label") || "").trim().slice(0, 28);
+    tab.click();
+    await new Promise((r) => setTimeout(r, 90));
+    const ov = Math.round(Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - vw);
+    if (ov > 2) {
+      findings.push({ tab: tabLabel, kind: "overflow", detail: "+" + ov + "px" });
+      continue;
+    }
+    for (const bad of findBadSegs()) {
+      if (seenSegs.has(bad.txt)) continue;
+      seenSegs.add(bad.txt);
+      findings.push({ tab: tabLabel, kind: "segmented", detail: bad.detail });
+      break;
+    }
+  }
+  return findings;
 })()`;
 
 const OPEN_ITEM_SAMPLE = {
@@ -617,13 +926,8 @@ async function runMountSafetyAudit(cdp, url, declaredTools) {
   };
 }
 
-function collectViewportIssues(vp, issues) {
+function collectMobileDetailIssues(vp, issues) {
   const tag = vp.viewport;
-  if (vp.horizontalOverflowPx > 2) {
-    issues.push(
-      `${tag}: horizontal overflow +${vp.horizontalOverflowPx}px (${vp.overflowingEls.map((e) => e.el).join(", ")})`,
-    );
-  }
   if (vp.mobileClippedContainers?.length) {
     const list = vp.mobileClippedContainers
       .map((c) => `${c.el} ${c.scrollW}px>${c.clientW}px`)
@@ -632,29 +936,53 @@ function collectViewportIssues(vp, issues) {
       `${tag}: ${vp.mobileClippedContainers.length} non-table container(s) clip horizontally at 375px (${list}) — reflow grids/cards to fit 375px without horizontal cutoff`,
     );
   }
+  if (vp.mobileOrphanGrids?.length) {
+    const list = vp.mobileOrphanGrids.map((g) => `${g.el} (${g.items} cards)`).join("; ");
+    issues.push(
+      `${tag}: 2-column grid leaves a trailing orphan card at 375px (${list}) — span the odd card full-width (grid-column: 1 / -1) or stack to 1 column at <42rem`,
+    );
+  }
+  if (vp.mobileSegmentedOverflow?.length) {
+    const list = vp.mobileSegmentedOverflow
+      .map((s) =>
+        s.wrapped ? `${s.el} (wraps onto 2+ rows)` : `${s.el} ${s.scrollW}px>${s.clientW}px`,
+      )
+      .join("; ");
+    issues.push(
+      `${tag}: segmented/tab bar overflows or wraps at 375px (${list}) — shorten option labels (<=2 words) so all options fit on one row at 375px, or use UI.Variants`,
+    );
+  }
+  if (vp.mobileTextOverlaps?.length) {
+    const list = vp.mobileTextOverlaps.map((o) => `"${o.a}" vs "${o.b}"`).join("; ");
+    issues.push(
+      `${tag}: overlapping HTML text at 375px (${list}) — stack label above value or shorten unit text`,
+    );
+  }
+}
+
+function collectLayoutIssues(vp, issues) {
+  const tag = vp.viewport;
+  if (vp.horizontalOverflowPx > 2) {
+    issues.push(
+      `${tag}: horizontal overflow +${vp.horizontalOverflowPx}px (${vp.overflowingEls.map((e) => e.el).join(", ")})`,
+    );
+  }
+  if (vp.cardOverflows?.length) {
+    const list = vp.cardOverflows.map((c) => `${c.el} (+${c.overflowPx}px)`).join("; ");
+    issues.push(
+      `${tag}: text/readout overflows parent card boundary (${list}) — allow wrapping or use a concise value inside UI.Readout`,
+    );
+  }
+  collectMobileDetailIssues(vp, issues);
   if (tag === "desktop" && vp.rawNativeControls?.length) {
     issues.push(
       `sdk: ${vp.rawNativeControls.length} raw unstyled native control(s) (${vp.rawNativeControls.join(", ")}) — replace with UI.Button / UI.Select`,
     );
   }
-  if (vp.svgCollisions?.length) {
-    const list = vp.svgCollisions.map((c) => `"${c.a}" vs "${c.b}"`).join("; ");
-    issues.push(`${tag}: ${vp.svgCollisions.length} SVG <text> collision(s): ${list}`);
-  }
-  if (vp.svgClipped?.length) {
-    const list = vp.svgClipped.map((c) => `"${c.text}"`).join(", ");
-    issues.push(`${tag}: ${vp.svgClipped.length} SVG <text> clipped at boundary: ${list}`);
-  }
-  if (vp.svgTooSmall?.length) {
-    const list = vp.svgTooSmall.map((c) => `"${c.text}"(${c.heightPx}px)`).join(", ");
-    issues.push(`${tag}: ${vp.svgTooSmall.length} tiny SVG label(s) (<9px): ${list}`);
-  }
-  if (vp.svgLongText?.length) {
-    const list = vp.svgLongText.map((s) => `"${s}"`).join(", ");
-    issues.push(`${tag}: long text inside <svg> (move titles/legends to HTML): ${list}`);
-  }
-  if (vp.collapsedSvgs?.length) {
-    issues.push(`${tag}: collapsed/tiny <svg> figure: ${vp.collapsedSvgs.join(", ")}`);
+  if (tag === "desktop" && vp.utilityOnlyAboveFold) {
+    issues.push(
+      "desktop: only utility controls (Reset/Pause/Export) appear above the fold — place a primary domain mode switch or action button first above the fold",
+    );
   }
   if (vp.clippedElements?.length) {
     issues.push(`${tag}: clipped HTML text: ${vp.clippedElements.map((c) => c.el).join(", ")}`);
@@ -669,7 +997,50 @@ function collectViewportIssues(vp, issues) {
   }
 }
 
-function collectAllIssues({ consoleErrors, pageErrors, desktop, mobile, interaction, hostSafety }) {
+function collectSvgIssues(vp, issues) {
+  const tag = vp.viewport;
+  if (vp.svgCollisions?.length) {
+    const list = vp.svgCollisions.map((c) => `"${c.a}" vs "${c.b}"`).join("; ");
+    issues.push(`${tag}: ${vp.svgCollisions.length} SVG <text> collision(s): ${list}`);
+  }
+  if (vp.svgClipped?.length) {
+    const list = vp.svgClipped.map((c) => `"${c.text}"`).join(", ");
+    issues.push(`${tag}: ${vp.svgClipped.length} SVG <text> clipped at boundary: ${list}`);
+  }
+  if (vp.svgTooSmall?.length) {
+    const minPx = tag === "mobile" ? 7.5 : 9;
+    const list = vp.svgTooSmall.map((c) => `"${c.text}"(${c.heightPx}px)`).join(", ");
+    issues.push(`${tag}: ${vp.svgTooSmall.length} tiny SVG label(s) (<${minPx}px): ${list}`);
+  }
+  if (vp.svgLongText?.length) {
+    const list = vp.svgLongText.map((s) => `"${s}"`).join(", ");
+    issues.push(`${tag}: long text inside <svg> (move titles/legends to HTML): ${list}`);
+  }
+  if (vp.svgStrokeOverText?.length) {
+    const list = vp.svgStrokeOverText.map((c) => `"${c.text}"(${c.kind})`).join(", ");
+    issues.push(
+      `${tag}: ${vp.svgStrokeOverText.length} SVG stroke(s) cross <text> label(s): ${list} — offset labels or add an opaque pill/rect backdrop behind text`,
+    );
+  }
+  if (vp.collapsedSvgs?.length) {
+    issues.push(`${tag}: collapsed/tiny <svg> figure: ${vp.collapsedSvgs.join(", ")}`);
+  }
+}
+
+function collectViewportIssues(vp, issues) {
+  collectLayoutIssues(vp, issues);
+  collectSvgIssues(vp, issues);
+}
+
+function collectAllIssues({
+  consoleErrors,
+  pageErrors,
+  desktop,
+  mobile,
+  mobileTabFindings,
+  interaction,
+  hostSafety,
+}) {
   const issues = [];
   if (hostSafety && !hostSafety.clean) {
     issues.push(
@@ -689,6 +1060,12 @@ function collectAllIssues({ consoleErrors, pageErrors, desktop, mobile, interact
   collectViewportIssues(desktop, issues);
   collectViewportIssues(mobile, issues);
 
+  if (mobileTabFindings?.length) {
+    const list = mobileTabFindings.map((f) => `[${f.tab}] ${f.kind}: ${f.detail}`).join("; ");
+    issues.push(
+      `mobile: secondary tab/mode clips at 375px (${list}) — shorten segmented/tab labels (<=2 words) and ensure secondary views fit 375px`,
+    );
+  }
   if (desktop.leakedSnakeCase?.length) {
     issues.push(`copy: raw snake_case identifier visible: ${desktop.leakedSnakeCase.join(", ")}`);
   }
@@ -804,6 +1181,12 @@ async function inspectProject(projectDir) {
       "desktop",
     );
     const mobile = await captureViewport(cdp, join(outDir, "mobile.png"), mobileMetrics, "mobile");
+    const mobileTabRes = await cdp.send("Runtime.evaluate", {
+      expression: MOBILE_TAB_CHECK_EXPRESSION,
+      awaitPromise: true,
+      returnByValue: true,
+    });
+    const mobileTabFindings = mobileTabRes.result?.value || [];
 
     await cdp.send("Emulation.setDeviceMetricsOverride", desktopMetrics);
     await new Promise((r) => setTimeout(r, 150));
@@ -823,6 +1206,7 @@ async function inspectProject(projectDir) {
       pageErrors,
       desktop,
       mobile,
+      mobileTabFindings,
       interaction,
       hostSafety,
     });
