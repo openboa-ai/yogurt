@@ -49,7 +49,7 @@ Every agent-era interface brings together three fundamentally different kinds of
    - Yogurt resolves this through **three strictly non-colliding optical layers**:
      1. **Silent Chrome**: Cool-neutral anodized graphite (Night) and matte ceramic (Day). Zero decorative hues or colored container borders.
      2. **Calibrated Semantic Reality**: Desaturated, optically balanced domain colors (e.g., mineral jade for positive/bid/verified, muted crimson for negative/ask/removal) tuned to read effortlessly in 50ms against neutral glass without neon glare.
-     3. **Singular Focal Signal (`#EB6620`)**: Reserved exclusively for the human's live point of agency—active execution axis, sole escalated focal gate, active index needle, and commitment actuator—so data semantics and human action never collide.
+     3. **Singular Focal Signal (`#E27D31`)**: Reserved exclusively for the human's live point of agency—active execution axis, sole escalated focal gate, active index needle, and commitment actuator—so data semantics and human action never collide.
 
 ---
 

@@ -5,10 +5,85 @@ import { cx, Heading, Stack } from "../foundation/foundation.js";
 import {
   type ChartCandle,
   type ChartPriceMarker,
-  formatOhlcPrice,
+  OHLC_PAD_L,
+  OHLC_PAD_R,
   paintOhlcCanvas,
 } from "./chart-ohlc-paint.js";
 import { type DataColumn, type DataRow, DataTable } from "./table.js";
+
+function countFractionDigits(value: number): number {
+  if (!Number.isFinite(value) || value === 0) return 0;
+  const normalized = Number(Math.abs(value).toPrecision(10)).toString();
+  if (normalized.includes("e-")) {
+    const [mantissa = "", expStr = "0"] = normalized.split("e-");
+    const fracLen = mantissa.includes(".") ? (mantissa.split(".")[1]?.length ?? 0) : 0;
+    return Math.min(8, Number.parseInt(expStr, 10) + fracLen);
+  }
+  const dot = normalized.indexOf(".");
+  return dot < 0 ? 0 : Math.min(8, normalized.length - dot - 1);
+}
+
+function summarizeOhlcPrices(
+  candles: readonly ChartCandle[],
+  markers: readonly ChartPriceMarker[],
+) {
+  let minP = Number.POSITIVE_INFINITY;
+  let maxP = Number.NEGATIVE_INFINITY;
+  let observed = 0;
+  const visit = (v: number) => {
+    if (!Number.isFinite(v)) return;
+    minP = Math.min(minP, v);
+    maxP = Math.max(maxP, v);
+    observed = Math.max(observed, countFractionDigits(v));
+  };
+  for (const c of candles) {
+    visit(c.open);
+    visit(c.high);
+    visit(c.low);
+    visit(c.close);
+  }
+  for (const m of markers) visit(m.price);
+  return { minP, maxP, observed };
+}
+
+function resolveOhlcFractionDigits(
+  candles: readonly ChartCandle[],
+  markers: readonly ChartPriceMarker[],
+  explicitPrecision?: number,
+): number {
+  if (
+    explicitPrecision !== undefined &&
+    Number.isInteger(explicitPrecision) &&
+    explicitPrecision >= 0
+  ) {
+    return Math.min(8, explicitPrecision);
+  }
+  const { minP, maxP, observed } = summarizeOhlcPrices(candles, markers);
+  if (!Number.isFinite(minP) || !Number.isFinite(maxP)) return 2;
+
+  const rawSpan = maxP - minP;
+  if (rawSpan <= 0) {
+    const absMax = Math.abs(maxP);
+    if (absMax === 0) return 0;
+    const minNeeded = absMax < 1 ? Math.min(8, Math.ceil(-Math.log10(absMax)) + 1) : 0;
+    return Math.min(8, Math.max(minNeeded, Math.min(observed, absMax < 1 ? 8 : 4)));
+  }
+
+  const gridStep = rawSpan / 5;
+  const stepDigits = gridStep >= 1 ? 0 : Math.min(8, Math.ceil(-Math.log10(gridStep)));
+  const maxObserved =
+    rawSpan >= 100 ? 2 : rawSpan >= 1 ? 4 : Math.min(8, Math.max(stepDigits + 1, 4));
+  return Math.min(8, Math.max(stepDigits, Math.min(observed, maxObserved)));
+}
+
+function formatOhlcPrice(price: number, locale: string | undefined, fractionDigits = 2): string {
+  const digits = Math.max(0, Math.min(8, Math.trunc(fractionDigits)));
+  return formatNumber(price, {
+    locale,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+}
 
 function OhlcLegend({ label, seriesIndex }: { label: string; seriesIndex: number }) {
   return (
@@ -22,9 +97,11 @@ function OhlcLegend({ label, seriesIndex }: { label: string; seriesIndex: number
 function OhlcHud({
   candle,
   locale,
+  fractionDigits,
 }: {
   candle: ChartCandle | undefined;
   locale: string | undefined;
+  fractionDigits: number;
 }) {
   if (!candle) return null;
   const changePct = candle.open !== 0 ? ((candle.close - candle.open) / candle.open) * 100 : 0;
@@ -33,10 +110,10 @@ function OhlcHud({
   return (
     <div className="yg-chart-ohlc-hud" aria-live="polite">
       <strong>{candle.label}</strong>
-      <span>O {formatOhlcPrice(candle.open, locale)}</span>
-      <span>H {formatOhlcPrice(candle.high, locale)}</span>
-      <span>L {formatOhlcPrice(candle.low, locale)}</span>
-      <span>C {formatOhlcPrice(candle.close, locale)}</span>
+      <span>O {formatOhlcPrice(candle.open, locale, fractionDigits)}</span>
+      <span>H {formatOhlcPrice(candle.high, locale, fractionDigits)}</span>
+      <span>L {formatOhlcPrice(candle.low, locale, fractionDigits)}</span>
+      <span>C {formatOhlcPrice(candle.close, locale, fractionDigits)}</span>
       <span data-direction={dir}>
         {sign}
         {changePct.toFixed(2)}%
@@ -51,12 +128,33 @@ function resolvePointerCandleIndex(
   count: number,
 ): number | null {
   const rect = wrap.getBoundingClientRect();
-  const padL = 10;
-  const padR = 70;
-  const plotW = Math.max(1, rect.width - padL - padR);
-  const relX = clientX - rect.left - padL;
+  const plotW = Math.max(1, rect.width - OHLC_PAD_L - OHLC_PAD_R);
+  const relX = clientX - rect.left - OHLC_PAD_L;
   if (relX < 0 || relX > plotW || count <= 0) return null;
   return Math.max(0, Math.min(count - 1, Math.floor((relX / plotW) * count)));
+}
+
+const SWATCH_TOKENS = [
+  "up",
+  "down",
+  "brand",
+  "on-brand",
+  "ema-fast",
+  "ema-slow",
+  "grid",
+  "ink",
+  "muted",
+  "surface",
+  "recessed",
+] as const;
+
+interface OhlcSharedProps {
+  candles: readonly ChartCandle[];
+  highlightedMarkerId?: string | null;
+  activeCandleIndex?: number | null;
+  onActiveCandleChange?: (candle: ChartCandle | null, index: number | null) => void;
+  showEma: boolean;
+  locale: string | undefined;
 }
 
 function OhlcCanvasPlot({
@@ -66,15 +164,11 @@ function OhlcCanvasPlot({
   activeCandleIndex,
   onActiveCandleChange,
   showEma,
+  fractionDigits,
   locale,
-}: {
-  candles: readonly ChartCandle[];
+}: OhlcSharedProps & {
   markers: readonly ChartPriceMarker[];
-  highlightedMarkerId?: string | null;
-  activeCandleIndex?: number | null;
-  onActiveCandleChange?: (candle: ChartCandle | null, index: number | null) => void;
-  showEma: boolean;
-  locale: string | undefined;
+  fractionDigits: number;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -88,6 +182,7 @@ function OhlcCanvasPlot({
     const canvas = canvasRef.current;
     const palette = paletteRef.current;
     if (!wrap || !canvas || !palette || candles.length === 0) return;
+    const formatPrice = (price: number) => formatOhlcPrice(price, locale, fractionDigits);
     const paint = () =>
       paintOhlcCanvas(wrap, canvas, palette, {
         candles,
@@ -95,7 +190,7 @@ function OhlcCanvasPlot({
         highlightedMarkerId,
         activeIndex: resolvedIndex,
         showEma,
-        locale,
+        formatPrice,
       });
     paint();
     const ro = new ResizeObserver(paint);
@@ -106,11 +201,20 @@ function OhlcCanvasPlot({
       attributes: true,
       attributeFilter: ["data-appearance", "data-market-convention", "data-contrast", "class"],
     });
+    const mediaQueries =
+      typeof window !== "undefined" && typeof window.matchMedia === "function"
+        ? [
+            window.matchMedia("(prefers-color-scheme: dark)"),
+            window.matchMedia("(prefers-contrast: more)"),
+          ]
+        : [];
+    for (const mq of mediaQueries) mq.addEventListener("change", paint);
     return () => {
       ro.disconnect();
       mo.disconnect();
+      for (const mq of mediaQueries) mq.removeEventListener("change", paint);
     };
-  }, [candles, markers, highlightedMarkerId, resolvedIndex, showEma, locale]);
+  }, [candles, markers, highlightedMarkerId, resolvedIndex, showEma, locale, fractionDigits]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const wrap = wrapRef.current;
@@ -132,19 +236,11 @@ function OhlcCanvasPlot({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
-      <OhlcHud candle={hudCandle} locale={locale} />
+      <OhlcHud candle={hudCandle} locale={locale} fractionDigits={fractionDigits} />
       <div ref={paletteRef} className="yg-chart-palette" aria-hidden="true">
-        <span className="yg-chart-swatch" data-token="up" />
-        <span className="yg-chart-swatch" data-token="down" />
-        <span className="yg-chart-swatch" data-token="brand" />
-        <span className="yg-chart-swatch" data-token="on-brand" />
-        <span className="yg-chart-swatch" data-token="ema-fast" />
-        <span className="yg-chart-swatch" data-token="ema-slow" />
-        <span className="yg-chart-swatch" data-token="grid" />
-        <span className="yg-chart-swatch" data-token="ink" />
-        <span className="yg-chart-swatch" data-token="muted" />
-        <span className="yg-chart-swatch" data-token="surface" />
-        <span className="yg-chart-swatch" data-token="recessed" />
+        {SWATCH_TOKENS.map((token) => (
+          <span key={token} className="yg-chart-swatch" data-token={token} />
+        ))}
       </div>
       <canvas ref={canvasRef} className="yg-chart-ohlc-canvas" />
     </div>
@@ -162,30 +258,27 @@ export function OhlcChartFigure({
   activeCandleIndex,
   onActiveCandleChange,
   showEma,
+  pricePrecision,
   source,
   asOf,
   timeLabel,
   locale,
   emptyLabel,
   className,
-}: {
+}: OhlcSharedProps & {
   id: string;
   title: string;
   series: string;
   unit: string;
-  candles: readonly ChartCandle[];
   priceMarkers: readonly ChartPriceMarker[];
-  highlightedMarkerId?: string | null;
-  activeCandleIndex?: number | null;
-  onActiveCandleChange?: (candle: ChartCandle | null, index: number | null) => void;
-  showEma: boolean;
+  pricePrecision?: number;
   source: string;
   asOf: string;
   timeLabel: string | undefined;
-  locale: string | undefined;
   emptyLabel: string;
   className: string | undefined;
 }) {
+  const fractionDigits = resolveOhlcFractionDigits(candles, priceMarkers, pricePrecision);
   const ohlcColumns: DataColumn[] = [
     { id: "time", label: "Time" },
     { id: "open", label: `Open (${unit})`, numeric: true },
@@ -193,14 +286,18 @@ export function OhlcChartFigure({
     { id: "low", label: `Low (${unit})`, numeric: true },
     { id: "close", label: `Close (${unit})`, numeric: true },
   ];
-  const ohlcRows: DataRow[] = candles.slice(-12).map((c) => ({
+  const formatTablePrice = (value: number) =>
+    pricePrecision !== undefined
+      ? formatOhlcPrice(value, locale, fractionDigits)
+      : formatNumber(value, { locale, maximumFractionDigits: 20 });
+  const ohlcRows: DataRow[] = candles.map((c) => ({
     id: c.id,
     cells: {
       time: c.label,
-      open: formatNumber(c.open, { locale }),
-      high: formatNumber(c.high, { locale }),
-      low: formatNumber(c.low, { locale }),
-      close: formatNumber(c.close, { locale }),
+      open: formatTablePrice(c.open),
+      high: formatTablePrice(c.high),
+      low: formatTablePrice(c.low),
+      close: formatTablePrice(c.close),
     },
   }));
   return (
@@ -219,6 +316,7 @@ export function OhlcChartFigure({
         activeCandleIndex={activeCandleIndex}
         onActiveCandleChange={onActiveCandleChange}
         showEma={showEma}
+        fractionDigits={fractionDigits}
         locale={locale}
       />
       <p className="yg-meta">

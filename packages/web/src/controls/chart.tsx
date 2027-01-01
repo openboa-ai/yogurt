@@ -101,8 +101,14 @@ function buildChartPlot(
           (slot) => byId?.get(slot.id) ?? { id: slot.id, label: slot.label, value: null },
         )
       : s.points;
+    const runs: { x: number; y: number }[][] = [];
+    let currentRun: { x: number; y: number }[] = [];
     sourcePoints.forEach((p, i) => {
       if (!isFiniteReading(p.value)) {
+        if (currentRun.length > 0) {
+          runs.push(currentRun);
+          currentRun = [];
+        }
         start = true;
         return;
       }
@@ -110,13 +116,20 @@ function buildChartPlot(
       path += `${(start ? "M" : "L") + x} ${y} `;
       start = false;
       dots.push({ id: p.id, x, y });
+      currentRun.push({ x, y });
     });
-    const firstDot = dots[0];
-    const lastDot = dots.at(-1);
-    const areaPath =
-      !multi && firstDot && lastDot && dots.length > 1
-        ? `${path}L${lastDot.x} 67 L${firstDot.x} 67 Z`
-        : "";
+    if (currentRun.length > 0) runs.push(currentRun);
+    const areaPath = !multi
+      ? runs
+          .flatMap((run) => {
+            const first = run[0];
+            const last = run.at(-1);
+            if (!first || !last || run.length < 2) return [];
+            const seg = run.map((pt, idx) => `${idx === 0 ? "M" : "L"}${pt.x} ${pt.y}`).join(" ");
+            return [`${seg} L${last.x} 67 L${first.x} 67 Z`];
+          })
+          .join(" ")
+      : "";
     return { ...s, path, areaPath, dots, colorSlot: (seriesIdx % 8) + 1 };
   });
 
@@ -303,6 +316,7 @@ export function Chart({
   activeCandleIndex,
   onActiveCandleChange,
   showEma = true,
+  pricePrecision,
   source,
   asOf,
   timeLabel,
@@ -322,6 +336,7 @@ export function Chart({
   activeCandleIndex?: number | null;
   onActiveCandleChange?: (candle: ChartCandle | null, index: number | null) => void;
   showEma?: boolean;
+  pricePrecision?: number;
   locale?: string;
   emptyLabel?: string;
   presentation?: "line" | "sparkline" | "ohlc";
@@ -342,6 +357,7 @@ export function Chart({
         activeCandleIndex={activeCandleIndex}
         onActiveCandleChange={onActiveCandleChange}
         showEma={showEma}
+        pricePrecision={pricePrecision}
         source={source}
         asOf={asOf}
         timeLabel={timeLabel}
