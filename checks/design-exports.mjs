@@ -89,9 +89,9 @@ test("multi-target token generation covers tailwind, dtcg and macOS native heade
   assert.equal(dtcg.color.orange["500"].$value.hex, "#e27d31");
   assert.equal(dtcg.color.orange["700"].$value.hex, "#994a10");
   assert.equal(dtcg.color.red["500"].$value.hex, "#c24740");
-  assert.equal(dtcg.color.neutral["0"].$value.hex, "#f7f7f5");
-  assert.equal(dtcg.color.neutral["100"].$value.hex, "#ecece9");
-  assert.equal(dtcg.color.neutral["850"].$value.hex, "#1a1a18");
+  assert.equal(dtcg.color.neutral["0"].$value.hex, "#f6f7f9");
+  assert.equal(dtcg.color.neutral["100"].$value.hex, "#e9ecf0");
+  assert.equal(dtcg.color.neutral["850"].$value.hex, "#181a1e");
   assert(
     read(join(root, "design/assets/logo/openboa-mark-organic.svg")).includes("#E27D31"),
     "Organic mark SVG must stay SSOT-synced with orange.500",
@@ -101,16 +101,16 @@ test("multi-target token generation covers tailwind, dtcg and macOS native heade
     light: "{color.canvas.0}",
     dark: "{color.canvas.950}",
   });
-  assert.equal(dtcg.color.canvas["0"].$value.hex, "#fcfcfc");
-  assert.equal(dtcg.color.canvas["950"].$value.hex, "#121212");
+  assert.equal(dtcg.color.canvas["0"].$value.hex, "#fcfcfd");
+  assert.equal(dtcg.color.canvas["950"].$value.hex, "#121316");
   assert.doesNotMatch(read(join(root, "design/styles/ui-tokens.css")), /data-material/);
   assert.doesNotMatch(read(join(root, "design/styles/tokens.css")), /--boa-color-(paper|mist)-/);
   assert.equal(typeof dtcg.semantic["state-hover"].$value.alpha, "number");
   const native = JSON.parse(read(join(root, "design/tokens/native/macos-surfaces.json")));
   assert.equal(native.schemaVersion, 2);
   assert(!Object.hasOwn(native, "materials"));
-  assert.equal(native.roles.canvas.light.hex, "#FCFCFC");
-  assert.equal(native.roles.canvas.dark.hex, "#121212");
+  assert.equal(native.roles.canvas.light.hex, "#FCFCFD");
+  assert.equal(native.roles.canvas.dark.hex, "#121316");
   const header = read(headerPath);
   for (const [role, colors] of Object.entries(native.roles)) {
     const name = role.replaceAll("-", "_").toUpperCase();

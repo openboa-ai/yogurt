@@ -15,7 +15,7 @@
   }
   .yg-diff-file {
     border-radius: var(--yg-radius-panel);
-    background: var(--yg-group-surface);
+    background: var(--yg-raised);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     overflow: hidden;
     min-inline-size: 0;

@@ -23,7 +23,7 @@ Yogurt follows the order in `AGENTS.md`. Each level answers a narrower question.
 
 ### How a design principle becomes a rule
 
-Within level 4, the seven governing principles of *Flat Matte Atelier* define Yogurt 2.0. The four design pillars on the guide home introduce selected features of that language. The specification in the source checkout is `docs/engineering/foundations/yogurt-2-0-atelier/spec.md`.
+Within level 4, the [Yogurt 3.0 Design Philosophy](../PHILOSOPHY.md) establishes the four foundational pillars (*Unibody Tonal Architecture*, *3-Layer Optical Color Order*, *Tactile Flat Matte Precision*, and *Living Presence vs. Deterministic Instruments*) and governs how *Flat Matte Atelier* tokens, controls, and compositions evolve. Existing client-building contracts in `docs/engineering/foundations/yogurt-2-0-atelier/spec.md`, [screen composition](screen-composition.md), and [motion guide](motion.md) remain binding operational rules under that philosophy.
 
 - **Principles** describe what must hold across designs, including those we have yet to draw.
 - **Rules** name the condition and the relationship to preserve. The [brand rules](../catalog/brand.json), [screen composition](screen-composition.md) and [motion guide](motion.md) cover different decisions.

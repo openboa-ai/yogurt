@@ -65,8 +65,8 @@ export function checkPalette(base, ui, { parseHex, luma }) {
   assert.deepEqual(Object.keys(base.color.canvas), ["0", "950"]);
   assert(!Object.hasOwn(ui, "materials"), "appearance alone determines the canvas");
   assert.deepEqual(ui.roles.canvas.map(parseHex), [
-    [252, 252, 252],
-    [18, 18, 18],
+    [252, 252, 253],
+    [18, 19, 22],
   ]);
   for (const family of EXPECTED_CHROMATIC_FAMILIES) {
     const keys = Object.keys(base.color[family]).sort((a, b) => Number(a) - Number(b));
@@ -123,14 +123,18 @@ export function checkPalette(base, ui, { parseHex, luma }) {
   );
   assert.equal(
     base.color.neutral["0"],
-    "#F7F7F5",
-    "Matte porcelain peak white #F7F7F5 (non-#FFFFFF) must live at neutral.0",
+    "#F6F7F9",
+    "Cool matte porcelain surface #F6F7F9 (non-#FFFFFF) must live at neutral.0",
   );
-  assert.equal(base.color.neutral["100"], "#ECECE9", "Dark ink #ECECE9 must live at neutral.100");
+  assert.equal(
+    base.color.neutral["100"],
+    "#E9ECF0",
+    "Cool focus ink #E9ECF0 must live at neutral.100",
+  );
   assert.equal(
     base.color.neutral["850"],
-    "#1A1A18",
-    "Dark raised surface and primary ink #1A1A18 must live at neutral.850",
+    "#181A1E",
+    "Cool obsidian raised surface and primary ink #181A1E must live at neutral.850",
   );
   assert.equal(
     base.color.terracotta["600"],

@@ -6,8 +6,14 @@
     --yg-button-ink: var(--yg-on-inverse);
     --yg-button-hover: var(--yg-control-hover);
     --yg-button-press: var(--yg-control-press);
-    --yg-button-soft: var(--yg-state-hover);
-    --yg-button-soft-hover: var(--yg-state-active);
+    --yg-button-soft: light-dark(
+      color-mix(in srgb, var(--yg-text) 7%, transparent),
+      color-mix(in srgb, var(--yg-text) 9%, transparent)
+    );
+    --yg-button-soft-hover: light-dark(
+      color-mix(in srgb, var(--yg-text) 11%, transparent),
+      color-mix(in srgb, var(--yg-text) 14%, transparent)
+    );
     --yg-button-quiet-hover: var(--yg-state-hover);
     --yg-button-text: var(--yg-text);
     box-sizing: border-box;
@@ -20,7 +26,7 @@
     gap: var(--yg-gap-control);
     min-block-size: var(--yg-control-regular);
     min-inline-size: var(--yg-control-regular);
-    padding: var(--boa-space-2) var(--yg-inset-regular);
+    padding: var(--boa-space-2) var(--boa-space-12);
     border-radius: var(--yg-radius-control);
     background: var(--yg-button-fill);
     color: var(--yg-button-ink);
@@ -283,20 +289,23 @@
   .yg-otp-slots > span::after {
     content: "";
     position: absolute;
-    inset-inline-start: var(--boa-space-2);
-    inset-block-start: calc(50% - var(--yg-gap-tight));
-    inline-size: var(--yg-cell-control);
-    block-size: var(--yg-cell-control);
-    background: var(--yg-text-subtle);
+    inset-inline-start: 0;
+    inset-block-start: calc(50% - 7px);
+    inline-size: 2px;
+    block-size: 14px;
+    border-radius: 0;
+    background: var(--yg-brand);
     opacity: 0;
     z-index: 1;
     pointer-events: none;
   }
   .yg-otp-slots { position: relative; }
   .yg-otp-slots > span::after {
-    inset-inline-start: calc(50% - var(--yg-gap-tight));
+    inset-inline-start: calc(50% - 6px);
     inset-block-start: auto;
     inset-block-end: var(--boa-space-4);
+    inline-size: 12px;
+    block-size: 2px;
   }
   .yg-otp:not([data-verified]) [data-active]::after,
   .yg-otp[data-verified]:focus-within .yg-otp-slots::after,
@@ -492,9 +501,9 @@
     height: var(--yg-switch-height);
     padding: 0;
     border: 0;
-    border-radius: var(--boa-radius-round);
+    border-radius: var(--yg-radius-control);
     background: var(--yg-switch-off, var(--yg-off));
-    box-shadow: var(--yg-optical-recess);
+    box-shadow: none;
     isolation: isolate;
   }
   .yg-switch [role="switch"] > span {
@@ -505,8 +514,8 @@
     width: var(--yg-thumb-size);
     height: var(--yg-thumb-size);
     background: var(--yg-thumb);
-    border-radius: var(--boa-radius-round);
-    box-shadow: var(--yg-optical-thumb);
+    border-radius: calc(var(--yg-radius-control) - var(--yg-track-inset));
+    box-shadow: none;
     z-index: 1;
   }
   .yg-switch [role="switch"][aria-checked="true"] {
@@ -530,7 +539,7 @@
     padding: 0;
     border: 0;
     --yg-choice-rest: var(--yg-border-indicator);
-    --yg-choice-selected: light-dark(var(--yg-text-subtle), var(--yg-inverse));
+    --yg-choice-selected: var(--yg-inverse);
     background: var(--yg-choice-rest);
     display: grid;
     place-items: center;
@@ -540,6 +549,13 @@
   }
   .yg-checkbox [role="checkbox"] {
     border-radius: var(--yg-radius-inset);
+  }
+  .yg-radio [role="radio"] {
+    border-radius: 50%;
+  }
+  .yg-checkbox [role="checkbox"]:is([data-state="checked"], [data-state="indeterminate"], [data-checked], [data-indeterminate]),
+  .yg-radio [role="radio"]:is([data-state="checked"], [data-checked], [aria-checked="true"]) {
+    background: var(--yg-choice-selected);
   }
   .yg-checkbox [role="checkbox"] > span {
     display: grid;
@@ -1022,7 +1038,8 @@
   .yg-segment button[data-state="on"] {
     background: var(--yg-z-thumb);
     color: var(--yg-text);
-    box-shadow: var(--yg-optical-thumb);
+    font-weight: var(--boa-role-weight-heading);
+    box-shadow: none;
     border: 0;
   }
   @media (hover: hover) {
@@ -1050,7 +1067,8 @@
   .yg-tabs[data-presentation="underline"] [role="tab"][aria-selected="true"] {
     background: transparent;
     color: var(--yg-text);
-    box-shadow: inset 0 -1.5px 0 var(--yg-inverse);
+    font-weight: var(--boa-role-weight-heading);
+    box-shadow: inset 0 -2px 0 var(--yg-inverse);
   }
   .yg-tabs[data-presentation="underline"] [role="tablist"]:has(> .yg-selection-marker[data-ready]) > [aria-selected="true"]:not(:focus-visible) {
     box-shadow: none;
@@ -1200,7 +1218,7 @@
   }
   .yg-card[data-variant="raised"],
   .yg-decision-card {
-    background: var(--yg-group-surface);
+    background: var(--yg-raised);
     --yg-local-edit: var(--yg-z-thumb);
   }
   .yg-card[data-variant="outlined"] {
@@ -1642,7 +1660,7 @@
     inline-size: 100%;
     min-inline-size: 0;
     overflow: auto;
-    background: var(--yg-group-surface);
+    background: var(--yg-raised);
     border: 0;
     border-radius: var(--yg-radius-card);
   }
@@ -1656,12 +1674,12 @@
     text-align: start;
     font: var(--yg-font-action);
     letter-spacing: var(--yg-tracking-action);
-    padding: var(--yg-gap-peer) var(--yg-table-inset);
-    background: var(--yg-group-surface);
+    padding: var(--boa-space-8) var(--yg-table-inset) var(--boa-space-4);
+    background: transparent;
   }
   .yg-table :is(th, td) {
     text-align: start;
-    padding: var(--yg-gap-control) var(--yg-table-inset);
+    padding: var(--boa-space-8) var(--yg-table-inset);
     overflow-wrap: break-word;
     border-block-end: 1px solid var(--yg-border-subtle);
     vertical-align: middle;
@@ -1671,10 +1689,12 @@
   }
   .yg-table thead th,
   .yg-table th[scope="col"] {
-    font: var(--yg-font-label);
-    letter-spacing: var(--yg-tracking-label);
+    font: var(--yg-font-cap);
+    letter-spacing: var(--yg-tracking-cap);
+    text-transform: uppercase;
     color: var(--yg-muted);
-    background: var(--yg-z-ground);
+    background: transparent;
+    padding-block: var(--boa-space-6);
     white-space: nowrap;
   }
   .yg-table th:has(> .yg-table-sort) { padding-block: 0; }
@@ -2358,7 +2378,7 @@
   .yg-file-drop-trigger {
     margin-block-start: var(--boa-space-4);
     background: var(--yg-z-raised);
-    box-shadow: inset 0 0 0 1px var(--yg-border-subtle);
+    box-shadow: none;
   }
 
   /* Meter indicator */

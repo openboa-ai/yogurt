@@ -237,8 +237,8 @@
     inset-inline-start: var(--yg-gap-tight);
     inline-size: var(--yg-control-regular);
     border-radius: var(--yg-radius-inset);
-    background: var(--yg-z-raised);
-    box-shadow: inset 0 0 0 1px var(--yg-border-subtle);
+    background: var(--yg-z-thumb);
+    box-shadow: none;
     transform: translateX(calc(var(--yg-gate-x, var(--yg-gate-target, 0)) * (100% + var(--yg-gap-tight))));
     will-change: transform;
     pointer-events: none;
@@ -307,9 +307,9 @@
     box-shadow: inset 0 0 0 1px var(--yg-danger);
   }
   .yg-coordinate-rail > .yg-coordinate-rail-carriage {
-    background: var(--yg-z-raised);
+    background: var(--yg-z-thumb);
     border-radius: var(--yg-radius-inset);
-    box-shadow: inset 0 0 0 1px var(--yg-border-subtle);
+    box-shadow: none;
   }
   .yg-coordinate-rail-item {
     flex: 1 1 auto;
