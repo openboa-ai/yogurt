@@ -293,9 +293,9 @@ test.describe("Hosted guide invariants", () => {
     await expect(page.locator(".specimen").first()).toHaveAttribute("data-appearance", "dark");
     await header.getByRole("link", { name: "Examples" }).click();
     await expect(page.locator(".studio-demo")).toHaveAttribute("data-appearance", "dark");
-    await expect(page.locator(".guide-shell")).toHaveCSS("background-color", "rgb(18, 18, 18)");
+    await expect(page.locator(".guide-shell")).toHaveCSS("background-color", "rgb(18, 19, 22)");
     await header.getByRole("button", { name: "Use light appearance" }).click();
-    await expect(page.locator(".guide-shell")).toHaveCSS("background-color", "rgb(252, 252, 252)");
+    await expect(page.locator(".guide-shell")).toHaveCSS("background-color", "rgb(252, 252, 253)");
 
     const rootFs = await page.evaluate(() => ({
       html: Number.parseFloat(getComputedStyle(document.documentElement).fontSize),

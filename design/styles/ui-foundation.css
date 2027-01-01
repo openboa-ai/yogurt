@@ -30,16 +30,16 @@
     --yg-selection-surface: color-mix(in srgb, var(--yg-text) 9%, transparent);
     /* Neutral command faces share one scale. Keep full ink for text and focus. */
     --yg-control-fill: light-dark(
-      color-mix(in srgb, var(--yg-inverse) 94%, var(--yg-canvas)),
-      color-mix(in srgb, var(--yg-inverse) 94%, var(--yg-canvas))
+      color-mix(in srgb, var(--yg-inverse) 86%, var(--yg-canvas)),
+      color-mix(in srgb, var(--yg-inverse) 90%, var(--yg-canvas))
     );
     --yg-control-hover: light-dark(
-      color-mix(in srgb, var(--yg-inverse-hover) 94%, var(--yg-canvas)),
-      color-mix(in srgb, var(--yg-inverse-hover) 94%, var(--yg-canvas))
+      color-mix(in srgb, var(--yg-inverse-hover) 86%, var(--yg-canvas)),
+      color-mix(in srgb, var(--yg-inverse-hover) 90%, var(--yg-canvas))
     );
     --yg-control-press: light-dark(
-      color-mix(in srgb, var(--yg-inverse-press) 94%, var(--yg-canvas)),
-      color-mix(in srgb, var(--yg-inverse-press) 94%, var(--yg-canvas))
+      color-mix(in srgb, var(--yg-inverse-press) 86%, var(--yg-canvas)),
+      color-mix(in srgb, var(--yg-inverse-press) 90%, var(--yg-canvas))
     );
     color-scheme: light dark;
     color: var(--yg-text);

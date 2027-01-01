@@ -7,12 +7,12 @@
     --yg-button-hover: var(--yg-control-hover);
     --yg-button-press: var(--yg-control-press);
     --yg-button-soft: light-dark(
-      color-mix(in srgb, var(--yg-text) 7%, transparent),
-      color-mix(in srgb, var(--yg-text) 9%, transparent)
+      color-mix(in srgb, var(--yg-text) 3%, transparent),
+      color-mix(in srgb, var(--yg-text) 5%, transparent)
     );
     --yg-button-soft-hover: light-dark(
-      color-mix(in srgb, var(--yg-text) 11%, transparent),
-      color-mix(in srgb, var(--yg-text) 14%, transparent)
+      color-mix(in srgb, var(--yg-text) 5.5%, transparent),
+      color-mix(in srgb, var(--yg-text) 8%, transparent)
     );
     --yg-button-quiet-hover: var(--yg-state-hover);
     --yg-button-text: var(--yg-text);
@@ -290,11 +290,11 @@
     content: "";
     position: absolute;
     inset-inline-start: 0;
-    inset-block-start: calc(50% - 7px);
-    inline-size: 2px;
-    block-size: 14px;
+    inset-block-start: calc(50% - 6px);
+    inline-size: var(--yg-cell-control);
+    block-size: 12px;
     border-radius: 0;
-    background: var(--yg-brand);
+    background: var(--yg-brand-ink);
     opacity: 0;
     z-index: 1;
     pointer-events: none;
@@ -305,7 +305,7 @@
     inset-block-start: auto;
     inset-block-end: var(--boa-space-4);
     inline-size: 12px;
-    block-size: 2px;
+    block-size: var(--yg-cell-control);
   }
   .yg-otp:not([data-verified]) [data-active]::after,
   .yg-otp[data-verified]:focus-within .yg-otp-slots::after,
@@ -505,6 +505,9 @@
     background: var(--yg-switch-off, var(--yg-off));
     box-shadow: none;
     isolation: isolate;
+  }
+  .yg-switch [role="switch"]:focus-visible {
+    box-shadow: var(--yg-keyboard-focus);
   }
   .yg-switch [role="switch"] > span {
     display: block;
@@ -1041,6 +1044,9 @@
     font-weight: var(--boa-role-weight-heading);
     box-shadow: none;
     border: 0;
+  }
+  .yg-segment button[data-state="on"]:focus-visible {
+    box-shadow: var(--yg-keyboard-focus);
   }
   @media (hover: hover) {
     .yg-segment > button:not([data-state="on"], :disabled):hover,
