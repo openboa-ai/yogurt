@@ -58,7 +58,7 @@
     padding-block: max(0px, calc(var(--yg-plot-height) * 0.092 - 0.5lh))
       max(0px, calc(var(--yg-plot-height) * 0.118 - 0.5lh));
     color: var(--yg-muted);
-    font: var(--yg-font-meta);
+    font: var(--yg-font-mono-xs);
     font-variant-numeric: tabular-nums;
     overflow-wrap: break-word;
   }
@@ -72,17 +72,23 @@
     color: var(--yg-chart-1);
   }
 
-  .yg-chart-line[data-series="1"], .yg-chart-point[data-series="1"], .yg-legend[data-series="1"] i { --yg-series-color: var(--yg-chart-1); }
-  .yg-chart-line[data-series="2"], .yg-chart-point[data-series="2"], .yg-legend[data-series="2"] i { --yg-series-color: var(--yg-chart-2); }
-  .yg-chart-line[data-series="3"], .yg-chart-point[data-series="3"], .yg-legend[data-series="3"] i { --yg-series-color: var(--yg-chart-3); }
-  .yg-chart-line[data-series="4"], .yg-chart-point[data-series="4"], .yg-legend[data-series="4"] i { --yg-series-color: var(--yg-chart-4); }
-  .yg-chart-line[data-series="5"], .yg-chart-point[data-series="5"], .yg-legend[data-series="5"] i { --yg-series-color: var(--yg-chart-5); }
-  .yg-chart-line[data-series="6"], .yg-chart-point[data-series="6"], .yg-legend[data-series="6"] i { --yg-series-color: var(--yg-chart-6); }
-  .yg-chart-line[data-series="7"], .yg-chart-point[data-series="7"], .yg-legend[data-series="7"] i { --yg-series-color: var(--yg-chart-7); }
-  .yg-chart-line[data-series="8"], .yg-chart-point[data-series="8"], .yg-legend[data-series="8"] i { --yg-series-color: var(--yg-chart-8); }
+  .yg-chart-line[data-series="1"], .yg-chart-area[data-series="1"], .yg-chart-point[data-series="1"], .yg-legend[data-series="1"] i { --yg-series-color: var(--yg-chart-1); }
+  .yg-chart-line[data-series="2"], .yg-chart-area[data-series="2"], .yg-chart-point[data-series="2"], .yg-legend[data-series="2"] i { --yg-series-color: var(--yg-chart-2); }
+  .yg-chart-line[data-series="3"], .yg-chart-area[data-series="3"], .yg-chart-point[data-series="3"], .yg-legend[data-series="3"] i { --yg-series-color: var(--yg-chart-3); }
+  .yg-chart-line[data-series="4"], .yg-chart-area[data-series="4"], .yg-chart-point[data-series="4"], .yg-legend[data-series="4"] i { --yg-series-color: var(--yg-chart-4); }
+  .yg-chart-line[data-series="5"], .yg-chart-area[data-series="5"], .yg-chart-point[data-series="5"], .yg-legend[data-series="5"] i { --yg-series-color: var(--yg-chart-5); }
+  .yg-chart-line[data-series="6"], .yg-chart-area[data-series="6"], .yg-chart-point[data-series="6"], .yg-legend[data-series="6"] i { --yg-series-color: var(--yg-chart-6); }
+  .yg-chart-line[data-series="7"], .yg-chart-area[data-series="7"], .yg-chart-point[data-series="7"], .yg-legend[data-series="7"] i { --yg-series-color: var(--yg-chart-7); }
+  .yg-chart-line[data-series="8"], .yg-chart-area[data-series="8"], .yg-chart-point[data-series="8"], .yg-legend[data-series="8"] i { --yg-series-color: var(--yg-chart-8); }
 
   .yg-chart-line {
     stroke: var(--yg-series-color, var(--yg-chart-1));
+  }
+
+  .yg-chart-area {
+    fill: var(--yg-series-color, var(--yg-chart-1));
+    fill-opacity: 0.08;
+    stroke: none;
   }
 
   .yg-legend i {
@@ -102,13 +108,82 @@
     fill: none;
     stroke: var(--yg-border-subtle);
     stroke-width: var(--boa-stroke-rule);
+    stroke-dasharray: 2 3;
   }
 
   .yg-chart-point {
     fill: var(--yg-series-color, var(--yg-chart-1));
     stroke: var(--yg-series-color, var(--yg-chart-1));
-    stroke-width: 5px;
+    stroke-width: 3px;
   }
+
+  .yg-chart-ohlc-wrap {
+    position: relative;
+    inline-size: 100%;
+    block-size: var(--yg-ohlc-height, 18rem);
+    min-inline-size: 0;
+    border-radius: var(--yg-radius-control);
+    background: var(--yg-z-recessed);
+    overflow: hidden;
+    cursor: crosshair;
+  }
+
+  .yg-chart-ohlc-hud {
+    position: absolute;
+    inset-block-start: var(--boa-space-6);
+    inset-inline-start: var(--boa-space-10);
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--boa-space-8);
+    padding: var(--boa-space-2) var(--boa-space-8);
+    border-radius: var(--yg-radius-inset);
+    background: color-mix(in srgb, var(--yg-z-recessed) 86%, transparent);
+    color: var(--yg-muted);
+    font: var(--yg-font-mono-xs);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .yg-chart-ohlc-hud strong {
+    color: var(--yg-text);
+    font-weight: var(--boa-role-weight-heading);
+  }
+
+  .yg-chart-ohlc-hud [data-direction="up"] {
+    color: var(--yg-delta-up);
+  }
+
+  .yg-chart-ohlc-hud [data-direction="down"] {
+    color: var(--yg-delta-down);
+  }
+
+  .yg-chart-ohlc-canvas {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .yg-chart-palette {
+    position: absolute;
+    inline-size: 0;
+    block-size: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .yg-chart-swatch[data-token="up"] { color: var(--yg-delta-up); }
+  .yg-chart-swatch[data-token="down"] { color: var(--yg-delta-down); }
+  .yg-chart-swatch[data-token="brand"] { color: var(--yg-brand); }
+  .yg-chart-swatch[data-token="on-brand"] { color: var(--yg-on-brand); }
+  .yg-chart-swatch[data-token="ema-fast"] { color: var(--yg-chart-2); }
+  .yg-chart-swatch[data-token="ema-slow"] { color: var(--yg-muted); }
+  .yg-chart-swatch[data-token="grid"] { color: var(--yg-border-subtle); }
+  .yg-chart-swatch[data-token="ink"] { color: var(--yg-text); }
+  .yg-chart-swatch[data-token="muted"] { color: var(--yg-muted); }
+  .yg-chart-swatch[data-token="surface"] { color: var(--yg-z-raised); }
+  .yg-chart-swatch[data-token="recessed"] { color: var(--yg-z-recessed); }
 
   .yg-chart-range {
     position: relative;
@@ -223,7 +298,7 @@
     gap: var(--yg-gap-peer);
     padding: var(--yg-inset-regular);
     border-radius: var(--yg-radius-card);
-    background: var(--yg-group-surface);
+    background: var(--yg-raised);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     min-inline-size: 0;
   }

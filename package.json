@@ -33,6 +33,7 @@
     "design/assets/projects/emoji.json",
     "design/assets/agents/presence-motion.json",
     "DESIGN.md",
+    "PHILOSOPHY.md",
     "scripts/describe-pattern.mjs",
     "docs/native-stack.md",
     "docs/engineering/renderers/react-ui/spec.md",

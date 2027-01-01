@@ -170,7 +170,7 @@
     gap: 0;
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-card);
-    background: var(--yg-group-surface);
+    background: var(--yg-raised);
     --yg-local-edit: var(--yg-z-thumb);
     overflow: hidden;
     min-inline-size: 0;
@@ -470,7 +470,7 @@
     padding: var(--yg-inset-regular);
     border: var(--yg-card-border-width) solid var(--yg-border-chrome);
     border-radius: var(--yg-radius-card);
-    background: var(--yg-group-surface);
+    background: var(--yg-raised);
     --yg-local-edit: var(--yg-z-thumb);
     min-inline-size: 0;
   }

@@ -81,6 +81,7 @@ const requiredGuides = [
   "README.md",
   "packages/web/README.md",
   "DESIGN.md",
+  "PHILOSOPHY.md",
   "docs/design-system-rules.md",
   "docs/screen-composition.md",
   "docs/workspace-patterns.md",

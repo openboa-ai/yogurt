@@ -1,6 +1,6 @@
 # Design with yogurt
 
-Start with what a person came to do. Yogurt gives them familiar controls, language and feedback across OpenBoa products. Your product decides what information to show, what the person is allowed to do and what actually happened. [Why Yogurt exists](docs/design-system-rules.md#why-yogurt-exists) · [Brand contract](catalog/brand.json)
+Start with what a person came to do. Read the [Yogurt 3.0 Design Philosophy](PHILOSOPHY.md) first—every layout, color, depth, and agent-interaction choice flows from ontology, epistemology, and domain physics rather than arbitrary surface rules. Yogurt gives people familiar controls, language and feedback across OpenBoa products. Your product decides what information to show, what the person is allowed to do and what actually happened. [Why Yogurt exists](docs/design-system-rules.md#why-yogurt-exists) · [Brand contract](catalog/brand.json)
 
 Follow the [design hierarchy](docs/design-system-rules.md#from-philosophy-to-ui-details) to find which decision governs a detail. Use the [UI quality criteria](docs/design-system-rules.md#ui-quality-criteria) to review the result in use.
 

@@ -42,6 +42,60 @@ const { renderToStaticMarkup } = require("react-dom/server");
       ],
     }),
   );
+  const microCandles = Array.from({ length: 16 }, (_, idx) => {
+    const base = 0.00012 + idx * 0.000004;
+    return {
+      id: `m-${idx}`,
+      label: `T${idx + 1}`,
+      open: Number(base.toFixed(6)),
+      high: Number((base + 0.000005).toFixed(6)),
+      low: Number((base - 0.000002).toFixed(6)),
+      close: Number((base + 0.000003).toFixed(6)),
+    };
+  });
+  const ohlcMicro = renderToStaticMarkup(
+    React.createElement(Chart, {
+      ...common,
+      presentation: "ohlc",
+      points: [],
+      candles: microCandles,
+      locale: "en-US",
+    }),
+  );
+  const ohlcHighFrac = renderToStaticMarkup(
+    React.createElement(Chart, {
+      ...common,
+      presentation: "ohlc",
+      points: [],
+      locale: "en-US",
+      candles: [
+        { id: "h-1", label: "09:00", open: 1000.01, high: 1000.3, low: 1000.0, close: 1000.12 },
+        { id: "h-2", label: "10:00", open: 1000.12, high: 1000.49, low: 1000.1, close: 1000.49 },
+      ],
+    }),
+  );
+  assert.doesNotMatch(markup, /yg-chart-area/, "isolated readings across a gap must not fill area");
+  assert.match(
+    offCenter,
+    /class="yg-chart-area"[^>]*d="M[^"]*Z"/,
+    "contiguous run after a gap closes independently",
+  );
+  assert.doesNotMatch(
+    offCenter,
+    /class="yg-chart-area"[^>]*L8 67 Z/,
+    "area after a gap must not stretch back across the missing interval",
+  );
+  assert.equal(
+    (ohlcMicro.match(/<tr[^>]*>/g) || []).length,
+    17,
+    "OHLC readings fallback includes header + all 16 plotted candles without slicing to 12",
+  );
+  assert.match(ohlcMicro, /0\.00018/, "micro-price OHLC HUD preserves significant decimal digits");
+  assert.match(
+    ohlcHighFrac,
+    /1,000\.49/,
+    "fractional prices >= 1,000 preserve decimal precision in OHLC HUD",
+  );
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     for (const width of [320, 1440]) {

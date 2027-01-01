@@ -225,14 +225,14 @@ test("Canvas by appearance, Z-axis monotonicity, brand tokens & CJK typography",
 
     for (const [key, d] of Object.entries(matrix)) {
       const mode = key === "auto" ? "light" : key;
-      expect(d.canvas).toBe(mode === "light" ? "rgb(252, 252, 252)" : "rgb(18, 18, 18)");
+      expect(d.canvas).toBe(mode === "light" ? "rgb(252, 252, 253)" : "rgb(18, 19, 22)");
       expect(d.wordBreak).toBe("keep-all");
       expect(d.overflowWrap).toBe("break-word");
       expect(d.fontFamily).toContain("Rethink Sans");
       expect(d.fontFamily).toContain("Pretendard Variable");
       expect(d.fontFeature).toBe("normal");
       expect(d.brand).toBe("rgb(226, 125, 49)");
-      expect(d.onBrand).toBe("rgb(26, 26, 24)");
+      expect(d.onBrand).toBe("rgb(24, 26, 30)");
       expect(d.brandInk).toBe(mode === "light" ? "rgb(153, 74, 16)" : "rgb(226, 125, 49)");
       expect(d.z["z-groove"].l).toBeLessThan(d.z["z-recessed"].l);
       expect(d.z["z-recessed"].l).toBeLessThan(d.z["z-ground"].l);
@@ -247,7 +247,7 @@ test("Canvas by appearance, Z-axis monotonicity, brand tokens & CJK typography",
     await page.emulateMedia({ colorScheme: "dark", contrast: "more" });
     for (const mode of ["auto", "dark", "light"]) {
       const root = page.locator(`[data-matrix="${mode}"]`);
-      const expected = mode === "light" ? "rgb(252, 252, 252)" : "rgb(18, 18, 18)";
+      const expected = mode === "light" ? "rgb(252, 252, 253)" : "rgb(18, 19, 22)";
       await expect(root).toHaveCSS("background-color", expected);
       for (const value of ["neutral", "mist", "paper"]) {
         await root.evaluate((el, legacy) => el.setAttribute("data-material", legacy), value);
@@ -336,34 +336,34 @@ test("Neutral fills stay close to each canvas and retain distinct hover, press a
       await nestedPage.getByLabel("Nested page").focus();
       await expect(nestedPage.locator(".yg-input")).toHaveCSS(
         "background-color",
-        mode === "light" ? "rgb(242, 242, 242)" : "rgb(31, 31, 31)",
+        mode === "light" ? "rgb(241, 242, 246)" : "rgb(30, 32, 37)",
       );
       const field = root.locator(".yg-input").filter({ has: page.getByLabel("Title") });
       const card = root.locator('.yg-card[data-variant="raised"]');
       const nested = card.locator(".yg-input");
-      const recessed = mode === "light" ? "rgb(238, 238, 237)" : "rgb(13, 13, 13)";
+      const recessed = mode === "light" ? "rgb(236, 238, 242)" : "rgb(13, 14, 17)";
       await expect(card).toHaveCSS(
         "background-color",
-        mode === "light" ? "rgb(242, 242, 242)" : "rgb(26, 26, 24)",
+        mode === "light" ? "rgb(246, 247, 249)" : "rgb(24, 26, 30)",
       );
       await expect(card).toHaveCSS("border-top-width", "0px");
       await expect(card).toHaveCSS("outline-style", "none");
       await expect(card).toHaveCSS("box-shadow", "none");
       await expect(root.locator('.yg-card[data-variant="subtle"]')).toHaveCSS(
         "background-color",
-        mode === "light" ? "rgb(247, 247, 245)" : "rgb(26, 26, 24)",
+        mode === "light" ? "rgb(246, 247, 249)" : "rgb(24, 26, 30)",
       );
       await expect(field).toHaveCSS("background-color", recessed);
       await expect(nested).toHaveCSS("background-color", recessed);
       await root.getByLabel("Title").focus();
       await expect(field).toHaveCSS(
         "background-color",
-        mode === "light" ? "rgb(242, 242, 242)" : "rgb(31, 31, 31)",
+        mode === "light" ? "rgb(241, 242, 246)" : "rgb(30, 32, 37)",
       );
       await card.getByLabel("Draft name").focus();
       await expect(nested).toHaveCSS(
         "background-color",
-        mode === "light" ? "rgb(252, 252, 252)" : "rgb(31, 31, 31)",
+        mode === "light" ? "rgb(252, 252, 253)" : "rgb(30, 32, 37)",
       );
       await root.getByLabel("Title").focus();
       await expect(nested).toHaveCSS("background-color", recessed);

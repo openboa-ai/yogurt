@@ -21,12 +21,12 @@
     --yg-elevated: light-dark(var(--boa-color-canvas-0), var(--boa-color-neutral-750));
     --yg-popover: light-dark(var(--boa-color-canvas-0), var(--boa-color-neutral-750));
     --yg-hover: light-dark(var(--boa-color-neutral-150), var(--boa-color-neutral-800));
-    --yg-state-hover: light-dark(rgba(6, 6, 6, 0.025), rgba(247, 247, 245, 0.04));
-    --yg-state-active: light-dark(rgba(6, 6, 6, 0.05), rgba(247, 247, 245, 0.07));
+    --yg-state-hover: light-dark(rgba(6, 7, 8, 0.025), rgba(246, 247, 249, 0.04));
+    --yg-state-active: light-dark(rgba(6, 7, 8, 0.05), rgba(246, 247, 249, 0.07));
     --yg-state-selected: light-dark(var(--boa-color-canvas-0), var(--boa-color-neutral-800));
     --yg-state-disabled-bg: light-dark(var(--boa-color-neutral-150), var(--boa-color-neutral-950));
     --yg-state-disabled-fg: light-dark(var(--boa-color-neutral-400), var(--boa-color-neutral-500));
-    --yg-state-disabled-border: light-dark(rgba(6, 6, 6, 0.08), rgba(247, 247, 245, 0.08));
+    --yg-state-disabled-border: light-dark(rgba(6, 7, 8, 0.08), rgba(246, 247, 249, 0.08));
     --yg-text: light-dark(var(--boa-color-neutral-850), var(--boa-color-neutral-200));
     --yg-muted: light-dark(var(--boa-color-neutral-600), var(--boa-color-neutral-300));
     --yg-text-subtle: light-dark(var(--boa-color-neutral-500), var(--boa-color-neutral-400));
@@ -36,13 +36,13 @@
     --yg-on-inverse: light-dark(var(--boa-color-neutral-0), var(--boa-color-neutral-850));
     --yg-inverse-hover: light-dark(var(--boa-color-neutral-750), var(--boa-color-neutral-300));
     --yg-inverse-press: light-dark(var(--boa-color-neutral-700), var(--boa-color-neutral-400));
-    --yg-border-subtle: light-dark(rgba(26, 26, 24, 0.08), rgba(247, 247, 245, 0.08));
-    --yg-border-chrome: light-dark(rgba(26, 26, 24, 0.12), rgba(247, 247, 245, 0.12));
-    --yg-border-control: light-dark(rgba(26, 26, 24, 0.5), rgba(247, 247, 245, 0.44));
-    --yg-border-strong: light-dark(rgba(26, 26, 24, 0.54), rgba(247, 247, 245, 0.52));
-    --yg-border-indicator: light-dark(rgba(26, 26, 24, 0.52), rgba(247, 247, 245, 0.48));
+    --yg-border-subtle: light-dark(rgba(24, 26, 30, 0.08), rgba(246, 247, 249, 0.08));
+    --yg-border-chrome: light-dark(rgba(24, 26, 30, 0.12), rgba(246, 247, 249, 0.12));
+    --yg-border-control: light-dark(rgba(24, 26, 30, 0.5), rgba(246, 247, 249, 0.44));
+    --yg-border-strong: light-dark(rgba(24, 26, 30, 0.54), rgba(246, 247, 249, 0.52));
+    --yg-border-indicator: light-dark(rgba(24, 26, 30, 0.52), rgba(246, 247, 249, 0.48));
     --yg-focus-ring: light-dark(var(--boa-color-neutral-850), var(--boa-color-neutral-100));
-    --yg-focus-halo: light-dark(rgba(26, 26, 24, 0.16), rgba(236, 236, 233, 0.22));
+    --yg-focus-halo: light-dark(rgba(24, 26, 30, 0.16), rgba(233, 236, 240, 0.22));
     --yg-brand: light-dark(var(--boa-color-orange-500), var(--boa-color-orange-500));
     --yg-brand-hover: light-dark(var(--boa-color-orange-600), var(--boa-color-orange-600));
     --yg-brand-press: light-dark(var(--boa-color-orange-600), var(--boa-color-orange-600));
@@ -50,7 +50,7 @@
     --yg-brand-ink: light-dark(var(--boa-color-orange-700), var(--boa-color-orange-500));
     --yg-brand-soft: light-dark(var(--boa-color-orange-50), var(--boa-color-orange-950));
     --yg-brand-soft-hover: light-dark(var(--boa-color-orange-100), var(--boa-color-orange-900));
-    --yg-brand-border: light-dark(rgba(26, 26, 24, 0.12), rgba(247, 247, 245, 0.12));
+    --yg-brand-border: light-dark(rgba(24, 26, 30, 0.12), rgba(246, 247, 249, 0.12));
     --yg-action: light-dark(var(--boa-color-orange-500), var(--boa-color-orange-500));
     --yg-action-hover: light-dark(var(--boa-color-orange-600), var(--boa-color-orange-600));
     --yg-action-press: light-dark(var(--boa-color-orange-600), var(--boa-color-orange-600));
@@ -58,7 +58,7 @@
     --yg-action-ink: light-dark(var(--boa-color-orange-700), var(--boa-color-orange-500));
     --yg-action-soft: light-dark(var(--boa-color-orange-50), var(--boa-color-orange-950));
     --yg-action-soft-hover: light-dark(var(--boa-color-orange-100), var(--boa-color-orange-900));
-    --yg-action-border: light-dark(rgba(26, 26, 24, 0.12), rgba(247, 247, 245, 0.12));
+    --yg-action-border: light-dark(rgba(24, 26, 30, 0.12), rgba(246, 247, 249, 0.12));
     --yg-accent: light-dark(var(--boa-color-terracotta-600), var(--boa-color-terracotta-300));
     --yg-accent-hover: light-dark(var(--boa-color-terracotta-700), var(--boa-color-terracotta-200));
     --yg-accent-press: light-dark(var(--boa-color-terracotta-800), var(--boa-color-terracotta-400));
@@ -67,7 +67,7 @@
     --yg-on-accent-fill: light-dark(var(--boa-color-neutral-850), var(--boa-color-neutral-850));
     --yg-accent-soft: light-dark(var(--boa-color-terracotta-50), var(--boa-color-terracotta-950));
     --yg-accent-soft-hover: light-dark(var(--boa-color-terracotta-100), var(--boa-color-terracotta-900));
-    --yg-accent-border: light-dark(rgba(26, 26, 24, 0.12), rgba(247, 247, 245, 0.12));
+    --yg-accent-border: light-dark(rgba(24, 26, 30, 0.12), rgba(246, 247, 249, 0.12));
     --yg-off: light-dark(var(--boa-color-neutral-500), var(--boa-color-neutral-400));
     --yg-thumb: light-dark(var(--boa-color-neutral-0), var(--boa-color-neutral-850));
     --yg-danger: light-dark(var(--boa-color-red-700), var(--boa-color-red-400));
@@ -80,7 +80,7 @@
     --yg-on-danger-fill: light-dark(var(--boa-color-neutral-0), var(--boa-color-neutral-0));
     --yg-danger-soft: light-dark(var(--boa-color-red-50), var(--boa-color-red-950));
     --yg-danger-soft-hover: light-dark(var(--boa-color-red-100), var(--boa-color-red-900));
-    --yg-danger-border: light-dark(rgba(26, 26, 24, 0.12), rgba(247, 247, 245, 0.12));
+    --yg-danger-border: light-dark(rgba(24, 26, 30, 0.12), rgba(246, 247, 249, 0.12));
     --yg-success: light-dark(var(--boa-color-sage-700), var(--boa-color-sage-400));
     --yg-success-hover: light-dark(var(--boa-color-sage-800), var(--boa-color-sage-300));
     --yg-success-press: light-dark(var(--boa-color-sage-900), var(--boa-color-sage-500));
@@ -90,7 +90,7 @@
     --yg-on-success-fill: light-dark(var(--boa-color-neutral-0), var(--boa-color-neutral-0));
     --yg-success-soft: light-dark(var(--boa-color-sage-50), var(--boa-color-sage-950));
     --yg-success-soft-hover: light-dark(var(--boa-color-sage-100), var(--boa-color-sage-900));
-    --yg-success-border: light-dark(rgba(26, 26, 24, 0.12), rgba(247, 247, 245, 0.12));
+    --yg-success-border: light-dark(rgba(24, 26, 30, 0.12), rgba(246, 247, 249, 0.12));
     --yg-warning: light-dark(var(--boa-color-ochre-700), var(--boa-color-ochre-400));
     --yg-warning-hover: light-dark(var(--boa-color-ochre-800), var(--boa-color-ochre-300));
     --yg-warning-press: light-dark(var(--boa-color-ochre-900), var(--boa-color-ochre-500));
@@ -100,7 +100,7 @@
     --yg-on-warning-fill: light-dark(var(--boa-color-neutral-850), var(--boa-color-neutral-850));
     --yg-warning-soft: light-dark(var(--boa-color-ochre-50), var(--boa-color-ochre-950));
     --yg-warning-soft-hover: light-dark(var(--boa-color-ochre-100), var(--boa-color-ochre-900));
-    --yg-warning-border: light-dark(rgba(26, 26, 24, 0.12), rgba(247, 247, 245, 0.12));
+    --yg-warning-border: light-dark(rgba(24, 26, 30, 0.12), rgba(246, 247, 249, 0.12));
     --yg-signal-positive: light-dark(var(--boa-color-sage-700), var(--boa-color-sage-400));
     --yg-on-signal-positive: light-dark(var(--boa-color-neutral-0), var(--boa-color-neutral-850));
     --yg-signal-positive-soft: light-dark(var(--boa-color-sage-100), var(--boa-color-sage-900));
@@ -117,8 +117,8 @@
     --yg-chart-6: light-dark(var(--boa-color-violet-700), var(--boa-color-violet-300));
     --yg-chart-7: light-dark(var(--boa-color-slate-700), var(--boa-color-slate-400));
     --yg-chart-8: light-dark(var(--boa-color-rose-700), var(--boa-color-rose-300));
-    --yg-delta-up: light-dark(var(--boa-color-sage-700), var(--boa-color-sage-400));
-    --yg-delta-up-soft: light-dark(var(--boa-color-sage-100), var(--boa-color-sage-900));
+    --yg-delta-up: light-dark(var(--boa-color-green-700), var(--boa-color-green-400));
+    --yg-delta-up-soft: light-dark(var(--boa-color-green-100), var(--boa-color-green-900));
     --yg-delta-down: light-dark(var(--boa-color-red-700), var(--boa-color-red-400));
     --yg-delta-down-soft: light-dark(var(--boa-color-red-100), var(--boa-color-red-900));
     --yg-delta-flat: light-dark(var(--boa-color-neutral-500), var(--boa-color-neutral-400));
@@ -227,13 +227,13 @@
     --yg-shadow-lip: light-dark(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.07));
     --yg-shadow-recess: light-dark(rgba(20, 20, 20, 0.06), rgba(0, 0, 0, 0.36));
     --yg-shadow-thumb: light-dark(rgba(20, 20, 20, 0.08), rgba(0, 0, 0, 0.45));
-    --yg-active-shadow: 0 1px 2px var(--yg-shadow-key);
-    --yg-lift-shadow: 0 1px 2px var(--yg-shadow-thumb), inset 0 1px 0 var(--yg-shadow-lip);
-    --yg-float-shadow: 0 1px 2px var(--yg-shadow-key), 0 8px 24px var(--yg-shadow-ambient), inset 0 1px 0 var(--yg-shadow-lip);
-    --yg-panel-shadow: 0 2px 6px var(--yg-shadow-key), 0 16px 36px var(--yg-shadow-ambient), inset 0 1px 0 var(--yg-shadow-lip);
-    --yg-optical-recess: inset 0 1px 2px var(--yg-shadow-recess);
-    --yg-optical-thumb: 0 1px 2px var(--yg-shadow-thumb), inset 0 1px 0 var(--yg-shadow-lip);
-    --yg-optical-lip: inset 0 1px 0 var(--yg-shadow-lip);
+    --yg-active-shadow: none;
+    --yg-lift-shadow: none;
+    --yg-float-shadow: 0 1px 2px var(--yg-shadow-key), 0 8px 24px var(--yg-shadow-ambient);
+    --yg-panel-shadow: 0 2px 6px var(--yg-shadow-key), 0 16px 36px var(--yg-shadow-ambient);
+    --yg-optical-recess: none;
+    --yg-optical-thumb: none;
+    --yg-optical-lip: none;
     --yg-card-border-width: 0px;
     --yg-type-leading: 1.25;
     --yg-type-tracking: -0.006em;
@@ -334,18 +334,18 @@
     --yg-delta-down-soft: light-dark(var(--boa-color-blue-50), var(--boa-color-blue-900));
   }
   :root[data-contrast="high"], .yg-root[data-contrast="high"] {
-    --yg-border-subtle: light-dark(rgba(6, 6, 6, 0.28), rgba(247, 247, 245, 0.28));
-    --yg-border-chrome: light-dark(rgba(6, 6, 6, 0.42), rgba(247, 247, 245, 0.42));
-    --yg-border-control: light-dark(rgba(6, 6, 6, 0.72), rgba(247, 247, 245, 0.68));
-    --yg-border-strong: light-dark(rgba(6, 6, 6, 0.85), rgba(247, 247, 245, 0.85));
+    --yg-border-subtle: light-dark(rgba(6, 7, 8, 0.28), rgba(246, 247, 249, 0.28));
+    --yg-border-chrome: light-dark(rgba(6, 7, 8, 0.42), rgba(246, 247, 249, 0.42));
+    --yg-border-control: light-dark(rgba(6, 7, 8, 0.72), rgba(246, 247, 249, 0.68));
+    --yg-border-strong: light-dark(rgba(6, 7, 8, 0.85), rgba(246, 247, 249, 0.85));
     --yg-card-border-width: 1px;
   }
   @media (prefers-contrast: more) {
     :root, .yg-root {
-      --yg-border-subtle: light-dark(rgba(6, 6, 6, 0.28), rgba(247, 247, 245, 0.28));
-      --yg-border-chrome: light-dark(rgba(6, 6, 6, 0.42), rgba(247, 247, 245, 0.42));
-      --yg-border-control: light-dark(rgba(6, 6, 6, 0.72), rgba(247, 247, 245, 0.68));
-      --yg-border-strong: light-dark(rgba(6, 6, 6, 0.85), rgba(247, 247, 245, 0.85));
+      --yg-border-subtle: light-dark(rgba(6, 7, 8, 0.28), rgba(246, 247, 249, 0.28));
+      --yg-border-chrome: light-dark(rgba(6, 7, 8, 0.42), rgba(246, 247, 249, 0.42));
+      --yg-border-control: light-dark(rgba(6, 7, 8, 0.72), rgba(246, 247, 249, 0.68));
+      --yg-border-strong: light-dark(rgba(6, 7, 8, 0.85), rgba(246, 247, 249, 0.85));
       --yg-card-border-width: 1px;
     }
   }

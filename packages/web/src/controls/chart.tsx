@@ -2,7 +2,11 @@
 import { useId } from "react";
 import { formatNumber } from "../foundation/format.js";
 import { cssVars, cx, Heading, Stack } from "../foundation/foundation.js";
+import { OhlcChartFigure } from "./chart-ohlc.js";
+import type { ChartCandle, ChartPriceMarker } from "./chart-ohlc-paint.js";
 import { type DataColumn, type DataRow, DataTable, type Observation } from "./table.js";
+
+export type { ChartCandle, ChartPriceMarker };
 
 export function Legend({ label, seriesIndex = 1 }: { label: string; seriesIndex?: number }) {
   const safeIndex = Number.isFinite(seriesIndex) ? Math.max(1, Math.trunc(seriesIndex)) : 1;
@@ -28,6 +32,7 @@ export interface ChartSeries {
 
 type BuiltChartSeries = ChartSeries & {
   path: string;
+  areaPath: string;
   dots: { id: string; x: number; y: number }[];
   colorSlot: number;
 };
@@ -96,8 +101,14 @@ function buildChartPlot(
           (slot) => byId?.get(slot.id) ?? { id: slot.id, label: slot.label, value: null },
         )
       : s.points;
+    const runs: { x: number; y: number }[][] = [];
+    let currentRun: { x: number; y: number }[] = [];
     sourcePoints.forEach((p, i) => {
       if (!isFiniteReading(p.value)) {
+        if (currentRun.length > 0) {
+          runs.push(currentRun);
+          currentRun = [];
+        }
         start = true;
         return;
       }
@@ -105,8 +116,21 @@ function buildChartPlot(
       path += `${(start ? "M" : "L") + x} ${y} `;
       start = false;
       dots.push({ id: p.id, x, y });
+      currentRun.push({ x, y });
     });
-    return { ...s, path, dots, colorSlot: (seriesIdx % 8) + 1 };
+    if (currentRun.length > 0) runs.push(currentRun);
+    const areaPath = !multi
+      ? runs
+          .flatMap((run) => {
+            const first = run[0];
+            const last = run.at(-1);
+            if (!first || !last || run.length < 2) return [];
+            const seg = run.map((pt, idx) => `${idx === 0 ? "M" : "L"}${pt.x} ${pt.y}`).join(" ");
+            return [`${seg} L${last.x} 67 L${first.x} 67 Z`];
+          })
+          .join(" ")
+      : "";
+    return { ...s, path, areaPath, dots, colorSlot: (seriesIdx % 8) + 1 };
   });
 
   return { numeric, lower, upper, xy, builtSeries };
@@ -237,12 +261,62 @@ function ChartRangeAxis({
   );
 }
 
+function SparklineFigure({
+  id,
+  title,
+  series,
+  unit,
+  builtSeries,
+  className,
+}: {
+  id: string;
+  title: string;
+  series: string;
+  unit: string;
+  builtSeries: readonly BuiltChartSeries[];
+  className: string | undefined;
+}) {
+  const sparklineSeriesLabel =
+    builtSeries.length > 1
+      ? builtSeries.map((entry) => entry.label).join(", ")
+      : (builtSeries[0]?.label ?? series);
+  return (
+    <figure className={cx("yg-chart yg-chart-sparkline", className)} aria-labelledby={id}>
+      <figcaption id={id} className="yg-sr-only">
+        {title} — {sparklineSeriesLabel} ({unit})
+      </figcaption>
+      <svg viewBox="0 0 240 76" preserveAspectRatio="none" aria-hidden="true">
+        {builtSeries.map((s) => (
+          <path
+            key={s.id}
+            className="yg-chart-line"
+            data-series={s.colorSlot}
+            d={s.path}
+            fill="none"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+      </svg>
+    </figure>
+  );
+}
+
 export function Chart({
   title,
   series,
   seriesList,
   unit,
   points,
+  candles,
+  priceMarkers,
+  highlightedMarkerId,
+  activeCandleIndex,
+  onActiveCandleChange,
+  showEma = true,
+  pricePrecision,
   source,
   asOf,
   timeLabel,
@@ -256,12 +330,44 @@ export function Chart({
   seriesList?: readonly ChartSeries[];
   unit: string;
   points: Reading[];
+  candles?: readonly ChartCandle[];
+  priceMarkers?: readonly ChartPriceMarker[];
+  highlightedMarkerId?: string | null;
+  activeCandleIndex?: number | null;
+  onActiveCandleChange?: (candle: ChartCandle | null, index: number | null) => void;
+  showEma?: boolean;
+  pricePrecision?: number;
   locale?: string;
   emptyLabel?: string;
-  presentation?: "line" | "sparkline";
+  presentation?: "line" | "sparkline" | "ohlc";
   className?: string;
 }) {
   const id = useId();
+
+  if (presentation === "ohlc" && candles && candles.length > 0) {
+    return (
+      <OhlcChartFigure
+        id={id}
+        title={title}
+        series={series}
+        unit={unit}
+        candles={candles}
+        priceMarkers={priceMarkers ?? []}
+        highlightedMarkerId={highlightedMarkerId}
+        activeCandleIndex={activeCandleIndex}
+        onActiveCandleChange={onActiveCandleChange}
+        showEma={showEma}
+        pricePrecision={pricePrecision}
+        source={source}
+        asOf={asOf}
+        timeLabel={timeLabel}
+        locale={locale}
+        emptyLabel={emptyLabel}
+        className={className}
+      />
+    );
+  }
+
   const activeSeries: readonly ChartSeries[] =
     seriesList && seriesList.length > 0 ? seriesList : [{ id: "primary", label: series, points }];
   const axisPoints = buildCanonicalChartAxis(activeSeries);
@@ -273,31 +379,15 @@ export function Chart({
   );
 
   if (presentation === "sparkline") {
-    const sparklineSeriesLabel =
-      builtSeries.length > 1
-        ? builtSeries.map((entry) => entry.label).join(", ")
-        : (builtSeries[0]?.label ?? series);
     return (
-      <figure className={cx("yg-chart yg-chart-sparkline", className)} aria-labelledby={id}>
-        <figcaption id={id} className="yg-sr-only">
-          {title} — {sparklineSeriesLabel} ({unit})
-        </figcaption>
-        <svg viewBox="0 0 240 76" preserveAspectRatio="none" aria-hidden="true">
-          {builtSeries.map((s) => (
-            <path
-              key={s.id}
-              className="yg-chart-line"
-              data-series={s.colorSlot}
-              d={s.path}
-              fill="none"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
-        </svg>
-      </figure>
+      <SparklineFigure
+        id={id}
+        title={title}
+        series={series}
+        unit={unit}
+        builtSeries={builtSeries}
+        className={className}
+      />
     );
   }
 
@@ -339,12 +429,15 @@ export function Chart({
           </g>
           {builtSeries.map((s) => (
             <g key={s.id} data-series={s.colorSlot}>
+              {s.areaPath && (
+                <path className="yg-chart-area" data-series={s.colorSlot} d={s.areaPath} />
+              )}
               <path
                 className="yg-chart-line"
                 data-series={s.colorSlot}
                 d={s.path}
                 fill="none"
-                strokeWidth="2"
+                strokeWidth="1.75"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 vectorEffect="non-scaling-stroke"

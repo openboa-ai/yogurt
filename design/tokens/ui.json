@@ -162,8 +162,8 @@
     "chart-6": ["violet.700", "violet.300"],
     "chart-7": ["slate.700", "slate.400"],
     "chart-8": ["rose.700", "rose.300"],
-    "delta-up": ["sage.700", "sage.400"],
-    "delta-up-soft": ["sage.100", "sage.900"],
+    "delta-up": ["green.700", "green.400"],
+    "delta-up-soft": ["green.100", "green.900"],
     "delta-down": ["red.700", "red.400"],
     "delta-down-soft": ["red.100", "red.900"],
     "delta-flat": ["neutral.500", "neutral.400"]
@@ -277,27 +277,24 @@
   },
   "elevation": {
     "active": [
-      "0 1px 2px var(--yg-shadow-key)"
+      "none"
     ],
     "lift": [
-      "0 1px 2px var(--yg-shadow-thumb)",
-      "inset 0 1px 0 var(--yg-shadow-lip)"
+      "none"
     ],
     "float": [
       "0 1px 2px var(--yg-shadow-key)",
-      "0 8px 24px var(--yg-shadow-ambient)",
-      "inset 0 1px 0 var(--yg-shadow-lip)"
+      "0 8px 24px var(--yg-shadow-ambient)"
     ],
     "panel": [
       "0 2px 6px var(--yg-shadow-key)",
-      "0 16px 36px var(--yg-shadow-ambient)",
-      "inset 0 1px 0 var(--yg-shadow-lip)"
+      "0 16px 36px var(--yg-shadow-ambient)"
     ]
   },
   "optical": {
-    "recess": "inset 0 1px 2px var(--yg-shadow-recess)",
-    "thumb": "0 1px 2px var(--yg-shadow-thumb), inset 0 1px 0 var(--yg-shadow-lip)",
-    "lip": "inset 0 1px 0 var(--yg-shadow-lip)"
+    "recess": "none",
+    "thumb": "none",
+    "lip": "none"
   },
   "motionCell": {
     "detail": 2,
