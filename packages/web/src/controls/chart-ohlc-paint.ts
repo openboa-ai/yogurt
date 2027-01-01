@@ -78,17 +78,18 @@ function readColor(paletteEl: HTMLElement, token: string): string {
 }
 
 function readOhlcPalette(el: HTMLElement): OhlcPalette {
+  const c = (t: string) => readColor(el, t);
   return {
-    up: readColor(el, "up"),
-    down: readColor(el, "down"),
-    brand: readColor(el, "brand"),
-    onBrand: readColor(el, "on-brand"),
-    emaFast: readColor(el, "ema-fast"),
-    emaSlow: readColor(el, "ema-slow"),
-    grid: readColor(el, "grid"),
-    ink: readColor(el, "ink"),
-    muted: readColor(el, "muted"),
-    surface: readColor(el, "surface"),
+    up: c("up"),
+    down: c("down"),
+    brand: c("brand"),
+    onBrand: c("on-brand"),
+    emaFast: c("ema-fast"),
+    emaSlow: c("ema-slow"),
+    grid: c("grid"),
+    ink: c("ink"),
+    muted: c("muted"),
+    surface: c("surface"),
   };
 }
 
@@ -329,24 +330,58 @@ function drawOhlcLastPrice(
   }
 }
 
-function drawOhlcTimeTicks({ ctx, m, pal, cfg }: OhlcDrawContext, activeX: number | null) {
-  const tickStep = Math.max(
-    1,
-    Math.floor((cfg.candles.length - 1) / Math.max(1, Math.min(6, cfg.candles.length) - 1)),
-  );
+function tickPlacement(i: number, n: number, x: number, w: number) {
+  if (i === 0) return { align: "left" as const, left: x, right: x + w };
+  if (i === n - 1) return { align: "right" as const, left: x - w, right: x };
+  return { align: "center" as const, left: x - w / 2, right: x + w / 2 };
+}
+
+function buildTimeTickIndices(
+  n: number,
+  plotW: number,
+  maxLabelW: number,
+  minGap: number,
+): number[] {
+  const maxTicks = Math.max(2, Math.min(6, Math.floor((plotW + minGap) / (maxLabelW + minGap))));
+  const step = Math.max(1, Math.ceil((n - 1) / Math.max(1, maxTicks - 1)));
+  const out: number[] = [];
+  for (let i = 0; i < n - 1; i += step) out.push(i);
+  out.push(n - 1);
+  return out;
+}
+
+function drawOhlcTimeTicks(
+  { ctx, m, pal, cfg }: OhlcDrawContext,
+  activeSpan: readonly [number, number] | null,
+) {
+  const n = cfg.candles.length;
+  if (n === 0) return;
+  const minGap = 12;
+  const maxLabelW = Math.max(24, ...cfg.candles.map((c) => ctx.measureText(c.label).width));
+  const indices = buildTimeTickIndices(n, m.plotW, maxLabelW, minGap);
+  const lastCandle = cfg.candles[n - 1];
+  const lastLeft = lastCandle
+    ? OHLC_PAD_L + (n - 1) * m.step + m.step / 2 - ctx.measureText(lastCandle.label).width
+    : Number.POSITIVE_INFINITY;
+
   ctx.fillStyle = pal.muted;
   ctx.textBaseline = "top";
-  for (let i = 0; i < cfg.candles.length; i += tickStep) {
+  let prevRight = Number.NEGATIVE_INFINITY;
+  for (const i of indices) {
     const c = cfg.candles[i];
     if (!c) continue;
     const x = OHLC_PAD_L + i * m.step + m.step / 2;
-    if (activeX !== null && Math.abs(x - activeX) < 36) continue;
-    ctx.textAlign = i === 0 ? "left" : i + tickStep >= cfg.candles.length ? "right" : "center";
+    const { align, left, right } = tickPlacement(i, n, x, ctx.measureText(c.label).width);
+    const hitsInteriorEnd = i > 0 && i < n - 1 && right + minGap > lastLeft;
+    const hitsActive = activeSpan !== null && left < activeSpan[1] && right > activeSpan[0];
+    if (left < prevRight + minGap || hitsInteriorEnd || hitsActive) continue;
+    ctx.textAlign = align;
     ctx.fillText(c.label, x, OHLC_PAD_T + m.plotH + 8);
+    prevRight = right;
   }
 }
 
-function resolveOhlcFocus(m: OhlcMetrics, cfg: OhlcPaintConfig) {
+function resolveOhlcFocus(ctx: CanvasRenderingContext2D, m: OhlcMetrics, cfg: OhlcPaintConfig) {
   const last = cfg.candles.at(-1);
   const activeCandle = cfg.activeIndex !== null ? cfg.candles[cfg.activeIndex] : undefined;
   const lastY = last ? Math.round(m.yOf(last.close)) : null;
@@ -355,11 +390,14 @@ function resolveOhlcFocus(m: OhlcMetrics, cfg: OhlcPaintConfig) {
   const blockedPillYs: number[] = [];
   if (activeY !== null) blockedPillYs.push(activeY);
   if (showLastPill && lastY !== null) blockedPillYs.push(lastY);
-  const activeX =
-    activeCandle && cfg.activeIndex !== null
-      ? OHLC_PAD_L + cfg.activeIndex * m.step + m.step / 2
-      : null;
-  return { last, activeCandle, showLastPill, blockedPillYs, activeX };
+  let activeSpan: readonly [number, number] | null = null;
+  if (activeCandle && cfg.activeIndex !== null) {
+    const cxPos = OHLC_PAD_L + cfg.activeIndex * m.step + m.step / 2;
+    const timeW = ctx.measureText(activeCandle.label).width + 12;
+    const timeX = Math.max(OHLC_PAD_L, Math.min(OHLC_PAD_L + m.plotW - timeW, cxPos - timeW / 2));
+    activeSpan = [timeX - 4, timeX + timeW + 4];
+  }
+  return { last, activeCandle, showLastPill, blockedPillYs, activeSpan };
 }
 
 export function paintOhlcCanvas(
@@ -389,7 +427,8 @@ export function paintOhlcCanvas(
     pal: readOhlcPalette(palette),
     cfg,
   };
-  const { last, activeCandle, showLastPill, blockedPillYs, activeX } = resolveOhlcFocus(
+  const { last, activeCandle, showLastPill, blockedPillYs, activeSpan } = resolveOhlcFocus(
+    ctx,
     drawCtx.m,
     cfg,
   );
@@ -403,7 +442,7 @@ export function paintOhlcCanvas(
   drawOhlcCandles(drawCtx);
   drawOhlcMarkers(drawCtx);
   if (last) drawOhlcLastPrice(drawCtx, last, showLastPill);
-  drawOhlcTimeTicks(drawCtx, activeX);
+  drawOhlcTimeTicks(drawCtx, activeSpan);
   if (activeCandle && cfg.activeIndex !== null) {
     drawOhlcCrosshair(drawCtx, activeCandle, cfg.activeIndex);
   }

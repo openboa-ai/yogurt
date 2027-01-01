@@ -85,48 +85,31 @@ function formatOhlcPrice(price: number, locale: string | undefined, fractionDigi
   });
 }
 
-function OhlcLegend({ label, seriesIndex }: { label: string; seriesIndex: number }) {
-  return (
-    <span className="yg-legend" data-series={seriesIndex}>
-      <i aria-hidden="true" />
-      {label}
-    </span>
-  );
-}
-
-function OhlcHud({
-  candle,
-  locale,
-  fractionDigits,
-}: {
+function OhlcHud(p: {
   candle: ChartCandle | undefined;
   locale: string | undefined;
-  fractionDigits: number;
+  digits: number;
 }) {
-  if (!candle) return null;
-  const changePct = candle.open !== 0 ? ((candle.close - candle.open) / candle.open) * 100 : 0;
-  const dir = changePct >= 0 ? "up" : "down";
-  const sign = changePct >= 0 ? "+" : "";
+  const c = p.candle;
+  if (!c) return null;
+  const pct = c.open !== 0 ? ((c.close - c.open) / c.open) * 100 : 0;
+  const fmt = (v: number) => formatOhlcPrice(v, p.locale, p.digits);
   return (
     <div className="yg-chart-ohlc-hud" aria-live="polite">
-      <strong>{candle.label}</strong>
-      <span>O {formatOhlcPrice(candle.open, locale, fractionDigits)}</span>
-      <span>H {formatOhlcPrice(candle.high, locale, fractionDigits)}</span>
-      <span>L {formatOhlcPrice(candle.low, locale, fractionDigits)}</span>
-      <span>C {formatOhlcPrice(candle.close, locale, fractionDigits)}</span>
-      <span data-direction={dir}>
-        {sign}
-        {changePct.toFixed(2)}%
+      <strong>{c.label}</strong>
+      <span>O {fmt(c.open)}</span>
+      <span>H {fmt(c.high)}</span>
+      <span>L {fmt(c.low)}</span>
+      <span>C {fmt(c.close)}</span>
+      <span data-direction={pct >= 0 ? "up" : "down"}>
+        {pct >= 0 ? "+" : ""}
+        {pct.toFixed(2)}%
       </span>
     </div>
   );
 }
 
-function resolvePointerCandleIndex(
-  wrap: HTMLDivElement,
-  clientX: number,
-  count: number,
-): number | null {
+function resolvePointerCandleIndex(wrap: HTMLDivElement, clientX: number, count: number) {
   const rect = wrap.getBoundingClientRect();
   const plotW = Math.max(1, rect.width - OHLC_PAD_L - OHLC_PAD_R);
   const relX = clientX - rect.left - OHLC_PAD_L;
@@ -134,19 +117,8 @@ function resolvePointerCandleIndex(
   return Math.max(0, Math.min(count - 1, Math.floor((relX / plotW) * count)));
 }
 
-const SWATCH_TOKENS = [
-  "up",
-  "down",
-  "brand",
-  "on-brand",
-  "ema-fast",
-  "ema-slow",
-  "grid",
-  "ink",
-  "muted",
-  "surface",
-  "recessed",
-] as const;
+const SWATCH_TOKENS =
+  "up down brand on-brand ema-fast ema-slow grid ink muted surface recessed".split(" ");
 
 interface OhlcSharedProps {
   candles: readonly ChartCandle[];
@@ -157,19 +129,14 @@ interface OhlcSharedProps {
   locale: string | undefined;
 }
 
-function OhlcCanvasPlot({
-  candles,
-  markers,
-  highlightedMarkerId,
-  activeCandleIndex,
-  onActiveCandleChange,
-  showEma,
-  fractionDigits,
-  locale,
-}: OhlcSharedProps & {
-  markers: readonly ChartPriceMarker[];
-  fractionDigits: number;
-}) {
+function OhlcCanvasPlot(
+  props: OhlcSharedProps & {
+    markers: readonly ChartPriceMarker[];
+    fractionDigits: number;
+  },
+) {
+  const { candles, markers, highlightedMarkerId, activeCandleIndex, onActiveCandleChange } = props;
+  const { showEma, fractionDigits, locale } = props;
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const paletteRef = useRef<HTMLDivElement>(null);
@@ -236,7 +203,7 @@ function OhlcCanvasPlot({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
-      <OhlcHud candle={hudCandle} locale={locale} fractionDigits={fractionDigits} />
+      <OhlcHud candle={hudCandle} locale={locale} digits={fractionDigits} />
       <div ref={paletteRef} className="yg-chart-palette" aria-hidden="true">
         {SWATCH_TOKENS.map((token) => (
           <span key={token} className="yg-chart-swatch" data-token={token} />
@@ -247,37 +214,22 @@ function OhlcCanvasPlot({
   );
 }
 
-export function OhlcChartFigure({
-  id,
-  title,
-  series,
-  unit,
-  candles,
-  priceMarkers,
-  highlightedMarkerId,
-  activeCandleIndex,
-  onActiveCandleChange,
-  showEma,
-  pricePrecision,
-  source,
-  asOf,
-  timeLabel,
-  locale,
-  emptyLabel,
-  className,
-}: OhlcSharedProps & {
-  id: string;
-  title: string;
-  series: string;
-  unit: string;
-  priceMarkers: readonly ChartPriceMarker[];
-  pricePrecision?: number;
-  source: string;
-  asOf: string;
-  timeLabel: string | undefined;
-  emptyLabel: string;
-  className: string | undefined;
-}) {
+export function OhlcChartFigure(
+  props: OhlcSharedProps & {
+    id: string;
+    title: string;
+    series: string;
+    unit: string;
+    priceMarkers: readonly ChartPriceMarker[];
+    pricePrecision?: number;
+    source: string;
+    asOf: string;
+    timeLabel: string | undefined;
+    emptyLabel: string;
+    className: string | undefined;
+  },
+) {
+  const { id, title, series, unit, candles, priceMarkers, pricePrecision, locale } = props;
   const fractionDigits = resolveOhlcFractionDigits(candles, priceMarkers, pricePrecision);
   const ohlcColumns: DataColumn[] = [
     { id: "time", label: "Time" },
@@ -301,26 +253,34 @@ export function OhlcChartFigure({
     },
   }));
   return (
-    <figure className={cx("yg-chart yg-chart-ohlc", className)} aria-labelledby={id}>
+    <figure className={cx("yg-chart yg-chart-ohlc", props.className)} aria-labelledby={id}>
       <figcaption id={id}>
         <Heading level={3}>{title}</Heading>
         <div className="yg-chart-legends">
-          <OhlcLegend label={`${series} (${unit})`} seriesIndex={1} />
-          {showEma && <OhlcLegend label="EMA 12" seriesIndex={2} />}
+          <span className="yg-legend" data-series={1}>
+            <i aria-hidden="true" />
+            {series} ({unit})
+          </span>
+          {props.showEma && (
+            <span className="yg-legend" data-series={2}>
+              <i aria-hidden="true" />
+              EMA 12
+            </span>
+          )}
         </div>
       </figcaption>
       <OhlcCanvasPlot
         candles={candles}
         markers={priceMarkers}
-        highlightedMarkerId={highlightedMarkerId}
-        activeCandleIndex={activeCandleIndex}
-        onActiveCandleChange={onActiveCandleChange}
-        showEma={showEma}
+        highlightedMarkerId={props.highlightedMarkerId}
+        activeCandleIndex={props.activeCandleIndex}
+        onActiveCandleChange={props.onActiveCandleChange}
+        showEma={props.showEma}
         fractionDigits={fractionDigits}
         locale={locale}
       />
       <p className="yg-meta">
-        {source} · <time dateTime={asOf}>{timeLabel ?? asOf}</time>
+        {props.source} · <time dateTime={props.asOf}>{props.timeLabel ?? props.asOf}</time>
       </p>
       <details>
         <summary>View readings</summary>
@@ -328,7 +288,7 @@ export function OhlcChartFigure({
           <DataTable
             caption={title}
             locale={locale}
-            emptyLabel={emptyLabel}
+            emptyLabel={props.emptyLabel}
             columns={ohlcColumns}
             rows={ohlcRows}
           />
