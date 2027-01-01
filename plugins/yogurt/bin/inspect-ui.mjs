@@ -191,7 +191,7 @@ const AUDIT_EXPRESSION = `(function yogurtAudit(viewportName) {
   const vh = window.innerHeight;
   const docEl = document.documentElement;
   const body = document.body;
-  const isMobile = vw <= 480;
+  const isMobile = viewportName === "mobile" || vw <= 480;
 
   function isVisible(el) {
     if (!el || !el.getBoundingClientRect) return false;
@@ -199,6 +199,16 @@ const AUDIT_EXPRESSION = `(function yogurtAudit(viewportName) {
     if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) return false;
     const r = el.getBoundingClientRect();
     return r.width > 0.5 && r.height > 0.5;
+  }
+
+  function isStrokeVisible(el) {
+    if (!el || !el.getBoundingClientRect) return false;
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) return false;
+    const sw = parseFloat(cs.strokeWidth || "0");
+    if (!Number.isFinite(sw) || sw <= 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0.5 || r.height > 0.5;
   }
 
   function describeEl(el) {
@@ -503,7 +513,7 @@ const AUDIT_EXPRESSION = `(function yogurtAudit(viewportName) {
 
     const hitTextSet = new Set();
     for (const ln of svg.querySelectorAll("line")) {
-      if (svgStrokeOverText.length >= 5 || !isVisible(ln)) continue;
+      if (svgStrokeOverText.length >= 5 || !isStrokeVisible(ln)) continue;
       const lcs = getComputedStyle(ln);
       if (lcs.stroke === "none" || isFaintHairline(lcs)) continue;
       const ctm = ln.getScreenCTM && ln.getScreenCTM();
@@ -522,7 +532,7 @@ const AUDIT_EXPRESSION = `(function yogurtAudit(viewportName) {
     }
 
     for (const pa of svg.querySelectorAll("path")) {
-      if (svgStrokeOverText.length >= 5 || !isVisible(pa)) continue;
+      if (svgStrokeOverText.length >= 5 || !isStrokeVisible(pa)) continue;
       const pcs = getComputedStyle(pa);
       if (pcs.stroke === "none" || pcs.fill !== "none" || isFaintHairline(pcs)) continue;
       const ctm = pa.getScreenCTM && pa.getScreenCTM();
@@ -723,9 +733,8 @@ const INTERACTION_SMOKE_EXPRESSION = `(async function yogurtInteractionSmoke() {
   return { candidatesFound: candidates.length, clicked, domChanged: changed };
 })()`;
 
-const MOBILE_TAB_CHECK_EXPRESSION = `(async function yogurtMobileTabCheck() {
+const MOBILE_TAB_CHECK_EXPRESSION = `(async function yogurtMobileTabCheck(auditFn) {
   const skipRe = /confirm|submit|send|delete|remove|cancel|reset|export|download|print|apply|place|order|hold|book|stage|approve|reject|stop|clear|discard/i;
-  const vw = window.innerWidth;
   function isVisible(el) {
     const cs = getComputedStyle(el);
     if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) return false;
@@ -740,45 +749,66 @@ const MOBILE_TAB_CHECK_EXPRESSION = `(async function yogurtMobileTabCheck() {
     const lbl = ((el.innerText || "") + " " + (el.getAttribute("aria-label") || "")).trim();
     return Boolean(lbl) && !skipRe.test(lbl);
   });
-  function findBadSegs() {
-    const out = [];
-    for (const seg of document.querySelectorAll(".yg-segment, [role='radiogroup'], [role='tablist']")) {
-      if (!isVisible(seg)) continue;
-      const sr = seg.getBoundingClientRect();
-      const opts = Array.from(seg.querySelectorAll("button, [role='radio'], [role='tab']")).filter(isVisible);
-      const clipped = opts.some((o) => {
-        const r = o.getBoundingClientRect();
-        return r.right > vw + 1 || r.right > sr.right + 3 || o.scrollWidth > o.clientWidth + 4;
-      });
-      const wrappedSeg = opts.length >= 2 && Math.abs(opts[opts.length - 1].getBoundingClientRect().top - opts[0].getBoundingClientRect().top) > 12;
-      if (seg.scrollWidth > seg.clientWidth + 4 || sr.right > vw + 1 || clipped || wrappedSeg) {
-        const txt = (seg.innerText || "").trim().replace(/\\s+/g, " ").slice(0, 36);
-        const detail = wrappedSeg ? txt + " (wraps onto 2+ rows)" : txt + " (" + Math.round(Math.max(seg.scrollWidth, sr.right)) + "px>" + Math.round(Math.min(seg.clientWidth, vw)) + "px)";
-        out.push({ txt, detail });
-      }
+  function extractMobileDefects(vp) {
+    const items = [];
+    if ((vp.horizontalOverflowPx || 0) > 2) {
+      items.push({ kind: "overflow", key: "overflow", detail: "+" + vp.horizontalOverflowPx + "px" });
     }
-    return out;
+    for (const c of vp.mobileClippedContainers || []) {
+      items.push({ kind: "clipped-container", key: "cc:" + c.el, detail: c.el + " (" + c.scrollW + "px>" + c.clientW + "px)" });
+    }
+    for (const g of vp.mobileOrphanGrids || []) {
+      items.push({ kind: "orphan-grid", key: "og:" + g.el, detail: g.el + " (" + g.items + " items)" });
+    }
+    for (const s of vp.mobileSegmentedOverflow || []) {
+      const detail = s.wrapped ? s.el + " (wraps onto 2+ rows)" : s.el + " (" + s.scrollW + "px>" + s.clientW + "px)";
+      items.push({ kind: "segmented", key: "seg:" + s.el, detail });
+    }
+    for (const o of vp.mobileTextOverlaps || []) {
+      items.push({ kind: "text-overlap", key: "to:" + o.a + "|" + o.b, detail: '"' + o.a + '" vs "' + o.b + '"' });
+    }
+    for (const c of vp.cardOverflows || []) {
+      items.push({ kind: "card-overflow", key: "co:" + c.el, detail: c.el + " (+" + c.overflowPx + "px)" });
+    }
+    for (const c of vp.clippedElements || []) {
+      items.push({ kind: "clipped-text", key: "ct:" + c.el, detail: c.el });
+    }
+    for (const w of vp.wrappedNumbers || []) {
+      items.push({ kind: "wrapped-number", key: "wn:" + w.text, detail: '"' + w.text + '"(' + w.lines + ' lines)' });
+    }
+    for (const o of vp.overlappingControls || []) {
+      items.push({ kind: "overlapping-controls", key: "oc:" + o.a + "|" + o.b, detail: o.a + " vs " + o.b });
+    }
+    for (const c of vp.svgCollisions || []) {
+      items.push({ kind: "svg-collision", key: "sc:" + c.a + "|" + c.b, detail: '"' + c.a + '" vs "' + c.b + '"' });
+    }
+    for (const c of vp.svgClipped || []) {
+      items.push({ kind: "svg-clipped", key: "scl:" + c.text, detail: '"' + c.text + '"' });
+    }
+    for (const c of vp.svgTooSmall || []) {
+      items.push({ kind: "svg-tiny", key: "st:" + c.text, detail: '"' + c.text + '"(' + c.heightPx + 'px)' });
+    }
+    for (const c of vp.svgStrokeOverText || []) {
+      items.push({ kind: "svg-stroke", key: "ss:" + c.text, detail: '"' + c.text + '"(' + c.kind + ')' });
+    }
+    return items;
   }
-  const seenSegs = new Set(findBadSegs().map((x) => x.txt));
+  const seen = new Set(extractMobileDefects(auditFn("mobile")).map((x) => x.key));
   const findings = [];
   for (const tab of tabs.slice(0, 4)) {
     const tabLabel = (tab.innerText || tab.getAttribute("aria-label") || "").trim().slice(0, 28);
     tab.click();
     await new Promise((r) => setTimeout(r, 90));
-    const ov = Math.round(Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - vw);
-    if (ov > 2) {
-      findings.push({ tab: tabLabel, kind: "overflow", detail: "+" + ov + "px" });
-      continue;
-    }
-    for (const bad of findBadSegs()) {
-      if (seenSegs.has(bad.txt)) continue;
-      seenSegs.add(bad.txt);
-      findings.push({ tab: tabLabel, kind: "segmented", detail: bad.detail });
-      break;
+    const tabAudit = auditFn("mobile");
+    for (const item of extractMobileDefects(tabAudit)) {
+      if (seen.has(item.key)) continue;
+      seen.add(item.key);
+      findings.push({ tab: tabLabel, kind: item.kind, detail: item.detail });
+      if (findings.length >= 6) return findings;
     }
   }
   return findings;
-})()`;
+})`;
 
 const OPEN_ITEM_SAMPLE = {
   id: "item-1",
@@ -1063,7 +1093,7 @@ function collectAllIssues({
   if (mobileTabFindings?.length) {
     const list = mobileTabFindings.map((f) => `[${f.tab}] ${f.kind}: ${f.detail}`).join("; ");
     issues.push(
-      `mobile: secondary tab/mode clips at 375px (${list}) — shorten segmented/tab labels (<=2 words) and ensure secondary views fit 375px`,
+      `mobile: secondary tab/mode defect(s) at 375px (${list}) — ensure secondary views and labels fit cleanly inside 375px`,
     );
   }
   if (desktop.leakedSnakeCase?.length) {
@@ -1182,7 +1212,7 @@ async function inspectProject(projectDir) {
     );
     const mobile = await captureViewport(cdp, join(outDir, "mobile.png"), mobileMetrics, "mobile");
     const mobileTabRes = await cdp.send("Runtime.evaluate", {
-      expression: MOBILE_TAB_CHECK_EXPRESSION,
+      expression: `${MOBILE_TAB_CHECK_EXPRESSION}(${AUDIT_EXPRESSION})`,
       awaitPromise: true,
       returnByValue: true,
     });
