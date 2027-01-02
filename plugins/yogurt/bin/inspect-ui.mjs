@@ -11,6 +11,7 @@ import {
 import http from "node:http";
 import { tmpdir } from "node:os";
 import { extname, join, normalize, resolve } from "node:path";
+import { collectTasteIssues, TASTE_AUDIT_EXPRESSION } from "./taste-audit.mjs";
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -246,6 +247,11 @@ const AUDIT_EXPRESSION = `(function yogurtAudit(viewportName) {
       const clipsX = cs.overflowX === "auto" || cs.overflowX === "scroll" || cs.overflowX === "hidden" || cs.overflowX === "clip";
       if (!clipsX || el.clientWidth < 140) continue;
       const hasTable = tag === "table" || Boolean(el.querySelector(":scope > table"));
+      const isScrollableTable =
+        el.classList.contains("yg-table-scroll") ||
+        el.classList.contains("work-table-scroll") ||
+        (hasTable && (cs.overflowX === "auto" || cs.overflowX === "scroll"));
+      if (isScrollableTable) continue;
       const threshold = hasTable ? el.clientWidth * 1.35 : el.clientWidth + 14;
       if (el.scrollWidth > threshold && mobileClippedContainers.length < 4) {
         mobileClippedContainers.push({
@@ -598,14 +604,19 @@ const AUDIT_EXPRESSION = `(function yogurtAudit(viewportName) {
         clippedElements.push({ el: describeEl(el), scrollW: el.scrollWidth, clientW: el.clientWidth });
       }
     }
-    const raw = (el.innerText || "").trim();
-    if (raw && raw.length <= 16 && numberRe.test(raw)) {
+    const numWalker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let tn;
+    while ((tn = numWalker.nextNode()) && wrappedNumbers.length < 5) {
+      const parent = tn.parentElement;
+      if (!parent || !isVisible(parent)) continue;
+      const raw = (tn.nodeValue || "").trim();
+      if (!raw || raw.length > 16 || !numberRe.test(raw)) continue;
       const range = document.createRange();
-      range.selectNodeContents(el);
+      range.selectNodeContents(tn);
       const rects = Array.from(range.getClientRects()).filter((r) => r.width > 1 && r.height > 1);
       const ys = new Set(rects.map((r) => Math.round(r.top / 4)));
-      if (ys.size > 1 && wrappedNumbers.length < 5) {
-        wrappedNumbers.push({ text: raw, lines: ys.size, el: describeEl(el) });
+      if (ys.size > 1) {
+        wrappedNumbers.push({ text: raw, lines: ys.size, el: describeEl(parent) });
       }
     }
   }
@@ -1079,6 +1090,7 @@ function collectAllIssues({
   pageErrors,
   desktop,
   mobile,
+  taste,
   mobileTabFindings,
   interaction,
   hostSafety,
@@ -1101,6 +1113,7 @@ function collectAllIssues({
 
   collectViewportIssues(desktop, issues);
   collectViewportIssues(mobile, issues);
+  collectTasteIssues(taste, issues);
 
   if (mobileTabFindings?.length) {
     const list = mobileTabFindings.map((f) => `[${f.tab}] ${f.kind}: ${f.detail}`).join("; ");
@@ -1222,6 +1235,11 @@ async function inspectProject(projectDir) {
       desktopMetrics,
       "desktop",
     );
+    const tasteRes = await cdp.send("Runtime.evaluate", {
+      expression: TASTE_AUDIT_EXPRESSION,
+      returnByValue: true,
+    });
+    const taste = tasteRes.result?.value || {};
     const mobile = await captureViewport(cdp, join(outDir, "mobile.png"), mobileMetrics, "mobile");
     const mobileTabRes = await cdp.send("Runtime.evaluate", {
       expression: `${MOBILE_TAB_CHECK_EXPRESSION}(${AUDIT_EXPRESSION})`,
@@ -1248,6 +1266,7 @@ async function inspectProject(projectDir) {
       pageErrors,
       desktop,
       mobile,
+      taste,
       mobileTabFindings,
       interaction,
       hostSafety,
@@ -1276,6 +1295,15 @@ async function inspectProject(projectDir) {
           h1AboveFold: mobile.h1AboveFold,
           controlsAboveFold: mobile.controlsAboveFold,
           scrollHeightRatio: mobile.scrollHeightRatio,
+        },
+        taste: {
+          coloredBorders: taste.coloredBorders?.length || 0,
+          pureGlareSurfaces: taste.pureGlareSurfaces?.length || 0,
+          nestedCards: taste.nestedCards?.length || 0,
+          badgesAboveFold: taste.badgesAboveFold || 0,
+          competingBrandCtas: taste.competingBrandCtas?.length || 0,
+          lowContrastSvgMarks: taste.lowContrastSvgMarks?.length || 0,
+          innerTruncations: taste.innerTruncations?.length || 0,
         },
         interaction,
         ...(hostSafety ? { hostSafety } : {}),

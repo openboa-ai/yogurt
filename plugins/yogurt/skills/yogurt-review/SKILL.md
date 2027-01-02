@@ -1,24 +1,29 @@
 ---
 name: yogurt-review
-description: Verify or critique an implemented interface, screenshot or recording against Yogurt. Use for interaction regressions, accessibility, visual hierarchy, voice or motion in an existing artifact.
+description: Audit or critique an implemented UI, client, brand surface, UX flow, screenshot, or recording against Yogurt 3.0 philosophy, tokens, accessibility, motion, and host safety.
 ---
 
-Start with the requested task and available artifact. For an installed consumer, run `node ../../bin/resolve-sdk.mjs <project-root> web --lookup <id> [<id> ...]` relative to this skill folder. Compare the relevant pattern states, block guidance and control treatments with the actual implementation. For a copied block, compare the edited local source to the installed registry entry.
+Review every interface, client, brand surface, or UX flow against [Yogurt 3.0 Philosophy](../../references/philosophy.md), [Brand & Identity](../../references/brand.md), [screen composition](../../references/composition.md), and [finishing a screen](../../references/finishing-a-screen.md#finish-in-the-running-screen). Keep a review request within review.
 
-When reviewing SDK adoption, match the resolved package to the built code and styles, then locate the actual task-critical controls in the running screen. A successful import or a root wrapper alone leaves runtime adoption unverified.
+## 1. Ground the review in the pinned SDK and running build
 
-For whole-screen critique, run `node ../../bin/inspect-ui.mjs <project-root>` relative to this skill folder after `npm run build` to capture `.yogurt-inspect/desktop.png` (1440×900) and `.yogurt-inspect/mobile.png` (375×812) alongside automated DOM, SVG `<text>` collision/clipping, number-wrap, overflow, and interactive smoke diagnostics; inspect both screenshots with `read_file`. Apply the [quality checks](../../references/finishing-a-screen.md#finish-in-the-running-screen) and use [screen composition](../../references/composition.md) and the installed `docs/design-system-rules.md`. Compare the same task at desktop (1440 px) and narrow (390 px) widths in Day and Night. Check the page edge and drawing background through light → dark → light. Check the reading edge, spacing, status beside its object, control alignment, action emphasis and return path. Check neutral focus, flat surfaces, mark and avatar identity, disabled text and long labels against the installed roles. Look for colored borders or local token fallbacks. Confirm overlays remain usable, tables stay readable and the page avoids horizontal overflow.
+- For an installed consumer, run `node ../../bin/resolve-sdk.mjs <project-root> web --lookup <id> [<id> ...]` and (when checking marks, palette, or copy) `--brand` relative to this skill folder. Compare installed declarations, motion treatments, and copied recipes against the actual implementation.
+- For whole-screen review, run `node ../../bin/inspect-ui.mjs <project-root>` relative to this skill folder after `npm run build` to capture `.yogurt-inspect/desktop.png` (1440×900) and `.yogurt-inspect/mobile.png` (375×812) plus automated DOM, SVG, interaction, `tools.json` mount-safety, and **7 Yogurt 3.0 Taste Audit** diagnostics. Open both screenshots in parallel with `read_file`.
 
-For autonomous work, use the installed `DESIGN.md` and `docs/workspace-patterns.md` when present. Check the main screen, secondary routes and keyboard actions. Flag chat screens, composers, threads and any action that treats an agent as a recipient. Selecting an agent should reveal their work.
+## 2. Audit across all five dimensions
 
-For an activity view, follow a result to its actor, evidence and remaining uncertainty. When transfers matter, follow two at once and end one. The other must remain visible. Distinguish a missing source from idle. For an edit, change the underlying revision and check that a stale save preserves the draft. A pending decision should hold only dependent work.
+1. **Philosophy & Spatial Archetype (UX)**: Does the screen match its domain physics (`Spread`, `InstrumentStage`, `Workbench`, `Review`/`ApprovalFolio`, or `AutonomousMonitor`) rather than a generic 4-card KPI grid? Are 2–4 focal controls and the primary subject above the fold? Are secondary details folded into `Disclosure`/`Accordion` without hiding active edits or approvals?
+2. **Brand & 3-Layer Optical Color Order**:
+   - Zero colored HTML borders (`0%`), zero `#FFFFFF`/`#000000` glare, zero gradients, zero static card shadows, zero card-in-card nesting (`.yg-card .yg-card`).
+   - Calibrated mineral domain semantics (`--yg-chart-1..4`, `--yg-delta-up`/`--yg-delta-down`) with `>= 3.0:1` SVG data mark contrast and at most one filled Matte Orange (`#E27D31`) commitment per decision zone.
+   - Company (`OpenBoaMark`), project (`ProjectMark`), and agent (`AgentAvatar` solid body) identities stay distinct; plain English copy with zero `snake_case` leaks and sparse badges.
+   - Check Day and Night (`light → dark → light`) at desktop (`1440px`) and narrow (`375px` / `390px`), verifying canvas edge continuity (and `YogurtSurfaceTokens.h` parity for desktop WebViews).
+3. **Autonomous Client & Host Truth**:
+   - Flag any chat screen, composer, thread, or agent-as-recipient pattern across primary and secondary routes. Selecting an agent must reveal their work; independent work must continue when one decision pauses.
+   - Verify honest missing/stale reality (never coerced to `0`), revision fencing (stale save preserves draft; old event never acknowledges a new revision), zero mount-time writes on `tools.json` hosts, and verified host receipts before claiming completion.
+   - For an agent-operated surface, verify each step and observed host state even when a batch reports `ok: true`; distinguish local fixtures from packaged WebViews.
+4. **Causal Motion & Accessibility**:
+   - Follow `motion.treatment` (`Optical`, `Bayer 4×4`, `Geometry`) from input through intermediate frame, interruption, and rest; test `prefers-reduced-motion: reduce` separately.
+   - Verify keyboard navigation, achromatic `:focus-visible`, focus restoration on overlay dismissal, and visible + accessible cleanup on audience/mode switches.
 
-Use the installed Studio review for workspace-scale changes. Test the supported team sizes, reopen an old event after a new revision, and verify that it cannot acknowledge the new work. For a narrower request, choose the failure that would change the user’s outcome.
-
-Follow the selected `motion.treatment` from input through an intermediate frame, interruption and rest. Use the [change and anchor examples](../../references/composition.md#change-and-anchor) for the affected interaction. Verify the first input and the final accessible value. Check reduced motion separately. A canvas or timer alone cannot establish visible movement.
-
-Verify keyboard focus after dismissal and both visible and accessible data after revocation where applicable. A still image can support a layout finding. Leave motion, interaction and runtime behavior unverified unless directly observed.
-
-For an agent-operated surface, inspect what the host exposes and test allowed and refused actions against observed host state. A request can return `ok: true` while an individual step has `result: false`. Verify each step and the actual host state. An action policy does not filter observations, and an unsuccessful multi-step request does not prove earlier steps were undone. Distinguish a local bridge fixture from an actual model or packaged WebView.
-
-Return actionable findings with the file and line for source evidence, or the renderer, action and state for interaction evidence. Name the actual component or recipe, reproduction, expected behavior, owner, concrete repair and any unverified scope. Keep a review request within review.
+Return actionable findings with exact file/line (source) or renderer/width/action/state (runtime), naming the violated principle or invariant, reproduction, expected behavior, owner (host vs SDK), concrete fix, and any unverified scope.

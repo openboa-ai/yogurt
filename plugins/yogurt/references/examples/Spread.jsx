@@ -1,4 +1,4 @@
-// Editable web composition for Yogurt 2.0. Keep interactive content mounted.
+// Editable web composition for Yogurt 3.0 (2.0 & 3.0 compatible). Keep interactive content mounted.
 import { CausalShutter } from "@openboa/yogurt/causal-shutter";
 import { Heading } from "@openboa/yogurt/heading";
 import { Inline } from "@openboa/yogurt/inline";
@@ -8,6 +8,7 @@ import { Stack } from "@openboa/yogurt/stack";
 import { Text } from "@openboa/yogurt/text";
 import { Yogurt } from "@openboa/yogurt/yogurt";
 import "@openboa/yogurt/core.css";
+import "@openboa/yogurt/agent-kit.css";
 import { useEffect, useState } from "react";
 import { CapacityFigure } from "./CapacityFigure.jsx";
 import { ReviewedRecord } from "./ReviewedAction.jsx";
@@ -15,22 +16,48 @@ import "./spread.css";
 
 import { Button } from "@openboa/yogurt/button";
 
+export { Accordion, Disclosure, DisclosureRow } from "@openboa/yogurt/accordion";
+export { AgentAvatar, LivingCultureAvatar } from "@openboa/yogurt/agent-avatar";
+export { AgentMesh } from "@openboa/yogurt/agent-mesh";
+export { ApprovalFolio } from "@openboa/yogurt/approval-folio";
 export { Badge } from "@openboa/yogurt/badge";
 export { Card } from "@openboa/yogurt/card";
+export { Chart } from "@openboa/yogurt/chart";
 export { Checkbox } from "@openboa/yogurt/checkbox";
+export { DiffViewer } from "@openboa/yogurt/diff-viewer";
+export { Divider } from "@openboa/yogurt/divider";
+export { EmptyResult } from "@openboa/yogurt/empty-result";
+export { ExecutionTimeline, ToolStep, WorkEvent } from "@openboa/yogurt/execution-timeline";
+export { FleetStrip } from "@openboa/yogurt/fleet-strip";
+export { Grid } from "@openboa/yogurt/grid";
+export { HonestRealityTray } from "@openboa/yogurt/honest-reality-tray";
 export { List } from "@openboa/yogurt/list";
 export { ListRow } from "@openboa/yogurt/list-row";
 export { MetricCard } from "@openboa/yogurt/metric-card";
 export { Notice } from "@openboa/yogurt/notice";
+export { Progress } from "@openboa/yogurt/progress";
+export { OpenBoaMark, ProjectMark } from "@openboa/yogurt/project-mark";
+export { ProvenanceBadge } from "@openboa/yogurt/provenance-badge";
+export { Receipt } from "@openboa/yogurt/receipt";
+export { RecordFacts } from "@openboa/yogurt/record-facts";
+export { SearchField } from "@openboa/yogurt/search-field";
 export { SegmentedControl } from "@openboa/yogurt/segmented-control";
 export { Select } from "@openboa/yogurt/select";
 export { Slider } from "@openboa/yogurt/slider";
+export { Status } from "@openboa/yogurt/status";
+export { DataTable, Table } from "@openboa/yogurt/table";
 export { Tabs } from "@openboa/yogurt/tabs";
 export { Textarea } from "@openboa/yogurt/textarea";
 
 import { Switch } from "@openboa/yogurt/switch";
 
 export { TextField } from "@openboa/yogurt/text-field";
+export {
+  AutonomousMonitor,
+  EncoderLegend,
+  InstrumentStage,
+  Workbench,
+} from "./Archetypes.jsx";
 export { Decision } from "./Decision.jsx";
 export { Button, Heading, Inline, Meter, Stack, Switch, Text, Yogurt };
 

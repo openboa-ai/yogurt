@@ -167,12 +167,21 @@ body { margin: 0; }
   -webkit-overflow-scrolling: touch;
 }
 .work-decision dl {
+  display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--boa-space-8) var(--boa-space-12);
+  align-items: baseline;
+  margin: 0;
   font: var(--yg-font-body);
   overflow-wrap: anywhere;
 }
+.work-decision dt {
+  margin: 0;
+  color: var(--yg-muted);
+}
 .work-decision dd {
   margin: 0;
+  min-width: 0;
   text-align: end;
   font-weight: 600;
 }
@@ -732,6 +741,144 @@ figcaption:only-child .work-answer strong {
   line-height: 1;
   letter-spacing: -.05em;
   text-align: end;
+}
+
+/* Yogurt 3.0 Task-Shaped Spatial Archetypes (InstrumentStage, Workbench, AutonomousMonitor). */
+.work-archetype-heading {
+  margin-block-end: var(--boa-space-16);
+}
+.work-telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--boa-space-8) var(--boa-space-24);
+  padding-block: var(--boa-space-8);
+  margin-block-end: var(--boa-space-16);
+  border-block: 1px solid var(--yg-border-subtle);
+}
+.work-encoders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--boa-space-6) var(--boa-space-16);
+  list-style: none;
+  margin: 0 0 var(--boa-space-8);
+  padding: 0;
+  font: var(--yg-font-meta);
+}
+.work-encoder {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--boa-space-6);
+  min-width: 0;
+}
+.work-encoder-dot {
+  inline-size: var(--boa-space-8);
+  block-size: var(--boa-space-8);
+  border-radius: var(--yg-radius-small);
+  background: var(--yg-chart-1);
+  flex: none;
+}
+.work-encoder[data-slot="2"] .work-encoder-dot { background: var(--yg-chart-2); }
+.work-encoder[data-slot="3"] .work-encoder-dot { background: var(--yg-chart-3); }
+.work-encoder[data-slot="4"] .work-encoder-dot { background: var(--yg-chart-4); }
+.work-encoder[data-tone="brand"] .work-encoder-dot { background: var(--yg-brand); }
+.work-encoder[data-tone="danger"] .work-encoder-dot { background: var(--yg-delta-down); }
+.work-encoder[data-tone="ok"] .work-encoder-dot { background: var(--yg-delta-up); }
+.work-encoder[data-tone="neutral"] .work-encoder-dot { background: var(--yg-muted); }
+:where(.work-stage-rail, .work-workbench-inspector) :where(dl, dd) { margin: 0; }
+:where(.work-stage-rail, .work-workbench-inspector) dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(60%);
+  gap: var(--boa-space-8) var(--boa-space-12);
+  align-items: baseline;
+}
+:where(.work-stage-rail, .work-workbench-inspector) dt { color: var(--yg-muted); }
+:where(.work-stage-rail, .work-workbench-inspector) dd {
+  min-width: 0;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+.work-encoder-label { color: var(--yg-muted); }
+.work-encoder-value {
+  font: var(--yg-font-mono-sm);
+  color: var(--yg-text);
+  white-space: nowrap;
+}
+.work-stage-grid,
+.work-workbench-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--boa-space-16) var(--gutter);
+  align-items: start;
+}
+.work-stage-grid > *,
+.work-workbench-grid > * { min-width: 0; }
+.work-stage-canvas { margin: 0; }
+.work-stage-frame {
+  border-radius: var(--yg-radius-feature);
+  background: var(--yg-raised);
+  padding: var(--boa-space-12);
+}
+.work-stage-frame > :is(svg, img, canvas) {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.work-stage-canvas figcaption {
+  font: var(--yg-font-meta);
+  color: var(--yg-muted);
+  margin-block-start: var(--boa-space-8);
+}
+.work-stage-below {
+  margin-block-start: var(--boa-space-24);
+  display: grid;
+  gap: var(--boa-space-16);
+}
+.work-toolbar {
+  margin-block-end: var(--boa-space-12);
+}
+.work-workbench-inspector {
+  background: var(--yg-raised);
+  border-radius: var(--yg-radius-feature);
+  padding: var(--boa-space-16);
+}
+.work-disclosure {
+  padding-block-start: var(--boa-space-8);
+  border-block-start: 1px solid var(--yg-border-subtle);
+}
+.work-monitor-periphery {
+  margin-block-end: var(--boa-space-16);
+}
+.work-monitor-focal {
+  display: grid;
+  gap: var(--boa-space-16);
+}
+.work-monitor-log {
+  margin-block-start: var(--boa-space-24);
+  display: grid;
+  gap: var(--boa-space-12);
+}
+@container work-spread (min-width: 48rem) {
+  .work-stage-grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+  .work-stage-canvas {
+    position: sticky;
+    top: var(--gutter);
+  }
+  .work-workbench-grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+  .work-workbench-inspector {
+    position: sticky;
+    top: var(--gutter);
+  }
+}
+@container work-spread (width < 42rem) {
+  .work-stage-frame > :is(svg, img, canvas) {
+    max-block-size: min(68cqi, 30svh);
+    object-fit: contain;
+  }
 }
 .work-options + .work-answer > :is(div, strong:first-child) {
   grid-column: 1 / -1;

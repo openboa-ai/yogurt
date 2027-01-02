@@ -44,8 +44,13 @@ function createInstalledFixture(t) {
   for (const rel of [
     "package.json",
     "DESIGN.md",
+    "PHILOSOPHY.md",
     "bin",
     "catalog",
+    "design/tokens/brand.json",
+    "design/content/terms.json",
+    "design/assets/logo",
+    "design/assets/projects",
     "registry",
     "docs",
     "scripts/describe-pattern.mjs",
@@ -329,7 +334,7 @@ test("web starter checks the pin, scopes new files and preserves edits", (t) => 
   writeFileSync(config, valid);
   const result = start("src");
   assert.equal(result.status, 0, result.stderr);
-  for (const file of ["Spread.jsx", "spread.css"]) {
+  for (const file of ["Archetypes.jsx", "Spread.jsx", "spread.css"]) {
     assert.deepEqual(
       readFileSync(join(target, file)),
       readFileSync(join(PLUGIN_ROOT, "references/examples", file)),
@@ -350,4 +355,125 @@ test("web starter checks the pin, scopes new files and preserves edits", (t) => 
   assert.notEqual(start("src", local).status, 0);
   assert.equal(readFileSync(edited, "utf8"), "local composition");
   assert.ok(!existsSync(join(target, "spread.css")));
+});
+
+test("resolve-sdk resolves philosophy and --brand contract while staying backward compatible", (t) => {
+  const { project } = createInstalledFixture(t);
+  const base = runResolver(project, "web");
+  assert.equal(base.status, 0, base.stderr);
+  const resolved = JSON.parse(base.stdout);
+  assert.ok(resolved.philosophy?.endsWith("/PHILOSOPHY.md"));
+  assert.ok(resolved.brand?.endsWith("/catalog/brand.json"));
+
+  const brandRun = runResolver(project, "web", "--brand");
+  assert.equal(brandRun.status, 0, brandRun.stderr);
+  const brand = JSON.parse(brandRun.stdout);
+  assert.equal(brand.contract.company, "OpenBoa");
+  assert.equal(brand.palette.focal, "#E27D31");
+  assert.ok(brand.assets.symbol?.endsWith("openboa-mark-organic.svg"));
+  assert.ok(brand.assets.projects.yogurt?.endsWith("yogurt.svg"));
+  assert.ok(brand.terms);
+
+  const guide = runResolver(project, "web", "--agent-guide");
+  assert.equal(guide.status, 0, guide.stderr);
+  assert.match(guide.stdout, /PHILOSOPHY\.md/);
+  assert.match(guide.stdout, /catalog\/brand\.json/);
+
+  // Older 2.0.0 pins without PHILOSOPHY.md still resolve cleanly.
+  rmSync(join(project, "node_modules/@openboa/yogurt/PHILOSOPHY.md"));
+  const legacy = runResolver(project, "web");
+  assert.equal(legacy.status, 0, legacy.stderr);
+  assert.equal(JSON.parse(legacy.stdout).philosophy, null);
+  const legacyInspect = runResolver(project, "web", "--inspect");
+  assert.equal(legacyInspect.status, 0, legacyInspect.stderr);
+  assert.equal(JSON.parse(legacyInspect.stdout).status, "compatible");
+});
+
+test("inspect-ui taste audit passes clean Yogurt 3.0 builds and catches synthetic taste defects", (t) => {
+  const inspector = join(PLUGIN_ROOT, "bin/inspect-ui.mjs");
+  const coreCss = readFileSync(join(ROOT, "design/styles/ui.css"), "utf8");
+  const tokensCss = readFileSync(join(ROOT, "design/styles/tokens.css"), "utf8");
+  const uiTokensCss = readFileSync(join(ROOT, "design/styles/ui-tokens.css"), "utf8");
+
+  function runInspect(htmlBody) {
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "yogurt-inspect-test-")));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    mkdirSync(join(dir, "dist"), { recursive: true });
+    writeFileSync(
+      join(dir, "dist/index.html"),
+      `<!doctype html><html><head><meta charset="utf-8"><style>${tokensCss}\n${uiTokensCss}\n${coreCss}\nbody{margin:0;background:var(--yg-canvas);color:var(--yg-text);}</style></head><body>${htmlBody}</body></html>`,
+    );
+    const res = spawnSync(process.execPath, [inspector, dir], {
+      cwd: dir,
+      encoding: "utf8",
+      timeout: 30_000,
+    });
+    assert.equal(res.status, 0, res.stderr);
+    return JSON.parse(res.stdout);
+  }
+
+  const clean = runInspect(`
+    <div class="yg-root" data-appearance="light" style="padding:24px;background:var(--yg-canvas);">
+      <main class="work-spread" style="background:var(--yg-canvas);">
+        <h1 class="yg-heading">Portfolio Allocation Instrument</h1>
+        <p class="yg-text">Calibrated neutral shell with live domain visual.</p>
+        <div style="display:flex;gap:12px;margin:12px 0;">
+          <button type="button" class="yg-button" data-emphasis="soft" onclick="document.getElementById('out').textContent='Scenario B'">Compare</button>
+          <button type="button" class="yg-button" data-tone="brand" data-emphasis="filled">Commit</button>
+        </div>
+        <div id="out" class="yg-card" style="padding:16px;background:var(--yg-raised);">Scenario A</div>
+        <section class="yg-table-scroll" tabindex="0" aria-label="Wide ledger">
+          <table class="yg-table" style="min-width:560px;">
+            <thead><tr><th>Tier</th><th>Seats</th><th>SLA</th><th>Monthly</th><th>Year-1</th></tr></thead>
+            <tbody><tr><td>Growth</td><td>110</td><td>99.95%</td><td>$8,140</td><td>$102,180</td></tr></tbody>
+          </table>
+        </section>
+        <div class="yg-slider-value" style="display:flex;flex-direction:column;"><span>110</span><span>110</span></div>
+        <svg viewBox="0 0 400 180" style="width:360px;height:160px;background:var(--yg-raised);">
+          <rect x="24" y="40" width="220" height="24" fill="#ECEEF2"></rect>
+          <rect x="24" y="40" width="140" height="24" fill="#E27D31"></rect>
+          <rect x="24" y="84" width="160" height="24" fill="#ECEEF2"></rect>
+          <rect x="24" y="84" width="90" height="24" fill="#2B6666"></rect>
+          <text x="24" y="26" font-size="14" fill="#181A1E">ALLOC</text>
+        </svg>
+      </main>
+    </div>
+  `);
+  if (clean.status === "skipped") return;
+  assert.equal(clean.status, "ok", JSON.stringify(clean.issues));
+  assert.equal(clean.summary.taste.coloredBorders, 0);
+  assert.equal(clean.summary.taste.pureGlareSurfaces, 0);
+  assert.equal(clean.summary.taste.nestedCards, 0);
+  assert.equal(clean.summary.taste.competingBrandCtas, 0);
+  assert.equal(clean.summary.taste.lowContrastSvgMarks, 0);
+  assert.equal(clean.summary.taste.innerTruncations, 0);
+
+  const defective = runInspect(`
+    <div class="yg-root" data-appearance="light" style="padding:24px;background:#ffffff;">
+      <main class="work-spread" style="background:#ffffff;">
+        <h1 class="yg-heading">Defective Dashboard</h1>
+        <form style="display:flex;gap:8px;">
+          <button type="button" class="yg-button" data-tone="brand" data-emphasis="filled" style="background:#E27D31;">Primary One</button>
+          <button type="button" class="yg-button" data-tone="brand" data-emphasis="filled" style="background:#E27D31;">Primary Two</button>
+        </form>
+        <div class="yg-card" style="border:2px solid #2563eb;padding:12px;width:240px;">
+          <div class="yg-card" style="padding:8px;">Nested card</div>
+          <p style="width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">0 Sent ($1,805.82 due across accounts)</p>
+        </div>
+        <svg viewBox="0 0 400 180" style="width:360px;height:160px;background:#F6F7F9;">
+          <rect x="30" y="40" width="120" height="80" fill="#ECEEF2"></rect>
+        </svg>
+      </main>
+    </div>
+  `);
+  assert.equal(defective.status, "issues_found");
+  assert.ok(defective.summary.taste.coloredBorders > 0, "must catch colored HTML borders");
+  assert.ok(defective.summary.taste.pureGlareSurfaces > 0, "must catch #ffffff surface glare");
+  assert.ok(defective.summary.taste.nestedCards > 0, "must catch nested .yg-card .yg-card");
+  assert.ok(
+    defective.summary.taste.competingBrandCtas > 0,
+    "must catch competing Matte Orange CTAs",
+  );
+  assert.ok(defective.summary.taste.lowContrastSvgMarks > 0, "must catch low-contrast SVG bars");
+  assert.ok(defective.summary.taste.innerTruncations > 0, "must catch clipped card copy");
 });

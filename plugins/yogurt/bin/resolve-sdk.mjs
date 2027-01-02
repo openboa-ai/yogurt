@@ -92,6 +92,10 @@ export function inspectSdk(project, target) {
   const resources = Object.fromEntries(
     files.map((name) => [name, optionalFile(install.kit, name)]),
   );
+  const philosophy = optionalFile(install.kit, "PHILOSOPHY.md");
+  const brand = optionalFile(install.kit, "catalog/brand.json");
+  if (philosophy) resources["PHILOSOPHY.md"] = philosophy;
+  if (brand) resources["catalog/brand.json"] = brand;
   const missing = files.filter((name) => !resources[name]);
   let formatVersion = null;
   let status = "missing-resources";
@@ -129,9 +133,53 @@ export function resolveSdk(project, target) {
     ...install,
     formatVersion,
     design: inside(install.kit, files[0]),
+    philosophy: optionalFile(install.kit, "PHILOSOPHY.md"),
+    brand: optionalFile(install.kit, "catalog/brand.json"),
     usage: inside(install.kit, files[1]),
     check: inside(install.kit, files[2]),
     patterns: inside(install.kit, files[3]),
+  };
+}
+
+function brandGuide(binding) {
+  const { kit, version, revision, target } = binding;
+  const brandFile = optionalFile(kit, "catalog/brand.json");
+  if (!brandFile) throw Error(`SDK ${version} does not ship catalog/brand.json.`);
+  const contract = json(brandFile);
+  const termsFile = optionalFile(kit, "design/content/terms.json");
+  const primitivesFile = optionalFile(kit, "design/tokens/brand.json");
+  const primitives = primitivesFile ? json(primitivesFile) : null;
+  const resolveAsset = (rel) => (typeof rel === "string" ? optionalFile(kit, rel) : null);
+  const assets = {
+    symbol: resolveAsset(contract.signature?.symbol),
+    geometric: resolveAsset(contract.signature?.geometric),
+    lockup: resolveAsset(contract.signature?.lockup),
+    wordmark: resolveAsset(contract.signature?.wordmark),
+    projects: Object.fromEntries(
+      ["yogurt", "sourdough", "meatball", "coffee"]
+        .map((name) => [name, resolveAsset(`design/assets/projects/${name}.svg`)])
+        .filter(([, file]) => Boolean(file)),
+    ),
+  };
+  return {
+    version,
+    revision,
+    target,
+    philosophy: binding.philosophy,
+    contract,
+    assets,
+    palette: primitives
+      ? {
+          canvas: primitives.color?.canvas ?? null,
+          focal: primitives.color?.orange?.["500"] ?? null,
+          neutralInk: {
+            day: primitives.color?.neutral?.["850"] ?? null,
+            night: primitives.color?.neutral?.["200"] ?? null,
+          },
+          typeface: primitives.type?.family ?? contract.typeface,
+        }
+      : null,
+    terms: termsFile ? json(termsFile) : null,
   };
 }
 
@@ -400,7 +448,7 @@ function agentGuide(binding) {
   return [
     `## Yogurt ${renderer} UI`,
     "",
-    `This project uses Yogurt \`${version}\`. Start with the user task and open the task map in \`${local(binding.design)}\`. Follow \`${path("docs/design-system-rules.md")}\` for shared UI.`,
+    `This project uses Yogurt \`${version}\`. Start with the user task${binding.philosophy ? `, read \`${local(binding.philosophy)}\` for design philosophy,` : ""} and open the task map in \`${local(binding.design)}\`. Follow \`${path("docs/design-system-rules.md")}\` for shared UI${binding.brand ? ` and \`${local(binding.brand)}\` for brand identity, marks, and color` : ""}.`,
     `Find the current pattern with \`node "${local(binding.patterns)}" <pattern-id> ${target}\`. Read the relevant section of \`${local(binding.usage)}\` for setup and verification.`,
     ...(optionalFile(kit, "catalog/motion.json")
       ? [
@@ -410,7 +458,7 @@ function agentGuide(binding) {
     "Use the public bindings below. A declaration module supplies types and carries no public import name of its own.",
     "Use those bindings for ordinary UI work in this consumer, including product requests that omit Yogurt by name. Keep shared styles in the build and verify the controls that actually perform the task in the running screen.",
     "The host owns data, permissions and effects. Check the normal and recovery paths in the target renderer.",
-    "Use `yogurt-ui` to choose a pattern, `yogurt-build-react-apps-and-ui` to implement it, `yogurt-review` to verify the result, and `yogurt-feedback` to route a reproduced problem.",
+    "Use `yogurt-ui` to design UI, client UX, and brand architecture, `yogurt-build-react-apps-and-ui` to implement it, `yogurt-review` to verify the result against philosophy and runtime truth, and `yogurt-feedback` to route a reproduced problem.",
     "",
     ...(work
       ? [
@@ -445,10 +493,10 @@ if (process.argv[1] && pathToFileURL(realpathSync(process.argv[1])).href === imp
       !target ||
       (option === "--lookup"
         ? !extra.length
-        : (option && !["--inspect", "--agent-guide"].includes(option)) || extra.length)
+        : (option && !["--inspect", "--agent-guide", "--brand"].includes(option)) || extra.length)
     ) {
       throw Error(
-        "Usage: node resolve-sdk.mjs <project-root> <web> [--inspect | --agent-guide | --lookup <id> [<id> ...]]",
+        "Usage: node resolve-sdk.mjs <project-root> <web> [--inspect | --agent-guide | --brand | --lookup <id> [<id> ...]]",
       );
     }
     let binding;
@@ -461,6 +509,7 @@ if (process.argv[1] && pathToFileURL(realpathSync(process.argv[1])).href === imp
       );
     }
     if (option === "--agent-guide") console.log(agentGuide(binding));
+    else if (option === "--brand") console.log(JSON.stringify(brandGuide(binding)));
     else console.log(JSON.stringify(option === "--lookup" ? lookupSdk(binding, extra) : binding));
   } catch (error) {
     console.error(error.message);
