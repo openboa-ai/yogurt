@@ -133,11 +133,17 @@ export const TASTE_AUDIT_EXPRESSION = `(function yogurtTasteAudit() {
   for (const b of brandButtons) {
     zoneCounts.set(b.zone, (zoneCounts.get(b.zone) || 0) + 1);
   }
-  const brandAboveFold = brandButtons.filter((b) => b.aboveFold).length;
-  const maxPerZone = Math.max(0, ...zoneCounts.values());
-  const competingBrandCtas = (maxPerZone >= 2 || brandAboveFold >= 3)
-    ? brandButtons.map((b) => b.label).filter(Boolean).slice(0, 4)
-    : [];
+  const offendingZones = new Set(
+    [...zoneCounts.entries()].filter(([, count]) => count >= 2).map(([zone]) => zone),
+  );
+  const competingBrandCtas =
+    offendingZones.size > 0
+      ? brandButtons
+          .filter((b) => offendingZones.has(b.zone))
+          .map((b) => b.label)
+          .filter(Boolean)
+          .slice(0, 4)
+      : [];
 
   // 6. SVG figure-ground non-text contrast (>= 2.5 calibrated guard for 3:1 target).
   const lowContrastSvgMarks = [];

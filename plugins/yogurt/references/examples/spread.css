@@ -785,15 +785,15 @@ figcaption:only-child .work-answer strong {
 .work-encoder[data-tone="danger"] .work-encoder-dot { background: var(--yg-delta-down); }
 .work-encoder[data-tone="ok"] .work-encoder-dot { background: var(--yg-delta-up); }
 .work-encoder[data-tone="neutral"] .work-encoder-dot { background: var(--yg-muted); }
-:where(.work-stage-rail, .work-workbench-inspector) :where(dl, dd) { margin: 0; }
-:where(.work-stage-rail, .work-workbench-inspector) dl {
+:where(.work-stage-rail, .work-workbench-inspector) :where(dl:not(.yg-facts dl), dd:not(.yg-facts dd)) { margin: 0; }
+:where(.work-stage-rail, .work-workbench-inspector) dl:not(.yg-facts dl) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) fit-content(60%);
   gap: var(--boa-space-8) var(--boa-space-12);
   align-items: baseline;
 }
-:where(.work-stage-rail, .work-workbench-inspector) dt { color: var(--yg-muted); }
-:where(.work-stage-rail, .work-workbench-inspector) dd {
+:where(.work-stage-rail, .work-workbench-inspector) dt:not(.yg-facts dt) { color: var(--yg-muted); }
+:where(.work-stage-rail, .work-workbench-inspector) dd:not(.yg-facts dd) {
   min-width: 0;
   text-align: end;
   overflow-wrap: anywhere;
