@@ -184,7 +184,7 @@ async function checkTabReversal(page) {
         outline: getComputedStyle(el).outlineStyle,
         gap: getComputedStyle(el).columnGap,
       }));
-      assert(track.shadow.includes("inset"), "segmented track carries subtle inset groove cue");
+      assert.equal(track.shadow, "none", "segmented track stays flat matte with zero shadow");
       assert.equal(track.padding, "2px");
       assert.equal(track.gap, "2px");
       assert.equal(

@@ -4,16 +4,34 @@ Use this guide to choose a Yogurt composition before styling a screen. Use the [
 
 ## Start from the task
 
-Write one sentence specifying the person, the object and the action or information they came for. List the facts needed before they act. Decide which information stays visible, what should open on demand and which state survives a route change. Choose the shell and then compose its regions with existing parts.
+Write one sentence specifying the person, the object and the action or information they came for. Follow [Yogurt 3.0 Design Praxis](../PHILOSOPHY.md#6-design-praxis-5-phase-workflow--from-philosophy-to-interface): study the real domain act first, separate *Silent Chrome*, *Deterministic Reality*, and *Living Autonomous Agency*, then pick **one task-shaped spatial archetype** instead of cramming unrelated domains into a generic form or symmetric 4-card dashboard.
+
+### Task-shaped spatial archetypes
+
+| Archetype | When to choose it | Desktop topology (`1440×900`) | Operational frequency strata |
+| --- | --- | --- | --- |
+| **`Spread`** | One focused calculator, configurator, comparison tool or single decision | Asymmetric leading control & readout column (`1fr`) + trailing sticky domain visual or meter (`1.22fr`) | Tier 1 focal controls + readout above the fold; Tier 3 optional settings behind `Accordion` |
+| **`InstrumentStage`** | Multi-variable simulation, trading/OHLC desk, schedule, route or coupled parameter visual | Calibrated vector or `Chart` (`presentation="ohlc"` / area / line) stage (`1.5fr`) + **color-bound parameter rail (`--yg-chart-1..4`)** (`1fr`) + compact telemetry strip | Every active parameter binds 1:1 to its visual mark color; live recalculation on input, zero page swap |
+| **`Workbench`** | Searching, comparing and editing records across a collection | Aligned 2D ledger (`DataTable` or `List`) with compact filter bar (`1.6fr`) + single adaptive inspector (`RecordFacts` + direct edit) (`1fr`) | One aligned reading edge; no card-in-card nesting; secondary diagnostics in collapsed disclosure |
+| **`Review` / `ApprovalFolio`** | Revisioned evidence inspection, diff review, consequential commitment and receipt tracking | Visual subject + before/after `DiffViewer` (`1.15fr`) + immutable `RecordFacts` + **single Matte Orange (`#E27D31`) commit** + `Receipt` (`1fr`) | Read, stage and irreversible commit separated visually and structurally; zero auto-write on mount |
+| **`AutonomousMonitor`** | Parallel autonomous agents where routine health stays quiet and only exceptions escalate | Ambient periphery (`FleetStrip` / `AgentMesh`) + focal foreground exception with direct object edit (`WorkDirection`) + full-width attributed `ExecutionTimeline` | Zero chat threads, composers or recipient pickers; independent work continues while one decision waits |
 
 | Task | Start with | Add only when the task needs it |
 | --- | --- | --- |
 | Read an introduction, guide or settings section | One reading column with PageHeader, section headings and Stack. | Add in-page links when the document has distinct sections people revisit. |
-| Find a component, record or artifact | SidebarLayout, grouped destination items and one selected detail. | Add search for a long directory. Use a resizable pane only when people need to compare two substantial surfaces simultaneously. |
-| Monitor or compare records | PageHeader, a filter region, then List or DataTable. | Add metrics or charts when they answer a named question. Put large sets of commands behind an ActionMenu. |
-| Find work that needs attention | Show the current scope and a quiet summary. Bring a blocked task or pending decision forward with its reason. | Open evidence or a specific decision on demand. [Monitor work](#monitor-work-and-resolve-an-exception) |
+| Find a component, record or artifact | `Workbench` (`SidebarLayout` or filterable `DataTable`/`List`) and one selected detail inspector. | Add search for a long directory. Use a resizable pane only when people need to compare two substantial surfaces simultaneously. |
+| Monitor or compare multi-variable data | `InstrumentStage` (`Chart` / bespoke vector figure + `--yg-chart-1..4` bound controls) or `Workbench` (`DataTable`). | Add metrics when they answer a named question. Put large sets of commands behind an `ActionMenu`. |
+| Find work that needs attention | `AutonomousMonitor`: show the current scope and a quiet summary. Bring a blocked task or pending decision forward with its reason. | Open evidence or a specific decision on demand. [Monitor work](#monitor-work-and-resolve-an-exception) |
 | Change the direction of ongoing work | Open the affected object with its owner, evidence and editable value. | Show proposed changes and exclusions as the product identifies them. [Autonomous workspace](#autonomous-workspace) |
-| Review and commit a consequential action | Keep the exact object and consequence together. Use ConfirmDialog with explicit alternatives and observed result feedback. | Use an existing decision or receipt recipe when it fits. Add a sheet when the person needs additional context before acting. |
+| Review and commit a consequential action | `Review` / `ApprovalFolio`: keep the exact object, revision and consequence together with explicit cancellation and observed receipt feedback. | Use an existing decision or receipt recipe when it fits. Add a sheet when the person needs additional context before acting. |
+
+### Operational-frequency stratification and single-layer containment
+
+- **Tier 1 (Focal & Frequent):** 2–4 direct controls shaping the task (`SegmentedControl`, `Slider`, `Switch`, editable `TextField`) plus at most one primary Matte Orange commitment action, framed above the fold beside the subject.
+- **Tier 2 (Contextual & Reference):** Live readouts (`MetricCard`), aligned 2D ledgers (`DataTable`), immutable `RecordFacts`, and verified `Status` / `Receipt` beside the subject on the same reading edge.
+- **Tier 3 (Secondary Disclosure Flap):** Advanced tuning, raw logs, rejected alternatives, or verbose diagnostics fold into `Accordion` / `Sheet` — never hide active editable inputs, user notes, or pending confirmations behind a collapsed flap or inactive tab.
+- **Single-layer containment:** Never nest a `Card` inside a `Card`. Group first by whitespace (`4px` grid), second by `1px` achromatic `Divider` rules, and third by a single Z-depth tonal step (`--yg-canvas` ↔ `--yg-surface-list` ↔ `--yg-raised`).
+- **Color-bound parameter encoding:** Whenever an instrument renders 2–4 semantic series or parameters, bind each control's indicator 1:1 to its visual mark through `--yg-chart-1..4` at `>= 3.0:1` non-text contrast against its card surface. Keep surrounding chrome silent cool-neutral.
 
 ## Shell, navigation and panes
 
@@ -135,14 +153,15 @@ On each screen, verify that the object and its next action remain adjacent when 
 
 ## Spatial placement grammar and visual critique
 
-Apply these six placement criteria to every Yogurt `2.0` (*Flat Matte Atelier*) screen and recipe:
+Apply these seven placement criteria to every Yogurt 3.0 (*Flat Matte Atelier*) screen and recipe:
 
-1. **Inline status proximity**: Place status badges (`Owner`, `Scheduled`, `Unread`, `Needs attention`, `Waiting`) inline directly beside the title or identity they qualify — never stranded on the far trailing edge where they compete with controls.
-2. **Trailing action isolation**: Reserve the trailing edge strictly for interactive controls (`Select`, `ActionMenu` `...` overflow triggers, `Button`) or comparable timestamps/values — never mix passive status badges with trailing controls.
+1. **Inline status proximity**: Place status indicators (`Owner`, `Scheduled`, `Unread`, `Needs attention`, `Waiting`) inline directly beside the title or identity they qualify — never stranded on the far trailing edge where they compete with controls. Suppress repetitive routine pills ("Ready", "Active", "Normal"); symbolize differences and exceptions only.
+2. **Trailing action isolation**: Reserve the trailing edge strictly for interactive controls (`Select`, `ActionMenu` `...` overflow triggers, `Button`) or comparable tabular timestamps/values — never mix passive status badges with trailing controls.
 3. **Control baseline and height parity** — Choose a [shared size](using-yogurt.md#control-sizes-and-action-shapes) for inputs, selects and submit buttons in the same task row. Align their lower edges and verify their actual hit areas with the intended input method.
-4. **Intrinsic action sizing**: Keep actions inside vertical `Stack` containers and card footers at intrinsic width rather than stretching to 100%, with right-aligned `[Discard (quiet)] [Primary (filled brand)]` confirmation groups.
-5. **Framed hierarchy and material containment**: Center focused tasks (`ProjectAccess`, `ProjectSettings`, `AgentProfile`, `DecisionReview`, `OperationsLibrary`, `AttentionInbox`, `CollectionBrowser`, `RunInspector`) inside flat framed `Card` surfaces (`--yg-raised` + `--yg-border-subtle`, zero static drop shadow, zero colored borders) at readable container measure (`--yg-container-medium`), while full-width multi-pane workspaces (`AgentWorkspace`, `ProjectWorkspace`) span the viewport with hairline dividers.
+4. **Intrinsic action sizing and singular focal commitment**: Keep actions inside vertical `Stack` containers and card footers at intrinsic width rather than stretching to 100%, with right-aligned `[Discard (quiet)] [Primary (filled brand)]` confirmation groups and at most one Matte Orange (`--yg-brand`) commitment per decision zone.
+5. **Single-layer unibody containment**: Center focused tasks (`ProjectAccess`, `ProjectSettings`, `AgentProfile`, `DecisionReview`, `OperationsLibrary`, `AttentionInbox`, `CollectionBrowser`, `RunInspector`) inside flat framed `Card` surfaces (`--yg-raised` + `--yg-border-subtle`, zero static drop shadow, zero colored borders, zero card-in-card nesting) at readable container measure (`--yg-container-medium`), while full-width multi-pane workspaces (`AgentWorkspace`, `ProjectWorkspace`) span the viewport with 1 px achromatic dividers.
 6. **Single reading edge and focus continuity**: Align headings, labels, rows, and primary content to one leading edge per pane; preserve crisp achromatic `:focus-visible` outlines (`--yg-focus-ring`), sibling focus stops (no nested interactive buttons), zero initial mount fly-in on `Tabs`/`SegmentedControl`, and clean focus restoration on overlay dismissal.
+7. **Medium ownership (HTML owns words, SVG/Canvas owns geometry)**: Render titles, subtitles, legends, status pills, and prose in HTML/CSS; restrict `<svg>` and `<canvas>` to calibrated domain geometry, axes, paths, OHLC candles, and complete short measurement tokens (`<= 12` chars, never sliced mid-word, `>= 3.0:1` mark contrast, opaque surface backdrop behind text so strokes never cross labels).
 
 ### Visual critique checks
 

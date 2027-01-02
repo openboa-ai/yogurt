@@ -1,6 +1,6 @@
 {
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
-  "$description": "OpenBoa Yogurt 2.0 (Flat Matte Atelier) canonical design tokens (W3C DTCG 2025.10).",
+  "$description": "OpenBoa Yogurt 3.0 (Flat Matte Atelier) canonical design tokens (W3C DTCG 2025.10).",
   "color": {
     "neutral": {
       "0": {

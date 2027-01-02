@@ -59,27 +59,34 @@ const catalog = [...require("../catalog/components.json"), ...require("../catalo
               );
             }
             const group = {
-              card: ".yg-card",
-              "metric-card": ".yg-metric-card",
-              "execution-timeline": ".yg-execution-timeline",
-              "approval-folio": ".yg-approval-folio",
-              receipt: ".yg-receipt",
-              "task-list": ".yg-task-list",
+              card: [".yg-card", "z-raised"],
+              "metric-card": [".yg-metric-card", "z-raised"],
+              "execution-timeline": [".yg-execution-timeline", "z-raised"],
+              "approval-folio": [".yg-approval-folio", "z-raised"],
+              receipt: [".yg-receipt", "group-surface"],
+              "task-list": [".yg-task-list", "group-surface"],
             }[entry.id];
             if (group) {
-              const fills = await example.locator(group).evaluateAll((nodes) =>
-                nodes.map((node) => {
-                  const c = getComputedStyle(node);
-                  return [c.backgroundColor, c.borderTopWidth, c.boxShadow];
-                }),
-              );
+              const [selector, tokenName] = group;
+              const { fills, expectedBg } = await example
+                .locator(selector)
+                .evaluateAll((nodes, role) => {
+                  const host = nodes[0]?.closest(".yg-root") ?? document.body;
+                  const probe = document.createElement("div");
+                  probe.style.backgroundColor = `var(--yg-${role})`;
+                  host.append(probe);
+                  const bg = getComputedStyle(probe).backgroundColor;
+                  probe.remove();
+                  return {
+                    expectedBg: bg,
+                    fills: nodes.map((node) => {
+                      const c = getComputedStyle(node);
+                      return [c.backgroundColor, c.borderTopWidth, c.boxShadow];
+                    }),
+                  };
+                }, tokenName);
               assert(fills.length > 0);
-              for (const paint of fills)
-                assert.deepEqual(paint, [
-                  scheme === "light" ? "rgb(242, 242, 242)" : "rgb(26, 26, 24)",
-                  "0px",
-                  "none",
-                ]);
+              for (const paint of fills) assert.deepEqual(paint, [expectedBg, "0px", "none"]);
             }
           }
           const overflow = await page.evaluate(

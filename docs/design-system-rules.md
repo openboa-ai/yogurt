@@ -67,6 +67,18 @@ Use the same test on this guide. A page, skill or example that needs an existing
 4. **Does the most important thing read first?** Check the order established by type, grouping and matte surfaces. Remove color, then restore it and see where attention goes.
 5. **Can the person follow what changed?** Reverse direction while dragging a value. The value should follow the input throughout. Check the surroundings for competing movement and verify that motion comes to rest.
 
+### Seven mechanical taste invariants
+
+Every shipped screen, recipe and plugin-built surface must satisfy seven falsifiable structural laws derived from [PHILOSOPHY.md](../PHILOSOPHY.md):
+
+1. **Zero colored borders**: Every HTML container, card, badge, notice, and control border resolves strictly to achromatic neutral alpha tokens (`--yg-border`, `--yg-border-subtle`).
+2. **Zero pure `#FFFFFF` / `#000000` or raw hex leaks**: Surfaces bind strictly to cool-neutral Flat Matte tokens (`--yg-canvas`, `--yg-surface-list`, `--yg-raised`, `--yg-thumb`); domain data binds to `--yg-chart-1..4` and `--yg-delta-up`/`--yg-delta-down`.
+3. **Single-layer surface containment**: Zero card-in-card nesting (`.yg-card .yg-card`); group first by spacing, second by 1 px achromatic dividers, third by one Z-step.
+4. **Semiotic badge silence**: Suppress routine-state pills ("Ready", "Active", "Normal"); keep visible badges sparse and reserve symbols for genuine differences or exceptions.
+5. **Singular focal commitment**: At most one filled Matte Orange (`#E27D31`) commitment button per decision zone; routine controls stay neutral.
+6. **Figure-ground non-text contrast (`>= 3.0:1`)**: Primary SVG/Canvas bars, curves, handles and active markers maintain at least `3.0:1` contrast against their card surface so quiet chrome never collapses into illegible pale graphics.
+7. **Live causal delta**: Every primary interactive control visibly transforms the domain subject or primary readout without page reload, while host writes remain strictly behind explicit user confirmation.
+
 ### Detail at working size
 
 Establish the reading order with alignment, spacing and differences in matte tone. Use a solid fill for the action that carries the task. Keep a fine seam only where adjacent items become hard to track without it. A small `+` can register the intersection of two edges on a drawing. A plus on a control implies an action, so keep decorative registration marks out of the tab order and away from hit targets. Keyboard focus, invalid states and high contrast must remain easy to identify.

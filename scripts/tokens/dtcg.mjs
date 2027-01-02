@@ -87,7 +87,7 @@ export function dtcgTokens(brand, ui) {
     {
       $schema: "https://www.designtokens.org/schemas/2025.10/format.json",
       $description:
-        "OpenBoa Yogurt 2.0 (Flat Matte Atelier) canonical design tokens (W3C DTCG 2025.10).",
+        "OpenBoa Yogurt 3.0 (Flat Matte Atelier) canonical design tokens (W3C DTCG 2025.10).",
       color,
       space: dimensionGroup(brand.space),
       radius: dimensionGroup(brand.radius),
