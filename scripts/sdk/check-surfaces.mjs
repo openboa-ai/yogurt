@@ -85,14 +85,14 @@ export function checkSurfaces(roles, { resolveColorSpec, cieLstar, contrast }) {
     );
   }
 
-  // Unified Matte Orange (#E27D31) + Matte Charcoal Ink (#1A1A18) contrast invariants
+  // Unified Matte Orange (#E27D31) + Cool Obsidian Ink (#181A1E) contrast invariants
   assert(
     contrast(roles["on-brand"][0], roles.brand[0]) >= 5.5,
-    `Day on-brand (#1A1A18) vs Matte Orange (#E27D31) must pass AA+ >= 5.5`,
+    `Day on-brand (#181A1E) vs Matte Orange (#E27D31) must pass AA+ >= 5.5`,
   );
   assert(
     contrast(roles["on-brand"][1], roles.brand[1]) >= 5.5,
-    `Night on-brand (#1A1A18) vs Matte Orange (#E27D31) must pass AA+ >= 5.5`,
+    `Night on-brand (#181A1E) vs Matte Orange (#E27D31) must pass AA+ >= 5.5`,
   );
   assert(
     contrast(roles["brand-ink"][0], roles["z-ground"][0]) >= 4.5,

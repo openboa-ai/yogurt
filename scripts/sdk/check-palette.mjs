@@ -83,7 +83,7 @@ export function checkPalette(base, ui, { parseHex, luma }) {
     }
   }
 
-  // Yogurt 2.0 (Flat Matte Atelier) Matte Orange (#E27D31), Matte Kiln Red (#C24740), Matte Charcoal (#1A1A18), Zero #FFFFFF/#000000 & Unified Day/Night Fills
+  // Yogurt 3.0 (Flat Matte Atelier) Matte Orange (#E27D31), Matte Kiln Red (#C24740), Cool Obsidian (#181A1E), Zero #FFFFFF/#000000 & Unified Day/Night Fills
   for (const [family, steps] of Object.entries(base.color)) {
     for (const [step, hex] of Object.entries(steps)) {
       const up = hex.toUpperCase();
@@ -170,14 +170,14 @@ export function checkPalette(base, ui, { parseHex, luma }) {
     assert.deepEqual(
       ui.roles[inkRole],
       ["neutral.850", "neutral.850"],
-      `--yg-${inkRole} must lock to Matte Charcoal ink (#1A1A18) across Day and Night`,
+      `--yg-${inkRole} must lock to Cool Obsidian ink (#181A1E) across Day and Night`,
     );
   }
   for (const inkRole of ["on-danger-fill", "on-success-fill"]) {
     assert.deepEqual(
       ui.roles[inkRole],
       ["neutral.0", "neutral.0"],
-      `--yg-${inkRole} must lock to Matte Porcelain white (#F7F7F5) across Day and Night`,
+      `--yg-${inkRole} must lock to Cool Porcelain white (#F6F7F9) across Day and Night`,
     );
   }
   assert.deepEqual(

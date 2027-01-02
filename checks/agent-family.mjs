@@ -41,7 +41,7 @@ function contrastRatio(a, b) {
 assert.equal(LIVING_CULTURE_FORMS.length, 12);
 assert.equal(LIVING_CULTURE_PIGMENTS.length, 8);
 
-// 1. Verify >= 4.5:1 WCAG AA eye contrast for Matte Charcoal (#1A1A18) on all 8 mineral pigments.
+// 1. Verify >= 4.5:1 WCAG AA eye contrast for Cool Obsidian (#181A1E) on all 8 mineral pigments.
 for (const pigment of LIVING_CULTURE_PIGMENTS) {
   const hex = PIGMENT_HEX[pigment];
   assert.ok(hex, `Missing palette hex for pigment ${pigment}`);
