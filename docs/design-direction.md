@@ -2,7 +2,7 @@
 
 The [component foundation replacement](engineering/quality/motion-foundation-replacement/spec.md) and [live library](https://yogurt.openboa.ai/components) apply this direction to product work. The guide uses the same React components that run in browsers and desktop WebViews.
 
-Use the [design hierarchy](design-system-rules.md#from-philosophy-to-ui-details) to connect the [Yogurt 2.0 specification](engineering/foundations/yogurt-2-0-atelier/spec.md) to a real screen. The system should feel clear enough to use at once and human enough to remember. Someone reviewing a decision should see what is at stake before they notice the styling. The character can have the opposite role in an agent roster, where recognizing an individual is the job. [Company guide](https://yogurt.openboa.ai/index.html) · [Surface composition spec](engineering/identity/U21A-compose-a-product-surface/spec.md)
+Use the [design hierarchy](design-system-rules.md#from-philosophy-to-ui-details) to connect [Yogurt 3.0 Design Philosophy](../PHILOSOPHY.md) and the [Flat Matte Atelier specification](engineering/foundations/yogurt-2-0-atelier/spec.md) to a real screen. The system should feel clear enough to use at once and human enough to remember. Someone reviewing a decision should see what is at stake before they notice the styling. The character can have the opposite role in an agent roster, where recognizing an individual is the job. [Company guide](https://yogurt.openboa.ai/index.html) · [Surface composition spec](engineering/identity/U21A-compose-a-product-surface/spec.md)
 
 ## What carries the identity
 
@@ -15,7 +15,7 @@ Use the [design hierarchy](design-system-rules.md#from-philosophy-to-ui-details)
 | Space as grouping | Give related controls one reading edge and one inset. Keep labels, values and help close. Save the larger gap for a change of task. Follow [spacing and control roles](screen-composition.md#type-spacing-and-surfaces) and [interface geometry](design-system-rules.md#interface-geometry). | A person can tell which help, error or action belongs to which item at 320 px and at increased text size. |
 | Movement from a cause | A pressed control responds at its point of contact. An anchored menu emerges from the trigger, an indicator follows a selection, and a busy label holds its space. End the movement when the new relationship is clear. | Watch the first frame, interrupt the movement and read the final state. With reduced motion, the same control and outcome remain apparent. |
 
-Follow the [brand contract](../catalog/brand.json) for marks, color and voice. In 2.0, routine controls and focus rings stay neutral. Reserve the strongest action color for a commitment. Use the [UI roles](../design/tokens/ui.json) for surfaces, states and data. The [1.0 specification](engineering/foundations/yogurt-1-0-architecture/spec.md) records the earlier blue palette.
+Follow the [brand contract](../catalog/brand.json) for marks, color and voice. Routine controls, borders and focus rings stay cool-neutral, calibrated mineral tones carry domain reality, and Matte Orange (`#E27D31`) marks the singular focal commitment. Use the [UI roles](../design/tokens/ui.json) for surfaces, states and data. The [1.0 specification](engineering/foundations/yogurt-1-0-architecture/spec.md) records the earlier blue palette.
 
 ## Three surfaces, three first reads
 

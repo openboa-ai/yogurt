@@ -34,8 +34,8 @@
     },
     {
       "id": "color",
-      "title": "Hold the 97/3 matte signal line",
-      "body": "Use the canvas role for the page, window and drawing background. Keep depth steps local to controls. Reserve unified Matte Orange (#E27D31) with Matte Charcoal ink (#1A1A18) for one commitment action per decision zone, keep all chromatic surface fills (including Matte Kiln Red #C24740 danger, Matte Botanical Sage #537957 success, and Matte Signal Ochre #C69A48 warning) identical across Day and Night, and keep focus rings and all borders strictly achromatic."
+      "title": "Hold the 3-layer optical color order",
+      "body": "Use the cool-neutral canvas role (#FCFCFD Day / #121316 Night) for page, window and drawing surfaces, with local flat-matte depth steps and strictly achromatic borders and focus rings (zero #FFFFFF/#000000). Express domain semantics through calibrated mineral tones (including Matte Kiln Red #C24740 danger, Matte Botanical Sage #537957 success, Matte Signal Ochre #C69A48 warning, mineral green delta-up #216E46/#4EBA82, and chart encoders --yg-chart-1..4). Reserve unified Matte Orange (#E27D31) with Cool Obsidian ink (#181A1E, 5.98:1 AA+) strictly for the singular focal point of human commitment per decision zone."
     },
     {
       "id": "layout",

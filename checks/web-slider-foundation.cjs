@@ -23,11 +23,13 @@ const assert = require("node:assert/strict");
         height: el.querySelector("[data-slot=slider-control]").getBoundingClientRect().height,
         track: el.querySelector("[data-slot=slider-track]").getBoundingClientRect().height,
         thumb: el.querySelector("[data-slot=slider-thumb]").getBoundingClientRect().width,
+        thumbHeight: el.querySelector("[data-slot=slider-thumb]").getBoundingClientRect().height,
         fill: el.querySelector("[data-slot=slider-indicator]").getBoundingClientRect().width,
       }));
       assert.equal(geometry.height, 28);
       assert.equal(geometry.track, 4);
-      assert.equal(geometry.thumb, 16);
+      assert.equal(geometry.thumb, 10);
+      assert.equal(geometry.thumbHeight, 20);
       await slider.focus();
       await page.keyboard.press("ArrowRight");
       assert(Number(await slider.inputValue()) > initial);

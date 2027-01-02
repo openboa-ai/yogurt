@@ -52,7 +52,7 @@
   .yg-value-slider-track {
     position: relative;
     block-size: var(--yg-slider-track-height);
-    border-radius: 2px;
+    border-radius: calc(var(--yg-slider-track-height) / 2);
     background: var(--yg-z-recessed);
   }
   .yg-value-slider-indicator {
@@ -62,11 +62,11 @@
   }
   .yg-value-slider-thumb {
     z-index: 2;
-    inline-size: 10px;
-    block-size: 20px;
+    inline-size: var(--boa-space-10);
+    block-size: var(--boa-space-20);
     inset-block-start: 50%;
     translate: -50% -50%;
-    border-radius: 3px;
+    border-radius: calc(var(--yg-radius-small) - var(--boa-stroke-rule));
     background: var(--yg-inverse);
     border: 0;
     box-shadow: none;
@@ -75,9 +75,9 @@
   .yg-value-slider-thumb::after {
     content: "";
     position: absolute;
-    inset-block: 4px;
+    inset-block: var(--boa-space-4);
     inset-inline-start: 50%;
-    inline-size: 2px;
+    inline-size: var(--boa-space-2);
     translate: -50% 0;
     border-radius: 0;
     background: var(--yg-brand);
