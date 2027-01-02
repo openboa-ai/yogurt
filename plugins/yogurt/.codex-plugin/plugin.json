@@ -1,11 +1,11 @@
 {
   "name": "yogurt",
-  "version": "0.3.125",
-  "description": "Design, build, review, and report issues for OpenBoa interfaces using a pinned Yogurt SDK.",
+  "version": "0.4.0",
+  "description": "Design, build, review, and evolve OpenBoa UI, clients, brand surfaces, and agent-era UX from Yogurt 3.0 philosophy and pinned SDKs.",
   "skills": "./skills/",
   "interface": {
     "displayName": "Yogurt",
-    "shortDescription": "Build and review OpenBoa interfaces.",
+    "shortDescription": "Build and review OpenBoa UI, clients, brand surfaces, and UX.",
     "developerName": "OpenBoa",
     "category": "Developer Tools"
   }

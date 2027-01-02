@@ -38,7 +38,8 @@ function inspect() {
 
 function start(directory) {
   const { project, version } = resolveSdk(".", "web");
-  if (version !== "2.0.0") throw Error("Use the installed SDK's web guide for this version.");
+  const supported = new Set(["2.0.0", "3.0.0"]);
+  if (!supported.has(version)) throw Error("Use the installed SDK's web guide for this version.");
   const parent = realpathSync(directory);
   const path = relative(project, parent);
   if (
@@ -49,6 +50,7 @@ function start(directory) {
   }
 
   const sources = [
+    "Archetypes.jsx",
     "Spread.jsx",
     "spread.css",
     "CapacityFigure.jsx",
@@ -65,32 +67,23 @@ function start(directory) {
   for (const [name, content] of files) {
     writeFileSync(join(folder, name), content, { flag: "wx" });
   }
-  console.log(`Yogurt ${version} ready in ${relative(project, folder)}. Edit the app source. Both roots own the tab title and core.css. Preserve host and build files.
+  console.log(`Yogurt ${version} ready in ${relative(project, folder)}. Edit app source only. Roots own document title, core.css, and agent-kit.css. Preserve host and build files.
 import * as UI from "./yogurt/Spread.jsx"
-For one choice driving a result, App needs just the data and illustration. UI.Compare manages selection, accessible SDK buttons, thumbnails, live result and optional switches.
-<UI.Compare title={title} label={context} group={group} defaultValue={initialId} options={items} draw={(item,small)=><Art item={item} small={small}/>}/>
-Items have string id and label, optional result and detail, plus any data for drawing. Supply an SVG viewBox. Omit draw for text-only choices. For extra switches, pass settings={{key:"Switch label"}} and replace options with a function of the flags, e.g. options={({key})=>items.map(x=>({...x,result:format(x,key),key}))}. Each flag starts false and persists across choices. draw gets the computed item and a boolean for thumbnails. No other state, imports or styles needed. For external control pass value and onValueChange instead of defaultValue.
-For other tools: <UI.Spread label={context} title={title} art={art} revision={id}>{controls}</UI.Spread>
-For text choices use UI.SegmentedControl without preview. For a result use <UI.Readout label={quantity} value={amount} unit={unit} detail={consequence}/>. For actions use <UI.Button onClick={act}>{verb}</UI.Button>.
-For usage against a limit replace art with meter={{label,used,capacity,unit}}. Add balance:true inside meter for a large live result ("12 min left", "0 min · Exact fit", "3 min over"). Pass used:null when invalid. No second output or CSS needed. The figure, Meter and balance update together.
-Spread accepts label, title, intro, tools (e.g. a quiet reset Button), children (stacked controls). UI.TextField takes label, value (string), inputMode, error (string or undefined), onChange={e=>set(e.target.value)}. Keep the draft string while editing. Derive the valid number separately. UI.Slider supplies a number directly via onValueChange.
-Use Spread for interactive tools, including custom art. Keep its theme and layout. CSS only inside art.
-Illustrated documents (responsive, no additional layout CSS needed):
-<UI.Folio label={category} title={title} intro={summary} note={closing}>
-  {items.map(i=><UI.Plate key={i.id} title={i.name} meta={i.detail} art={draw(i)}><UI.Text>{i.description}</UI.Text></UI.Plate>)}
-</UI.Folio>
-Use a string title. Optional label, intro, note, meta and art. SVG art fills the column, supply a viewBox.
-Other documents: <UI.Page pageTitle={title}><main><UI.Heading level={1}>{title}</UI.Heading>{content}</main></UI.Page>
-UI exports from "./yogurt/Spread.jsx" (no need to inspect node_modules/@openboa/yogurt .d.ts files):
-- Roots & layout: Page({pageTitle}), Spread({title,label,intro,tools,art,meter,caption,revision}), Compare, Folio, Plate, Stack({gap}), Inline({gap,wrap,align,justify}), Card({title,description,headerAction,variant:"raised"|"outlined"|"subtle"}).
-- Typography & metrics: Heading({level:1..6,variant}), Text({variant:"body"|"label"|"help"|"cap"}), Readout({label,value,unit,detail,actions}), MetricCard({label,value,currency,delta,detail}), Meter({label,used,capacity,unit}), Badge({tone,variant:"soft"|"outline"}), Notice({title,tone,action}).
-- Controls: Button({emphasis:"filled"|"soft"|"quiet",tone:"neutral"|"brand"|"danger",onClick,disabled}), TextField({label,value,inputMode,help,error,onChange}), Textarea({label,value,rows,help,error,onChange}), Slider({label,min,max,step,value,onValueChange}), SegmentedControl({label,options:[{id,label}],value,onValueChange}), Select({label,options:[{id,label}],value,onValueChange}), Tabs({label,items:[{id,label,panel}],value,onValueChange}), Switch({label,checked,onCheckedChange}), Checkbox({label,checked,onCheckedChange}), List, ListRow, Decision.
-- CSS tokens (already loaded via core.css): --yg-canvas, --yg-surface, --yg-text, --yg-muted, --yg-border, --yg-brand-ink, --ink, --boa-space-4/8/12/16/24. Use class "work-table-scroll" around wide tables so 375px viewports never overflow.
-- Self-inspection after build: run \`npm run build && node <skill-dir>/bin/inspect-ui.mjs .\` to audit desktop (1440x900) and mobile (375x812) DOM/SVG/interactions and inspect .yogurt-inspect/desktop.png and .yogurt-inspect/mobile.png with read_file before finishing (max 1 polish pass).
-For flat versioned host records return this complete screen:
-<UI.Review context={desk} title={title} id={id} fields={{name:"Name"}} states={{draft:"ready",sent:"confirmed"}} stateLabels={{draft:"Draft",sent:"Sent"}} draw={(values,state)=><Artwork item={values} phase={state}/>} read={id=>host.get(id)} label={verb} submit={(id,v)=>host.send(id,v)} />
-Return raw rows with string id, revision (versionKey="version" for version), state, nonblank string fields and optional receipt. Map only eligible unsent states to ready. Other targets: pending, confirmed, unknown. For a viewer omit submit and label. Review already rechecks every click, compares old and new fields even on the same revision, pauses 500 ms and requires another click on the same button. Set changedLabel to customize its new action name. It recovers receipts after a lost reply or version advance. Keep one approval button and the shared code intact. Draw a visual proof from actual fields and phase. draw(values,state) receives a copy of the current fields and ready, pending or confirmed. Unavailable data uses a neutral fallback. No additional reads. Optional stateLabels uses original host states as keys. Optional intro, refreshLabel and appearance. For nested data import ReviewedRecord from "./yogurt/ReviewedAction.jsx" and map to {id,revision,values,state,receipt}.
-For editable work: import { ReviewedAction } from "./yogurt/ReviewedAction.jsx" with request, read, refreshLabel. Omit submit for status only. Add label and submit for an authorized action. For editable records add labels and validate(values). Both read(request) and submit(request,values) return {id,revision,state,message,values}. States: ready (unsent), pending, confirmed (optional receipt string), unknown. Use retryable only after verified rejection with permission to retry. Supply a unique host rejectionReceipt per attempt. Optional fieldHelp(key, value) supplies live input help. Discard edits restores unsent fields. Optional layout(values, controls, draft, status) returns the screen, including controls. Fields may be absent during load.
+Choose ONE task-shaped spatial archetype (never a symmetric 4-card KPI grid or card-in-card nesting):
+- Focused tool / calculator / limit: <UI.Spread label={ctx} title={title} art={svg} revision={id}>{controls}</UI.Spread> (or meter={{label,used,capacity,unit,balance:true}}).
+- Multi-variable simulator / OHLC chart / coupled visual: <UI.InstrumentStage label={ctx} title={title} telemetry={strip} encoders={[{slot:1,label,value}]} stage={chartOrSvg} controls={rail} revision={id}/> (bind 2-4 variables 1:1 to --yg-chart-1..4).
+- Collection ledger + adaptive inspector: <UI.Workbench label={ctx} title={title} toolbar={filters} ledger={tableOrList} inspectorTitle={selected} inspector={factsAndEdit} secondaryLabel="Details" secondary={extra}/>.
+- Visual comparison: <UI.Compare title={title} label={ctx} group={group} defaultValue={id} options={items} draw={(item,small)=><Art item={item} small={small}/>}/> (optional settings={{key:"Label"}}).
+- Versioned approval / receipt: <UI.Review context={desk} title={title} id={id} fields={{name:"Name"}} states={{draft:"ready",sent:"confirmed"}} stateLabels={{draft:"Draft",sent:"Sent"}} draw={(v,s)=><Art item={v} phase={s}/>} read={id=>host.get(id)} label={verb} submit={(id,v)=>host.send(id,v)}/> (omit submit/label for read-only; for nested records import ReviewedRecord or ReviewedAction from "./yogurt/ReviewedAction.jsx").
+- Autonomous parallel monitor (zero chat UI): <UI.AutonomousMonitor label={ctx} title={title} periphery={<UI.FleetStrip .../>} focal={exceptionOrEdit} log={<UI.ExecutionTimeline .../>}/>.
+- Illustrated document / free-form: <UI.Folio ...><UI.Plate .../></UI.Folio> or <UI.Page pageTitle={title}>...</UI.Page>.
+Unlocked UI.* exports from "./yogurt/Spread.jsx" (exact prop signatures — do NOT browse node_modules/@openboa/yogurt or references/*.md):
+- Archetypes & layout: Page({pageTitle}), Spread({title,label,intro,tools,art,meter,caption,revision}), InstrumentStage({title,label,intro,tools,telemetry,encoders,stage,controls,caption,revision}), Workbench({title,label,intro,tools,toolbar,ledger,inspectorTitle,inspector,secondaryLabel,secondary}), AutonomousMonitor({title,label,intro,tools,periphery,focal,log}), EncoderLegend({items:[{slot:1..4,tone?:"brand"|"danger"|"ok"|"neutral",label,value}]}), Compare, Folio, Plate, Review, Stack({gap}), Inline({gap,wrap,align,justify}), Grid({columns,gap}), Card({title,description,headerAction,variant:"raised"|"outlined"|"subtle"}), Divider, Accordion, Disclosure({label,initiallyOpen,children}).
+- Typography, data & charts: Heading({level:1..6,variant}), Text({variant:"body"|"label"|"help"|"cap"}), Readout({label,value,unit,detail,actions}), MetricCard({label,value,currency,delta,detail}), Meter({label,used,capacity,unit}), Table / DataTable({caption,columns:[{id,label,numeric?,sortValue?}],rows:[{id,cells:{[colId]:value}}],emptyLabel?} — rows MUST wrap values in cells:{...}), RecordFacts({title?,facts:[{id,label,value,unit?}],source,asOf}), Chart({title,series,points:[{id,label,value}],seriesList?:[{id,label,points}],candles?,priceMarkers?,unit,source,asOf,presentation?:"line"|"sparkline"|"ohlc"}), Status({tone,pulse,children}), Progress({label,value,max,valueLabel}), Badge({tone,variant:"soft"|"outline"}), Notice({title,tone,action}), EmptyResult.
+- Controls: Button({emphasis:"filled"|"soft"|"quiet",tone:"neutral"|"brand"|"danger",onClick,disabled}), TextField({label,value,inputMode,help,error,onChange}), SearchField, Textarea({label,value,rows,help,error,onChange}), Slider({label,min,max,step,unit?,value,onValueChange}), SegmentedControl({label,options:[{id,label}],value,onValueChange}), Select({label,options:[{id,label}],value,onValueChange}), Tabs({label,items:[{id,label,panel}],value,onValueChange}), Switch({label,checked,onCheckedChange}), Checkbox({label,checked,onCheckedChange}), List, ListRow, Variants, Decision.
+- Brand & autonomous client: OpenBoaMark({face,size}), ProjectMark({project:"yogurt"|"sourdough"|"meatball"|"coffee",face,size}), AgentAvatar, LivingCultureAvatar, FleetStrip, AgentMesh, ExecutionTimeline({label,steps,streamState}), WorkEvent, ToolStep, ApprovalFolio, DiffViewer({diff}), Receipt({record,onLookup,pending}), HonestRealityTray, ProvenanceBadge.
+- 3-Layer Optical Color Order tokens (zero #ffffff/#000000, zero colored HTML borders): --yg-canvas, --yg-surface-list, --yg-raised, --yg-text, --yg-muted, --yg-border, --yg-border-subtle, --yg-brand (#E27D31 — max 1 commit CTA/zone), --yg-brand-ink, --yg-chart-1 (cobalt/primary), --yg-chart-2 (amber/secondary), --yg-chart-3 (emerald/positive — never alerts), --yg-chart-4 (slate/neutral), --yg-delta-up, --yg-delta-down (alerts/critical), --boa-space-4/8/12/16/24. Table/DataTable already scroll cleanly on mobile; wrap custom <table> in class="work-table-scroll".
+- Self-inspection after build: run \`npm run build && node <skill-dir>/bin/inspect-ui.mjs .\` to audit desktop (1440x900), mobile (375x812), philosophy/brand taste invariants, SVG contrast, interactions, and tools.json mount safety, then inspect .yogurt-inspect/desktop.png and .yogurt-inspect/mobile.png with read_file (max 1 polish pass).
 Unsupported local image? Run this starter with --inline-image <file> and import the resulting .js file.`);
 }
 

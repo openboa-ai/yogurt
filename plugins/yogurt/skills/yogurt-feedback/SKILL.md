@@ -1,8 +1,11 @@
 ---
 name: yogurt-feedback
-description: Triage a Yogurt gap, reusable pattern proposal or request to file a design-system issue. Resolve product versus SDK ownership, existing reports and the authorized GitHub action.
+description: Triage a Yogurt UI, client, brand, or UX gap, reusable pattern proposal, or request to file a design-system issue. Resolve product versus SDK ownership and authorized GitHub filing.
 ---
 
-Reproduce against the installed pin. Use `node ../../bin/resolve-sdk.mjs <project-root> web --lookup <id>` relative to this folder. Compare a failing screen with its smallest shared control or unedited block using the same data and theme. If only the composition fails, inspect host keys, clipping, local overrides and copied code. Route a reproducible shared defect to Yogurt. Keep product facts and permissions with the host. For a background mismatch, compare canvas tokens and uncovered drawing pixels in both appearances.
+Reproduce every reported UI, client, brand, or UX gap against the pinned SDK before classifying ownership:
 
-Prepare a portable report with the affected pin, renderer, stable ID, steps, expected and observed result and a checkable fix. Send only shareable facts. For a draft or delegated filing, use the [report contract](references/issue-report.md). The host broker verifies authority, matches existing issues and reconciles writes. Preserve its observed status and issue URL.
+1. Run `node ../../bin/resolve-sdk.mjs <project-root> web --lookup <id>` (and `--brand` for identity, palette, mark, or voice defects) relative to this skill folder. Check the installed `PHILOSOPHY.md` and `DESIGN.md` to confirm whether the failure violates a shared Yogurt contract or a host responsibility.
+2. Compare the failing screen against its smallest unedited SDK primitive or archetype using the same data and both appearances (Day and Night). If only the local composition fails (host keys, clipping, local CSS overrides, copied edits, or missing host permissions/receipts), route ownership to the **product**. Route reproducible shared control, token, brand-asset, motion, or accessibility defects to **Yogurt**.
+3. Prepare a portable, clean-room report with the pinned SDK version/revision, renderer (`web` browser or desktop WebView), stable public ID, minimal reproduction steps, expected vs observed result, and a checkable acceptance criterion—never include private host data or external provenance.
+4. Use the [report contract](references/issue-report.md) for drafts or delegated filing. The host broker verifies delegation authority, searches for existing issues, and reconciles lost responses; preserve its returned status and issue URL honestly.
